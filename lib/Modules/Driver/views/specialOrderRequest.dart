@@ -258,7 +258,7 @@ class CustomAlertDialog extends StatelessWidget {
                     padding: const EdgeInsets.only(bottom: 10),
                     child: ProductsWidget(
                       controller: item.controller,
-                      proImage:'assets/petBottles/220ml.png',
+                      proImage: item.productImage,
                       productColor: greenFFBA,
                       backgroundColor: Colors.white,
                       quantityBoxColor: whiteF7F7,
@@ -292,13 +292,14 @@ class CustomAlertDialog extends StatelessWidget {
                     padding: const EdgeInsets.only(bottom: 10),
                     child: ProductsWidget(
                       controller: item.controller,
-                      proImage:'assets/petBottles/220ml.png',
+                      proImage: item.productImage,
                       productColor: greenFFBA,
                       backgroundColor: Colors.white,
                       quantityBoxColor: whiteF7F7,
                       bottleText: item.productName,
                       packageImagePath:
                       'assets/icons/package-received.png',
+                      scale: (index >= accessoriesLoadingList.length - 2) ? 30.0 : 14.0,
                       // productId: item.productId,
                     ),
                   );
@@ -567,12 +568,13 @@ class shortageOrExcess extends StatelessWidget {
                       padding: const EdgeInsets.only(bottom: 10),
                       child: ProductsWidget(
                         controller: item.controller,
-                        proImage:'assets/petBottles/220ml.png',
+                        proImage: item.productImage,
                         productColor: greenFFBA,
                         backgroundColor: Colors.white,
                         quantityBoxColor: whiteF7F7,
                         bottleText: item.productName,
                         packageImagePath: 'assets/icons/package-received.png',
+                        scale: (index >= accessoriesLoadingList.length - 2) ? 30.0 : 14.0,
                         // productId: item.productId,
                       ),
                     );
@@ -601,13 +603,14 @@ class shortageOrExcess extends StatelessWidget {
                       padding: const EdgeInsets.only(bottom: 10),
                       child: ProductsWidget(
                         controller: item.controller,
-                        proImage:'assets/petBottles/220ml.png',
+                        proImage: item.productImage,
                         productColor: greenFFBA,
                         backgroundColor: Colors.white,
                         quantityBoxColor: whiteF7F7,
                         bottleText: item.productName,
                         packageImagePath:
                         'assets/icons/package-received.png',
+                        scale: (index >= accessoriesLoadingList.length - 2) ? 30.0 : 14.0,
                         // productId: item.productId,
                       ),
                     );
@@ -1238,7 +1241,7 @@ class _SpecialOrderRequestState extends State<SpecialOrderRequest> {
                   itemBuilder: (context, index) {
                     return _buildListItem(
                       value.petBottlesList[index].productName,
-                      petBottlesList[index]["image"]!,
+                      value.petBottlesList[index].productImage,
                     );
                   },
                 ),
@@ -1254,7 +1257,7 @@ class _SpecialOrderRequestState extends State<SpecialOrderRequest> {
                   itemBuilder: (context, index) {
                     return _buildListItem(
                       value.accessoriesList[index].productName,
-                      accessoriesList[index]["image"]!,
+                        value.accessoriesList[index].productImage
                     );
                   },
                 ),
@@ -1317,6 +1320,7 @@ class ProductsWidget extends StatelessWidget {
   final Function(String)? onChanged;
   final double? imageScale;
   final String proImage;
+  final double scale;
 
   const ProductsWidget({
     super.key,
@@ -1330,6 +1334,7 @@ class ProductsWidget extends StatelessWidget {
     this.onChanged,
     this.imageScale = 4.0,
     required this.proImage,
+    this.scale = 14.0,
   });
 
   @override
@@ -1354,9 +1359,10 @@ class ProductsWidget extends StatelessWidget {
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Center(
-                    child: Image.asset(
+                    child: Image.network(
                       proImage,
-                      scale: 4,
+                      scale: scale,
+                      fit: BoxFit.cover,
                       errorBuilder: (context, error, stackTrace) =>
                       const Icon(Icons.error),
                     ),

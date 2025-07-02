@@ -655,3 +655,237 @@ class ZonesModel {
   ZonesModel(
       this.zoneId, this.zoneName, this.regionName, );
 }
+class CustomerReportModel {
+  String enquiryId;
+  String customerCategory;
+  String buildingName;
+  String buildingId;
+  String customerName;
+  String customerPhone;
+  String customerId;
+  String route;
+  String buildingNumber;
+  String dndStatus;
+  String recentlyAdded;
+  String vacationStatus;
+  String enquiryStatus;
+  String followUpStatus;
+  String roomNumber;
+  String floor;
+  int requiredBottles;
+  int dsrBottles;
+  final double customerPrice;
+
+  DateTime enquiryDate;
+  final DateTime? followUpDate;
+  String whatsappNumber;
+  String serviceDay;
+  String email;
+  String location;
+  String street;
+  String road;
+  String salesman;
+  String salesexecutive;
+  double customerLat;
+  double customerLong;
+  String addedType;
+  String region;
+  String landmark;
+  String addedBy;
+  String remark;
+  String section;
+  final int depositCount;
+  final int facilityCount;
+  final int hotAndCoolDispenserCount;
+
+
+  CustomerReportModel(
+      this.enquiryId,
+      this.customerCategory,
+      this.buildingName,
+      this.buildingId,
+      this.customerName,
+      this.customerPhone,
+      this.customerId,
+      this.route,
+      this.buildingNumber,
+      this.dndStatus,
+      this.recentlyAdded,
+      this.vacationStatus,
+      this.enquiryStatus,
+      this.followUpStatus,
+      this.roomNumber,
+      this.floor,
+      this.requiredBottles,
+      this.dsrBottles,
+      this.customerPrice,
+      this.enquiryDate,
+      this.followUpDate,
+      this.whatsappNumber,
+      this.serviceDay,
+      this.email,
+      this.location,
+      this.street,
+      this.road,
+      this.salesman,
+      this.salesexecutive,
+      this.customerLat,
+      this.customerLong,
+      this.addedType,
+      this.region,
+      this.landmark,
+      this.addedBy,
+      this.remark,
+      this.section,
+      this.depositCount,
+      this.facilityCount,
+      this.hotAndCoolDispenserCount,
+      );
+
+  // Dummy Data Constructor
+  factory CustomerReportModel.dummy() {
+    return CustomerReportModel(
+        "12345",
+        "Residence Customer",
+        "1234567890",
+        "Dummy Building",
+        "John Doe",
+        "1234567890",
+        "CT1740056145380",
+        "188",
+        "101",
+        "NO",
+        "NO",
+        "NO",
+        "SAVED",
+        "NOT_VIEWED",
+        "201",
+        "2",
+        5,
+        5,
+        10.0,
+        DateTime.now(),
+        DateTime.now().add(const Duration(days: 7)),
+        "+4444444443"
+            "MONDAY",
+        "abc@gmail.com",
+        "Dubai",
+        "tfdfdf",
+        "hgggggg",
+        "hgggggg",
+        "testtt",
+        "tesdd1",
+        2.43333333,
+        3.555555,  "Salesman",'Dubai','Near Mosque',"Ssasddd","","Section A",2,2,2
+
+    );
+  }
+
+
+
+
+  factory CustomerReportModel.fromMap(Map<String, dynamic> map) {
+    try {
+      return CustomerReportModel(
+        _parseString(map["ENQUIRY_ID"]),
+        _parseString(map["CUSTOMER_CATEGORY"]),
+        _parseString(map["BUILDING_NAME"]),
+        _parseString(map["BUILDING_ID"]),
+        _parseString(map["CUSTOMER_NAME"]),
+        _parseString(map["CUSTOMER_PHONE"]),
+        _parseString(map["CUSTOMER_ID"]),
+        _parseString(map["ROUTE_NUMBER"]),
+        _parseString(map["BUILDING_NUMBER"]),
+        _parseString(map["DND_STATUS"]),
+        _parseString(map["RECENTLY_ADDED"]),
+        _parseString(map["VACATION_STATUS"]),
+        _parseString(map["ENQUIRY_STATUS"]),
+        _parseString(map["FOLLOWUP_STATUS"]),
+        _parseString(map["ROOM_NUMBER"]),
+        _parseString(map["FLOOR"]),
+        _parseInt(map["REQUIRED_BOTTLES"]),
+        _parseInt(map["DSR_BOTTLES"]),
+        _parseDouble(map["CUSTOMER_PRICE"]),
+        (map["ENQUIRY_DATE"] as Timestamp?)?.toDate() ?? DateTime.now(),
+        (map["FOLLOWUP_DATE"] as Timestamp?)?.toDate() ?? DateTime.now(),
+        _parseString(map["WHATSAPP_NUMBER"]),
+        _parseString(map["DELIVERY_DAY"]),
+        _parseString(map["EMAIL_ID"]),
+        _parseString(map["LOCATION"]),
+        _parseString(map["STREET_NAME"]),
+        _parseString(map["MAIN_ROAD"]),
+        _parseString(map["ADDED_BY_NAME"]),
+        _parseString(map["SALESEXECUTIVE"]),
+        _parseDouble(map["LATITUDE"]), // Parse as double
+        _parseDouble(map["LONGITUDE"]), _parseString(map["ADDED_ADMIN_TYPE"]),
+        _parseString(map["REGION"]),
+        _parseString(map["LAND_MARK"]),
+        _parseString(map["ADDED_BY_NAME"]),// Parse as double
+        _parseString(map["REMARKS"]),
+        _parseString(map["SECTION"]),  _parseInt(map["REQUIRED_BOTTLES"]),
+        _parseInt(map["DSR_BOTTLES"]),  _parseInt(map["REQUIRED_BOTTLES"]),
+
+      );
+    } catch (e, st) {
+      debugPrint('map["CUSTOMER_ID"]: ${map["CUSTOMER_ID"]}');
+      debugPrint('EnquiryModel.fromMap error: $e\n$st');
+      return CustomerReportModel(
+          "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "",
+          0, 0, 0.0, DateTime.now(), DateTime.now(),
+          "", "", "", "", "", "", "", "", 0.0, 0.0,'','','','','','',0,0,0
+      );
+    }
+  }
+
+  static String _parseString(dynamic value) {
+    if (value == null) return '';
+    if (value is String) return value;
+    if (value is int || value is double) return value.toString();
+    return value.toString(); // Fallback for other types
+  }
+
+  static int _parseInt(dynamic value) {
+    if (value == null) return 0;
+    if (value is int) return value;
+    if (value is double) return value.toInt();
+    if (value is String) return int.tryParse(value) ?? 0;
+    return 0;
+  }
+
+  static double _parseDouble(dynamic value) {
+    if (value == null) return 0.0;
+    if (value is double) return value;
+    if (value is int) return value.toDouble();
+    if (value is String) return double.tryParse(value) ?? 0.0;
+    return 0.0;
+  }
+
+  Map<String, dynamic> toMap() {
+    return {
+      "ENQUIRY_ID": enquiryId,
+      "CUSTOMER_CATEGORY": customerCategory,
+      "BUILDING_NAME": buildingName,
+      "BUILDING_ID": buildingId,
+      "CUSTOMER_NAME": customerName,
+      "CUSTOMER_PHONE": customerPhone,
+      "CUSTOMER_ID": customerId,
+      "ROUTE_NUMBER": route,
+      "BUILDING_NUMBER": buildingNumber,
+      "DND_STATUS": dndStatus,
+      "RECENTLY_ADDED": recentlyAdded,
+      "VACATION_STATUS": vacationStatus,
+      "ENQUIRY_STATUS": enquiryStatus,
+      "FOLLOWUP_STATUS": followUpStatus,
+      "ROOM_NUMBER": roomNumber,
+      "FLOOR": floor,
+      "REQUIRED_BOTTLES": requiredBottles,
+      "DSR_BOTTLES": dsrBottles,
+      "CUSTOMER_PRICE": customerPrice,
+      "ENQUIRY_DATE": enquiryDate,
+      "FOLLOWUP_DATE": followUpDate,
+      'DEPOSIT_ BOTTLES':depositCount,
+      'FACILITY_BOTTLES':facilityCount,
+      'HOT_AND_COOL_DISPENSOR':hotAndCoolDispenserCount
+    };
+  }
+}

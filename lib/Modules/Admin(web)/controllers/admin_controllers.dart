@@ -60,6 +60,9 @@ class AdminProvider with ChangeNotifier {
     fetchAllPendingFOCForAdmin();
     fetchAllApprovedFOCForAdmin();
     getZonesForAdmin();
+    fetchCustomersReport();
+    fetchRegionsFromFirestore();
+    fetchAndAddSalesExecutiveNames();
 
 
     // Initialize FocusNodes
@@ -8900,4 +8903,526 @@ class AdminProvider with ChangeNotifier {
       );
     }
   }
+
+  ///reports functions
+///
+  List<CustomerReportModel>customersReportList=[];
+  List<CustomerReportModel>filterCustomersReportList=[];
+  bool isLoadingCustomersReport=false;
+  loadingCustomersOn(){
+    isLoadingCustomersReport=true;
+    notifyListeners();
+  }
+  loadingCustomersOff(){
+    isLoadingCustomersReport=false;
+    notifyListeners();
+  }
+  TextEditingController searchControllerforCustomerReport = TextEditingController();
+  void searchCustomerReport(String query) {
+    if (query.isEmpty) {
+      filterCustomersReportList = customersReportList;
+    } else {
+      filterCustomersReportList = customersReportList.where((report) {
+        final name = report.customerName.toLowerCase();
+        final id = report.customerId.toLowerCase();
+        final building = report.buildingName.toLowerCase();
+        final input = query.toLowerCase();
+
+        return name.contains(input) || id.contains(input) || building.contains(input);
+      }).toList();
+    }
+    notifyListeners();
+  }
+  TextEditingController dsrbottlecontroller = TextEditingController();
+  Future<void> fetchCustomersReport() async {
+    print("Loading customer report...");
+
+    try {
+      loadingCustomersOn();
+      customersReportList.clear();
+      filterCustomersReportList.clear();
+
+      final db = FirebaseFirestore.instance;
+
+      // 1. Fetch all bills once
+      final allBillsSnapshot = await db.collection("BILLS").get();
+      final allBills = allBillsSnapshot.docs.map((doc) => doc.data() as Map<String, dynamic>).toList();
+
+      // 2. Group bills by customer ID
+      final Map<String, List<Map<String, dynamic>>> groupedBills = {};
+      for (var bill in allBills) {
+        final customerId = bill["CUSTOMER_ID"];
+        if (customerId != null) {
+          groupedBills.putIfAbsent(customerId, () => []).add(bill);
+        }
+      }
+
+      // 3. Fetch customers
+      QuerySnapshot customerSnapshot = await db.collection("CUSTOMERS").get();
+
+      if (customerSnapshot.docs.isNotEmpty) {
+        print("Customer documents found: ${customerSnapshot.docs.length}");
+
+        for (var element in customerSnapshot.docs) {
+          try {
+            final map = element.data() as Map<String, dynamic>;
+            final customerId = element.id;
+
+            DateTime enquiryDate = DateTime.now();
+
+
+            if (map['ENQUIRY_DATE'] != null) {
+              enquiryDate = (map['ENQUIRY_DATE'] as Timestamp).toDate();
+            }
+            DateTime? followUpDate;
+            if (map['SALE_DATE'] is Timestamp) {
+              followUpDate = (map['SALE_DATE'] as Timestamp).toDate();
+            }
+
+
+            // 4. Count data from preloaded bill groups
+            final counts = _calculateBillCounts(groupedBills[customerId] ?? []);
+
+            customersReportList.add(CustomerReportModel(
+              map["ENQUIRY_ID"] ?? "",
+              map["CUSTOMER_CATEGORY"] ?? "",
+              map["BUILDING_NAME"] ?? "",
+              map["BUILDING_ID"] ?? "",
+              map["CUSTOMER_NAME"] ?? "",
+              map["CUSTOMER_PHONE"] ?? "",
+              customerId,
+              map["ROUTE_NUMBER"] ?? "",
+              map["BUILDING_NUMBER"] ?? "",
+              map["DND_STATUS"] ?? "",
+              map["RECENTLY_ADDED"] ?? "",
+              map["CUSTOMER_STATUS"] ?? "",
+              map["ENQUIRY_STATUS"] ?? '',
+              map["FOLLOWUP_STATUS"] ?? '',
+              map["ROOM_NUMBER"] ?? '',
+              map["FLOOR"] ?? '',
+              map["DSR_BOTTLES"] ?? 0,
+              map["DSR_BOTTLES"] ?? 0,
+              double.tryParse(map["CUSTOMER_PRICE"]?.toString() ?? "0") ?? 0.0,
+              enquiryDate,
+              followUpDate,
+              map["WHATSAPP_NUMBER"] ?? "",
+              map["DELIVERY_DAY"] ?? "",
+              map["EMAIL_ID"] ?? "",
+              map["LOCATION"] ?? "",
+              map["STREET_NAME"] ?? "",
+              map["MAIN_ROAD"] ?? "",
+              map["ADDED_BY_NAME"] ?? "",
+              "",
+              double.tryParse(map["LATITUDE"]?.toString() ?? "0") ?? 0.0,
+              double.tryParse(map["LONGITUDE"]?.toString() ?? "0") ?? 0.0,
+              map["ADDED_ADMIN_TYPE"] ?? "",
+              map["REGION"] ?? "",
+              map["LAND_MARK"] ?? "",
+              map["ADDED_BY_NAME"] ?? "",
+              map["REMARKS"] ?? "",
+              map["SECTION"] ?? "",
+              counts['depositCount'] ?? 0,
+              counts['facilityCount'] ?? 0,
+              counts['hotAndCoolDispenserCount'] ?? 0,
+
+            ));
+          } catch (e) {
+            print("❌ Error processing customer ${element.id}: $e");
+          }
+        }
+
+        filterCustomersReportList = List<CustomerReportModel>.from(customersReportList);
+        print("${filterCustomersReportList.length} customers fetched.");
+      } else {
+        print("No customer documents found.");
+      }
+
+      loadingCustomersOff();
+      notifyListeners();
+    } catch (e, stacktrace) {
+      print("Error in fetchCustomersReport: $e");
+      print(stacktrace);
+      loadingCustomersOff();
+    }
+  }
+
+
+  Map<String, int> _calculateBillCounts(List<Map<String, dynamic>> bills) {
+    int depositCount = 0;
+    int facilityCount = 0;
+    int hotAndCoolDispenserCount = 0;
+
+    for (var billMap in bills) {
+      if (billMap['PRODUCTS'] != null) {
+        Map<String, dynamic> productsMap =
+        Map<String, dynamic>.from(billMap['PRODUCTS']);
+
+        productsMap.forEach((key, value) {
+          if (value is Map<String, dynamic>) {
+            String plan = value["PLAN"]?.toString() ?? "";
+            int qty = int.tryParse(value["QUANTITY"]?.toString() ?? "0") ?? 0;
+
+            if (plan == "Fresh Hot & Cool Dispenser") {
+              hotAndCoolDispenserCount += qty;
+            }
+          }
+        });
+      }
+
+      if (billMap["FIVE_GALLON_BOTTLE"] != null) {
+        Map<String, dynamic> bottleMap =
+        Map<String, dynamic>.from(billMap["FIVE_GALLON_BOTTLE"]);
+
+        depositCount += (bottleMap["DEPOSIT"] as num?)?.toInt() ?? 0;
+        facilityCount += (bottleMap["FACILITY"] as num?)?.toInt() ?? 0;
+      }
+    }
+
+    return {
+      'depositCount': depositCount,
+      'facilityCount': facilityCount,
+      'hotAndCoolDispenserCount': hotAndCoolDispenserCount,
+    };
+  }
+  String selectedRegionForCustomerReport = 'Selected Region';
+  List<String> availableRoutes = [];
+  List<String> regionListForRepost = ['Selected Region'];
+
+  Future<void> fetchRegionsFromFirestore() async {
+    final snapshot = await FirebaseFirestore.instance.collection('REGIONS').get();
+
+    // Start with a default option
+    regionListForRepost = ['Selected Region'];
+
+    // Add all region names from the documents
+    for (var doc in snapshot.docs) {
+      final name = doc['REGION_NAME'] as String?;
+      if (name != null && name.isNotEmpty) {
+        regionListForRepost.add(name);
+      }
+    }
+
+    notifyListeners();
+  }
+  void onRegionChanged(String region) {
+    selectedRegionForCustomerReport = region;
+    fetchAndAddSalesExecutiveNames();
+    notifyListeners(); // ✅ This tells all listeners to rebuild
+    print('$selectedRegionForCustomerReport regionnnn');
+  }
+
+  String _selectedRouteNoForReport = 'Selected Route';
+
+  String get selectedRouteNoForReport => _selectedRouteNoForReport;
+
+  void setSelectedRouteForCustomerReport(String route) {
+    _selectedRouteNoForReport = route;
+    notifyListeners();
+  }
+  String selectedCustomerTypeForReport = 'Customer Type';
+
+
+
+  void setSelecteedCustomerTypeForCustomerReport(String type) {
+    selectedCustomerTypeForReport = type;
+    notifyListeners();
+  }
+
+  String selectedServiceDayForReport = 'Service Day';
+
+
+
+  void setSelecteedServiceDayForCustomerReport(String type) {
+    selectedServiceDayForReport = type;
+    notifyListeners();
+  }
+  String selectedCustomerStatusForReport = 'Active';
+
+
+
+  void setSelectedCustomerStatusForReport(String type) {
+    selectedCustomerStatusForReport = type;
+    notifyListeners();
+  }
+
+  List<String> options=[];
+  String selectedValueforreport='';
+  List<String> salesExecutiveNames = [];
+  void updateSelectedValue(String value) {
+    selectedValueforreport = value;
+    filterSalesExecutive();
+    notifyListeners();
+  }
+  Future<void> fetchAndAddSalesExecutiveNames() async {
+    try {
+      Query query = FirebaseFirestore.instance.collection('STAFF_DETAILS');
+
+
+      if (selectedRegionForCustomerReport != 'Selected Region' &&
+          selectedRegionForCustomerReport != 'All') {
+        query = query.where('STAFF_REGION', isEqualTo: selectedRegionForCustomerReport);
+      }
+
+
+      query = query.where('STAFF_JOB_ROLE', isEqualTo: 'Sales Executive');
+
+      final querySnapshot = await query.get();
+
+      salesExecutiveNames = [
+        'Sales Executive',
+        ...querySnapshot.docs
+            .map((doc) => doc['STAFF_NAME']?.toString() ?? '')
+            .where((name) => name.isNotEmpty)
+      ];
+      notifyListeners();
+      print('Filtered Sales Executives: $salesExecutiveNames');
+
+    } catch (e) {
+      print('Error fetching filtered sales executives: $e');
+      salesExecutiveNames = [];
+    }
+  }
+  DateTime? fromCustomerReportDate;
+  DateTime? toCustomerReportDate;
+
+  void selectFromDateCustomerReport(BuildContext context) async {
+    DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: fromCustomerReportDate ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime.now(),
+    );
+    if (picked != null) {
+      picked = DateTime(picked.year, picked.month, picked.day);
+      if (toCustomerReportDate != null && picked.isAfter(toCustomerReportDate!)) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('From date cannot be after To date')),
+        );
+        return;
+      }
+      fromCustomerReportDate = picked;
+      filterDate();
+      notifyListeners();
+    }
+  }
+
+  void selectToDateCustomerReport(BuildContext context) async {
+    DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: toCustomerReportDate ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime.now(),
+    );
+    if (picked != null) {
+      picked = DateTime(picked.year, picked.month, picked.day);
+      if (fromCustomerReportDate != null && picked.isBefore(fromCustomerReportDate!)) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('To date cannot be before From date')),
+        );
+        return;
+      }
+      toCustomerReportDate = picked;
+      filterDate();
+      notifyListeners();
+    }
+  }
+  void filterDate() {
+    filterCustomersReportList = customersReportList.where((order) {
+      bool dateMatch = true;
+
+      if ((fromCustomerReportDate != null || toCustomerReportDate != null) &&
+          order.followUpDate != null) {
+        final orderDate = DateTime(
+          order.followUpDate!.year,
+          order.followUpDate!.month,
+          order.followUpDate!.day,
+        );
+
+        final fromDate = fromCustomerReportDate ?? DateTime(2000);
+        final toDate = toCustomerReportDate ?? DateTime(2101);
+
+        dateMatch = !orderDate.isBefore(fromDate) && !orderDate.isAfter(toDate);
+      } else if (fromCustomerReportDate != null || toCustomerReportDate != null) {
+        dateMatch = false;
+      }
+
+      print("order: ${order.followUpDate}, match: $dateMatch");
+      return dateMatch;
+    }).toList();
+
+    print('Filtered count: ${filterCustomersReportList.length}');
+  }
+  void filterSalesExecutive() {
+    filterCustomersReportList = customersReportList.where((order) {
+      final salesExecutivematch  = selectedValueforreport == "Sales Executive" ||
+          ((order.salesman != null && order.salesman!.trim().isNotEmpty)
+              ? order.salesman!.trim().toLowerCase() == selectedValueforreport.toLowerCase()
+              : false);
+
+      return salesExecutivematch;
+    }).toList();
+
+    print('Filtered count: ${filterCustomersReportList.length}');
+  }
+  void filterCustomerReport() {
+    filterCustomersReportList = customersReportList.where((order) {
+      final statusmatch = selectedCustomerStatusForReport == "Active" ||
+          (order.vacationStatus?.trim().toLowerCase() ?? '') ==
+              selectedCustomerStatusForReport.toLowerCase();
+
+      final regionMatch = selectedRegionForCustomerReport == "All" ||
+          (order.region?.trim().toLowerCase() ?? '') ==
+              selectedRegionForCustomerReport.toLowerCase();
+
+      final dsrBottleMatch = dsrbottlecontroller == null ||
+          dsrbottlecontroller.text.trim().isEmpty ||
+          order.dsrBottles?.toString().trim() == dsrbottlecontroller.text.trim();
+
+      final servicedaysatus = selectedServiceDayForReport == "Service Day" ||
+          (order.serviceDay?.trim().toLowerCase() ?? '') ==
+              selectedServiceDayForReport.trim().toLowerCase();
+
+      final routeMatch = _selectedRouteNoForReport == null ||
+          _selectedRouteNoForReport.trim().isEmpty ||
+          (order.route?.trim().toLowerCase() ?? '') ==
+              _selectedRouteNoForReport.trim().toLowerCase();
+
+      final match = statusmatch &&
+          regionMatch &&
+          routeMatch &&
+          servicedaysatus &&
+          dsrBottleMatch;
+
+      if (match) {
+        print("✅ Matched Order - Name: ${order.customerName}");
+        print("  Status Match: $statusmatch");
+        print("  Region Match: $regionMatch");
+        print("  Route Match: $routeMatch");
+        print("  Service Day Match: $servicedaysatus");
+        print("  Bottle Match: $dsrBottleMatch");
+      }
+
+      return match;
+    }).toList();
+
+    print('🧮 Filtered orders count: ${filterCustomersReportList.length}');
+    notifyListeners();
+  }
+
+
+
+  void refreshCustomerReport(BuildContext context) {
+    onRegionChanged( 'Selected Region');
+    _selectedRouteNoForReport = 'Selected Route';
+    setSelectedCustomerStatusForReport( 'Active');
+    updateSelectedValue('Sales Executive');
+    setSelecteedServiceDayForCustomerReport('Service Day');
+    setSelecteedCustomerTypeForCustomerReport('Customer Type');
+    fromCustomerReportDate = null;
+    toCustomerReportDate = null;
+    searchControllerforCustomerReport.clear();
+    dsrbottlecontroller.clear();
+    fetchCustomersReport(
+
+    );
+    print('Refreshing with selectedCityRegion: $selectedCitys');
+    notifyListeners();
+  }
+  Future<void> downloadFilteredCustomerReportAsExcel() async {
+    final excel = Excel.createExcel(); // Create without default sheet
+    final customSheet = excel['Sheet1'];
+
+    // Title row
+    customSheet
+        .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 0))
+        .value = 'All Customers Report';
+
+    // Date filter row
+    customSheet
+        .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 1))
+        .value =
+    'Date Range: ${fromCustomerReportDate != null
+        ? '${DateFormat('dd/MM/yyyy').format(
+        fromCustomerReportDate!)} - ${DateFormat('dd/MM/yyyy').format(
+        toCustomerReportDate!)}'
+        : 'All Dates'}';
+
+    // Header row
+    final headers = [
+      'Date',
+      'Customer Name',
+      'Mobile Number',
+      'Region',
+      'Route',
+      'Enquiry Added By',
+      'Building Name',
+      'Building No',
+      'Floor No',
+      'Room No'
+    ];
+    for (var i = 0; i < headers.length; i++) {
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: i, rowIndex: 3))
+          .value = headers[i];
+    }
+
+    // Data rows
+    var row = 4;
+    for (var settlement in filterCustomersReportList) {
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: row))
+          .value = settlement.followUpDate != null
+          ? DateFormat('dd/MM/yyyy').format(settlement.followUpDate!)
+          : '';
+
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: row))
+          .value = settlement.customerName;
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row))
+          .value = settlement.customerPhone;
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 3, rowIndex: row))
+          .value = settlement.region;
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 4, rowIndex: row))
+          .value = settlement.route;
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 5, rowIndex: row))
+          .value = settlement.addedBy;
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 6, rowIndex: row))
+          .value = settlement.buildingName;
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 7, rowIndex: row))
+          .value = settlement.buildingNumber;
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 8, rowIndex: row))
+          .value = settlement.floor;
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 9, rowIndex: row))
+          .value = settlement.roomNumber;
+      row++;
+    }
+
+    try {
+      final bytes = excel.save();
+      if (kIsWeb && bytes != null) {
+        final blob = html.Blob([bytes],
+            'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+        final url = html.Url.createObjectUrlFromBlob(blob);
+        final anchor = html.AnchorElement(href: url)
+          ..setAttribute("download", "allcustomers_report.xlsx")
+          ..click();
+        html.Url.revokeObjectUrl(url);
+      } else if (bytes != null) {
+        // Handle non-web platforms (e.g., save to local storage or share)
+        // Example: await File('enquiry_report.xlsx').writeAsBytes(bytes);
+      }
+    } catch (e) {
+      print('Error generating Excel: $e');
+      // Optionally notify user of the error (e.g., via a snackbar or dialog)
+    }
+  }
+
 }

@@ -584,11 +584,6 @@ class RouteListManager extends StatelessWidget {
 
                                   if (item.routeNumber != null) {
 
-                                    String routeNumber = item.routeNumber ?? "";
-                                    SharedPreferences prefs = await SharedPreferences.getInstance();
-                                    await prefs.setString('staffRouteForPass', routeNumber);
-                                    print("Passing Route Number: $routeNumber");
-
                                     value3.fetchRouteStocks(item.routeNumber ?? "");
                                     value3. fetchDamageData(item.routeNumber ?? "");
                                     value4.getOperatorSpecialOrders(item.routeNumber ?? "");

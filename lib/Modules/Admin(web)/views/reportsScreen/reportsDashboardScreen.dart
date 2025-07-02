@@ -22,9 +22,15 @@ import 'package:riviere/Modules/Admin(web)/views/reportsScreen/shiftedCustomersR
 import 'package:riviere/Modules/Admin(web)/views/reportsScreen/storeReportScreen.dart';
 import 'package:riviere/Modules/Admin(web)/widgets/sideBar.dart';
 
+import '../../controllers/admin_controllers.dart';
+
 class ReportsDashboardScreen extends StatelessWidget {
   final List<Widget> sections = [
-    AllCustomersScreen(),
+    Consumer<AdminProvider>(builder: (context, adminPro, child) {
+      // adminPro.searchControllerforCustomerReport.clear();
+        return AllCustomersScreen();
+      }
+    ),
     ServiceAgreementReportScreen(),
     CompanyAdjustmentReportScreen(),
     CustomerConsumptionReportScreen(),

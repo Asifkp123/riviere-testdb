@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Widgets/appbarWidgets/appbar_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../Constants/SizedBox.dart';
 import '../../../Constants/fontSize.dart';
@@ -49,60 +50,6 @@ class DailyfinalclosingscreenForRoute extends StatelessWidget {
 
     return Consumer<DbProviderForStoreOperator>(
         builder: (context1,value,child) {
-          List<Map<String, dynamic>> fiveGallonLoadingList = [];
-          List<Map<String, dynamic>> fiveGallonUnloadingList = [];
-          fiveGallonLoadingList = value.fiveGallonLoadingListForRoute;
-          fiveGallonUnloadingList = value.fiveGallonUnloadingListForRoute;
-
-
-
-          List<String> getAllUniqueProductNames(List<Map<String, dynamic>> list1, List<Map<String, dynamic>> list2) {
-            Set<String> productNames = {};
-
-            for (var item in list1) {
-              productNames.add(item["productName"]);
-            }
-
-            for (var item in list2) {
-              productNames.add(item["productName"]);
-            }
-
-            return productNames.toList();
-          }
-
-          // Get all unique pet bottle product names
-          List<String> allPetBottleProducts = getAllUniqueProductNames(
-              value.petBottlesLoadingListForRoute,
-              value.petBottlesUnloadingListForRoute
-          );
-
-          // Get all unique accessory product names
-          List<Map<String, dynamic>> totalAccessoriesStock =
-          value.calculateTotalStockForDailyClosingRoute(
-              value.accessoriesLoadingListForRoute,
-              value.accessoriesUnloadingListForRoute
-          );
-
-          List<String> getAllUniqueAccessoryNames(List<Map<String, dynamic>> list1, List<Map<String, dynamic>> list2) {
-            Set<String> productNames = {};
-
-            for (var item in list1) {
-              productNames.add(item["productName"]);
-            }
-
-            for (var item in list2) {
-              productNames.add(item["productName"]);
-            }
-
-            return productNames.toList();
-          }
-
-
-          List<String> allAccessoryProducts = getAllUniqueAccessoryNames(
-              value.accessoriesLoadingListForRoute,
-              value.accessoriesUnloadingListForRoute
-          );
-
           return Scaffold(
               backgroundColor: whiteF7F7,
               appBar: Appbar_Widget(
@@ -135,11 +82,18 @@ class DailyfinalclosingscreenForRoute extends StatelessWidget {
                     context: context,
                     builder: (context) =>
                         AlertBox_ProcessCompletedForStoreOperator(
-                          onCancel: () {
-                            callNext(NavBar_storeOparator(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,regionId: '',), context);
+                          onCancel: ()async {
+                            SharedPreferences prefs = await SharedPreferences.getInstance();
+
+                            String? operatorRegionId = prefs.getString('operatorRegionId');
+
+                            callNext(NavBar_storeOparator(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,regionId: operatorRegionId??'',), context);
                           },
                           onConfirm: () async {
-                            // Show loading indicator
+                            SharedPreferences prefs = await SharedPreferences.getInstance();
+
+                            String? operatorRegionId = prefs.getString('operatorRegionId');
+
                             showDialog(
                               context: context,
                               barrierDismissible: false,
@@ -161,7 +115,7 @@ class DailyfinalclosingscreenForRoute extends StatelessWidget {
                               Navigator.of(context).pop();
 
                               Future.delayed(Duration(milliseconds: 500), () {
-                                callNextReplacement(NavBar_storeOparator(addedByName: addedByName,addedById: addedById,addedByPhone: addedByPhone,regionId: '',), context);
+                                callNextReplacement(NavBar_storeOparator(addedByName: addedByName,addedById: addedById,addedByPhone: addedByPhone,regionId: operatorRegionId??"",), context);
                               });
                             } catch (e) {
                               // Close loading dialog

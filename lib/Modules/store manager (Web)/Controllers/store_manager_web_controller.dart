@@ -841,6 +841,7 @@ class StoreManagerWebProvider with ChangeNotifier {
     loadingFiveGallonBottleController.clear();
     loadingFiveGallonBottleController.clear();
     unloadedEmptyFiveGallonBottleController.clear();
+    unloadedFiveGallonBottleController.clear();
 
     for (var product in warehouseLoadedList) {
       product.controller.clear();
@@ -6632,13 +6633,14 @@ class StoreManagerWebProvider with ChangeNotifier {
         String productId = productData['PRODUCT_ID'] ?? '';
         String productName = productData['NAME'] ?? '';
         String productCategory = productData['PRODUCT_CATEGORY_NAME'] ?? '';
+        String productImage = productData['PRODUCT_IMAGE'] ?? '';
         int stock = productData['STOCK'] ?? 0;
-
         Map<String, dynamic> productInfo = {
           'productId': productId,
           'productName': productName,
           'quantity': stock,
           'category': productCategory,
+          'imageUrl': productImage,
         };
 
         if (productCategory == "Pet Bottles") {

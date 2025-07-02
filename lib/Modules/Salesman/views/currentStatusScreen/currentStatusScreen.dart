@@ -20,18 +20,18 @@ import 'couponBookReport.dart';
 
 class CurrentStatusScreen extends StatelessWidget {
   CurrentStatusScreen({super.key});
-  List<String> PetBottlesImages = [
-    "assets/petBottles/petBottle.png",
-    "assets/petBottles/petBottle.png",
-    "assets/petBottles/petBottle.png",
-    "assets/petBottles/petBottle.png",
-  ];
-  List PetNames = [
-    "220 ml x 1 Carton",
-    "330 ml x 24 Pcs",
-    "500 ml x 24 Pcs",
-    "1.5 Ltr x 12 Pcs",
-  ];
+  // List<String> PetBottlesImages = [
+  //   "assets/petBottles/petBottle.png",
+  //   "assets/petBottles/petBottle.png",
+  //   "assets/petBottles/petBottle.png",
+  //   "assets/petBottles/petBottle.png",
+  // ];
+  // List PetNames = [
+  //   "220 ml x 1 Carton",
+  //   "330 ml x 24 Pcs",
+  //   "500 ml x 24 Pcs",
+  //   "1.5 Ltr x 12 Pcs",
+  // ];
   List<double> scales = [
     3,
     2.6,
@@ -100,7 +100,7 @@ class CurrentStatusScreen extends StatelessWidget {
                         CrossAxisAlignment.start,
                         children: [
 
-                          SizedBox(
+                          const SizedBox(
                             height: 13,
                           ),
 
@@ -228,7 +228,7 @@ class CurrentStatusScreen extends StatelessWidget {
                                                   FittedBox(
                                                     child: Text_Widget(
                                                       text:
-                                                      '${driverPro.totalDamagedCount}',
+                                                      '${driverPro.totalDamagedCountHome}',
                                                       fontSize: font14,
                                                       fontweight: wt600,
                                                       color: whiteFFFF,
@@ -253,7 +253,7 @@ class CurrentStatusScreen extends StatelessWidget {
                               ],
                             ),
                           ),
-                          SizedBox(
+                          const SizedBox(
                             height: 20,
                           ),
 
@@ -286,6 +286,7 @@ class CurrentStatusScreen extends StatelessWidget {
                                       margin: EdgeInsets.only(right: 10),
                                       padding: EdgeInsets.all(3),
                                       decoration: BoxDecoration(
+
                                         borderRadius: BorderRadius.circular(10),
                                         boxShadow: const [
                                           BoxShadow(
@@ -296,10 +297,10 @@ class CurrentStatusScreen extends StatelessWidget {
                                         ],
                                         color: whiteFFFF,
                                       ),
-                                      child:
-                                      Image.asset('assets/petBottles/petBottle.png',scale: 3,
-                                        // scale: scales[index]
-                                      ),
+                                      child:Image.network(petBottle.productImage)
+                                      // Image.asset('assets/petBottles/petBottle.png',scale: 3,
+                                      //   // scale: scales[index]
+                                      // ),
                                     ),
                                     Text_Widget(
                                       text: petBottle.name,
@@ -321,7 +322,7 @@ class CurrentStatusScreen extends StatelessWidget {
                             fontSize: font14,
                             fontweight: wt600,
                           ),
-                          SizedBox(
+                          const SizedBox(
                             height: 13,
                           ),
                           ListView.builder(
@@ -333,7 +334,7 @@ class CurrentStatusScreen extends StatelessWidget {
                               return Container(
                                 padding: const EdgeInsets.symmetric(
                                     vertical: 10, horizontal: 10),
-                                margin: EdgeInsets.symmetric(
+                                margin: const EdgeInsets.symmetric(
                                     horizontal: 3, vertical: 8),
                                 width: width / 1.1,
                                 decoration: BoxDecoration(
@@ -358,10 +359,11 @@ class CurrentStatusScreen extends StatelessWidget {
                                         ],
                                         color: whiteFFFF,
                                       ),
-                                      child: Image(
-                                        image:
-                                        AssetImage("assets/petBottles/petBottle.png",),
-                                      ),
+                                      // child: Image(
+                                      //   image:
+                                      //   AssetImage("assets/petBottles/petBottle.png",),
+                                      // ),
+                                        child:Image.network(accessory.productImage)
                                     ),
                                     Text_Widget(
                                       text: accessory.name,
@@ -378,7 +380,7 @@ class CurrentStatusScreen extends StatelessWidget {
                               );
                             },
                           ),
-                          SizedBox(
+                          const SizedBox(
                             height: 20,
                           ),
                           Text_Widget(
@@ -386,7 +388,7 @@ class CurrentStatusScreen extends StatelessWidget {
                             fontSize: font14,
                             fontweight: wt600,
                           ),
-                          SizedBox(
+                          const SizedBox(
                             height: 13,
                           ),
                           ListView.builder(
@@ -398,7 +400,7 @@ class CurrentStatusScreen extends StatelessWidget {
                               return Container(
                                 padding: const EdgeInsets.symmetric(
                                     vertical: 10, horizontal: 10),
-                                margin: EdgeInsets.symmetric(
+                                margin: const EdgeInsets.symmetric(
                                     horizontal: 3, vertical: 8),
                                 width: width / 1.1,
                                 decoration: BoxDecoration(
@@ -423,10 +425,11 @@ class CurrentStatusScreen extends StatelessWidget {
                                         ],
                                         color: whiteFFFF,
                                       ),
-                                      child: Image(
-                                        image:
-                                        AssetImage("assets/petBottles/petBottle.png",),
-                                      ),
+                                        child:Image.network(otherItem.productImage)
+                                      // child: Image(
+                                      //   image:
+                                      //   AssetImage("assets/petBottles/petBottle.png",),
+                                      // ),
                                     ),
                                     Text_Widget(
                                       text: otherItem.name,

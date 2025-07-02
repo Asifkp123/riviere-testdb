@@ -14,6 +14,9 @@ import 'package:riviere/Modules/SalesManager/Widgets/custom_autocomplete_search.
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/pagination_provider.dart';
 
+import '../../controllers/admin_controllers.dart';
+import '../../models/adminModels.dart';
+
 class AllCustomersScreen extends StatelessWidget {
   AllCustomersScreen({super.key});
 
@@ -41,183 +44,34 @@ class AllCustomersScreen extends StatelessWidget {
     'Active Date',
     'Deposit Gallon Bottle',
     'Facility Gallon Bottle',
-    'Sale Gallon Bottle',
+
     'Facility Hot & Cool Dispenser',
-    'Facility Bottle Rack'
+
   ];
-  List<List<String>> rowDataForCustomerConsumption = [
-    [
-      'Dubai',
-      'Route-101',
-      'Residential',
-      'John Doe',
-      'CUST001',
-      '0501234567',
-      'Monday',
-      '5',
-      'Sheikh Zayed Road, Dubai',
-      'Skyview Residency',
-      '83',
-      '2',
-      '101',
-      '01/01/2023',
-      '2',
-      '3',
-      '4',
-      '1',
-      '1'
-    ],
-    [
-      'Abu Dhabi',
-      'Route-102',
-      'Commercial',
-      'Bob Williams',
-      'CUST002',
-      '0502345678',
-      'Tuesday',
-      '6',
-      '456 Elm St',
-      'Building B',
-      '10',
-      '5',
-      '202',
-      '02/01/2023',
-      '3',
-      '4',
-      '5',
-      '2',
-      '2'
-    ],
-    [
-      'Al Ain',
-      'Route-103',
-      'Residential',
-      'Charlie Harris',
-      'CUST003',
-      '0503456789',
-      'Wednesday',
-      '7',
-      '789 Pine St',
-      'Building C',
-      '10',
-      '8',
-      '303',
-      '03/01/2023',
-      '4',
-      '5',
-      '6',
-      '3',
-      '3'
-    ],
-    [
-      'Ajman',
-      'Route-104',
-      'Commercial',
-      'Diana Clark',
-      'CUST004',
-      '0504567890',
-      'Thursday',
-      '8',
-      '101 Maple St',
-      'Building D',
-      '10',
-      '12',
-      '404',
-      '04/01/2023',
-      '5',
-      '6',
-      '7',
-      '4',
-      '4'
-    ],
-    [
-      'Sharjah',
-      'Route-105',
-      'Residential',
-      'Eve Robinson',
-      'CUST005',
-      '0505678901',
-      'Friday',
-      '9',
-      '202 Oak St',
-      'Building E',
-      '10',
-      '6',
-      '505',
-      '05/01/2023',
-      '6',
-      '7',
-      '8',
-      '5',
-      '5'
-    ],
-    [
-      'Dubai',
-      'Route-106',
-      'Commercial',
-      'Frank Wright',
-      'CUST006',
-      '0506789012',
-      'Saturday',
-      '10',
-      '303 Birch St',
-      'Building F',
-      '10',
-      '7',
-      '606',
-      '06/01/2023',
-      '7',
-      '8',
-      '9',
-      '6',
-      '6'
-    ],
-    [
-      'Abu Dhabi',
-      'Route-107',
-      'Residential',
-      'Grace Adams',
-      'CUST007',
-      '0507890123',
-      'Sunday',
-      '11',
-      '404 Cedar St',
-      'Building G',
-      '10',
-      '9',
-      '707',
-      '07/01/2023',
-      '8',
-      '9',
-      '10',
-      '7',
-      '7'
-    ],
-    [
-      'Al Ain',
-      'Route-108',
-      'Commercial',
-      'Hannah Carter',
-      'CUST008',
-      '0508901234',
-      'Monday',
-      '12',
-      '505 Spruce St',
-      'Building H',
-      '10',
-      '11',
-      '808',
-      '08/01/2023',
-      '9',
-      '10',
-      '11',
-      '8',
-      '8'
-    ],
-  ];
+
 
   Widget _buildDataTable(
       List<String> columns, List<List<String>> rows, BuildContext context) {
+
+
+      if (rows.isEmpty) {
+        return SizedBox(
+          width: double.infinity,
+          child: Center(
+            child: Padding(
+              padding: const EdgeInsets.all(20.0),
+              child: Text(
+                'No Data Found',
+                style: TextStyle(
+                  fontSize: 16,
+                  color: Colors.grey[600],
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ),
+          ),
+        );
+      }
     final paginationProvider = Provider.of<PaginationProvider>(context);
     final paginatedRows = paginationProvider.getPaginatedData(rows);
 
@@ -407,6 +261,7 @@ class AllCustomersScreen extends StatelessWidget {
     final sidebarProvider =
         Provider.of<DashboardScreenProviderForAdmin>(context);
     final homeProvider = Provider.of<AdminProviderTwo>(context);
+    final adminPro = Provider.of<AdminProvider>(context);
     return Scaffold(
       backgroundColor: const Color(0xFFF4F4F4),
       body: SingleChildScrollView(
@@ -494,7 +349,11 @@ class AllCustomersScreen extends StatelessWidget {
                               ),
                             ],
                           ),
-                          child: const TextField(
+                          child:  TextField(
+                            controller: adminPro.searchControllerforCustomerReport,
+                            onChanged: (val) {
+                              adminPro.searchCustomerReport(val);
+                            },
                             decoration: InputDecoration(
                               fillColor: whiteFFFF,
                               filled: true,
@@ -537,7 +396,7 @@ class AllCustomersScreen extends StatelessWidget {
                                 flex: 1,
                                 child: InkWell(
                                   onTap: () {
-                                    homeProvider.selectFromDate(context);
+                                    adminPro.selectFromDateCustomerReport(context);
                                   },
                                   child: Container(
                                     padding: const EdgeInsets.symmetric(
@@ -560,8 +419,9 @@ class AllCustomersScreen extends StatelessWidget {
                                           MainAxisAlignment.spaceAround,
                                       children: [
                                         Text(
-                                          homeProvider
-                                              .formattedSelectedFromDate,
+                                          adminPro.fromCustomerReportDate != null
+                                              ? DateFormat('dd-MM-yyyy').format(adminPro.fromCustomerReportDate!)
+                                              : 'Select Date',
                                           style: TextStyle(
                                             fontSize: 15,
                                           ),
@@ -583,7 +443,7 @@ class AllCustomersScreen extends StatelessWidget {
                                 flex: 1,
                                 child: InkWell(
                                   onTap: () {
-                                    homeProvider.selectToDate(context);
+                                    adminPro.selectToDateCustomerReport(context);
                                   },
                                   child: Container(
                                     padding: const EdgeInsets.symmetric(
@@ -606,7 +466,9 @@ class AllCustomersScreen extends StatelessWidget {
                                           MainAxisAlignment.spaceAround,
                                       children: [
                                         Text(
-                                          homeProvider.formattedSelectedToDate,
+                                          adminPro.toCustomerReportDate != null
+                                              ? DateFormat('dd-MM-yyyy').format(adminPro.toCustomerReportDate!)
+                                              : 'Select Date',
                                           style: TextStyle(
                                             fontSize: 15,
                                           ),
@@ -639,16 +501,9 @@ class AllCustomersScreen extends StatelessWidget {
                                       ],
                                     ),
                                     child: DropdownButtonExample(
-                                      options: [
-                                        'Selected Region',
-                                        'All',
-                                        'Dubai',
-                                        'Sharjah',
-                                        'Al Ain',
-                                        'Ajman',
-                                        'Abu Dhabi'
-                                      ],
+                                      options: adminPro.regionListForRepost,
                                       initialValue: 'Selected Region',
+                                      onChanged: (region) => adminPro.onRegionChanged(region),
                                     ),
                                   )),
                               SizedBox(width: 16.0),
@@ -667,21 +522,26 @@ class AllCustomersScreen extends StatelessWidget {
                                       ],
                                     ),
                                     child: CustomAutocomplete(
+                                      key: ValueKey(
+                                          adminPro.selectedRegionForCustomerReport),
                                       showTitle: false,
                                       title: "",
-                                      hintText: "Select Route",
-                                      options: const [
-                                        '101',
-                                        '102',
-                                        '103',
-                                        '104',
-                                        '105',
-                                        '106'
-                                      ],
-                                      onSelected: (String selection) {},
+                                      hintText: "Select Routes",
+                                      hintTextSize: 16,
+                                      options: adminPro.getRoutesByRegion(
+                                          context,
+                                          adminPro.selectedRegionForCustomerReport),
+                                      onSelected: (String? selection) {
+                                        if (selection != null) {
+                                          adminPro.setSelectedRouteForCustomerReport(
+                                              selection);
+                                          print('Selected Route: $selection');
+                                        }
+                                      },
                                       borderRadius: 30,
-                                      borderColor: grey,
-                                    ),
+                                      borderColor: grey9B9B,
+                                      showShadow: true,
+                                    )
                                   )),
                             ],
                           ),
@@ -691,64 +551,79 @@ class AllCustomersScreen extends StatelessWidget {
                         // Expanded(flex: 2, child: SizedBox()),
                         Row(
                           children: [
-                            Container(
-                              padding: EdgeInsets.symmetric(
-                                  vertical: 12, horizontal: 15),
-                              decoration: BoxDecoration(
-                                  color: blue3F9D,
-                                  borderRadius: BorderRadius.circular(27)),
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Icon(
-                                    Icons.search,
-                                    color: whiteFFFF,
-                                  ),
-                                  sizedBoxWT5,
-                                  Text_Widget(
-                                    text: 'Search',
-                                    fontSize: 15,
-                                    fontweight: FontWeight.w500,
-                                    color: whiteF4F4,
-                                  )
-                                ],
+                            InkWell(
+                              onTap: (){
+                                adminPro.filterCustomerReport();
+                              },
+                              child: Container(
+                                padding: EdgeInsets.symmetric(
+                                    vertical: 12, horizontal: 15),
+                                decoration: BoxDecoration(
+                                    color: blue3F9D,
+                                    borderRadius: BorderRadius.circular(27)),
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Icon(
+                                      Icons.search,
+                                      color: whiteFFFF,
+                                    ),
+                                    sizedBoxWT5,
+                                    Text_Widget(
+                                      text: 'Search',
+                                      fontSize: 15,
+                                      fontweight: FontWeight.w500,
+                                      color: whiteF4F4,
+                                    )
+                                  ],
+                                ),
                               ),
                             ),
                             const SizedBox(width: 10.0),
-                            Container(
-                                height: 50,
-                                width: 50,
-                                padding: EdgeInsets.all(10),
-                                decoration: BoxDecoration(
-                                  border: Border.all(color: grey),
-                                  shape: BoxShape.circle,
-                                ),
-                                child: Center(
-                                  child: Icon(
-                                    Icons.replay,
-                                    size: 30,
-                                    color: black0000,
+                            InkWell(
+                              onTap: (){
+                                adminPro.refreshCustomerReport(context);
+                              },
+                              child: Container(
+                                  height: 50,
+                                  width: 50,
+                                  padding: EdgeInsets.all(10),
+                                  decoration: BoxDecoration(
+                                    border: Border.all(color: grey),
+                                    shape: BoxShape.circle,
                                   ),
-                                )),
+                                  child: Center(
+                                    child: Icon(
+                                      Icons.replay,
+                                      size: 30,
+                                      color: black0000,
+                                    ),
+                                  )),
+                            ),
                           ],
                         ),
                         sizedBoxWT10,
-                        Container(
-                          padding: EdgeInsets.symmetric(
-                              vertical: 12, horizontal: 12),
-                          decoration: BoxDecoration(
-                              color: whiteFFFF,
-                              borderRadius: BorderRadius.circular(30),
-                              border: Border.all(color: blue3F9D)),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Image.asset(
-                                'assets/icons/excel.png',
-                                scale: 4,
-                                color: blue3F9D,
-                              ),
-                            ],
+                        InkWell(
+                          onTap: (){
+                            adminPro.downloadFilteredCustomerReportAsExcel();
+                          },
+                          child: Container(
+                            padding: EdgeInsets.symmetric(
+                                vertical: 12, horizontal: 12),
+                            decoration: BoxDecoration(
+                                color: whiteFFFF,
+                                borderRadius: BorderRadius.circular(30),
+                                border: Border.all(color: blue3F9D)),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Image.asset(
+                                  'assets/icons/excel.png',
+                                  scale: 4,
+                                  color: blue3F9D,
+                                ),
+                              ],
+                            ),
                           ),
                         ),
                       ],
@@ -759,187 +634,169 @@ class AllCustomersScreen extends StatelessWidget {
                   Padding(
                     padding: const EdgeInsets.only(
                         left: 16.0, bottom: 16.0, right: 16.0),
-                    child: Row(
-                      children: [
-                        Container(
-                          width: 200,
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(30),
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.grey.withOpacity(0.5),
-                                spreadRadius: 1,
-                                blurRadius: 2,
-                                offset: const Offset(0, 1),
-                              ),
-                            ],
-                          ),
-                          child: DropdownButtonExample(
-                            options: [
-                              'Customer Type',
-                              'Residence Customer',
-                              'Corporate customer',
-                              'Watch Man',
-                              'Shop',
-                            ],
-                            initialValue: 'Customer Type',
-                          ),
-                        ),
-                        sizedBoxWT10,
-                        Container(
-                          width: 200,
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(30),
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.grey.withOpacity(0.5),
-                                spreadRadius: 1,
-                                blurRadius: 2,
-                                offset: const Offset(0, 1),
-                              ),
-                            ],
-                          ),
-                          child: DropdownButtonExample(
-                            options: [
-                              'Service Day',
-                              'Monday',
-                              'Tuesday',
-                              'Wednesday',
-                              'Thursday',
-                              'Saturday',
-                              'Sunday',
-                            ],
-                            initialValue: 'Service Day',
-                          ),
-                        ),
-                        sizedBoxWT10,
-                        Container(
-                          width: 200,
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(30),
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.grey.withOpacity(0.5),
-                                spreadRadius: 1,
-                                blurRadius: 2,
-                                offset: const Offset(0, 1),
-                              ),
-                            ],
-                          ),
-                          child: DropdownButtonExample(
-                            options: [
-                              'Active',
-                              'Inactive',
-                              'Re Active',
-                            ],
-                            initialValue: 'Active',
-                          ),
-                        ),
-                        sizedBoxWT10,
-                        Container(
-                          width: 200,
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(30),
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.grey.withOpacity(0.5),
-                                spreadRadius: 1,
-                                blurRadius: 2,
-                                offset: const Offset(0, 1),
-                              ),
-                            ],
-                          ),
-                          child: DropdownButtonExample(
-                            options: [
-                              'Sales Executive',
-                              'John Doe',
-                              'Jane Smith',
-                              'Michael Brown',
-                              'Emily Davis',
-                              'Chris Green',
-                              'David Wilson',
-                              'Patricia White',
-                              'Daniel Martinez',
-                              'Linda Lewis',
-                              'Paul Walker',
-                            ],
-                            initialValue: 'Sales Executive',
-                          ),
-                        ),
-                        sizedBoxWT10,
-                        Container(
-                          width: 200,
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(30),
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.grey.withOpacity(0.5),
-                                spreadRadius: 1,
-                                blurRadius: 2,
-                                offset: const Offset(0, 1),
-                              ),
-                            ],
-                          ),
-                          child: DropdownButtonExample(
-                            options: [
-                              'Salesman',
-                              'George King',
-                              'Sarah Hall',
-                              'Henry Scott',
-                              'Laura Young',
-                              'Irene Baker',
-                              'Kevin Nelson',
-                              'Jackie Perez',
-                              'Louis Turner',
-                              'Karen Roberts',
-                              'Mark Phillips',
-                              'Jackie Evans'
-                            ],
-                            initialValue: 'Salesman',
-                          ),
-                        ),
-                        sizedBoxWT10,
-                        Container(
-                          width: 200,
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(30),
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.grey.withOpacity(0.5),
-                                spreadRadius: 1,
-                                blurRadius: 2,
-                                offset: const Offset(0, 1),
-                              ),
-                            ],
-                          ),
-                          child: TextField(
-                            inputFormatters: [
-                              FilteringTextInputFormatter.digitsOnly
-                            ],
-                            maxLength: 6,
-                            decoration: InputDecoration(
-                              fillColor: whiteFFFF,
-                              filled: true,
-                              hintText: 'DSR Bottles',
-                              counterText: '',
-                              border: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(30.0),
-                                borderSide: BorderSide(color: Colors.grey),
-                              ),
-                              enabledBorder: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(30.0),
-                                borderSide: BorderSide(color: Colors.grey),
-                              ),
-                              focusedBorder: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(30.0),
-                                borderSide: BorderSide(color: Colors.grey),
-                              ),
+                    child: SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      child: Row(
+                        children: [
+                          Container(
+                            width: 200,
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(30),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.grey.withOpacity(0.5),
+                                  spreadRadius: 1,
+                                  blurRadius: 2,
+                                  offset: const Offset(0, 1),
+                                ),
+                              ],
                             ),
-                            keyboardType: TextInputType.phone,
+                            child: DropdownButtonExample(
+                              options: [
+                                'Customer Type',
+                                'Residency Customer',
+                                'Corporate Customer',
+                                'Watchman',
+                                'shop',
+                              ],
+                              initialValue: 'Customer Type',
+                        onChanged: (String? selection) {
+                     if (selection != null) {
+                           adminPro.setSelecteedCustomerTypeForCustomerReport(
+                            selection);
+                          print('Selected type: $selection');
+                           }}
+                            ),
                           ),
-                        ),
-                        sizedBoxWT10,
-                      ],
+                          sizedBoxWT10,
+                          Container(
+                            width: 200,
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(30),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.grey.withOpacity(0.5),
+                                  spreadRadius: 1,
+                                  blurRadius: 2,
+                                  offset: const Offset(0, 1),
+                                ),
+                              ],
+                            ),
+                            child: DropdownButtonExample(
+                              options: [
+                                'Service Day',
+                                'Monday',
+                                'Tuesday',
+                                'Wednesday',
+                                'Thursday',
+                                'Saturday',
+                                'Sunday',
+                              ],
+                              initialValue: 'Service Day',
+                              onChanged: (String? selection) {
+                                 if (selection != null) {
+                          adminPro.setSelecteedServiceDayForCustomerReport(
+                            selection);
+                                    print('Selected Route: $selection');
+                                }}
+                            ),
+                          ),
+                          sizedBoxWT10,
+                          Container(
+                            width: 200,
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(30),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.grey.withOpacity(0.5),
+                                  spreadRadius: 1,
+                                  blurRadius: 2,
+                                  offset: const Offset(0, 1),
+                                ),
+                              ],
+                            ),
+                            child: DropdownButtonExample(
+                              options: [
+                                'Active',
+                                'Inactive',
+                                'Re Active',
+                              ],
+                              initialValue: 'Active',
+                                onChanged: (String? selection) {
+                                  if (selection != null) {
+                                    adminPro.setSelectedCustomerStatusForReport(
+                                        selection);
+                                    print('Selected type: $selection');
+                                  }}
+                            ),
+                          ),
+                          sizedBoxWT10,
+                          Consumer<AdminProvider>(
+                              builder: (context, adminPro, _) {
+                              return Container(
+                                width: 200,
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(30),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: Colors.grey.withOpacity(0.5),
+                                      spreadRadius: 1,
+                                      blurRadius: 2,
+                                      offset: const Offset(0, 1),
+                                    ),
+                                  ],
+                                ),
+                                child: DropdownButtonReportExample(
+                               initialValue: 'Sales Executive',
+                                ),
+                              );
+                            }
+                          ),
+
+                          sizedBoxWT10,
+                          Container(
+                            width: 200,
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(30),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.grey.withOpacity(0.5),
+                                  spreadRadius: 1,
+                                  blurRadius: 2,
+                                  offset: const Offset(0, 1),
+                                ),
+                              ],
+                            ),
+                            child: TextField(
+                               controller: adminPro.dsrbottlecontroller,
+                              inputFormatters: [
+                                FilteringTextInputFormatter.digitsOnly
+                              ],
+                              maxLength: 6,
+                              decoration: InputDecoration(
+                                fillColor: whiteFFFF,
+                                filled: true,
+                                hintText: 'DSR Bottles',
+                                counterText: '',
+                                border: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(30.0),
+                                  borderSide: BorderSide(color: Colors.grey),
+                                ),
+                                enabledBorder: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(30.0),
+                                  borderSide: BorderSide(color: Colors.grey),
+                                ),
+                                focusedBorder: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(30.0),
+                                  borderSide: BorderSide(color: Colors.grey),
+                                ),
+                              ),
+                              keyboardType: TextInputType.phone,
+                            ),
+                          ),
+                          sizedBoxWT10,
+                        ],
+                      ),
                     ),
                   ),
 
@@ -947,12 +804,12 @@ class AllCustomersScreen extends StatelessWidget {
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 16),
                     child: _buildDataTable(headingsForCustomerConsumption,
-                        rowDataForCustomerConsumption, context),
+                        convertCustomerReportToRows(adminPro.filterCustomersReportList), context),
                   ),
 
                   Padding(
                     padding: const EdgeInsets.all(16),
-                    child: _buildPagination(rowDataForCustomerConsumption),
+                    child: _buildPagination(  convertCustomerReportToRows(adminPro.filterCustomersReportList)),
                   ),
                 ],
               );
@@ -1086,3 +943,30 @@ class AllCustomersScreen extends StatelessWidget {
     );
   }
 }
+List<List<String>> convertCustomerReportToRows(List<CustomerReportModel> reports) {
+  final dateFormat = DateFormat('dd/MM/yyyy');
+  return reports.map((report) {
+    return [
+      report.region,
+      report.route,
+      report.customerCategory,
+      report.customerName,
+      report.customerId,
+      report.customerPhone,
+      report.serviceDay,
+      report.dsrBottles.toString(),
+      report.location,
+      report.buildingName,
+      report.buildingNumber,
+      report.floor,
+      report.roomNumber,
+      report.followUpDate != null
+          ? DateFormat('dd-MM-yyyy').format(report.followUpDate!)
+          : '-',
+      report.depositCount.toString(),
+      report.facilityCount.toString(),
+      report.hotAndCoolDispenserCount.toString()
+    ];
+  }).toList();
+}
+
