@@ -182,7 +182,7 @@ class MarkVacation_showDialog extends StatelessWidget {
 
                 sizedBoxHT15,
                 Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     InkWell(
                       onTap: () {
@@ -216,6 +216,7 @@ class MarkVacation_showDialog extends StatelessWidget {
                         ),
                       ),
                     ),
+                    SizedBox(width: 15,),
                     Selector<CustomerCareWebMainProvider, bool>(
                       selector: (_, provider) =>
                       provider.vacationFromDate != null &&

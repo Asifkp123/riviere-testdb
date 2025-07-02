@@ -22,6 +22,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../../Models/ComplaintTypeModel.dart';
 import '../../../Models/callBackModel.dart';
 import '../../../Models/newProductModel.dart';
+import '../../../Models/productModel.dart';
 import '../../Admin(web)/controllers/admin_controllers.dart';
 import '../../Admin(web)/models/adminModels.dart';
 import '../../SalesManager/modalClass/coupenModel.dart';
@@ -913,6 +914,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   void fetchBottlePriceCalculation(String bottleCount) {
     print("fetchBottlePriceCalculation called with: $bottleCount");
     int requiredBottle = bottleCount.isNotEmpty ? int.tryParse(bottleCount) ?? 1 : 1;
+    print("dfsdfsd waterPrice=$waterPrice");
     enquiryBottlePrice = waterPrice * requiredBottle;
     bottlePriceController.text = enquiryBottlePrice.toString();
 
@@ -950,8 +952,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   String get assignedTo => _assignedTo;
 
   void toggleAssignedTo(String method) {
+    print("kjhkjhkhk $_assignedTo");
     _assignedTo = method;
-    print(_assignedTo+"fjhdfh");
+    print(_assignedTo+" fjhdfh");
     notifyListeners();
   }
 
@@ -990,7 +993,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
   List<RegionModel> regionList = [];
 
-  void getRegionsForAddNewCustomer() {
+   getRegionsForAddNewCustomer() {
     db.collection("REGIONS").get().then(
           (value) {
         if (value.docs.isNotEmpty) {
@@ -2728,7 +2731,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
 
   Future<void> addNewCustomerForCC(
-      BuildContext context, String connectionAddedBy, String fromWhere) async {
+      BuildContext context, String connectionAddedBy, String fromWhere,List<ExistingProductModel> existingAccessoriesList) async {
     print("dfhjksdfhj");
     try {
       addNewCustomerForCCloader = true;
@@ -2875,7 +2878,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         map["CALL_TYPE"] = "EXISTING CUSTOMER";
         map["WEEKLY_CONSUMPTION"] = weeklyConsumptionController.text;
         map["CUSTOMER_PRICE"] = bottlePriceController.text;
-        map["CUSTOMER_STATUS"] = "PENDING";
+        map["CUSTOMER_STATUS"] = "ACTIVE";
         map["TIME"] = formattedTime;
 
         Map<String, Map<String, dynamic>> saleProductsMap = {};
@@ -2926,6 +2929,40 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             'CATEGORY': product.productCategory ?? '',
           };
         }
+
+        ///shib added products section to existing customer
+        print("existingAccessoriesList length is ${existingAccessoriesList.length}");
+        final Map<String, Map<String, dynamic>> accessoryProductsMap = {};
+        for (var product in existingAccessoriesList) {
+          final saleText = product.productSaleQuantity.text.trim();
+          final facilityText = product.productFacilityQuantity.text.trim();
+
+          print("saleText     $saleText");
+          print("facilityText     $facilityText");
+          if (saleText.isNotEmpty) {
+            accessoryProductsMap['${product.productName}_Sale'] = {
+              'PRODUCT_ID': product.productId,
+              'NAME': product.productName,
+              'PRICE': product.price,
+              'QUANTITY': int.tryParse(saleText) ?? 0,
+              'PLAN': 'Sale',
+              'CATEGORY': product.productCategory,
+            };
+          }
+
+          if (facilityText.isNotEmpty) {
+            accessoryProductsMap['${product.productName}_Facility'] = {
+              'PRODUCT_ID': product.productId,
+              'NAME': product.productName,
+              'PRICE': product.price,
+              'QUANTITY': int.tryParse(facilityText) ?? 0,
+              'PLAN': 'Facility',
+              'CATEGORY': product.productCategory,
+            };
+          }
+          productsMap.addAll(accessoryProductsMap);
+        }
+
         map["PRODUCTS"] = productsMap;
 
         // map["FIVE_GALLON_BOTTLE"] = {
@@ -3031,10 +3068,18 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         await db.collection("CUSTOMERS").doc(id).set(map, SetOptions(merge: true));
       }
 
-      if (_assignedTo == "Call Center Team") {
-        print(designationID+"dfvhfukjvkdsj");
+      // if (_assignedTo == "Customer Care") {
+      //   print(designationID+"dfvhfukjvkdsj");
+      //   await db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(id).set(map, SetOptions(merge: true));
+      // } else {
+      //   await db.collection("CUSTOMER_CARE_LOGS").doc(id).set(map, SetOptions(merge: true));
+      // }
+
+      if (designationID == selectedJobRoll.jobRollID) {
+        print("added to customer care");
         await db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(id).set(map, SetOptions(merge: true));
       } else {
+        print("added to customer CUSTOMER_CARE_LOGS");
         await db.collection("CUSTOMER_CARE_LOGS").doc(id).set(map, SetOptions(merge: true));
       }
 

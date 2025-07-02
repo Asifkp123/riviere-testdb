@@ -27,6 +27,7 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../../Providers/MainProvider.dart';
 import '../../../Providers/ServiceAgrementProvider.dart';
+import '../../Sales Executive/controller/salesExecutiveProvider.dart';
 import '../../Salesman/controllers/customerDetailScreenController.dart';
 import '../Controllers/authProviderForCustomerCare.dart';
 import '../Controllers/home_screen_provider.dart';
@@ -619,50 +620,58 @@ class HomeScreen_CustomerCare extends StatelessWidget {
                                       //   ),
                                       // ),
                                       // sizedBoxWT10,
-                                      InkWell(
-                                        onTap: () {
-                                          carePro.getRegionsForAddNewCustomer();
-                                          carePro.fetchAllProducts();
-                                          carePro.fetchCoupons();
-                                          carePro.changeTab(0, context);
-                                          carePro.cleardata();
-                                          callNext(const AddNewCustomerScreen(), context);
-                                        },
-                                        child: Container(
-                                          width: width / 7.1,
-                                          height: height / 16,
-                                          decoration: BoxDecoration(
-                                              color: whiteFFFF,
-                                              borderRadius:
-                                                  BorderRadius.circular(8),
-                                              boxShadow: [
-                                                BoxShadow(
-                                                  color:
-                                                      Colors.grey.withOpacity(0.5),
-                                                  spreadRadius: -4,
-                                                  blurRadius: 13,
-                                                  offset: const Offset(0, 5),
-                                                ),
-                                              ]),
-                                          // color: whiteFFFF,
-                                          child: Row(
-                                            mainAxisAlignment:
-                                                MainAxisAlignment.center,
-                                            children: [
-                                              Image.asset(
-                                                "assets/icons/NewCustomer.png",
-                                                scale: 5.5,
+                                      Consumer<SalesExecutiveProvider>(
+                                        builder: (context26, salesProvider, child) {
+                                          return InkWell(
+                                            onTap: () async {
+                                              await carePro.getRegionsForAddNewCustomer();
+                                              if(carePro.regionList.isNotEmpty) {
+                                                salesProvider.fetchPetBottlesAndAccessories(carePro.regionList[0].regionName);
+                                              }
+                                              carePro.fetchAllProducts();
+                                              carePro.fetchCoupons();
+                                              carePro.changeTab(0, context);
+                                              carePro.cleardata();
+
+                                            callNext(const AddNewCustomerScreen(), context);
+                                            },
+                                            child: Container(
+                                              width: width / 7.1,
+                                              height: height / 16,
+                                              decoration: BoxDecoration(
+                                                  color: whiteFFFF,
+                                                  borderRadius:
+                                                      BorderRadius.circular(8),
+                                                  boxShadow: [
+                                                    BoxShadow(
+                                                      color:
+                                                          Colors.grey.withOpacity(0.5),
+                                                      spreadRadius: -4,
+                                                      blurRadius: 13,
+                                                      offset: const Offset(0, 5),
+                                                    ),
+                                                  ]),
+                                              // color: whiteFFFF,
+                                              child: Row(
+                                                mainAxisAlignment:
+                                                    MainAxisAlignment.center,
+                                                children: [
+                                                  Image.asset(
+                                                    "assets/icons/NewCustomer.png",
+                                                    scale: 5.5,
+                                                  ),
+                                                  sizedBoxWT5,
+                                                  Text_Widget(
+                                                    text: "Add Customer",
+                                                    fontSize: font11,
+                                                    fontweight: wt600,
+                                                    color: black0000,
+                                                  )
+                                                ],
                                               ),
-                                              sizedBoxWT5,
-                                              Text_Widget(
-                                                text: "Add Customer",
-                                                fontSize: font11,
-                                                fontweight: wt600,
-                                                color: black0000,
-                                              )
-                                            ],
-                                          ),
-                                        ),
+                                            ),
+                                          );
+                                        }
                                       ),
                                       sizedBoxWT10,
                                       InkWell(

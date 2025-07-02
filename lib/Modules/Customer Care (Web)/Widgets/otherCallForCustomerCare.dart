@@ -67,7 +67,6 @@ class OtherCallForCustomerCare extends StatelessWidget {
                     TextFormField(
                       controller: value14.messageController,
                       decoration: InputDecoration(
-
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
                           borderSide: BorderSide.none,
@@ -75,6 +74,7 @@ class OtherCallForCustomerCare extends StatelessWidget {
                         filled: true,
                         fillColor: whiteFFFF,
                         contentPadding: const EdgeInsets.only(left: 10, top: 7),
+                        hoverColor: whiteFFFF
                       ),
                     ),
                   ],
@@ -137,6 +137,34 @@ class OtherCallForCustomerCare extends StatelessWidget {
             },
           ),
           sizedBoxHT10,
+          Consumer<CustomerCareWebMainProvider>(
+            builder: (context, value, child) {
+              return SizedBox(
+                height: height / 14,
+                width: width / 2,
+                child: TextFormField(
+                  controller: value.remarkForCallOtherCT,
+                  decoration: InputDecoration(
+                      hintText: "Remarks",
+                      hintStyle: TextStyle(
+                        fontSize: font11,
+                        fontWeight: wt400,
+                        color: black1111,
+                      ),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: BorderSide.none,
+                      ),
+                      filled: true,
+                      fillColor: whiteFFFF,
+                      contentPadding: const EdgeInsets.only(left: 10, top: 7),
+                      hoverColor: whiteFFFF
+                  ),
+                ),
+              );
+            },
+          ),
+          sizedBoxHT10,
           Row(
             children: [
               Text_Widget(
@@ -148,7 +176,7 @@ class OtherCallForCustomerCare extends StatelessWidget {
             ],
           ),
           const Assigncheckboxforcustomer(),
-
+          sizedBoxHT5,
           Consumer<CustomerCareWebMainProvider>(
               builder: (context1, provider, child) {
                 return Align(
@@ -156,44 +184,20 @@ class OtherCallForCustomerCare extends StatelessWidget {
                     child: Text( provider.selectedAgents.map((a) => a.agentName).join(', ')));
               }
           ),
-          sizedBoxHT5,
-          Consumer<CustomerCareWebMainProvider>(
-            builder: (context, value, child) {
-              return SizedBox(
-                height: height / 14,
-                width: width / 2,
-                child: TextFormField(
-                  controller: value.remarkForCallOtherCT,
-                  decoration: InputDecoration(
-                    hintText: "Remarks",
-                    hintStyle: TextStyle(
-                      fontSize: font11,
-                      fontWeight: wt400,
-                      color: black1111,
-                    ),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide: BorderSide.none,
-                    ),
-                    filled: true,
-                    fillColor: whiteFFFF,
-                    contentPadding: const EdgeInsets.only(left: 10, top: 7),
-                  ),
-                ),
-              );
-            },
-          ),
+
+
           sizedBoxHT10,
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            mainAxisAlignment: MainAxisAlignment.center,
             children: [
               GestureDetector(
                 onTap: () {
                   Navigator.pop(context);
                 },
                 child:  Container(
-                height: height / 23,
+                height: height / 15,
                   width: formElementWidth / 3 , // Half of form width minus spacing
+                  margin: EdgeInsets.only(right: 10),
                 decoration: BoxDecoration(
                   color: whiteFFFF,
                   borderRadius: BorderRadius.circular(25),
@@ -270,8 +274,9 @@ class OtherCallForCustomerCare extends StatelessWidget {
 
     },
                     child: Container(
-                      height: height / 23,
+                      height: height / 15,
                       width: formElementWidth / 3 , // Half of form width minus spacing
+                      margin: EdgeInsets.only(right: 10),
                       decoration: BoxDecoration(
                         color: blue3F9D,
                         boxShadow: [
