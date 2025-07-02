@@ -33,6 +33,7 @@ class PhoneOrderScreen extends StatelessWidget {
           Consumer2<SalesManProvider,SalesmenHomescreenProvider>(
             builder: (context25,salesmanPro,salesHomePro,child) {
               return salesHomePro.currentTabPhoneOrder == "Pending"?
+              fromWhere=="SALES_EXECUTIVE"?const SizedBox.shrink():
                 FloatingActionButton(
                   onPressed: () {
                     salesmanPro.clearPhoneOrderControllers();

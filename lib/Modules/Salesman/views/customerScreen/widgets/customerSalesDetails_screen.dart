@@ -16,6 +16,7 @@ import '../../../../../Widgets/textWidget/TextLine_widget.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../../Sales Executive/controller/salesExecutiveProvider.dart';
 import '../../../../Sales Executive/controller/serviceAgreementControllerForSE.dart';
+import '../../../../Sales Executive/models/customerDetailsModel.dart';
 import '../../../../Sales Executive/views/homeScreen/view/AddEnquiryScreen/AgreementRecieptScreen.dart';
 import '../../../../Sales Executive/views/homeScreen/view/AddEnquiryScreen/addProductScreen_AddEnquirySE.dart';
 import '../../../../Sales Executive/views/homeScreen/view/AddEnquiryScreen/salesDetailsScreen_AddEnquirySE.dart';
@@ -25,8 +26,11 @@ import '../../../controllers/salesManProvider.dart';
 class CustomerSalesDetailsScreen extends StatelessWidget {
   String userId,userName,userPhone,region,regionId,route,fromWhere,loginUserType,customerId;
   String docId,fromAddedEnquiry,customerCategory;
+  final CustomerDetailsModel customerData;
    CustomerSalesDetailsScreen({super.key,required this.docId,required this.userId,required this.userName,
-    required this.userPhone,required this.region,required this.regionId,required this.route,required this.fromWhere,required this.loginUserType,required this.customerId,required this.fromAddedEnquiry,required this.customerCategory,});
+    required this.userPhone,required this.region,required this.regionId,required this.route,
+     required this.fromWhere,required this.loginUserType,required this.customerId,
+     required this.fromAddedEnquiry,required this.customerCategory,required this.customerData,});
 
   @override
   Widget build(BuildContext context) {
@@ -1308,7 +1312,8 @@ class CustomerSalesDetailsScreen extends StatelessWidget {
 
 
                   Consumer<SalesExecutiveProvider>(builder: (context56, value1, child) {
-                    return value1.currentIndexName != "Corporate Customer"?
+                    return customerData.isCreditCustomer=="NO"?
+                      // value1.currentIndexName != "Corporate Customer"?
                     Container(
                       margin: const EdgeInsets.only(right: 16, left: 16, top: 16),
                       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
@@ -1400,7 +1405,7 @@ class CustomerSalesDetailsScreen extends StatelessWidget {
                                       controller: value1.salesPaymentControllers[payment],
                                       decoration: InputDecoration(
                                         contentPadding: const EdgeInsets.symmetric(horizontal: 10),
-                                        hintText:  "$payment Amount",
+                                        hintText:payment=="Coupon"?"Enter the number of coupons":"Enter $payment Amount",
                                         hintStyle: TextStyle(
                                             fontSize: font14, fontWeight: wt400, color: Colors.black54),
                                         // hintText: hintText,
@@ -1726,7 +1731,7 @@ class CustomerSalesDetailsScreen extends StatelessWidget {
                                   provider.showSnackbar(context, "Please select accessories sale type");
                                   hasValidationErrors = true;
                                 }
-                                if (provider.salesPaymentType.isEmpty&&customerCategory!="Corporate Customer") {
+                                if (provider.salesPaymentType.isEmpty&&customerData.isCreditCustomer=="NO") {
                                   provider.showSnackbar(context, "Please select payment type");
                                   hasValidationErrors = true;
                                 }

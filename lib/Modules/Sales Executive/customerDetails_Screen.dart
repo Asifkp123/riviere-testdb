@@ -864,8 +864,7 @@ class CustomerDetailsScreen extends StatelessWidget {
     onTap: () {
     customerPro.loadInHandProductData(data!.customerId);
     callNext(const InHandProductForSalesman(), context);
-
-                    // callNext(const InhandProductsForExecutive(), context);
+    // callNext(const InhandProductsForExecutive(), context);
     },
                   child: Container(
                     margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),

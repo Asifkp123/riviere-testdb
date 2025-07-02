@@ -824,7 +824,7 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                         const Spacer(),
                         IconButton(
                           onPressed: () {
-                            showShiftLocationDialog(context);
+                            // showShiftLocationDialog(context);
                           },
                           icon: Icon(
                             Icons.navigate_next_outlined,

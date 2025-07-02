@@ -267,7 +267,7 @@ import '../../../../Constants/myColors.dart';
 
 class DashboardScreenForBM extends StatelessWidget {
   final List<Widget> sections = [
-    HomeScreen(),
+    HomeScreenForBranchManager(),
     ReportScreen_BM(),
     NormalAndStatic(),
     SalesExecutiveToggle(),

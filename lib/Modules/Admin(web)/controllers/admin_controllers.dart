@@ -9312,32 +9312,33 @@ class AdminProvider with ChangeNotifier {
 
 
   void refreshCustomerReport(BuildContext context) {
-    onRegionChanged( 'Selected Region');
-    _selectedRouteNoForReport = 'Selected Route';
-    setSelectedCustomerStatusForReport( 'Active');
+    onRegionChanged('Selected Region'); // ✅ uses setter with notifyListeners
+    setSelectedRouteForCustomerReport('Selected Route');
+    setSelectedCustomerStatusForReport('Active');
     updateSelectedValue('Sales Executive');
     setSelecteedServiceDayForCustomerReport('Service Day');
     setSelecteedCustomerTypeForCustomerReport('Customer Type');
+
     fromCustomerReportDate = null;
     toCustomerReportDate = null;
     searchControllerforCustomerReport.clear();
     dsrbottlecontroller.clear();
-    fetchCustomersReport(
 
-    );
-    print('Refreshing with selectedCityRegion: $selectedCitys');
+    fetchCustomersReport();
+    print('Refreshing with selectedCityRegion: $selectedRegionForCustomerReport');
     notifyListeners();
   }
+
   Future<void> downloadFilteredCustomerReportAsExcel() async {
-    final excel = Excel.createExcel(); // Create without default sheet
+    final excel = Excel.createExcel();
     final customSheet = excel['Sheet1'];
 
-    // Title row
+
     customSheet
         .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 0))
         .value = 'All Customers Report';
 
-    // Date filter row
+
     customSheet
         .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 1))
         .value =
@@ -9347,7 +9348,7 @@ class AdminProvider with ChangeNotifier {
         toCustomerReportDate!)}'
         : 'All Dates'}';
 
-    // Header row
+
     final headers = [
       'Date',
       'Customer Name',
@@ -9366,7 +9367,7 @@ class AdminProvider with ChangeNotifier {
           .value = headers[i];
     }
 
-    // Data rows
+
     var row = 4;
     for (var settlement in filterCustomersReportList) {
       customSheet
@@ -9416,12 +9417,11 @@ class AdminProvider with ChangeNotifier {
           ..click();
         html.Url.revokeObjectUrl(url);
       } else if (bytes != null) {
-        // Handle non-web platforms (e.g., save to local storage or share)
-        // Example: await File('enquiry_report.xlsx').writeAsBytes(bytes);
+
       }
     } catch (e) {
       print('Error generating Excel: $e');
-      // Optionally notify user of the error (e.g., via a snackbar or dialog)
+
     }
   }
 
