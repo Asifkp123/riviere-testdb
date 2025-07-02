@@ -1319,39 +1319,39 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                               // ),
 
 // Display the WhatsApp numbers from the view model
-                              if (log.whatsappNumbers.isNotEmpty)
-                                Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    const SizedBox(height: 12),
-                                    const Text(
-                                      'Selected WhatsApp Numbers',
-                                      style: TextStyle(
-                                        fontSize: 12,
-                                        fontWeight: FontWeight.w500,
-                                        color: Color(0xFF545454),
-                                      ),
-                                    ),
-                                    const SizedBox(height: 4),
-                                    ListView.builder(
-                                      shrinkWrap: true,
-                                      physics: const NeverScrollableScrollPhysics(),
-                                      itemCount: log.whatsappNumbers.length,
-                                      itemBuilder: (context, index) {
-                                        return Container(
-                                          margin: const EdgeInsets.only(bottom: 8),
-                                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                                          decoration: BoxDecoration(
-                                            color: Colors.green.withOpacity(0.1),
-                                            borderRadius: BorderRadius.circular(10),
-                                            border: Border.all(color: Colors.green.shade300),
-                                          ),
-                                          child: Text(log.whatsappNumbers[index]),
-                                        );
-                                      },
-                                    ),
-                                  ],
-                                ),
+//                               if (log.whatsappNumbers.isNotEmpty)
+//                                 Column(
+//                                   crossAxisAlignment: CrossAxisAlignment.start,
+//                                   children: [
+//                                     const SizedBox(height: 12),
+//                                     const Text(
+//                                       'Selected WhatsApp Numbers',
+//                                       style: TextStyle(
+//                                         fontSize: 12,
+//                                         fontWeight: FontWeight.w500,
+//                                         color: Color(0xFF545454),
+//                                       ),
+//                                     ),
+//                                     const SizedBox(height: 4),
+//                                     ListView.builder(
+//                                       shrinkWrap: true,
+//                                       physics: const NeverScrollableScrollPhysics(),
+//                                       itemCount: log.whatsappNumbers.length,
+//                                       itemBuilder: (context, index) {
+//                                         return Container(
+//                                           margin: const EdgeInsets.only(bottom: 8),
+//                                           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+//                                           decoration: BoxDecoration(
+//                                             color: Colors.green.withOpacity(0.1),
+//                                             borderRadius: BorderRadius.circular(10),
+//                                             border: Border.all(color: Colors.green.shade300),
+//                                           ),
+//                                           child: Text(log.whatsappNumbers[index]),
+//                                         );
+//                                       },
+//                                     ),
+//                                   ],
+//                                 ),
 
                               // Secondary WhatsApp input field (for manual entry if needed)
                               ///dont delete
@@ -2434,7 +2434,238 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                         ),
                       ],
                     ),
-
+                    Consumer2<CustomerCareWebMainProvider, SalesExecutiveProvider>(
+                        builder: (context32, tabProvider, salesPro, child) {
+                          print("Selected Index: ${tabProvider.selectedIndex}");
+                          return tabProvider.selectedIndex == 1
+                              ? accessoryProductListWidget(salesPro.existingAccessoriesList, _customerFormData)
+                          ///hard coded product details
+                          // Column(
+                          //         children: [
+                          //           Row(
+                          //             children: [
+                          //               Expanded(
+                          //                 child: _buildFormField(
+                          //                   controller: log
+                          //                       .fiveGallonDepositController,
+                          //                   // _customerFormData
+                          //                   //     .buildingNumberController,
+                          //                   label: "Five Gallon Deposit",
+                          //                   hint: "Enter Count",
+                          //                   focusNode: _customerFormData
+                          //                       .fiveGalloneDepositFocusNode,
+                          //                   nextFocus: _customerFormData
+                          //                       .fiveGallonFacilityFocusNode,
+                          //                 ),
+                          //               ),
+                          //               const SizedBox(width: 8),
+                          //               Expanded(
+                          //                 child: _buildFormField(
+                          //                   controller: log
+                          //                       .fiveGallonFacilityController,
+                          //                   // _customerFormData.floorController,
+                          //                   label: "Five Gallon Facility",
+                          //                   hint: "Enter Count",
+                          //                   focusNode: _customerFormData
+                          //                       .fiveGallonFacilityFocusNode,
+                          //                   nextFocus: _customerFormData
+                          //                       .miniDispenserSaleFocusNode,
+                          //                 ),
+                          //               ),
+                          //             ],
+                          //           ),
+                          //           Row(
+                          //             children: [
+                          //               Expanded(
+                          //                 child: _buildFormField(
+                          //                   onEditingComplete: () {
+                          //                     // final adminProvider =
+                          //                     //     Provider.of<
+                          //                     //             AdminProvider>(
+                          //                     //         context,
+                          //                     //         listen: false);
+                          //                     // log.addProductForCC(
+                          //                     //     "Mini Water Dispenser",
+                          //                     //     "Accessories",
+                          //                     //     "Sale",
+                          //                     //     adminProvider);
+                          //                   },
+                          //                   controller: log
+                          //                       .miniDispenserSaleController,
+                          //                   // _customerFormData
+                          //                   //     .buildingNumberController,
+                          //                   label:
+                          //                       "Mini Water Dispenser Sale",
+                          //                   hint: "Enter Count",
+                          //
+                          //                   focusNode: _customerFormData
+                          //                       .miniDispenserSaleFocusNode,
+                          //                   nextFocus: _customerFormData
+                          //                       .miniDispenserFacilityFocusNode,
+                          //                 ),
+                          //               ),
+                          //               const SizedBox(width: 8),
+                          //               Expanded(
+                          //                 child: _buildFormField(
+                          //                   onEditingComplete: () {
+                          //                     // final adminProvider =
+                          //                     //     Provider.of<
+                          //                     //             AdminProvider>(
+                          //                     //         context,
+                          //                     //         listen: false);
+                          //                     // log.addProductForCC(
+                          //                     //     "Mini Water Dispenser",
+                          //                     //     "Accessories",
+                          //                     //     "Facility",
+                          //                     //     adminProvider);
+                          //                   },
+                          //                   controller: log
+                          //                       .miniDispenserFacilityController,
+                          //                   // _customerFormData.floorController,
+                          //                   label:
+                          //                       "Mini Water Dispenser Facility",
+                          //                   hint: "Enter Count",
+                          //                   focusNode: _customerFormData
+                          //                       .miniDispenserFacilityFocusNode,
+                          //                   nextFocus: _customerFormData
+                          //                       .hotCoolSaleFocusNode,
+                          //                 ),
+                          //               ),
+                          //             ],
+                          //           ),
+                          //           Row(
+                          //             children: [
+                          //               Expanded(
+                          //                 child: _buildFormField(
+                          //                   onEditingComplete: () {
+                          //                     // final adminProvider =
+                          //                     //     Provider.of<
+                          //                     //             AdminProvider>(
+                          //                     //         context,
+                          //                     //         listen: false);
+                          //                     // log.addProductForCC(
+                          //                     //     "Hot & Cool Dispenser",
+                          //                     //     "Accessories",
+                          //                     //     "Sale",
+                          //                     //     adminProvider);
+                          //                   },
+                          //                   controller: log
+                          //                       .hotCoolDispenserSaleController,
+                          //                   // _customerFormData
+                          //                   //     .buildingNumberController,
+                          //                   label:
+                          //                       "Hot & Cool Dispenser Sale",
+                          //                   hint: "Enter Count",
+                          //
+                          //                   focusNode: _customerFormData
+                          //                       .hotCoolSaleFocusNode,
+                          //                   nextFocus: _customerFormData
+                          //                       .hotCoolFacilityFocusNode,
+                          //                 ),
+                          //               ),
+                          //               const SizedBox(width: 8),
+                          //               Expanded(
+                          //                 child: _buildFormField(
+                          //                   onEditingComplete: () {
+                          //                     // final adminProvider =
+                          //                     //     Provider.of<
+                          //                     //             AdminProvider>(
+                          //                     //         context,
+                          //                     //         listen: false);
+                          //                     // log.addProductForCC(
+                          //                     //     "Hot & Cool Dispenser",
+                          //                     //     "Accessories",
+                          //                     //     "Facility",
+                          //                     //     adminProvider);
+                          //                   },
+                          //                   controller: log
+                          //                       .hotCoolDispenserFacilityController,
+                          //                   // _customerFormData.floorController,
+                          //                   label:
+                          //                       "Hot & Cool Dispenser Facility",
+                          //                   hint: "Enter Count",
+                          //
+                          //                   focusNode: _customerFormData
+                          //                       .hotCoolFacilityFocusNode,
+                          //                   nextFocus: _customerFormData
+                          //                       .manualPumpSaleFocusNode,
+                          //                 ),
+                          //               ),
+                          //             ],
+                          //           ),
+                          //           Row(
+                          //             children: [
+                          //               Expanded(
+                          //                 child: _buildFormField(
+                          //                   controller: log
+                          //                       .manualPumpSaleController,
+                          //                   // _customerFormData
+                          //                   //     .buildingNumberController,
+                          //                   label: "Manual Pump Sale",
+                          //                   hint: "Enter Count",
+                          //
+                          //                   focusNode: _customerFormData
+                          //                       .manualPumpSaleFocusNode,
+                          //                   nextFocus: _customerFormData
+                          //                       .manualPumpFacilityFocusNode,
+                          //                 ),
+                          //               ),
+                          //               const SizedBox(width: 8),
+                          //               Expanded(
+                          //                 child: _buildFormField(
+                          //                   controller: log
+                          //                       .manualPumpFacilityController,
+                          //                   // _customerFormData.floorController,
+                          //                   label: "Manual Pump Facility",
+                          //                   hint: "Enter Count",
+                          //
+                          //                   focusNode: _customerFormData
+                          //                       .manualPumpFacilityFocusNode,
+                          //                   nextFocus: _customerFormData
+                          //                       .bottleRackSaleFocusNode,
+                          //                 ),
+                          //               ),
+                          //             ],
+                          //           ),
+                          //           Row(
+                          //             children: [
+                          //               Expanded(
+                          //                 child: _buildFormField(
+                          //                   controller: log
+                          //                       .bottleRackSaleController,
+                          //                   // _customerFormData
+                          //                   //     .buildingNumberController,
+                          //                   label: "Bottle Rack Sale",
+                          //                   hint: "Enter Count",
+                          //
+                          //                   focusNode: _customerFormData
+                          //                       .bottleRackSaleFocusNode,
+                          //                   nextFocus: _customerFormData
+                          //                       .bottleRackFacilityFocusNode,
+                          //                 ),
+                          //               ),
+                          //               const SizedBox(width: 8),
+                          //               Expanded(
+                          //                 child: _buildFormField(
+                          //                   controller: log
+                          //                       .bottleRackFacilityController,
+                          //                   // _customerFormData.floorController,
+                          //                   label: "Bottle Rack Facility",
+                          //                   hint: "Enter Count",
+                          //
+                          //                   focusNode: _customerFormData
+                          //                       .bottleRackFacilityFocusNode,
+                          //                   nextFocus: _customerFormData
+                          //                       .remarkFocus,
+                          //                 ),
+                          //               ),
+                          //             ],
+                          //           ),
+                          //         ],
+                          //       )
+                              : const SizedBox();
+                        }),
+    ///hard coded product details
                     // Current supplier section
 
                     // Weekly consumption and bottle price

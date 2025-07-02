@@ -2925,7 +2925,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             }
         };
       }
-      map['PRODUCTS'] = convertProductsToMap(selectedProductsForCC);
+      map['ORDERED_PRODUCTS'] = convertProductsToMap(selectedProductsForCC);
       List<String> searchableFields = [
         map["CUSTOMER_NAME_LOWERCASE"] ?? '',
         map["CUSTOMER_PHONE"] ?? '',
