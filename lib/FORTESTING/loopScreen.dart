@@ -730,7 +730,7 @@ class _LoopScreenState extends State<LoopScreen> {
                   backgroundColor:WidgetStatePropertyAll(Color(0xff2BC500))
               ),
               onPressed: (){
-                // importCustomerData(context);
+                importCustomerData(context);
                 // loopProductImage();
                 // loopToChangeDeliveryDay();
               },
