@@ -2064,11 +2064,15 @@ if(fromWhere == "NEW"){
     HashMap<String, Object> enquiryMap = HashMap();
     final prefs = await SharedPreferences.getInstance();
     String? loginUserId = prefs.getString('userId');
+    String? loginRegionId = prefs.getString('regionId');
     String? loginUserJobRole = prefs.getString('job_role');
     List<String>? staffRouteId = prefs.getStringList('routeId');
      Map<String, dynamic> productsMap = {};
      Map<String, dynamic> couponMap = {};
     String newCode = key.replaceFirst("EN", "");
+    final now = DateTime.now();
+    final startOfToday = DateTime(now.year, now.month, now.day);
+    final startOfTomorrow = startOfToday.add(const Duration(days: 1));
     customerId= "CT$newCode";
       enquiryMap["SALE_DATE"]=DateTime.now();
       enquiryMap["SALE_DATE_MILLI"]=DateTime.now().millisecondsSinceEpoch;
@@ -2149,19 +2153,98 @@ if(fromWhere == "NEW"){
       enquiryMap["LAST_SERVICE_QUANTITY"]=depositQuantity + facilityQuantity;
 
     if(loginUserJobRole=="Sales Executive"){
-      await db.collection("STOCKS").doc(loginUserId).collection("PRODUCTS").doc("1747818474929").set({'STOCK':FieldValue.increment(-(facilityQuantity+depositQuantity))},SetOptions(merge: true));
-      await db.collection("STOCKS")
+      var fiveGallonQuery  = await db.collection('BILLS').where('REGION_ID',isEqualTo: loginRegionId)
+          .where('ADDED_BY_ID',isEqualTo: loginUserId).
+      where('ADDED_BY_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+          .where('ADDED_BY_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow)).
+      aggregate(sum('FILLED_FIVE_GALLON_BOTTLE'))
+          .get();
+      var fiveGallonInstockQuery = await FirebaseFirestore.instance
+          .collection('STOCKS')
+          .doc(loginUserId)
+          .get();
+
+      int filledStock = fiveGallonInstockQuery.data()?['TOTAL_FILLED_STOCK'] ?? 0;
+      int   fiveGallonBottleCount = fiveGallonQuery.getSum('FILLED_FIVE_GALLON_BOTTLE')?.toInt() ?? 0;
+      int updatefivegallonbottlestock=0;
+      updatefivegallonbottlestock =filledStock-fiveGallonBottleCount;
+
+
+      print("Five gallon count: $updatefivegallonbottlestock");
+      print("Five gallon instock: $filledStock");
+      print("Five gallon filllcount: $fiveGallonBottleCount");
+      print("login id: $loginUserId");
+
+      notifyListeners();
+
+      await db
+          .collection("STOCKS")
+          .doc(loginUserId)
+          .collection("PRODUCTS")
+          .doc('1747818474929')
+          .set({
+        "STOCK": updatefivegallonbottlestock,
+      }, SetOptions(merge: true));
+      await db
+          .collection("STOCKS")
           .doc(loginUserId).set({
-        "FILLED_FIVE_GALLON_BOTTLE_STOCK": FieldValue.increment(-(facilityQuantity+depositQuantity)),
+        "FILLED_FIVE_GALLON_BOTTLE_STOCK":updatefivegallonbottlestock,
       }, SetOptions(merge: true));
 
+      // await db.collection("STOCKS").doc(loginUserId).collection("PRODUCTS").doc("1747818474929").set({'STOCK':FieldValue.increment(-(facilityQuantity+depositQuantity))},SetOptions(merge: true));
+      // await db.collection("STOCKS")
+      //     .doc(loginUserId).set({
+      //   "FILLED_FIVE_GALLON_BOTTLE_STOCK": FieldValue.increment(-(facilityQuantity+depositQuantity)),
+      // }, SetOptions(merge: true));
+
     }else{
-      await db.collection("STOCKS").doc(staffRouteId!.first).collection("PRODUCTS").doc("1747818474929").set({'STOCK':FieldValue.increment(-(facilityQuantity+depositQuantity))},SetOptions(merge: true));
+      var fiveGallonQuery  = await db.collection('BILLS').where('REGION_ID',isEqualTo: loginRegionId)
+          .where('ROUTE_NUMBER',isEqualTo: staffRouteId!.first).
+      where('ADDED_BY_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+          .where('ADDED_BY_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow)).
+      aggregate(sum('FILLED_FIVE_GALLON_BOTTLE'))
+          .get();
+      var fiveGallonInstockQuery = await FirebaseFirestore.instance
+          .collection('STOCKS')
+          .doc(staffRouteId!.first)
+          .get();
+
+      int filledStock = fiveGallonInstockQuery.data()?['TOTAL_FILLED_STOCK'] ?? 0;
+      int   fiveGallonBottleCount = fiveGallonQuery.getSum('FILLED_FIVE_GALLON_BOTTLE')?.toInt() ?? 0;
+      int updatefivegallonbottlestock=0;
+      updatefivegallonbottlestock =filledStock-fiveGallonBottleCount;
+
+
+      print("Five gallon count: $updatefivegallonbottlestock");
+      print("Five gallon instock: $filledStock");
+      print("Five gallon filllcount: $fiveGallonBottleCount");
+      print("login id: $staffRouteId!.first");
+
+      notifyListeners();
+
+      await db
+          .collection("STOCKS")
+          .doc(staffRouteId!.first)
+          .collection("PRODUCTS")
+          .doc('1747818474929')
+          .set({
+        "STOCK": updatefivegallonbottlestock,
+      }, SetOptions(merge: true));
       await db
           .collection("STOCKS")
           .doc(staffRouteId!.first).set({
-        "FILLED_FIVE_GALLON_BOTTLE_STOCK": FieldValue.increment(-(facilityQuantity+depositQuantity)),
+        "FILLED_FIVE_GALLON_BOTTLE_STOCK":updatefivegallonbottlestock,
       }, SetOptions(merge: true));
+
+
+
+
+      // await db.collection("STOCKS").doc(staffRouteId!.first).collection("PRODUCTS").doc("1747818474929").set({'STOCK':FieldValue.increment(-(facilityQuantity+depositQuantity))},SetOptions(merge: true));
+      // await db
+      //     .collection("STOCKS")
+      //     .doc(staffRouteId!.first).set({
+      //   "FILLED_FIVE_GALLON_BOTTLE_STOCK": FieldValue.increment(-(facilityQuantity+depositQuantity)),
+      // }, SetOptions(merge: true));
     }
     await db.collection("ENQUIRIES").doc(key).set(enquiryMap,SetOptions(merge: true));
     // await db.collection("CUSTOMERS").doc(customerId).set(enquiryMap,SetOptions(merge: true));
