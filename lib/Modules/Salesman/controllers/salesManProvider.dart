@@ -3245,6 +3245,7 @@ List<InformationModelForSalesman>informationListForSaleMan=[];
 
        if (dsrSaleCount > 0) {
 
+
          await db
              .collection("STOCKS")
              .doc(routeId)
@@ -3261,6 +3262,7 @@ List<InformationModelForSalesman>informationListForSaleMan=[];
        }
 
        if (dsrReturnCount > 0) {
+
          await db
              .collection("STOCKS")
              .doc(routeId)
@@ -3277,6 +3279,8 @@ List<InformationModelForSalesman>informationListForSaleMan=[];
        }
 
        for (var product in selectedProducts) {
+
+
          await db
              .collection("STOCKS")
              .doc(routeId)

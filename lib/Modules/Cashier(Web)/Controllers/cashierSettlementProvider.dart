@@ -316,6 +316,7 @@ class CashierSettlementProvider with ChangeNotifier {
       'Penalty',
       'Company Adjustment',
       'Cash Received',
+      'Receivable Amount',
       'Credit',
       'Sales by Credit',
       'Sales by Offline Coupon',
@@ -364,18 +365,20 @@ class CashierSettlementProvider with ChangeNotifier {
       sheet.cell(CellIndex.indexByColumnRow(columnIndex: 14, rowIndex: row)).value =
       '${NumberFormat("#,##0.00").format(settlement.cashReceived)} AED';
       sheet.cell(CellIndex.indexByColumnRow(columnIndex: 15, rowIndex: row)).value =
-      '${NumberFormat("#,##0.00").format(settlement.credit)} AED';
+      '${NumberFormat("#,##0.00").format(settlement.totalSalesAmount)} AED';
       sheet.cell(CellIndex.indexByColumnRow(columnIndex: 16, rowIndex: row)).value =
-      '${NumberFormat("#,##0.00").format(settlement.salesByCredit)} AED';
+      '${NumberFormat("#,##0.00").format(settlement.credit)} AED';
       sheet.cell(CellIndex.indexByColumnRow(columnIndex: 17, rowIndex: row)).value =
-      '${NumberFormat("#,##0.00").format(settlement.salesByOfflineCoupon)} AED';
+      '${NumberFormat("#,##0.00").format(settlement.salesByCredit)} AED';
       sheet.cell(CellIndex.indexByColumnRow(columnIndex: 18, rowIndex: row)).value =
-      '${NumberFormat("#,##0.00").format(settlement.salesByOnlineCoupon)} AED';
+      '${NumberFormat("#,##0.00").format(settlement.salesByOfflineCoupon)} AED';
       sheet.cell(CellIndex.indexByColumnRow(columnIndex: 19, rowIndex: row)).value =
-      '${NumberFormat("#,##0.00").format(settlement.salesByCash)} AED';
+      '${NumberFormat("#,##0.00").format(settlement.salesByOnlineCoupon)} AED';
       sheet.cell(CellIndex.indexByColumnRow(columnIndex: 20, rowIndex: row)).value =
-      '${NumberFormat("#,##0.00").format(settlement.salesByCard)} AED';
+      '${NumberFormat("#,##0.00").format(settlement.salesByCash)} AED';
       sheet.cell(CellIndex.indexByColumnRow(columnIndex: 21, rowIndex: row)).value =
+      '${NumberFormat("#,##0.00").format(settlement.salesByCard)} AED';
+      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 22, rowIndex: row)).value =
           settlement.documentId;
 
       row++;
@@ -388,6 +391,7 @@ class CashierSettlementProvider with ChangeNotifier {
     try {
       final bytes = excel.save();
       if (bytes != null) {
+
         // File saving logic (commented out as in original)
       }
     } catch (e) {

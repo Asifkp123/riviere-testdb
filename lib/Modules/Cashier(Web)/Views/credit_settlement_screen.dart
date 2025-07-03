@@ -948,13 +948,14 @@ import '../widgets/PaginationForSettlementWidget.dart';
 
 
 class CreditSettlementScreen extends StatelessWidget {
-  CreditSettlementScreen({super.key, this.regionid,this.staffId,this.route,this.staffName,this.routeList,
+  CreditSettlementScreen({super.key, this.regionid,this.staffId,this.route,this.staffName,this.routeList,required this.fromWhere,
     this.isSelectedStaff = false,});
   final selectedRouteNotifier = ValueNotifier<String?>(null);
   ScrollController verticalScrollCT = ScrollController();
   String? staffId;
   String? route;
   String? staffName;
+  String fromWhere;
   String? routeList;
   final bool isSelectedStaff;
 
@@ -1042,10 +1043,10 @@ class CreditSettlementScreen extends StatelessWidget {
 
                   Navigator.pop(context);
                   if (context.mounted) {
-                    showStaffCreditSettlementDialog(context, staffId!);
+                    showStaffCreditSettlementDialog(context, staffId!,staffName!);
                   }
                 } else {
-                  showShiftLocationDialog(context, regionid!);
+                  searchStaffCreditSettleDialog(context, regionid!);
                 }
               },
 
@@ -1060,16 +1061,17 @@ class CreditSettlementScreen extends StatelessWidget {
         child: Column(
           children: [
             Container(
-              padding: EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
               height: 92,
               decoration: BoxDecoration(
                   color: whiteFFFF, borderRadius: BorderRadius.circular(15)),
               child: Consumer<CashierProvider>(
-                builder: (context, provider, _) {
+                builder: (context58, provider, _) {
                   return Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       // Search TextField
+                      fromWhere=="HOME"?
                       Container(
                         height: 40,
                         width: width / 6,
@@ -1099,8 +1101,8 @@ class CreditSettlementScreen extends StatelessWidget {
                             prefixIcon: Icon(Icons.search, color: grey9B9B),
                           ),
                         ),
-                      ),
-
+                      ):
+                      Text_Widget(text: staffName!, fontSize: 16,fontweight: FontWeight.w600,),
                       // Date Range Picker
                       Row(
                         children: [
@@ -2034,7 +2036,7 @@ class CreditSettlementScreen extends StatelessWidget {
   //   );
   // }
 
-  void showShiftLocationDialog(BuildContext context, String regionId) {
+  void searchStaffCreditSettleDialog(BuildContext context, String regionId) {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     showDialog(
@@ -2063,7 +2065,7 @@ class CreditSettlementScreen extends StatelessWidget {
                       return Stack(
                         children: [
                           Container(
-                            padding: EdgeInsets.symmetric(
+                            padding: const EdgeInsets.symmetric(
                                 horizontal: 16, vertical: 10),
                             height: 80,
                             width: width / 3,
@@ -2708,7 +2710,7 @@ class CreditSettlementScreen extends StatelessWidget {
   //     },
   //   );
   // }
-  void showStaffCreditSettlementDialog(BuildContext context, String staffId) {
+  void showStaffCreditSettlementDialog(BuildContext context, String staffId,String staffName) {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
 
@@ -2739,6 +2741,26 @@ class CreditSettlementScreen extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.start,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  
+                  
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 16, vertical: 10),
+                    height: 45,
+                    width: width / 3,
+                    alignment: Alignment.center,
+                    margin: const EdgeInsets.symmetric(vertical: 10),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(18),
+                      color: greyEBEB,
+                    ),
+                    child: Text(staffName,
+                      style: GoogleFonts.poppins(
+                      color: Colors.black,
+                      fontSize: 18,
+                      fontWeight: wt600,
+                    ),),
+                  ),
                   // Credit amount display
                   Consumer<CashierProvider>(builder: (context, provider, _) {
                     return Container(
