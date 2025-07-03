@@ -4651,7 +4651,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
 
     for (var doc in salesSnapshot.docs) {
       final data = doc.data();
-      final bottles = int.tryParse(data['DSR_BOTTLES'].toString()) ?? 0;
+      final bottles = int.tryParse(data['FILLED_FIVE_GALLON_BOTTLE'].toString()) ?? 0;
       sales += bottles;
     }
 
