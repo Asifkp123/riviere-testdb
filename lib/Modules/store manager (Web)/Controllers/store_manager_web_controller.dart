@@ -2600,8 +2600,8 @@ class StoreManagerWebProvider with ChangeNotifier {
           String agreementType = data['AGREEMENT_TYPE']?.toString() ?? '';
           Map<String, dynamic> fiveGallonBottle = data['FIVE_GALLON_BOTTLE'] ?? {};
           int deposit = (fiveGallonBottle['DEPOSIT'] as num?)?.toInt() ?? 0;
-          int filledFiveGallonBottle = (data['FILLED_FIVE_GALLON_BOTTLE'] as num?)?.toInt() ?? 0;
-
+          int filledFiveGallonBottle = (data['DSR_BOTTLES'] as num?)?.toInt() ?? 0;
+          print("Fetched SERVICE_AGREEMENTS: ${snapshot.docs.length}");
           routeCounts[route]!['deposit'] = routeCounts[route]!['deposit']! + deposit;
 
           if (agreementType == 'NEW') {
@@ -4659,7 +4659,14 @@ class StoreManagerWebProvider with ChangeNotifier {
 
   // int perPageLimit = 10; // or 20, whatever you use
   int pageSizeRoute = 10;
-  Future<List<List<String>>> getRouteTransferReports({String? productId, DateTime? fromDate, DateTime? toDate, bool isNextPage = false, bool isJump = false, bool isPreviousPage = false,}) async {
+  Future<List<List<String>>> getRouteTransferReports({
+    String? productId,
+    DateTime? fromDate,
+    DateTime? toDate,
+    bool isNextPage = false,
+    bool isJump = false,
+    bool isPreviousPage = false,
+  }) async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
     String? staffRegionId = prefs.getString('staffRegionId');
 
@@ -4685,12 +4692,6 @@ class StoreManagerWebProvider with ChangeNotifier {
         return [];
       }
 
-      // DEBUG: Print query parameters
-      print('=== QUERY DEBUG ===');
-      print('ProductId: $productId');
-      print('FromDate: $queryFromDate');
-      print('ToDate: $queryToDate');
-      print('StaffRegionId: $staffRegionId');
 
       Query query = FirebaseFirestore.instance
           .collection('STOCK_TRANSFER')
@@ -4714,8 +4715,6 @@ class StoreManagerWebProvider with ChangeNotifier {
       QuerySnapshot snapshot = await query.get();
       final docs = snapshot.docs;
 
-      print('=== FIREBASE DEBUG ===');
-      print('Total docs fetched: ${docs.length}');
 
       if (docs.isNotEmpty) {
         lastRouteDoc = docs.last;
@@ -4736,32 +4735,22 @@ class StoreManagerWebProvider with ChangeNotifier {
         Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
         DateTime addedDate = (data['ADDED_DATE'] as Timestamp).toDate();
 
-        print('=== DOCUMENT DEBUG ===');
-        print('Doc ID: ${doc.id}');
-        print('Added Date: $addedDate');
-        print('Route Number: ${data['ROUTE_NUMBER']}');
-        print('Filled Bottles: ${data['FILLED_FIVE_GALLON_BOTTLE']}');
-        print('Empty Bottles: ${data['EMPTY_FIVE_GALLON_BOTTLE']}');
-        print('Other Products: ${data['OTHER_PRODUCTS']}');
-        print('Transfer Type: ${data['TRANSFER_TYPE']}');
-
         // Date filter
         if (fromDate != null &&
             addedDate.isBefore(
                 DateTime(fromDate.year, fromDate.month, fromDate.day))) {
-          print('❌ Filtered out by fromDate');
           continue;
         }
 
         if (toDate != null &&
             addedDate.isAfter(
                 DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59))) {
-          print('❌ Filtered out by toDate');
+
           continue;
         }
 
         docIndex++;
-        print('✅ Document passed date filter - DocIndex: $docIndex');
+
 
         String formattedDate = DateFormat('yyyy/MM/dd').format(addedDate);
         String formattedTime = DateFormat('hh:mm a').format(addedDate);
@@ -4783,13 +4772,9 @@ class StoreManagerWebProvider with ChangeNotifier {
         String transferStatus = data['TRANSFER_STATUS'] ?? 'Pending';
         bool isFiveGallon = false;
 
-        print('=== PROCESSING DATA ===');
-        print('ProductId filter: $productId');
-        print('Filled: $filled, Empty: $empty');
-        print('Transfer Type: $transferType');
 
         if (productId != null) {
-          print('🔍 Product-specific filtering...');
+
 
           // Product-specific filtering
           for (var product in allProducts) {
@@ -4803,12 +4788,11 @@ class StoreManagerWebProvider with ChangeNotifier {
           }
 
           if (isFiveGallon) {
-            print('Processing Five Gallon products...');
+
             // Handle Five Gallon products
             for (var product in allProducts) {
               if (product.productId == productId) {
                 if (product.productName.toLowerCase().contains("filled") && filled > 0) {
-                  print('➕ Adding filled bottle row');
                   rows.add([
                     formattedDate,
                     formattedTime,
@@ -4820,7 +4804,7 @@ class StoreManagerWebProvider with ChangeNotifier {
                     docIndex.toString()
                   ]);
                 } else if (product.productName.toLowerCase().contains("empty") && empty > 0) {
-                  print('➕ Adding empty bottle row');
+
                   rows.add([
                     formattedDate,
                     formattedTime,
@@ -4847,7 +4831,7 @@ class StoreManagerWebProvider with ChangeNotifier {
                 int quantity = product['quantity'] ?? 0;
                 String productTransferType = product['transferType'] ?? transferType;
                 if (quantity > 0) {
-                  print('➕ Adding other product row');
+
                   rows.add([
                     formattedDate,
                     formattedTime,
@@ -4863,12 +4847,12 @@ class StoreManagerWebProvider with ChangeNotifier {
             }
           }
         } else {
-          print('🔍 Showing all products...');
+
 
           // Show all products when no specific product is selected
           // Add Five Gallon bottles
           if (filled > 0) {
-            print('➕ Adding all filled bottles');
+
             rows.add([
               formattedDate,
               formattedTime,
@@ -4882,7 +4866,7 @@ class StoreManagerWebProvider with ChangeNotifier {
           }
 
           if (empty > 0) {
-            print('➕ Adding all empty bottles');
+
             rows.add([
               formattedDate,
               formattedTime,
@@ -4903,7 +4887,7 @@ class StoreManagerWebProvider with ChangeNotifier {
             int quantity = product['quantity'] ?? 0;
             String productTransferType = product['transferType'] ?? transferType;
             if (quantity > 0) {
-              print('➕ Adding other product: ${product['productName']}');
+
               rows.add([
                 formattedDate,
                 formattedTime,
@@ -4919,8 +4903,7 @@ class StoreManagerWebProvider with ChangeNotifier {
         }
       }
 
-      print('=== FINAL RESULT ===');
-      print('Total rows created: ${rows.length}');
+
       for (int i = 0; i < rows.length && i < 5; i++) {
         print('Row $i: ${rows[i]}');
       }
@@ -5258,12 +5241,11 @@ class StoreManagerWebProvider with ChangeNotifier {
       if (toDate != null) {
         queryToDate = DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59);
       } else if (fromDate == null) {
-
         queryToDate = DateTime(day.year, day.month, day.day, 23, 59, 59);
       } else {
-
         return [];
       }
+
       Query query = FirebaseFirestore.instance
           .collection('STOCK_TRANSFER')
           .where('TRANSFER_TO', isEqualTo: "Sales Executive")
@@ -5347,6 +5329,7 @@ class StoreManagerWebProvider with ChangeNotifier {
                     formattedDate,
                     formattedTime,
                     executiveName,
+                    product.productName,
                     transferType == 'LOADED' ? filled.toString() : '0',
                     transferType == 'UNLOADED' ? filled.toString() : '0',
                     "0"
@@ -5356,6 +5339,7 @@ class StoreManagerWebProvider with ChangeNotifier {
                     formattedDate,
                     formattedTime,
                     executiveName,
+                    product.productName,
                     transferType == 'LOADED' ? empty.toString() : '0',
                     transferType == 'UNLOADED' ? empty.toString() : '0',
                     "0"
@@ -5376,21 +5360,23 @@ class StoreManagerWebProvider with ChangeNotifier {
                     formattedDate,
                     formattedTime,
                     executiveName,
+                    product['productName'] ?? 'Unknown Product',
                     productTransferType == 'LOADED' ? quantity.toString() : '0',
                     productTransferType == 'UNLOADED' ? quantity.toString() : '0',
-                    transferStatus,
+                    "0"
                   ]);
                 }
               }
             }
           }
         } else {
-
+          // Show all products when no specific product is selected
           if (filled > 0) {
             rows.add([
               formattedDate,
               formattedTime,
               executiveName,
+              "Filled 5 Gallon Bottle",
               transferType == 'LOADED' ? filled.toString() : '0',
               transferType == 'UNLOADED' ? filled.toString() : '0',
               "0"
@@ -5402,6 +5388,7 @@ class StoreManagerWebProvider with ChangeNotifier {
               formattedDate,
               formattedTime,
               executiveName,
+              "Empty 5 Gallon Bottle",
               transferType == 'LOADED' ? empty.toString() : '0',
               transferType == 'UNLOADED' ? empty.toString() : '0',
               "0"
@@ -5417,6 +5404,7 @@ class StoreManagerWebProvider with ChangeNotifier {
                 formattedDate,
                 formattedTime,
                 executiveName,
+                product['productName'] ?? 'Unknown Product',
                 productTransferType == 'LOADED' ? quantity.toString() : '0',
                 productTransferType == 'UNLOADED' ? quantity.toString() : '0',
                 "0"
@@ -5775,10 +5763,8 @@ class StoreManagerWebProvider with ChangeNotifier {
     if (toDate != null) {
       queryToDate = DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59);
     } else if (fromDate == null) {
-
       queryToDate = DateTime(day.year, day.month, day.day, 23, 59, 59);
     } else {
-
       return [];
     }
     Query query = FirebaseFirestore.instance
@@ -5827,6 +5813,7 @@ class StoreManagerWebProvider with ChangeNotifier {
               formattedDate,
               formattedTime,
               transferTo,
+              "Filled 5 Gallon Bottle",
               loadedFiveGallonBottle.toString(),
               '0',
               '0'
@@ -5840,6 +5827,7 @@ class StoreManagerWebProvider with ChangeNotifier {
               formattedDate,
               formattedTime,
               transferTo,
+              "Empty 5 Gallon Bottle",
               emptyFiveGallonBottle.toString(),
               '0',
               '0'
@@ -5867,6 +5855,7 @@ class StoreManagerWebProvider with ChangeNotifier {
               formattedDate,
               formattedTime,
               transferTo,
+              productName,
               transferType == 'LOADED' ? quantity.toString() : '0',
               transferType == 'UNLOADED' ? quantity.toString() : '0',
               "0"
@@ -9463,6 +9452,9 @@ class StoreManagerWebProvider with ChangeNotifier {
   //     loaderBool = false;
   //   }
   // }
+
+
+
   Future<void> fetchAllStoreTransferReport({
     bool isNextPage = false,
     bool isJump = false,
@@ -9472,6 +9464,7 @@ class StoreManagerWebProvider with ChangeNotifier {
     if (loaderBool || !hasMore) return;
 
     loaderBool = true;
+    int serialNumber = 1; // Serial number counter added here
 
     SharedPreferences prefs = await SharedPreferences.getInstance();
     String? staffRegionId = prefs.getString('staffRegionId');
@@ -9488,12 +9481,11 @@ class StoreManagerWebProvider with ChangeNotifier {
     if (toDate != null) {
       queryToDate = DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59);
     } else if (fromDate == null) {
-
       queryToDate = DateTime(day.year, day.month, day.day, 23, 59, 59);
     } else {
-
       return;
     }
+
     Query query = db
         .collection('STOCK_TRANSFER')
         .where('REGION_ID', isEqualTo: staffRegionId)
@@ -9574,9 +9566,9 @@ class StoreManagerWebProvider with ChangeNotifier {
             '${addedByType} - EMPTY BOTTLES',
             modelEmpty.inventryIn,
             modelEmpty.inventryOut,
-            '0'
-            // modelEmpty.balance,
+            serialNumber.toString() // Changed from '0' to serialNumber
           ]);
+          serialNumber++; // Increment serial number
         }
 
         if (filledBottles > 0) {
@@ -9595,10 +9587,12 @@ class StoreManagerWebProvider with ChangeNotifier {
             outputTimeFormate.format(date),
             '${addedByType} - FILLED BOTTLES',
             modelFilled.inventryIn,
-            modelFilled.inventryOut,'0'
-            // modelFilled.balance,
+            modelFilled.inventryOut,
+            serialNumber.toString() // Changed from '0' to serialNumber
           ]);
+          serialNumber++; // Increment serial number
         }
+
         if (dataMap.containsKey('OTHER_PRODUCTS') &&
             dataMap['OTHER_PRODUCTS'] is List) {
           List<dynamic> otherProducts = dataMap['OTHER_PRODUCTS'];
@@ -9624,9 +9618,10 @@ class StoreManagerWebProvider with ChangeNotifier {
                 outputTimeFormate.format(date),
                 '${addedByType} - $productName',
                 modelOther.inventryIn,
-                modelOther.inventryOut,'0'
-                // modelOther.balance,
+                modelOther.inventryOut,
+                serialNumber.toString() // Changed from '0' to serialNumber
               ]);
+              serialNumber++; // Increment serial number
             }
           }
         }
@@ -9663,9 +9658,9 @@ class StoreManagerWebProvider with ChangeNotifier {
             '${addedByType} - EMPTY BOTTLES',
             modelEmpty.inventryIn,
             modelEmpty.inventryOut,
-            '0'
-            // modelEmpty.balance,
+            serialNumber.toString() // Changed from '0' to serialNumber
           ]);
+          serialNumber++; // Increment serial number
         }
 
         if (filledBottles > 0) {
@@ -9684,10 +9679,12 @@ class StoreManagerWebProvider with ChangeNotifier {
             outputTimeFormate.format(date),
             '${addedByType} - FILLED BOTTLES',
             modelFilled.inventryIn,
-            modelFilled.inventryOut,'0'
-            // modelFilled.balance,
+            modelFilled.inventryOut,
+            serialNumber.toString() // Changed from '0' to serialNumber
           ]);
+          serialNumber++; // Increment serial number
         }
+
         if (dataMap.containsKey('OTHER_PRODUCTS') &&
             dataMap['OTHER_PRODUCTS'] is List) {
           List<dynamic> otherProducts = dataMap['OTHER_PRODUCTS'];
@@ -9713,9 +9710,10 @@ class StoreManagerWebProvider with ChangeNotifier {
                 outputTimeFormate.format(date),
                 '${addedByType} - $productName',
                 modelOther.inventryIn,
-                modelOther.inventryOut,'0'
-                // modelOther.balance,
+                modelOther.inventryOut,
+                serialNumber.toString() // Changed from '0' to serialNumber
               ]);
+              serialNumber++; // Increment serial number
             }
           }
         }
@@ -9728,6 +9726,9 @@ class StoreManagerWebProvider with ChangeNotifier {
       loaderBool = false;
     }
   }
+
+
+
   Future<void> goToNextPage() async {
     print('$selectedFilter KFJERKFERF');
 
