@@ -3025,114 +3025,114 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
 
                             value.selectedProductsForCC.isNotEmpty
                             ? Wrap(
-                            spacing: 8,
-                            runSpacing: 8,
-                            children: List.generate(value.selectedProductsForCC.length, (index) {
-                            final product = value.selectedProductsForCC[index];
+                              spacing: 8,
+                              runSpacing: 8,
+                              children: List.generate(value.selectedProductsForCC.length, (index) {
+                                final product = value.selectedProductsForCC[index];
 
-                            if (product.productName == "Empty Five Gallon Bottle") return const SizedBox();
+                                if (product.productName == "Empty Five Gallon Bottle") return const SizedBox();
 
-                            return Container(
-                            width: 500,
-                              height: 120,// set fixed width for small containers
-                            padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 4),
-                            decoration: BoxDecoration(
-                            color: whiteFFFF,
-                            borderRadius: BorderRadius.circular(12),
-                            border: Border.all(color: Colors.black, width: 0.5),
-                            ),
-                            child: Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
-                            child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                            Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                            Text_Widget(
-                            text: product.productName!,
-                            fontSize: font12,
-                            fontweight: wt600,
-                            color: blue51C2,
-                            ),
-                            Text_Widget(
-                            text: product.displayPrice,
-                            fontSize: font12,
-                            fontweight: wt600,
-                            color: blue51C2,
-                            ),
-                            ],
-                            ),
-                            sizedBoxHT15,
-                            Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                            Row(
-                            children: [
-                            const Icon(Icons.sell_outlined, size: 17),
-                            sizedBoxWT10,
-                            Text_Widget(
-                            text: "Qty",
-                            fontSize: font12,
-                            fontweight: wt600,
-                            color: black1111,
-                            ),
-                            ],
-                            ),
-                            Row(
-                            children: [
+                                return Container(
+                                  width: 500,
+                                  height: 120,// set fixed width for small containers
+                                  padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 4),
+                                  decoration: BoxDecoration(
+                                    color: whiteFFFF,
+                                    borderRadius: BorderRadius.circular(12),
+                                    border: Border.all(color: Colors.black, width: 0.5),
+                                  ),
+                                  child: Padding(
+                                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
+                                    child: Column(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Row(
+                                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                          children: [
+                                            Text_Widget(
+                                              text: product.productName!,
+                                              fontSize: font12,
+                                              fontweight: wt600,
+                                              color: blue51C2,
+                                            ),
+                                            Text_Widget(
+                                              text: product.displayPrice,
+                                              fontSize: font12,
+                                              fontweight: wt600,
+                                              color: blue51C2,
+                                            ),
+                                          ],
+                                        ),
+                                        sizedBoxHT15,
+                                        Row(
+                                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                          children: [
+                                            Row(
+                                              children: [
+                                                const Icon(Icons.sell_outlined, size: 17),
+                                                sizedBoxWT10,
+                                                Text_Widget(
+                                                  text: "Qty",
+                                                  fontSize: font12,
+                                                  fontweight: wt600,
+                                                  color: black1111,
+                                                ),
+                                              ],
+                                            ),
+                                            Row(
+                                              children: [
 
-                            SizedBox(
-                            width: 400,
-                            height: 50,
-                            child: TextFormField(
-                              controller: value.selectedProducts[index].proQuantity,
-                              keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                              textAlign: TextAlign.center,
-                              style: TextStyle(
-                                fontSize: font14,
-                                fontWeight: FontWeight.w500,
-                                color: black1111,
-                              ),
-                              decoration: InputDecoration(
-                                hintText: "Enter quantity",
-                                hintStyle: TextStyle(color: Colors.grey.shade400, fontSize: font12),
-                                isDense: true,
-                                contentPadding: const EdgeInsets.symmetric(vertical: 8, horizontal: 10),
-                                filled: true,
-                                fillColor: greyF4F4,
-                                border: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(8),
-                                  borderSide: const BorderSide(color: Colors.black12),
-                                ),
-                                enabledBorder: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(8),
-                                  borderSide: const BorderSide(color: Colors.black26),
-                                ),
-                                focusedBorder: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(8),
-                                  borderSide: const BorderSide(color: blue3F9D),
-                                ),
-                              ),
-                              inputFormatters: [
-                                FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d{0,2}')),
-                              ],
-                              onChanged: (newValue) {
-                                final parsedValue = double.tryParse(newValue) ?? 1.0;
-                                value.updateQuantity(index, parsedValue);
-                              },
-                            ),
-                            ),
+                                                SizedBox(
+                                                  width: 400,
+                                                  height: 50,
+                                                  child: TextFormField(
+                                                    controller: value.selectedProducts[index].proQuantity,
+                                                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                                                    textAlign: TextAlign.center,
+                                                    style: TextStyle(
+                                                      fontSize: font14,
+                                                      fontWeight: FontWeight.w500,
+                                                      color: black1111,
+                                                    ),
+                                                    decoration: InputDecoration(
+                                                      hintText: "Enter quantity",
+                                                      hintStyle: TextStyle(color: Colors.grey.shade400, fontSize: font12),
+                                                      isDense: true,
+                                                      contentPadding: const EdgeInsets.symmetric(vertical: 8, horizontal: 10),
+                                                      filled: true,
+                                                      fillColor: greyF4F4,
+                                                      border: OutlineInputBorder(
+                                                        borderRadius: BorderRadius.circular(8),
+                                                        borderSide: const BorderSide(color: Colors.black12),
+                                                      ),
+                                                      enabledBorder: OutlineInputBorder(
+                                                        borderRadius: BorderRadius.circular(8),
+                                                        borderSide: const BorderSide(color: Colors.black26),
+                                                      ),
+                                                      focusedBorder: OutlineInputBorder(
+                                                        borderRadius: BorderRadius.circular(8),
+                                                        borderSide: const BorderSide(color: blue3F9D),
+                                                      ),
+                                                    ),
+                                                    inputFormatters: [
+                                                      FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d{0,2}')),
+                                                    ],
+                                                    onChanged: (newValue) {
+                                                      final parsedValue = double.tryParse(newValue) ?? 1.0;
+                                                      value.updateQuantity(index, parsedValue);
+                                                    },
+                                                  ),
+                                                ),
 
-                            ],
-                            ),
-                            ],
-                            ),
-                            ],
-                            ),
-                            ),
-                            );
-                            }),
+                                              ],
+                                            ),
+                                          ],
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                );
+                              }),
                             )
                                 : const Text("No Products"),
 
@@ -3194,6 +3194,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
 
                                     sizedBoxHT10,
                                     _buildCategory(
+                                      log.regionName,
                                         "Accessories",
                                         log.accessoriesListNew,
                                         width*0.1,
@@ -3202,6 +3203,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                     // _buildCategory("Accessories", admin.accessoriesNames, width, height, context),
                                     sizedBoxHT10,
                                     _buildCategory(
+                                        log.regionName,
                                         "Pet Bottles",
                                         log.petBottlesListNew,
                                         width*2,
@@ -4943,6 +4945,7 @@ Widget _buildCheckbox(BuildContext context, CustomerCareWebMainProvider provider
 
 
 Widget _buildCategory(
+    String region,
     String title,
     List<NewProduct> items,
     double width,
@@ -4968,7 +4971,7 @@ Widget _buildCategory(
               bool isSelected = provider.isProductSelected(item.productId);
 
               // Get price based on region
-              final priceData = item.productPrices[''] ?? ProductPrice(price: 0.0, offerPrice: 0.0, offPrice: 0.0);
+              final priceData = item.productPrices[region] ?? ProductPrice(price: 0.0, offerPrice: 0.0, offPrice: 0.0);
               final price = priceData.offerPrice > 0 ? priceData.offerPrice : priceData.price;
 
               return InkWell(
@@ -4979,7 +4982,7 @@ Widget _buildCategory(
                     item.productId,
                     item.productName,
                     title,
-                    '',
+                    region,
                     adminProvider,
                   );
 

@@ -123,7 +123,7 @@ class DetailsPageStockTransfer extends StatelessWidget {
                           ? value.emptyFiveGallonList.first.productName
                           : 'Loading...',
                       packageImagePath: 'assets/icons/package-received.png',
-                      bottleType: "EMPTY",
+                      // bottleType: "EMPTY",
                       // productId: '',
                     ),
                     sizedBoxHT20,
@@ -2002,7 +2002,7 @@ class DetailsPageStockTransferForRoute extends StatelessWidget {
                                   ? value.emptyFiveGallonList.first.productName
                                   : 'Loading...',
                               packageImagePath: 'assets/icons/package-received.png',
-                              bottleType: "EMPTY",
+                              // bottleType: "EMPTY",
                               // productId: '',
                             ),
                             sizedBoxHT20,

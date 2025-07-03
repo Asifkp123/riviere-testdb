@@ -414,88 +414,88 @@ class RouteListManager extends StatelessWidget {
                               ),
                             ),
                             sizedBoxWT5,
-                            Expanded(
-                              child: Container(
-                                padding: EdgeInsets.symmetric(
-                                    vertical: 8, horizontal: 4),
-                                decoration: BoxDecoration(
-                                    color: whiteFFFF,
-                                    borderRadius: BorderRadius.circular(12)),
-                                child: Column(
-                                  children: [
-                                    ShaderMask(
-                                      shaderCallback: (bounds) => LinearGradient(
-                                        colors: [
-                                          Color.fromARGB(
-                                              255, 248, 186, 0), // First color
-                                          Color.fromARGB(
-                                              255, 246, 169, 0), // Second color
-                                          Color.fromARGB(
-                                              255, 242, 146, 0), // Third color
-                                        ],
-                                        begin: Alignment.topLeft,
-                                        end: Alignment.bottomRight,
-                                      ).createShader(Rect.fromLTWH(
-                                          0.0, 0.0, bounds.width, bounds.height)),
-                                      blendMode: BlendMode.srcIn,
-                                      child: FittedBox(
-                                        child: Text_Widget(
-                                          text: approvalPendingCount.toString(),
-                                          fontSize: font24,
-                                          fontweight: FontWeight.w800,
-                                        ),
-                                      ),
-                                    ),
-                                    Container(
-                                      width: double.infinity,
-                                      height: 0.5,
-                                      decoration: BoxDecoration(
-                                        gradient: LinearGradient(
-                                          colors: [
-                                            Colors.white,
-                                            Colors.grey[300]!,
-                                            Colors.white
-                                          ],
-                                          stops: [
-                                            0.0,
-                                            0.5,
-                                            1.0
-                                          ], // Color stops for equal distribution
-                                          begin: Alignment
-                                              .topLeft, // Gradient starts here
-                                          end: Alignment
-                                              .bottomRight, // Gradient ends here
-                                        ),
-                                      ),
-                                    ),
-                                    ShaderMask(
-                                      shaderCallback: (bounds) => LinearGradient(
-                                        colors: [
-                                          Color.fromARGB(
-                                              255, 248, 186, 0), // First color
-                                          Color.fromARGB(
-                                              255, 246, 169, 0), // Second color
-                                          Color.fromARGB(
-                                              255, 242, 146, 0), // Third color
-                                          // Light green
-                                        ],
-                                        begin: Alignment.topLeft,
-                                        end: Alignment.bottomRight,
-                                      ).createShader(Rect.fromLTWH(
-                                          0.0, 0.0, bounds.width, bounds.height)),
-                                      blendMode: BlendMode.srcIn,
-                                      child: FittedBox(
-                                        child: Text_Widget(
-                                          text: "Approval Pending",
-                                          fontSize: font10,
-                                          fontweight: FontWeight.w500,
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
+                            // Expanded(
+                            //   child: Container(
+                            //     padding: EdgeInsets.symmetric(
+                            //         vertical: 8, horizontal: 4),
+                            //     decoration: BoxDecoration(
+                            //         color: whiteFFFF,
+                            //         borderRadius: BorderRadius.circular(12)),
+                            //     child: Column(
+                            //       children: [
+                            //         ShaderMask(
+                            //           shaderCallback: (bounds) => LinearGradient(
+                            //             colors: [
+                            //               Color.fromARGB(
+                            //                   255, 248, 186, 0), // First color
+                            //               Color.fromARGB(
+                            //                   255, 246, 169, 0), // Second color
+                            //               Color.fromARGB(
+                            //                   255, 242, 146, 0), // Third color
+                            //             ],
+                            //             begin: Alignment.topLeft,
+                            //             end: Alignment.bottomRight,
+                            //           ).createShader(Rect.fromLTWH(
+                            //               0.0, 0.0, bounds.width, bounds.height)),
+                            //           blendMode: BlendMode.srcIn,
+                            //           child: FittedBox(
+                            //             child: Text_Widget(
+                            //               text: approvalPendingCount.toString(),
+                            //               fontSize: font24,
+                            //               fontweight: FontWeight.w800,
+                            //             ),
+                            //           ),
+                            //         ),
+                            //         Container(
+                            //           width: double.infinity,
+                            //           height: 0.5,
+                            //           decoration: BoxDecoration(
+                            //             gradient: LinearGradient(
+                            //               colors: [
+                            //                 Colors.white,
+                            //                 Colors.grey[300]!,
+                            //                 Colors.white
+                            //               ],
+                            //               stops: [
+                            //                 0.0,
+                            //                 0.5,
+                            //                 1.0
+                            //               ], // Color stops for equal distribution
+                            //               begin: Alignment
+                            //                   .topLeft, // Gradient starts here
+                            //               end: Alignment
+                            //                   .bottomRight, // Gradient ends here
+                            //             ),
+                            //           ),
+                            //         ),
+                            //         ShaderMask(
+                            //           shaderCallback: (bounds) => LinearGradient(
+                            //             colors: [
+                            //               Color.fromARGB(
+                            //                   255, 248, 186, 0), // First color
+                            //               Color.fromARGB(
+                            //                   255, 246, 169, 0), // Second color
+                            //               Color.fromARGB(
+                            //                   255, 242, 146, 0), // Third color
+                            //               // Light green
+                            //             ],
+                            //             begin: Alignment.topLeft,
+                            //             end: Alignment.bottomRight,
+                            //           ).createShader(Rect.fromLTWH(
+                            //               0.0, 0.0, bounds.width, bounds.height)),
+                            //           blendMode: BlendMode.srcIn,
+                            //           child: FittedBox(
+                            //             child: Text_Widget(
+                            //               text: "Approval Pending",
+                            //               fontSize: font10,
+                            //               fontweight: FontWeight.w500,
+                            //             ),
+                            //           ),
+                            //         ),
+                            //       ],
+                            //     ),
+                            //   ),
+                            // ),
                           ],
                         ),
                       ],
@@ -984,88 +984,88 @@ class ExecutiveListManager extends StatelessWidget {
                                 ),
                               ),
                               sizedBoxWT5,
-                              Expanded(
-                                child: Container(
-                                  padding: EdgeInsets.symmetric(
-                                      vertical: 8, horizontal: 4),
-                                  decoration: BoxDecoration(
-                                      color: whiteFFFF,
-                                      borderRadius: BorderRadius.circular(12)),
-                                  child: Column(
-                                    children: [
-                                      ShaderMask(
-                                        shaderCallback: (bounds) => LinearGradient(
-                                          colors: [
-                                            Color.fromARGB(
-                                                255, 248, 186, 0), // First color
-                                            Color.fromARGB(
-                                                255, 246, 169, 0), // Second color
-                                            Color.fromARGB(
-                                                255, 242, 146, 0), // Third color
-                                          ],
-                                          begin: Alignment.topLeft,
-                                          end: Alignment.bottomRight,
-                                        ).createShader(Rect.fromLTWH(
-                                            0.0, 0.0, bounds.width, bounds.height)),
-                                        blendMode: BlendMode.srcIn,
-                                        child: FittedBox(
-                                          child: Text_Widget(
-                                            text: approvalPendingCount.toString(),
-                                            fontSize: font24,
-                                            fontweight: FontWeight.w800,
-                                          ),
-                                        ),
-                                      ),
-                                      Container(
-                                        width: double.infinity,
-                                        height: 0.5,
-                                        decoration: BoxDecoration(
-                                          gradient: LinearGradient(
-                                            colors: [
-                                              Colors.white,
-                                              Colors.grey[300]!,
-                                              Colors.white
-                                            ],
-                                            stops: [
-                                              0.0,
-                                              0.5,
-                                              1.0
-                                            ], // Color stops for equal distribution
-                                            begin: Alignment
-                                                .topLeft, // Gradient starts here
-                                            end: Alignment
-                                                .bottomRight, // Gradient ends here
-                                          ),
-                                        ),
-                                      ),
-                                      ShaderMask(
-                                        shaderCallback: (bounds) => LinearGradient(
-                                          colors: [
-                                            Color.fromARGB(
-                                                255, 248, 186, 0), // First color
-                                            Color.fromARGB(
-                                                255, 246, 169, 0), // Second color
-                                            Color.fromARGB(
-                                                255, 242, 146, 0), // Third color
-                                            // Light green
-                                          ],
-                                          begin: Alignment.topLeft,
-                                          end: Alignment.bottomRight,
-                                        ).createShader(Rect.fromLTWH(
-                                            0.0, 0.0, bounds.width, bounds.height)),
-                                        blendMode: BlendMode.srcIn,
-                                        child: FittedBox(
-                                          child: Text_Widget(
-                                            text: "Approval Pending",
-                                            fontSize: font10,
-                                            fontweight: FontWeight.w500,
-                                          ),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
+                              // Expanded(
+                              //   child: Container(
+                              //     padding: EdgeInsets.symmetric(
+                              //         vertical: 8, horizontal: 4),
+                              //     decoration: BoxDecoration(
+                              //         color: whiteFFFF,
+                              //         borderRadius: BorderRadius.circular(12)),
+                              //     child: Column(
+                              //       children: [
+                              //         ShaderMask(
+                              //           shaderCallback: (bounds) => LinearGradient(
+                              //             colors: [
+                              //               Color.fromARGB(
+                              //                   255, 248, 186, 0), // First color
+                              //               Color.fromARGB(
+                              //                   255, 246, 169, 0), // Second color
+                              //               Color.fromARGB(
+                              //                   255, 242, 146, 0), // Third color
+                              //             ],
+                              //             begin: Alignment.topLeft,
+                              //             end: Alignment.bottomRight,
+                              //           ).createShader(Rect.fromLTWH(
+                              //               0.0, 0.0, bounds.width, bounds.height)),
+                              //           blendMode: BlendMode.srcIn,
+                              //           child: FittedBox(
+                              //             child: Text_Widget(
+                              //               text: approvalPendingCount.toString(),
+                              //               fontSize: font24,
+                              //               fontweight: FontWeight.w800,
+                              //             ),
+                              //           ),
+                              //         ),
+                              //         Container(
+                              //           width: double.infinity,
+                              //           height: 0.5,
+                              //           decoration: BoxDecoration(
+                              //             gradient: LinearGradient(
+                              //               colors: [
+                              //                 Colors.white,
+                              //                 Colors.grey[300]!,
+                              //                 Colors.white
+                              //               ],
+                              //               stops: [
+                              //                 0.0,
+                              //                 0.5,
+                              //                 1.0
+                              //               ], // Color stops for equal distribution
+                              //               begin: Alignment
+                              //                   .topLeft, // Gradient starts here
+                              //               end: Alignment
+                              //                   .bottomRight, // Gradient ends here
+                              //             ),
+                              //           ),
+                              //         ),
+                              //         ShaderMask(
+                              //           shaderCallback: (bounds) => LinearGradient(
+                              //             colors: [
+                              //               Color.fromARGB(
+                              //                   255, 248, 186, 0), // First color
+                              //               Color.fromARGB(
+                              //                   255, 246, 169, 0), // Second color
+                              //               Color.fromARGB(
+                              //                   255, 242, 146, 0), // Third color
+                              //               // Light green
+                              //             ],
+                              //             begin: Alignment.topLeft,
+                              //             end: Alignment.bottomRight,
+                              //           ).createShader(Rect.fromLTWH(
+                              //               0.0, 0.0, bounds.width, bounds.height)),
+                              //           blendMode: BlendMode.srcIn,
+                              //           child: FittedBox(
+                              //             child: Text_Widget(
+                              //               text: "Approval Pending",
+                              //               fontSize: font10,
+                              //               fontweight: FontWeight.w500,
+                              //             ),
+                              //           ),
+                              //         ),
+                              //       ],
+                              //     ),
+                              //   ),
+                              // ),
                             ],
                           ),
                         ],

@@ -2686,7 +2686,8 @@ class RouteSelectionWidget extends StatefulWidget {
 
 class _RouteSelectionWidgetState extends State<RouteSelectionWidget> {
   bool _routesLoaded = false;
-  bool isDropdownVisible = false; // Moved from value1 to local state
+  bool isDropdownVisible = false;
+  bool _isLoading = false;
 
   @override
   void initState() {
@@ -2694,12 +2695,20 @@ class _RouteSelectionWidgetState extends State<RouteSelectionWidget> {
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!_routesLoaded) {
+        setState(() {
+          _isLoading = true;
+        });
+
         final provider = Provider.of<StoreManagerWebProvider>(context, listen: false);
         String userRegion = provider.currentStaffDetails?.staffRegionId ?? "";
-        print("USER REGION ID IN UI: $userRegion");
+
         if (userRegion.isNotEmpty) {
-          provider.getRoutes(userRegion);
-          _routesLoaded = true;
+          provider.getRoutes(userRegion).then((_) {
+            setState(() {
+              _routesLoaded = true;
+              _isLoading = false;
+            });
+          });
         }
       }
     });
