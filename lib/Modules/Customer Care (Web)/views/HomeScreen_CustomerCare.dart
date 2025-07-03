@@ -632,8 +632,14 @@ class HomeScreen_CustomerCare extends StatelessWidget {
                                               carePro.fetchCoupons();
                                               carePro.changeTab(0, context);
                                               carePro.cleardata();
+                                              // carePro.selectedCustomerType = '';
+                                              // CustomerCareWebMainProvider pro = Provider.of<CustomerCareWebMainProvider>(context, listen: false);
+                                              carePro.fetchRoutes(context,carePro.regionList.first.regionName);
+                                              carePro. fetchFiveGallonBottlePrice(carePro.regionList.first.regionName);
+                                              carePro. fetchBottlePriceCalculation("0");
 
-                                            callNext(const AddNewCustomerScreen(), context);
+
+                                              callNext(const AddNewCustomerScreen(), context);
                                             },
                                             child: Container(
                                               width: width / 7.1,

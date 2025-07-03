@@ -29,7 +29,7 @@ import '../loginScreen/profileScreenForSalesman.dart';
 import '../serviceAgreementScreen/serviceAgreementScreen.dart';
 import '../serviceRequestScreen/serviceRequestListScreen.dart';
 
-class NavBarScreenForSaleMan extends StatelessWidget {
+class NavBarScreenForSaleMan extends StatefulWidget {
   String userId, userName, userPhone, region, regionId, route, routeId,userDesignation;
 
   NavBarScreenForSaleMan({
@@ -45,37 +45,48 @@ class NavBarScreenForSaleMan extends StatelessWidget {
   });
 
   @override
+  State<NavBarScreenForSaleMan> createState() => _NavBarScreenForSaleManState();
+}
+
+class _NavBarScreenForSaleManState extends State<NavBarScreenForSaleMan> {
+  @override
+  void initState() {
+    super.initState();
+    // Initialize section when the screen loads
+    context.read<SalesManProvider>().initializeSection();
+  }
+  @override
   Widget build(BuildContext context) {
 
     final homeProvider = Provider.of<SalesmenHomescreenProvider>(context);
     DriverProvider driverProvider = Provider.of<DriverProvider>(context);
     final List<Widget> pages = [
       HomeScreenForSalesMan(
-        userName: userName,
-        route: route,
-        userPhone: userPhone,
-        userId: userId,
-        userDesignation: 'Salesman', regionId: regionId, routeId: routeId,
+        userName: widget.userName,
+        route: widget.route,
+        userPhone: widget.userPhone,
+        userId: widget.userId,
+        userDesignation: 'Salesman', regionId: widget.regionId, routeId: widget.routeId,
       ),
       SalesReportScreen(
-        userId: userId,
-        route: route,
+        userId: widget.userId,
+        route: widget.route,
         fromWhere: 'SALESMAN',
       ),
       CurrentStatusScreen(),
       ServiceAgreementScreenForSalesMan(
-        userName: userName,
-        route: route,
-        userPhone: userPhone,
-        userId: userId,
+        userName: widget.userName,
+        route: widget.route,
+        userPhone: widget.userPhone,
+        userId: widget.userId,
       ),
       CustomersScreen(
-        userId: userId,
-        userName: userName,
-        userPhone: userPhone,
-        region: region,
-        regionId: regionId,
-        route: route,
+        userId: widget.userId,
+        userName: widget.userName,
+        userPhone: widget.userPhone,
+        region: widget.region,
+        regionId: widget.regionId,
+        route: widget.route,
       ),
     ];
 
@@ -125,9 +136,9 @@ class NavBarScreenForSaleMan extends StatelessWidget {
                   onTap: () {
                     callNext(
                         ProfileScreenForSalesMan(
-                          userId: userId,
-                          userPhone: userPhone,
-                          userName: userName,
+                          userId: widget.userId,
+                          userPhone: widget.userPhone,
+                          userName: widget.userName,
                         ),
                         context);
                   },
@@ -144,7 +155,7 @@ class NavBarScreenForSaleMan extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.start,
                   children: [
                     Text_Widget(
-                      text: userName,
+                      text: widget.userName,
                       fontSize: 12.33,
                       fontweight: FontWeight.w600,
                       color: blue3F9D,
@@ -232,7 +243,7 @@ class NavBarScreenForSaleMan extends StatelessWidget {
                       Consumer<SalesManProvider>(
                         builder: (context15, salesManPro, _) {
                           return RouteTextWidget(
-                            route: route,
+                            route: widget.route,
                             salesManProvider: salesManPro,
                           );
                         },
@@ -263,12 +274,12 @@ class NavBarScreenForSaleMan extends StatelessWidget {
                           maxHeight: 40,
                         ),
                         onPressed: () {
-                          provider.fetchPendingServiceRequests(route);
+                          provider.fetchPendingServiceRequests(widget.route);
                     callNext(Servicerequestlistscreen(
-                      addedById: userId,
-                      addedbyName: userName,
-                      addedbyPhone: userPhone,
-                      addedRoute: route,
+                      addedById: widget.userId,
+                      addedbyName: widget.userName,
+                      addedbyPhone: widget.userPhone,
+                      addedRoute: widget.route,
                     ), context);
                         },
                         icon: const Icon(
@@ -321,7 +332,7 @@ class NavBarScreenForSaleMan extends StatelessWidget {
               // ),
 
               StreamBuilder<int>(
-                  stream: provider.getUnreadNotificationsCountForSalesExecutive(regionId,route),
+                  stream: provider.getUnreadNotificationsCountForSalesExecutive(widget.regionId,widget.route),
                   initialData: 0,
                   builder: (context47, snapshot) {
                     int notViewedCount = snapshot.data ?? 0;
@@ -332,7 +343,7 @@ class NavBarScreenForSaleMan extends StatelessWidget {
                       ),
                       onPressed: () {
                         callNext(const NotificationforSalesExecutive(), context);
-                        provider.markNotificationsAsViewed(userId);
+                        provider.markNotificationsAsViewed(widget.userId);
                       },
                       icon: Stack(
                         clipBehavior: Clip.none,
@@ -409,7 +420,7 @@ class NavBarScreenForSaleMan extends StatelessWidget {
                       );
 
                       try {
-                        String? phoneNumber = await salesManPro.fetchActiveDriverNumber(route, regionId);
+                        String? phoneNumber = await salesManPro.fetchActiveDriverNumber(widget.route, widget.regionId);
 
                         if (phoneNumber != null) {
 
@@ -473,7 +484,7 @@ class NavBarScreenForSaleMan extends StatelessWidget {
                       homeProvider.toggleModeBuildingList();
                       homeProvider.selectCategory("Pending");
                       homeProvider.toggleModeBuildingList();
-                      salesExPro.fetchNotificationForSalesExecutive(regionId,route);
+                      salesExPro.fetchNotificationForSalesExecutive(widget.regionId,widget.route);
                       DateTime day = DateTime.now();
                       DateTime firstDate =
                           DateTime(day.year, day.month, day.day);
@@ -481,7 +492,7 @@ class NavBarScreenForSaleMan extends StatelessWidget {
                           const Duration(hours: 23, seconds: 59, minutes: 59));
                       salesManPro.updateHomeDate(
                           DateFormat('E,dd MMM').format(day), day);
-                      salesManPro.fetchPendingSaleBuildings(firstDate, endDate,route,section!);
+                      salesManPro.fetchPendingSaleBuildings(firstDate, endDate,widget.route,section!);
                       break;
                     case 1:
                       DateTime day = DateTime.now();
@@ -491,13 +502,13 @@ class NavBarScreenForSaleMan extends StatelessWidget {
                           const Duration(hours: 23, seconds: 59, minutes: 59));
                       salesReportPro.setSalesDashboardDateDefault();
                       salesReportPro.fetchDashboardReportForSalesman(
-                          userId, firstDate, endDate);
+                          widget.userId, firstDate, endDate);
                       salesReportPro.selectCategory('Dashboard');
                       break;
                     case 2:
-                      salesManPro.fetchDailyClosingStatus(regionId,route);
+                      salesManPro.fetchDailyClosingStatus(widget.regionId,widget.route);
                       driverProvider.getDamageDataHome();
-                      driverProvider.fetchDriverStatus(routeId);
+                      driverProvider.fetchDriverStatus(widget.routeId);
                       break;
                     case 3:
                       DateTime day = DateTime.now();
@@ -506,7 +517,7 @@ class NavBarScreenForSaleMan extends StatelessWidget {
                       DateTime endDate = DateTime(
                           day.year, day.month, day.day, 23, 59, 59, 999);
                       serviceProvider.fetchServiceAgreementsForSalesMan(
-                          userId, "NEW", firstDate, endDate);
+                          widget.userId, "NEW", firstDate, endDate);
                       serviceProvider.updateSelectDateExtra(day);
                       break;
                     case 4:
@@ -623,39 +634,28 @@ class NavBarScreenForSaleMan extends StatelessWidget {
 }
 class RouteTextWidget extends StatelessWidget {
   final String route;
-  final Future<String?> sectionFuture;
+  final SalesManProvider salesManProvider;
 
-  RouteTextWidget({
+  const RouteTextWidget({
     super.key,
     required this.route,
-    required SalesManProvider salesManProvider,
-  }) : sectionFuture = salesManProvider.salesmanSection();
+    required this.salesManProvider,
+  });
 
   @override
   Widget build(BuildContext context) {
-    return FutureBuilder<String?>(
-      future: sectionFuture,
-      builder: (context, snapshot) {
-        final baseText = 'Route :$route';
-        if (snapshot.connectionState == ConnectionState.waiting) {
-          return Text('$baseText ...',
-              style: const TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                  color: blue3F9D));
-        } else if (snapshot.hasData) {
-          return Text('$baseText ${snapshot.data}',
-              style: const TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                  color: blue3F9D));
-        } else {
-          return Text(baseText,
-              style: const TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                  color: blue3F9D));
-        }
+    return Consumer<SalesManProvider>(
+      builder: (context, provider, _) {
+        final baseText = 'Route: $route';
+        final section = provider.section;
+        return Text(
+          section != null ? '$baseText $section' : baseText,
+          style: const TextStyle(
+            fontSize: 12,
+            fontWeight: FontWeight.w600,
+            color: blue3F9D,
+          ),
+        );
       },
     );
   }
