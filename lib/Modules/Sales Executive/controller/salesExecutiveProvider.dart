@@ -2447,12 +2447,7 @@ if(fromWhere == "NEW"){
     int filledStock = fiveGallonInstockQuery.data()?['TOTAL_FILLED_STOCK'] ?? 0;
 
     int updatedStock = filledStock - fiveGallonBottleCount;
-
-    print("Five gallon count: $updatedStock");
-    print("Five gallon instock: $filledStock");
-    print("Five gallon filllcount: $fiveGallonBottleCount");
-    print("Stock doc ID: $docId");
-
+    
     // Update stock
     await db.collection("STOCKS").doc(docId).collection("PRODUCTS").doc('1747818474929').set({
       "STOCK": updatedStock,
