@@ -733,6 +733,7 @@ class _LoopScreenState extends State<LoopScreen> {
                 // importCustomerData(context);
                 // loopProductImage();
                 // loopToChangeDeliveryDay();
+                deleteExcelCustomers();
               },
               child: const Text('Import customer Data',style: TextStyle(
                   color: Colors.white,fontWeight: FontWeight.w600,fontSize: 15
@@ -997,7 +998,19 @@ print("2333333333333333 : ${depositQuantity+facilityQuantity}");
   }
 }
 
+deleteExcelCustomers(){
+  final firestore = FirebaseFirestore.instance;
+  // firestore.collection("CUSTOMERS").where('LOOP_NUMBER',isEqualTo: 3).get().then((value) async {
+  firestore.collection("CUSTOMERS").where('DELIVERY_DAY',isEqualTo: "Thursday").where("ROUTE_NUMBER",isEqualTo: "8181").get().then((value) async {
+    if(value.docs.isNotEmpty){
+      for(var element in value.docs){
+        print("element: ");
+        // await firestore.collection("CUSTOMERS").doc(element.id).delete();
+      }
+    }
+  });
 
+}
 loopProductImage(){
   final firestore = FirebaseFirestore.instance;
   firestore.collection("STOCKS").get().then((value) {

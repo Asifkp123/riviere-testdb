@@ -75,34 +75,48 @@ class SalesManProvider extends ChangeNotifier{
     buildingNameSearchCt.clear();
     notifyListeners();
   }
-  searchCustomerOrBuildings(String searchQuery){
-    filterSalesBuildingsData = salesBuildingsData?.searchEnquiries(searchQuery);
-    if(filterSalesBuildingsData!.buildings.isNotEmpty){
-      if (filterSalesBuildingsData == null || filterSalesBuildingsData!.buildings.isEmpty) return;
-      final updatedBuildings = filterSalesBuildingsData!.buildings.map((key, building) {
-        final updatedFloors = building.floors.map((floorKey, floor) {
-          return MapEntry(floorKey, floor.copyWith(floorExpanded: true));
-        });
-        return MapEntry(key, building.copyWith(
-            isExpanded: true,
-            floors: updatedFloors
-        ));
-      });
-      filterSalesBuildingsData = filterSalesBuildingsData!.copyWith(buildings: updatedBuildings);
-    }else{
-      final updatedBuildings = filterSalesBuildingsData!.buildings.map((key, building) {
-        final updatedFloors = building.floors.map((floorKey, floor) {
-          return MapEntry(floorKey, floor.copyWith(floorExpanded: false));
-        });
-        return MapEntry(key, building.copyWith(
-            isExpanded: false,
-            floors: updatedFloors
-        ));
-      });
-      filterSalesBuildingsData = filterSalesBuildingsData!.copyWith(buildings: updatedBuildings);
-    }
-    notifyListeners();
-  }
+   final TextEditingController _searchController = TextEditingController();
+   TextEditingController get searchController => _searchController;
+   Timer? _debounce;
+   String? searchQuery;
+
+
+   void searchCustomerOrBuildings(String searchQuery) {
+     _debounce?.cancel();
+     _debounce = Timer(const Duration(milliseconds: 200), () {
+       final newQuery = searchQuery.toLowerCase().trim();
+       if (this.searchQuery == newQuery) return; // Skip redundant updates
+       this.searchQuery = newQuery;
+
+       filterSalesBuildingsData = salesBuildingsData?.searchEnquiries(newQuery);
+       if (filterSalesBuildingsData == null || filterSalesBuildingsData!.buildings.isEmpty) {
+         filterSalesBuildingsData = salesBuildingsData?.copyWith(buildings: {});
+         notifyListeners();
+         return;
+       }
+
+       // Only update expanded states if query is non-empty
+       final updatedBuildings = filterSalesBuildingsData!.buildings.map((key, building) {
+         final updatedFloors = building.floors.map((floorKey, floor) {
+           return MapEntry(floorKey, floor.copyWith(floorExpanded: newQuery.isNotEmpty));
+         });
+         return MapEntry(key, building.copyWith(
+           isExpanded: newQuery.isNotEmpty,
+           floors: updatedFloors,
+         ));
+       });
+       filterSalesBuildingsData = filterSalesBuildingsData!.copyWith(buildings: updatedBuildings);
+
+       notifyListeners();
+     });
+   }
+
+   @override
+   void dispose() {
+     _debounce?.cancel();
+     _searchController.dispose();
+     super.dispose();
+   }
 
    bool isBuildingExpanded(String buildingName) {
     return filterSalesBuildingsData?.buildings[buildingName]?.isExpanded ?? false;
@@ -347,19 +361,38 @@ notifyListeners();
      final difference = currentDate.difference(lastServiceDate).inDays;
      return difference > 42; // More than 4 weeks
    }
+   String? _cachedSection;
+
+   String? get section => _cachedSection;
 
    Future<String?> salesmanSection() async {
-  SharedPreferences prefs = await SharedPreferences.getInstance();
-  String? section = prefs.getString('section');
-  String? result = section?.replaceFirst('Section ', '');
-return result;
-}
-setSalesmanSection(String value) async {
-  SharedPreferences prefs = await SharedPreferences.getInstance();
-  prefs.setString('section', value);
-  notifyListeners();
-}
+     SharedPreferences prefs = await SharedPreferences.getInstance();
+     String? section = prefs.getString('section');
+     String? result = section?.replaceFirst('Section ', '');
+     _cachedSection = result; // Cache the result
+     notifyListeners(); // Notify listeners to update UI if needed
+     return result;
+   }
 
+   Future<void> setSalesmanSection(String value) async {
+     SharedPreferences prefs = await SharedPreferences.getInstance();
+     await prefs.setString('section', value);
+     _cachedSection = value.replaceFirst('Section ', ''); // Update cache
+     notifyListeners(); // Notify listeners to update UI
+   }
+
+   // Optional: Method to initialize or refresh the section
+   Future<void> initializeSection() async {
+     if (_cachedSection == null) {
+       await salesmanSection();
+     }
+   }
+
+   // Clear cache if needed
+   void clearCachedSection() {
+     _cachedSection = null;
+     notifyListeners();
+   }
    bool isBuildingLoad = false;
   int buildingCustomersCount=0;
   Future<void> fetchPendingSaleBuildings (var startDate,var endDate,String routeNumber,String section) async {
@@ -618,7 +651,7 @@ updateHomeDate(String formattedDate,DateTime dateTime){
   notifyListeners();
 }
 
-  TextEditingController searchController = TextEditingController();
+
   // Future<CustomerDetailsModel?> searchPhoneOrCustomerIdForDetails(String route,String regionId,String query) async {
   //   print("jnfjffnfnjfnfjfnfjn : "+route);
   //   print("regionId : "+regionId);
@@ -3245,6 +3278,7 @@ List<InformationModelForSalesman>informationListForSaleMan=[];
 
        if (dsrSaleCount > 0) {
 
+
          await db
              .collection("STOCKS")
              .doc(routeId)
@@ -3261,6 +3295,7 @@ List<InformationModelForSalesman>informationListForSaleMan=[];
        }
 
        if (dsrReturnCount > 0) {
+
          await db
              .collection("STOCKS")
              .doc(routeId)
@@ -3277,6 +3312,8 @@ List<InformationModelForSalesman>informationListForSaleMan=[];
        }
 
        for (var product in selectedProducts) {
+
+
          await db
              .collection("STOCKS")
              .doc(routeId)

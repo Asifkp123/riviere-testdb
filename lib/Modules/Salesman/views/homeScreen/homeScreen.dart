@@ -202,32 +202,47 @@ class HomeScreenForSalesMan extends StatelessWidget {
                           children: [
                             Expanded(
                               child: Consumer<SalesManProvider>(
-                                builder: (context32,salesmanPro,child) {
-                                  return TextFormField(
-                                    decoration: InputDecoration(
-                                      border: OutlineInputBorder(
-                                        borderSide: BorderSide.none,
-                                        borderRadius: BorderRadius.circular(12),
-                                      ),
-                                      hintText: "Search Customer or Buildings",
-                                      contentPadding: const EdgeInsets.only(top: 5),
-                                      hintStyle: const TextStyle(
-                                        fontSize: 11,
-                                          color: grey5454, fontWeight: FontWeight.w400),
-                                      fillColor: whiteFFFF,
-                                      filled: true,
-                                      prefixIcon: const Icon(Icons.search),
-                                    ),
-                                    onChanged: (value){
-                                      salesmanPro.searchCustomerOrBuildings(value);
-                                    },
+                                builder: (context32, salesmanPro, child) {
+                                  return Selector<SalesManProvider, String?>(
+                                      selector: (_, provider) => provider.searchQuery,
+                                      builder: (context, searchQuery, child) {
+                                  // Initialize controller in SalesManProvider or parent widget
+                                  // final controller = salesmanPro.searchController ?? TextEditingController();
+                                  // Dispose controller if not managed by provider
+                                  final controller = context.read<SalesManProvider>().searchController;
+                                  if (searchQuery != null && controller.text != searchQuery) {
+                                    controller.text = searchQuery; // Sync controller with provider
+                                  }
+
+                                      return TextFormField(
+                                        controller: controller,
+                                        decoration: InputDecoration(
+                                          border: OutlineInputBorder(
+                                            borderSide: BorderSide.none,
+                                            borderRadius: BorderRadius.circular(12),
+                                          ),
+                                          hintText: "Search Customer or Buildings",
+                                          contentPadding: const EdgeInsets.only(top: 5),
+                                          hintStyle: const TextStyle(
+                                            fontSize: 11,
+                                            color: grey5454,
+                                            fontWeight: FontWeight.w400,
+                                          ),
+                                          fillColor: whiteFFFF,
+                                          filled: true,
+                                          prefixIcon: const Icon(Icons.search),
+                                        ),
+                                        onChanged: (value) {
+                                          salesmanPro.searchCustomerOrBuildings(value);
+                                        },
+                                      );
+                                    }
                                   );
-                                }
+                                },
                               ),
                             ),
                             sizedBoxWT10,
-                           Modesection(),
-
+                            Modesection(),
                           ],
                         ),
                       ),
@@ -235,11 +250,14 @@ class HomeScreenForSalesMan extends StatelessWidget {
                         padding: EdgeInsets.only(left: 8.0),
                         child: PhoneordersheadersectionWidgets(),
                       ),
-                      BuildingWithFloorsCardList(addedByPhone: userPhone,addedById: userId,addedByName: userName,)
-                      // getContentForSelectedCategory(salesHomePro,salesManPro,userId,userName,userPhone,),
+                      BuildingWithFloorsCardList(
+                        addedByPhone: userPhone,
+                        addedById: userId,
+                        addedByName: userName,
+                      ),
                     ],
                   ),
-                ),
+                )
               ],
             );
           }

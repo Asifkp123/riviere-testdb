@@ -102,46 +102,46 @@ class CashierSettlementReport extends StatelessWidget {
                         );
                       },
                     ),
-                    SizedBox(width: width / 80),
-                    Consumer<CashierSettlementProvider>(
-                      builder: (context, provider, child) => GestureDetector(
-                        onTap: () {
-                          provider.setSearchQuery(provider.searchController.text);
-                        },
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 15),
-                          height: 40,
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(30),
-                            color: blue2C3F,
-                          ),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Text(
-                                "Search",
-                                style: GoogleFonts.poppins(
-                                  fontWeight: FontWeight.w500,
-                                  fontSize: 14,
-                                  color: whiteFFFF,
-                                ),
-                              ),
-                              const SizedBox(width: 5),
-                              const Icon(
-                                Icons.search_rounded,
-                                color: whiteFFFF,
-                                size: 18,
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
+                    // SizedBox(width: width / 80),
+                    // Consumer<CashierSettlementProvider>(
+                    //   builder: (context, provider, child) => GestureDetector(
+                    //     onTap: () {
+                    //       provider.setSearchQuery(provider.searchController.text);
+                    //     },
+                    //     child: Container(
+                    //       padding: const EdgeInsets.symmetric(horizontal: 15),
+                    //       height: 40,
+                    //       decoration: BoxDecoration(
+                    //         borderRadius: BorderRadius.circular(30),
+                    //         color: blue2C3F,
+                    //       ),
+                    //       child: Row(
+                    //         mainAxisAlignment: MainAxisAlignment.center,
+                    //         children: [
+                    //           Text(
+                    //             "Search",
+                    //             style: GoogleFonts.poppins(
+                    //               fontWeight: FontWeight.w500,
+                    //               fontSize: 14,
+                    //               color: whiteFFFF,
+                    //             ),
+                    //           ),
+                    //           const SizedBox(width: 5),
+                    //           const Icon(
+                    //             Icons.search_rounded,
+                    //             color: whiteFFFF,
+                    //             size: 18,
+                    //           ),
+                    //         ],
+                    //       ),
+                    //     ),
+                    //   ),
+                    // ),
                     SizedBox(width: width / 80),
                     const DatePickersettlement(),
                     SizedBox(width: width / 80),
                     Consumer<CashierSettlementProvider>(
-                      builder: (context, value10200, child) {
+                      builder: (context83, value10200, child) {
                         return InkWell(
                           onTap: () {
                             value10200.generateExcel();
@@ -330,6 +330,28 @@ class CashierSettlementReport extends StatelessWidget {
                                     SizedBox(
                                       width: width / 6,
                                       child: Text(
+                                        "Received Amount",
+                                        style: GoogleFonts.poppins(
+                                          color: black1111,
+                                          fontWeight: FontWeight.w500,
+                                          fontSize: 12,
+                                        ),
+                                      ),
+                                    ),
+                                    SizedBox(
+                                      width: width / 6,
+                                      child: Text(
+                                        "Receivable Amount",
+                                        style: GoogleFonts.poppins(
+                                          color: black1111,
+                                          fontWeight: FontWeight.w500,
+                                          fontSize: 12,
+                                        ),
+                                      ),
+                                    ),
+                                    SizedBox(
+                                      width: width / 6,
+                                      child: Text(
                                         "Credit",
                                         style: GoogleFonts.poppins(
                                           color: black1111,
@@ -403,7 +425,9 @@ class CashierSettlementReport extends StatelessWidget {
                                               7: FixedColumnWidth(width / 6),
                                               8: FixedColumnWidth(width / 6),
                                               9: FixedColumnWidth(width / 6),
-                                              10: FixedColumnWidth(width / 5.5),
+                                              10: FixedColumnWidth(width / 6),
+                                              11: FixedColumnWidth(width / 6),
+                                              12: FixedColumnWidth(width / 5.5),
                                             },
                                             children: List.generate(provider.settlements.length, (index) {
                                               Color colorRow = index.isEven ? Colors.white : whiteF4F4;
@@ -656,6 +680,34 @@ class CashierSettlementReport extends StatelessWidget {
                                                             ),
                                                           ),
                                                         ],
+                                                      ),
+                                                    ),
+                                                  ),
+                                                  TableCell(
+                                                    child: Container(
+                                                      alignment: Alignment.centerLeft,
+                                                      height: height / 15,
+                                                      child: Text(
+                                                        settlement.cashReceived.toString(),
+                                                        style: GoogleFonts.poppins(
+                                                          color: black1111,
+                                                          fontWeight: FontWeight.w500,
+                                                          fontSize: 12,
+                                                        ),
+                                                      ),
+                                                    ),
+                                                  ),
+                                                  TableCell(
+                                                    child: Container(
+                                                      alignment: Alignment.centerLeft,
+                                                      height: height / 15,
+                                                      child: Text(
+                                                        settlement.totalSalesAmount.toString(),
+                                                        style: GoogleFonts.poppins(
+                                                          color: black1111,
+                                                          fontWeight: FontWeight.w500,
+                                                          fontSize: 12,
+                                                        ),
                                                       ),
                                                     ),
                                                   ),
