@@ -1542,7 +1542,7 @@ class SalesDetailsScreen extends StatelessWidget {
           String? route = prefs.getString('route');
 
           String key = DateTime.now().microsecondsSinceEpoch.toString();
-          await salesManProvider.addDailySales(customerData,key,fromWhere,phoneOrderId);
+           salesManProvider.addDailySales(customerData,key,fromWhere,phoneOrderId);
           salesManProvider.decrementInStocks(staffRouteId!.first,customerData.regionId,customerData.route);
           if(salesExPro.localSerialNumbers.isNotEmpty){
             await salesExPro.allSerialNumbersAdd(
@@ -1573,7 +1573,7 @@ class SalesDetailsScreen extends StatelessWidget {
       String? route = prefs.getString('route');
 
       String key = DateTime.now().microsecondsSinceEpoch.toString();
-    await  salesManProvider.addDailySales(customerData,key,fromWhere,phoneOrderId);
+      salesManProvider.addDailySales(customerData,key,fromWhere,phoneOrderId);
       salesManProvider.decrementInStocks(staffRouteId!.first,customerData.regionId,customerData.route);
       if(salesExPro.localSerialNumbers.isNotEmpty){
         await salesExPro.allSerialNumbersAdd(
