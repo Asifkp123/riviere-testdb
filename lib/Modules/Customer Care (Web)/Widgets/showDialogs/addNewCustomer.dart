@@ -57,7 +57,6 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
   @override
   void initState() {
     super.initState();
-
     // When same as WhatsApp is checked, sync the numbers
     _customerFormData.mobileNumberController.addListener(() {
       if (_sameAsWhatsapp) {
@@ -3313,7 +3312,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                       flex: 2,
 
                                       child: PrimaryButton_Widget(
-                                        text: 'Submit',
+                                        text: log.selectedCustomerType == "Watchman"? "Request and Submit":'Submit',
                                         onPressed: () {
                                           final log = Provider.of<CustomerCareWebMainProvider>(context, listen: false);
                                           final salesPro = Provider.of<SalesExecutiveProvider>(context, listen: false);

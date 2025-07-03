@@ -632,8 +632,10 @@ class HomeScreen_CustomerCare extends StatelessWidget {
                                               carePro.fetchCoupons();
                                               carePro.changeTab(0, context);
                                               carePro.cleardata();
+                                              // carePro.selectedCustomerType = '';
 
-                                            callNext(const AddNewCustomerScreen(), context);
+
+                                              callNext(const AddNewCustomerScreen(), context);
                                             },
                                             child: Container(
                                               width: width / 7.1,
