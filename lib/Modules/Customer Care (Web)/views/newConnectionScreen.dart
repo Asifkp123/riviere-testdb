@@ -23,6 +23,7 @@ import '../../../../Constants/my_functions.dart';
 import '../../../../GoogleMapLocation/locationPicker.dart';
 import '../../../GoogleMapLocation/locationPickerWeb.dart';
 import '../../Admin(web)/models/adminModels.dart';
+import '../../Sales Executive/controller/salesExecutiveProvider.dart';
 import '../../Sales Executive/models/buildingModel.dart';
 import '../../SalesManager/controllers/salesManager/salesManagerMainProvider.dart';
 import '../../Store Operator/modals/staffDetails.dart';
@@ -56,10 +57,6 @@ class _AddNewCustomerScreenState extends State<NewConnectionScreen> {
   void initState() {
     super.initState();
 
-    CustomerCareWebMainProvider pro = Provider.of<CustomerCareWebMainProvider>(context, listen: false);
-    pro.fetchRoutes(context,_selectedRegion);
-    pro. fetchFiveGallonBottlePrice(_selectedRegion);
-    pro. fetchBottlePriceCalculation("0");
 
 
 
@@ -82,10 +79,7 @@ class _AddNewCustomerScreenState extends State<NewConnectionScreen> {
     super.dispose();
   }
 
-  // Region selection row
   Widget _buildRegionSelector() {
-    const formElementWidth = 800.0;
-
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -95,155 +89,79 @@ class _AddNewCustomerScreenState extends State<NewConnectionScreen> {
         ),
         const SizedBox(height: 5),
         SizedBox(
-          height: 40,
-          child: Consumer<CustomerCareWebMainProvider>(
-              builder: (context, rValue, child) {
-                print(rValue.regionList.length.toString()+"asdasdasdsd");
-                return
-                //   ListView.separated(
-                //   scrollDirection: Axis.horizontal,
-                //   itemCount: rValue.regionList.length,
-                //   separatorBuilder: (context, index) => const SizedBox(width: 8),
-                //   itemBuilder: (context, index) {
-                //     final region = rValue.regionList[index];
-                //     final isSelected = region.regionName == rValue.regionName;
-                //
-                //     return InkWell(
-                //       onTap: () async {
-                //         final adminProvider =
-                //         Provider.of<
-                //             AdminProvider>(
-                //             context,
-                //             listen: false);
-                //         rValue.toggleRegion(region.regionName ,region.regionId);
-                //           List<RouteModel> regionRoutes = await rValue.getRoutesByRegionCC(context, region.regionName);
-                //         print(
-                //             "Selected Region: ${region.regionName}, Available Routes: $regionRoutes");
-                //         // rValue.fetchCoupons(region.regionName);
-                //         rValue.fetchCoupons();
-                //         // Update existing product prices for the new region
-                //         rValue.updateProductPricesForRegion(region.regionName,adminProvider);
-                //         rValue.addDefaultFiveGallonBottle(region.regionName,adminProvider );
-                //       },
-                //       borderRadius: BorderRadius.circular(18),
-                //       child: Container(
-                //         width: 210,
-                //
-                //         padding: const EdgeInsets.symmetric(horizontal: 12),
-                //         decoration: BoxDecoration(
-                //           borderRadius: BorderRadius.circular(18),
-                //           color:
-                //           isSelected ? const Color(0xFF3F9DD1) : Colors.white,
-                //           boxShadow: [
-                //             if (!isSelected)
-                //               BoxShadow(
-                //                 color: Colors.black.withOpacity(0.05),
-                //                 blurRadius: 2,
-                //                 offset: const Offset(0, 1),
-                //               )
-                //           ],
-                //         ),
-                //         child: Row(
-                //           mainAxisAlignment: MainAxisAlignment.center,
-                //           children: [
-                //             Icon(
-                //               Icons.location_on_rounded,
-                //               color: isSelected
-                //                   ? Colors.white
-                //                   : const Color(0xFF545454),
-                //               size: 14,
-                //             ),
-                //             const SizedBox(width: 4),
-                //             Text(
-                //               region.regionName,
-                //               style: TextStyle(
-                //                 fontSize: 11,
-                //                 fontWeight: FontWeight.w400,
-                //                 color: isSelected
-                //                     ? Colors.white
-                //                     : const Color(0xFF545454),
-                //               ),
-                //             ),
-                //           ],
-                //         ),
-                //       ),
-                //     );
-                //   },
-                // );
-                  ListView.separated(
-                    scrollDirection: Axis.horizontal,
-                    itemCount: rValue.regionList.length,
-                    separatorBuilder: (context, index) => const SizedBox(width: 8),
-                    itemBuilder: (context, index) {
-                      final region = rValue.regionList[index];
-                      final isSelected = region.regionName == rValue.regionName;
+          height: 36,
+          child: Consumer2<CustomerCareWebMainProvider,SalesExecutiveProvider>(
+            builder: (context, rValue, salesProvider, child) {
+              return ListView.separated(
+                scrollDirection: Axis.horizontal,
+                itemCount: rValue.regionList.length,
+                separatorBuilder: (context, index) => const SizedBox(width: 8),
+                itemBuilder: (context, index) {
+                  final region = rValue.regionList[index];
+                  final isSelected = region.regionName == rValue.regionName;
 
-                      return InkWell(
-                        onTap: () async {
-                          final adminProvider = Provider.of<AdminProvider>(
-                            context,
-                            listen: false,
-                          );
-                          rValue.toggleRegion(region.regionName, region.regionId);
-                          rValue.getRoutesByRegionCCForRoute(context, region.regionName);
-                          rValue. fetchFiveGallonBottlePrice(region.regionName);
+                  return InkWell(
+                    onTap: () async {
+                      final adminProvider = Provider.of<AdminProvider>(context, listen: false);
+                      // final salesProvider = Provider.of<SalesExecutiveProvider>(context, listen: false);
+                      rValue.toggleRegion(region.regionName, region.regionId);
 
-                          // print(
-                          //     "Selected Region: ${region.regionName}, Available Routes: $regionRoutes");
-                          rValue.fetchCoupons();
-                          rValue.updateProductPricesForRegion(region.regionName, adminProvider);
-                          rValue.addDefaultFiveGallonBottle(region.regionName, adminProvider);
-                          rValue. fetchBottlePriceCalculation("0");
+                      // List<String> regionRoutes = await rValue.getRoutesByRegionCC(context, region.regionName);
+                      // print("Selected Region: ${region.regionName}, Available Routes: $regionRoutes");
+                      rValue.fetchCoupons();
+                      rValue.updateProductPricesForRegion(region.regionName, adminProvider);
+                      rValue.addDefaultFiveGallonBottle(region.regionName, adminProvider);
+                      salesProvider.fetchPetBottlesAndAccessories(region.regionName);
+                      rValue.getRoutesByRegionCCForRoute(context, region.regionName);
 
-                        },
-                        borderRadius: BorderRadius.circular(18),
-                        child: Container(
-                          width: 210,
-                          padding: const EdgeInsets.symmetric(horizontal: 12),
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(18),
-                            color: isSelected ? const Color(0xFF3F9DD1) : Colors.white,
-                            boxShadow: [
-                              if (!isSelected)
-                                BoxShadow(
-                                  color: Colors.black.withOpacity(0.05),
-                                  blurRadius: 2,
-                                  offset: const Offset(0, 1),
-                                )
-                            ],
-                          ),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Icon(
-                                Icons.location_on_rounded,
-                                color: isSelected
-                                    ? Colors.white
-                                    : const Color(0xFF545454),
-                                size: 14,
-                              ),
-                              const SizedBox(width: 4),
-                              Text(
-                                region.regionName,
-                                style: TextStyle(
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w400,
-                                  color: isSelected
-                                      ? Colors.white
-                                      : const Color(0xFF545454),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      );
                     },
+                    borderRadius: BorderRadius.circular(18),
+                    child: Container(
+                      width: 200,
+                      padding: const EdgeInsets.symmetric(horizontal: 20),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(18),
+                        color: isSelected ? const Color(0xFF3F9DD1) : Colors.white,
+                        boxShadow: [
+                          if (!isSelected)
+                            BoxShadow(
+                              color: Colors.black.withOpacity(0.05),
+                              blurRadius: 2,
+                              offset: const Offset(0, 1),
+                            )
+                        ],
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(
+                            Icons.location_on_outlined,
+                            color: isSelected ? Colors.white : const Color(0xFF545454),
+                            size: 15,
+                          ),
+                          const SizedBox(width: 4),
+                          Text(
+                            region.regionName,
+                            style: GoogleFonts.poppins(
+                              color: isSelected ? Colors.white : const Color(0xFF545454),
+                              fontWeight: FontWeight.w400,
+                              fontSize:  13,
+                            ),
+
+                          ),
+                        ],
+                      ),
+                    ),
                   );
-              }),
+                },
+              );
+            },
+          ),
         ),
       ],
     );
   }
+
 
   Widget _buildFormField({
     required TextEditingController controller,
@@ -1613,7 +1531,7 @@ class _AddNewCustomerScreenState extends State<NewConnectionScreen> {
                                                     return
 
 
-                                                      routeValue. routesLoading? CircularProgressIndicator():
+
                                                       KeyboardAutocompleteTextFieldNewForRoute(
                                                       hint: 'Select Route',
                                                       nextFocusNode: _customerFormData.locationFocus,

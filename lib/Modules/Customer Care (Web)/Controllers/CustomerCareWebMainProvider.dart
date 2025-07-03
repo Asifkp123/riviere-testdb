@@ -1049,6 +1049,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     } catch (e) {
       print("Error fetching routes by region: $e");
     }
+    notifyListeners();
+
   }
 
   Future<List<String>> getRoutesByRegionCC(BuildContext context,
@@ -2047,7 +2049,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     whatsappNumbers = [];
     for (int index in whatsappIndexes) {
       if (index < numbers.length) {
-        whatsappNumbers.add(numbers[index]);
+        whatsappNumbers.add(numbers[0]);
       }
     }
 
