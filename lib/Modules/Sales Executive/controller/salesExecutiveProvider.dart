@@ -7215,7 +7215,7 @@ notifyListeners();
 
   Future<void> checkStockAvailable(String routeId) async {
     productStockListForSe.clear();
-    print("entered to checkStockAvailable    .. "+routeId);
+    print("entered to checkStockAvailable    .. $routeId");
     try {
       final subCollectionQuery = await db
           .collection("STOCKS")
