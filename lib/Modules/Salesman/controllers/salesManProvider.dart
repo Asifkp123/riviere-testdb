@@ -3281,7 +3281,8 @@ List<InformationModelForSalesman>informationListForSaleMan=[];
            .toList();
 
        if (dsrSaleCount > 0) {
-         var fiveGallonQuery  = await db.collection('BILLS').where('REGION_ID',isEqualTo: regionId) .where('ROUTE_NUMBER',isEqualTo: routeNumber).
+         var fiveGallonQuery  = await db.collection('BILLS').where('REGION_ID',isEqualTo: regionId)
+             .where('ROUTE_NUMBER',isEqualTo: routeNumber).
          where('ADDED_BY_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
          .where('ADDED_BY_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow)).
        aggregate(sum('FILLED_FIVE_GALLON_BOTTLE'))
