@@ -2235,6 +2235,7 @@ notifyAgreementPdf(bool value){
        "BUILDING_ID": customerData.buildingId,
        "LANDMARK": customerData.landMark,
        "REGION": customerData.region,
+       "REGION_ID": customerData.regionId,
        "ROUTE_NUMBER": customerData.route,
        "FLOOR": customerData.floor,
        "ROOM_NUMBER": customerData.roomNumber,

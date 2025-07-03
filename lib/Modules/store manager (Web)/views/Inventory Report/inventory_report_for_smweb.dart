@@ -60,6 +60,7 @@ class InventoryReportForSMWeb extends StatelessWidget {
     'Date',
     'Time',
     'Routes',
+    'Products',
     'Loaded',
     'Unloaded',
     'Balance'
@@ -201,9 +202,21 @@ class InventoryReportForSMWeb extends StatelessWidget {
     // Create a copy of the rows to avoid modifying the original list
     List<List<String>> sortedRows = List.from(rows);
 
+    // Debug: Print row data to console
+    print('=== TABLE DEBUG INFO ===');
+    print('Total rows: ${sortedRows.length}');
+    print('Columns: $columns');
+    for (int i = 0; i < sortedRows.length && i < 3; i++) {
+      print('Row $i: ${sortedRows[i]}');
+      print('Row $i length: ${sortedRows[i].length}');
+    }
+
     // Sort rows by date and time in descending order (most recent first)
     sortedRows.sort((a, b) {
       try {
+        // Make sure both rows have at least 2 elements (date and time)
+        if (a.length < 2 || b.length < 2) return 0;
+
         // Combine date (index 0) and time (index 1) into DateTime objects
         final dateFormatter = DateFormat('yyyy/MM/dd HH:mm');
         final dateTimeA = dateFormatter.parse('${a[0]} ${a[1]}');
@@ -218,15 +231,15 @@ class InventoryReportForSMWeb extends StatelessWidget {
     });
 
     return SizedBox(
-      height: height * 0.55, // Fixed height for the entire table widget
+      height: height * 0.55,
       child: SingleChildScrollView(
-        scrollDirection: Axis.vertical, // Vertical scrolling
+        scrollDirection: Axis.vertical,
         child: SingleChildScrollView(
-          scrollDirection: Axis.horizontal, // Horizontal scrolling
+          scrollDirection: Axis.horizontal,
           child: ConstrainedBox(
             constraints: BoxConstraints(
               minWidth: tableWidth,
-              minHeight: height * 0.55, // Ensure minimum height for vertical scrolling
+              minHeight: height * 0.55,
             ),
             child: Theme(
               data: Theme.of(context).copyWith(
@@ -274,65 +287,70 @@ class InventoryReportForSMWeb extends StatelessWidget {
                 rows: List.generate(
                   sortedRows.length,
                       (index) {
-                    // Check if this is the first row of a new group
-                    bool isFirstRowOfGroup = index == 0 ||
-                        (sortedRows[index].length > 6 &&
-                            sortedRows[index - 1].length > 6 &&
-                            sortedRows[index][6] != sortedRows[index - 1][6]);
+                    // Safe check for row length
+                    final currentRow = sortedRows[index];
+                    final rowLength = currentRow.length;
 
-                    // Check if this row belongs to the same group as previous row
-                    bool isSameGroup = index > 0 &&
-                        sortedRows[index].length > 6 &&
-                        sortedRows[index - 1].length > 6 &&
-                        sortedRows[index][6] == sortedRows[index - 1][6];
+                    // Get document index if available (should be last element)
+                    String docIndex = '';
+                    if (rowLength > 7) {
+                      docIndex = currentRow[7]; // Document index at position 7
+                    } else if (rowLength > 6) {
+                      docIndex = currentRow[6]; // Document index at position 6
+                    }
+
+                    // Check if this is the first row of a new group
+                    bool isFirstRowOfGroup = index == 0;
+                    if (index > 0 && docIndex.isNotEmpty) {
+                      final previousRow = sortedRows[index - 1];
+                      String previousDocIndex = '';
+                      if (previousRow.length > 7) {
+                        previousDocIndex = previousRow[7];
+                      } else if (previousRow.length > 6) {
+                        previousDocIndex = previousRow[6];
+                      }
+                      isFirstRowOfGroup = docIndex != previousDocIndex;
+                    }
 
                     return DataRow(
                       color: MaterialStateProperty.all(
-                        // NEW COLOR LOGIC: Color based on SL number group
-                        sortedRows[index].length > 6 &&
-                            int.tryParse(sortedRows[index][6]) != null &&
-                            int.parse(sortedRows[index][6]).isOdd
-                            ? Colors.white      // White for odd SL numbers (1, 3, 5...)
-                            : whiteF5F5,        // Gray for even SL numbers (2, 4, 6...)
+                        // Color based on document index (odd/even)
+                        docIndex.isNotEmpty && int.tryParse(docIndex) != null
+                            ? (int.parse(docIndex).isOdd ? Colors.white : whiteF5F5)
+                            : (index.isEven ? Colors.white : whiteF5F5),
                       ),
                       cells: [
                         // SL Number - show only for first row of each group
                         DataCell(Text(
-                          isFirstRowOfGroup && sortedRows[index].length > 6
-                              ? sortedRows[index][6]
-                              : '',
+                          isFirstRowOfGroup ? docIndex : '',
                           style: const TextStyle(
                               color: Color(0xFF545454),
                               fontSize: 14,
                               fontWeight: FontWeight.w600),
                         )),
+                        // Generate cells for each column
+                        ...List.generate(columns.length, (colIndex) {
+                          String cellValue = '';
 
-                        // Date - show only for first row of each group
-                        DataCell(Text(
-                          isFirstRowOfGroup ? sortedRows[index][0] : '',
-                          style: const TextStyle(
-                              color: Color(0xFF545454),
-                              fontSize: 14,
-                              fontWeight: FontWeight.w600),
-                        )),
+                          if (colIndex == 0) {
+                            // Date column - show only for first row of group
+                            cellValue = isFirstRowOfGroup && rowLength > 0 ? currentRow[0] : '';
+                          } else if (colIndex == 1) {
+                            // Time column - show only for first row of group
+                            cellValue = isFirstRowOfGroup && rowLength > 1 ? currentRow[1] : '';
+                          } else if (colIndex < rowLength) {
+                            // Other columns - always show
+                            cellValue = currentRow[colIndex];
+                          }
 
-                        // Time - show only for first row of each group
-                        DataCell(Text(
-                          isFirstRowOfGroup ? sortedRows[index][1] : '',
-                          style: const TextStyle(
-                              color: Color(0xFF545454),
-                              fontSize: 14,
-                              fontWeight: FontWeight.w600),
-                        )),
-
-                        // Remaining columns (Particulars, Products, Count, Balance)
-                        ...sortedRows[index].skip(2).take(4).map((cell) => DataCell(Text(
-                          cell,
-                          style: const TextStyle(
-                              color: Color(0xFF545454),
-                              fontSize: 14,
-                              fontWeight: FontWeight.w600),
-                        ))),
+                          return DataCell(Text(
+                            cellValue,
+                            style: const TextStyle(
+                                color: Color(0xFF545454),
+                                fontSize: 14,
+                                fontWeight: FontWeight.w600),
+                          ));
+                        }),
                       ],
                     );
                   },
@@ -358,7 +376,7 @@ class InventoryReportForSMWeb extends StatelessWidget {
       case 'Inventory Out':
         return _buildDataTable(inventoryOutColumns, value.inventoryOutRows, context);
       case 'Route':
-        return _buildDataTable(routeColumns, value.filteredRouteRows, context);
+        return _buildDataTable(routeColumns, value.routeRows, context);
       case 'SalesExecutive':
         return _buildDataTable(executiveColumns, value.filteredExecutiveRows , context);
       case 'Warehouse':
