@@ -388,9 +388,7 @@ print("route  "+route );
         ));
       }
       print("searchedSalesMansList length: ${searchedSalesMansList.length}");
-      for (var salesman in searchedSalesMansList) {
-        print("Salesman name: ${salesman.staffName}");
-      }
+
       notifyListeners();
     }
   }
@@ -1970,7 +1968,9 @@ bool isLoadingDailySettlement=false;
     notifyListeners();
   }
 
-  Future<void> addCashierSearchedTabsIntoDb(
+  List<SearchTabsModel>cashierSearchedTabList=[];
+
+  Future<void> addToCashierSearchedTabList(
       String searchType,
       String itemId,
       String staffName,
@@ -1980,139 +1980,72 @@ bool isLoadingDailySettlement=false;
       List<dynamic> routeNumber,
       String key,
       double creditLimit,
+  List<String> staffNamesList
       ) async {
     final prefs = await SharedPreferences.getInstance();
-
-    final addedByName = prefs.getString('userName') ?? '';
-    final employeeId = prefs.getString('employeeId') ?? '';
-    final cashierId = prefs.getString('userId') ?? '';
-    final cashierPhone = prefs.getString('phoneNumber') ?? '';
     final region = prefs.getString('region') ?? '';
     final regionId = prefs.getString('regionId') ?? '';
 
-    final baseRef = db.collection("CASHIER_SEARCHED_TABS").doc(cashierId);
-    final tabsRef = baseRef.collection("TABS");
+    // ✅ Check if a tab already exists for this itemId + category
+    final existingIndex = cashierSearchedTabList.indexWhere(
+          (tab) => tab.queryId == key
+              // && tab.queryItemId == itemId,
+          // (tab) => tab.queryId == key,
+    );
 
-    // Set base user info
-    await baseRef.set({
-      "USER_NAME": addedByName,
-      "USER_ID": cashierId,
-      "USER_PHONE": cashierPhone,
-      "REGION": region,
-      "REGION_ID": regionId,
-    }, SetOptions(merge: true));
-
-    if (searchType == "ROUTE") {
-      for (var element in searchedSalesMansList) {
-        final generatedKey = "QUERY${DateTime.now().millisecondsSinceEpoch}";
-        final Map<String, Object> queryMap = {
-          "QUERY": searchRouteOrSeCt.text,
-          "QUERY_CATEGORY": searchType,
-          "QUERY_ITEM_ID": itemId,
-          "EMPLOYEE_ID": employeeId,
-          "USER_NAME": addedByName,
-          "USER_ID": cashierId,
-          "USER_PHONE": cashierPhone,
-          "ADDED_DATE": DateTime.now(),
-          "ADDED_DATE_MILLI": DateTime.now().millisecondsSinceEpoch,
-          "ROUTE_NUMBER": element.routeNumber,
-          "REGION": element.region,
-          "REGION_ID": element.regionId,
-          "CREDIT_LIMIT": element.creditLimit,
-          "STAFF_NAME": element.staffName,
-          "STAFF_ID": element.staffId,
-          "STAFF_PHONE": element.staffPhone,
-          "STAFF_JOB_ROLE": element.staffJobRole,
-        };
-
-        final querySnapshot = await tabsRef.where("STAFF_ID", isEqualTo: element.staffId).limit(1).get();
-
-        final docId = querySnapshot.docs.isNotEmpty
-            ? querySnapshot.docs.first.data()["QUERY_ID"] ?? ''
-            : key;
-
-        queryMap["QUERY_ID"] = docId;
-        await tabsRef.doc(generatedKey).set(queryMap);
+    if (existingIndex != -1) {
+      // ✅ Tab exists: update staffNameList if staffName not already added
+      final existingTab = cashierSearchedTabList[existingIndex];
+      // staffNamesList=[];
+      if (!existingTab.staffNameList.contains(staffName)) {
+        final updatedStaffList = [...existingTab.staffNameList, staffName];
+        cashierSearchedTabList[existingIndex] = SearchTabsModel(
+          query: existingTab.query,
+          queryCategory: existingTab.queryCategory,
+          queryId: existingTab.queryId, // Keep existing queryId!
+          queryItemId: existingTab.queryItemId,
+          routeNumber: existingTab.routeNumber,
+          region: existingTab.region,
+          regionId: existingTab.regionId,
+          staffJobRole: existingTab.staffJobRole,
+          creditLimit: existingTab.creditLimit,
+          staffName: existingTab.staffName,
+          staffId: existingTab.staffId,
+          staffPhone: existingTab.staffPhone,
+          addedDate: existingTab.addedDate,
+          staffNameList: updatedStaffList,
+        );
+        notifyListeners();
       }
-    } else {
-      final Map<String, Object> queryMap = {
-        "QUERY": searchRouteOrSeCt.text,
-        "QUERY_CATEGORY": searchType,
-        "QUERY_ITEM_ID": itemId,
-        "EMPLOYEE_ID": employeeId,
-        "USER_NAME": addedByName,
-        "USER_ID": cashierId,
-        "USER_PHONE": cashierPhone,
-        "ADDED_DATE": DateTime.now(),
-        "ADDED_DATE_MILLI": DateTime.now().millisecondsSinceEpoch,
-        "ROUTE_NUMBER": routeNumber,
-        "REGION": region,
-        "REGION_ID": regionId,
-        "CREDIT_LIMIT": creditLimit,
-        "STAFF_NAME": staffName,
-        "STAFF_ID": staffId,
-        "STAFF_PHONE": phone,
-        "STAFF_JOB_ROLE": staffJobRole,
-      };
-
-      final querySnapshot = await tabsRef.where("STAFF_ID", isEqualTo: staffId).limit(1).get();
-
-      final docId = querySnapshot.docs.isNotEmpty
-          ? querySnapshot.docs.first.data()["QUERY_ID"] ?? ''
-          : key;
-
-      queryMap["QUERY_ID"] = docId;
-      await tabsRef.doc(docId).set(queryMap);
+      // ✅ No need to add new tab
+      return;
     }
+
+    // ✅ Else create new tab
+    final queryId = "QUERY${DateTime.now().millisecondsSinceEpoch}";
+    final newTab = SearchTabsModel(
+      query: searchRouteOrSeCt.text,
+      queryCategory: searchType,
+      queryId: queryId,
+      queryItemId: itemId,
+      routeNumber: routeNumber,
+      region: region,
+      regionId: regionId,
+      staffJobRole: staffJobRole,
+      creditLimit: creditLimit,
+      staffName: staffName,
+      staffId: staffId,
+      staffPhone: phone,
+      addedDate: DateTime.now(),
+      staffNameList:searchType=="ROUTE"?staffNamesList:[staffName],
+    );
+    cashierSearchedTabList.add(newTab);
 
     notifyListeners();
   }
 
 
-  List<SearchTabsModel>cashierSearchedTabList=[];
 
-  Stream<List<SearchTabsModel>> fetchCashierSearchedTabs(String cashierId) {
-    return db
-        .collection("CASHIER_SEARCHED_TABS")
-        .doc(cashierId)
-        .collection("TABS")
-        .orderBy("ADDED_DATE_MILLI", descending: true)
-        .snapshots()
-        .map((snapshot) {
-      final allTabs = snapshot.docs.map((doc) {
-        final data = doc.data();
-        data['queryId'] = doc.id;
-        return {'data': data, 'docId': doc.id};
-      }).toList();
-
-      // Group staff names by queryId
-      final Map<String, List<Map<String, dynamic>>> grouped = {};
-      for (var entry in allTabs) {
-        final data = entry['data'] as Map<String, dynamic>?;
-
-        if (data == null) continue;
-
-        final queryId = data['QUERY_ID']?.toString() ?? '';
-        if (queryId.isEmpty) continue;
-
-        grouped.putIfAbsent(queryId, () => []).add(entry);
-      }
-      final List<SearchTabsModel> uniqueTabs = [];
-      for (var entry in grouped.entries) {
-        final tabList = entry.value;
-        final firstTab = tabList.first['data'] as Map<String, dynamic>;
-        final staffNames = tabList
-            .map((e) => e['data']?['STAFF_NAME']?.toString() ?? '')
-            .where((name) => name.isNotEmpty)
-            .toSet()
-            .toList();
-
-        uniqueTabs.add(SearchTabsModel.fromMap(firstTab, staffNames));
-      }
-
-      return uniqueTabs;
-    });
-  }
 
 
 
@@ -2120,27 +2053,6 @@ bool isLoadingDailySettlement=false;
 clearSearchTabInHome(String queryId,String userId) async {
     print("djshbchusbhbbv : "+queryId);
   cashierSearchedTabList.removeWhere((e)=>e.queryId==queryId);
-   db.collection("CASHIER_SEARCHED_TABS").doc(userId).collection("TABS").get().then((value) async {
-    if(value.docs.isNotEmpty){
-      for(var eleement in value.docs){
-        Map<dynamic,dynamic>map=eleement.data();
-        if(map["QUERY_ID"]==queryId){
-          await  db.collection("CASHIER_SEARCHED_TABS").doc(userId).collection("TABS").doc(eleement.id).delete();
-        }
-      }
-    }
-
-  });
-  notifyListeners();
-}
-
-clearPreviousSearchTabs(String cashierId) async {
- final querySnapshot=await db.collection("CASHIER_SEARCHED_TABS").doc(cashierId).collection("TABS").get();
- if(querySnapshot.docs.isNotEmpty){
-   for(var element in querySnapshot.docs){
-    await db.collection("CASHIER_SEARCHED_TABS").doc(cashierId).collection("TABS").doc(element.id).delete();
-   }
- }
   notifyListeners();
 }
 

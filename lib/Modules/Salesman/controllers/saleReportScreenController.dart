@@ -360,7 +360,7 @@ for(var element in filterSalesByCardList){
     }
   }
 
-  num fiveGallonBottleCount = 0;
+  int fiveGallonBottleCount = 0;
   List<ProductDetail> productReportPetBottles = [];
   List<ProductDetail> productReportAccessories = [];
   List<ProductDetail> productReportOthers = [];
