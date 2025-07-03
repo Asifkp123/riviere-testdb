@@ -2047,9 +2047,11 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
     // Convert indexes to actual WhatsApp numbers
     whatsappNumbers = [];
-    for (int index in whatsappIndexes) {
-      if (index < numbers.length) {
-        whatsappNumbers.add(numbers[0]);
+    if (whatsappIndexes.isNotEmpty) {
+      int latestIndex = whatsappIndexes.last; // Get the last selected index
+      if (latestIndex < numbers.length) {
+        whatsappNumbers.add(numbers[latestIndex]);
+        whatsAppNumberController.text = numbers[latestIndex]; // Update controller with the latest selected number
       }
     }
 
@@ -2058,7 +2060,6 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
     notifyListeners();
   }
-
 //   Future<void> addNewCustomerForCC(BuildContext context,String connectionAddedBy,String fromWhere) async {
 //     try {
 //       String id = "CCE" + DateTime
