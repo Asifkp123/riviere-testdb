@@ -104,7 +104,6 @@ requestSendForFocWatchMan(BuildContext context,String addedId,String addedName,S
   final query =await  db.collection("FOC_REQUESTS").where("CUSTOMER_ID",isEqualTo: customerId).get();
   if(query.docs.isNotEmpty){
     db.collection("FOC_REQUESTS").doc(query.docs.first.id).set({"NUMBER_OF_BOTTLES":int.parse(enquiryCustomerFOCBottleCt.text)},SetOptions(merge: true));
-
   }else{
     String key = "FR${DateTime.now().millisecondsSinceEpoch}";
     HashMap<String, Object> focMap = HashMap();
@@ -2151,8 +2150,7 @@ if(fromWhere == "NEW"){
 
     if(loginUserJobRole=="Sales Executive"){
       await db.collection("STOCKS").doc(loginUserId).collection("PRODUCTS").doc("1747818474929").set({'STOCK':FieldValue.increment(-(facilityQuantity+depositQuantity))},SetOptions(merge: true));
-      await db
-          .collection("STOCKS")
+      await db.collection("STOCKS")
           .doc(loginUserId).set({
         "FILLED_FIVE_GALLON_BOTTLE_STOCK": FieldValue.increment(-(facilityQuantity+depositQuantity)),
       }, SetOptions(merge: true));

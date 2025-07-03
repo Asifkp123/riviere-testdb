@@ -321,7 +321,7 @@ class AuthProviderForCashier with ChangeNotifier {
       prefs.setString('regionId', staffRegionId);
       prefs.setString('job_role', staffJobRole);
       CashierProvider cashierProvider=Provider.of<CashierProvider>(context,listen: false);
-      await cashierProvider.clearPreviousSearchTabs(staffId);
+      // await cashierProvider.clearPreviousSearchTabs(staffId);
       // switch(packageName){
       //  case "com.spine.cashier":
 

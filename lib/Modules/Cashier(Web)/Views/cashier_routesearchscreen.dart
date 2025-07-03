@@ -146,7 +146,7 @@ class CashierRoutesearchscreen extends StatelessWidget {
                   ),
                   InkWell(
                     onTap: () {
-                      callNext(CreditSettlementScreen(), context);
+                      callNext(CreditSettlementScreen(fromWhere: '',), context);
                     },
                     child: Container(
                         padding:

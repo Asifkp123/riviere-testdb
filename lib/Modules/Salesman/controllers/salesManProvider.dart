@@ -3269,54 +3269,97 @@ List<InformationModelForSalesman>informationListForSaleMan=[];
      return true;
    }
 
-   Future<void> decrementInStocks(String routeId) async {
+   Future<void> decrementInStocks(String routeId,String regionId,String routeNumber) async {
      print("routeNumber 2222  : $routeId");
+     final now = DateTime.now();
+     final startOfToday = DateTime(now.year, now.month, now.day);
+     final startOfTomorrow = startOfToday.add(const Duration(days: 1));
      try {
        var selectedProducts = petBottlesWithTissueList
            .where((e) => e.isSelected && e.salesCount > 0)
            .toList();
 
        if (dsrSaleCount > 0) {
+         var fiveGallonQuery  = await db.collection('BILLS').where('REGION_ID',isEqualTo: regionId)
+         .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+         .where('ADDED_BY_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow)).
+         where('ROUTE_NUMBER',isEqualTo: routeNumber).aggregate(sum('FILLED_FIVE_GALLON_BOTTLE'))
+            .get();
+        int   fiveGallonBottleCount = fiveGallonQuery.getSum('FILLED_FIVE_GALLON_BOTTLE')?.toInt() ?? 0;
+        print("Five gallon count: $fiveGallonBottleCount");
+        notifyListeners();
 
-         await db
+        await db
              .collection("STOCKS")
              .doc(routeId)
              .collection("PRODUCTS")
              .doc('1747818474929')
              .set({
-           "STOCK": FieldValue.increment(-dsrSaleCount),
+           "STOCK": fiveGallonBottleCount,
          }, SetOptions(merge: true));
          await db
              .collection("STOCKS")
              .doc(routeId).set({
-           "FILLED_FIVE_GALLON_BOTTLE_STOCK": FieldValue.increment(-dsrSaleCount),
+           "FILLED_FIVE_GALLON_BOTTLE_STOCK":fiveGallonBottleCount,
          }, SetOptions(merge: true));
        }
 
        if (dsrReturnCount > 0) {
+         var returnBottlequery  =  await db.collection('BILLS')
+             .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+             .where('ADDED_BY_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow)).
+         where('REGION_ID',isEqualTo: regionId).where('ROUTE_NUMBER',isEqualTo: routeNumber) .aggregate(sum('RETURN_BOTTLES'))
+             .get();
+         int   returnBottleCount = returnBottlequery.getSum('RETURN_BOTTLES')?.toInt() ?? 0;
+         print("Return bottle count: $returnBottleCount");
+         notifyListeners();
          await db
              .collection("STOCKS")
              .doc(routeId)
              .collection("PRODUCTS")
              .doc('1747818651623')
              .set({
-           "STOCK": FieldValue.increment(dsrReturnCount),
+           "STOCK": returnBottleCount,
          }, SetOptions(merge: true));
          await db
              .collection("STOCKS")
              .doc(routeId).set({
-           "EMPTY_FIVE_GALLON_BOTTLE_STOCK": FieldValue.increment(dsrReturnCount),
+           "EMPTY_FIVE_GALLON_BOTTLE_STOCK": returnBottleCount,
          }, SetOptions(merge: true));
        }
 
        for (var product in selectedProducts) {
+         int totalQuantity = 0;
+
+         final querySnapshot = await db
+             .collection('BILLS')
+             .where('REGION_ID', isEqualTo: regionId)
+             .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+             .where('ADDED_BY_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow))
+             .where('ROUTE_NUMBER', isEqualTo: routeNumber)
+             .get();
+
+         for (var doc in querySnapshot.docs) {
+           final products = doc.data()['PRODUCTS'] as Map<String, dynamic>?;
+
+           if (products != null) {
+             for (var entry in products.entries) {
+               final productData = entry.value as Map<String, dynamic>;
+               if (productData['PRODUCT_ID'] == product.productId) {
+                 totalQuantity += (productData['QUANTITY'] ?? 0) as int;
+               }
+             }
+           }
+         }
+
+         print('Total quantity for ${product.productId}: $totalQuantity');
          await db
              .collection("STOCKS")
              .doc(routeId)
              .collection("PRODUCTS")
              .doc(product.productId)
              .set({
-           "STOCK": FieldValue.increment(-product.salesCount),
+           "STOCK": totalQuantity,
          }, SetOptions(merge: true));
        }
      } catch (e) {

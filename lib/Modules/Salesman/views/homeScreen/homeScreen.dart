@@ -62,8 +62,6 @@ class HomeScreenForSalesMan extends StatelessWidget {
                                             String? section = prefs.getString('section');
                                             String? route =  prefs.getString('route');
                                             DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
-                                            // DateTime endDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59, 999);
-                                            // DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
                                             DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
                                             salesManPro.buildingSearchClear();
                                             switch(homeProvider.selectedStatusCategory){
@@ -190,7 +188,8 @@ class HomeScreenForSalesMan extends StatelessWidget {
                   }
                 ),
                 sizedBoxHT10,
-                CustomTabBar(onCategorySelected: salesHomePro.selectCategory, listLength:salesManPro.buildingCustomersCount.toString(),),
+                CustomTabBar(onCategorySelected: salesHomePro.selectCategory,
+                  listLength:salesManPro.buildingCustomersCount.toString(),),
                 Expanded(
                   child: ListView(
                     shrinkWrap: true,
@@ -206,9 +205,7 @@ class HomeScreenForSalesMan extends StatelessWidget {
                                   return Selector<SalesManProvider, String?>(
                                       selector: (_, provider) => provider.searchQuery,
                                       builder: (context, searchQuery, child) {
-                                  // Initialize controller in SalesManProvider or parent widget
-                                  // final controller = salesmanPro.searchController ?? TextEditingController();
-                                  // Dispose controller if not managed by provider
+
                                   final controller = context.read<SalesManProvider>().searchController;
                                   if (searchQuery != null && controller.text != searchQuery) {
                                     controller.text = searchQuery; // Sync controller with provider
