@@ -144,7 +144,7 @@ class Buttons_customerDetails extends StatelessWidget {
                   showDialog(
                     context: context,
                     builder: (context) {
-                      return SplitAccount_showDialogue();
+                      return SplitAccountScreen();
                     },
                   );
                 },
