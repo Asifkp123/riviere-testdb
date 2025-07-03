@@ -491,6 +491,14 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                           showMandatoryIcon: false,
                           title: "Room Number",
                           inputFormatters: [ LengthLimitingTextInputFormatter(5),],
+                          onChanged: (value) async {
+                            final existing = await value3.getExistingRoom(value3.enquiryCustomerLocationCt.text, route, value3.enquiryCustomerBuildingNameCt.text, value3.enquiryCustomerFloorCt.text, value);
+                            if (existing != null) {
+                              showRoomAlreadyEnquiredAlert(context,);
+                            } else {
+                              // Proceed with adding new enquiry
+                            }
+                          },
                           validator: (value) {
                             // if (value == null || value.isEmpty) {
                             //   return 'Please enter your Room Number';

@@ -1061,7 +1061,7 @@ class _CustomerFormScreenState extends State<CustomerFormScreen> {
               options: availableRoutes,
               controller: routeValue.routeController,
               onOptionSelected: (String selection) async {
-                routeValue.setroute(selection);
+                routeValue.setroute(selection,"");
                 routeValue.setRouteSelection(selection);
                 print("Selected route: $selection");
 
@@ -1135,7 +1135,7 @@ class _CustomerFormScreenState extends State<CustomerFormScreen> {
                   return;
                 }
 
-                locValue.setBuildingNAme(selection);
+                // locValue.setBuildingNAme(selection);
                 locValue.setLocationSelection(selection);
                 print("Selected location-----: $selection");
 
@@ -1260,7 +1260,7 @@ class _CustomerFormScreenState extends State<CustomerFormScreen> {
                           return;
                         }
 
-                        nValue.setBuildingNAme(selection);
+                        // nValue.setBuildingNAme(selection);
                         nValue.setBuildingNameSelection(selection);
                         String buildingId = nValue.buildingIdMap[selection] ?? "";
                         nValue.setBuildingId(buildingId);

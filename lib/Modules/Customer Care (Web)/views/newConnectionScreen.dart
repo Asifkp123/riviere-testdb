@@ -22,6 +22,9 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import '../../../../Constants/my_functions.dart';
 import '../../../../GoogleMapLocation/locationPicker.dart';
 import '../../../GoogleMapLocation/locationPickerWeb.dart';
+import '../../Admin(web)/models/adminModels.dart';
+import '../../Sales Executive/models/buildingModel.dart';
+import '../../SalesManager/controllers/salesManager/salesManagerMainProvider.dart';
 import '../../Store Operator/modals/staffDetails.dart';
 import '../Controllers/mapProvider.dart';
 import '../Widgets/AssignCheckBoxForCustomer.dart';
@@ -52,8 +55,18 @@ class _AddNewCustomerScreenState extends State<NewConnectionScreen> {
   @override
   void initState() {
     super.initState();
+
+    CustomerCareWebMainProvider pro = Provider.of<CustomerCareWebMainProvider>(context, listen: false);
+    pro.fetchRoutes(context,_selectedRegion);
+    pro. fetchFiveGallonBottlePrice(_selectedRegion);
+    pro. fetchBottlePriceCalculation("0");
+
+
+
     // When same as WhatsApp is checked, sync the numbers
     _customerFormData.mobileNumberController.addListener(() {
+
+
       if (_sameAsWhatsapp) {
         _customerFormData.whatsappNumberController.text =
             _customerFormData.mobileNumberController.text;
@@ -173,11 +186,15 @@ class _AddNewCustomerScreenState extends State<NewConnectionScreen> {
                           );
                           rValue.toggleRegion(region.regionName, region.regionId);
                           rValue.getRoutesByRegionCCForRoute(context, region.regionName);
+                          rValue. fetchFiveGallonBottlePrice(region.regionName);
+
                           // print(
                           //     "Selected Region: ${region.regionName}, Available Routes: $regionRoutes");
                           rValue.fetchCoupons();
                           rValue.updateProductPricesForRegion(region.regionName, adminProvider);
                           rValue.addDefaultFiveGallonBottle(region.regionName, adminProvider);
+                          rValue. fetchBottlePriceCalculation("0");
+
                         },
                         borderRadius: BorderRadius.circular(18),
                         child: Container(
@@ -1579,27 +1596,43 @@ class _AddNewCustomerScreenState extends State<NewConnectionScreen> {
                                                 //   },
                                                 // ),
 
+
+                              Text(
+                                "Route",
+                                style: const TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w500,
+                                  color: Color(0xFF545454),
+                                ),
+                              ),
                                                 Consumer<CustomerCareWebMainProvider>(
                                                   builder: (context,routeValue,child) {
-                                                    return KeyboardAutocompleteTextFieldNewForRoute(
+                                                    print("2222222222222222222222222222");
+
+                                                    print(routeValue.availableRoutes.length.toString()+"routeValue.availableRoutes.length");
+                                                    return
+
+
+                                                      routeValue. routesLoading? CircularProgressIndicator():
+                                                      KeyboardAutocompleteTextFieldNewForRoute(
                                                       hint: 'Select Route',
                                                       nextFocusNode: _customerFormData.locationFocus,
                                                       options: routeValue.availableRoutes, // Use provider's availableRoutes
                                                       controller: routeValue.routeController,
                                                       focusNode: _customerFormData.routeFocus,
                                                       onOptionSelected: (RouteModel selection) async {
-                                                        routeValue.setroute(selection.routeNo);
+                                                        routeValue.setroute(selection.routeNo,selection.regionId);
                                                         routeValue.setRouteSelection(selection.routeNo);
+                                                        routeValue.getLocationByRoutesCC(context, selection.routeNo);
                                                         print("Selected routeeeeeeeeee: ${selection.routeNo}");
 
-                                                        try {
-                                                          List<RouteModel> routesLocation =
-                                                          await routeValue.getRoutesByRegionCCForRoute(context, selection.routeName);
-                                                          print(
-                                                              "Selected route: $selection, Available Locations: $routesLocation");
-                                                        } catch (e) {
-                                                          print("Error fetching locations: $e");
-                                                        }
+                                                        // try {
+                                                        //
+                                                        //   // await routeValue.getRoutesByRegionCCForRoute(context, selection.routeName);
+                                                        //
+                                                        // } catch (e) {
+                                                        //   print("Error fetching locations: $e");
+                                                        // }
                                                       },
                                                     );
                                                   }
@@ -1618,128 +1651,191 @@ class _AddNewCustomerScreenState extends State<NewConnectionScreen> {
                         Expanded(
                           child: Column(
                             children: [
+
                               Consumer<CustomerCareWebMainProvider>(
-                                  builder: (context, locValue, child) {
-                                    // final availableLoc=locValue.buildings
-                                    //   .where((element) => element["location"]!="-"&&element["location"].toString().trim().isNotEmpty,)
-                                    //   .map((e) => e["location"].toString(),)
-                                    //   .toSet()
-                                    //   .toList();
-                                    final selectedRoute = locValue.routeNo;
-                                    print(
-                                        "selectedRoute11111111111:$selectedRoute");
-                                    return FutureBuilder<List<String>>(
-                                        future: locValue.getLocationByRoutesCC(
-                                            context, selectedRoute),
-                                        builder: (context, snapshot) {
-                                          print(
-                                              "Location dropdown - Data available: ${snapshot.hasData}, Data: ${snapshot.data}");
-                                          List<String> availableLoc = [];
-                                          // When data is available, use it
-                                          if (snapshot.hasData &&
-                                              snapshot.data != null) {
-                                            availableLoc = snapshot.data!;
-                                          }
-                                          print(
-                                              "Locations for dropdown: $availableLoc");
-                                          return Column(
-                                            crossAxisAlignment:
-                                            CrossAxisAlignment.start,
-                                            children: [
-                                              const Text(
-                                                'Location',
-                                                style: TextStyle(
-                                                  color: grey5454,
-                                                  fontSize: 12,
-                                                ),
-                                              ),
-                                              const SizedBox(height: 8),
-                                              // KeyboardAutocompleteTextFieldNew(
-                                              //   hint: 'Select Location',
-                                              //   nextFocusNode: _customerFormData
-                                              //       .buildingLocationFocus,
-                                              //   options: availableLoc,
-                                              //   controller:
-                                              //   locValue.locationController,
-                                              //   focusNode:
-                                              //   _customerFormData.locationFocus,
-                                              //   onOptionSelected:
-                                              //       (String selection) async {
-                                              //     locValue
-                                              //         .setBuildingNAme(selection);
-                                              //     locValue.setLocationSelection(
-                                              //         selection);
-                                              //     print(
-                                              //         "Selected location-----: $selection");
-                                              //
-                                              //     List locationBuildingNAme =
-                                              //     await locValue
-                                              //         .getBuldingNameByLocationCC(
-                                              //         context, selection);
-                                              //     print(
-                                              //         "Selected location--: ${selection}, Available Buidings: $locationBuildingNAme");
-                                              //   },
-                                              // ),
-                                              Consumer<CustomerCareWebMainProvider>(
-                                                builder: (context, locValue, child) {
-                                                  final routeValue = Provider.of<CustomerCareWebMainProvider>(context, listen: false);
-                                                  bool isRouteSelected = routeValue.routeController.text.isNotEmpty;
-
-                                                  return KeyboardAutocompleteTextFieldNew(
-                                                    hint: 'Select Location',
-                                                    nextFocusNode: _customerFormData.buildingLocationFocus,
-                                                    options: availableLoc,
-                                                    controller: locValue.locationController,
-                                                    focusNode: _customerFormData.locationFocus,
-                                                    onTap: () {
-                                                      if (!isRouteSelected) {
-                                                        // Show SnackBar and prevent interaction if no route is selected
-                                                        ScaffoldMessenger.of(context).showSnackBar(
-                                                          const SnackBar(
-                                                            backgroundColor: Colors.red,
-                                                            content: Text('Please select a route first.'),
-                                                            duration: Duration(seconds: 2),
-                                                          ),
-                                                        );
-                                                        // Prevent the field from gaining focus
-                                                        _customerFormData.locationFocus.unfocus();
-                                                        return;
-                                                      }
-                                                      // Allow interaction if a route is selected
-                                                      _customerFormData.locationFocus.requestFocus();
-                                                    },
-                                                    onOptionSelected: (String selection) async {
-                                                      if (!isRouteSelected) {
-                                                        // Prevent selection if no route is selected
-                                                        ScaffoldMessenger.of(context).showSnackBar(
-                                                          const SnackBar(
-                                                            backgroundColor: Colors.red,
-                                                            content: Text('Please select a route first.'),
-                                                            duration: Duration(seconds: 2),
-                                                          ),
-                                                        );
-                                                        return;
-                                                      }
-
-                                                      // Proceed with the selection logic if a route is selected
-                                                      locValue.setBuildingNAme(selection);
-                                                      locValue.setLocationSelection(selection);
-                                                      print("Selected location-----: $selection");
-
-                                                      try {
-                                                        List locationBuildingNAme = await locValue.getBuldingNameByLocationCC(context, selection);
-                                                        print("Selected location--: $selection, Available Buildings: $locationBuildingNAme");
-                                                      } catch (e) {
-                                                        print("Error fetching buildings: $e");
-                                                      }
-                                                    },
-                                                  );
-                                                },
-                                              ),
-                                            ],
-                                          );
-                                        });
-                                  }),
+                                builder: (context, locValue, child) {
+                                  final routeValue = Provider.of<CustomerCareWebMainProvider>(context, listen: false);
+                                  bool isRouteSelected = routeValue.routeController.text.isNotEmpty;
+                          
+                                  return KeyboardAutocompleteTextFieldNew(
+                                    hint: 'Select Location',
+                                    nextFocusNode: _customerFormData.buildingLocationFocus,
+                                    options: locValue.availableLoc,
+                                    controller: locValue.locationController,
+                                    focusNode: _customerFormData.locationFocus,
+                                    onTap: () {
+                                      if (!isRouteSelected) {
+                                        // Show SnackBar and prevent interaction if no route is selected
+                                        ScaffoldMessenger.of(context).showSnackBar(
+                                          const SnackBar(
+                                            backgroundColor: Colors.red,
+                                            content: Text('Please select a route first.'),
+                                            duration: Duration(seconds: 2),
+                                          ),
+                                        );
+                                        // Prevent the field from gaining focus
+                                        _customerFormData.locationFocus.unfocus();
+                                        return;
+                                      }
+                                      // Allow interaction if a route is selected
+                                      _customerFormData.locationFocus.requestFocus();
+                                    },
+                                    onOptionSelected: (String selection) async {
+                                      if (!isRouteSelected) {
+                                        // Prevent selection if no route is selected
+                                        ScaffoldMessenger.of(context).showSnackBar(
+                                          const SnackBar(
+                                            backgroundColor: Colors.red,
+                                            content: Text('Please select a route first.'),
+                                            duration: Duration(seconds: 2),
+                                          ),
+                                        );
+                                        return;
+                                      }
+                          
+                                      // Proceed with the selection logic if a route is selected
+                                      // locValue.setBuildingNAme(selection.buildingName);
+                                      locValue.setLocationSelection(selection);
+                                      print("Selected location-----: $selection");
+                          
+                                      try {
+                                       await  locValue. getBuldingNameByLocationCCForNew(
+                                            _selectedRegion,
+                                           locValue.routeNo,
+                                           selection);
+                                      } catch (e) {
+                                        print("Error fetching buildings: $e");
+                                      }
+                                    },
+                                  );
+                                },
+                              ),
+                              // Consumer<CustomerCareWebMainProvider>(
+                              //     builder: (context, locValue, child) {
+                              //       // final availableLoc=locValue.buildings
+                              //       //   .where((element) => element["location"]!="-"&&element["location"].toString().trim().isNotEmpty,)
+                              //       //   .map((e) => e["location"].toString(),)
+                              //       //   .toSet()
+                              //       //   .toList();
+                              //       final selectedRoute = locValue.routeNo;
+                              //       print(
+                              //           "selectedRoute11111111111:$selectedRoute");
+                              //       return FutureBuilder<List<String>>(
+                              //           future: locValue.getLocationByRoutesCC(
+                              //               context, selectedRoute),
+                              //           builder: (context, snapshot) {
+                              //             print(
+                              //                 "Location dropdown - Data available: ${snapshot.hasData}, Data: ${snapshot.data}");
+                              //             // When data is available, use it
+                              //             if (snapshot.hasData &&
+                              //                 snapshot.data != null) {
+                              //               locValue.availableLoc = snapshot.data!;
+                              //             }
+                              //             print(
+                              //                 "Locations for dropdown: ${locValue.availableLoc}");
+                              //             return Column(
+                              //               crossAxisAlignment:
+                              //               CrossAxisAlignment.start,
+                              //               children: [
+                              //                 const Text(
+                              //                   'Location',
+                              //                   style: TextStyle(
+                              //                     color: grey5454,
+                              //                     fontSize: 12,
+                              //                   ),
+                              //                 ),
+                              //                 const SizedBox(height: 8),
+                              //                 // KeyboardAutocompleteTextFieldNew(
+                              //                 //   hint: 'Select Location',
+                              //                 //   nextFocusNode: _customerFormData
+                              //                 //       .buildingLocationFocus,
+                              //                 //   options: availableLoc,
+                              //                 //   controller:
+                              //                 //   locValue.locationController,
+                              //                 //   focusNode:
+                              //                 //   _customerFormData.locationFocus,
+                              //                 //   onOptionSelected:
+                              //                 //       (String selection) async {
+                              //                 //     locValue
+                              //                 //         .setBuildingNAme(selection);
+                              //                 //     locValue.setLocationSelection(
+                              //                 //         selection);
+                              //                 //     print(
+                              //                 //         "Selected location-----: $selection");
+                              //                 //
+                              //                 //     List locationBuildingNAme =
+                              //                 //     await locValue
+                              //                 //         .getBuldingNameByLocationCC(
+                              //                 //         context, selection);
+                              //                 //     print(
+                              //                 //         "Selected location--: ${selection}, Available Buidings: $locationBuildingNAme");
+                              //                 //   },
+                              //                 // ),
+                              //                 Consumer<CustomerCareWebMainProvider>(
+                              //                   builder: (context, locValue, child) {
+                              //                     final routeValue = Provider.of<CustomerCareWebMainProvider>(context, listen: false);
+                              //                     bool isRouteSelected = routeValue.routeController.text.isNotEmpty;
+                              //
+                              //                     return KeyboardAutocompleteTextFieldNew(
+                              //                       hint: 'Select Location',
+                              //                       nextFocusNode: _customerFormData.buildingLocationFocus,
+                              //                       options: locValue.availableLoc,
+                              //                       controller: locValue.locationController,
+                              //                       focusNode: _customerFormData.locationFocus,
+                              //                       onTap: () {
+                              //                         if (!isRouteSelected) {
+                              //                           // Show SnackBar and prevent interaction if no route is selected
+                              //                           ScaffoldMessenger.of(context).showSnackBar(
+                              //                             const SnackBar(
+                              //                               backgroundColor: Colors.red,
+                              //                               content: Text('Please select a route first.'),
+                              //                               duration: Duration(seconds: 2),
+                              //                             ),
+                              //                           );
+                              //                           // Prevent the field from gaining focus
+                              //                           _customerFormData.locationFocus.unfocus();
+                              //                           return;
+                              //                         }
+                              //                         // Allow interaction if a route is selected
+                              //                         _customerFormData.locationFocus.requestFocus();
+                              //                       },
+                              //                       onOptionSelected: (String selection) async {
+                              //                         if (!isRouteSelected) {
+                              //                           // Prevent selection if no route is selected
+                              //                           ScaffoldMessenger.of(context).showSnackBar(
+                              //                             const SnackBar(
+                              //                               backgroundColor: Colors.red,
+                              //                               content: Text('Please select a route first.'),
+                              //                               duration: Duration(seconds: 2),
+                              //                             ),
+                              //                           );
+                              //                           return;
+                              //                         }
+                              //
+                              //                         // Proceed with the selection logic if a route is selected
+                              //                         locValue.setBuildingNAme(selection);
+                              //                         locValue.setLocationSelection(selection);
+                              //                         print("Selected location-----: $selection");
+                              //
+                              //                         try {
+                              //                           List locationBuildingNAme = await locValue.getBuldingNameByLocationCC(context, selection);
+                              //                           print("Selected location--: $selection, Available Buildings: $locationBuildingNAme");
+                              //                         } catch (e) {
+                              //                           print("Error fetching buildings: $e");
+                              //                         }
+                              //                       },
+                              //                     );
+                              //                   },
+                              //                 ),
+                              //
+                              //
+                              //
+                              //
+                              //
+                              //               ],
+                              //             );
+                              //           });
+                              //     }),
                               sizedBoxHT15,
                               Consumer<MapProvider>(
                                 builder: (context22, mapPro, child) {
@@ -1795,6 +1891,8 @@ class _AddNewCustomerScreenState extends State<NewConnectionScreen> {
                               //       );
                               //     }
                               // ),
+
+                              buildDeliveryDayDropdown(),
                               _buildFormField(
                                 controller: log.streetNameController,
                                 // _customerFormData.streetNameController,
@@ -1804,7 +1902,7 @@ class _AddNewCustomerScreenState extends State<NewConnectionScreen> {
                                 nextFocus: _customerFormData.mainRoadFocus,
                               ),
                               // WhatsApp checkbox
-
+                          
                               _buildFormField(
                                 controller: log.mainRoadController,
                                 // _customerFormData.mainRoadController,
@@ -1821,115 +1919,167 @@ class _AddNewCustomerScreenState extends State<NewConnectionScreen> {
                                 focusNode: _customerFormData.landmarkFocus,
                                 nextFocus: _customerFormData.buildingNameFocus,
                               ),
-                              Consumer<CustomerCareWebMainProvider>(
-                                  builder: (context, nValue, child) {
-                                    final selectedBuildingNAme =
-                                        nValue.buildingName;
-                                    return FutureBuilder<List<String>>(
-                                        future: nValue.getBuldingNameByLocationCC(
-                                            context, selectedBuildingNAme),
-                                        builder: (context, snapshot) {
-                                          print(
-                                              "buildingname dropdown - Data available: ${snapshot.hasData}, Data: ${snapshot.data}");
-                                          List<String> availablenames = [];
-                                          // When data is available, use it
-                                          if (snapshot.hasData &&
-                                              snapshot.data != null) {
-                                            availablenames = snapshot.data!;
-                                          }
-                                          print(
-                                              "Locations for dropdown: $availablenames");
-                                          return Column(
-                                            crossAxisAlignment:
-                                            CrossAxisAlignment.start,
-                                            children: [
-                                              const Text(
-                                                'Building Name',
-                                                style: TextStyle(
-                                                  color: grey5454,
-                                                  fontSize: 12,
-                                                ),
-                                              ),
-                                              const SizedBox(height: 5),
-                                              // KeyboardAutocompleteTextFieldNew(
-                                              //   hint: 'Select Building Name',
-                                              //   nextFocusNode: _customerFormData
-                                              //       .buildingNumberFocus,
-                                              //   options: availablenames,
-                                              //   controller:
-                                              //   nValue.buildingNameController,
-                                              //   focusNode: _customerFormData
-                                              //       .buildingNameFocus,
-                                              //   onOptionSelected:
-                                              //       (String selection) {
-                                              //     nValue.setBuildingNAme(selection);
-                                              //     nValue.setBuildingNameSelection(
-                                              //         selection);
-                                              //     // Set the building ID when a name is selected
-                                              //     String buildingId = nValue.buildingIdMap[selection] ?? "";
-                                              //     nValue.setBuildingId(buildingId);
-                                              //     print(
-                                              //         "Selected buildingname-----: $selection");
-                                              //     print("Selected building ID: $buildingId");
-                                              //   },
-                                              // ),
-                                              Consumer<CustomerCareWebMainProvider>(
-                                                builder: (context, nValue, child) {
-                                                  bool isLocationSelected = nValue.locationController.text.isNotEmpty;
-
-                                                  return KeyboardAutocompleteTextFieldNew(
-                                                    hint: 'Select Building Name',
-                                                    nextFocusNode: _customerFormData.buildingNumberFocus,
-                                                    options: availablenames,
-                                                    controller: nValue.buildingNameController,
-                                                    focusNode: _customerFormData.buildingNameFocus,
-                                                    onTap: () {
-                                                      if (!isLocationSelected) {
-                                                        // Show SnackBar and prevent interaction if no location is selected
-                                                        ScaffoldMessenger.of(context).showSnackBar(
-                                                          const SnackBar(
-                                                            backgroundColor: Colors.red,
-                                                            content: Text('Please select a location first.'),
-                                                            duration: Duration(seconds: 2),
-                                                          ),
-                                                        );
-                                                        // Prevent the field from gaining focus
-                                                        _customerFormData.buildingNameFocus.unfocus();
-                                                        return;
-                                                      }
-                                                      // Allow interaction if a location is selected
-                                                      _customerFormData.buildingNameFocus.requestFocus();
-                                                    },
-                                                    onOptionSelected: (String selection) {
-                                                      if (!isLocationSelected) {
-                                                        // Prevent selection if no location is selected
-                                                        ScaffoldMessenger.of(context).showSnackBar(
-                                                          const SnackBar(
-                                                            backgroundColor: Colors.red,
-                                                            content: Text('Please select a location first.'),
-                                                            duration: Duration(seconds: 2),
-                                                          ),
-                                                        );
-                                                        return;
-                                                      }
-
-                                                      // Proceed with the selection logic if a location is selected
-                                                      nValue.setBuildingNAme(selection);
-                                                      nValue.setBuildingNameSelection(selection);
-                                                      // Set the building ID when a name is selected
-                                                      String buildingId = nValue.buildingIdMap[selection] ?? "";
-                                                      nValue.setBuildingId(buildingId);
-                                                      print("Selected buildingname-----: $selection");
-                                                      print("Selected building ID: $buildingId");
-                                                    },
-                                                  );
-                                                },
-                                              ),
-                                            ],
-                                          );
-                                        });
-                                  }),
+                              // Consumer<CustomerCareWebMainProvider>(
+                              //     builder: (context, nValue, child) {
+                              //       final selectedBuildingNAme =
+                              //           nValue.buildingName;
+                              //       return FutureBuilder<List<BuildingModel>>(
+                              //           future: nValue.getBuldingNameByLocationCCForNew(
+                              //               _selectedRegion,
+                              //               nValue.routeNo,
+                              //               selectedBuildingNAme),
+                              //           builder: (context, snapshot) {
+                              //             print(
+                              //                 "buildingname dropdown - Data available: ${snapshot.hasData}, Data: ${snapshot.data}");
+                              //             // When data is available, use it
+                              //             if (snapshot.hasData &&
+                              //                 snapshot.data != null) {
+                              //               nValue.availablenames = snapshot.data!;
+                              //             }
+                              //
+                              //             return Column(
+                              //               crossAxisAlignment:
+                              //               CrossAxisAlignment.start,
+                              //               children: [
+                              //                 const Text(
+                              //                   'Building Name',
+                              //                   style: TextStyle(
+                              //                     color: grey5454,
+                              //                     fontSize: 12,
+                              //                   ),
+                              //                 ),
+                              //                 const SizedBox(height: 5),
+                              //                 // KeyboardAutocompleteTextFieldNew(
+                              //                 //   hint: 'Select Building Name',
+                              //                 //   nextFocusNode: _customerFormData
+                              //                 //       .buildingNumberFocus,
+                              //                 //   options: availablenames,
+                              //                 //   controller:
+                              //                 //   nValue.buildingNameController,
+                              //                 //   focusNode: _customerFormData
+                              //                 //       .buildingNameFocus,
+                              //                 //   onOptionSelected:
+                              //                 //       (String selection) {
+                              //                 //     nValue.setBuildingNAme(selection);
+                              //                 //     nValue.setBuildingNameSelection(
+                              //                 //         selection);
+                              //                 //     // Set the building ID when a name is selected
+                              //                 //     String buildingId = nValue.buildingIdMap[selection] ?? "";
+                              //                 //     nValue.setBuildingId(buildingId);
+                              //                 //     print(
+                              //                 //         "Selected buildingname-----: $selection");
+                              //                 //     print("Selected building ID: $buildingId");
+                              //                 //   },
+                              //                 // ),
+                              //                 Consumer<CustomerCareWebMainProvider>(
+                              //                   builder: (context, nValue, child) {
+                              //                     bool isLocationSelected = nValue.locationController.text.isNotEmpty;
+                              //
+                              //                     return KeyboardAutocompleteTextFieldNewForBuildingLocation(
+                              //                       hint: 'Select Building Name',
+                              //                       nextFocusNode: _customerFormData.buildingNumberFocus,
+                              //                       options: nValue.availablenames,
+                              //                       controller: nValue.buildingNameController,
+                              //                       focusNode: _customerFormData.buildingNameFocus,
+                              //                       onTap: () {
+                              //                         if (!isLocationSelected) {
+                              //                           // Show SnackBar and prevent interaction if no location is selected
+                              //                           ScaffoldMessenger.of(context).showSnackBar(
+                              //                             const SnackBar(
+                              //                               backgroundColor: Colors.red,
+                              //                               content: Text('Please select a location first.'),
+                              //                               duration: Duration(seconds: 2),
+                              //                             ),
+                              //                           );
+                              //                           // Prevent the field from gaining focus
+                              //                           _customerFormData.buildingNameFocus.unfocus();
+                              //                           return;
+                              //                         }
+                              //                         // Allow interaction if a location is selected
+                              //                         _customerFormData.buildingNameFocus.requestFocus();
+                              //                       },
+                              //                       onOptionSelected: (BuildingModel selection) {
+                              //                         if (!isLocationSelected) {
+                              //                           // Prevent selection if no location is selected
+                              //                           ScaffoldMessenger.of(context).showSnackBar(
+                              //                             const SnackBar(
+                              //                               backgroundColor: Colors.red,
+                              //                               content: Text('Please select a location first.'),
+                              //                               duration: Duration(seconds: 2),
+                              //                             ),
+                              //                           );
+                              //                           return;
+                              //                         }
+                              //
+                              //                         // Proceed with the selection logic if a location is selected
+                              //                         nValue.setBuildingNAme(selection);
+                              //                         nValue.setBuildingNameSelection(selection.buildingName);
+                              //                         // Set the building ID when a name is selected
+                              //                         String buildingId = nValue.buildingIdMap[selection] ?? "";
+                              //                         nValue.setBuildingId(buildingId);
+                              //                         print("Selected buildingname-----: $selection");
+                              //                         print("Selected building ID: $buildingId");
+                              //                       },
+                              //                     );
+                              //                   },
+                              //                 ),
+                              //               ],
+                              //             );
+                              //           });
+                              //     }),
                               sizedBoxHT15,
+                              Consumer<CustomerCareWebMainProvider>(
+                                builder: (context, nValue, child) {
+                                  bool isLocationSelected = nValue.locationController.text.isNotEmpty;
+
+                                  return KeyboardAutocompleteTextFieldNewForBuildingLocation(
+                                    hint: 'Select Building Name',
+                                    nextFocusNode: _customerFormData.buildingNumberFocus,
+                                    options: nValue.buildingsList,
+                                    controller: nValue.buildingNameController,
+                                    focusNode: _customerFormData.buildingNameFocus,
+                                    enabled: isLocationSelected, // Use enabled property to control interaction
+                                    onTap: () {
+                                      if (!isLocationSelected) {
+                                        // Show SnackBar if no location is selected
+                                        ScaffoldMessenger.of(context).showSnackBar(
+                                          const SnackBar(
+                                            backgroundColor: Colors.red,
+                                            content: Text('Please select a location first.'),
+                                            duration: Duration(seconds: 2),
+                                          ),
+                                        );
+                                        return; // Prevent further action
+                                      }
+                                      // No need to manually request focus here; the widget handles it
+                                    },
+                                    onOptionSelected: (BuildingModel selection) {
+                                      if (!isLocationSelected) {
+                                        // Prevent selection if no location is selected
+                                        ScaffoldMessenger.of(context).showSnackBar(
+                                          const SnackBar(
+                                            backgroundColor: Colors.red,
+                                            content: Text('Please select a location first.'),
+                                            duration: Duration(seconds: 2),
+                                          ),
+                                        );
+                                        return;
+                                      }
+
+                                      // Proceed with the selection logic
+                                      nValue.setBuildingNAme(selection);
+                                      nValue.setBuildingNameSelection(selection.buildingName);
+                                      nValue.setSectionNo(selection.section);
+
+                                      String buildingId = nValue.buildingIdMap[selection] ?? "";
+                                      nValue.setBuildingId(buildingId);
+                                      print("Selected buildingname-----: ${selection.buildingName}");
+                                      print("Selected building ID: $buildingId");
+                                    },
+                                  );
+                                },
+                              ),
+
                               Row(
                                 children: [
                                   Expanded(
@@ -3832,3 +3982,104 @@ class _MobileNumberFormState extends State<MobileNumberForm> {
   }
 }
 
+Widget buildDeliveryDayDropdown() {
+  List<String> defaultDays = [
+    'Monday',
+    'Tuesday',
+    'Wednesday',
+    'Thursday',
+    'Saturday',
+    'Sunday',
+  ];
+
+  return Padding(
+    padding: const EdgeInsets.only(bottom: 12),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(left: 4, bottom: 4),
+          child: Row(
+            children: [
+              Text(
+                'Delivery Day',
+                style: GoogleFonts.poppins(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w500,
+                  color: const Color(0xFF545454),
+                ),
+              ),
+              const Text(
+                ' *',
+                style: TextStyle(
+                  fontSize: 12,
+                  color: Colors.red,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ],
+          ),
+        ),
+        Container(
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(12),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withOpacity(0.04),
+                blurRadius: 4,
+                offset: const Offset(0, 2),
+              ),
+            ],
+          ),
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: Consumer<CustomerCareWebMainProvider>(
+            builder: (context, provider, child) {
+              // Ensure selectedDay is valid; if not, reset to null
+              if (provider.selectedDeliveryDay != null && !defaultDays.contains(provider.selectedDeliveryDay)) {
+                provider.setDeliveryDayName(defaultDays[0], 0); // Fallback to first day
+              }
+
+              return DropdownButtonHideUnderline(
+                child: DropdownButton<String>(
+                  value: provider.selectedDeliveryDay,
+                  isExpanded: true,
+                  hint: Text(
+                    'Select Delivery Day',
+                    style: GoogleFonts.poppins(
+                      fontSize: 13,
+                      color: Colors.grey[400],
+                    ),
+                  ),
+                  icon: const Icon(Icons.keyboard_arrow_down),
+                  style: GoogleFonts.poppins(
+                    fontSize: 14,
+                    color: const Color(0xFF545454),
+                  ),
+                  items: defaultDays.map((String day) {
+                    return DropdownMenuItem<String>(
+                      value: day,
+                      child: Text(
+                        day,
+                        style: GoogleFonts.poppins(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w400,
+                        ),
+                      ),
+                    );
+                  }).toList(),
+                  onChanged: (String? newValue) {
+                    if (newValue != null) {
+                      int index = defaultDays.indexOf(newValue);
+                      provider.setDeliveryDayName(newValue, index);
+                    }
+                  },
+                ),
+              );
+            },
+          ),
+        ),
+      ],
+    ),
+  );
+}

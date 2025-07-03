@@ -230,33 +230,14 @@ class NavBarScreenForSaleMan extends StatelessWidget {
                   child: Row(
                     children: [
                       Consumer<SalesManProvider>(
-                        builder: (context33,salesManPro,child) {
-                          return FutureBuilder<String?>(
-                            future: salesManPro.salesmanSection(),
-                            builder: (context88, snapshot) {
-                              if (snapshot.connectionState == ConnectionState.waiting) {
-                                return Text('Route :$route ...',style: const TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w600,
-                                  color: blue3F9D,
-                                ),); // show loading placeholder
-                              } else if (snapshot.hasData) {
-                                return Text('Route :$route ${snapshot.data}',style: const TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w600,
-                                  color: blue3F9D,
-                                ),);
-                              } else {
-                                return Text('Route :$route',  style: const TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w600,
-                                  color: blue3F9D,
-                                ),);
-                              }
-                            },
+                        builder: (context15, salesManPro, _) {
+                          return RouteTextWidget(
+                            route: route,
+                            salesManProvider: salesManPro,
                           );
-                        }
+                        },
                       ),
+
                       const Icon(Icons.keyboard_arrow_down, size: 18, color: blue3F9D),
                     ],
                   ),
@@ -638,5 +619,44 @@ class NavBarScreenForSaleMan extends StatelessWidget {
         homeProvider.setSelectedValue(value); // Update via Provider
       }
     });
+  }
+}
+class RouteTextWidget extends StatelessWidget {
+  final String route;
+  final Future<String?> sectionFuture;
+
+  RouteTextWidget({
+    super.key,
+    required this.route,
+    required SalesManProvider salesManProvider,
+  }) : sectionFuture = salesManProvider.salesmanSection();
+
+  @override
+  Widget build(BuildContext context) {
+    return FutureBuilder<String?>(
+      future: sectionFuture,
+      builder: (context, snapshot) {
+        final baseText = 'Route :$route';
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return Text('$baseText ...',
+              style: const TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                  color: blue3F9D));
+        } else if (snapshot.hasData) {
+          return Text('$baseText ${snapshot.data}',
+              style: const TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                  color: blue3F9D));
+        } else {
+          return Text(baseText,
+              style: const TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                  color: blue3F9D));
+        }
+      },
+    );
   }
 }

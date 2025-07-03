@@ -14,17 +14,20 @@ import '../../../Widgets/textWidget/dropDownButton_Widget.dart';
 import '../../../Widgets/textWidget/texts_Widget.dart';
 import '../../Admin(web)/models/adminModels.dart';
 import '../Controllers/CustomerCareWebMainProvider.dart';
+import '../modalClass/Ticket.dart';
 import '../utils/ComplaintForm.dart';
 import 'AssignCheckBoxForCustomer.dart';
 
 class ServiceRequestForCustomerCare extends StatelessWidget {
-  String cusID;
-   ServiceRequestForCustomerCare({super.key,required this.cusID});
+  String cusID,requestId;
+   ServiceRequestForCustomerCare({super.key,required this.cusID,required this.requestId});
 
   @override
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
+
+    print(requestId+'wwwwwwwwww');
 
     return Dialog(
       insetPadding: const EdgeInsets.symmetric(horizontal: 10),
@@ -117,6 +120,34 @@ class ServiceRequestForCustomerCare extends StatelessWidget {
               const SizedBox(
                 height: 2,
               ),
+              Consumer<CustomerCareWebMainProvider>(
+                builder: (context, value199, child) {
+                  if (value199.isLoadingComplaints) {
+                    return const Center(child: CircularProgressIndicator());
+                  }
+
+                  return Container(
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(14),
+                      color: whiteFFFF,
+                    ),
+                    child:DropDownButton_Widget(
+                      label: 'Select Complaint',
+                      items: value199.complaintList,
+                      initialValue: value199.selectedComplaintForComplaintForm, // ✅ important
+                      onChanged: (String? selectedItem) {
+                        if (selectedItem != null) {
+                          value199.complaintSelection(selectedItem);
+                        }
+                      },
+                    ),
+
+                  );
+                },
+              ),
+
+
+
               // Consumer<CustomerCareWebMainProvider>(
               //   builder: (context, value199, child) {
               //     return Container(
@@ -140,10 +171,10 @@ class ServiceRequestForCustomerCare extends StatelessWidget {
               //     );
               //   },
               // ),
-              SizedBox(
-                width: width,
-                child: ComplaintForm(),
-              ),
+              // SizedBox(
+              //   width: width,
+              //   child: ComplaintForm(),
+              // ),
               sizedBoxHT10,
               Row(
                 children: [
@@ -265,32 +296,16 @@ class ServiceRequestForCustomerCare extends StatelessWidget {
                   ),
                   sizedBoxWT10,
                   Consumer<CustomerCareWebMainProvider>(
-                    builder: (context1,value34,child) {
-                      return value34.submitServiceRequestloader?CircularProgressIndicator(color: Colors.blue,):Expanded(
+                    builder: (context1, value34, child) {
+                      return value34.submitServiceRequestloader
+                          ? const CircularProgressIndicator(color: Colors.blue)
+                          : Expanded(
                         child: PrimaryButton_Widget(
                           onPressed: () async {
-                            final jobRoleError = value34.jobRollValidation(selectedAgents: value34.selectedAgents);
+                            final jobRoleError = value34.jobRollValidation(
+                                selectedAgents: value34.selectedAgents);
 
-                            if (jobRoleError == null) {
-                              if (value34.validateForm()) {
-                                var result = await value34.submitServiceRequest(context, cusID);
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  SnackBar(
-                                    content: Text(result.message),
-                                    backgroundColor: result.success ? Colors.green : Colors.red,
-                                    duration: const Duration(seconds: 2),
-                                  ),
-                                );
-                              } else {
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  const SnackBar(
-                                    content: Text("Please select a complaint."),
-                                    backgroundColor: Colors.red,
-                                    duration: Duration(seconds: 2),
-                                  ),
-                                );
-                              }
-                            } else {
+                            if (jobRoleError != null) {
                               ScaffoldMessenger.of(context).showSnackBar(
                                 SnackBar(
                                   content: Text(jobRoleError),
@@ -298,14 +313,85 @@ class ServiceRequestForCustomerCare extends StatelessWidget {
                                   duration: const Duration(seconds: 2),
                                 ),
                               );
+                              return;
                             }
 
+                            TicketResult result;
+
+                            if (requestId != null && requestId!.isNotEmpty) {
+                              print(requestId+"dghkdfjgk");
+                              // Edit flow
+                              result = await value34.updateServiceRequest(
+                                  context, requestId!, cusID);
+                            } else {
+                              print(requestId+"adddddd");
+                              // Add flow
+                              result = await value34.submitServiceRequest(context, requestId);
+                            }
+
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text(result.message),
+                                backgroundColor:
+                                result.success ? Colors.green : Colors.red,
+                                duration: const Duration(seconds: 2),
+                              ),
+                            );
+
+                            if (result.success) {
+                              back(context); // Close the dialog on success
+                            }
                           },
-                          text: 'Submit',
+                          text:requestId != null && requestId!.isNotEmpty ? 'Update' : 'Submit',
                         ),
                       );
-                    }
+                    },
                   ),
+
+                  // Consumer<CustomerCareWebMainProvider>(
+                  //   builder: (context1,value34,child) {
+                  //     return value34.submitServiceRequestloader?CircularProgressIndicator(color: Colors.blue,):Expanded(
+                  //       child: PrimaryButton_Widget(
+                  //         onPressed: () async {
+                  //           final jobRoleError = value34.jobRollValidation(selectedAgents: value34.selectedAgents);
+                  //
+                  //           if (jobRoleError == null) {
+                  //             // if (value34.validateForm()) {
+                  //               var result = await value34.submitServiceRequest(context, cusID);
+                  //               ScaffoldMessenger.of(context).showSnackBar(
+                  //                 SnackBar(
+                  //                   content: Text(result.message),
+                  //                   backgroundColor: result.success ? Colors.green : Colors.red,
+                  //                   duration: const Duration(seconds: 2),
+                  //                 ),
+                  //               );
+                  //             // }
+                  //             // else {
+                  //             //   ScaffoldMessenger.of(context).showSnackBar(
+                  //             //     const SnackBar(
+                  //             //       content: Text("Please select a complaint."),
+                  //             //       backgroundColor: Colors.red,
+                  //             //       duration: Duration(seconds: 2),
+                  //             //     ),
+                  //             //   );
+                  //             // }
+                  //           }
+                  //           else {
+                  //             ScaffoldMessenger.of(context).showSnackBar(
+                  //               SnackBar(
+                  //                 content: Text(jobRoleError),
+                  //                 backgroundColor: Colors.red,
+                  //                 duration: const Duration(seconds: 2),
+                  //               ),
+                  //             );
+                  //           }
+                  //
+                  //         },
+                  //         text: 'Submit',
+                  //       ),
+                  //     );
+                  //   }
+                  // ),
                 ],
               ),
             ],

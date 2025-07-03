@@ -23,6 +23,7 @@ import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/das
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/inventoryProvider.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/salesProvider.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/serviceAgreementProvider.dart';
+import 'package:riviere/Modules/Branch%20Manager%20(web)/views/SplashScreen/splashScreenForBM.dart';
 import 'package:riviere/Modules/Cashier(Web)/Controllers/authProviderForCashier.dart';
 import 'package:riviere/Modules/Cashier(Web)/Views/cashierMainHome_screen.dart';
 import 'package:riviere/Modules/Customer%20App/views/Login%20Screen/SplashScreen.dart';
@@ -68,6 +69,7 @@ import 'package:riviere/Modules/store%20manager%20(Web)/Controllers/dbProviderFo
 import 'package:riviere/Modules/store%20manager%20(Web)/Controllers/inventoryScreenController.dart';
 import 'package:riviere/Providers/storeManagerProvider.dart';
 import 'Modules/Branch Manager (web)/Branch Controller/branchProvider.dart';
+import 'Modules/Branch Manager (web)/views/HomeScreen/homeScreen.dart';
 import 'Modules/Cashier(Web)/Controllers/casher_controller.dart';
 import 'Modules/Cashier(Web)/Controllers/cashierSettlementProvider.dart';
 import 'Modules/Cashier(Web)/Views/LoginScreen/loginScreenForCashier.dart';
@@ -474,12 +476,12 @@ class MyApp extends StatelessWidget {
             // home: SplashScreenForSalesManager(),
             // home: LoopScreen(),
             // home: SplashScreenForAdmin(),
-            // home:  const SplashScreen(),
+            home:  const SplashScreen(),
             // home: LoginScreenForCustomerCare(),
             // home:SplashScreenForStoreOperator(),
              // home: SplashScreenForAdmin(),
             // home: SplashScreenForDriver(),
-            home: SplashScreenForStoreManager(),
+            // home: SplashScreenForStoreManager(),
             // home: HomeScreenForAdmin(addedById: '',addedByName: '',addedByPhone: '',),
             // home: LoginScreenForCashier(),
             // home: LoopScreen(),
@@ -491,6 +493,7 @@ class MyApp extends StatelessWidget {
             //  home: LoginScreenForHC(),
             // home:LoginScreenForStoreManager(),
             // home:SplashScreenForFinanceManager(),
+            // home:SplashScreenForBranchManager(),
           );
         });
   }

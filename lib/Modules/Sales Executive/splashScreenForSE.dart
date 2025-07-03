@@ -20,7 +20,7 @@ class _SplashScreenForSEState extends State<SplashScreenForSE> {
   late SharedPreferences prefs;
   Future<void> localDB() async {
     prefs = await SharedPreferences.getInstance();
-    prefs.clear();
+    // prefs.clear();
   }
 
   @override
@@ -32,7 +32,7 @@ class _SplashScreenForSEState extends State<SplashScreenForSE> {
     AuthProviderForSE authProviderForSE=Provider.of<AuthProviderForSE>(context,listen: false);
     authProviderForSE.lockApp();
     authProviderForSE.getAppVersion();
-    Timer(const Duration(seconds: 4), ()  {
+    Timer(const Duration(seconds: 3), ()  {
       authProviderForSE.fixedOtpChecking();
       var user = prefs.getString("phoneNumber");
       if (user == null) {

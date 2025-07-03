@@ -840,7 +840,7 @@ Future<void> importCustomerData(BuildContext context) async {
           },
           "PRODUCTS": productsMap,
           "LOOP_TYPE": "EXCEL",
-          "LOOP_NUMBER": 1,
+          "LOOP_NUMBER": 2,
         };
 
         await db.collection("CUSTOMERS").doc("CT$timestamp").set(excelData);
@@ -857,3 +857,25 @@ Future<void> importCustomerData(BuildContext context) async {
   }
 }
 
+loopToChangeDeliveryDay(){
+  final db = FirebaseFirestore.instance;
+  db.collection("CUSTOMERS").where("LOOP_NUMBER", isEqualTo: 2).get().then((value) {
+    for (var doc in value.docs) {
+      Map<String, dynamic> data = doc.data();
+      String? deliveryDay = data["DELIVERY_DAY"];
+      if (deliveryDay != null && deliveryDay.isNotEmpty) {
+        // Update the delivery day to a new value
+        db.collection("CUSTOMERS").doc(doc.id).update({
+          "DELIVERY_DAY": "Wednesday" // Change to your desired day
+        }).then((_) {
+          print("Updated delivery day for ${data['CUSTOMER_NAME']} to Wednesday");
+        }).catchError((error) {
+          print("Failed to update delivery day: $error");
+        });
+      }
+    }
+  }).catchError((error) {
+    print("Failed to fetch customers: $error");
+  });
+  
+}

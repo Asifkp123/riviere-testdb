@@ -367,15 +367,15 @@ print("phoneNumbers");
                           Row(
                             children: [
                               Text_Widget(
-                                text: "Executive Name",
+                                text: value.fetchSalesExecutiveName(value.getCustomerValue("ROUTE_NUMBER", "-")).toString(),
                                 fontSize: font10,
                                 fontweight: wt400,
                                 color: black1111,
                               ),
                               sizedBoxWT5,
-                              // if(value.getCustomerValue("STREET_NAME", "-") != "-")
+                              if(value.fetchSalesExecutiveName(value.getCustomerValue("ROUTE_NUMBER", "-")).toString() != "-")
                                 buildCopyIcon(
-                                  textToCopy: 'Executive Name',
+                                  textToCopy: value.fetchSalesExecutiveName(value.getCustomerValue("ROUTE_NUMBER", "-")).toString(),
                                   context: context, // required to show SnackBar
                                 ),
                             ],
@@ -555,15 +555,15 @@ print("phoneNumbers");
                           Row(
                             children: [
                               Text_Widget(
-                                text: "Salesman Name",
+                                text: value.fetchSalesManName(value.getCustomerValue("ROUTE_NUMBER", "-")).toString(),
                                 fontSize: font10,
                                 fontweight: wt400,
                                 color: black1111,
                               ),
                               sizedBoxWT5,
-                              // if(value.getCustomerValue("MAIN_ROAD", "-") != "-")
+                              if(value.fetchSalesManName(value.getCustomerValue("ROUTE_NUMBER", "-")).toString() != "-")
                                 buildCopyIcon(
-                                  textToCopy: 'Salesman Name',
+                                  textToCopy: value.fetchSalesManName(value.getCustomerValue("ROUTE_NUMBER", "-")).toString(),
                                   context: context, // required to show SnackBar
                                 ),
                             ],
@@ -628,15 +628,16 @@ print("phoneNumbers");
                           Row(
                             children: [
                               Text_Widget(
-                                text: "${value.getCustomerValue("BOTTLE_PRIZE", "-")} AED",
+                                // text: "${value.getCustomerValue("BOTTLE_PRIZE", "-")} AED",
+                                text: "${value.getCustomerValue("CUSTOMER_PRICE", "-")} AED",
                                 fontSize: font12,
                                 fontweight: wt700,
                                 color: blue3F9D,
                               ),
                               sizedBoxWT5,
-                              if(value.getCustomerValue("BOTTLE_PRIZE", "-") != "-")
+                              if(value.getCustomerValue("CUSTOMER_PRICE", "-") != "-")
                                 buildCopyIcon(
-                                  textToCopy: value.getCustomerValue("BOTTLE_PRIZE", "-"),
+                                  textToCopy: value.getCustomerValue("CUSTOMER_PRICE", "-"),
                                   context: context, // required to show SnackBar
                                 ),
                             ],

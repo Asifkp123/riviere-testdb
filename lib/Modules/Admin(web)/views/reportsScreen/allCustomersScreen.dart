@@ -502,7 +502,7 @@ class AllCustomersScreen extends StatelessWidget {
                                     ),
                                     child: DropdownButtonExample(
                                       options: adminPro.regionListForRepost,
-                                      initialValue: 'Selected Region',
+                                      initialValue: adminPro.selectedRegionForCustomerReport,
                                       onChanged: (region) => adminPro.onRegionChanged(region),
                                     ),
                                   )),
@@ -603,22 +603,27 @@ class AllCustomersScreen extends StatelessWidget {
                           ],
                         ),
                         sizedBoxWT10,
-                        Container(
-                          padding: EdgeInsets.symmetric(
-                              vertical: 12, horizontal: 12),
-                          decoration: BoxDecoration(
-                              color: whiteFFFF,
-                              borderRadius: BorderRadius.circular(30),
-                              border: Border.all(color: blue3F9D)),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Image.asset(
-                                'assets/icons/excel.png',
-                                scale: 4,
-                                color: blue3F9D,
-                              ),
-                            ],
+                        InkWell(
+                          onTap: (){
+                            adminPro.downloadFilteredCustomerReportAsExcel();
+                          },
+                          child: Container(
+                            padding: EdgeInsets.symmetric(
+                                vertical: 12, horizontal: 12),
+                            decoration: BoxDecoration(
+                                color: whiteFFFF,
+                                borderRadius: BorderRadius.circular(30),
+                                border: Border.all(color: blue3F9D)),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Image.asset(
+                                  'assets/icons/excel.png',
+                                  scale: 4,
+                                  color: blue3F9D,
+                                ),
+                              ],
+                            ),
                           ),
                         ),
                       ],
@@ -689,11 +694,11 @@ class AllCustomersScreen extends StatelessWidget {
                               ],
                               initialValue: 'Service Day',
                               onChanged: (String? selection) {
-    if (selection != null) {
-    adminPro.setSelecteedServiceDayForCustomerReport(
-    selection);
-    print('Selected Route: $selection');
-    }}
+                                 if (selection != null) {
+                          adminPro.setSelecteedServiceDayForCustomerReport(
+                            selection);
+                                    print('Selected Route: $selection');
+                                }}
                             ),
                           ),
                           sizedBoxWT10,

@@ -731,8 +731,8 @@ class _LoopScreenState extends State<LoopScreen> {
               ),
               onPressed: (){
                 // importCustomerData(context);
-
-                loopProductImage();
+                // loopProductImage();
+                // loopToChangeDeliveryDay();
               },
               child: const Text('Import customer Data',style: TextStyle(
                   color: Colors.white,fontWeight: FontWeight.w600,fontSize: 15
