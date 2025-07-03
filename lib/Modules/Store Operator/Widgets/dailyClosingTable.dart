@@ -81,6 +81,14 @@ class BottleTrackerTable extends StatelessWidget {
           _buildDataRow('Empty',
               dbprovider.isLoadingDailyClosingRoute ? 'Loading...' : dbprovider.totalEmptybottleCount.toString()),
 
+
+
+
+      dbprovider.dailyProductSummaryList.isEmpty
+          ? SizedBox(height: 10)
+          : Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
           // Accessory Header
           Container(
             color: const Color(0xFF0099CC),
@@ -130,17 +138,77 @@ class BottleTrackerTable extends StatelessWidget {
             ),
           ),
 
-          // Accessory rows
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: dbprovider.dailyProductSummaryList.map((item) {
-              return _buildAccessoryRow(
-                item.name,
-                item.loaded.toString(),
-                item.unloaded.toString(),
-              );
-            }).toList(),
-          )
+          // Accessory Rows
+          ...dbprovider.dailyProductSummaryList.map((item) {
+            return _buildAccessoryRow(
+              item.name,
+              item.loaded.toString(),
+              item.unloaded.toString(),
+            );
+          }).toList(),
+        ],
+      ),
+
+          // // Accessory Header
+          // Container(
+          //   color: const Color(0xFF0099CC),
+          //   child: Row(
+          //     children: const [
+          //       Expanded(
+          //         flex: 2,
+          //         child: Padding(
+          //           padding: EdgeInsets.symmetric(vertical: 12.0, horizontal: 8.0),
+          //           child: Text(
+          //             'Accessories',
+          //             style: TextStyle(
+          //               color: Colors.white,
+          //               fontWeight: FontWeight.bold,
+          //             ),
+          //             textAlign: TextAlign.center,
+          //           ),
+          //         ),
+          //       ),
+          //       Expanded(
+          //         child: Padding(
+          //           padding: EdgeInsets.symmetric(vertical: 12.0, horizontal: 8.0),
+          //           child: Text(
+          //             'Issued',
+          //             style: TextStyle(
+          //               color: Colors.white,
+          //               fontWeight: FontWeight.bold,
+          //             ),
+          //             textAlign: TextAlign.center,
+          //           ),
+          //         ),
+          //       ),
+          //       Expanded(
+          //         child: Padding(
+          //           padding: EdgeInsets.symmetric(vertical: 12.0, horizontal: 8.0),
+          //           child: Text(
+          //             'Return',
+          //             style: TextStyle(
+          //               color: Colors.white,
+          //               fontWeight: FontWeight.bold,
+          //             ),
+          //             textAlign: TextAlign.center,
+          //           ),
+          //         ),
+          //       ),
+          //     ],
+          //   ),
+          // ),
+          //
+          // // Accessory rows
+          // Column(
+          //   crossAxisAlignment: CrossAxisAlignment.start,
+          //   children: dbprovider.dailyProductSummaryList.map((item) {
+          //     return _buildAccessoryRow(
+          //       item.name,
+          //       item.loaded.toString(),
+          //       item.unloaded.toString(),
+          //     );
+          //   }).toList(),
+          // )
 
         ],
       ),

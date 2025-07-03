@@ -263,7 +263,7 @@ class TransferModel {
 
       return TransferModel(
         id: data['ID'] is List ? data['ID'].first.toString() : data['ID'] ?? '',
-        transferId: transferId is String ? transferId : transferId?.toString() ?? '',
+        transferId: data['TRANSFER_ID'] is List ? data['TRANSFER_ID'].first.toString() : data['TRANSFER_ID']?.toString() ?? '',
         transferType: data['TRANSFER_TYPE'] is List ? data['TRANSFER_TYPE'].first.toString() : data['TRANSFER_TYPE'] ?? '',
         transferStatus: data['TRANSFER_STATUS'] is List ? data['TRANSFER_STATUS'].first.toString() : data['TRANSFER_STATUS'] ?? '',
         transferTo: data['TRANSFER_TO'] is List ? data['TRANSFER_TO'].first.toString() : data['TRANSFER_TO'] ?? '',
@@ -327,7 +327,7 @@ class TransferModel2 {
   String? transferType;
   String? transferStatus;
   String? transferTo;
-  List? routeNumber;
+  String? routeNumber;
   List? participants;
   String? executiveName;
   String? addedBy;
@@ -373,7 +373,7 @@ class TransferModel2 {
       transferType: data['TRANSFER_TYPE'] ?? '',
       transferStatus: data['TRANSFER_STATUS'] ?? '',
       transferTo: data['TRANSFER_TO'] ?? '',
-      routeNumber: data['ROUTE_NUMBER'] ?? '',
+      routeNumber: data['ROUTE_NUMBER']?.toString() ?? '',
       participants: data['PARTICIPANTS'] ?? [],
       executiveName: data['SALES_EXECUTIVE_NAME'] ?? '',
       addedBy: data['ADDED_BY'] ?? '',

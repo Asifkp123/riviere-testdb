@@ -962,18 +962,18 @@ class _RouteListWidgetState extends State<RouteListWidget> {
                             onTap: () => filterRoutesByStatus("Pending"),
                             statusType: "Pending",
                           ),
-                          sizedBoxWT5,
-                          _buildStatusContainer(
-                            context,
-                            value: statusCounts['Approval Pending'] ?? 0,
-                            label: "Approval Pending",
-                            colors: [
-                              Color.fromARGB(255, 248, 186, 0),
-                              Color.fromARGB(255, 246, 169, 0),
-                            ],
-                            onTap: () => filterRoutesByStatus("Approval Pending"),
-                            statusType: "Approval Pending",
-                          ),
+                          // sizedBoxWT5,
+                          // _buildStatusContainer(
+                          //   context,
+                          //   value: statusCounts['Approval Pending'] ?? 0,
+                          //   label: "Approval Pending",
+                          //   colors: [
+                          //     Color.fromARGB(255, 248, 186, 0),
+                          //     Color.fromARGB(255, 246, 169, 0),
+                          //   ],
+                          //   onTap: () => filterRoutesByStatus("Approval Pending"),
+                          //   statusType: "Approval Pending",
+                          // ),
                         ],
                       ),
                     ],
@@ -1155,10 +1155,6 @@ class _SalesExecutiveListState extends State<SalesExecutiveList> {
     _loadData();
   }
   void filterExecutivesByStatus(String status) {
-    // print('=== FILTER DEBUG ===');
-    // print('Filter status: $status');
-    // print('allExecutives length: ${allExecutives.length}');
-    // print('executiveStatusMap: $executiveStatusMap');
 
     if (status == 'All') {
       filteredExecutivesNotifier.value = List.from(allExecutives);
@@ -1401,18 +1397,18 @@ class _SalesExecutiveListState extends State<SalesExecutiveList> {
                                 onTap: () => filterExecutivesByStatus("Pending"),
                                 statusType: "Pending",
                               ),
-                              sizedBoxWT5,
-                              _buildStatusContainer(
-                                context,
-                                value: statusCounts['Approval Pending'] ?? 0,
-                                label: "Approval Pending",
-                                colors: [
-                                  Color.fromARGB(255, 248, 186, 0),
-                                  Color.fromARGB(255, 246, 169, 0),
-                                ],
-                                onTap: () => filterExecutivesByStatus("Approval Pending"),
-                                statusType: "Approval Pending",
-                              ),
+                              // sizedBoxWT5,
+                              // _buildStatusContainer(
+                              //   context,
+                              //   value: statusCounts['Approval Pending'] ?? 0,
+                              //   label: "Approval Pending",
+                              //   colors: [
+                              //     Color.fromARGB(255, 248, 186, 0),
+                              //     Color.fromARGB(255, 246, 169, 0),
+                              //   ],
+                              //   onTap: () => filterExecutivesByStatus("Approval Pending"),
+                              //   statusType: "Approval Pending",
+                              // ),
                             ],
                           ),
                         ],
