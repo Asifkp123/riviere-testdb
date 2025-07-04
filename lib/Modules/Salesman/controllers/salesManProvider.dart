@@ -1877,7 +1877,7 @@ notifyAgreementPdf(bool value){
      if(dsrSaleCount>0){
        salesMap.addAll({
          "DSR_BOTTLES": showDSRSaleCount+extraFiveGallonFacilityQty+extraFiveGallonDepositQty,
-         "FILLED_FIVE_GALLON_BOTTLE": showDSRSaleCount+extraFiveGallonFacilityQty+extraFiveGallonDepositQty,
+         "FILLED_FIVE_GALLON_BOTTLE": dsrSaleCount+extraFiveGallonFacilityQty+extraFiveGallonDepositQty,
        });
 
      }else{
@@ -3282,12 +3282,27 @@ List<InformationModelForSalesman>informationListForSaleMan=[];
 
        if (dsrSaleCount > 0) {
          var fiveGallonQuery  = await db.collection('BILLS').where('REGION_ID',isEqualTo: regionId)
-         .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+             .where('ROUTE_NUMBER',isEqualTo: routeNumber).
+         where('ADDED_BY_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
          .where('ADDED_BY_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow)).
-         where('ROUTE_NUMBER',isEqualTo: routeNumber).aggregate(sum('FILLED_FIVE_GALLON_BOTTLE'))
+       aggregate(sum('FILLED_FIVE_GALLON_BOTTLE'))
             .get();
+         var fiveGallonInstockQuery = await FirebaseFirestore.instance
+             .collection('STOCKS')
+             .doc(routeId)
+             .get();
+
+         int filledStock = fiveGallonInstockQuery.data()?['TOTAL_FILLED_STOCK'] ?? 0;
         int   fiveGallonBottleCount = fiveGallonQuery.getSum('FILLED_FIVE_GALLON_BOTTLE')?.toInt() ?? 0;
-        print("Five gallon count: $fiveGallonBottleCount");
+         int updatefivegallonbottlestock=0;
+         updatefivegallonbottlestock =filledStock-fiveGallonBottleCount;
+
+
+        print("Five gallon count: $updatefivegallonbottlestock");
+        print("Five gallon instock: $filledStock");
+        print("Five gallon filllcount: $fiveGallonBottleCount");
+        print("Route id: $routeId");
+
         notifyListeners();
 
         await db
@@ -3296,12 +3311,12 @@ List<InformationModelForSalesman>informationListForSaleMan=[];
              .collection("PRODUCTS")
              .doc('1747818474929')
              .set({
-           "STOCK": fiveGallonBottleCount,
+           "STOCK": updatefivegallonbottlestock,
          }, SetOptions(merge: true));
          await db
              .collection("STOCKS")
              .doc(routeId).set({
-           "FILLED_FIVE_GALLON_BOTTLE_STOCK":fiveGallonBottleCount,
+           "FILLED_FIVE_GALLON_BOTTLE_STOCK":updatefivegallonbottlestock,
          }, SetOptions(merge: true));
        }
 
@@ -3311,7 +3326,10 @@ List<InformationModelForSalesman>informationListForSaleMan=[];
              .where('ADDED_BY_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow)).
          where('REGION_ID',isEqualTo: regionId).where('ROUTE_NUMBER',isEqualTo: routeNumber) .aggregate(sum('RETURN_BOTTLES'))
              .get();
+
          int   returnBottleCount = returnBottlequery.getSum('RETURN_BOTTLES')?.toInt() ?? 0;
+         // int returnStock = returnBottlestockQuery.data()?['EMPTY_FIVE_GALLON_BOTTLE_STOCK'] ?? 0;
+         // int updatereturnstock=returnStock-returnBottleCount;
          print("Return bottle count: $returnBottleCount");
          notifyListeners();
          await db
@@ -3371,7 +3389,7 @@ List<InformationModelForSalesman>informationListForSaleMan=[];
 
 
    loopBuildingSection() async {
-     print("eneterd to collection");
+     print("entered to collection");
      final query = await db.collection("CUSTOMERS").get();
 
      if (query.docs.isNotEmpty) {
@@ -3379,7 +3397,7 @@ List<InformationModelForSalesman>informationListForSaleMan=[];
        for (var element in query.docs) {
 Map<dynamic,dynamic>map=element.data();
 
-newMap["BUILDING_ID"]= map["BUILDING_ID"]??"";
+     newMap["BUILDING_ID"]= map["BUILDING_ID"]??"";
      newMap["REGION"]= map["REGION"]??"";
      newMap["REGION_ID"]= map["REGION_ID"]??"";
      newMap["ROUTE"]= map["ROUTE_NUMBER"]??"";
