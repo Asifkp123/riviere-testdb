@@ -8148,7 +8148,8 @@ class StoreManagerWebProvider with ChangeNotifier {
                 ProductConstants.FILLED_FIVE_GALLON_NAME,
                 ProductConstants.FIVE_GALLON_CATEGORY,
                 filledIncrement,
-                "Store Manager"
+                "Store Manager",
+                transferData["TRANSFER_TYPE"] ?? ""
             ));
           }
 
@@ -8158,7 +8159,8 @@ class StoreManagerWebProvider with ChangeNotifier {
                 ProductConstants.EMPTY_FIVE_GALLON_NAME,
                 ProductConstants.FIVE_GALLON_CATEGORY,
                 emptyIncrement,
-                "Store Manager"
+                "Store Manager",
+                transferData["TRANSFER_TYPE"] ?? ""
             ));
           }
         }
@@ -8170,7 +8172,7 @@ class StoreManagerWebProvider with ChangeNotifier {
           int quantity = product["quantity"];
           int quantityIncrement = isDecrement ? -quantity : quantity;
 
-          batchOperations.add(_updateOtherProductStock(stockId, productId, quantityIncrement,'LOADED'));
+          batchOperations.add(_updateOtherProductStock(stockId, productId, quantityIncrement,'LOADED',"Driver"));
         }
 
         // Execute all operations in parallel
@@ -8220,18 +8222,14 @@ class StoreManagerWebProvider with ChangeNotifier {
             "LAST_UPDATED": Timestamp.now()
           };
 
-          if (transferType == "LOADED") {
+          if (transferType == "LOADED" && filledIncrement > 0) {
             stockUpdateData["TOTAL_FILLED_STOCK"] = FieldValue.increment(filledIncrement);
           }
 
 
           // Main stock update
           batchOperations.add(
-              db.collection("STOCKS").doc(stockId).update({
-                "FILLED_FIVE_GALLON_BOTTLE_STOCK": FieldValue.increment(filledIncrement),
-                "EMPTY_FIVE_GALLON_BOTTLE_STOCK": FieldValue.increment(emptyIncrement),
-                "LAST_UPDATED": Timestamp.now()
-              })
+              db.collection("STOCKS").doc(stockId).update(stockUpdateData)
           );
 
           if (filledBottles > 0) {
@@ -8240,7 +8238,8 @@ class StoreManagerWebProvider with ChangeNotifier {
                 ProductConstants.FILLED_FIVE_GALLON_NAME,
                 ProductConstants.FIVE_GALLON_CATEGORY,
                 filledIncrement,
-                "Driver"
+                "Driver",
+              transferType,
             ));
           }
 
@@ -8250,7 +8249,8 @@ class StoreManagerWebProvider with ChangeNotifier {
                 ProductConstants.EMPTY_FIVE_GALLON_NAME,
                 ProductConstants.FIVE_GALLON_CATEGORY,
                 emptyIncrement,
-                "Driver"
+                "Driver",
+              transferType,
             ));
           }
         }
@@ -8261,7 +8261,7 @@ class StoreManagerWebProvider with ChangeNotifier {
           int quantity = product["quantity"];
           int quantityIncrement = isDecrement ? -quantity : quantity;
 
-          batchOperations.add(_updateOtherProductStock(stockId, productId, quantityIncrement,'LOADED'));
+          batchOperations.add(_updateOtherProductStock(stockId, productId, quantityIncrement,transferType,"Driver"));
         }
 
         await Future.wait(batchOperations);
@@ -8274,7 +8274,7 @@ class StoreManagerWebProvider with ChangeNotifier {
     }
   }
 
-  Future<void> _updateProductStock(String stockId, String productName, String productCategory, int increment, String stockType) async {
+  Future<void> _updateProductStock(String stockId, String productName, String productCategory, int increment, String stockType, String transferType) async {
     try {
       String? productId = await getProductId(stockId, productName, productCategory);
 
@@ -8287,11 +8287,16 @@ class StoreManagerWebProvider with ChangeNotifier {
             .get();
 
         if (productQuery.docs.isNotEmpty) {
-          await productQuery.docs.first.reference.update({
+          Map<String, dynamic> updateData = {
             "STOCK": FieldValue.increment(increment),
-            "TOTAL_STOCK": FieldValue.increment(increment),
             "LAST_UPDATE": Timestamp.now()
-          });
+          };
+
+          if (!(transferType == "UNLOADED" && stockType == "Driver")) {
+            updateData["TOTAL_STOCK"] = FieldValue.increment(increment);
+          }
+
+          await productQuery.docs.first.reference.update(updateData);
           String operation = increment < 0 ? "Reduced" : "Added";
           print("$operation ${increment.abs()} $productName ${increment < 0 ? 'from' : 'to'} $stockType");
         } else {
@@ -8305,7 +8310,7 @@ class StoreManagerWebProvider with ChangeNotifier {
     }
   }
 
-  Future<void> _updateOtherProductStock(String stockId, String productId, int quantityIncrement,String transferType) async {
+  Future<void> _updateOtherProductStock(String stockId, String productId, int quantityIncrement, String transferType,String stockType) async {
     try {
       QuerySnapshot productQuery = await db
           .collection("STOCKS")
@@ -8315,22 +8320,18 @@ class StoreManagerWebProvider with ChangeNotifier {
           .get();
 
       if (productQuery.docs.isNotEmpty) {
-
-
         Map<String, dynamic> updateData = {
           "STOCK": FieldValue.increment(quantityIncrement),
           "LAST_UPDATE": Timestamp.now()
         };
-        if (transferType == "LOADED") {
+
+
+        if (!(transferType == "UNLOADED" && stockType == "Driver")) {
           updateData["TOTAL_STOCK"] = FieldValue.increment(quantityIncrement);
         }
 
 
-        await productQuery.docs.first.reference.update({
-          "STOCK": FieldValue.increment(quantityIncrement),
-          "TOTAL_STOCK": FieldValue.increment(quantityIncrement),
-          "LAST_UPDATE": Timestamp.now()
-        });
+        await productQuery.docs.first.reference.update(updateData);
       } else {
         print("Product $productId not found in stock - needs to be created");
       }
@@ -8338,6 +8339,39 @@ class StoreManagerWebProvider with ChangeNotifier {
       print("Other product stock update error: $e");
     }
   }
+  // Future<void> _updateOtherProductStock(String stockId, String productId, int quantityIncrement,String transferType) async {
+  //   try {
+  //     QuerySnapshot productQuery = await db
+  //         .collection("STOCKS")
+  //         .doc(stockId)
+  //         .collection("PRODUCTS")
+  //         .where("PRODUCT_ID", isEqualTo: productId)
+  //         .get();
+  //
+  //     if (productQuery.docs.isNotEmpty) {
+  //
+  //
+  //       Map<String, dynamic> updateData = {
+  //         "STOCK": FieldValue.increment(quantityIncrement),
+  //         "LAST_UPDATE": Timestamp.now()
+  //       };
+  //       if (transferType == "LOADED") {
+  //         updateData["TOTAL_STOCK"] = FieldValue.increment(quantityIncrement);
+  //       }
+  //
+  //
+  //       await productQuery.docs.first.reference.update({
+  //         "STOCK": FieldValue.increment(quantityIncrement),
+  //         "TOTAL_STOCK": FieldValue.increment(quantityIncrement),
+  //         "LAST_UPDATE": Timestamp.now()
+  //       });
+  //     } else {
+  //       print("Product $productId not found in stock - needs to be created");
+  //     }
+  //   } catch (e) {
+  //     print("Other product stock update error: $e");
+  //   }
+  // }
 
   Future<void> cancelRouteTransfer(String transferId) async {
     try {
@@ -8749,6 +8783,7 @@ class StoreManagerWebProvider with ChangeNotifier {
     try {
       String regionId = transferData["REGION_ID"];
       String executiveId = transferData["APPROVED_BY"];
+      String transferType = transferData["TRANSFER_TYPE"] ?? "";
 
       QuerySnapshot executiveStock = await FirebaseFirestore.instance
           .collection("STOCKS")
@@ -8774,11 +8809,19 @@ class StoreManagerWebProvider with ChangeNotifier {
               .collection("STOCKS")
               .doc(stockId);
 
-          batch.update(mainStockRef, {
+          // Main stock update with new fields
+          Map<String, dynamic> stockUpdateData = {
             "FILLED_FIVE_GALLON_BOTTLE_STOCK": FieldValue.increment(filledIncrement),
             "EMPTY_FIVE_GALLON_BOTTLE_STOCK": FieldValue.increment(emptyIncrement),
             "LAST_UPDATED": Timestamp.now()
-          });
+          };
+
+
+          if (transferType == "LOADED" && filledIncrement > 0) {
+            stockUpdateData["TOTAL_FILLED_STOCK"] = FieldValue.increment(filledIncrement);
+          }
+
+          batch.update(mainStockRef, stockUpdateData);
 
           QuerySnapshot allProducts = await FirebaseFirestore.instance
               .collection("STOCKS")
@@ -8803,10 +8846,18 @@ class StoreManagerWebProvider with ChangeNotifier {
             );
 
             if (filledProductId != null && productMap.containsKey(filledProductId)) {
-              batch.update(productMap[filledProductId]!.reference, {
+              // Product stock update with TOTAL_STOCK logic
+              Map<String, dynamic> productUpdateData = {
                 "STOCK": FieldValue.increment(filledIncrement),
                 "LAST_UPDATE": Timestamp.now()
-              });
+              };
+
+
+              if (!(transferType == "UNLOADED" && isDecrement)) {
+                productUpdateData["TOTAL_STOCK"] = FieldValue.increment(filledIncrement);
+              }
+
+              batch.update(productMap[filledProductId]!.reference, productUpdateData);
               String operation = isDecrement ? "Reduced" : "Added";
               print("$operation $filledBottles filled bottles ${isDecrement ? 'from' : 'to'} Executive stock");
             } else {
@@ -8822,10 +8873,16 @@ class StoreManagerWebProvider with ChangeNotifier {
             );
 
             if (emptyProductId != null && productMap.containsKey(emptyProductId)) {
-              batch.update(productMap[emptyProductId]!.reference, {
+              Map<String, dynamic> productUpdateData = {
                 "STOCK": FieldValue.increment(emptyIncrement),
                 "LAST_UPDATE": Timestamp.now()
-              });
+              };
+
+              if (!(transferType == "UNLOADED" && isDecrement)) {
+                productUpdateData["TOTAL_STOCK"] = FieldValue.increment(emptyIncrement);
+              }
+
+              batch.update(productMap[emptyProductId]!.reference, productUpdateData);
               String operation = isDecrement ? "Reduced" : "Added";
               print("$operation $emptyBottles empty bottles ${isDecrement ? 'from' : 'to'} Executive stock");
             } else {
@@ -8833,17 +8890,24 @@ class StoreManagerWebProvider with ChangeNotifier {
             }
           }
 
-          List<dynamic> otherProducts = transferData["OTHER_PRODUCTS"] ?? [];
+          // Other products with TOTAL_STOCK logic
           for (var product in otherProducts) {
             String productId = product["productId"];
             int quantity = product["quantity"];
             int quantityIncrement = isDecrement ? -quantity : quantity;
 
             if (productMap.containsKey(productId)) {
-              batch.update(productMap[productId]!.reference, {
+              Map<String, dynamic> productUpdateData = {
                 "STOCK": FieldValue.increment(quantityIncrement),
                 "LAST_UPDATE": Timestamp.now()
-              });
+              };
+
+
+              if (!(transferType == "UNLOADED" && isDecrement)) {
+                productUpdateData["TOTAL_STOCK"] = FieldValue.increment(quantityIncrement);
+              }
+
+              batch.update(productMap[productId]!.reference, productUpdateData);
               String operation = isDecrement ? "Reduced" : "Added";
               print("$operation $quantity of ${product["productName"]} ${isDecrement ? 'from' : 'to'} Executive stock");
             } else {
