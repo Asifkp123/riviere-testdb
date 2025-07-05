@@ -28,6 +28,7 @@ import '../../Admin(web)/models/adminModels.dart';
 import '../../Sales Executive/models/buildingModel.dart' hide ProductClass;
 import '../../SalesManager/modalClass/coupenModel.dart';
 import '../../Store Operator/modals/staffDetails.dart';
+import '../Widgets/Container/resultContainer.dart';
 import '../Widgets/showDialogs/MarkVacation_showDialog.dart';
 import '../modalClass/Ticket.dart';
 import '../modalClass/activityModel.dart';
@@ -2956,6 +2957,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
           );
       Map<String, Map<String, dynamic>> productsMap = {};
+      print("reached hereeeeeeeeeeeeeeeeeee");
       if (selectedIndex == 0) {
         map["CALL_TYPE"] = "NEW CUSTOMER";
         map["CURRENT_SUPPLIER"] = currentSupplierController.text;
@@ -3187,7 +3189,14 @@ if(selectedCustomerType =="Watchman"){
         customerDataForNewStructireHome = newCustomer.isNotEmpty ? newCustomer : customerDataForNewStructireHome;
       }
 
+      //saving the customer details to a customer variable for displaying alert
+      Customer cust = Customer.fromMap(map);
 
+      print("jkhkhjshdaasdspiopoipucvcv");
+      if(context.mounted) {
+        print("44444444444444444444444");
+        await showAutoCloseAlert(context, cust);
+      }
 
       // Save to database (moved outside the if-else for consistency)
       if (selectedIndex == 0) {
@@ -3212,6 +3221,8 @@ if(selectedCustomerType =="Watchman"){
         await db.collection("CUSTOMER_CARE_LOGS").doc(id).set(map, SetOptions(merge: true));
       }
 
+
+
       debugPrint("Added customer with ID: $id");
       showGreenSnackbar(context, "Successfully added customer.");
       _resetFormValues();
@@ -3224,6 +3235,30 @@ if(selectedCustomerType =="Watchman"){
       notifyListeners();
     }
   }
+
+  Future<void> showAutoCloseAlert(BuildContext context, Customer customer) async {
+    // Show the dialog and wait for it to build
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) => AlertDialog(
+        backgroundColor: Colors.white,
+
+        content: SizedBox(
+          height: MediaQuery.of(context).size.height/1.5,
+            child: resultContainerWidget(customer: customer)),
+      ),
+    );
+
+    // Wait for 30 seconds
+    await Future.delayed(Duration(seconds: 3));
+
+    // Then dismiss if still visible
+    if (context.mounted && Navigator.of(context).canPop()) {
+      Navigator.of(context).pop();
+    }
+  }
+
 
   StreamSubscription? _fiveGallonSubscription;
 
