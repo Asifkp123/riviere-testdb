@@ -1,13 +1,23 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Head%20Cashier/Controllers/headCashierDashboardScreenController.dart';
+import 'package:riviere/Modules/Head%20Cashier/Controllers/head_cashier_controllers.dart';
 import 'package:riviere/Modules/Head%20Cashier/views/DashboardScreen/widgets/sideBarItem.dart';
 
-class SidebarForHeadCashier extends StatelessWidget {
+import '../../../Controllers/HeadCashierMainProvider.dart';
+
+
+  class SidebarForHeadCashier extends StatelessWidget {
+final String regionId;
+  SidebarForHeadCashier({ super.key, required this.regionId});
+
   @override
   Widget build(BuildContext context) {
     final sidebarProvider =
         Provider.of<HeadCashierDashboardScreenProvider>(context);
+    final provider =
+        Provider.of<HeadCashierMainProvider>(context);
+        final headCashierProvider=Provider.of<HeadCashierProvider>(context);
 
     return Container(
       decoration: BoxDecoration(
@@ -28,37 +38,68 @@ class SidebarForHeadCashier extends StatelessWidget {
             icon: "assets/finantialManager/dashboard.png",
             label: 'Dashboard',
             selected: sidebarProvider.selectedIndex == 0,
-            onTap: () => sidebarProvider.setSelectedIndex(0),
+            onTap: () {
+              sidebarProvider.setSelectedIndex(0);
+              sidebarProvider.clearDate();
+            }
           ),
           SidebarItem(
             icon: "assets/finantialManager/headcashier.png",
             label: 'Cashiers',
             selected: sidebarProvider.selectedIndex == 1,
-            onTap: () => sidebarProvider.setSelectedIndex(1),
+            onTap: (){
+              sidebarProvider.clearDate();
+              sidebarProvider.setSelectedIndex(1);
+            }
           ),
           SidebarItem(
             icon: "assets/finantialManager/routs.png",
-            label: 'Routs',
+            label: 'Routes',
             selected: sidebarProvider.selectedIndex == 2,
-            onTap: () => sidebarProvider.setSelectedIndex(2),
+            onTap: () {
+              sidebarProvider.clearDate();
+              sidebarProvider.fetchHeadCashierRoutesByRegion(
+              );
+              sidebarProvider.setSelectedIndex(2);
+            },
           ),
+
           SidebarItem(
             icon: "assets/finantialManager/settlementreport.png",
             label: 'Settlement Report',
             selected: sidebarProvider.selectedIndex == 3,
-            onTap: () => sidebarProvider.setSelectedIndex(3),
+            onTap: (){
+              sidebarProvider.setSelectedIndex(3);
+              sidebarProvider.clearDate();
+            }
           ),
           SidebarItem(
             icon: "assets/finantialManager/creditsettlement.png",
             label: 'Credit Settlement',
             selected: sidebarProvider.selectedIndex == 4,
-            onTap: () => sidebarProvider.setSelectedIndex(4),
+            onTap: () { sidebarProvider.setSelectedIndex(4);
+              sidebarProvider.clearDate();
+            headCashierProvider.getCreditSettlementReport(regionId);
+            },
           ),
           SidebarItem(
             icon: "assets/finantialManager/corporatecustomermain.png",
             label: 'Corporate Customers',
             selected: sidebarProvider.selectedIndex == 5,
-            onTap: () => sidebarProvider.setSelectedIndex(5),
+            onTap: () {
+              print("heeee");
+              sidebarProvider.clearDate();
+              DateTime day = DateTime.now();
+              DateTime firstDate = DateTime(day.year, day.month, day.day);
+              DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+
+              provider.fetchCorporateCustomerHead(firstDate,endDate);
+              provider.clearFiltersForPaymentStatus();
+              provider.clearSearchForCop();
+              sidebarProvider.setSelectedIndex(5);
+            },
+
+            // onTap: () => sidebarProvider.setSelectedIndex(5),
           ),
         ],
       ),

@@ -1,5 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../../Admin(web)/models/adminModels.dart';
 
 class DBProviderForStoreManager with ChangeNotifier {
@@ -27,12 +29,34 @@ class DBProviderForStoreManager with ChangeNotifier {
       final querySnapshot = await db
           .collection('STAFF_DETAILS')
           .where('STAFF_JOB_ROLE', isEqualTo: 'Store Operator')
-          .orderBy('STAFF_NAME', descending: false)
           .get();
 
       _storeOperators = querySnapshot.docs.map((doc) {
         final data = doc.data();
+        String addedDate = '';
+        if (data['ADDED_TIME'] != null) {
+          if (data['ADDED_TIME'] is Timestamp) {
+            addedDate = DateFormat('dd-MM-yyyy').format((data['ADDED_TIME'] as Timestamp).toDate());
+          } else if (data['ADDED_TIME'] is String) {
+            addedDate = data['ADDED_TIME'];
+          }
+        }
+        String vacationFrom = '';
+        String vacationTo = '';
+
+        if (data['VACATION_FROM'] != null && data['VACATION_FROM'] is Timestamp) {
+          vacationFrom = DateFormat('dd-MM-yyyy').format((data['VACATION_FROM'] as Timestamp).toDate());
+        }
+
+        if (data['VACATION_TO'] != null && data['VACATION_TO'] is Timestamp) {
+          vacationTo = DateFormat('dd-MM-yyyy').format((data['VACATION_TO'] as Timestamp).toDate());
+        }
+// In SalesManagerMainProvider
+        final DateFormat dateFormatter = DateFormat('dd-MM-yyyy');
         return StaffDetailsClass(
+            data['TRANSFER_TO_ROUTE_NUMBER'] ??'',
+            data['SECTION'] ??'',
+            data['TRANSFER_TO_ROUTE_ID'] ??'',
             data['STAFF_JOB_ROLE'] ?? '',
             doc.id,
             data['STAFF_REGION'] ?? '',
@@ -43,10 +67,18 @@ class DBProviderForStoreManager with ChangeNotifier {
             data['STAFF_IMAGE'] ?? '',
             data['STAFF_PHONE_NUMBER']?.toString() ?? '',
             data['STAFF_WHATSAPP_NUMBER']?.toString() ?? '',
+            data['STAFF_LATITUDE']?.toString() ?? '',
+            data['STAFF_LONGITUDE']?.toString() ?? '',
             List<String>.from(data['STAFF_ROUTE'] ?? []),
             List<String>.from(data['STAFF_ROUTE_ID'] ?? []),
             data['ACTIVE_CUSTOMER']?.toString() ?? '0',
-            isDeactivated: data['IS_DEACTIVATED'] ?? false);
+            data['VACATION_STATUS'] ?? '',
+            addedDate, vacationFrom,
+            vacationTo,
+            isDeactivated: data['IS_DEACTIVATED'] ?? false,
+          data['CREDIT_LIMIT'] ?? 0,
+        );
+
       }).toList();
 
       // Initialize filtered list with all operators
@@ -63,20 +95,44 @@ class DBProviderForStoreManager with ChangeNotifier {
 
   Future<void> getAllStoreOperators() async {
     try {
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      String? staffRegionId = prefs.getString('staffRegionId');
       isLoading = true;
       notifyListeners();
 
       final querySnapshot = await db
           .collection('STAFF_DETAILS')
           .where('STAFF_JOB_ROLE', isEqualTo: 'Store Operator')
-          .where('STAFF_REGION', isEqualTo: 'Dubai')
-          .where('STAFF_ROUTE',
-              arrayContains: '102')
+          .where('STAFF_REGION_ID', isEqualTo: staffRegionId)
           .get();
 
       _storeOperators = querySnapshot.docs.map((doc) {
         final data = doc.data();
+        String addedDate = '';
+        if (data['ADDED_TIME'] != null) {
+          if (data['ADDED_TIME'] is Timestamp) {
+            addedDate = DateFormat('dd-MM-yyyy').format((data['ADDED_TIME'] as Timestamp).toDate());
+          } else if (data['ADDED_TIME'] is String) {
+            addedDate = data['ADDED_TIME'];
+          }
+        }
+        String vacationFrom = '';
+        String vacationTo = '';
+
+        if (data['VACATION_FROM'] != null && data['VACATION_FROM'] is Timestamp) {
+          vacationFrom = DateFormat('dd-MM-yyyy').format((data['VACATION_FROM'] as Timestamp).toDate());
+        }
+
+        if (data['VACATION_TO'] != null && data['VACATION_TO'] is Timestamp) {
+          vacationTo = DateFormat('dd-MM-yyyy').format((data['VACATION_TO'] as Timestamp).toDate());
+        }
+
+// In SalesManagerMainProvider
+        final DateFormat dateFormatter = DateFormat('dd-MM-yyyy');
         return StaffDetailsClass(
+            data['TRANSFER_TO_ROUTE_NUMBER'] ??'',
+            data['SECTION'] ??'',
+            data['TRANSFER_TO_ROUTE_ID'] ??'',
             data['STAFF_JOB_ROLE'] ?? '',
             doc.id,
             data['STAFF_REGION'] ?? '',
@@ -87,10 +143,17 @@ class DBProviderForStoreManager with ChangeNotifier {
             data['STAFF_IMAGE'] ?? '',
             data['STAFF_PHONE_NUMBER']?.toString() ?? '',
             data['STAFF_WHATSAPP_NUMBER']?.toString() ?? '',
+            data['STAFF_LATITUDE']?.toString() ?? '',
+            data['STAFF_LONGITUDE']?.toString() ?? '',
             List<String>.from(data['STAFF_ROUTE'] ?? []),
             List<String>.from(data['STAFF_ROUTE_ID'] ?? []),
             data['ACTIVE_CUSTOMER']?.toString() ?? '',
-            isDeactivated: data['IS_DEACTIVATED'] ?? false);
+            data['VACATION_STATUS'] ?? '',
+            addedDate, vacationFrom,
+            vacationTo,
+            isDeactivated: data['IS_DEACTIVATED'] ?? false,
+          data['CREDIT_LIMIT'] ?? 0,
+        );
       }).toList();
     } catch (e) {
       print('Error getting store operators: $e');
@@ -123,4 +186,6 @@ class DBProviderForStoreManager with ChangeNotifier {
     _filteredOperators = List.from(_storeOperators);
     notifyListeners();
   }
+
+
 }

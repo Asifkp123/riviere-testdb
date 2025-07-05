@@ -1,13 +1,36 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/cupertino.dart';
+import 'dart:typed_data';
+import 'dart:convert';
+import 'package:flutter/material.dart';
 
 class RegionModel {
   String regionId;
   String regionName;
   bool isSelected;
-  RegionModel(this.regionId, this.regionName,this.isSelected);
+
+  RegionModel(this.regionId, this.regionName, this.isSelected);
+
+
+  factory RegionModel.fromMap(Map<String, dynamic> map) {
+    return RegionModel(
+      map['regionId'] ?? '',
+      map['regionName'] ?? '',
+      map['isSelected'] ?? false,
+    );
+  }
+
+
+  Map<String, dynamic> toMap() {
+    return {
+      'regionId': regionId,
+      'regionName': regionName,
+      'isSelected': isSelected,
+    };
+  }
 }
 
-// Update BuildingsDetails class to include route and location
+
 class BuildingsDetails {
   String buildingId;
   String buldingRegion;
@@ -17,8 +40,9 @@ class BuildingsDetails {
   double buildingLatitude;
   double buildingLongitude;
   String buildingStreetName;
-  String route;       // Add this
-  String location;    // Add this
+  String route;
+  String location;
+  String section;
 
   BuildingsDetails(
     this.buildingId,
@@ -29,12 +53,17 @@ class BuildingsDetails {
     this.buildingLatitude,
     this.buildingLongitude,
     this.buildingStreetName,
-    this.route ,  // Make optional with default value
-    this.location, // Make optional with default value
+    this.route ,
+    this.location,
+    this.section,
+
   );
 }
 
 class StaffDetailsClass {
+  String transferToRouteNumber;
+  String section;
+  String transferToRouteId;
   String staffJobRole;
   String staffId;
   String staffRegion;
@@ -42,16 +71,26 @@ class StaffDetailsClass {
   String staffEmployeeId;
   String staffEmiratesId;
   String staffName;
-  String staffImage;
+  String staffImage; // Base64 string
   String staffPhoneNumber;
   String staffWhatsappNumber;
+  String stafflatitude;
+  String stafflongitude;
   List<String> staffRoute;
   List<String> staffRouteId;
   String activeCustomer;
-  bool isDeactivated = false;
+  String vacationCustomer;
+  String addedDate;
+  String vacationFrom;
+  String vacationTo;
+  bool isDeactivated;
+  double creditLimit;
+  MemoryImage? settingsimage;
 
-  // Constructor
   StaffDetailsClass(
+      this.transferToRouteNumber,
+      this.section,
+      this.transferToRouteId,
       this.staffJobRole,
       this.staffId,
       this.staffRegion,
@@ -62,18 +101,47 @@ class StaffDetailsClass {
       this.staffImage,
       this.staffPhoneNumber,
       this.staffWhatsappNumber,
+      this.stafflatitude,
+      this.stafflongitude,
       this.staffRoute,
       this.staffRouteId,
       this.activeCustomer,
-      {this.isDeactivated = false});
+      this.vacationCustomer,
+      this.addedDate,
+      this.vacationFrom,
+      this.vacationTo,
+      this.creditLimit, {
+        this.isDeactivated = false,
+      }) {
+    _generateMemoryImage();
+  }
+
+  /// Helper to decode base64 image and create MemoryImage
+  void _generateMemoryImage() {
+    try {
+      if (staffImage.isNotEmpty) {
+        final Uint8List bytes = base64Decode(staffImage);
+        if (bytes.isNotEmpty) {
+          settingsimage = MemoryImage(bytes);
+        } else {
+          settingsimage = null;
+        }
+      } else {
+        settingsimage = null;
+      }
+    } catch (e) {
+      debugPrint('Invalid base64 image for staff $staffName $staffId : $e');
+      settingsimage = null;
+    }
+  }
 }
+
 
 class RouteDetails {
   String routeId;
   String routeNo;
   String region;
   final String regionId;
-
   String routeName;
   String addedBy;
   DateTime addedDate;
@@ -139,7 +207,7 @@ class ProductClass {
       );
 
   factory ProductClass.fromFirestore(Map<String, dynamic> data) {
-    Map<String, dynamic> regionsMap = data["PRODUCTS"] ?? {};
+    Map<String, dynamic> regionsMap = data["PRODUCT_PRICE"] ?? {}; // <-- FIXED
     Map<String, RegionPrice> regionalPrices = {};
 
     for (String regionName in regionsMap.keys) {
@@ -158,7 +226,7 @@ class ProductClass {
       data["PRODUCT_NAME"] ?? "",
       data["PRODUCT_CATEGORY_NAME"] ?? "",
       data["PRODUCT_CATEGORY_ID"] ?? "",
-      data["PRODUCT_IMAGE"] ?? "",
+      data["PRODUCT_IMAGE_BASE64"] ?? "",
       data["PRODUCT_DESCRIPTION"] ?? "",
       data["ADDED_BY"] ?? "",
       data["ADDED_BY_NAME"] ?? "",
@@ -170,7 +238,9 @@ class ProductClass {
   }
 
   RegionPrice? getPriceForRegion(String regionName) {
+    print("Available regions: ${regionalPrices.keys}");
     return regionalPrices[regionName];
+
   }
 
   static double _extractDouble(Map<dynamic, dynamic> data, String key) {
@@ -187,13 +257,15 @@ class ProductClass {
 }
 
 
-// location vase product Price Class
 class LocationPrice {
   String offPrice;
   String price;
   String offerPrice;
 
   LocationPrice(this.offPrice, this.price, this.offerPrice);
+
+  @override
+  String toString() => 'LocationPrice(offPrice: $offPrice, price: $price, offerPrice: $offerPrice)';
 }
 
 class LocationPrices {
@@ -210,6 +282,9 @@ class LocationPrices {
     required this.sharjah,
     required this.ajman,
   });
+
+  @override
+  String toString() => 'LocationPrices(dubai: $dubai, abuDhabi: $abuDhabi, alAin: $alAin, sharjah: $sharjah, ajman: $ajman)';
 }
 
 class JobRollModel {
@@ -279,7 +354,7 @@ class CustomerDetails {
   final String streetName;
   final String mainRoad;
   final String mobileNumber;
-  final String whatsappNumber;
+  final List<dynamic> whatsappNumber;
   final String buildingName;
   final String buildingNumber;
   final String floor;
@@ -300,6 +375,7 @@ class CustomerDetails {
   final String customerType;
   final String status;
   final String addedAdminType; // Add this property
+  final String serviceDay; // Add this property
 
   CustomerDetails({
     required this.customerId,
@@ -331,6 +407,32 @@ class CustomerDetails {
     required this.customerType,
     required this.status,
     required this.addedAdminType,
+    required this.serviceDay,
+  });
+}
+class DriverAssignmentDetails {
+  final String addedById;
+  final String addedByName;
+  final String addedByPhone;
+  final String routeNumber;
+  final String region;
+  final String regionId;
+  final String buildingId;
+  final String buildingName;
+  final String addedDate;
+  final int addedDateMilli;
+
+  DriverAssignmentDetails({
+    required this.addedById,
+    required this.addedByName,
+    required this.addedByPhone,
+    required this.routeNumber,
+    required this.region,
+    required this.regionId,
+    required this.buildingId,
+    required this.buildingName,
+    required this.addedDate,
+    required this.addedDateMilli,
   });
 }
 
@@ -461,4 +563,329 @@ class CustomerComplaintModel {
     this.coolerProblems = const [],
     this.bottleDispenserIssues = const [],
   });
+}
+class DsrClearanceRequestsModelForAdmin {
+  String docId;
+  String customerCategory;
+  String executiveRemark;
+  String managerRemarkStatus;
+  String managerRemark;
+  String buildingName;
+  String buildingId;
+  String buildingNumber;
+  String floor;
+  String roomNumber;
+  String region;
+  String regionId;
+  String routeNumber;
+  int dsrBottle;
+  double customerPrice;
+  String customerId;
+  String customerName;
+  String customerPhone;
+  DateTime addedDate;
+  String whatsappNumber;
+  String serviceDay;
+  String email;
+  String location;
+  String street;
+  String road;
+  String status;
+  String addedBy;
+
+  DsrClearanceRequestsModelForAdmin(
+      this.docId,
+      this.customerCategory,
+      this.executiveRemark,
+      this.managerRemarkStatus,
+      this.managerRemark,
+      this.buildingName,
+      this.buildingId,
+      this.buildingNumber,
+      this.floor,
+      this.roomNumber,
+      this.region,
+      this.regionId,
+      this.routeNumber,
+      this.dsrBottle,
+      this.customerPrice,
+      this.customerId,
+      this.customerName,
+      this.customerPhone,
+      this.addedDate,
+      this.whatsappNumber,
+      this.serviceDay,
+      this.email,
+      this.location,
+      this.street,
+      this.road,
+      this.status,
+      this.addedBy,
+
+      );
+}
+
+
+class SubCategoryClass {
+  final String subCategoryId;
+  final String subCategoryName;
+  final String mainCategoryId;
+  final String mainCategoryName;
+
+  SubCategoryClass({
+    required this.subCategoryId,
+    required this.subCategoryName,
+    required this.mainCategoryId,
+    required this.mainCategoryName,
+  });
+}
+
+
+class ProductConstants {
+  static const String FILLED_FIVE_GALLON_NAME = "Filled Five Gallon Bottle";
+  static const String EMPTY_FIVE_GALLON_NAME = "Empty Five Gallon Bottle";
+  static const String FIVE_GALLON_CATEGORY = "Five Gallon Bottle";
+}
+class ZonesModel {
+  String zoneId;
+  String zoneName;
+  String regionName;
+
+
+  ZonesModel(
+      this.zoneId, this.zoneName, this.regionName, );
+}
+class CustomerReportModel {
+  String enquiryId;
+  String customerCategory;
+  String buildingName;
+  String buildingId;
+  String customerName;
+  String customerPhone;
+  String customerId;
+  String route;
+  String buildingNumber;
+  String dndStatus;
+  String recentlyAdded;
+  String vacationStatus;
+  String enquiryStatus;
+  String followUpStatus;
+  String roomNumber;
+  String floor;
+  int requiredBottles;
+  int dsrBottles;
+  final double customerPrice;
+
+  DateTime enquiryDate;
+  final DateTime? followUpDate;
+  String whatsappNumber;
+  String serviceDay;
+  String email;
+  String location;
+  String street;
+  String road;
+  String salesman;
+  String salesexecutive;
+  double customerLat;
+  double customerLong;
+  String addedType;
+  String region;
+  String landmark;
+  String addedBy;
+  String remark;
+  String section;
+  final int depositCount;
+  final int facilityCount;
+  final int hotAndCoolDispenserCount;
+
+
+  CustomerReportModel(
+      this.enquiryId,
+      this.customerCategory,
+      this.buildingName,
+      this.buildingId,
+      this.customerName,
+      this.customerPhone,
+      this.customerId,
+      this.route,
+      this.buildingNumber,
+      this.dndStatus,
+      this.recentlyAdded,
+      this.vacationStatus,
+      this.enquiryStatus,
+      this.followUpStatus,
+      this.roomNumber,
+      this.floor,
+      this.requiredBottles,
+      this.dsrBottles,
+      this.customerPrice,
+      this.enquiryDate,
+      this.followUpDate,
+      this.whatsappNumber,
+      this.serviceDay,
+      this.email,
+      this.location,
+      this.street,
+      this.road,
+      this.salesman,
+      this.salesexecutive,
+      this.customerLat,
+      this.customerLong,
+      this.addedType,
+      this.region,
+      this.landmark,
+      this.addedBy,
+      this.remark,
+      this.section,
+      this.depositCount,
+      this.facilityCount,
+      this.hotAndCoolDispenserCount,
+      );
+
+  // Dummy Data Constructor
+  factory CustomerReportModel.dummy() {
+    return CustomerReportModel(
+        "12345",
+        "Residence Customer",
+        "1234567890",
+        "Dummy Building",
+        "John Doe",
+        "1234567890",
+        "CT1740056145380",
+        "188",
+        "101",
+        "NO",
+        "NO",
+        "NO",
+        "SAVED",
+        "NOT_VIEWED",
+        "201",
+        "2",
+        5,
+        5,
+        10.0,
+        DateTime.now(),
+        DateTime.now().add(const Duration(days: 7)),
+        "+4444444443"
+            "MONDAY",
+        "abc@gmail.com",
+        "Dubai",
+        "tfdfdf",
+        "hgggggg",
+        "hgggggg",
+        "testtt",
+        "tesdd1",
+        2.43333333,
+        3.555555,  "Salesman",'Dubai','Near Mosque',"Ssasddd","","Section A",2,2,2
+
+    );
+  }
+
+
+
+
+  factory CustomerReportModel.fromMap(Map<String, dynamic> map) {
+    try {
+      return CustomerReportModel(
+        _parseString(map["ENQUIRY_ID"]),
+        _parseString(map["CUSTOMER_CATEGORY"]),
+        _parseString(map["BUILDING_NAME"]),
+        _parseString(map["BUILDING_ID"]),
+        _parseString(map["CUSTOMER_NAME"]),
+        _parseString(map["CUSTOMER_PHONE"]),
+        _parseString(map["CUSTOMER_ID"]),
+        _parseString(map["ROUTE_NUMBER"]),
+        _parseString(map["BUILDING_NUMBER"]),
+        _parseString(map["DND_STATUS"]),
+        _parseString(map["RECENTLY_ADDED"]),
+        _parseString(map["VACATION_STATUS"]),
+        _parseString(map["ENQUIRY_STATUS"]),
+        _parseString(map["FOLLOWUP_STATUS"]),
+        _parseString(map["ROOM_NUMBER"]),
+        _parseString(map["FLOOR"]),
+        _parseInt(map["REQUIRED_BOTTLES"]),
+        _parseInt(map["DSR_BOTTLES"]),
+        _parseDouble(map["CUSTOMER_PRICE"]),
+        (map["ENQUIRY_DATE"] as Timestamp?)?.toDate() ?? DateTime.now(),
+        (map["FOLLOWUP_DATE"] as Timestamp?)?.toDate() ?? DateTime.now(),
+        _parseString(map["WHATSAPP_NUMBER"]),
+        _parseString(map["DELIVERY_DAY"]),
+        _parseString(map["EMAIL_ID"]),
+        _parseString(map["LOCATION"]),
+        _parseString(map["STREET_NAME"]),
+        _parseString(map["MAIN_ROAD"]),
+        _parseString(map["ADDED_BY_NAME"]),
+        _parseString(map["SALESEXECUTIVE"]),
+        _parseDouble(map["LATITUDE"]), // Parse as double
+        _parseDouble(map["LONGITUDE"]), _parseString(map["ADDED_ADMIN_TYPE"]),
+        _parseString(map["REGION"]),
+        _parseString(map["LAND_MARK"]),
+        _parseString(map["ADDED_BY_NAME"]),// Parse as double
+        _parseString(map["REMARKS"]),
+        _parseString(map["SECTION"]),  _parseInt(map["REQUIRED_BOTTLES"]),
+        _parseInt(map["DSR_BOTTLES"]),  _parseInt(map["REQUIRED_BOTTLES"]),
+
+      );
+    } catch (e, st) {
+      debugPrint('map["CUSTOMER_ID"]: ${map["CUSTOMER_ID"]}');
+      debugPrint('EnquiryModel.fromMap error: $e\n$st');
+      return CustomerReportModel(
+          "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "",
+          0, 0, 0.0, DateTime.now(), DateTime.now(),
+          "", "", "", "", "", "", "", "", 0.0, 0.0,'','','','','','',0,0,0
+      );
+    }
+  }
+
+  static String _parseString(dynamic value) {
+    if (value == null) return '';
+    if (value is String) return value;
+    if (value is int || value is double) return value.toString();
+    return value.toString(); // Fallback for other types
+  }
+
+  static int _parseInt(dynamic value) {
+    if (value == null) return 0;
+    if (value is int) return value;
+    if (value is double) return value.toInt();
+    if (value is String) return int.tryParse(value) ?? 0;
+    return 0;
+  }
+
+  static double _parseDouble(dynamic value) {
+    if (value == null) return 0.0;
+    if (value is double) return value;
+    if (value is int) return value.toDouble();
+    if (value is String) return double.tryParse(value) ?? 0.0;
+    return 0.0;
+  }
+
+  Map<String, dynamic> toMap() {
+    return {
+      "ENQUIRY_ID": enquiryId,
+      "CUSTOMER_CATEGORY": customerCategory,
+      "BUILDING_NAME": buildingName,
+      "BUILDING_ID": buildingId,
+      "CUSTOMER_NAME": customerName,
+      "CUSTOMER_PHONE": customerPhone,
+      "CUSTOMER_ID": customerId,
+      "ROUTE_NUMBER": route,
+      "BUILDING_NUMBER": buildingNumber,
+      "DND_STATUS": dndStatus,
+      "RECENTLY_ADDED": recentlyAdded,
+      "VACATION_STATUS": vacationStatus,
+      "ENQUIRY_STATUS": enquiryStatus,
+      "FOLLOWUP_STATUS": followUpStatus,
+      "ROOM_NUMBER": roomNumber,
+      "FLOOR": floor,
+      "REQUIRED_BOTTLES": requiredBottles,
+      "DSR_BOTTLES": dsrBottles,
+      "CUSTOMER_PRICE": customerPrice,
+      "ENQUIRY_DATE": enquiryDate,
+      "FOLLOWUP_DATE": followUpDate,
+      'DEPOSIT_ BOTTLES':depositCount,
+      'FACILITY_BOTTLES':facilityCount,
+      'HOT_AND_COOL_DISPENSOR':hotAndCoolDispenserCount
+    };
+  }
 }

@@ -40,7 +40,7 @@ class StockTransferApproved_Screen_SalesManager extends StatelessWidget {
               ),
             ],
           ),
-          child: HorizontalCalendar(),
+          child: HorizontalCalendar(staffRegionId: '',),
         ),
         sizedBoxHT16,
         Padding(

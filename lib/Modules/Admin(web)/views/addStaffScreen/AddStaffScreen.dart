@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:multi_select_flutter/chip_display/multi_select_chip_display.dart';
 import 'package:multi_select_flutter/dialog/multi_select_dialog_field.dart';
@@ -16,22 +17,7 @@ import '../../controllers/admin_controllers.dart';
 
 class AddStaffPage extends StatelessWidget {
   final _formKey = GlobalKey<FormState>();
-  List<String> employeeTypes = [
-    'Select Job Role',
-    'Sales Executive',
-    'Salesman',
-    'Driver',
-    'Store Operator',
-    'CC Agent',
-    'Cashier',
-    'Head Cashier',
-    'Finance Manager',
-    'Service Technician',
-    'Sales Manager',
-    'CC Manager',
-    'Store Manager',
-    'Branch Manager',
-  ];
+
   AddStaffPage({super.key});
 
   @override
@@ -52,7 +38,7 @@ class AddStaffPage extends StatelessWidget {
           padding: const EdgeInsets.all(16.0),
           child: Center(
             child: Container(
-              constraints: BoxConstraints(maxWidth: 900),
+              constraints: const BoxConstraints(maxWidth: 900),
               child: Form(
                 key: _formKey,
                 child: Column(
@@ -70,7 +56,7 @@ class AddStaffPage extends StatelessWidget {
                             width: 120,
                             child: Center(
                               child: staffValue.selectedStaffImage == null
-                                  ? Icon(
+                                  ? const Icon(
                                       size: 55,
                                       Icons.person,
                                       color: greyEAED,
@@ -86,14 +72,14 @@ class AddStaffPage extends StatelessWidget {
                                     ),
                             ),
                           ),
-                          SizedBox(height: 15),
+                          const SizedBox(height: 15),
                           InkWell(
                             onTap: () async {
                               await staffValue.pickStaffImage(context);
                             },
                             child: Container(
                               width: 130,
-                              padding: EdgeInsets.symmetric(
+                              padding: const EdgeInsets.symmetric(
                                   vertical: 8, horizontal: 10),
                               decoration: BoxDecoration(
                                 border: Border.all(color: greyDADA, width: .5),
@@ -110,7 +96,7 @@ class AddStaffPage extends StatelessWidget {
                               ),
                             ),
                           ),
-                          SizedBox(height: 16),
+                          const SizedBox(height: 16),
                           Row(
                             children: [
                               Expanded(
@@ -129,7 +115,7 @@ class AddStaffPage extends StatelessWidget {
                                                 color: Colors.grey[600],
                                               ),
                                             ),
-                                            TextSpan(
+                                            const TextSpan(
                                               text: '*',
                                               style: TextStyle(
                                                 fontSize: 12,
@@ -140,13 +126,13 @@ class AddStaffPage extends StatelessWidget {
                                         ),
                                       ),
                                     ),
-                                    SizedBox(height: 1),
+                                    const SizedBox(height: 1),
                                     Container(
                                       height: 59,
                                       width: 500,
                                       margin:
-                                          EdgeInsets.symmetric(horizontal: 4),
-                                      padding: EdgeInsets.symmetric(
+                                          const EdgeInsets.symmetric(horizontal: 4),
+                                      padding: const EdgeInsets.symmetric(
                                           horizontal: 3, vertical: 8),
                                       decoration: BoxDecoration(
                                         color: Colors.white,
@@ -165,7 +151,7 @@ class AddStaffPage extends StatelessWidget {
                                                     ? categoryProvider
                                                         .selectedJobRole
                                                     : null,
-                                                hint: Text("Select JobRole",
+                                                hint: const Text("Select JobRole",
                                                     style: TextStyle(
                                                         color: Colors.black)),
                                                 items: value.jobRollModelList
@@ -175,7 +161,7 @@ class AddStaffPage extends StatelessWidget {
                                                     value: region.jobRollTitle,
                                                     child: Text(
                                                         region.jobRollTitle,
-                                                        style: TextStyle(
+                                                        style: const TextStyle(
                                                             fontSize: 16,
                                                             color:
                                                                 Colors.black)),
@@ -189,7 +175,7 @@ class AddStaffPage extends StatelessWidget {
                                                                 value!);
                                                       }
                                                     : null,
-                                                icon: Icon(
+                                                icon: const Icon(
                                                     Icons
                                                         .keyboard_arrow_down_outlined,
                                                     color: Colors.black),
@@ -202,7 +188,7 @@ class AddStaffPage extends StatelessWidget {
                                   ],
                                 ),
                               ),
-                              SizedBox(width: 16),
+                              const SizedBox(width: 16),
                               Expanded(
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -219,7 +205,7 @@ class AddStaffPage extends StatelessWidget {
                                                 color: Colors.grey[600],
                                               ),
                                             ),
-                                            TextSpan(
+                                            const TextSpan(
                                               text: '*',
                                               style: TextStyle(
                                                 fontSize: 12,
@@ -230,13 +216,13 @@ class AddStaffPage extends StatelessWidget {
                                         ),
                                       ),
                                     ),
-                                    SizedBox(height: 1),
+                                    const SizedBox(height: 1),
                                     Container(
                                       height: 59,
                                       width: 500,
                                       margin:
-                                          EdgeInsets.symmetric(horizontal: 4),
-                                      padding: EdgeInsets.symmetric(
+                                          const EdgeInsets.symmetric(horizontal: 4),
+                                      padding: const EdgeInsets.symmetric(
                                           vertical: 3, horizontal: 8),
                                       decoration: BoxDecoration(
                                         color: Colors.white,
@@ -252,7 +238,7 @@ class AddStaffPage extends StatelessWidget {
                                                   ? categoryProvider
                                                       .selectedRegion
                                                   : null,
-                                              hint: Text("Select Region",
+                                              hint: const Text("Select Region",
                                                   style: TextStyle(
                                                       color: Colors.black)),
                                               items: categoryProvider
@@ -261,7 +247,7 @@ class AddStaffPage extends StatelessWidget {
                                                 return DropdownMenuItem<String>(
                                                   value: region.regionName,
                                                   child: Text(region.regionName,
-                                                      style: TextStyle(
+                                                      style: const TextStyle(
                                                           fontSize: 16,
                                                           color: Colors.black)),
                                                 );
@@ -274,7 +260,7 @@ class AddStaffPage extends StatelessWidget {
                                                               value!, context);
                                                     }
                                                   : null,
-                                              icon: Icon(
+                                              icon: const Icon(
                                                   Icons
                                                       .keyboard_arrow_down_outlined,
                                                   color: Colors.black),
@@ -288,7 +274,7 @@ class AddStaffPage extends StatelessWidget {
                               ),
                             ],
                           ),
-                          SizedBox(height: 14),
+                          const SizedBox(height: 14),
                           Row(
                             children: [
                               Expanded(
@@ -299,7 +285,7 @@ class AddStaffPage extends StatelessWidget {
                                   isInteger: true,
                                 ),
                               ),
-                              SizedBox(width: 16),
+                              const SizedBox(width: 16),
                               Expanded(
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -316,7 +302,7 @@ class AddStaffPage extends StatelessWidget {
                                                 color: Colors.grey[600],
                                               ),
                                             ),
-                                            TextSpan(
+                                            const TextSpan(
                                               text: '*',
                                               style: TextStyle(
                                                 fontSize: 12,
@@ -327,13 +313,13 @@ class AddStaffPage extends StatelessWidget {
                                         ),
                                       ),
                                     ),
-                                    SizedBox(height: 1),
+                                    const SizedBox(height: 1),
                                     Container(
                                       height: 59,
                                       width: 500,
                                       margin:
-                                          EdgeInsets.symmetric(horizontal: 4),
-                                      padding: EdgeInsets.symmetric(
+                                          const EdgeInsets.symmetric(horizontal: 4),
+                                      padding: const EdgeInsets.symmetric(
                                           vertical: 3, horizontal: 3),
                                       decoration: BoxDecoration(
                                         color: Colors.white,
@@ -387,54 +373,55 @@ class AddStaffPage extends StatelessWidget {
                                                   ),
                                                 );
                                               }
-                                              return Padding(
-                                                padding: EdgeInsets.symmetric(
-                                                    vertical: 3),
-                                                child: MultiSelectDialogField(
+                                              return  Padding(
+                                                padding: const EdgeInsets.symmetric(vertical: 3),
+                                                child: (categoryProvider.selectedJobRole.toLowerCase() == "driver" ||
+                                                    categoryProvider.selectedJobRole.toLowerCase() == "salesman")
+                                                    ? DropdownButtonFormField<String>(
+                                                  value: value1.selectedRoutes.isNotEmpty
+                                                      ? value1.selectedRoutes.first
+                                                      : null,
+                                                  decoration: const InputDecoration(
+                                                    border: InputBorder.none,
+                                                    contentPadding: EdgeInsets.symmetric(horizontal: 10),
+                                                  ),
+                                                  hint: const Text("Select Route", style: TextStyle(color: Colors.black)),
+                                                  items: filteredRoutes.map((routeNo) {
+                                                    return DropdownMenuItem<String>(
+                                                      value: routeNo,
+                                                      child: Text(routeNo),
+                                                    );
+                                                  }).toList(),
+                                                  onChanged: (selected) {
+                                                    if (selected != null) {
+                                                      value1.updateRoutes([selected]);
+                                                    }
+                                                  },
+                                                )
+                                                    : MultiSelectDialogField(
                                                   items: filteredRoutes
-                                                      .map((routeNo) =>
-                                                          MultiSelectItem<
-                                                                  String>(
-                                                              routeNo, routeNo))
+                                                      .map((routeNo) => MultiSelectItem<String>(routeNo, routeNo))
                                                       .toList(),
-                                                  initialValue:
-                                                      value1.selectedRoutes,
-                                                  title: Text("Select Routes"),
+                                                  initialValue: value1.selectedRoutes,
+                                                  title: const Text("Select Routes"),
                                                   buttonText: Text(
-                                                    value1.selectedRoutes
-                                                            .isNotEmpty
-                                                        ? value1.selectedRoutes
-                                                            .join(", ")
+                                                    value1.selectedRoutes.isNotEmpty
+                                                        ? value1.selectedRoutes.join(", ")
                                                         : "Select Routes",
-                                                    style: TextStyle(
-                                                        color: Colors.black),
-                                                    overflow:
-                                                        TextOverflow.ellipsis,
+                                                    style: const TextStyle(color: Colors.black),
+                                                    overflow: TextOverflow.ellipsis,
                                                   ),
                                                   onConfirm: (values) {
-                                                    value1.updateRoutes(
-                                                        values.cast<String>());
+                                                    value1.updateRoutes(values.cast<String>());
                                                   },
-                                                  chipDisplay:
-                                                      MultiSelectChipDisplay
-                                                          .none(),
-                                                  decoration: BoxDecoration(),
-                                                  buttonIcon: Icon(
-                                                      Icons
-                                                          .keyboard_arrow_down_sharp,
-                                                      color: Colors.black),
-                                                  dialogWidth:
-                                                      MediaQuery.of(context)
-                                                              .size
-                                                              .width *
-                                                          0.3,
-                                                  dialogHeight:
-                                                      MediaQuery.of(context)
-                                                              .size
-                                                              .height *
-                                                          0.3,
+                                                  chipDisplay: MultiSelectChipDisplay.none(),
+                                                  decoration: const BoxDecoration(),
+                                                  buttonIcon: const Icon(Icons.keyboard_arrow_down_sharp, color: Colors.black),
+                                                  dialogWidth: MediaQuery.of(context).size.width * 0.3,
+                                                  dialogHeight: MediaQuery.of(context).size.height * 0.3,
                                                 ),
                                               );
+
                                             },
                                           );
                                         },
@@ -445,7 +432,7 @@ class AddStaffPage extends StatelessWidget {
                               ),
                             ],
                           ),
-                          SizedBox(height: 14),
+                          const SizedBox(height: 14),
                           Row(
                             children: [
                               Expanded(
@@ -456,7 +443,7 @@ class AddStaffPage extends StatelessWidget {
                                   isInteger: false,
                                 ),
                               ),
-                              SizedBox(width: 16),
+                              const SizedBox(width: 16),
                               Expanded(
                                 child: buildTextFieldAddStaffValidator(
                                   'Emirates ID',
@@ -467,22 +454,162 @@ class AddStaffPage extends StatelessWidget {
                               ),
                             ],
                           ),
-                          SizedBox(height: 14),
+                          const SizedBox(height: 14),
                           Row(
                             children: [
                               Expanded(
-                                child: buildTextFieldAddStaffValidator(
-                                  'Phone Number',
-                                  'Enter phone number',
-                                  staffValue.staffPhoneNumberController,
-                                  isInteger: true,
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Padding(
+                                      padding: const EdgeInsets.only(left: 8.0),
+                                      child: RichText(
+                                        text: TextSpan(
+                                          children: [
+                                            TextSpan(
+                                              text: "Phone Number",
+                                              style: TextStyle(
+                                                fontSize: 12,
+                                                color: Colors.grey[600],
+                                              ),
+                                            ),
+                                            const TextSpan(
+                                              text: '*',
+                                              style: TextStyle(
+                                                fontSize: 12,
+                                                color: Colors.red,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                    const SizedBox(height: 4),
+                                    Container(
+                                      margin: const EdgeInsets.symmetric(horizontal: 4),
+                                      padding: const EdgeInsets.all(8),
+                                      decoration: BoxDecoration(
+                                        color: Colors.white,
+                                        borderRadius: BorderRadius.circular(14),
+                                      ),
+                                      child: TextFormField(
+                                        inputFormatters: [
+                                          FilteringTextInputFormatter.digitsOnly,
+                                          LengthLimitingTextInputFormatter(15)
+                                        ],
+                                        controller: staffValue.staffPhoneNumberController,
+                                        keyboardType:  TextInputType.number, // Integer mode uses number keyboard
+                                        decoration: const InputDecoration(
+                                          contentPadding: EdgeInsets.only(left: 0),
+                                          hintText: "Enter phone number",
+                                          border: OutlineInputBorder(borderSide: BorderSide.none),
+                                        ),
+                                        autovalidateMode: AutovalidateMode.onUserInteraction, // Validate while typing
+                                        validator: (value) {
+                                          if (value == null || value.isEmpty) {
+                                            return 'Please enter mobile number';
+                                          }
+                                          if (value.length < 7) {
+                                            return 'Mobile number must be at least 7 digits';
+                                          }
+                                          if (value.length > 15) {
+                                            return 'Mobile number cannot exceed 15 digits';
+                                          }
+                                          if (!RegExp(r'^[0-9]+$').hasMatch(value)) {
+                                            return 'Please enter a valid number';
+                                          }
+                                          return null;
+                                        },
+                                      ),
+                                    ),
+                                  ],
                                 ),
                               ),
-                              SizedBox(width: 16),
-                              Expanded(child: SizedBox()),
+                              // Expanded(
+                              //   child: buildTextFieldAddStaffValidator(
+                              //     'Phone Number',
+                              //     'Enter phone number',
+                              //     staffValue.staffPhoneNumberController,
+                              //     isInteger: true,
+                              //   ),
+                              // ),
+                              const SizedBox(width: 16),
+                              Expanded(
+                                child: Consumer<AdminProvider>(
+                                  builder: (context, staffValue, child) {
+                                    if (staffValue.showSectionDropdown) {
+                                      return Column(
+                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        children: [
+                                          const SizedBox(height: 14),
+                                          Padding(
+                                            padding: const EdgeInsets.only(left: 8.0),
+                                            child: RichText(
+                                              text: TextSpan(
+                                                children: [
+                                                  TextSpan(
+                                                    text: 'Route Section',
+                                                    style: TextStyle(
+                                                      fontSize: 12,
+                                                      color: Colors.grey[600],
+                                                    ),
+                                                  ),
+                                                  const TextSpan(
+                                                    text: '*',
+                                                    style: TextStyle(
+                                                      fontSize: 12,
+                                                      color: Colors.red,
+                                                    ),
+                                                  ),
+                                                ],
+                                              ),
+                                            ),
+                                          ),
+                                          const SizedBox(height: 1),
+                                          Container(
+                                            height: 59,
+                                            width: double.infinity,
+                                            margin: const EdgeInsets.symmetric(horizontal: 4),
+                                            padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 8),
+                                            decoration: BoxDecoration(
+                                              color: Colors.white,
+                                              borderRadius: BorderRadius.circular(14),
+                                            ),
+                                            child: DropdownButtonHideUnderline(
+                                              child: DropdownButton<String>(
+                                                value: staffValue.selectedSection.isNotEmpty
+                                                    ? staffValue.selectedSection
+                                                    : null,
+                                                hint: const Text("Select Section",
+                                                    style: TextStyle(color: Colors.black)),
+                                                items: staffValue.sectionOptions.map((section) {
+                                                  return DropdownMenuItem<String>(
+                                                    value: section,
+                                                    child: Text(section,
+                                                        style: const TextStyle(
+                                                            fontSize: 16, color: Colors.black)),
+                                                  );
+                                                }).toList(),
+                                                onChanged: (value) {
+                                                  staffValue.updateSection(value!);
+                                                },
+                                                icon: const Icon(Icons.keyboard_arrow_down_outlined,
+                                                    color: Colors.black),
+                                                isExpanded: true, // Added this to make dropdown expand
+                                              ),
+                                            ),
+                                          ),
+                                        ],
+                                      );
+                                    } else {
+                                      return const SizedBox();
+                                    }
+                                  },
+                                ),
+                              ),
                             ],
                           ),
-                          SizedBox(height: 14),
+                          const SizedBox(height: 14),
                           Consumer<AdminProvider>(
                             builder: (context, value, child) {
                               return Row(
@@ -510,7 +637,7 @@ class AddStaffPage extends StatelessWidget {
                                       ),
                                       activeColor: blue3F9D,
                                       checkColor: Colors.white,
-                                      side: BorderSide(color: grey9F9F),
+                                      side: const BorderSide(color: grey9F9F),
                                     ),
                                   ),
                                   Text('WhatsApp number same as above',
@@ -525,22 +652,90 @@ class AddStaffPage extends StatelessWidget {
                               );
                             },
                           ),
-                          SizedBox(height: 14),
+                          const SizedBox(height: 14),
                           Row(
                             children: [
                               Expanded(
-                                child: buildTextFieldAddStaffValidator(
-                                  'Whatsapp Number',
-                                  'Enter whatsapp number',
-                                  staffValue.staffWhatsappController,
-                                  isInteger: true,
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Padding(
+                                      padding: const EdgeInsets.only(left: 8.0),
+                                      child: RichText(
+                                        text: TextSpan(
+                                          children: [
+                                            TextSpan(
+                                              text: "Whatsapp Number",
+                                              style: TextStyle(
+                                                fontSize: 12,
+                                                color: Colors.grey[600],
+                                              ),
+                                            ),
+                                            const TextSpan(
+                                              text: '*',
+                                              style: TextStyle(
+                                                fontSize: 12,
+                                                color: Colors.red,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                    const SizedBox(height: 4),
+                                    Container(
+                                      margin: const EdgeInsets.symmetric(horizontal: 4),
+                                      padding: const EdgeInsets.all(8),
+                                      decoration: BoxDecoration(
+                                        color: Colors.white,
+                                        borderRadius: BorderRadius.circular(14),
+                                      ),
+                                      child: TextFormField(
+                                        inputFormatters: [
+                                          FilteringTextInputFormatter.digitsOnly,
+                                          LengthLimitingTextInputFormatter(15)
+                                        ],
+                                        controller: staffValue.staffWhatsappController,
+                                        keyboardType:  TextInputType.number, // Integer mode uses number keyboard
+                                        decoration: const InputDecoration(
+                                          contentPadding: EdgeInsets.only(left: 0),
+                                          hintText: "Enter whatsapp number",
+                                          border: OutlineInputBorder(borderSide: BorderSide.none),
+                                        ),
+                                        autovalidateMode: AutovalidateMode.onUserInteraction, // Validate while typing
+                                        validator: (value) {
+                                          if (value == null || value.isEmpty) {
+                                            return 'Please enter mobile number';
+                                          }
+                                          if (value.length < 7) {
+                                            return 'Mobile number must be at least 7 digits';
+                                          }
+                                          if (value.length > 15) {
+                                            return 'Mobile number cannot exceed 15 digits';
+                                          }
+                                          if (!RegExp(r'^[0-9]+$').hasMatch(value)) {
+                                            return 'Please enter a valid number';
+                                          }
+                                          return null;
+                                        },
+                                      ),
+                                    ),
+                                  ],
                                 ),
                               ),
-                              SizedBox(width: 16),
-                              Expanded(child: SizedBox()),
+                              // Expanded(
+                              //   child: buildTextFieldAddStaffValidator(
+                              //     'Whatsapp Number',
+                              //     'Enter whatsapp number',
+                              //     staffValue.staffWhatsappController,
+                              //     isInteger: true,
+                              //   ),
+                              // ),
+                              const SizedBox(width: 16),
+                              const Expanded(child: SizedBox()),
                             ],
                           ),
-                          SizedBox(height: 24),
+                          const SizedBox(height: 24),
                           Row(
                             children: [
                               Expanded(
@@ -551,10 +746,10 @@ class AddStaffPage extends StatelessWidget {
                                   },
                                 ),
                               ),
-                              SizedBox(width: 16),
+                              const SizedBox(width: 16),
                               Expanded(
-                                child: PrimaryButton_Widget(
-                                  text: 'Add',
+                                child: ElevatedButton(
+                                  autofocus: true,
                                   onPressed: () async {
                                     if (staffValue.staffEmployeeIdController.text.isEmpty ||
                                         staffValue.staffEmiratesIdController
@@ -574,28 +769,121 @@ class AddStaffPage extends StatelessWidget {
                                         staffValue.selectedStaffImage == null) {
                                       ScaffoldMessenger.of(context)
                                           .showSnackBar(
-                                        SnackBar(
+                                        const SnackBar(
                                           content:
-                                              Text('Please fill all fields!'),
+                                          Text('Please fill all fields!'),
                                           backgroundColor: Colors.red,
                                         ),
                                       );
-                                    } else {
+                                    }
+                                    else {
+                                      String? empIdCheck;
+                                      String? phoneCheck;
+
+                                      print("Checking EMP_ID and PHONE_NUMBER in database...");
+
+                                      // Check EMP_ID
+                                      empIdCheck = await staffValue.checkEmpIdExists(
+                                        staffValue.staffEmployeeIdController.text,
+                                      );
+
+                                      // Check PHONE_NUMBER
+                                      phoneCheck = await staffValue.checkPhoneExists(
+                                        staffValue.staffPhoneNumberController.text,
+                                      );
+
+                                      if (empIdCheck != null) {
+                                        ScaffoldMessenger.of(context).showSnackBar(
+                                          SnackBar(
+                                            content: Text(empIdCheck), // "EMP ID already exists"
+                                            backgroundColor: Colors.red,
+                                          ),
+                                        );
+                                        return; // Stop further execution
+                                      }
+
+                                      if (phoneCheck != null) {
+                                        ScaffoldMessenger.of(context).showSnackBar(
+                                          SnackBar(
+                                            content: Text(phoneCheck), // "Phone number already exists"
+                                            backgroundColor: Colors.red,
+                                          ),
+                                        );
+                                        return; // Stop further execution
+                                      }
+
+                                      // If both checks passed
                                       await staffValue.addStaffDetails(context);
-                                      Navigator.pop(context);
                                       staffValue.clearStaffField();
-                                      ScaffoldMessenger.of(context)
-                                          .showSnackBar(
-                                        SnackBar(
-                                          content: Text(
-                                              'Staff details added successfully!'),
+
+                                      ScaffoldMessenger.of(context).showSnackBar(
+                                        const SnackBar(
+                                          content: Text('Staff details added successfully!'),
                                           backgroundColor: Colors.green,
                                         ),
                                       );
                                     }
+
+
                                   },
+                                  style: ElevatedButton.styleFrom(
+                                      elevation: 0,
+                                      backgroundColor: blue3F9D,
+                                      fixedSize: const Size(177,  41),
+                                      side: const BorderSide(color:  Colors.transparent)),
+                                  child: staffValue.isStaffLoading?const CircularProgressIndicator(color: Colors.white,):Text("Add",
+                                      style: GoogleFonts.poppins(
+                                        textStyle: TextStyle(
+                                            color:  whiteFFFF,
+                                            fontWeight:  wt600,
+                                            fontSize:  14),
+                                      )),
                                 ),
                               ),
+                              // Expanded(
+                              //   child: PrimaryButton_Widget(
+                              //     text: 'Add',
+                              //     onPressed: () async {
+                              //       if (staffValue.staffEmployeeIdController.text.isEmpty ||
+                              //           staffValue.staffEmiratesIdController
+                              //               .text.isEmpty ||
+                              //           staffValue.selectedJobRole ==
+                              //               "Select JobRole" ||
+                              //           staffValue.selectedRoutes.isEmpty ||
+                              //           staffValue
+                              //               .staffNameController.text.isEmpty ||
+                              //           staffValue.staffPhoneNumberController
+                              //               .text.isEmpty ||
+                              //           staffValue.staffWhatsappController.text
+                              //               .isEmpty ||
+                              //           staffValue.selectedRegion.isEmpty ||
+                              //           staffValue
+                              //               .selectedEmployeeType.isEmpty ||
+                              //           staffValue.selectedStaffImage == null) {
+                              //         ScaffoldMessenger.of(context)
+                              //             .showSnackBar(
+                              //           SnackBar(
+                              //             content:
+                              //                 Text('Please fill all fields!'),
+                              //             backgroundColor: Colors.red,
+                              //           ),
+                              //         );
+                              //       } else {
+                              //         await staffValue.addStaffDetails(context);
+                              //         Navigator.pop(context);
+                              //         staffValue.clearStaffField();
+                              //         ScaffoldMessenger.of(context)
+                              //             .showSnackBar(
+                              //           SnackBar(
+                              //             content: Text(
+                              //                 'Staff details added successfully!'),
+                              //             backgroundColor: Colors.green,
+                              //           ),
+                              //         );
+                              //       }
+                              //     },
+                              //   ),
+                              // ),
                             ],
                           ),
                         ],

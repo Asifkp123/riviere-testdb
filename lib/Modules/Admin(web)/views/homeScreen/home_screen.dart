@@ -1,3 +1,4 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
@@ -29,9 +30,23 @@ import 'package:riviere/Modules/Admin(web)/views/routes/route_home_screen_for_ad
 import 'package:riviere/Modules/Admin(web)/views/routes/views_serviceAgreements/ServiceAgreementScreen_for_admin.dart';
 import 'package:riviere/Modules/Admin(web)/views/subscriptionPrizeScreen/subscriptionPrizeScreen.dart';
 import 'package:riviere/Modules/Admin(web)/widgets/sideBar.dart';
+import 'package:riviere/Modules/Sales%20Executive/widgets/InActiveCustomerDetails_Screen.dart';
 
+import 'package:riviere/Providers/storeManagerProvider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:universal_html/js.dart';
+
+import '../../../../Constants/fontSize.dart';
+import '../../../../Constants/fontWeights.dart';
+import '../../../../Widgets/textWidget/texts_Widget.dart';
+
+
+import '../../controllers/admin_web_controller.dart';
+import '../DSRclearanceForAdmin.dart';
+import '../LoginScreen/loginScreen.dart';
 import '../addStaffScreen/StaffListScreen.dart';
 import '../addSupplierScreen/addSupplierScreen.dart';
+import '../addZoneScreen.dart';
 import '../companyAdjustmentScreen/companyAdjustmentScreen.dart';
 import '../customersScreen/customerScreen.dart';
 import '../dispenserQRcode/dispenserQRcodeScreen.dart';
@@ -39,106 +54,182 @@ import '../manageNotificationScreen/manageNotificationsScreee.dart';
 import '../new enquiry/new_enquires_for_admin.dart';
 import '../routes/routeDetailScreen_for_admin.dart';
 
-class HomeScreenForAdmin extends StatelessWidget {
-  late String addedById;
-  late String addedByName;
-  late String addedByPhone;
-  final List<Widget> sections = [
-    NewEnquiresForAdmin(),
-    PhoneOrdersHomeForAdmin(),
-    RouteHomeScreenForAdmin(),
-    StaffListPage(),
-    CouponsScreen(),
-    ProductScreen(),
-    CompanyAdjustmentsForAdmin(),
-    FOCRequestScreen(),
-    ManageNotificationsScreen(),
-    Consumer<AdminProvider>(builder: (context, offerValue, child) {
-      offerValue.getAllOffers();
-      return OffersScreen();
-    }),
-    ReportsDashboardScreen(),
-    CustomerScreen(),
-    SubscriptionPrizeScreen(),
-    Consumer<AdminProvider>(builder: (context, value, child) {
-      value.getComplaintCategory();
-      return ComplaintCategoryScreen();
-    }),
-    RefferalScreen(),
-    DispenserQRCodeScreen(),
-    AddRoutesScreen(),
-    Consumer<AdminProvider>(builder: (context, regValue, child) {
-      regValue.getRegionsForAdmin();
-      return AddRegionScreen();
-    }),
-    Consumer<AdminProvider>(builder: (context, locValue, child) {
-      locValue.getLocationsForAdmin();
-      return AddLocationScreen();
-    }),
-    AddBuildingScreen(),
-    Consumer<AdminProvider>(builder: (context, custValue, child) {
-      custValue.getCustomerType();
-      return AddCustomerTypeScreen();
-    }),
-    Consumer<AdminProvider>(builder: (context, regValue, child) {
-      regValue.getJobRollForAdmin();
-      return AddJobRollScreen(
+class HomeScreenForAdmin extends StatefulWidget {
+  String addedById, addedByName, addedByPhone;
+
+  HomeScreenForAdmin({super.key,
+    required this.addedById,
+    required this.addedByName,
+    required this.addedByPhone,
+  });
+
+  @override
+  State<HomeScreenForAdmin> createState() => _HomeScreenForAdminState();
+}
+
+class _HomeScreenForAdminState extends State<HomeScreenForAdmin> {
+  late List<Widget> sections;
+  @override
+  void initState() {
+    super.initState();
+     sections = [
+      NewEnquiresForAdmin(),
+
+      PhoneOrdersHomeForAdmin(),
+      RouteHomeScreenForAdmin(),
+
+      StaffListPage(),
+
+      CouponsScreen(),
+      ProductScreen(addedBy: widget.addedByName,addedByid: widget.addedById,addedBynum: widget.addedByPhone,),
+      CompanyAdjustmentsForAdmin(),
+      FOCRequestScreen(addedBy: widget.addedByName,addedByid: widget.addedById,addedBynum: widget.addedByPhone,),
+      ManageNotificationsScreen(),
+      Consumer<AdminProvider>(builder: (context, offerValue, child) {
+        offerValue.getAllOffers();
+        return OffersScreen();
+      }),
+      ReportsDashboardScreen(),
+      CustomerScreen(
+          adminName: widget.addedByName, adminPhone: widget.addedByPhone),
+      SubscriptionPrizeScreen(),
+      Consumer<AdminProvider>(builder: (context, value, child) {
+        value.getComplaintCategory();
+        return ComplaintCategoryScreen();
+      }),
+      RefferalScreen(),
+      DispenserQRCodeScreen(),
+      AddRoutesScreen(addedBy: widget.addedByName,),
+      Consumer<AdminProvider>(builder: (context, regValue, child) {
+        regValue.getRegionsForAdmin();
+        return AddRegionScreen();
+      }),
+      Consumer<AdminProvider>(builder: (context, locValue, child) {
+        locValue.getLocationsForAdmin();
+        return AddLocationScreen(addedBy: widget.addedByName,);
+      }),
+      AddBuildingScreen(),
+      Consumer<AdminProvider>(builder: (context, custValue, child) {
+        custValue.getCustomerType();
+        return AddCustomerTypeScreen();
+      }),
+      Consumer<AdminProvider>(builder: (context, regValue, child) {
+        regValue.getJobRollForAdmin();
+        return AddJobRollScreen(addedByName:widget.addedByName
           // from: 'NEW',
           // oldId: '',
 
-          );
-    }),
-    Consumer<AdminProvider>(builder: (context, sValue, child) {
-      sValue.getSupplierForAdmin();
-      return addSupplierScreen();
-    }),
-  ];
+        );
+      }),
+      Consumer<AdminProvider>(builder: (context, sValue, child) {
+        sValue.getSupplierForAdmin();
+        return addSupplierScreen();
+      }),
+       Consumer<AdminProvider>(builder: (context, sValue, child) {
 
+         sValue.getZonesForAdmin();
+         sValue.getRegionsForAdmin();
+         return AddZoneScreen(addedBy: widget.addedByName,);
+       }),
+      Dsrclearanceforadmin(),
+
+
+    ];
+  }
   @override
   Widget build(BuildContext context) {
-    final sidebarProvider =
-        Provider.of<DashboardScreenProviderForAdmin>(context);
-    final dbProvider = Provider.of<AdminProvider>(context);
-    final admin = Provider.of<AdminProvider>(context);
+    final sidebarProvider = Provider.of<DashboardScreenProviderForAdmin>(
+        context);
+    final adminWebProvider = Provider.of<AdminWebProvider>(
+        context, listen: false);
+    final adminProvider = Provider.of<AdminProvider>(context, listen: false);
+
+    // ✅ Place this block here
+    if (sidebarProvider.selectedIndex == 2) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        print("Navigated to RouteHomeScreenForAdmin");
+
+        adminProvider.fetchAllRegions();
+        adminProvider.fetchAdminRoutes();
+        // Example function call:
+        // adminWebProvider.fetchRouteData();
+      });
+    }
+    if (sidebarProvider.selectedIndex == 3) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        print("Navigated to RouteHomeScreenForAdmin");
+        adminProvider.setSelectedIndex(0);
+        adminProvider.fetchAllRegions();
+        adminProvider.fetchStaffDetails();
+        adminProvider.setSelectedStaffRole("All");
+        //     adminProvider.setSelectedRegion("All");
+        // Example function call:
+        // adminWebProvider.fetchRouteData();
+      });
+    }
+
+
+    // Call fetchEnquiries when the NewEnquiriesForAdmin tab is selected
+    if (sidebarProvider.selectedIndex == 0 &&
+        !adminWebProvider.isenquiryListLoading) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        adminWebProvider.fetchEnquiries(
+          'SAVED',
+          DateTime.now().subtract(Duration(hours: DateTime.now().hour, minutes: DateTime.now().minute, seconds: DateTime.now().second)),
+          DateTime.now(),
+        );
+      });
+    }
+
 
     Widget getMainContent() {
       switch (sidebarProvider.selectedIndex) {
         case 0:
-          if (sidebarProvider.showEnquiryDetail == true)
-            return NewEnquiryDetailsForAdmin();
-
-          return sections[0];
+          if (sidebarProvider.showEnquiryDetail == true) {
+            return NewEnquiryDetailsForAdmin(enquiry:  sidebarProvider.selectedEnquirysss!,addedBy: widget.addedByName,);
+          }
+          return sections[0]; // NewEnquiriesForAdmin
         case 2:
-          if (sidebarProvider.showServiceAgreement == true)
+          if (sidebarProvider.showServiceAgreement == true) {
             return const ServiceAgreementScreenForAdmin();
-          if (sidebarProvider.showMissingAdjustment == true)
+          }
+          if (sidebarProvider.showMissingAdjustment == true) {
             return MissingAdjustmentsForAdmin();
-
-          if (sidebarProvider.showProductSalesReport == true)
+          }
+          if (sidebarProvider.showProductSalesReport == true) {
             return ProductWiseSalesReportForAdmin();
-          if (sidebarProvider.showBuildSettings == true)
+          }
+          if (sidebarProvider.showBuildSettings == true) {
             return BuildingSettingsForAdmin();
-          if (sidebarProvider.showRouteDetail == true)
-             RouteDetailScreenForAdmin(addedByName: addedByName,addedById: addedById,addedByPhone: addedByPhone,);
-
-          return sections[2];
-        case 4:
-          if (sidebarProvider.showAddCoupon == true) return AddCouponScreen();
-
-          return sections[4];
-        case 5:
-          if (admin.showAddProduct == true) return AddProductScreen();
-
-          return sections[5];
-        case 11:
-          if (sidebarProvider.showCustomerDetails == true)
-            return CustomerDetailsForAdmin(
-              customer: dbProvider
-                  .filteredCustomers[sidebarProvider.showCustomerIndex],
+          }
+          if (sidebarProvider.showRouteDetail == true) {
+            return RouteDetailScreenForAdmin(
+              addedByName: widget.addedByName,
+              addedById: widget.addedById,
+              addedByPhone: widget.addedByPhone,
+              addedRegion: '',
+              route: sidebarProvider.selectedRoute!,
             );
-
-          return sections[11];
-
+          }
+          return sections[2]; // RouteHomeScreenForAdmin
+        case 4:
+          if (sidebarProvider.showAddCoupon == true) {
+            return AddCouponScreen();
+          }
+          return sections[4]; // CouponsScreen
+        case 5:
+          if (adminProvider.showAddProduct == true) {
+            return AddProductScreen(addedBy: widget.addedByName,addedbyNum: widget.addedByPhone,addedById: widget.addedById,);
+          }
+          return sections[5]; // ProductScreen
+        case 11:
+          if (sidebarProvider.showCustomerDetails == true) {
+            return CustomerDetailsForAdmin(
+              customer: adminProvider.filteredCustomers[sidebarProvider
+                  .showCustomerIndex],adminName:widget.addedByName ,adminPhone: widget.addedByPhone,
+            );
+          }
+          return sections[11]; // CustomerScreen
         default:
           return sections[sidebarProvider.selectedIndex];
       }
@@ -153,9 +244,8 @@ class HomeScreenForAdmin extends StatelessWidget {
           children: [
             sidebarProvider.selectedIndex == 10
                 ? IconSidebarForAdmin()
-                : SidebarForAdmin(),
+                : SidebarForAdmin(adminName: widget.addedByName),
             sizedBoxWT10,
-            // Main Content
             Expanded(
               child: getMainContent(),
             ),

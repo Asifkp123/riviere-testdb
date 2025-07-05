@@ -23,6 +23,7 @@ class ServiceAgreementForStandBySecond extends StatelessWidget {
   String addedById;
   String addedByName;
   String addedByPhone;
+
    ServiceAgreementForStandBySecond({super.key,required this.addedById,required this.addedByName,required this.addedByPhone});
 
   @override

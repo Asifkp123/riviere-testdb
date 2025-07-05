@@ -537,10 +537,13 @@
 
 // RouteScreen_StoreOperator(),   ClosedScreen(),
 //routeHomeScreen_storeOperator
+import 'dart:async';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
+import 'package:riviere/Modules/Driver/Provider/Driver_provider.dart';
 import 'package:riviere/Modules/Store%20Operator/Provider/StoreOperator_provider.dart';
 import 'package:riviere/Modules/Store%20Operator/views/routeHomeScreen/view/ClosedPage.dart';
 import 'package:riviere/Modules/Store%20Operator/views/routeHomeScreen/view/routeScreen/routeScreen.dart';
@@ -560,13 +563,19 @@ import '../../AprovalForPendingScreenExecutive.dart';
 import '../../Provider/DbProviderForStoreOperator.dart';
 import '../../Widgets/dailyFinalClosingScreen.dart';
 import '../../closedScreenSalesExecutive.dart';
+import '../../modals/staffDetails.dart';
 import '../../pendingScreenSalesExecutive.dart';
 
 class routeHomeScreen_storeOperator extends StatelessWidget {
   String addedById;
-  String addedByName;
   String addedByPhone;
-   routeHomeScreen_storeOperator({super.key,required this.addedById,required this.addedByName,required this.addedByPhone});
+  String addedByName;
+  String regionId;
+  routeHomeScreen_storeOperator(
+      {super.key,
+      required this.addedById,
+      required this.addedByName,
+      required this.addedByPhone,required this.regionId});
 
   @override
   Widget build(BuildContext context) {
@@ -580,47 +589,54 @@ class routeHomeScreen_storeOperator extends StatelessWidget {
           backgroundColor: whiteF7F7,
           appBar: PreferredSize(
             preferredSize: const Size.fromHeight(200),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 0,horizontal: 12),
-              child: Container(
-                color: Colors.white,
-                width: double.infinity,
-                child: Consumer<StoreOperator_provider>(
-                  builder: (context, tabProvider, child) {
+            child: Container(
+              color: Colors.white,
+              width: double.infinity,
+              child: Consumer2<StoreOperator_provider,DbProviderForStoreOperator>(
+                builder: (context, tabProvider,provider, child) {
+                  return TabBar(
+                    onTap: (index) {
+                      tabProvider.updateTabIndex(index);
 
-                    return TabBar(
-                      onTap: (index) {
-                        tabProvider.updateTabIndex(index);
-                      },
-                      indicatorColor: blue8ED0,
-                      indicatorWeight: 4.0,
-                      indicatorSize: TabBarIndicatorSize.tab,
-                      labelColor: black1111,
-                      unselectedLabelColor: Colors.grey,
-                      labelStyle: TextStyle(fontSize: font18, fontWeight: wt500),
-                      unselectedLabelStyle:
-                      TextStyle(fontSize: font18, fontWeight: wt500),
-                      dividerColor: Colors.transparent,
-                      isScrollable: false,
-                      tabs: const [
-                        Tab(text: 'Route '),
-                        Tab(text: 'Sales Executive'),
-                      ],
-                    );
-                  },
-                ),
+                    },
+                    indicatorColor: blue8ED0,
+                    indicatorWeight: 4.0,
+                    indicatorSize: TabBarIndicatorSize.tab,
+                    labelColor: black1111,
+                    unselectedLabelColor: Colors.grey,
+                    labelStyle: TextStyle(fontSize: font18, fontWeight: wt500),
+                    unselectedLabelStyle:
+                        TextStyle(fontSize: font18, fontWeight: wt500),
+                    dividerColor: Colors.transparent,
+                    isScrollable: false,
+                    tabs: const [
+                      Tab(text: 'Route '),
+                      Tab(text: 'Sales Executive'),
+                    ],
+                  );
+                },
               ),
             ),
           ),
           body: Column(
             children: [
-
               // Expanded TabBarView
               Expanded(
                 child: TabBarView(
                   children: [
-                    RouteListWidget( addedById: addedById, addedByName: addedByName, addedByPhone: addedByPhone,currentStaffDetails:value.currentStaffDetails,),
-                    SalesExecutiveList(addedByName: addedByName,addedById: addedById,addedByPhone: addedByPhone,),
+                    RouteListWidget(
+                      addedById: addedById,
+                      addedByName: addedByName,
+                      addedByPhone: addedByPhone,
+                      currentStaffDetails: value.currentStaffDetails,
+                      regionId: regionId,
+                    ),
+                    SalesExecutiveList(
+                      addedByName: addedByName,
+                      addedById: addedById,
+                      addedByPhone: addedByPhone,
+                      regionId: regionId,
+                    ),
                   ],
                 ),
               ),
@@ -633,15 +649,12 @@ class routeHomeScreen_storeOperator extends StatelessWidget {
 }
 
 
-class RouteListWidget extends StatelessWidget {
+class RouteListWidget extends StatefulWidget {
   final StaffDetailsClass? currentStaffDetails;
-  String addedById;
-  String addedByName;
-  String addedByPhone;
-
-
-  final TextEditingController searchController = TextEditingController();
-  final ValueNotifier<List<String>> filteredRoutesNotifier = ValueNotifier([]);
+  final String addedById;
+  final String addedByName;
+  final String addedByPhone;
+  final String regionId;
 
   RouteListWidget({
     this.currentStaffDetails,
@@ -649,487 +662,659 @@ class RouteListWidget extends StatelessWidget {
     required this.addedById,
     required this.addedByName,
     required this.addedByPhone,
-  }) {
-    final userRoutes = currentStaffDetails?.staffRoute ?? [];
-    filteredRoutesNotifier.value = userRoutes;
+    required this.regionId,
+  });
+
+  @override
+  _RouteListWidgetState createState() => _RouteListWidgetState();
+}
+
+
+class _RouteListWidgetState extends State<RouteListWidget> {
+  final ValueNotifier<List<RouteModel>> filteredRoutesNotifier = ValueNotifier([]);
+  List<RouteModel> allRoutes = [];
+  bool isLoading = true;
+  Map<String, int> statusCounts = {};
+  bool isStatusLoading = true;
+  Map<String, String> routeStatusMap = {};
+  StreamSubscription<QuerySnapshot>? _routeStatusSubscription;
+  @override
+  void didUpdateWidget(RouteListWidget oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.regionId != widget.regionId ||
+        oldWidget.currentStaffDetails != widget.currentStaffDetails) {
+      _loadData();
+    }
+  }
+  @override
+  void initState() {
+    super.initState();
+    _loadData();
+  }
+  @override
+  void dispose() {
+    _routeStatusSubscription?.cancel();
+    filteredRoutesNotifier.dispose();
+    super.dispose();
   }
 
-  Future<String> getRouteStatus(String routeName) async {
-    try {
+  String selectedStatus = 'All';
 
-      QuerySnapshot querySnapshot = await FirebaseFirestore.instance
-          .collection("STOCK_TRANSFER")
-          .where("ROUTE_NUMBER", isEqualTo: routeName)
-          .get();
+  void filterRoutesByStatus(String status) {
+    if (status == 'All') {
+      filteredRoutesNotifier.value = List.from(allRoutes);
+    } else {
+      List<RouteModel> filteredRoutes = allRoutes.where((route) {
+        String routeStatus = routeStatusMap[route.routeNo] ?? '';
+        bool matches = routeStatus == status;
+        return matches;
+      }).toList();
 
-      // Default status if no documents or mixed statuses
-      String status = "Pending";
-      if (querySnapshot.docs.isNotEmpty) {
-        String firstStatus = (querySnapshot.docs.first.data()
-        as Map<String, dynamic>)["TRANSFER_STATUS"] ?? "Pending";
-
-        // Check if all documents have the same status
-        bool allSameStatus = querySnapshot.docs.every((doc) {
-          String docStatus = (doc.data() as Map<String, dynamic>)["TRANSFER_STATUS"] ?? "Pending";
-          return docStatus == firstStatus;
-        });
-
-        if (allSameStatus) {
-          status = firstStatus;
-        }
-      }
-
-      return status;
-    } catch (e) {
-      print("Error getting route status: $e");
-      return "Pending"; // Default fallback
+      filteredRoutesNotifier.value = List.from(filteredRoutes);
     }
   }
 
-
-  void _navigateToScreen(BuildContext context, String routeName, String status)async {
+  Future<void> _loadData() async {
     final provider = Provider.of<DbProviderForStoreOperator>(context, listen: false);
-    if (status == "Pending") {
-      await provider.getStockTransferForRouteStock(routeName);
-      Navigator.push(
-        context,
-        MaterialPageRoute(
-          builder: (context) => RoutePendingScreen(addedById: addedById, addedByName: addedByName, addedByPhone: addedByPhone,),
-          settings: RouteSettings(arguments: routeName),
-        ),
+    String? userRegion = widget.currentStaffDetails?.staffRegion;
+
+
+
+    if (userRegion != null) {
+      final routes = await provider.getRouteNumbersByRegion(userRegion);
+      final uniqueRoutes = routes.toSet().toList();
+      Map<String, int> counts = {'Pending': 0, 'Approval Pending': 0, 'Closed': 0};
+      List<StreamSubscription> subscriptions = [];
+
+      for (var route in uniqueRoutes) {
+        var subscription = provider.getRouteStatus(route.routeNo).listen((status) {
+          if (mounted) {
+            setState(() {
+              routeStatusMap[route.routeNo] = status;
+              counts = {'Pending': 0, 'Approval Pending': 0, 'Closed': 0};
+              routeStatusMap.forEach((_, s) {
+                if (counts.containsKey(s)) counts[s] = (counts[s] ?? 0) + 1;
+              });
+              statusCounts = counts;
+              isStatusLoading = false;
+            });
+          }
+        });
+        subscriptions.add(subscription);
+      }
+
+      // await Future.wait(statusFutures);
+
+      if (mounted) {
+        setState(() {
+          allRoutes = uniqueRoutes;
+          filteredRoutesNotifier.value = uniqueRoutes;
+          statusCounts = counts;
+          isLoading = false;
+          isStatusLoading = false;
+        });
+      }
+    }
+  }
+
+  void _navigateToScreen(BuildContext context, String routeName, String status,String routeId) async {
+    final provider = Provider.of<DbProviderForStoreOperator>(context, listen: false);
+    final value3 = Provider.of<DriverProvider>(context, listen: false);
+    if (routeId.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text("Error: Route or Region ID is missing")),
       );
-    } else if (status == "Approval Pending") {
-      // Approval Pending status => DialyClosingScreen
-      Navigator.push(
-        context,
-        MaterialPageRoute(
-          builder: (context) => DailyfinalclosingscreenForRoute(
-            routeName: routeName,addedByPhone: addedByPhone,
-            addedById: addedById,addedByName: addedByName, isApprovalPending: status == "Approval Pending",),
-          settings: RouteSettings(arguments: routeName),
-        ),
-      );
-    } else if (status == "Closed") {
-      // Closed status => ClosedScreen
-      Navigator.push(
-        context,
-        MaterialPageRoute(
-          builder: (context) => ClosedScreen(),
-          settings: RouteSettings(arguments: routeName),
-        ),
+      return;
+    }
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (BuildContext context) {
+        return Center(
+            child: Image.asset('assets/loading.gif', scale: 5)
+        );
+      },
+    );
+
+    try {
+      if (status == "Pending" || status == '') {
+        await Future.wait([
+
+          provider.fetchRouteStocks(routeId,routeName),
+          provider.getOperatorSpecialOrders(routeName),
+          provider.fetchDamageDataForOperator(routeName),
+          provider.getExcessShortageData(routeName),
+          provider.checkApprovedByStatus(routeName),
+          provider.getDriverAndSalesmanByRoute(routeName),
+        ]);
+      }
+      // else if (status == "Approval Pending" || status == "Closed") {
+      //   await provider.getStockTransferForRouteStockFromStocks(routeName, widget.regionId);
+      //
+      // }
+      else if (status == "Approval Pending" || status == "Closed") {
+        await Future.wait([
+           provider.fetchDailyFinalClosingCounts(routeNumber: routeName),
+           provider.fetchDailyFinalProductsDetails(routeNumber: routeName, regionId: widget.regionId),
+          provider.fetchRouteStocks(routeId,routeName),
+          provider.getOperatorSpecialOrders(routeName),
+          provider.fetchDamageDataForOperator(routeName),
+          provider.getExcessShortageData(routeName),
+          provider.checkApprovedByStatus(routeName),
+          provider.getDriverAndSalesmanByRoute(routeName),
+        ]);
+
+      }
+
+      Navigator.pop(context);
+
+      if (status == "Pending" || status == '') {
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (context) => RoutePendingScreen(
+              addedById: widget.addedById,
+              addedByName: widget.addedByName,
+              addedByPhone: widget.addedByPhone,
+              regionId: widget.regionId,
+              routeid: routeId,
+            ),
+            settings: RouteSettings(arguments: routeName),
+          ),
+        );
+      } else if (status == "Approval Pending") {
+
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (context) => DailyfinalclosingscreenForRoute(
+              routeName: routeName,
+              addedByPhone: widget.addedByPhone,
+              addedById: widget.addedById,
+              addedByName: widget.addedByName,
+              isApprovalPending: true,
+              regionId: widget.regionId,
+              routeid: routeId,
+            ),
+            settings: RouteSettings(arguments: routeName),
+          ),
+        );
+      } else if (status == "Closed") {
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (context) => DailyfinalclosingscreenForRoute(  routeName: routeName,
+              addedByPhone: widget.addedByPhone,
+              addedById: widget.addedById,
+              addedByName: widget.addedByName,
+              isApprovalPending: true,
+              regionId: widget.regionId,
+              routeid: routeId,),
+            settings: RouteSettings(arguments: routeName),
+          ),
+        );
+      }
+    } catch (e) {
+      Navigator.pop(context);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text("Error loading data: ${e.toString()}")),
       );
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    return Consumer<DbProviderForStoreOperator>(
-      builder: (context1,value,child) {
-        return FutureBuilder<Map<String, int>>(
-            future: value.getStatusCountsRoute((currentStaffDetails?.staffRoute ?? [])),
-            builder: (context, statusSnapshot) {
-            return filteredRoutesNotifier.value.isEmpty
-                ? Center(child: Text("No Routes"))
-                : Consumer<DbProviderForStoreOperator>(
-              builder: (context, value, child) {
-                if (!statusSnapshot.hasData) {
-                  return Center(child: CircularProgressIndicator());
-                }
-                Map<String, int> statusCounts = statusSnapshot.data!;
-                return SingleChildScrollView(
+    if (isLoading) {
+      return Center(child: Image.asset('assets/loading.gif', scale: 5));
+    }
+
+    if (allRoutes.isEmpty) {
+      return Center(child: Text("No Routes"));
+    }
+
+    return Consumer<StoreOperator_provider>(
+      builder: (context, pro, child) {
+        // Reset filtered routes when tab changes
+        if (pro.selectedTabIndex == 0 && pro.routesearchController.text.isEmpty) {
+          filteredRoutesNotifier.value = allRoutes;
+        }
+
+        return SingleChildScrollView(
+          child: Column(
+            children: [
+              sizedBoxHT10,
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(12),
+                    gradient: LinearGradient(
+                      colors: [
+                        Color.fromRGBO(44, 63, 157, 1),
+                        Color.fromRGBO(0, 127, 230, 1),
+                      ],
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                    ),
+                  ),
                   child: Column(
                     children: [
-                      sizedBoxHT15,
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 12),
-                        child: Container(
-                          height: 50,
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(12),
-                            border: Border.all(color: Colors.grey.withOpacity(0.34)),
-                          ),
-                          child: TextField(
-                            controller: searchController,
-                            decoration: InputDecoration(
-                              hintText: "Search Routes",
-                              prefixIcon: Icon(Icons.search),
-                              suffixIcon: ValueListenableBuilder<TextEditingValue>(
-                                valueListenable: searchController,
-                                builder: (context, value, child) {
-                                  return value.text.isNotEmpty
-                                      ? IconButton(
-                                    icon: Icon(Icons.close, color: Colors.grey),
-                                    onPressed: () {
-                                      searchController.clear();
-                                      FocusScope.of(context).unfocus();
-                                      filteredRoutesNotifier.value = currentStaffDetails?.staffRoute ?? [];
-                                    },
-                                  )
-                                      : SizedBox();
-                                },
-                              ),
-                              border: InputBorder.none,
-                              contentPadding: EdgeInsets.symmetric(vertical: 12),
-                            ),
-                            onChanged: (searchText) {
-                              final userRoutes = currentStaffDetails?.staffRoute ?? [];
-                              filteredRoutesNotifier.value = searchText.isEmpty
-                                  ? userRoutes
-                                  : userRoutes
-                                  .where((route) =>
-                                  route.toLowerCase().contains(searchText.toLowerCase()))
-                                  .toList();
-                            },
-                          ),
+                      Text(
+                        "Status",
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 20,
+                          fontWeight: FontWeight.w500,
                         ),
                       ),
-                      sizedBoxHT10,
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 8),
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(12),
-                            gradient: LinearGradient(
-                              colors: [
-                                Color.fromRGBO(44, 63, 157, 1),
-                                Color.fromRGBO(0, 127, 230, 1),
-                              ],
-                              begin: Alignment.topLeft,
-                              end: Alignment.bottomRight,
-                            ),
-                          ),
-                          child: Column(
-                            children: [
-                              Text(
-                                "Store Status",
-                                style: TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 20,
-                                  fontWeight: FontWeight.w500,
-                                ),
-                              ),
-                              Container(
-                                height: 0.5,
-                                decoration: BoxDecoration(
-                                  gradient: LinearGradient(
-                                    colors: [
-                                      Color.fromRGBO(255, 255, 255, 0), // Pure white
-                                      Color.fromRGBO(
-                                          245, 245, 245, 1), // Slightly off-white
-                                      Color.fromRGBO(
-                                          235, 235, 235, 0), // Light grayish-white
-                                    ],
-                                    stops: [
-                                      0.0,
-                                      0.5,
-                                      1.0
-                                    ], // Color stops for equal distribution
-                                    begin: Alignment.topLeft, // Gradient starts here
-                                    end: Alignment.bottomRight, // Gradient ends here
-                                  ),
-                                ),
-                              ),
-                              SizedBox(height: 10),
-                              Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceAround,
-                                children: [
-                                  _buildStatusContainer(
-                                    context,
-                                    value: statusCounts['Total Routes'] ?? 0,
-                                    label: "Total Routes",
-                                    colors: [
-                                      Color.fromARGB(255, 5, 150, 253),
-                                      Color.fromARGB(255, 0, 127, 230),
-                                    ],
-                                  ),
-                                  sizedBoxWT5,
-                                  _buildStatusContainer(
-                                    context,
-                                    value: statusCounts['Closed'] ?? 0,
-                                    label: "Closed",
-                                    colors: [
-                                      Color.fromARGB(255, 0, 207, 117),
-                                      Color.fromARGB(255, 0, 188, 94),
-                                    ],
-                                  ),
-                                  sizedBoxWT5,
-                                  _buildStatusContainer(
-                                    context,
-                                    value: statusCounts['Pending'] ?? 0,
-                                    label: "Pending",
-                                    colors: [
-                                      Color.fromARGB(255, 255, 0, 0),
-                                      Color.fromARGB(255, 220, 0, 0),
-                                    ],
-                                  ),
-                                  sizedBoxWT5,
-                                  _buildStatusContainer(
-                                    context,
-                                    value: statusCounts['Approval Pending'] ?? 0,
-                                    label: "Approval Pending",
-                                    colors: [
-                                      Color.fromARGB(255, 248, 186, 0),
-                                      Color.fromARGB(255, 246, 169, 0),
-                                    ],
-                                  ),
-                                ],
-                              ),
+                      Container(
+                        height: 0.5,
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            colors: [
+                              Color.fromRGBO(255, 255, 255, 0),
+                              Color.fromRGBO(245, 245, 245, 1),
+                              Color.fromRGBO(235, 235, 235, 0),
                             ],
+                            stops: [0.0, 0.5, 1.0],
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
                           ),
                         ),
                       ),
-
                       SizedBox(height: 10),
-                      ValueListenableBuilder<List<String>>(
-                        valueListenable: filteredRoutesNotifier,
-                        builder: (context, filteredRoutes, _) {
-                          return ListView.builder(
-                            shrinkWrap: true,
-                            physics: NeverScrollableScrollPhysics(),
-                            itemCount: filteredRoutes.length,
-                            padding: EdgeInsets.zero,
-                            itemBuilder: (context, index) {
-                              final routeName = filteredRoutes[index];
-
-
-                              return FutureBuilder<String>(
-                                  future: getRouteStatus(routeName),
-                                  builder: (context, snapshot) {
-
-                                    String status = snapshot.data ?? "Pending";
-
-                                    Color statusColor = Colors.red;
-                                    if (status == "Approval Pending") {
-                                      statusColor = Colors.orange;
-                                    } else if (status == "Closed") {
-                                      statusColor = Colors.green;
-                                    }
-
-                                    return Padding(
-                                      padding: EdgeInsets.only(bottom: 10),
-                                      child: InkWell(
-                                        onTap: () {
-
-                                          _navigateToScreen(context, routeName, status);
-                                        },
-                                        child: Container(
-                                          margin: EdgeInsets.symmetric(horizontal: 12),
-                                          width: double.infinity,
-                                          height: 53,
-                                          padding: EdgeInsets.symmetric(horizontal: 16),
-                                          decoration: BoxDecoration(
-                                            color: whiteFFFF,
-                                            borderRadius: BorderRadius.circular(12),
-                                            boxShadow: [
-                                              BoxShadow(
-                                                color: Colors.grey.withOpacity(0.10),
-                                                blurRadius: 2,
-                                                offset: Offset(2, 4),
-                                              ),
-                                            ],
-                                          ),
-                                          child: Row(
-                                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                            children: [
-                                              Row(
-                                                children: [
-                                                  CircleAvatar(
-                                                    radius: 14,
-                                                    backgroundColor: const Color(0x26008ED0),
-                                                    child: Image.asset(
-                                                      "assets/icons/route-03New.png",
-                                                      scale: 4,
-                                                      color: black0000,
-                                                    ),
-                                                  ),
-                                                  SizedBox(width: 8),
-                                                  FittedBox(
-                                                    child: Text_Widget(
-                                                      text: routeName,
-                                                      fontSize: font14,
-                                                      fontweight: FontWeight.w500,
-                                                    ),
-                                                  ),
-                                                ],
-                                              ),
-                                              FittedBox(
-                                                child: Text_Widget(
-                                                  text: status,
-                                                  fontSize: font14,
-                                                  fontweight: FontWeight.w600,
-                                                  color: statusColor,
-                                                ),
-                                              ),
-                                            ],
-                                          ),
-                                        ),
-                                      ),
-                                    );
-                                  }
-                              );
-                            },
-                          );
-                        },
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceAround,
+                        children: [
+                          _buildStatusContainer(
+                            context,
+                            value: filteredRoutesNotifier.value.length,
+                            label: "Total Routes",
+                            colors: [
+                              Color.fromARGB(255, 5, 150, 253),
+                              Color.fromARGB(255, 0, 127, 230),
+                            ],
+                            onTap: () => filterRoutesByStatus("All"),
+                            statusType: "All",
+                          ),
+                          sizedBoxWT5,
+                          _buildStatusContainer(
+                            context,
+                            value: statusCounts['Closed'] ?? 0,
+                            label: "Closed",
+                            colors: [
+                              Color.fromARGB(255, 0, 207, 117),
+                              Color.fromARGB(255, 0, 188, 94),
+                            ],
+                            onTap: () => filterRoutesByStatus("Closed"),
+                            statusType: "Closed",
+                          ),
+                          sizedBoxWT5,
+                          _buildStatusContainer(
+                            context,
+                            value: statusCounts['Pending'] ?? 0,
+                            label: "Pending",
+                            colors: [
+                              Color.fromARGB(255, 255, 0, 0),
+                              Color.fromARGB(255, 220, 0, 0),
+                            ],
+                            onTap: () => filterRoutesByStatus("Pending"),
+                            statusType: "Pending",
+                          ),
+                          // sizedBoxWT5,
+                          // _buildStatusContainer(
+                          //   context,
+                          //   value: statusCounts['Approval Pending'] ?? 0,
+                          //   label: "Approval Pending",
+                          //   colors: [
+                          //     Color.fromARGB(255, 248, 186, 0),
+                          //     Color.fromARGB(255, 246, 169, 0),
+                          //   ],
+                          //   onTap: () => filterRoutesByStatus("Approval Pending"),
+                          //   statusType: "Approval Pending",
+                          // ),
+                        ],
                       ),
                     ],
                   ),
-                );
-              },
-            );
-          }
+                ),
+              ),
+              SizedBox(height: 10),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                child: Container(
+                  height: 50,
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: Colors.grey.withOpacity(0.34)),
+                  ),
+                  child: TextField(
+                    controller: pro.routesearchController,
+                    decoration: InputDecoration(
+                      hintText: "Search Routes",
+                      prefixIcon: Icon(Icons.search),
+                      suffixIcon: ValueListenableBuilder<TextEditingValue>(
+                        valueListenable: pro.routesearchController,
+                        builder: (context, value, child) {
+                          return value.text.isNotEmpty
+                              ? IconButton(
+                            icon: Icon(Icons.close, color: Colors.grey),
+                            onPressed: () {
+                              pro.routesearchController.clear();
+                              FocusScope.of(context).unfocus();
+                              filteredRoutesNotifier.value = allRoutes;
+                            },
+                          )
+                              : SizedBox();
+                        },
+                      ),
+                      border: InputBorder.none,
+                      contentPadding: EdgeInsets.symmetric(vertical: 12),
+                    ),
+                    onChanged: (searchText) {
+                      filteredRoutesNotifier.value = searchText.isEmpty
+                          ? allRoutes
+                          : allRoutes
+                          .where((route) =>
+                          route.routeNo.toLowerCase().contains(searchText.toLowerCase()))
+                          .toList();
+                    },
+                  ),
+                ),
+              ),
+              sizedBoxHT10,
+              ValueListenableBuilder<List<RouteModel>>(
+                valueListenable: filteredRoutesNotifier,
+                builder: (context, filteredRoutes, _) {
+                  // print("ValueListenableBuilder: Filtered Routes Count: ${filteredRoutes.length}");
+                return  filteredRoutes.isEmpty
+                  ? Center(child: Text("No routes found")):
+                   ListView.builder(
+                    shrinkWrap: true,
+                    physics: NeverScrollableScrollPhysics(),
+                    itemCount: filteredRoutes.length,
+                    padding: EdgeInsets.zero,
+                    itemBuilder: (context, index) {
+                      final route = filteredRoutes[index];
+                      String status = routeStatusMap[route.routeNo] ?? '';
+                      if (status.isEmpty) status = "";
+
+                      Color statusColor = Colors.red;
+                      if (status == "Approval Pending") {
+                        statusColor = Colors.orange;
+                      } else if (status == "Closed") {
+                        statusColor = Colors.green;
+                      }
+
+                      return Padding(
+                        padding: EdgeInsets.only(bottom: 10),
+                        child: InkWell(
+                          onTap: () {
+                            _navigateToScreen(context, route.routeNo, status, route.routeId);
+                          },
+                          child: Container(
+                            margin: EdgeInsets.symmetric(horizontal: 12),
+                            width: double.infinity,
+                            height: 53,
+                            padding: EdgeInsets.symmetric(horizontal: 16),
+                            decoration: BoxDecoration(
+                              color: whiteFFFF,
+                              borderRadius: BorderRadius.circular(12),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.grey.withOpacity(0.10),
+                                  blurRadius: 2,
+                                  offset: Offset(2, 4),
+                                ),
+                              ],
+                            ),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Row(
+                                  children: [
+                                    CircleAvatar(
+                                      radius: 14,
+                                      backgroundColor: const Color(0x26008ED0),
+                                      child: Image.asset(
+                                        "assets/icons/route-03New.png",
+                                        scale: 4,
+                                        color: black0000,
+                                      ),
+                                    ),
+                                    SizedBox(width: 8),
+                                    FittedBox(
+                                      child: Text_Widget(
+                                        text: route.routeNo,
+                                        fontSize: font14,
+                                        fontweight: FontWeight.w500,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                FittedBox(
+                                  child: status.isEmpty
+                                      ? SizedBox()
+                                      : Text_Widget(
+                                    text: status,
+                                    fontSize: font14,
+                                    fontweight: FontWeight.w600,
+                                    color: statusColor,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      );
+                    },
+                  );
+                },
+              ),
+            ],
+          ),
         );
-      }
+      },
     );
   }
 }
 
 
 
-class SalesExecutiveList extends StatelessWidget {
+class SalesExecutiveList extends StatefulWidget {
   String addedById;
   String addedByName;
   String addedByPhone;
+  String regionId;
 
-  SalesExecutiveList({Key? key,required this.addedById,required this.addedByPhone,required this.addedByName}) : super(key: key);
+  SalesExecutiveList({
+    Key? key,
+    required this.addedById,
+    required this.addedByPhone,
+    required this.addedByName,
+    required this.regionId,
+  }) : super(key: key);
 
-  final TextEditingController _searchController = TextEditingController();
+  @override
+  State<SalesExecutiveList> createState() => _SalesExecutiveListState();
+}
 
+class _SalesExecutiveListState extends State<SalesExecutiveList> {
   final ValueNotifier<List<StaffDetailsClass>> filteredExecutivesNotifier = ValueNotifier([]);
+  Map<String, String> executiveStatusMap = {};
+  List<StaffDetailsClass> allExecutives = [];
+  String selectedStatus = 'All';
+  Map<String, int> statusCounts = {'Total': 0, 'Closed': 0, 'Pending': 0, 'Approval Pending': 0};
 
-  // In SalesExecutiveList class
-  void _navigateToScreen(BuildContext context, String status, String executiveName) async {
+
+  @override
+  void initState() {
+    super.initState();
+    _loadData();
+  }
+  void filterExecutivesByStatus(String status) {
+
+    if (status == 'All') {
+      filteredExecutivesNotifier.value = List.from(allExecutives);
+      print('Showing all executives: ${allExecutives.length}');
+    } else {
+      List<StaffDetailsClass> filteredExecutives = allExecutives.where((executive) {
+        String executiveStatus = executiveStatusMap[executive.staffName] ?? '';
+        bool matches = executiveStatus == status;
+        print('Executive: ${executive.staffName}, Status: $executiveStatus, Matches: $matches');
+        return matches;
+      }).toList();
+
+      filteredExecutivesNotifier.value = List.from(filteredExecutives);
+      print('Filtered executives count: ${filteredExecutives.length}');
+    }
+
+    setState(() {
+      selectedStatus = status;
+    });
+  }
+  Future<void> _loadData() async {
+    final provider = Provider.of<DbProviderForStoreOperator>(context, listen: false);
+    String currentRegion = provider.currentStaffDetails?.staffRegion ?? '';
+    List<StaffDetailsClass> regionExecutives = provider.regionSalesExecutives[currentRegion] ?? [];
+
+    if (regionExecutives.isNotEmpty) {
+      for (var executive in regionExecutives) {
+        provider.getRouteStatus(executive.staffName, isExecutive: true).listen((status) {
+          if (mounted) {
+            setState(() {
+              executiveStatusMap[executive.staffName] = status;
+              statusCounts = _getFilteredStatusCounts(filteredExecutivesNotifier.value);
+            });
+          }
+        });
+      }
+
+
+      setState(() {
+        allExecutives = regionExecutives;
+        filteredExecutivesNotifier.value = regionExecutives;
+        statusCounts = _getFilteredStatusCounts(filteredExecutivesNotifier.value);
+      });
+    }
+  }
+  Map<String, int> _getFilteredStatusCounts(List<StaffDetailsClass> executives) {
+    Map<String, int> statusCounts = {
+      'Total': allExecutives.length,
+      'Closed': 0,
+      'Pending': 0,
+      'Approval Pending': 0,
+    };
+
+    for (var executive in allExecutives) {
+      String status = executiveStatusMap[executive.staffName] ?? "";
+      if (status == "Closed") {
+        statusCounts['Closed'] = (statusCounts['Closed'] ?? 0) + 1;
+      } else if (status == "Pending") {
+        statusCounts['Pending'] = (statusCounts['Pending'] ?? 0) + 1;
+      } else if (status == "Approval Pending") {
+        statusCounts['Approval Pending'] = (statusCounts['Approval Pending'] ?? 0) + 1;
+      }
+    }
+
+    return statusCounts;
+  }
+
+  void _navigateToScreen(BuildContext context, String status, String executiveName,String staffId,String staffRegion) async {
     final provider = Provider.of<DbProviderForStoreOperator>(context, listen: false);
 
-    if (status == "Pending") {
-      await provider.getStockTransferForExecutive(executiveName);
-      Navigator.push(
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (BuildContext context) {
+        return Center(child: Image.asset('assets/loading.gif', scale: 5));
+      },
+    );
+
+    try {
+      if (status == "Pending" || status == "") {
+        await Future.wait([
+          // provider.getStockTransferForExecutive(executiveName),
+          provider.fetchExecutiveStocks(staffRegion,staffId),
+          provider.checkApprovedByStatus(executiveName, isExecutive: true),
+          provider.getDriverAndSalesmanByExecutiveName(executiveName),
+        ]);
+        Navigator.pop(context);
+        Navigator.push(
           context,
           MaterialPageRoute(
-              builder: (context) => pendingScreenSaleseExecutive(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,),
-              settings: RouteSettings(arguments: executiveName)
-          )
-      );
-    } else if (status == "Approval Pending") {
-      await provider.getStockTransferForExecutive(executiveName);
-      Navigator.push(
+            builder: (context) => pendingScreenSaleseExecutive(
+              addedByPhone: widget.addedByPhone,
+              addedById: widget.addedById,
+              addedByName: widget.addedByName,
+              exeId: staffId,
+              exename: executiveName,
+              regionId: widget.regionId,
+            ),
+            settings: RouteSettings(arguments: executiveName),
+          ),
+        );
+      } else if (status == "Approval Pending") {
+        // await provider.getStockTransferForExecutive(executiveName);
+        await provider.fetchDailyFinalClosingCountsExecutive(executive: executiveName,routeNumber:executiveName);
+        await provider.fetchDailyFinalProductsDetailsExecutive(executive: executiveName,regionId: widget.regionId);
+        // print("region.................."+widget.regionId);
+        await provider.fetchExecutiveStocks(widget.regionId, widget.addedById);
+        Navigator.pop(context);
+        Navigator.push(
           context,
           MaterialPageRoute(
-            // Pass executiveName directly to the constructor
-              builder: (context) => AprovalForPendingSalesExecutive(salesExecutiveName: executiveName),
-              settings: RouteSettings(arguments: executiveName)
-          )
-      );
-    } else if (status == "Closed") {
-      await provider.getStockTransferForExecutive(executiveName);
-      Navigator.push(
+            builder: (context) => AprovalForPendingSalesExecutive(salesExecutiveName: executiveName),
+            settings: RouteSettings(arguments: executiveName),
+          ),
+        );
+      } else if (status == "Closed") {
+        // await provider.getStockTransferForExecutive(executiveName);
+        Navigator.pop(context);
+        Navigator.push(
           context,
           MaterialPageRoute(
-            // Pass executiveName directly to the constructor
-              builder: (context) => AprovalForPendingSalesExecutive(salesExecutiveName: executiveName),
-              settings: RouteSettings(arguments: executiveName)
-          )
+            builder: (context) => AprovalForPendingSalesExecutive(salesExecutiveName: executiveName),
+            settings: RouteSettings(arguments: executiveName),
+          ),
+        );
+      }
+    } catch (e) {
+      Navigator.pop(context);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text("Error loading data: ${e.toString()}")),
       );
     }
   }
 
-  Stream<String> salesExecutiveStatusStream(String executiveName) {
-    return FirebaseFirestore.instance
-        .collection("STOCK_TRANSFER")
-        .where("SALES_EXECUTIVE_NAME", isEqualTo: executiveName)
-        .snapshots()
-        .map((querySnapshot) {
-      if (querySnapshot.docs.isEmpty) {
-        return "Pending";
-      }
-
-      String firstStatus = (querySnapshot.docs.first.data()
-      as Map<String, dynamic>)["TRANSFER_STATUS"] ?? "Pending";
-
-      bool allSameStatus = querySnapshot.docs.every((doc) {
-        String docStatus = (doc.data() as Map<String, dynamic>)["TRANSFER_STATUS"] ?? "Pending";
-        return docStatus == firstStatus;
-      });
-
-      return allSameStatus ? firstStatus : "Pending";
-    });
-  }
-
   @override
   Widget build(BuildContext context) {
-    return Consumer<DbProviderForStoreOperator>(
-      builder: (context, value, child) {
+    return Consumer2<DbProviderForStoreOperator, StoreOperator_provider>(
+      builder: (context, value, pro, child) {
         String currentRegion = value.currentStaffDetails?.staffRegion ?? '';
         List<StaffDetailsClass> regionExecutives = value.regionSalesExecutives[currentRegion] ?? [];
 
-        // Set initial value
-        filteredExecutivesNotifier.value = regionExecutives;
+        if (pro.selectedTabIndex == 1 && pro.execsearchController.text.isEmpty && selectedStatus == 'All') {
+          filteredExecutivesNotifier.value = regionExecutives;
+        }
 
         return FutureBuilder<Map<String, int>>(
-            future: value.getStatusCounts(currentRegion),
-            builder: (context, statusSnapshot) {
-              if (!statusSnapshot.hasData) {
-                return Center(child: CircularProgressIndicator());
-              }
+          future: value.getStatusCounts(isExecutiveView: true),
+          builder: (context, filteredExecutives) {
+            if (!filteredExecutives.hasData) {
+              return Center(child: Image.asset('assets/loading.gif', scale: 5));
+            }
 
-              Map<String, int> statusCounts = statusSnapshot.data!;
+            Map<String, int> statusCounts = _getFilteredStatusCounts(filteredExecutivesNotifier.value);
 
-
-              return regionExecutives.isEmpty
+            return regionExecutives.isEmpty
                 ? Center(child: Text('No sales executives found for this region'))
                 : SingleChildScrollView(
               child: Column(
                 children: [
-                  // Search Bar
-                  Padding(
-                    padding: const EdgeInsets.all(12.0),
-                    child: Container(
-                      height: 50,
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: Colors.grey.withOpacity(0.34)),
-                      ),
-                      child: TextField(
-                        controller: _searchController,
-                        decoration: InputDecoration(
-                          hintText: "Search executive name",
-                          prefixIcon: Icon(Icons.search),
-                          suffixIcon: ValueListenableBuilder<TextEditingValue>(
-                            valueListenable: _searchController,
-                            builder: (context, value, child) {
-                              return value.text.isNotEmpty
-                                  ? IconButton(
-                                icon: Icon(Icons.close, color: Colors.grey),
-                                onPressed: () {
-                                  _searchController.clear();
-                                  FocusScope.of(context).unfocus();
-                                  filteredExecutivesNotifier.value = regionExecutives;
-                                },
-                              )
-                                  : SizedBox();
-                            },
-                          ),
-                          border: InputBorder.none,
-                          contentPadding: EdgeInsets.symmetric(vertical: 12),
-                        ),
-                        onChanged: (searchText) {
-                          if (searchText.isEmpty) {
-                            filteredExecutivesNotifier.value = regionExecutives;
-                          } else {
-                            filteredExecutivesNotifier.value = regionExecutives
-                                .where((exec) => exec.staffName
-                                .toLowerCase()
-                                .contains(searchText.toLowerCase()))
-                                .toList();
-                          }
-                        },
-                      ),
-                    ),
-                  ),
-
-
+                  sizedBoxHT10,
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 8),
                     child: Container(
@@ -1148,7 +1333,7 @@ class SalesExecutiveList extends StatelessWidget {
                       child: Column(
                         children: [
                           Text(
-                            "Store Status",
+                            "Status",
                             style: TextStyle(
                               color: Colors.white,
                               fontSize: 20,
@@ -1160,19 +1345,13 @@ class SalesExecutiveList extends StatelessWidget {
                             decoration: BoxDecoration(
                               gradient: LinearGradient(
                                 colors: [
-                                  Color.fromRGBO(255, 255, 255, 0), // Pure white
-                                  Color.fromRGBO(
-                                      245, 245, 245, 1), // Slightly off-white
-                                  Color.fromRGBO(
-                                      235, 235, 235, 0), // Light grayish-white
+                                  Color.fromRGBO(255, 255, 255, 0),
+                                  Color.fromRGBO(245, 245, 245, 1),
+                                  Color.fromRGBO(235, 235, 235, 0),
                                 ],
-                                stops: [
-                                  0.0,
-                                  0.5,
-                                  1.0
-                                ], // Color stops for equal distribution
-                                begin: Alignment.topLeft, // Gradient starts here
-                                end: Alignment.bottomRight, // Gradient ends here
+                                stops: [0.0, 0.5, 1.0],
+                                begin: Alignment.topLeft,
+                                end: Alignment.bottomRight,
                               ),
                             ),
                           ),
@@ -1182,12 +1361,15 @@ class SalesExecutiveList extends StatelessWidget {
                             children: [
                               _buildStatusContainer(
                                 context,
-                                value: statusCounts['Total Routes'] ?? 0,
+                                value: allExecutives.length,
                                 label: "Total Executive",
                                 colors: [
                                   Color.fromARGB(255, 5, 150, 253),
                                   Color.fromARGB(255, 0, 127, 230),
                                 ],
+
+                                onTap: () => filterExecutivesByStatus("All"),
+                                statusType: "All",
                               ),
                               sizedBoxWT5,
                               _buildStatusContainer(
@@ -1198,6 +1380,10 @@ class SalesExecutiveList extends StatelessWidget {
                                   Color.fromARGB(255, 0, 207, 117),
                                   Color.fromARGB(255, 0, 188, 94),
                                 ],
+                                onTap: () {
+                                  print('Closed container clicked');
+                                  filterExecutivesByStatus("Closed");
+                                },
                               ),
                               sizedBoxWT5,
                               _buildStatusContainer(
@@ -1208,193 +1394,234 @@ class SalesExecutiveList extends StatelessWidget {
                                   Color.fromARGB(255, 255, 0, 0),
                                   Color.fromARGB(255, 220, 0, 0),
                                 ],
+                                onTap: () => filterExecutivesByStatus("Pending"),
+                                statusType: "Pending",
                               ),
-                              sizedBoxWT5,
-                              _buildStatusContainer(
-                                context,
-                                value: statusCounts['Approval Pending'] ?? 0,
-                                label: "Approval Pending",
-                                colors: [
-                                  Color.fromARGB(255, 248, 186, 0),
-                                  Color.fromARGB(255, 246, 169, 0),
-                                ],
-                              ),
+                              // sizedBoxWT5,
+                              // _buildStatusContainer(
+                              //   context,
+                              //   value: statusCounts['Approval Pending'] ?? 0,
+                              //   label: "Approval Pending",
+                              //   colors: [
+                              //     Color.fromARGB(255, 248, 186, 0),
+                              //     Color.fromARGB(255, 246, 169, 0),
+                              //   ],
+                              //   onTap: () => filterExecutivesByStatus("Approval Pending"),
+                              //   statusType: "Approval Pending",
+                              // ),
                             ],
                           ),
                         ],
                       ),
                     ),
                   ),
-                  sizedBoxHT10,
-                  // Executive List
+                  Padding(
+                    padding: const EdgeInsets.all(12.0),
+                    child: Container(
+                      height: 50,
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: Colors.grey.withOpacity(0.34)),
+                      ),
+                      child: TextField(
+                        controller: pro.execsearchController,
+                        decoration: InputDecoration(
+                          hintText: "Search executive",
+                          prefixIcon: Icon(Icons.search),
+                          suffixIcon: ValueListenableBuilder<TextEditingValue>(
+                            valueListenable: pro.execsearchController,
+                            builder: (context, value, child) {
+                              return value.text.isNotEmpty
+                                  ? IconButton(
+                                icon: Icon(Icons.close, color: Colors.grey),
+                                onPressed: () {
+                                  pro.execsearchController.clear();
+                                  FocusScope.of(context).unfocus();
+                                  filteredExecutivesNotifier.value = regionExecutives;
+                                },
+                              )
+                                  : SizedBox();
+                            },
+                          ),
+                          border: InputBorder.none,
+                          contentPadding: EdgeInsets.symmetric(vertical: 12),
+                        ),
+                        onChanged: (searchText) {
+                          final filtered = regionExecutives
+                              .where((exec) => exec.staffName.toLowerCase().contains(searchText.toLowerCase()))
+                              .toList();
+                          filteredExecutivesNotifier.value = filtered;
+                        },
+                      ),
+                    ),
+                  ),
                   ValueListenableBuilder<List<StaffDetailsClass>>(
                     valueListenable: filteredExecutivesNotifier,
                     builder: (context, filteredExecutives, _) {
-                      return ListView.builder(
+                      return filteredExecutives.isEmpty
+                          ? Center(child: Text("No executives found"))
+                          : ListView.builder(
                         shrinkWrap: true,
                         physics: NeverScrollableScrollPhysics(),
                         itemCount: filteredExecutives.length,
                         padding: EdgeInsets.zero,
                         itemBuilder: (context, index) {
-
                           final executive = filteredExecutives[index];
-
                           return StreamBuilder<String>(
-                              stream: salesExecutiveStatusStream(executive.staffName),
-                              builder: (context, snapshot) {
+                            stream: value.getRouteStatus(executive.staffName, isExecutive: true),
+                            builder: (context, snapshot) {
+                              String status = snapshot.hasData ? snapshot.data! : "";
+                              // print("=== DEBUG INFO ===");
+                              // print("Executive Name: ${executive.staffName}");
+                              // print("Raw Status from DB: ${snapshot.data}");
+                              // print("Final Status: $status");
+                              // print("Has Data: ${snapshot.hasData}");
+                              // print("==================");
 
-                                String status = snapshot.data ?? "Pending";
+                              Color statusColor = status == "Approval Pending"
+                                  ? Colors.orange
+                                  : status == "Closed"
+                                  ? Colors.green
+                                  : Colors.red;
 
-
-                                Color statusColor;
-                                if (status == "Approval Pending") {
-                                  statusColor = Colors.orange;
-                                } else if (status == "Closed") {
-                                  statusColor = Colors.green;
-                                } else {
-                                  statusColor = Colors.red;
-                                }
-
-                                return Padding(
-                                  padding: const EdgeInsets.only(bottom: 10),
-                                  child: InkWell(
-                                    onTap: () {
-                                      _navigateToScreen(context, status, executive.staffName);
-                                    },
-                                    child: Container(
-                                      margin: EdgeInsets.symmetric(horizontal: 12),
-                                      width: double.infinity,
-                                      height: 53,
-                                      padding: const EdgeInsets.symmetric(horizontal: 16),
-                                      decoration: BoxDecoration(
-                                        color: Colors.white,
-                                        borderRadius: BorderRadius.circular(12),
-                                        boxShadow: [
-                                          BoxShadow(
-                                            color: Colors.grey.withOpacity(0.10),
-                                            blurRadius: 2,
-                                            offset: Offset(2, 4),
-                                          ),
-                                        ],
-                                      ),
-                                      child: Row(
-                                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                        children: [
-                                          Row(
-                                            children: [
-                                              CircleAvatar(
-                                                radius: 14,
-                                                backgroundColor: const Color(0x26008ED0),
-                                                child: Image.asset(
-                                                  "assets/images/salesExecutiveIcon.png",
-                                                  scale: 4,
-                                                  color: Colors.black,
-                                                ),
+                              return Padding(
+                                padding: const EdgeInsets.only(bottom: 10),
+                                child: InkWell(
+                                  onTap: () {
+                                    _navigateToScreen(context, status, executive.staffName, executive.staffId, executive.staffRegionId);
+                                  },
+                                  child: Container(
+                                    margin: EdgeInsets.symmetric(horizontal: 12),
+                                    width: double.infinity,
+                                    height: 53,
+                                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                                    decoration: BoxDecoration(
+                                      color: Colors.white,
+                                      borderRadius: BorderRadius.circular(12),
+                                      boxShadow: [
+                                        BoxShadow(
+                                          color: Colors.grey.withOpacity(0.10),
+                                          blurRadius: 2,
+                                          offset: Offset(2, 4),
+                                        ),
+                                      ],
+                                    ),
+                                    child: Row(
+                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                      children: [
+                                        Row(
+                                          children: [
+                                            CircleAvatar(
+                                              radius: 14,
+                                              backgroundColor: const Color(0x26008ED0),
+                                              child: Image.asset(
+                                                "assets/images/salesExecutiveIcon.png",
+                                                scale: 4,
+                                                color: Colors.black,
                                               ),
-                                              SizedBox(width: 8),
-                                              FittedBox(
-                                                child: Text_Widget(
-                                                  text: executive.staffName,
-                                                  fontSize: font14,
-                                                  fontweight: FontWeight.w500,
-                                                ),
-                                              ),
-                                            ],
-                                          ),
-                                          FittedBox(
-                                            child: Text_Widget(
-                                              text: status,
-                                              fontSize: font14,
-                                              fontweight: FontWeight.w600,
-                                              color: statusColor, // Using the dynamic statusColor variable
                                             ),
+                                            SizedBox(width: 8),
+                                            FittedBox(
+                                              child: Text_Widget(
+                                                text: executive.staffName,
+                                                fontSize: font14,
+                                                fontweight: FontWeight.w500,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                        FittedBox(
+                                          child: Text_Widget(
+                                            text: status,
+                                            fontSize: font14,
+                                            fontweight: FontWeight.w600,
+                                            color: statusColor,
                                           ),
-                                        ],
-                                      ),
+                                        ),
+                                      ],
                                     ),
                                   ),
-                                );
-                              }
+                                ),
+                              );
+                            },
                           );
                         },
                       );
                     },
-                  ),
+                  )
                 ],
               ),
             );
-          }
+          },
         );
       },
     );
   }
 }
 
-
-
-
 // your widget code
 Widget _buildStatusContainer(
-    BuildContext context, {
-      required int value,
-      required String label,
-      required List<Color> colors,
+  BuildContext context, {
+  required int value,
+  required String label,
+  required List<Color> colors,
+      required VoidCallback onTap,
+      String? statusType,
     }) {
   return Expanded(
-    child: Container(
-      height: 66,
-      padding: EdgeInsets.symmetric(vertical: 1, horizontal: 12),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          ShaderMask(
-            shaderCallback: (bounds) => LinearGradient(
-              colors: colors,
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-            ).createShader(Rect.fromLTWH(0.0, 0.0, bounds.width, bounds.height)),
-            blendMode: BlendMode.srcIn,
-            child: Text(
-              "$value",
-              style: TextStyle(
-                fontSize: 22, // Reduced size to avoid overflow
-                fontWeight: FontWeight.w900,
-              ),
-            ),
-          ),
-          Container(
-            height: 0.5,
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [
-                  Colors.white, Colors.grey[300]!,
-                  Colors.white // Light grayish-white
-                ],
-                stops: [
-                  0.0,
-                  0.5,
-                  1.0
-                ], // Color stops for equal distribution
-                begin: Alignment
-                    .topLeft, // Gradient starts here
-                end: Alignment
-                    .bottomRight, // Gradient ends here
-              ),
-            ),
-          ),
-          ShaderMask(
-            shaderCallback: (bounds) => LinearGradient(
-              colors: colors,
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-            ).createShader(Rect.fromLTWH(0.0, 0.0, bounds.width, bounds.height)),
-            blendMode: BlendMode.srcIn,
-            child: FittedBox(
+    child: GestureDetector(
+      onTap: onTap,
+      child: Container(
+        height: 66,
+        padding: EdgeInsets.symmetric(vertical: 1, horizontal: 0),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            ShaderMask(
+              shaderCallback: (bounds) => LinearGradient(
+                colors: colors,
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              ).createShader(
+                  Rect.fromLTWH(0.0, 0.0, bounds.width, bounds.height)),
+              blendMode: BlendMode.srcIn,
               child: Text(
+                "$value",
+                style: TextStyle(
+                  fontSize: 22, // Reduced size to avoid overflow
+                  fontWeight: FontWeight.w900,
+                ),
+              ),
+            ),
+            Container(
+              height: 0.5,
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  colors: [
+                    Colors.white, Colors.grey[300]!,
+                    Colors.white // Light grayish-white
+                  ],
+                  stops: [0.0, 0.5, 1.0], // Color stops for equal distribution
+                  begin: Alignment.topLeft, // Gradient starts here
+                  end: Alignment.bottomRight, // Gradient ends here
+                ),
+              ),
+            ),
+            ShaderMask(
+              shaderCallback: (bounds) => LinearGradient(
+                colors: colors,
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              ).createShader(
+                  Rect.fromLTWH(0.0, 0.0, bounds.width, bounds.height)),
+              blendMode: BlendMode.srcIn,
+              child: Text(
+                textAlign: TextAlign.center,
                 label,
                 style: TextStyle(
                   fontSize: 10,
@@ -1402,8 +1629,8 @@ Widget _buildStatusContainer(
                 ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     ),
   );

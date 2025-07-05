@@ -20,7 +20,7 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import '../../../../../../Constants/SizedBox.dart';
 import '../../../../../../Providers/MainProvider.dart';
 import '../../General Manager(Web)/Views/Sales/New Customer/CustomAutoComplete_GM.dart';
-import '../controllers/customerDetailScreenController.dart';
+import 'package:riviere/Modules/Salesman/controllers/customerDetailScreenController.dart';
 
 // residence
 class EditCustomerResidence_Screen_SalseMen extends StatelessWidget {
@@ -82,7 +82,7 @@ class EditCustomerResidence_Screen_SalseMen extends StatelessWidget {
             Row(
               // mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Consumer<CustomerdetailscreenProvider>(
+                Consumer<CustomerDetailsProvider>(
                     builder: (context, value, child) {
                   return Row(
                     children: [
@@ -114,7 +114,7 @@ class EditCustomerResidence_Screen_SalseMen extends StatelessWidget {
                 SizedBox(
                   width: 34.56,
                 ),
-                Consumer<CustomerdetailscreenProvider>(
+                Consumer<CustomerDetailsProvider>(
                     builder: (context, value, child) {
                   return Row(
                     children: [
@@ -162,7 +162,7 @@ class EditCustomerResidence_Screen_SalseMen extends StatelessWidget {
                 return null;
               },
             ),
-            Consumer<CustomerdetailscreenProvider>(
+            Consumer<CustomerDetailsProvider>(
                 builder: (context, value, child) {
               return Row(
                 children: [
@@ -345,6 +345,7 @@ class EditCustomerResidence_Screen_SalseMen extends StatelessWidget {
               children: [
                 TextFormField2_Widget(
                   star: true,
+                  readOnly: true,
                   title: "Building Number",
                   controller: buildingNumberController,
                   validator: (value) {
@@ -733,7 +734,7 @@ class EditCustomerWatchman_Screen_SalseMen extends StatelessWidget {
                     ],
                   );
                 }),
-                Consumer<CustomerdetailscreenProvider>(
+                Consumer<CustomerDetailsProvider>(
                     builder: (context, value, child) {
                   return Row(
                     children: [
@@ -782,7 +783,7 @@ class EditCustomerWatchman_Screen_SalseMen extends StatelessWidget {
                 return null;
               },
             ),
-            Consumer<CustomerdetailscreenProvider>(
+            Consumer<CustomerDetailsProvider>(
                 builder: (context, value, child) {
               return Row(
                 children: [
@@ -999,6 +1000,7 @@ class EditCustomerWatchman_Screen_SalseMen extends StatelessWidget {
               children: [
                 TextFormField2_Widget(
                   star: true,
+                  readOnly: true,
                   title: "Building Number",
                   controller: buildingNumberController,
                   validator: (value) {
@@ -1361,7 +1363,7 @@ class EditCustomerCorporate_Screen_SalseMen extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Consumer<CustomerdetailscreenProvider>(
+                Consumer<CustomerDetailsProvider>(
                   builder: (context, value, child) {
                     return Row(
                       children: [
@@ -1411,7 +1413,7 @@ class EditCustomerCorporate_Screen_SalseMen extends StatelessWidget {
                 return null;
               },
             ),
-            Consumer<CustomerdetailscreenProvider>(
+            Consumer<CustomerDetailsProvider>(
               builder: (context, value, child) {
                 return Row(
                   children: [
@@ -1664,6 +1666,7 @@ class EditCustomerCorporate_Screen_SalseMen extends StatelessWidget {
                 TextFormField2_Widget(
                   star: true,
                   title: "Building Number",
+                  readOnly: true,
                   controller: buildingNumberController,
                   validator: (value) {
                     if (value == null || value.isEmpty) {
@@ -2088,7 +2091,7 @@ class EditCustomerShop_Screen_SalseMen extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Consumer<CustomerdetailscreenProvider>(
+                Consumer<CustomerDetailsProvider>(
                     builder: (context, value, child) {
                   return Row(
                     children: [
@@ -2137,7 +2140,7 @@ class EditCustomerShop_Screen_SalseMen extends StatelessWidget {
                 return null;
               },
             ),
-            Consumer<CustomerdetailscreenProvider>(
+            Consumer<CustomerDetailsProvider>(
                 builder: (context, value, child) {
               return Row(
                 children: [
@@ -2395,6 +2398,7 @@ class EditCustomerShop_Screen_SalseMen extends StatelessWidget {
                 TextFormField2_Widget(
                   star: true,
                   title: "Building Number",
+                  readOnly: true,
                   controller: buildingNumberController,
                   validator: (value) {
                     if (value == null || value.isEmpty) {
@@ -2823,6 +2827,8 @@ class TextFormField2_Widget extends StatelessWidget {
   final bool star;
   final List<TextInputFormatter>? inputFormatters;
   final ValueChanged<String>? onChanged;
+  final bool? readOnly;
+
 
   const TextFormField2_Widget({
     super.key,
@@ -2836,6 +2842,7 @@ class TextFormField2_Widget extends StatelessWidget {
     this.inputFormatters,
     this.onChanged,
     this.star = false,
+    this.readOnly = false,
   });
 
   @override

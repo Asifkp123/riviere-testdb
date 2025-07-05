@@ -56,10 +56,11 @@ class FollowUpHomeScreen_salesExecutive extends StatelessWidget {
                       onTap: () {
                         provider.clearPickUpControllers();
                         mainPro.toggleDismiss();
-                        provider.getCustomerDetails(item.enquiryId).then((customerDetailsModel) {
+                        provider.getCustomerDetailsFromEnquiries(item.enquiryId).then((customerDetailsModel) {
                           if (customerDetailsModel != null) {
+                            provider.setFollowupNotRequired(false);
                             // callNext(FollowUpCustomerDetailsScreen(customerData: customerDetailsModel,), context);
-                            callNext(EnquiryCustomerDetailsScreen(customerData: customerDetailsModel,userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId,), context);
+                            callNext(EnquiryCustomerDetailsScreen(customerData: customerDetailsModel,userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId, fromWhere: 'UPDATE',), context);
                           } else {
                             ScaffoldMessenger.of(context).showSnackBar(
                                 const SnackBar(content: Text('Customer details not found'))
@@ -99,10 +100,12 @@ class FollowUpHomeScreen_salesExecutive extends StatelessWidget {
                       onTap: () {
                         provider.clearPickUpControllers();
                         mainPro.toggleDismiss();
-                        provider.getCustomerDetails(item.enquiryId).then((customerDetailsModel) {
+                        provider.getCustomerDetailsFromEnquiries(item.enquiryId).then((customerDetailsModel) {
                           if (customerDetailsModel != null) {
+                            provider.setFollowupNotRequired(false);
+                            provider.editFollowUpDate(customerDetailsModel.followUpDate!,customerDetailsModel.remarks!);
                             // callNext(FollowUpCustomerDetailsScreen(customerData: customerDetailsModel,), context);
-                            callNext(EnquiryCustomerDetailsScreen(customerData: customerDetailsModel,userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId,), context);
+                            callNext(EnquiryCustomerDetailsScreen(customerData: customerDetailsModel,userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId, fromWhere: 'EDIT',), context);
                           } else {
                             ScaffoldMessenger.of(context).showSnackBar(
                                 const SnackBar(content: Text('Customer details not found'))

@@ -1,12 +1,16 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:month_picker_dialog/month_picker_dialog.dart';
 import 'package:provider/provider.dart';
 
+import '../Modules/Sales Executive/models/customerDetailsModel.dart';
+import '../Modules/SalesManager/modalClass/serviceAgreementModelForSalesManager.dart';
 import '../Modules/SalesManager/modelsScreen/percentage_Model.dart';
+import '../Modules/Salesman/models/serviceRequestSalesman.dart';
 
 class MainProvider with ChangeNotifier {
-
+  final FirebaseFirestore db = FirebaseFirestore.instance;
   ValueNotifier<String> changeScreenWidgets = ValueNotifier("All");
   int currentIndex = 0;
   String? count;
@@ -22,6 +26,7 @@ class MainProvider with ChangeNotifier {
   bool _isLoading = false;
 
   bool get isLoading => _isLoading;
+
 
   void setLoading(bool loading) {
     _isLoading = loading;
@@ -2244,6 +2249,7 @@ class MainProvider with ChangeNotifier {
     notifyListeners();
   }
 
+
   ///validation Error
   final Map<String, String?> _errorMessages = {};
 
@@ -2465,6 +2471,194 @@ class MainProvider with ChangeNotifier {
     _selectedSalesManagerPageIndex = index;
     notifyListeners();
   }
+  List<ServiceAgreementModelForSalesmanager>serviceAgreementsBySalesManager=[];
+  List<ServiceAgreementModelForSalesmanager>filterserviceAgreementsBySalesManager=[];
+  void toggleExtra(int index) {
+    for (int i = 0; i < serviceAgreementsBySalesManager.length; i++) {
+      serviceAgreementsBySalesManager[i].isExpanded = i == index
+          ? !serviceAgreementsBySalesManager[i].isExpanded
+          : false;
+    }
+    notifyListeners();
+  }
+  bool isExtraExpanded(int index) => _isExpandedList[index];
+  bool isCancelExpanded(int index) => _isExpandedList[index];
+  bool isLostExpanded(int index) => _isExpandedList[index];
+  bool isReturnExpanded(int index) => _isExpandedList[index];
+  List<bool> _isExpandedList = List.filled(5, false); // Assuming 5 items
+
+
+
+
+  void toggleLost(int index) {
+    _isExpandedList[index] = !_isExpandedList[index];
+    notifyListeners();
+  }
+
+  void toggleReturn(int index) {
+    _isExpandedList[index] = !_isExpandedList[index];
+    notifyListeners();
+  }
+
+  void toggleCancel(int index) {
+    _isExpandedList[index] = !_isExpandedList[index];
+    notifyListeners();
+  }
+
+  String serviceAgreementCategory = "Extra";
+
+  String _selectDateExtra = ''; // Default to current date
+
+// Getter
+  String get selectDateExtra => _selectDateExtra;
+  void updateSelectDateExtra(DateTime date) {
+    _selectDateExtra = DateFormat('dd/MM/yyyy').format(date);
+    notifyListeners();
+  }
+  List<String> regionRoutes = ['ALL'];
+  String? selectedRoute;
+  Future<List<String>> fetchRoutesForRegion(String addedByRegion) async {
+    try {
+      final querySnapshot = await FirebaseFirestore.instance
+          .collection('SERVICE_AGREEMENTS')
+          .where('REGION', isEqualTo: addedByRegion)
+          .get();
+
+      final routes = <String>{};
+      for (var doc in querySnapshot.docs) {
+        final route = doc.data()['ROUTE_NUMBER'] as String?;
+        if (route != null && route.isNotEmpty) {
+          routes.add(route);
+        }
+      }
+
+      final routeList = routes.toList()..sort();
+      print('Fetched routes for region $addedByRegion: $routeList');
+      return routeList.isNotEmpty ? routeList : ['No Routes Available'];
+    } catch (e) {
+      print('Error fetching routes for region $addedByRegion: $e');
+      return ['Error Fetching Routes'];
+    }
+  }
+
+  void setSelectedRoute(String? route) {
+    if (route != null && regionRoutes.contains(route)) {
+      selectedRoute = route;
+      notifyListeners();
+    }
+  }
+  String searchesQuery='';
+  void searchServiceAgreementsSalesManagerCustomers(String query) {
+    searchesQuery = query.toLowerCase().trim();
+    print('Search Query: "$searchesQuery"'); // Debug
+
+    print('Full List Length: ${serviceAgreementsBySalesManager.length}'); // Debug
+
+    if (searchesQuery.isEmpty) {
+      filterserviceAgreementsBySalesManager = serviceAgreementsBySalesManager;
+    } else {
+      filterserviceAgreementsBySalesManager = serviceAgreementsBySalesManager.where((customer) {
+        final nameMatch = (customer.customerName ?? '').toLowerCase().contains(searchesQuery);
+        return nameMatch;
+      }).toList();
+    }
+
+    print('Filtered List Length: ${filterserviceAgreementsBySalesManager.length}'); // Debug
+    notifyListeners();
+  }
+  Future<void> fetchServiceAgreementsForSalesManager(
+      String addedByRegion, String agreementType, DateTime startDate, DateTime endDate) async {
+    try {
+      // Fetch routes for the region
+      regionRoutes = await fetchRoutesForRegion(addedByRegion);
+
+      notifyListeners();
+
+      // Fetch service agreements
+      final billQuerySnapshot = await FirebaseFirestore.instance
+          .collection("SERVICE_AGREEMENTS")
+          .where("REGION", isEqualTo: addedByRegion)
+          .where("AGREEMENT_TYPE", isEqualTo: agreementType)
+          .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
+          .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
+          .orderBy('ADDED_BY_DATE', descending: true)
+          .get();
+
+      if (billQuerySnapshot.docs.isNotEmpty) {
+        serviceAgreementsBySalesManager.clear();
+        for (var element in billQuerySnapshot.docs) {
+          Map<dynamic, dynamic> map = element.data();
+
+          Map<String, ProductsModel> products = {};
+          if (map['PRODUCTS'] != null) {
+            try {
+              final productsMap = map['PRODUCTS'] as Map<String, dynamic>;
+              productsMap.forEach((key, value) {
+                if (value["CATEGORY"] == 'Accessories') {
+                  products[key] = ProductsModel.fromMap(value as Map<String, dynamic>);
+                }
+              });
+            } catch (e) {
+              print('Error parsing PRODUCTS: $e');
+            }
+          }
+
+          FiveGallonBottleModel fiveGallonBottle = FiveGallonBottleModel(
+            deposit: 0,
+            facility: 0,
+            totalPrice: 0,
+            totalCount: 0,
+            depositPrice: 0,
+            facilityPrice: 0,
+          );
+          if (map['FIVE_GALLON_BOTTLE'] != null) {
+            try {
+              fiveGallonBottle = FiveGallonBottleModel.fromMap(
+                  map['FIVE_GALLON_BOTTLE'] as Map<String, dynamic>);
+            } catch (e) {
+              print('Error parsing FIVE_GALLON_BOTTLE: $e');
+            }
+          }
+
+          serviceAgreementsBySalesManager.add(ServiceAgreementModelForSalesmanager(
+            billId: map["BILL_ID"] ?? '',
+            customerId: map["CUSTOMER_ID"] ?? '',
+            customerName: map["CUSTOMER_NAME"] ?? '',
+            customerPhone: map["CUSTOMER_PHONE"] ?? '',
+            agreementType: map["AGREEMENT_TYPE"] ?? '',
+            buildingName: map["BUILDING_NAME"] ?? '',
+            buildingNumber: map["BUILDING_NUMBER"] ?? '',
+            buildingId: map["BUILDING_ID"] ?? '',
+            region: map["REGION"] ?? '',
+            landMark: map["LANDMARK"] ?? "",
+            roomNumber: map["ROOM_NUMBER"] ?? '',
+            route: map["ROUTE_NUMBER"] ?? '',
+            floor: map["FLOOR"] ?? '',
+            addedDate: map["ADDED_BY_DATE"].toDate(),
+            fiveGallonBottle: fiveGallonBottle,
+            products: products,
+            isExpanded: false,
+            totalPrice: map["TOTAL_PRICE"] ?? 0,
+            serviceDay: map["DELIVERY_DAY"] ?? '',
+            email: map["EMAIL_ID"] ?? '',
+            addedByName: map['ADDED_BY_NAME']??'',
+              addedBy:map['ADDED_ADMIN_TYPE']??''
+          ));
+        }
+        filterserviceAgreementsBySalesManager = serviceAgreementsBySalesManager;
+      } else {
+        print("No service agreements found for region: $addedByRegion :$agreementType");
+        serviceAgreementsBySalesManager.clear();
+      }
+      notifyListeners();
+    } catch (e) {
+      print("Error fetching service agreements: $e");
+      serviceAgreementsBySalesManager.clear();
+      regionRoutes = ['Error Fetching Routes'];
+      selectedRoute = null;
+      notifyListeners();
+    }
+  }
 
   bool showDateRow = false;
 
@@ -2479,16 +2673,28 @@ class MainProvider with ChangeNotifier {
     showDateRowHomeScreen = !showDateRowHomeScreen;
     notifyListeners();
   }
-
+  String? _error;
+  String? get error => _error;
   String _selectedServiceTechCategory = "All";
 
   String get selectedServiceTechCategory => _selectedServiceTechCategory;
+  String _searchQuery = "";
+  String get searchQuery => _searchQuery;
+  void setSearchQuery(String query) {
+    _searchQuery = query;
+    notifyListeners();
+  }
 
+  void clearSearchQuery() {
+    _searchQuery = "";
+    notifyListeners();
+  }
   int _selectedServiceTechPageIndex = 0;
 
   int get selectedServiceTechPageIndex => _selectedServiceTechPageIndex;
 
   void setServiceTechCategory(String category) {
+
     _selectedServiceTechCategory = category;
     notifyListeners();
   }
@@ -2519,4 +2725,145 @@ class MainProvider with ChangeNotifier {
 
     setLoading(false);
   }
+  List<ServiceRequestSalesMan> listServiceRequestSalesMan = [];
+  void onBarcodeScanned(
+      String barcode, BuildContext context, String shopID, String userRoute) async {
+    print("Scanning barcode...");
+    try {
+      // Reference to Firestore products collection
+      final collection = FirebaseFirestore.instance
+          .collection('SERVICE_REQUEST')
+          .where("SERVICE_REQUEST_ID", isEqualTo: shopID);
+
+      // Query product by barcode and route
+      final querySnapshot = await collection
+          .where('ITEM_CODE', isEqualTo: barcode)
+          .where('BARCODE_ID', isEqualTo: barcode)
+          .where('ROUTE', isEqualTo: userRoute) // Add route filter
+          .get();
+
+      if (querySnapshot.docs.isNotEmpty) {
+        final productData = querySnapshot.docs.first.data();
+        print("Product Details: $productData");
+        List<Map<String, dynamic>> chargesList = [];
+        if (productData['CHARGES'] != null && productData['CHARGES'] is List) {
+          chargesList = (productData['CHARGES'] as List)
+              .map((item) => Map<String, dynamic>.from(item))
+              .toList();
+        }
+        // Create ServiceRequestSalesMan instance from productData
+        ServiceRequestSalesMan newProduct = ServiceRequestSalesMan(
+          serviceRequestId: productData['SERVICE_REQUEST_ID'] ?? '',
+          customerId: productData['CUSTOMER_ID'] ?? '',
+          requestStatus: productData['REQUEST_STATUS'] ?? '',
+          createdDate: productData['CREATED_DATE'] ?? Timestamp.now(),
+          pickedupDate: productData['PICKED_UP_TIMESTAMP'] ?? Timestamp.now(),
+          serviceDate: productData['ESTIMATED_SERVICE_TIME'] ?? Timestamp.now(),
+          returnDate: productData['ESTIMATED_RETURN_TIME'] ?? Timestamp.now(),
+          inProgressDate: productData['INPROGRESS_TIME'] ?? Timestamp.now(),
+          completedDate: productData['COMPLETED_TIME'] ?? Timestamp.now(),
+          approvalAwaitDate: productData['APPROVALREQUEST_TIME'] ?? Timestamp.now(),
+          postponedDate: productData['POSTPONED_TIME'] ?? Timestamp.now(),
+            serviceDateTime:productData['SERVICE_TIME'] ?? Timestamp.now(),
+          servicePendingDate: productData['SERVICEPENDING_TIME'] ?? Timestamp.now(),
+          createdDateMillis: productData['CREATED_DATE_MILLIS'] ?? 0,
+          complaintTitle: productData['COMPLAINT_TITLE'] ?? '',
+          complaintDetails: productData['COMPLAINT_DETAILS'] ?? '',
+          servicePhoto: productData['SERVICE_PHOTO'] ?? '',
+          customerName: productData['CUSTOMER_NAME'] ?? '',
+          customerPhone: productData['CUSTOMER_PHONE'] ?? '',
+          customerType: productData['CUSTOMER_TYPE'] ?? '',
+          buildingname: productData['BUILDING_NAME'] ?? '',
+          buildingno: productData['ROOM_NUMBER'] ?? '',
+          routeno: productData['ROUTE'] ?? '',
+          floorno: productData['FLOOR'] ?? '',
+          addedByName: productData['ADDED_ADMIN_NAME'] ?? '',
+          roomNo: productData['ROOM_NUMBER'] ?? '',
+          whatsappnum:productData['WHATSAPP_NUMBER'] ?? '',
+          email:productData['EMAIL'] ?? '' ,
+          location:productData['LOCATION'] ?? '',
+          street:productData['STREET_NAME'] ?? '',
+          mainroad:productData['MAIN_ROAD'] ?? '',
+          salesmanName:productData['ADDED_BY_NAME'] ?? '',
+          salesexeutiveName:productData['ADDED_BY_NAME'] ?? '',
+          charges: chargesList,
+
+        );
+
+        // Add the new product to the listServiceRequestSalesMan
+        listServiceRequestSalesMan.add(newProduct);
+        notifyListeners(); // Notify listeners to update the UI if necessary
+
+        // Navigate to the ServiceDetailsScreen2
+        Navigator.pop(context);
+
+      } else {
+        print("No product found for barcode: $barcode or route: $userRoute");
+
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text("No product found for barcode: $barcode or route: $userRoute"),
+            backgroundColor: Colors.red,
+            duration: const Duration(seconds: 3),
+          ),
+        );
+
+        // Wait for the snackbar to finish, then navigate back
+        Future.delayed(const Duration(seconds: 3), () {
+          Navigator.pop(context);
+        });
+      }
+    } catch (e) {
+      print("Error fetching product details: $e");
+
+      // Show snackbar and navigate back after it
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text("Error fetching product details. Please try again."),
+          backgroundColor: Colors.red,
+          duration: Duration(seconds: 3),
+        ),
+      );
+
+      // Wait for the snackbar to finish, then navigate back
+      Future.delayed(const Duration(seconds: 3), () {
+        Navigator.pop(context);
+      });
+    }
+
+  }
+
+
+
+  ValueNotifier<String?> selectedCategoryNotifier = ValueNotifier<String?>( null);
+  ValueNotifier<String?> selectedSecondNotifier = ValueNotifier<String?>( null);
+
+  List<String> firstDropDownList = ["Call Back","Assigned to Call Center","Cancelled Orders"];
+  List<IconData> firstDropDownListImage = [
+    Icons.call_outlined,
+    Icons.headset_mic_outlined,
+    Icons.cancel_outlined,
+  ];
+
+  int selectedFirstTabIndex = 0;
+  int selectedTabIndex = 0;
+
+
+  setFirstFilter(String category){
+    selectedCategoryNotifier.value = category;
+    notifyListeners();
+
+  }
+
+
+
+
+  setSecondFilter(String category,int index){
+    selectedTabIndex= index;
+    selectedSecondNotifier.value = category;
+
+    notifyListeners();
+
+  }
+
 }

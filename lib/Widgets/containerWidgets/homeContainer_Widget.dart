@@ -117,7 +117,7 @@ class HomeContainer_Widget extends StatelessWidget {
             ],
           ),
           sizedBoxHT15,
-          CustomerCardWidget(items:items ,),
+          CustomerCardWidget(items:items,),
         ],
       ),
     );

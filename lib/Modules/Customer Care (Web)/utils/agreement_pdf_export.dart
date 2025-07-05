@@ -211,7 +211,7 @@ class AgreementPdfExport {
                       children: [
                         pw.TextSpan(
                           text:
-                              "This agreed between both parties mentioned here under on the ",
+                              "This is agreed between both parties mentioned here under on the ",
                           style: pw.TextStyle(
                             fontSize: 8,
                             color: PdfColors.black,

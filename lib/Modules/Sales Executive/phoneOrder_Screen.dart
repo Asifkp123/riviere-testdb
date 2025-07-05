@@ -11,10 +11,10 @@ import '../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../Widgets/textWidget/texts_Widget.dart';
 
 class PhoneOrderScreen extends StatelessWidget {
-  const PhoneOrderScreen({super.key});
+  const PhoneOrderScreen({super.key, required addedByName, required addedById, required addedByPhone, required userRouteNumber});
   Future<void> _selectDate(BuildContext context) async {
     final dateProvider =
-        Provider.of<CustomerdetailscreenProvider>(context, listen: false);
+        Provider.of<CustomerDetailsProvider>(context, listen: false);
     final DateTime? picked = await showDatePicker(
       context: context,
       initialDate: dateProvider.selectedfromDateforPhoneOrder,
@@ -30,7 +30,7 @@ class PhoneOrderScreen extends StatelessWidget {
 
   Future<void> _selectToDate(BuildContext context) async {
     final dateProvider =
-        Provider.of<CustomerdetailscreenProvider>(context, listen: false);
+        Provider.of<CustomerDetailsProvider>(context, listen: false);
     final DateTime? picked = await showDatePicker(
       context: context,
       initialDate: dateProvider.selectedToDateforPhoneOrder,
@@ -44,7 +44,7 @@ class PhoneOrderScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final homeProvider = Provider.of<CustomerdetailscreenProvider>(context);
+    final homeProvider = Provider.of<CustomerDetailsProvider>(context);
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     return Scaffold(

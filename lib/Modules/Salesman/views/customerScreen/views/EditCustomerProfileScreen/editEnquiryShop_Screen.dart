@@ -355,6 +355,7 @@ class EditEnquiryShop_Screen extends StatelessWidget {
                 ),
                 TextFormField2_Widget(
                   title: "Building Number",
+                  readOnly: true,
                   controller: buildingNumberController,
                   validator: (value) {
                     if (value == null || value.isEmpty) {

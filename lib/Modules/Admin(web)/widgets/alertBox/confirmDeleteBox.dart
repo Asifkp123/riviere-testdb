@@ -9,7 +9,7 @@ import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 void showDeleteConfirmationDialog(
-    BuildContext context, String id, String from) {
+    BuildContext context, String id, String from,String addedBy) {
   showDialog(
     context: context,
     builder: (context) {
@@ -41,6 +41,10 @@ void showDeleteConfirmationDialog(
                   back(context);
                 } else if (from == "deleteComplaint") {
                   value.deleteComplaintCategory(context, id);
+                  back(context);
+                }
+                else if (from == "deleteZone") {
+                  value.deleteZoneForAdmin(context, id,addedBy);
                   back(context);
                 }
                 else if(from=="deleteOffer"){
@@ -97,6 +101,7 @@ void showDeleteConfirmationDialoggg(
                       backgroundColor: Colors.red,
                     ),
                   );
+
                 },
               ),
             ],

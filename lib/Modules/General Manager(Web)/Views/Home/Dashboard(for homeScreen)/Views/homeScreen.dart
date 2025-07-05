@@ -140,7 +140,7 @@ class HomeScreen_GM extends StatelessWidget {
                                     flex: 4,
                                     child: Container(
                                         height: 110,
-                                        child: HorizontalCalendar()),
+                                        child: HorizontalCalendar(staffRegionId: '',)),
                                   ),
                                   sizedBoxHT10,
                                   Expanded(

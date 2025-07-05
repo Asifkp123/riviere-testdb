@@ -60,10 +60,11 @@ class EnquiryHomeScreen_salesExecutive extends StatelessWidget {
                     provider.clearPickUpControllers();
                     mainPro.toggleDismiss();
                     provider.setFollowupNotRequired(false);
-                    provider.getCustomerDetails(item.enquiryId).then((customerDetailsModel) {
+                    provider.getCustomerDetailsFromEnquiries(item.enquiryId).then((customerDetailsModel) {
                       if (customerDetailsModel != null) {
                         if(item.enquiryStatus!="SALE"){
-                          callNext(EnquiryCustomerDetailsScreen(customerData: customerDetailsModel,userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId,), context);
+                          provider.fetchPetBottlesAndAccessories(region);
+                          callNext(EnquiryCustomerDetailsScreen(customerData: customerDetailsModel,userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId, fromWhere: 'ENQUIRY',), context);
                         }else{
                           callNext(Salesdetailsscreenforhomescreentabsalescustomers(customerData: customerDetailsModel), context);
                           provider.downloadLoaderOff();

@@ -112,7 +112,7 @@ Widget allPendingContentForPhoneOrders(BuildContext context) {
       ListView.builder(
         shrinkWrap: true,
         physics: const NeverScrollableScrollPhysics(),
-        itemCount: orders.length,
+        itemCount: 2,
         itemBuilder: (context, index) {
           final order = orders[index];
           Color containerColor;
@@ -121,38 +121,38 @@ Widget allPendingContentForPhoneOrders(BuildContext context) {
           Color imageColor;
           double imageScale = 2;
 
-          switch (order['type']) {
-            case 'Residence Customer':
-              containerColor = blueF3FF;
-              imagePath = 'assets/images/user.png';
-              textColor = blue3F9D;
-              imageColor = blue3F9D;
-              imageScale = 4.6;
-              break;
-            case 'Corporate Customer':
-              containerColor = yellowFEDB;
-              imagePath = 'assets/icons/corporate.png';
-              textColor = yellowC500;
-              imageColor = yellowC500;
-              break;
-            case 'Watchman':
-              containerColor = greenF5E9;
-              imagePath = 'assets/icons/watchman.png';
-              textColor = green9E2D;
-              imageColor = green9E2D;
-              break;
-            case 'Shop':
-              containerColor = orangeF4E5;
-              imagePath = 'assets/icons/shop.png';
-              textColor = orange9501;
-              imageColor = orange9501;
-              break;
-            default:
-              containerColor = Colors.white;
-              imagePath = 'assets/images/default.png';
-              textColor = Colors.black;
-              imageColor = Colors.grey;
-          }
+          // switch (order['type']) {
+          //   case 'Residence Customer':
+          //     containerColor = blueF3FF;
+          //     imagePath = 'assets/images/user.png';
+          //     textColor = blue3F9D;
+          //     imageColor = blue3F9D;
+          //     imageScale = 4.6;
+          //     break;
+          //   case 'Corporate Customer':
+          //     containerColor = yellowFEDB;
+          //     imagePath = 'assets/icons/corporate.png';
+          //     textColor = yellowC500;
+          //     imageColor = yellowC500;
+          //     break;
+          //   case 'Watchman':
+          //     containerColor = greenF5E9;
+          //     imagePath = 'assets/icons/watchman.png';
+          //     textColor = green9E2D;
+          //     imageColor = green9E2D;
+          //     break;
+          //   case 'Shop':
+          //     containerColor = orangeF4E5;
+          //     imagePath = 'assets/icons/shop.png';
+          //     textColor = orange9501;
+          //     imageColor = orange9501;
+          //     break;
+          //   default:
+          //     containerColor = Colors.white;
+          //     imagePath = 'assets/images/default.png';
+          //     textColor = Colors.black;
+          //     imageColor = Colors.grey;
+          // }
           return Padding(
             padding: const EdgeInsets.only(bottom: 10),
             child: Container(
@@ -178,22 +178,22 @@ Widget allPendingContentForPhoneOrders(BuildContext context) {
                                 vertical: 4,
                               ),
                               decoration: BoxDecoration(
-                                color: containerColor,
+                                color: blueF3FF,
                                 borderRadius: BorderRadius.circular(20),
                               ),
                               child: Row(
                                 children: [
                                   Image.asset(
-                                    imagePath,
+                                    'assets/images/user.png',
                                     scale: imageScale,
-                                    color: imageColor,
+                                    color: blue3F9D,
                                   ),
                                   sizedBoxWT5,
                                   Text(
-                                    order['type'],
+                                    'Residence Customer',
                                     style: GoogleFonts.poppins(
                                         fontSize: width / 100,
-                                        color: textColor,
+                                        color: blue3F9D,
                                         fontWeight: wt500),
                                   ),
                                 ],
@@ -211,7 +211,7 @@ Widget allPendingContentForPhoneOrders(BuildContext context) {
                             ),
                             sizedBoxWT10,
                             Text(
-                              order['name'],
+                              'febina',
                               style: GoogleFonts.poppins(
                                 fontSize: width / 80,
                                 fontWeight: FontWeight.w500,
@@ -245,94 +245,373 @@ Widget allPendingContentForPhoneOrders(BuildContext context) {
                           children: [
                             Row(
                               children: [
-                                _buildInfoRow(
-                                  'Building Name',
-                                  'Building Name',
-                                  order['buildingName'],
+                                Image.asset(
                                   'assets/icons/buildingblackicon.png',
-                                  width,
+                                  width: width / 67.36,
+                                  color:blue8ED0,
+                                ),
+                                sizedBoxWT5,
+                                Text(
+                                  'Building Name',
+                                  style: GoogleFonts.poppins(
+                                    fontSize: width / 80,
+                                    fontWeight: wt400,
+                                    color: black1111,
+                                  ),
+                                ),
+                                sizedBoxWT10,
+                                Text(
+                                  'Shadiya Building',
+                                  style: GoogleFonts.poppins(
+                                    fontSize: width / 80,
+                                    fontWeight: wt600,
+                                    color: black1111,
+                                  ),
                                 ),
                               ],
                             ),
+
+                            // Row(
+                            //   children: [
+                            //     _buildInfoRow(
+                            //       'Building Name',
+                            //       'Building Name',
+                            //       order['buildingName'],
+                            //       'assets/icons/buildingblackicon.png',
+                            //       width,
+                            //     ),
+                            //   ],
+                            // ),
+
                             Row(
                               children: [
-                                _buildInfoRow(
-                                  'Building No',
-                                  'Building No',
-                                  order['buildingNo'],
+                                Image.asset(
                                   'assets/icons/mage_building-b.png',
-                                  width,
+                                  width: width / 67.36,
+                                  color: blue8ED0,
+                                ),
+                                sizedBoxWT5,
+                                Text(
+                                  'Building No',
+                                  style: GoogleFonts.poppins(
+                                    fontSize: width / 80,
+                                    fontWeight: wt400,
+                                    color:  black1111,
+                                  ),
+                                ),
+                                sizedBoxWT10,
+                                Text(
+                                  '101',
+                                  style: GoogleFonts.poppins(
+                                    fontSize: width / 80,
+                                    fontWeight: wt600,
+                                    color: black1111,
+                                  ),
                                 ),
                               ],
                             ),
+
+                            // Row(
+                            //   children: [
+                            //     _buildInfoRow(
+                            //       'Building No',
+                            //       'Building No',
+                            //       order['buildingNo'],
+                            //       'assets/icons/mage_building-b.png',
+                            //       width,
+                            //     ),
+                            //   ],
+                            // ),
                           ],
                         ),
                         sizedBoxHT10,
                         Row(
                           children: [
-                            _buildInfoRow(
-                              'Phone',
-                              'Phone',
-                              order['phone'],
-                              'assets/icons/call.png',
-                              width,
+                            Row(
+                              children: [
+                                Image.asset(
+                                  'assets/icons/call.png',
+                                  width: width / 67.36,
+                                  color:  blue8ED0,
+                                ),
+                                sizedBoxWT5,
+                                Text(
+                                  'Phone',
+                                  style: GoogleFonts.poppins(
+                                    fontSize: width / 80,
+                                    fontWeight: wt400,
+                                    color: black1111,
+                                  ),
+                                ),
+                                sizedBoxWT10,
+                                Text(
+                                  '055 748 3347',
+                                  style: GoogleFonts.poppins(
+                                    fontSize: width / 80,
+                                    fontWeight: wt600,
+                                    color: black1111,
+                                  ),
+                                ),
+                              ],
                             ),
+                            // _buildInfoRow(
+                            //   'Phone',
+                            //   'Phone',
+                            //   order['phone'],
+                            //   'assets/icons/call.png',
+                            //   width,
+                            // ),
                             sizedBoxWT10,
-                            _buildInfoRow(
-                              'Customer ID',
-                              'Customer ID',
-                              order['customerId'],
-                              'assets/icons/customer id.png',
-                              width,
+                            Row(
+                              children: [
+                                Image.asset(
+                                  'assets/icons/customer id.png',
+                                  width: width / 67.36,
+                                  color:  blue8ED0,
+                                ),
+                                sizedBoxWT5,
+                                Text(
+                                  'Customer ID',
+                                  style: GoogleFonts.poppins(
+                                    fontSize: width / 80,
+                                    fontWeight: wt400,
+                                    color: black1111,
+                                  ),
+                                ),
+                                sizedBoxWT10,
+                                Text(
+                                  '867546',
+                                  style: GoogleFonts.poppins(
+                                    fontSize: width / 80,
+                                    fontWeight: wt600,
+                                    color: black1111,
+                                  ),
+                                ),
+                              ],
                             ),
+                            // _buildInfoRow(
+                            //   'Customer ID',
+                            //   'Customer ID',
+                            //   order['customerId'],
+                            //   'assets/icons/customer id.png',
+                            //   width,
+                            // ),
                             sizedBoxWT10,
-                            _buildInfoRow(
-                              'Price',
-                              'Price',
-                              order['price'],
-                              'assets/icons/price.png',
-                              width,
+                            Row(
+                              children: [
+                                Image.asset(
+                                  'assets/icons/price.png',
+                                  width: width / 67.36,
+                                  color:  blue8ED0,
+                                ),
+                                sizedBoxWT5,
+                                Text(
+                                  'Price',
+                                  style: GoogleFonts.poppins(
+                                    fontSize: width / 80,
+                                    fontWeight: wt400,
+                                    color: black1111,
+                                  ),
+                                ),
+                                sizedBoxWT10,
+                                Text(
+                                  '6.5 AED',
+                                  style: GoogleFonts.poppins(
+                                    fontSize: width / 80,
+                                    fontWeight: wt600,
+                                    color: black1111,
+                                  ),
+                                ),
+                              ],
                             ),
+                            // _buildInfoRow(
+                            //   'Price',
+                            //   'Price',
+                            //   order['price'],
+                            //   'assets/icons/price.png',
+                            //   width,
+                            // ),
                           ],
                         ),
                         sizedBoxHT10,
                         Row(
                           children: [
-                            _buildInfoRow(
-                              'DSR',
-                              'DSR',
-                              order['dsr'],
-                              'assets/icons/emptyGallonBottleNew.png',
-                              width,
+                            Row(
+                              children: [
+                                Image.asset(
+                                  'assets/icons/emptyGallonBottleNew.png',
+                                  width: width / 67.36,
+                                  color:  blue8ED0,
+                                ),
+                                sizedBoxWT5,
+                                Text(
+                                  'DSR',
+                                  style: GoogleFonts.poppins(
+                                    fontSize: width / 80,
+                                    fontWeight: wt400,
+                                    color: black1111,
+                                  ),
+                                ),
+                                sizedBoxWT10,
+                                Text(
+                                  '2',
+                                  style: GoogleFonts.poppins(
+                                    fontSize: width / 80,
+                                    fontWeight: wt600,
+                                    color: black1111,
+                                  ),
+                                ),
+                              ],
                             ),
+
+                            // _buildInfoRow(
+                            //   'DSR',
+                            //   'DSR',
+                            //   order['dsr'],
+                            //   'assets/icons/emptyGallonBottleNew.png',
+                            //   width,
+                            // ),
+
                             sizedBoxWT10,
-                            _buildInfoRow(
-                              'Floor',
-                              'Floor',
-                              order['floor'],
-                              'assets/icons/floor.png',
-                              width,
+                            Row(
+                              children: [
+                                Image.asset(
+                                  'assets/icons/floor.png',
+                                  width: width / 67.36,
+                                  color:  blue8ED0,
+                                ),
+                                sizedBoxWT5,
+                                Text(
+                                  'Floor',
+                                  style: GoogleFonts.poppins(
+                                    fontSize: width / 80,
+                                    fontWeight: wt400,
+                                    color: black1111,
+                                  ),
+                                ),
+                                sizedBoxWT10,
+                                Text(
+                                  '5',
+                                  style: GoogleFonts.poppins(
+                                    fontSize: width / 80,
+                                    fontWeight: wt600,
+                                    color: black1111,
+                                  ),
+                                ),
+                              ],
                             ),
+
+                            // _buildInfoRow(
+                            //   'Floor',
+                            //   'Floor',
+                            //   order['floor'],
+                            //   'assets/icons/floor.png',
+                            //   width,
+                            // ),
                             sizedBoxWT10,
-                            _buildInfoRow(
-                              'Room',
-                              'Room',
-                              order['room'],
-                              'assets/images/bed.png',
-                              width,
+                            Row(
+                              children: [
+                                Image.asset(
+                                  'assets/images/bed.png',
+                                  width: width / 67.36,
+                                  color:  blue8ED0,
+                                ),
+                                sizedBoxWT5,
+                                Text(
+                                  'Room',
+                                  style: GoogleFonts.poppins(
+                                    fontSize: width / 80,
+                                    fontWeight: wt400,
+                                    color: black1111,
+                                  ),
+                                ),
+                                sizedBoxWT10,
+                                Text(
+                                  '306',
+                                  style: GoogleFonts.poppins(
+                                    fontSize: width / 80,
+                                    fontWeight: wt600,
+                                    color: black1111,
+                                  ),
+                                ),
+                              ],
                             ),
+
+                            // _buildInfoRow(
+                            //   'Room',
+                            //   'Room',
+                            //   order['room'],
+                            //   'assets/images/bed.png',
+                            //   width,
+                            // ),
                             sizedBoxWT10,
-                            _buildInfoRow('Region', 'Region', order['region'],
-                                'assets/images/location.png', width,
-                                isBlue: true),
-                            sizedBoxWT10,
-                            _buildInfoRow(
-                              'Route',
-                              'Route',
-                              order['route'],
-                              'assets/icons/routeIcon.png',
-                              width,
+                            Row(
+                              children: [
+                                Image.asset(
+                                  'assets/images/location.png',
+                                  width: width / 67.36,
+                                  color:  blue8ED0,
+                                ),
+                                sizedBoxWT5,
+                                Text(
+                                  'Region',
+                                  style: GoogleFonts.poppins(
+                                    fontSize: width / 80,
+                                    fontWeight: wt400,
+                                    color: black1111,
+                                  ),
+                                ),
+                                sizedBoxWT10,
+                                Text(
+                                  'Ajman',
+                                  style: GoogleFonts.poppins(
+                                    fontSize: width / 80,
+                                    fontWeight: wt600,
+                                    color: black1111,
+                                  ),
+                                ),
+                              ],
                             ),
+
+                            // _buildInfoRow('Region', 'Region', order['region'],
+                            //     'assets/images/location.png', width,
+                            //     isBlue: true),
+                            sizedBoxWT10,
+                            Row(
+                              children: [
+                                Image.asset(
+                                  'assets/icons/routeIcon.png',
+                                  width: width / 67.36,
+                                  color:  blue8ED0,
+                                ),
+                                sizedBoxWT5,
+                                Text(
+                                  'Route',
+                                  style: GoogleFonts.poppins(
+                                    fontSize: width / 80,
+                                    fontWeight: wt400,
+                                    color: black1111,
+                                  ),
+                                ),
+                                sizedBoxWT10,
+                                Text(
+                                  '109',
+                                  style: GoogleFonts.poppins(
+                                    fontSize: width / 80,
+                                    fontWeight: wt600,
+                                    color: black1111,
+                                  ),
+                                ),
+                              ],
+                            ),
+
+                            // _buildInfoRow(
+                            //   'Route',
+                            //   'Route',
+                            //   order['route'],
+                            //   'assets/icons/routeIcon.png',
+                            //   width,
+                            // ),
                           ],
                         ),
                         sizedBoxHT10,
@@ -362,7 +641,7 @@ Widget allPendingContentForPhoneOrders(BuildContext context) {
                       Row(
                         children: [
                           Text(
-                            'Five Gallon : ${order['gallons']}',
+                            'Five Gallon : 2',
                             style: GoogleFonts.poppins(
                               fontSize: width / 100,
                               fontWeight: FontWeight.w500,
@@ -379,7 +658,7 @@ Widget allPendingContentForPhoneOrders(BuildContext context) {
                               borderRadius: BorderRadius.circular(42),
                             ),
                             child: Text(
-                              order['status'],
+                              'Pending',
                               style: GoogleFonts.poppins(
                                   fontSize: width / 106.66,
                                   color: red30000,
@@ -394,8 +673,8 @@ Widget allPendingContentForPhoneOrders(BuildContext context) {
                           var customerName;
                           return ref.isUpdateDeliveryTime == true &&
                                   customerName == 'Customer Name 1'
-                              ? EditDeliveryTimeButton()
-                              : UpdateDeliveryTimeButton();
+                              ? EditDeliveryTimeButton(deliveryTime: '', customerId: '', phoneOrderId: '',)
+                              : UpdateDeliveryTimeButton(deliveryTime: '', customerId: '', phoneOrderId: '');
                         },
                       ),
                       sizedBoxHT10,
@@ -1701,7 +1980,7 @@ Widget allRescheduledForPhoneOrders(BuildContext context) {
                         ],
                       ),
                       sizedBoxHT10,
-                      const RescheduleDeliveryButton(),
+                       RescheduleDeliveryButton(phoneOrderId: '',),
                       sizedBoxHT10,
                       Row(
                         children: [

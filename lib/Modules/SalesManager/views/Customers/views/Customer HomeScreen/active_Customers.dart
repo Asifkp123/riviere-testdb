@@ -11,7 +11,8 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import '../../../../../../Constants/myColors.dart';
 import '../../../../Widgets/customerCardWidget.dart';
 
-Widget activeCustomers(BuildContext context) {
+Widget activeCustomers(BuildContext context,String addedRegion,String addedBy) {
+
   final provider = Provider.of<SalesManagerMainProvider>(context);
 
   return Column(
@@ -37,6 +38,7 @@ Widget activeCustomers(BuildContext context) {
                 provider.customerStreetName.text= customer.customerStreetName ?? '';
                 provider.customerMainRoad.text= customer.customerMainRoad ?? '';
                 provider.customerBuildingNameController.text= customer.customerBuildingName ?? '';
+
                 callNext(ActiveCustomerDetails(
                   customerBuildingName: customer.customerBuildingName ?? '',
                   customerEmail: customer.customerEmail ?? '',
@@ -50,6 +52,9 @@ Widget activeCustomers(BuildContext context) {
                   customerStreetName: customer.customerStreetName ?? '',
                   customerWhatsAppNumber: customer.customerWhatsappNumber ?? '',
                   customerId: customer.customerId ?? '',
+                  customerRegion: addedRegion ??'',
+                  addedBy: addedBy ??'',
+                  serviceDay: customer.customerDeliveryDate ?? '',
 
                 ), context);
               },

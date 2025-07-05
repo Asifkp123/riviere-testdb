@@ -18,8 +18,9 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 import '../../../../../../Salesman/widgets/salesByCreditDatePicker.dart';
 
-class salesByCreditScreen extends StatelessWidget {
-  const salesByCreditScreen({super.key});
+class salesByCreditScreenForDriver extends StatelessWidget {
+  String userId;
+   salesByCreditScreenForDriver({super.key,required this.userId});
 
   @override
   Widget build(BuildContext context) {

@@ -91,7 +91,7 @@ final List<Product> accessoriesData = [
   ),
 ];
 
-class HomeScreen extends StatelessWidget {
+class HomeScreenForBranchManager extends StatelessWidget {
   List<String> images = ["assets/images/notePad.png"];
   List<String> productType = [
     'Building',
@@ -101,7 +101,7 @@ class HomeScreen extends StatelessWidget {
     'PetBottles'
   ];
 
-  HomeScreen({super.key});
+  HomeScreenForBranchManager({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -149,7 +149,8 @@ class HomeScreen extends StatelessWidget {
                                                   : 3,
                                               child: Container(
                                                   height: 110,
-                                                  child: HorizontalCalendar()),
+                                                  child:
+                                                  HorizontalCalendar(staffRegionId: '',)),
                                             ),
                                             sizedBoxHT10,
                                             Expanded(

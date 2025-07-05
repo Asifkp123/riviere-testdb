@@ -96,8 +96,8 @@ class PendingDetailsCardWidget extends StatelessWidget {
                           ],
                         ),
                         const Spacer(),
-                        // if (showDeliveryButton)
-                        //   _buildDeliveryButton(width, height, context),
+                        if (showDeliveryButton)
+                          _buildDeliveryButton(width, height, context),
                         sizedBoxWT10,
                         if (showFloorToggleButton)
                           FloorToggleButton(
@@ -253,50 +253,50 @@ class PendingDetailsCardWidget extends StatelessWidget {
   //   );
   // }
 
-  // Widget _buildDeliveryButton(double width, double height,
-  //     BuildContext context) {
-  //   return InkWell(
-  //     onTap: () {
-  //       if (shareToDriveButtonName == "Change Day or Route") {
-  //         showChangeDayOrRouteDialog(context);
-  //       }
-  //     },
-  //     borderRadius: BorderRadius.circular(16),
-  //     child: Container(
-  //       padding: const EdgeInsets.symmetric(horizontal: 5),
-  //       height: height / 28,
-  //       decoration: BoxDecoration(
-  //         color: shareToDriveButtonColor ?? whiteFFFF,
-  //         borderRadius: BorderRadius.circular(12),
-  //         border: Border.all(color: Colors.transparent),
-  //       ),
-  //       child: Row(
-  //         mainAxisSize: MainAxisSize.min,
-  //         children: [
-  //           Image.asset(
-  //             "assets/icons/shareDeliverIcon (2).png",
-  //             color: shareToDriveButtonIconColor ?? blue3F9D,
-  //             scale: 3,
-  //           ),
-  //
-  //           Padding(
-  //             padding: const EdgeInsets.only(left: 4),
-  //             child: Text(
-  //               shareToDriveButtonName ?? "Share to Drive",
-  //               style: GoogleFonts.poppins(
-  //                 textStyle: TextStyle(
-  //                   color: shareToDriveButtonTextColor ?? blue3F9D,
-  //                   fontWeight: wt500,
-  //                   fontSize: font14,
-  //                 ),
-  //               ),
-  //             ),
-  //           ),
-  //         ],
-  //       ),
-  //     ),
-  //   );
-  // }
+  Widget _buildDeliveryButton(double width, double height,
+      BuildContext context) {
+    return InkWell(
+      onTap: () {
+        if (shareToDriveButtonName == "Change Day or Route") {
+          showChangeDayOrRouteDialog(context);
+        }
+      },
+      borderRadius: BorderRadius.circular(16),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 5),
+        height: height / 28,
+        decoration: BoxDecoration(
+          color: shareToDriveButtonColor ?? whiteFFFF,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: Colors.transparent),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Image.asset(
+              "assets/icons/shareDeliverIcon (2).png",
+              color: shareToDriveButtonIconColor ?? blue3F9D,
+              scale: 3,
+            ),
+
+            Padding(
+              padding: const EdgeInsets.only(left: 4),
+              child: Text(
+                shareToDriveButtonName ?? "Share to Drive",
+                style: GoogleFonts.poppins(
+                  textStyle: TextStyle(
+                    color: shareToDriveButtonTextColor ?? blue3F9D,
+                    fontWeight: wt500,
+                    fontSize: font14,
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 
   void showChangeDayOrRouteDialog(BuildContext context) {
     showDialog(

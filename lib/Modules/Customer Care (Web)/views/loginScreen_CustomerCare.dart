@@ -12,7 +12,8 @@ import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-import '../../Cashier(Web)/Views/cashier_searchscreen.dart';
+import '../../Cashier(Web)/Views/cashierMainHome_screen.dart';
+import '../Controllers/home_screen_provider.dart';
 
 class LoginScreen_CustomerCare extends StatelessWidget {
   const LoginScreen_CustomerCare({super.key});
@@ -21,6 +22,7 @@ class LoginScreen_CustomerCare extends StatelessWidget {
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
+    final pro = Provider.of<HomeScreenProviderForCC>(context, listen: false);
     return Scaffold(
       backgroundColor: whiteF4F4,
       body: Center(
@@ -121,17 +123,25 @@ class LoginScreen_CustomerCare extends StatelessWidget {
                               EdgeInsets.symmetric(horizontal: 8, vertical: 16),
                           child: TextFormField(
                             keyboardType: TextInputType.visiblePassword,
+                            obscureText: !log.isPasswordVisible,
                             controller: log.passwordController,
-                            decoration: const InputDecoration(
+                            decoration: InputDecoration(
                                 border: const OutlineInputBorder(
                                   borderSide: BorderSide.none,
                                 ),
-                                suffixIcon: Icon(
-                                  Icons.visibility_off_outlined,
-                                  size: 18,
+                                suffixIcon: IconButton(
+                                  icon: Icon(
+                                    log.isPasswordVisible
+                                        ? Icons.visibility_outlined
+                                        : Icons.visibility_off_outlined,
+                                    size: 18,
+                                  ),
+                                  onPressed: () {
+                                    log.togglePasswordVisible();
+                                  },
                                 ),
                                 labelText: "Password",
-                                labelStyle: TextStyle(
+                                labelStyle: const TextStyle(
                                   fontSize: 12,
                                   fontWeight: FontWeight.w400,
                                   color: black454F,
@@ -145,7 +155,10 @@ class LoginScreen_CustomerCare extends StatelessWidget {
                         width: width / 2.8,
                         height: height/18,
                         onPressed: () async {
+
+
                           Map<String, String> result=await  log.loginCustomerCare(log.usernameController.text, log.passwordController.text);
+                          pro.fetchProfileDetails();
                             if(result["status"] == "Login successful!"){
                               showGreenSnackbar(context,result["status"]!,);
                             pushAndRemoveUntil(HomeScreen_CustomerCare(), context);

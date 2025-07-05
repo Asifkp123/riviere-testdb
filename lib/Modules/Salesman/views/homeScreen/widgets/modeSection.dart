@@ -8,24 +8,26 @@ import 'package:riviere/Modules/Salesman/controllers/salesmanHomeScreenControlle
 class Modesection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    final modeModel = Provider.of<SalesmenHomescreenProvider>(context);
+    // final modeModel = Provider.of<SalesmenHomescreenProvider>(context);
 
     return Row(
       children: [
-        Consumer<SalesManProvider>(
-          builder: (context55,salesManPro,child) {
+        Consumer2<SalesManProvider,SalesmenHomescreenProvider>(
+          builder: (context55,salesManPro,salesHomePro,child) {
             return salesManPro.isExpanding? const SizedBox(
                 width: 20,
                 height: 20,
                 child: CircularProgressIndicator(color: blue0DED,)):
               InkWell(
               onTap: () {
-                if(salesManPro.buildingsData!.buildings.isNotEmpty){
-                  modeModel.toggleMode(); // Toggle the mode when tapped
-                  if(modeModel.selectedMode == "Expand"){
-                    salesManPro.expandAllBuildings();
-                  }else{
+                if(salesManPro.salesBuildingsData!.buildings.isNotEmpty){
+                  if(salesHomePro.selectedMode == "Expand"){
                     salesManPro.collapseAllBuildings();
+                    salesHomePro.toggleModeBuildingList();
+                  }else{
+                    salesManPro.expandAllBuildings();
+                    salesHomePro.toggleMode();
+
                   }
                 }
 
@@ -38,7 +40,7 @@ class Modesection extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
                   child: Row(
                     children: [
-                      modeModel.selectedMode == "Expand"
+                      salesHomePro.selectedMode == "Expand"
                           ? Image.asset('assets/icons/compactModeIcon.png',
                               scale: 2.5, color: blue3F9D)
                           : Image.asset('assets/icons/ExpandModeIcon.png',
@@ -47,9 +49,9 @@ class Modesection extends StatelessWidget {
                         width: 10,
                       ),
                       Text(
-                        modeModel.selectedMode == "Expand"
-                            ? "Customers"
-                            : "Buildings",
+                        salesHomePro.selectedMode == "Expand"
+                            ? "Buildings"
+                            : "Customers",
                         style: TextStyle(
                             color: blue3F9D, fontSize: 13, fontWeight: wt400),
                       )

@@ -63,7 +63,7 @@ class ClearanceScreen extends StatelessWidget {
                 countData: '10',
                 textColor: greenC500),
             sizedBoxHT10,
-            Consumer<SaleReportScreenProvider_Driver>(
+            Consumer<SaleReportScreenProviderForDriver>(
                 builder: (context, provider, child) {
               return ListView.builder(
                   itemCount: 10,

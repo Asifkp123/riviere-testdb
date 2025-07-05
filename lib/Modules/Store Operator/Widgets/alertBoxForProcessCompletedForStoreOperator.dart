@@ -4,6 +4,7 @@ import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Store%20Operator/views/navBar_StoreOperator/navBar_storeOperator.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../Constants/fontSize.dart';
 import '../../../Widgets/textWidget/texts_Widget.dart';
@@ -75,14 +76,18 @@ class AlertBox_ProcessCompletedForStoreOperator extends StatelessWidget {
               ),
               sizedBoxWT10,
               InkWell(
-                onTap: () {
+                onTap: () async{
+                  SharedPreferences prefs = await SharedPreferences.getInstance();
+
+                  String? operatorRegionId = prefs.getString('operatorRegionId');
+
                   finish(context);
                   showDialog(
                     context: context,
                     barrierDismissible: false,
                     builder: (BuildContext context) {
                       Future.delayed(Duration(seconds: 1), () {
-                        callNext(NavBar_storeOparator(addedByName: addedByName,addedById: addedById,addedByPhone: addedByPhone,), context);
+                        callNext(NavBar_storeOparator(addedByName: addedByName,addedById: addedById,addedByPhone: addedByPhone,regionId: operatorRegionId??'',), context);
                       });
 
                       return AlertDialog(

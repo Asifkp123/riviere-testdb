@@ -12,13 +12,18 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import '../../../../Constants/fontSize.dart';
 import '../../../../Constants/myColors.dart';
 import '../../../../Widgets/customerCardWidget.dart';
+import '../../../Sales Executive/models/EnquiryModel.dart';
 import '../../Widgets/custom_autocomplete_search.dart';
 import '../../controllers/Route_Controllers.dart';
 import '../../controllers/salesExecutiveScreenController.dart';
+import '../../controllers/salesManager/salesManagerMainProvider.dart';
+import '../../controllers/salesmanager_Home_Screen_Controller.dart';
+import '../../modalClass/MissingAndExcessModel.dart';
 import '../salesExecutiveScreen/customerDetailScreenForSalesExective.dart';
 
 class Cancelleddsrscreen extends StatelessWidget {
-  const Cancelleddsrscreen({super.key});
+  String regionId;
+   Cancelleddsrscreen({super.key,required this.regionId });
 
   @override
   Widget build(BuildContext context) {
@@ -34,79 +39,304 @@ class Cancelleddsrscreen extends StatelessWidget {
       ),
       body: SingleChildScrollView(
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 15),
+          padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 0),
           child: Consumer<SalesExecutiveScreenProvider>(
-              builder: (context, value, child) {
-            String selectedCategory = value.selectedPhoneOrderCategory;
+              builder: (context56, value, child) {
             return Column(
+              mainAxisAlignment: MainAxisAlignment.start,
               children: [
-                CustomCustomerTabBar(
-                  categories: const ["Pending", "Assigned", 'Feedback'],
-                  selectedCategory: selectedCategory,
-                  onCategorySelected: (category) {
-                    value.setPhoneOrderCategory(category);
-                  },
-                  onTabIndexChanged: (index) {
-                    value.selectedPhoneOrderCategoryIndex;
-                  },
-                ),
-                //sizedBoxHT10,
-                CustomAutocomplete(
-                  title: "",
-                  hintText: "Select Route",
-                  height: 45,
-                  options: ['101', '102', '103', '104', '105', '106'],
-                  onSelected: (String selection) {},
-                  borderRadius: 14,
-                ),
+
                 sizedBoxHT15,
-                _getContentForSelectedCategory(selectedCategory, context),
+                Consumer<SalesManagerMainProvider>(
+                    builder: (context32,salesManagerPro,child) {
+                      return PopupMenuButton<RoutesForSalesManagerModel>(
+                        position: PopupMenuPosition.under,
+                        color: Colors.white,
+                        child: Container(
+                          width: width,
+                          padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 8),
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            border: Border.all(color: Colors.white),
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                          child:  Row(
+                            mainAxisSize: MainAxisSize.min,
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text(
+                                salesManagerPro.selectedRoute.isNotEmpty?salesManagerPro.selectedRoute:'Route',
+                                style: const TextStyle(
+                                  fontSize: 14,
+                                  fontFamily: "Poppins",
+                                  color: Colors.black,
+                                ),
+                              ),
+                              const Icon(Icons.keyboard_arrow_down), // Dropdown icon
+                            ],
+                          ),
+                        ),
+                        onSelected: (RoutesForSalesManagerModel newValue) {
+                          salesManagerPro.selectRouteNumber(newValue.routeName);
+
+
+
+                        },
+                        itemBuilder: (BuildContext context58) {
+                          return salesManagerPro.salesManagerRoutes.map<PopupMenuEntry<RoutesForSalesManagerModel>>((RoutesForSalesManagerModel value) {
+                            return PopupMenuItem<RoutesForSalesManagerModel>(
+                              value: value,
+                              child: Text(
+                                value.routeName,
+                                style: const TextStyle(
+                                  fontSize: 14,
+                                  fontFamily: "Poppins",
+                                  color: Colors.black,
+                                ),
+                              ),
+                            );
+                          }).toList();
+                        },
+                      );
+                    }
+                ),
+                const SizedBox(height: 5,),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal:15),
+                  child: Row(
+                    children: [
+                      Consumer2<SalesManagerMainProvider,SalesManagerHomeScreenProvider>(
+                          builder: (context32,salesManagerPro,smPro,child) {
+                            return Expanded(
+                              flex: 1,
+                              child: InkWell(
+                                onTap: (){
+                                  selectDateDialogue(
+                                    context: context,
+                                    lastDate: DateTime.now(),
+                                    firstDate: DateTime(2015),
+                                    initialDate:DateTime.now() ,
+                                    iconColor: blue3F9D,
+                                    onDateSelected: (DateTime selectedDate) async {
+                    if(salesManagerPro.selectedRoute!=''){
+                      DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
+                      DateTime endDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59, 999);
+                      salesManagerPro.setSalesReportFromDate(selectedDate);
+
+                      salesManagerPro.fetchCancelledDsrRouteWise(firstDate,endDate,regionId,salesManagerPro.selectedRoute);
+                    }else{
+                      showSnackbar(context,"Please select route");
+                    }
+                                                                },
+                                  );
+                                },
+                                child: Container(
+                                  height:height/17.5,
+                                  padding: const EdgeInsets.symmetric(horizontal: 15),
+                                  alignment: Alignment.center,
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(14),
+                                    color:whiteFFFF,
+                                  ),
+
+                                  child:Row(
+                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      Text_Widget(text:salesManagerPro.salesReportFromDate.isNotEmpty?salesManagerPro.salesReportFromDate:"From Date", fontSize: font13),
+                                      const SizedBox(width: 7,),
+                                      const Icon(Icons.calendar_month_outlined,color: violet3F9D,)
+                                    ],
+                                  ),
+
+                                ),
+                              ),
+                            );
+                          }
+                      ),
+                      sizedBoxWT15,
+                      Consumer2<SalesManagerMainProvider,SalesManagerHomeScreenProvider>(
+                          builder: (context32,salesManagerPro,smPro,child) {
+                            return Expanded(
+                              flex: 1,
+                              child: InkWell(
+                                onTap: (){
+                                  selectDateDialogue(
+                                    context: context,
+                                    lastDate: DateTime.now(),
+                                    firstDate: DateTime(2015),
+                                    initialDate:DateTime.now() ,
+                                    iconColor: blue3F9D,
+                                    onDateSelected: (DateTime selectedDate) async {
+                                      if(salesManagerPro.salesReportFromDateTime!=null){
+                                        if (!selectedDate.isBefore(salesManagerPro.salesReportFromDateTime!)) {
+                                          DateTime endDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59, 999);
+                                          salesManagerPro.setSalesReportToDate(selectedDate);
+
+                                          salesManagerPro.fetchCancelledDsrRouteWise(salesManagerPro.salesReportFromDateTime!,endDate,regionId,salesManagerPro.selectedRoute);
+
+                                        }else{
+                                          showSnackbar(context,"Please select a To Date that is after the From Date");
+                                        }
+                                      }else{
+                                        showSnackbar(context,"Please select from Date");
+                                      }
+                                      },
+                                  );
+                                },
+                                child: Container(
+
+                                  height:height/17.5,
+
+                                  // width: width/2.2,
+                                  // margin: const EdgeInsets.symmetric(horizontal: 15),
+                                  padding: const EdgeInsets.symmetric(horizontal: 15),
+                                  alignment: Alignment.center,
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(14),
+                                    color:whiteFFFF,
+                                  ),
+                                  child:Row(
+                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      Text_Widget(text:salesManagerPro.salesReportToDate.isNotEmpty?salesManagerPro.salesReportToDate:"To Date", fontSize: font13),
+                                      const SizedBox(width: 7,),
+                                      const Icon(Icons.calendar_month_outlined,color: violet3F9D,)
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            );
+                          }
+                       ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 5,),
+                Consumer<SalesManagerMainProvider>(
+                    builder: (context32,salesManagerPro,child) {
+                    return salesManagerPro.cancelledDsrList.isNotEmpty?
+                      ListView.builder(
+                      shrinkWrap: true,
+                      itemCount: salesManagerPro.cancelledDsrList.length,
+                      physics: const NeverScrollableScrollPhysics(),
+                      itemBuilder: (context47, index) {
+                        var item= salesManagerPro.cancelledDsrList[index];
+                        return Padding(
+                            padding: const EdgeInsets.only(bottom: 12),
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                              decoration: BoxDecoration(
+                                color: whiteFFFF,
+                                borderRadius: BorderRadius.circular(14),
+                              ),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Row(
+                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      Column(
+                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        children: [
+                                          const Align(
+                                            alignment: Alignment.centerLeft,
+                                            child: Text_Widget(
+                                              text: "Cancelled Reason",
+                                              fontSize: 9,
+                                              fontweight: FontWeight.w400,
+                                              color: grey5454,
+                                            ),
+                                          ),
+                                          Align(
+                                            alignment: Alignment.centerLeft,
+                                            child: Text_Widget(
+                                              text: item.cancelReason,
+                                              fontSize: 12,
+                                              fontweight: FontWeight.w400,
+                                              color: redF0303,
+                                            ),
+                                          ),
+                                        ],
+                                      ),],
+                                  ),
+                                  sizedBoxHT5,
+                                  Row(
+                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      Container(
+                                        padding:
+                                        const EdgeInsets.symmetric(horizontal: 8),
+                                        decoration: BoxDecoration(
+                                          color: blueF3FF,
+                                          borderRadius: BorderRadius.circular(16),
+                                        ),
+                                        child: Row(
+                                          children: [
+                                            const Padding(
+                                              padding:
+                                              EdgeInsets.symmetric(vertical: 3),
+                                              child: Icon(
+                                                CupertinoIcons.person,
+                                                color: blue3F9D,
+                                                size: 13,
+                                              ),
+                                            ),
+                                            Padding(
+                                              padding: const EdgeInsets.only(
+                                                  top: 3, bottom: 3, left: 5),
+                                              child: Text_Widget(
+                                                text: item.customerCategory,
+                                                fontSize: font11,
+                                                color: blue3F9D,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  sizedBoxHT5,
+                                  Row(
+                                    children: [
+                                      Image.asset(
+                                        "assets/images/corporate_fare.png",
+                                        scale: 4,
+                                      ),
+                                      sizedBoxWT5,
+                                       Text_Widget(
+                                        text: item.buildingName,
+                                        fontSize: 14,
+                                        fontweight: FontWeight.w500,
+                                        color: black1111,
+                                      ),
+                                    ],
+                                  ),
+                                  sizedBoxHT5,
+                                  CustomerCardWidget(
+                                    items: EnquiryModel.fromSalesManagerCancelledDsr(item),
+                                    showContactButtons: true,
+                                  ),
+                                ],
+                              ),
+                            ));
+                      },
+                    ):Container(
+                      height: height/2,
+                      alignment: Alignment.center,
+                      child:Text_Widget(
+                        text: "No Data found",
+                        fontSize: font14,
+                        fontweight: wt500,
+                        color: Colors.black,
+                      ),
+                    );
+                  }
+                ),
               ],
             );
           }),
         ),
       ),
-      bottomNavigationBar:
-          Consumer<RouteProvider>(builder: (context1, value1, child) {
-        return Consumer<SalesExecutiveScreenProvider>(
-          builder: (context, value, child) {
-            bool anyCustomerSelected = value1.isSelected.contains(true);
-
-            return value.selectedPhoneOrderCategory == "Pending"
-                ? Padding(
-                    padding: const EdgeInsets.only(
-                        right: 15.0, left: 15, bottom: 15),
-                    child: InkWell(
-                      onTap: () {
-                        if (value.selectedPhoneOrderCategory == "Pending" &&
-                            anyCustomerSelected) {
-                          callNext(SalesExecutiveListForAssignCancelDSRScreen(),
-                              context);
-                        }
-                      },
-                      child: Container(
-                        decoration: BoxDecoration(
-                          // Remove the condition and always use blue3F9D
-                          color: blue3F9D,
-                          borderRadius: BorderRadius.circular(30),
-                        ),
-                        height: 50,
-                        width: double.infinity,
-                        child: Center(
-                          child: Text_Widget(
-                            text: "Assign To Sales Executive",
-                            fontSize: 14,
-                            fontweight: wt600,
-                            color: whiteFFFF,
-                          ),
-                        ),
-                      ),
-                    ),
-                  )
-                : SizedBox.shrink();
-          },
-        );
-      }),
     );
   }
 
@@ -125,6 +355,8 @@ class Cancelleddsrscreen extends StatelessWidget {
 }
 
 Widget pendingCancelledDSR(BuildContext context) {
+  var width = MediaQuery.of(context).size.width;
+
   List<String> customerName = [
     'Muhammed Muflih Ibn Saidalavi',
     'Customer Name 2',
@@ -133,149 +365,7 @@ Widget pendingCancelledDSR(BuildContext context) {
   ];
   return Column(
     children: [
-      ListView.builder(
-        shrinkWrap: true,
-        itemCount: customerName.length,
-        physics: const NeverScrollableScrollPhysics(),
-        itemBuilder: (context, index) {
-          return Padding(
-              padding: const EdgeInsets.only(bottom: 12),
-              // child: InkWell(
-              //   onTap: () {
-              //     callNext(CustomerDetailScreenForSalesExecutive(), context);
-              //   },
-              //   child:
-              // ),
-              child: Consumer<RouteProvider>(
-                builder: (context, provider, child) {
-                  return GestureDetector(
-                    onTap: () {
-                      provider.toggleSelectedCustomerIndexx(index);
-                    },
-                    child: Container(
-                      padding:
-                          EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-                      decoration: BoxDecoration(
-                        color: whiteFFFF,
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  const Align(
-                                    alignment: Alignment.centerLeft,
-                                    child: Text_Widget(
-                                      text: "Cancelled Reason",
-                                      fontSize: 9,
-                                      fontweight: FontWeight.w400,
-                                      color: grey5454,
-                                    ),
-                                  ),
-                                  const Align(
-                                    alignment: Alignment.centerLeft,
-                                    child: Text_Widget(
-                                      text:
-                                          "The product failed quality check before dispatch",
-                                      fontSize: 12,
-                                      fontweight: FontWeight.w400,
-                                      color: redF0303,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              Container(
-                                width: 24,
-                                height: 24,
-                                decoration: BoxDecoration(
-                                  shape: BoxShape.circle,
-                                  color: provider.isSelected[index]
-                                      ? greenC346
-                                      : Colors.transparent,
-                                  border: Border.all(
-                                    color: provider.isSelected[index]
-                                        ? greenC346
-                                        : Colors.grey,
-                                    width: 2,
-                                  ),
-                                ),
-                                child: provider.isSelected[index]
-                                    ? Icon(Icons.check,
-                                        color: whiteFFFF, size: 18)
-                                    : null, // Show green check when selected
-                              ),
-                            ],
-                          ),
-                          sizedBoxHT5,
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Container(
-                                padding:
-                                    const EdgeInsets.symmetric(horizontal: 8),
-                                //  constraints: BoxConstraints(maxWidth: width/1.8,),
-                                decoration: BoxDecoration(
-                                  color: blueF3FF,
-                                  borderRadius: BorderRadius.circular(16),
-                                ),
-                                child: Row(
-                                  children: [
-                                    const Padding(
-                                      padding:
-                                          EdgeInsets.symmetric(vertical: 3),
-                                      child: Icon(
-                                        CupertinoIcons.person,
-                                        color: blue3F9D,
-                                        size: 13,
-                                      ),
-                                    ),
-                                    Padding(
-                                      padding: const EdgeInsets.only(
-                                          top: 3, bottom: 3, left: 5),
-                                      child: Text_Widget(
-                                        text: 'Residency Customer',
-                                        fontSize: font11,
-                                        color: blue3F9D,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ],
-                          ),
-                          sizedBoxHT5,
-                          Row(
-                            children: [
-                              Image.asset(
-                                "assets/images/corporate_fare.png",
-                                scale: 4,
-                              ),
-                              sizedBoxWT5,
-                              const Text_Widget(
-                                text: "Demo Building Name",
-                                fontSize: 14,
-                                fontweight: FontWeight.w500,
-                                color: black1111,
-                              ),
-                            ],
-                          ),
-                          sizedBoxHT5,
-                          CustomerCardWidget(
-                            showContactButtons: true,
-                          ),
-                        ],
-                      ),
-                    ),
-                  );
-                },
-              ));
-        },
-      ),
+
     ],
   );
 }

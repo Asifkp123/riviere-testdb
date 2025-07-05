@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:provider/provider.dart';
 import 'package:riviere/Constants/myColors.dart';
+
+import '../../../../Store Operator/Provider/DbProviderForStoreOperator.dart';
 
 class BottleInputWidget extends StatelessWidget {
   final Color backgroundColor;
@@ -13,6 +16,7 @@ class BottleInputWidget extends StatelessWidget {
   final TextEditingController? controller;
   final Function(String)? onChanged;
   final double? imageScale;
+  final String? productId;
 
   const BottleInputWidget({
     super.key,
@@ -26,10 +30,12 @@ class BottleInputWidget extends StatelessWidget {
     this.onChanged,
     this.imageScale = 4.0,
     this.bottleImgScale=4.0,
+    this.productId,
   });
 
   @override
   Widget build(BuildContext context) {
+    final provider = Provider.of<DbProviderForStoreOperator>(context, listen: false);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration: BoxDecoration(
@@ -91,7 +97,31 @@ class BottleInputWidget extends StatelessWidget {
                     ),
                     child: TextField(
                       controller: controller,
-                      onChanged: onChanged,
+                      // onChanged: (value) async {
+                      //   // Check if quantity exceeds available stock
+                      //   if (value.isNotEmpty) {
+                      //     // bool isValid = await provider.validateStockQuantity(
+                      //     //     productId??'',
+                      //     //     value,
+                      //     //     bottleText,
+                      //     //   context,
+                      //     // );
+                      //
+                      //     if (!isValid) {
+                      //       // Get available stock to show in the message
+                      //       int availableStock = await provider.getAvailableStockForProduct(productId??"");
+                      //
+                      //       // Show out of stock message
+                      //       provider.showOutOfStockSnackBar(context, bottleText, availableStock);
+                      //
+                      //     }
+                      //   }
+                      //
+                      //   // Call the original onChanged if provided
+                      //   if (onChanged != null) {
+                      //     onChanged!(value);
+                      //   }
+                      // },
                       textAlign: TextAlign.left,
                       decoration: InputDecoration(
                         hintText: quantityHint,

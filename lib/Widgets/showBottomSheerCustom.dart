@@ -1,16 +1,19 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Sales%20Executive/controller/salesExecutiveProvider.dart';
+import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
+import '../Constants/fontSize.dart';
+import '../Constants/fontWeights.dart';
 import '../Constants/myColors.dart';
+import 'TextFormField_Widget.dart';
 
-void showLocationBottomSheet(BuildContext context,String locationController,String route,String region) {
+void showLocationBottomSheet(BuildContext context,String locationController,String route,String region,GlobalKey<FormState> formKey) {
   TextEditingController searchController = TextEditingController();
    searchController.text=locationController;
-
   int? selectedIndex;
-
   showModalBottomSheet( 
     context: context,
     isScrollControlled: true,
@@ -33,29 +36,17 @@ void showLocationBottomSheet(BuildContext context,String locationController,Stri
             ),
             child: Column(
               children: [
-                Row(
+                const Row(
                   crossAxisAlignment: CrossAxisAlignment.center,
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  mainAxisAlignment: MainAxisAlignment.start,
                   children: [
-                    const Padding(
+                    Padding(
                       padding: EdgeInsets.only(left: 8.0),
                       child: Text(
                         "Select or Add Location",
                         style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                         textAlign: TextAlign.center,
                       ),
-                    ),
-                    IconButton(
-                      icon: Container(
-                          height: 23,
-                          width: 23,
-                          decoration: BoxDecoration(
-                              color: Colors.white,
-                              shape: BoxShape.circle,
-                              border: Border.all(color: Colors.black,)
-                          ),
-                          child: const Icon(Icons.close, size: 18,color: Colors.black,)),
-                      onPressed: () => Navigator.pop(context),
                     ),
                   ],
                 ),
@@ -75,7 +66,7 @@ void showLocationBottomSheet(BuildContext context,String locationController,Stri
                       },
                       decoration: InputDecoration(
                         contentPadding: const EdgeInsets.symmetric(vertical: 5),
-                        hintText: "Select or Add Location",
+                        hintText: "Select Location",
                         prefixIcon: const Icon(Icons.search),
                         suffixIcon:  searchController.text.isNotEmpty
                             ? IconButton(
@@ -104,21 +95,47 @@ void showLocationBottomSheet(BuildContext context,String locationController,Stri
                     );
                   }
                 ),
-                const SizedBox(height: 10),
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    vertical: 15,
+                    horizontal: 10,
+                  ),
+                  child: InkWell(
+                    onTap: (){
+                      finish(context);
+                      addNewLocationBottomSheet(context,route,region,formKey);
+                    },
+                    child: Row(
+                      children: [
+                        const Icon(Icons.add, size: 20,color:blue3F9D,),
+                        Text(
+                          " Add New Location",
+                          style:GoogleFonts.poppins(
+                              fontSize: 15,fontWeight: FontWeight.w500,color: blue3F9D
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
                 Expanded(
                   child:Consumer<SalesExecutiveProvider>(
                       builder: (context125,provider,child) {
-                      return ListView.separated(
+                      return  provider.filteredLocationList.isNotEmpty?
+                        ListView.separated(
                         itemCount: provider.filteredLocationList.length,
                         separatorBuilder: (_, index) => const Divider(height: 1),
                         itemBuilder: (_, index) {
                           bool isSelected = selectedIndex == index;
+                          var item=provider.filteredLocationList[index];
                           return InkWell(
                             onTap: () {
                               setState(() {
                                 selectedIndex = index;
-                                provider.setLocation(provider.filteredLocationList[index].locationName);
+                                provider.setLocation(item.locationName);
+                                 provider.fetchBuildings(region,route,item.locationName);
                               });
+                              finish(context);
                             },
                             child: Container(
                               color: isSelected ? blueDBF3 : Colors.transparent,
@@ -128,7 +145,7 @@ void showLocationBottomSheet(BuildContext context,String locationController,Stri
                                   horizontal: 10,
                                 ),
                                 child: Text(
-                                  provider.filteredLocationList[index].locationName,
+                                  item.locationName,
                                   style: const TextStyle(fontSize: 15,fontFamily: "Poppins",),
 
                                 ),
@@ -136,124 +153,18 @@ void showLocationBottomSheet(BuildContext context,String locationController,Stri
                             ),
                           );
                         },
+                      ): Padding(
+                        padding: const EdgeInsets.only(top: 80),
+                        child: Text_Widget(
+                          text: "No Data found !!!",
+                          fontSize: font14,
+                          fontweight: wt500,
+                          color: Colors.grey,
+                        ),
                       );
                     }
                   ),
                 ),
-                Padding(
-                  padding: const EdgeInsets.symmetric(
-                    vertical: 10,
-                    horizontal: 16,
-                  ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      OutlinedButton(
-                        onPressed: () => Navigator.pop(context),
-                        style: OutlinedButton.styleFrom(
-                          padding: const EdgeInsets.symmetric(
-                            vertical: 10,
-                            horizontal: 40,
-                          ),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(50),
-                            side: const BorderSide(color: violet3F9D),
-                          ),
-                        ),
-                        child: const Text(
-                          "Back",
-                          style: TextStyle(
-                            color: violet3F9D,
-                            fontSize: 14,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ),
-                      Consumer<SalesExecutiveProvider>(
-                          builder: (context12,provider,child) {
-                          return ElevatedButton(
-                            onPressed: () {
-
-                              if( provider.enquiryCustomerLocationCt.text.isNotEmpty||searchController.text.isNotEmpty){
-                                if(searchController.text.isNotEmpty&&provider.enquiryCustomerLocationCt.text.isEmpty){
-                                  bool containsLocation = provider.filteredLocationList.any((location) => location.locationName ==  searchController.text,);
-                                  if(!containsLocation){
-                                    provider.setLocation(searchController.text);
-                                    print("entered to list ");
-                                  }else{
-                                    ScaffoldMessenger.of(context).clearSnackBars();
-                                    final screenHeight = MediaQuery.of(context).size.height;
-                                    final safeBottomMargin = screenHeight * 0.8;
-                                    ScaffoldMessenger.of(context).showSnackBar(
-                                      SnackBar(
-                                        duration: const Duration(seconds: 3),
-                                        content: const Text(
-                                            'Location already exists',
-                                          style: TextStyle(fontSize: 15),
-                                        ),
-                                        backgroundColor: Colors.red,
-                                        dismissDirection: DismissDirection.up,
-                                        behavior: SnackBarBehavior.floating,
-                                        margin: EdgeInsets.only(
-                                          bottom: safeBottomMargin,
-                                          left: 10,
-                                          right: 10,
-                                        ),
-                                      ),
-                                    );
-
-                                  }
-                                }else{
-                                  finish(context);
-                                }
-                              }else{
-                                ScaffoldMessenger.of(context).clearSnackBars();
-                                final screenHeight = MediaQuery.of(context).size.height;
-                                final safeBottomMargin = screenHeight * 0.8;
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  SnackBar(
-                                    duration: const Duration(seconds: 3),
-                                    content: const Text(
-                                      'Please select or add location',
-                                      style: TextStyle(fontSize: 15),
-                                    ),
-                                    backgroundColor: Colors.red,
-                                    dismissDirection: DismissDirection.up,
-                                    behavior: SnackBarBehavior.floating,
-                                    margin: EdgeInsets.only(
-                                      bottom: safeBottomMargin,
-                                      left: 10,
-                                      right: 10,
-                                    ),
-                                  ),
-                                );
-                              }
-                              },
-                            style: ElevatedButton.styleFrom(
-                              padding: const EdgeInsets.symmetric(
-                                vertical: 10,
-                                horizontal: 35,
-                              ),
-                              backgroundColor: violet3F9D,
-                              foregroundColor: Colors.white,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(50),
-                              ),
-                            ),
-                            child: const Text(
-                              "Continue",
-                              style: TextStyle(
-                                color: Colors.white,
-                                fontSize: 14,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          );
-                        }
-                      ),
-                    ],
-                  ),
-                )
               ],
             ),
           ),
@@ -262,8 +173,215 @@ void showLocationBottomSheet(BuildContext context,String locationController,Stri
     },
   );
 }
+void addNewLocationBottomSheet(BuildContext context,String route,String region,GlobalKey<FormState> formKey) {
+  TextEditingController searchController = TextEditingController();
+  var width = MediaQuery.of(context).size.width;
+  // searchController.text=buildingNameController;
+  showModalBottomSheet(
+    context: context,
+    isScrollControlled: true,
+    backgroundColor: Colors.transparent,
+    barrierColor: Colors.black54,
+    builder: (context) {
+      return Padding(
+        padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
+        child: StatefulBuilder(builder: (context55, setState) {
+          return Container(
+            width: MediaQuery.of(context).size.width,
+            decoration: const BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.only(
+                left: 16,
+                right: 16,
+                top: 15,
+              ),
+              child: Form(
+                key: formKey,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const Row(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Padding(
+                          padding: EdgeInsets.only(left: 8.0),
+                          child: Text(
+                            "Add New Location",
+                            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
+                            textAlign: TextAlign.center,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 10),
+                    Consumer<SalesExecutiveProvider>(
+                        builder: (context12,provider,child) {
+                          return Padding(
+                            padding: const EdgeInsets.symmetric(),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Padding(
+                                  padding: const EdgeInsets.only(left: 10.0),
+                                  child: Row(
+                                    children: [
+                                      Text(
+                                        'Location',
+                                        style: GoogleFonts.plusJakartaSans(
+                                            textStyle: TextStyle(
+                                                color: cl3333,
+                                                fontSize: 12,
+                                                fontWeight: wt400)),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                const SizedBox(
+                                  height: 2,
+                                ),
+                                TextFormField(
+                                  controller: searchController,
+                                  style: GoogleFonts.poppins(
+                                      textStyle: const TextStyle(
+                                          color: cl3333,
+                                          fontSize: 14,
+                                          fontWeight: FontWeight.w500)),
+                                  maxLines: 1,
+                                  inputFormatters: [
+                                    CapitalizeFirstLetterFormatter(),
+                                  ],
+                                  keyboardType:  TextInputType.name,
+                                  decoration: InputDecoration(
+                                    contentPadding: const EdgeInsets.symmetric(vertical: 1, horizontal: 10),
+                                    hintText: "Location",
+                                    border: const OutlineInputBorder(
+                                      borderSide: BorderSide(color: clB4B4B4),
+                                      borderRadius:
+                                      BorderRadius.all(Radius.circular(10)),
+                                    ),
+                                    enabledBorder: const OutlineInputBorder(
+                                      borderSide: BorderSide(color: clB4B4B4),
+                                      borderRadius:
+                                      BorderRadius.all(Radius.circular(10)),
+                                    ),
+                                    disabledBorder: const OutlineInputBorder(
+                                      borderSide: BorderSide(color: clB4B4B4),
+                                      borderRadius:
+                                      BorderRadius.all(Radius.circular(10)),
+                                    ),
+                                    focusedBorder: const OutlineInputBorder(
+                                      borderRadius:
+                                      BorderRadius.all(Radius.circular(10.0)),
+                                    ),
+                                    hintStyle: TextStyle(fontSize: 12, fontWeight: wt400, color: grey9B9B),
+                                  ),
+                                  onChanged: (value){
+                                    String initialValue = value;
+                                    if (initialValue.isNotEmpty) {
+                                      initialValue = initialValue[0].toUpperCase() + initialValue.substring(1);
+                                    }
+                                    searchController.text = initialValue;
+                                  },
+                                  validator: (value){
+                                    if (value == null || value.isEmpty) {
+                                      if (provider.enquiryCustomerLocationCt.text.isEmpty) {
+                                        return 'Please add Location';
+                                      }
+                                    }
+                                    else {
+                                      bool containsLocation = provider.filteredLocationList.any((location) => location.locationName.toLowerCase() ==value.toLowerCase(),);
+                                      if (containsLocation) {
+                                        return 'Location already exists';
+                                      }
+                                    }
+                                    return null;
+                                  },
 
-void showBuildingNameBottomSheet(BuildContext context,String route,String region,String buildingNameController) {
+                                ),
+                              ],
+                            ),
+                          );
+                        }
+                    ),
+                    const SizedBox(height: 20),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Expanded(
+                          child: InkWell(
+                            onTap: () => Navigator.pop(context),
+                            child: Container(
+                              height: 45,
+                              alignment: Alignment.center,
+                              decoration: BoxDecoration(
+                                  border: Border.all(color: Colors.black54),
+                                  borderRadius: BorderRadius.circular(30)
+                              ),
+                              child: const Text(
+                                "Close",
+                                style: TextStyle(
+                                  color: Colors.black,
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 5,),
+                        Consumer<SalesExecutiveProvider>(
+                            builder: (context12,provider,child) {
+                              return Expanded(
+                                child: InkWell(
+                                  onTap: () {
+
+                                    if (formKey.currentState!.validate()) {
+                                        provider.setLocation(searchController.text);
+                                        finish(context);
+                                        // finish(context);
+                                    }
+                                  },
+                                  child: Container(
+                                    width: width*.42,
+                                    height: 45,
+                                    alignment: Alignment.center,
+                                    decoration: BoxDecoration(
+                                        color: violet3F9D,borderRadius: BorderRadius.circular(30)
+                                    ),
+                                    child: const Text(
+                                      "Add",
+                                      style: TextStyle(
+                                        color: Colors.white,
+                                        fontSize: 14,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              );
+                            }
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 15),
+                  ],
+                ),
+              ),
+            ),
+          );
+        }),
+      );
+    },
+  );
+}
+
+void showBuildingNameBottomSheet(BuildContext context,String route,String region,
+    String buildingNameController,GlobalKey<FormState> formKey) {
   TextEditingController searchController = TextEditingController();
    searchController.text=buildingNameController;
 
@@ -274,7 +392,7 @@ void showBuildingNameBottomSheet(BuildContext context,String route,String region
     backgroundColor: Colors.transparent,
     barrierColor: Colors.black54,
     builder: (context) {
-      return StatefulBuilder(builder: (context, setState) {
+      return StatefulBuilder(builder: (context45, setState) {
         return Container(
           width: MediaQuery.of(context).size.width,
           height: MediaQuery.of(context).size.height * 0.8,
@@ -290,11 +408,11 @@ void showBuildingNameBottomSheet(BuildContext context,String route,String region
             ),
             child: Column(
               children: [
-                Row(
+                const Row(
                   crossAxisAlignment: CrossAxisAlignment.center,
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  mainAxisAlignment: MainAxisAlignment.start,
                   children: [
-                    const Padding(
+                    Padding(
                       padding: EdgeInsets.only(left: 8.0),
                       child: Text(
                         "Select or Add Building",
@@ -302,19 +420,18 @@ void showBuildingNameBottomSheet(BuildContext context,String route,String region
                         textAlign: TextAlign.center,
                       ),
                     ),
-
-                    IconButton(
-                      icon: Container(
-                        height: 23,
-                          width: 23,
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            shape: BoxShape.circle,
-                            border: Border.all(color: Colors.black,)
-                          ),
-                          child: const Icon(Icons.close, size: 18,color: Colors.black,)),
-                      onPressed: () => Navigator.pop(context),
-                    ),
+                    // IconButton(
+                    //   icon: Container(
+                    //     height: 23,
+                    //       width: 23,
+                    //       decoration: BoxDecoration(
+                    //         color: Colors.white,
+                    //         shape: BoxShape.circle,
+                    //         border: Border.all(color: Colors.black,)
+                    //       ),
+                    //       child: const Icon(Icons.close, size: 18,color: Colors.black,)),
+                    //   onPressed: () => Navigator.pop(context),
+                    // ),
                   ],
                 ),
                 const SizedBox(height: 10),
@@ -332,7 +449,7 @@ void showBuildingNameBottomSheet(BuildContext context,String route,String region
                       },
                       decoration: InputDecoration(
                         contentPadding: const EdgeInsets.symmetric(vertical: 5),
-                        hintText: "Select or Add Building",
+                        hintText: "Search Buildings",
                         prefixIcon: const Icon(Icons.search),
                         suffixIcon:  searchController.text.isNotEmpty
                             ? IconButton(
@@ -349,6 +466,7 @@ void showBuildingNameBottomSheet(BuildContext context,String route,String region
                             setState(() {
                               searchController.clear();
                               provider.enquiryCustomerBuildingNameCt.clear();
+                              provider.enquiryCustomerBuildingNumberCt.clear();
                               provider.filteredBuildingsList = List.from(provider.buildingsList);
                             });
                           },
@@ -361,21 +479,48 @@ void showBuildingNameBottomSheet(BuildContext context,String route,String region
                     );
                   }
                 ),
-                const SizedBox(height: 10),
+
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    vertical: 15,
+                    horizontal: 10,
+                  ),
+                  child: InkWell(
+                    onTap: (){
+                      finish(context);
+                      addNewBuildingBottomSheet(context,route,region,formKey);
+
+                    },
+                    child: Row(
+                      children: [
+                        const Icon(Icons.add, size: 20,color:blue3F9D,),
+                        Text(
+                          " Add New Building",
+                          style:GoogleFonts.poppins(
+                            fontSize: 15,fontWeight: FontWeight.w500,color: blue3F9D
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
                 Expanded(
                   child:Consumer<SalesExecutiveProvider>(
                       builder: (context125,provider,child) {
-                      return ListView.separated(
+                      return  provider.filteredBuildingsList.isNotEmpty?
+                        ListView.separated(
                         itemCount: provider.filteredBuildingsList.length,
                         separatorBuilder: (_, index) => const Divider(height: 1),
                         itemBuilder: (_, index) {
                           bool isSelected = selectedIndex == index;
+                          var item=provider.filteredBuildingsList[index];
                           return InkWell(
                             onTap: () {
                               setState(() {
                                 selectedIndex = index;
-                                provider.setBuildingName(provider.filteredBuildingsList[index].buildingName);
+                                provider.setBuildingName(item.buildingName,item.buildingId,item.buildingNumber,item.section);
                               });
+                              finish(context);
                             },
                             child: Container(
                               color: isSelected ? blueDBF3 : Colors.transparent,
@@ -385,132 +530,26 @@ void showBuildingNameBottomSheet(BuildContext context,String route,String region
                                   horizontal: 10,
                                 ),
                                 child: Text(
-                                  "${provider.filteredBuildingsList[index].buildingName} - No:${provider.filteredBuildingsList[index].buildingNumber}",
+                                  "${item.buildingName} - No:${item.buildingNumber}",
                                   style: const TextStyle(fontSize: 15,fontFamily: "Poppins",),
                                 ),
                               ),
                             ),
                           );
                         },
-                      );
+                      ):
+                        Padding(
+                        padding: const EdgeInsets.only(top: 80),
+                        child: Text_Widget(
+                        text: "No Data found !!!",
+                        fontSize: font14,
+                        fontweight: wt500,
+                        color: Colors.grey,
+                        ),
+                        );
                     }
                   ),
                 ),
-
-                Padding(
-                  padding: const EdgeInsets.symmetric(
-                    vertical: 10,
-                    horizontal: 16,
-                  ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      OutlinedButton(
-                        onPressed: () => Navigator.pop(context),
-                        style: OutlinedButton.styleFrom(
-                          padding: const EdgeInsets.symmetric(
-                            vertical: 10,
-                            horizontal: 40,
-                          ),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(50),
-                            side: const BorderSide(color: violet3F9D),
-                          ),
-                        ),
-                        child: const Text(
-                          "Back",
-                          style: TextStyle(
-                            color: violet3F9D,
-                            fontSize: 14,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ),
-                      Consumer<SalesExecutiveProvider>(
-                          builder: (context12,provider,child) {
-                          return ElevatedButton(
-                            onPressed: () {
-                              if( provider.enquiryCustomerBuildingNameCt.text.isNotEmpty||searchController.text.isNotEmpty){
-                                if(searchController.text.isNotEmpty&&provider.enquiryCustomerBuildingNameCt.text.isEmpty){
-                                  bool containsBuildingName= provider.filteredBuildingsList.any((location) => location.buildingName ==  searchController.text,);
-                                  if(!containsBuildingName){
-                                    provider.setBuildingName(searchController.text);
-                                  }else{
-                                    ScaffoldMessenger.of(context).clearSnackBars();
-                                    final screenHeight = MediaQuery.of(context).size.height;
-                                    final safeBottomMargin = screenHeight * 0.8;
-                                    ScaffoldMessenger.of(context).showSnackBar(
-                                      SnackBar(
-                                        duration: const Duration(seconds: 3),
-                                        content: const Text(
-                                          'Building already exists',
-                                          style: TextStyle(fontSize: 15),
-                                        ),
-                                        backgroundColor: Colors.red,
-                                        dismissDirection: DismissDirection.up,
-                                        behavior: SnackBarBehavior.floating,
-                                        margin: EdgeInsets.only(
-                                          bottom: safeBottomMargin,
-                                          left: 10,
-                                          right: 10,
-                                        ),
-                                      ),
-                                    );
-                                  }
-                                }else{
-                                  if(searchController.text.isNotEmpty){
-                               provider.setBuildingName(searchController.text);
-                                  }
-                                  finish(context);
-                                }
-                              }else{
-                                ScaffoldMessenger.of(context).clearSnackBars();
-                                final screenHeight = MediaQuery.of(context).size.height;
-                                final safeBottomMargin = screenHeight * 0.8;
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  SnackBar(
-                                    duration: const Duration(seconds: 3),
-                                    content: const Text(
-                                      'Please select or add Building name ',
-                                      style: TextStyle(fontSize: 15),
-                                    ),
-                                    backgroundColor: Colors.red,
-                                    dismissDirection: DismissDirection.up,
-                                    behavior: SnackBarBehavior.floating,
-                                    margin: EdgeInsets.only(
-                                      bottom: safeBottomMargin,
-                                      left: 10,
-                                      right: 10,
-                                    ),
-                                  ),
-                                );
-                              }
-                              },
-                            style: ElevatedButton.styleFrom(
-                              padding: const EdgeInsets.symmetric(
-                                vertical: 10,
-                                horizontal: 35,
-                              ),
-                              backgroundColor: violet3F9D,
-                              foregroundColor: Colors.white,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(50),
-                              ),
-                            ),
-                            child: const Text(
-                              "Continue",
-                              style: TextStyle(
-                                color: Colors.white,
-                                fontSize: 14,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          );
-                        }
-                      ),
-                    ],
-                  ),
-                )
               ],
             ),
           ),
@@ -520,7 +559,265 @@ void showBuildingNameBottomSheet(BuildContext context,String route,String region
   );
 }
 
-void showCurrentSupplierBottomSheet(BuildContext context,String route,String region,String supplierController) {
+void addNewBuildingBottomSheet(BuildContext context,String route,String region,GlobalKey<FormState> formKey) {
+  TextEditingController searchController = TextEditingController();
+  var height = MediaQuery.of(context).size.height;
+  var width = MediaQuery.of(context).size.width;
+
+  // searchController.text=buildingNameController;
+   showModalBottomSheet(
+    context: context,
+    isScrollControlled: true,
+    backgroundColor: Colors.transparent,
+    barrierColor: Colors.black54,
+    builder: (context) {
+      return StatefulBuilder(builder: (context58, setState) {
+        return Container(
+          width: MediaQuery.of(context).size.width,
+          height: MediaQuery.of(context).size.height * 0.8,
+          alignment: Alignment.topCenter,
+          decoration: const BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.only(
+              left: 16,
+              right: 16,
+              top: 15,
+            ),
+            child: Form(
+              key: formKey,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Padding(
+                        padding: EdgeInsets.only(left: 8.0),
+                        child: Text(
+                          "Add New Building",
+                          style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
+                          textAlign: TextAlign.center,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  Consumer<SalesExecutiveProvider>(
+                      builder: (context12,provider,child) {
+                        return Padding(
+                          padding: const EdgeInsets.symmetric(),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Padding(
+                                padding: const EdgeInsets.only(left: 10.0),
+                                child: Row(
+                                  children: [
+                                    Text(
+                                      'Building Name',
+                                      style: GoogleFonts.plusJakartaSans(
+                                          textStyle: TextStyle(
+                                              color: cl3333,
+                                              fontSize: 12,
+                                              fontWeight: wt400)),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              const SizedBox(
+                                height: 2,
+                              ),
+                              TextFormField(
+                                controller: searchController,
+                                style: GoogleFonts.poppins(
+                                    textStyle: const TextStyle(
+                                        color: cl3333,
+                                        fontSize: 14,
+                                        fontWeight: FontWeight.w500)),
+                                maxLines: 1,
+                                keyboardType:  TextInputType.name,
+                                inputFormatters: [
+                                  CapitalizeFirstLetterFormatter(),
+                                ],
+                                decoration: InputDecoration(
+                                  contentPadding: const EdgeInsets.symmetric(vertical: 1, horizontal: 10),
+                                  hintText: "Building Name",
+                                  border: const OutlineInputBorder(
+                                    borderSide: BorderSide(color: clB4B4B4),
+                                    borderRadius:
+                                    BorderRadius.all(Radius.circular(10)),
+                                  ),
+                                  enabledBorder: const OutlineInputBorder(
+                                    borderSide: BorderSide(color: clB4B4B4),
+                                    borderRadius:
+                                    BorderRadius.all(Radius.circular(10)),
+                                  ),
+                                  disabledBorder: const OutlineInputBorder(
+                                    borderSide: BorderSide(color: clB4B4B4),
+                                    borderRadius:
+                                    BorderRadius.all(Radius.circular(10)),
+                                  ),
+                                  focusedBorder: const OutlineInputBorder(
+                                    borderRadius:
+                                    BorderRadius.all(Radius.circular(10.0)),
+                                  ),
+                                  hintStyle: TextStyle(fontSize: 12, fontWeight: wt400, color: grey9B9B),
+                                ),
+                                validator: (value){
+                                  if (value == null || value.isEmpty) {
+                                    if (provider.enquiryCustomerBuildingNameCt.text.isEmpty) {
+                                      return 'Please add Building name';
+                                    }
+                                  } else {
+                                    bool containsBuildingName = provider.filteredBuildingsList.any(
+                                          (location) => location.buildingName.toLowerCase() == value.toLowerCase(),
+                                    );
+                                    if (containsBuildingName) {
+                                      return 'Building already exists';
+                                    }
+                                  }
+                                  return null;
+                              },
+
+                              ),
+
+                              const SizedBox(
+                                height: 15,
+                              ),
+                              DropdownButtonFormField<String>(
+                                dropdownColor: Colors.white,
+                                padding: const EdgeInsets.symmetric(horizontal: 15),
+                                decoration: InputDecoration(
+                                  contentPadding: const EdgeInsets.symmetric(vertical: 1, horizontal: 10),
+                                  hintText: "Building Section",
+                                  hintStyle: TextStyle(fontSize: 12, fontWeight: wt400, color: grey9B9B),
+                                  border: const OutlineInputBorder(
+                                    borderSide: BorderSide(color: clB4B4B4),
+                                    borderRadius: BorderRadius.all(Radius.circular(10)),
+                                  ),
+                                  enabledBorder: const OutlineInputBorder(
+                                    borderSide: BorderSide(color: clB4B4B4),
+                                    borderRadius: BorderRadius.all(Radius.circular(10)),
+                                  ),
+                                  disabledBorder: const OutlineInputBorder(
+                                    borderSide: BorderSide(color: clB4B4B4),
+                                    borderRadius: BorderRadius.all(Radius.circular(10)),
+                                  ),
+                                  focusedBorder: const OutlineInputBorder(
+                                    borderRadius: BorderRadius.all(Radius.circular(10.0)),
+                                  ),
+                                ),
+                                style: GoogleFonts.poppins(
+                                  textStyle: const TextStyle(
+                                    color: cl3333,
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w500,
+                                  ),
+                                ),
+                                items: const [
+                                  DropdownMenuItem(value: 'Section A', child: Text('Section A')),
+                                  DropdownMenuItem(value: 'Section B', child: Text('Section B')),
+                                ],
+                                onChanged: (value) {
+                                  setState(() {
+                                    provider.enquiryCustomerBuildingSectionCt.text = value!;
+                                    // enquiryCustomerBuildingSectionCt.text=
+                                  });
+                                },
+                                validator: (value) {
+                                  if (value == null || value.isEmpty) {
+                                    return 'Please add Building Section';
+                                  }
+                                  return null;
+                                },
+                              ),
+
+                            ],
+                          ),
+                        );
+                      }
+                  ),
+                  const SizedBox(height: 30),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Expanded(
+                        child: InkWell(
+                          onTap: () => Navigator.pop(context),
+                          child: Container(
+                            // width: width*.42,
+                            height: 45,
+                            alignment: Alignment.center,
+                            decoration: BoxDecoration(
+                              border: Border.all(color: Colors.black54),
+                              borderRadius: BorderRadius.circular(30)
+                            ),
+                            child: const Text(
+                              "Close",
+                              style: TextStyle(
+                                color: Colors.black,
+                                fontSize: 14,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 5,),
+                      Consumer<SalesExecutiveProvider>(
+                          builder: (context12,provider,child) {
+                          return Expanded(
+                            child: InkWell(
+                              onTap: () {
+                                if (formKey.currentState != null && formKey.currentState!.validate()) {
+                                  if (searchController.text.isNotEmpty) {
+                                    provider.setBuildingName(searchController.text,'','',provider.enquiryCustomerBuildingSectionCt.text);
+                                    finish(context);
+                                    // finish(context);
+                                  }
+
+                                }
+                              },
+                              child: Container(
+                                width: width*.42,
+                                height: 45,
+                                alignment: Alignment.center,
+                                decoration: BoxDecoration(
+                                color: violet3F9D,borderRadius: BorderRadius.circular(30)
+                              ),
+                                child: const Text(
+                                  "Add",
+                                  style: TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          );
+                        }
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 15),
+                ],
+              ),
+            ),
+          ),
+        );
+      });
+    },
+  );
+}
+
+
+void showCurrentSupplierBottomSheet(BuildContext context,String route,String region,String supplierController,GlobalKey<FormState> formKey) {
   TextEditingController searchController = TextEditingController();
    searchController.text=supplierController;
   int? selectedIndex;
@@ -546,31 +843,19 @@ void showCurrentSupplierBottomSheet(BuildContext context,String route,String reg
             ),
             child: Column(
               children: [
-                Row(
+                const Row(
                   crossAxisAlignment: CrossAxisAlignment.center,
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  mainAxisAlignment: MainAxisAlignment.start,
                   children: [
-                    const Padding(
+                    Padding(
                       padding: EdgeInsets.only(left: 8.0),
                       child: Text(
-                        "Select or Current Supplier",
+                        "Select or Add Current Supplier",
                         style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                         textAlign: TextAlign.center,
                       ),
                     ),
 
-                    IconButton(
-                      icon: Container(
-                          height: 23,
-                          width: 23,
-                          decoration: BoxDecoration(
-                              color: Colors.white,
-                              shape: BoxShape.circle,
-                              border: Border.all(color: Colors.black,)
-                          ),
-                          child: const Icon(Icons.close, size: 18,color: Colors.black,)),
-                      onPressed: () => Navigator.pop(context),
-                    ),
                   ],
                 ),
                 const SizedBox(height: 10),
@@ -588,7 +873,7 @@ void showCurrentSupplierBottomSheet(BuildContext context,String route,String reg
                       },
                       decoration: InputDecoration(
                         contentPadding: const EdgeInsets.symmetric(vertical: 5),
-                        hintText: "Select or Current Supplier",
+                        hintText: "Select Current Supplier",
                         prefixIcon: const Icon(Icons.search),
                         suffixIcon:  searchController.text.isNotEmpty
                             ? IconButton(
@@ -616,21 +901,46 @@ void showCurrentSupplierBottomSheet(BuildContext context,String route,String reg
                     );
                   }
                 ),
-                const SizedBox(height: 10),
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    vertical: 15,
+                    horizontal: 10,
+                  ),
+                  child: InkWell(
+                    onTap: (){
+                      finish(context);
+                      addNewSupplierBottomSheet(context,route,region,formKey);
+                    },
+                    child: Row(
+                      children: [
+                        const Icon(Icons.add, size: 20,color:blue3F9D,),
+                        Text(
+                          " Add New Current Supplier",
+                          style:GoogleFonts.poppins(
+                              fontSize: 15,fontWeight: FontWeight.w500,color: blue3F9D
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
                 Expanded(
                   child:Consumer<SalesExecutiveProvider>(
                       builder: (context125,provider,child) {
-                      return ListView.separated(
+                      return  provider.filteredCurrentSupplierList.isNotEmpty?
+                        ListView.separated(
                         itemCount: provider.filteredCurrentSupplierList.length,
                         separatorBuilder: (_, index) => const Divider(height: 1),
                         itemBuilder: (_, index) {
+                          var item=provider.filteredCurrentSupplierList[index];
                           bool isSelected = selectedIndex == index;
                           return InkWell(
                             onTap: () {
                               setState(() {
                                 selectedIndex = index;
-                                provider.setCurrentSupplier(provider.filteredCurrentSupplierList[index].supplierName);
+                                provider.setCurrentSupplier(item.supplierName);
                               });
+                              finish(context);
                             },
                             child: Container(
                               color: isSelected ? blueDBF3 : Colors.transparent,
@@ -640,132 +950,26 @@ void showCurrentSupplierBottomSheet(BuildContext context,String route,String reg
                                   horizontal: 10,
                                 ),
                                 child: Text(
-                                  provider.filteredCurrentSupplierList[index].supplierName,
+                                  item.supplierName,
                                   style: const TextStyle(fontSize: 15,fontFamily: "Poppins",),
                                 ),
                               ),
                             ),
                           );
                         },
+                      ):Padding(
+                        padding: const EdgeInsets.only(top: 80),
+                        child: Text_Widget(
+                          text: "No Data found !!!",
+                          fontSize: font14,
+                          fontweight: wt500,
+                          color: Colors.grey,
+                        ),
                       );
                     }
                   ),
                 ),
 
-                Padding(
-                  padding: const EdgeInsets.symmetric(
-                    vertical: 10,
-                    horizontal: 16,
-                  ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      OutlinedButton(
-                        onPressed: () => Navigator.pop(context),
-                        style: OutlinedButton.styleFrom(
-                          padding: const EdgeInsets.symmetric(
-                            vertical: 10,
-                            horizontal: 40,
-                          ),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(50),
-                            side: const BorderSide(color: violet3F9D),
-                          ),
-                        ),
-                        child: const Text(
-                          "Back",
-                          style: TextStyle(
-                            color: violet3F9D,
-                            fontSize: 14,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ),
-                      Consumer<SalesExecutiveProvider>(
-                          builder: (context12,provider,child) {
-                          return ElevatedButton(
-                            onPressed: () {
-                              if( provider.enquiryCustomerCurrentSupplierCt.text.isNotEmpty||searchController.text.isNotEmpty){
-                                if(searchController.text.isNotEmpty&&provider.enquiryCustomerCurrentSupplierCt.text.isEmpty){
-                                  bool containsBuildingName= provider.filteredCurrentSupplierList.any((location) => location.supplierName ==  searchController.text,);
-                                  if(!containsBuildingName){
-                                    provider.setCurrentSupplier(searchController.text);
-                                  }else{
-                                    ScaffoldMessenger.of(context).clearSnackBars();
-                                    final screenHeight = MediaQuery.of(context).size.height;
-                                    final safeBottomMargin = screenHeight * 0.8;
-                                    ScaffoldMessenger.of(context).showSnackBar(
-                                      SnackBar(
-                                        duration: const Duration(seconds: 3),
-                                        content: const Text(
-                                            'Building already exists',
-                                          style: TextStyle(fontSize: 15),
-                                        ),
-                                        backgroundColor: Colors.red,
-                                        dismissDirection: DismissDirection.up,
-                                        behavior: SnackBarBehavior.floating,
-                                        margin: EdgeInsets.only(
-                                          bottom: safeBottomMargin,
-                                          left: 10,
-                                          right: 10,
-                                        ),
-                                      ),
-                                    );
-                                  }
-                                }else{
-                                  if(searchController.text.isNotEmpty){
-                               provider.setCurrentSupplier(searchController.text);
-                                  }
-                                  finish(context);
-                                }
-                              }else{
-                                ScaffoldMessenger.of(context).clearSnackBars();
-                                final screenHeight = MediaQuery.of(context).size.height;
-                                final safeBottomMargin = screenHeight * 0.8;
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  SnackBar(
-                                    duration: const Duration(seconds: 3),
-                                    content: const Text(
-                                      'Please select or add Building name ',
-                                      style: TextStyle(fontSize: 15),
-                                    ),
-                                    backgroundColor: Colors.red,
-                                    dismissDirection: DismissDirection.up,
-                                    behavior: SnackBarBehavior.floating,
-                                    margin: EdgeInsets.only(
-                                      bottom: safeBottomMargin,
-                                      left: 10,
-                                      right: 10,
-                                    ),
-                                  ),
-                                );
-                              }
-                              },
-                            style: ElevatedButton.styleFrom(
-                              padding: const EdgeInsets.symmetric(
-                                vertical: 10,
-                                horizontal: 35,
-                              ),
-                              backgroundColor: violet3F9D,
-                              foregroundColor: Colors.white,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(50),
-                              ),
-                            ),
-                            child: const Text(
-                              "Continue",
-                              style: TextStyle(
-                                color: Colors.white,
-                                fontSize: 14,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          );
-                        }
-                      ),
-                    ],
-                  ),
-                )
               ],
             ),
           ),
@@ -774,12 +978,10 @@ void showCurrentSupplierBottomSheet(BuildContext context,String route,String reg
     },
   );
 }
-
-void showWeekBottomSheet(BuildContext context,String weekController) {
+void addNewSupplierBottomSheet(BuildContext context,String route,String region,GlobalKey<FormState> formKey) {
   TextEditingController searchController = TextEditingController();
-   searchController.text=weekController;
-
-  int? selectedIndex;
+  var height = MediaQuery.of(context).size.height;
+  var width = MediaQuery.of(context).size.width;
 
   showModalBottomSheet(
     context: context,
@@ -787,10 +989,315 @@ void showWeekBottomSheet(BuildContext context,String weekController) {
     backgroundColor: Colors.transparent,
     barrierColor: Colors.black54,
     builder: (context) {
+      return Padding(
+        padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
+        child: StatefulBuilder(builder: (context56, setState) {
+          return Container(
+            width: MediaQuery.of(context).size.width,
+            decoration: const BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.only(
+                left: 16,
+                right: 16,
+                top: 15,
+              ),
+              child: Form(
+                key: formKey,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const Row(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Padding(
+                          padding: EdgeInsets.only(left: 8.0),
+                          child: Text(
+                            "Add New Current Supplier",
+                            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
+                            textAlign: TextAlign.center,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 10),
+                    Consumer<SalesExecutiveProvider>(
+                        builder: (context12,provider,child) {
+                          return Padding(
+                            padding: const EdgeInsets.symmetric(),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Padding(
+                                  padding: const EdgeInsets.only(left: 10.0),
+                                  child: Row(
+                                    children: [
+                                      Text(
+                                        'Current Supplier',
+                                        style: GoogleFonts.plusJakartaSans(
+                                            textStyle: TextStyle(
+                                                color: cl3333,
+                                                fontSize: 12,
+                                                fontWeight: wt400)),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                const SizedBox(
+                                  height: 2,
+                                ),
+                                TextFormField(
+                                  controller: searchController,
+                                  style: GoogleFonts.poppins(
+                                      textStyle: const TextStyle(
+                                          color: cl3333,
+                                          fontSize: 14,
+                                          fontWeight: FontWeight.w500)),
+                                  maxLines: 1,
+                                  keyboardType:  TextInputType.name,
+                                  inputFormatters: [
+                                    CapitalizeFirstLetterFormatter(),
+                                  ],
+                                  decoration: InputDecoration(
+                                    contentPadding: const EdgeInsets.symmetric(vertical: 1, horizontal: 10),
+                                    hintText: "Current Supplier",
+                                    border: const OutlineInputBorder(
+                                      borderSide: BorderSide(color: clB4B4B4),
+                                      borderRadius:
+                                      BorderRadius.all(Radius.circular(10)),
+                                    ),
+                                    enabledBorder: const OutlineInputBorder(
+                                      borderSide: BorderSide(color: clB4B4B4),
+                                      borderRadius:
+                                      BorderRadius.all(Radius.circular(10)),
+                                    ),
+                                    disabledBorder: const OutlineInputBorder(
+                                      borderSide: BorderSide(color: clB4B4B4),
+                                      borderRadius:
+                                      BorderRadius.all(Radius.circular(10)),
+                                    ),
+                                    focusedBorder: const OutlineInputBorder(
+                                      borderRadius:
+                                      BorderRadius.all(Radius.circular(10.0)),
+                                    ),
+                                    hintStyle: TextStyle(fontSize: 12, fontWeight: wt400, color: grey9B9B),
+                                  ),
+                                  validator: (value){
+                                    if (value == null || value.isEmpty) {
+                                      if (provider.enquiryCustomerCurrentSupplierCt.text.isEmpty) {
+                                        return 'Please add current supplier';
+                                      }
+                                    } else {
+                                      bool containsSupplierName= provider.filteredCurrentSupplierList.any((location) =>
+                                      location.supplierName.toLowerCase() == value.toLowerCase(),);
+                                      if (containsSupplierName) {
+                                        return 'Current supplier already exists';
+                                      }
+                                    }
+                                    return null;
+                                  },
+
+                                ),
+                              ],
+                            ),
+                          );
+                        }
+                    ),
+                    const SizedBox(height: 20),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Expanded(
+                          child: InkWell(
+                            onTap: () => Navigator.pop(context),
+                            child: Container(
+                              // width: width*.42,
+                              height: 45,
+                              alignment: Alignment.center,
+                              decoration: BoxDecoration(
+                                  border: Border.all(color: Colors.black54),
+                                  borderRadius: BorderRadius.circular(30)
+                              ),
+                              child: const Text(
+                                "Close",
+                                style: TextStyle(
+                                  color: Colors.black,
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 5,),
+                        Consumer<SalesExecutiveProvider>(
+                            builder: (context12,provider,child) {
+                              return Expanded(
+                                child: InkWell(
+                                  onTap: () {
+                                    if (formKey.currentState!.validate()) {
+                                      provider.setCurrentSupplier(searchController.text);
+                                      finish(context);
+                                      // finish(context);
+                                    }
+                                  },
+                                  child: Container(
+                                    width: width*.42,
+                                    height: 45,
+                                    alignment: Alignment.center,
+                                    decoration: BoxDecoration(
+                                        color: violet3F9D,borderRadius: BorderRadius.circular(30)
+                                    ),
+                                    child: const Text(
+                                      "Add",
+                                      style: TextStyle(
+                                        color: Colors.white,
+                                        fontSize: 14,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              );
+                            }
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 15),
+                  ],
+                ),
+              ),
+            ),
+          );
+        }),
+      );
+    },
+  );
+}
+
+// void showWeekBottomSheet(BuildContext context,String weekController) {
+//   TextEditingController searchController = TextEditingController();
+//    searchController.text=weekController;
+//
+//   int? selectedIndex;
+//
+//   showModalBottomSheet(
+//     context: context,
+//     isScrollControlled: true,
+//     backgroundColor: Colors.transparent,
+//     barrierColor: Colors.black54,
+//     builder: (context) {
+//       return StatefulBuilder(builder: (context56, setState) {
+//         return Container(
+//           width: MediaQuery.of(context).size.width,
+//           height: MediaQuery.of(context).size.height * 0.47,
+//           decoration: const BoxDecoration(
+//             color: Colors.white,
+//             borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+//           ),
+//           child: Padding(
+//             padding: const EdgeInsets.only(
+//               left: 16,
+//               right: 16,
+//               top: 15,
+//             ),
+//             child: Column(
+//               children: [
+//                 Row(
+//                   crossAxisAlignment: CrossAxisAlignment.center,
+//                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
+//                   children: [
+//                     const Padding(
+//                       padding: EdgeInsets.only(left: 8.0),
+//                       child: Text(
+//                         "Select delivery day",
+//                         style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+//                         textAlign: TextAlign.center,
+//                       ),
+//                     ),
+//
+//                     IconButton(
+//                       icon: Container(
+//                           height: 23,
+//                           width: 23,
+//                           decoration: BoxDecoration(
+//                               color: Colors.white,
+//                               shape: BoxShape.circle,
+//                               border: Border.all(color: Colors.black,)
+//                           ),
+//                           child: const Icon(Icons.close, size: 18,color: Colors.black,)),
+//                       onPressed: () => Navigator.pop(context),
+//                     ),
+//                   ],
+//                 ),
+//
+//                 const SizedBox(height: 10),
+//                 Expanded(
+//                   child:Consumer<SalesExecutiveProvider>(
+//                       builder: (context125,provider,child) {
+//                         return ListView.separated(
+//                           shrinkWrap: true,
+//                           physics: const NeverScrollableScrollPhysics(),
+//                           itemCount: provider.daysOfWeek.length,
+//                           separatorBuilder: (_, index) => const Divider(height: 1),
+//                           itemBuilder: (_, index) {
+//                             bool isSelected = selectedIndex == index;
+//                             return InkWell(
+//                               onTap: () {
+//                                 setState(() {
+//                                   selectedIndex = index;
+//                                   provider.pickWeek(provider.daysOfWeek[index]);
+//                                   finish(context);
+//
+//                                 });
+//                               },
+//                               child: Container(
+//                                 color: isSelected ? blueDBF3 : Colors.transparent,
+//                                 child: Padding(
+//                                   padding: const EdgeInsets.symmetric(
+//                                     vertical: 10,
+//                                     horizontal: 10,
+//                                   ),
+//                                   child: Text(
+//                                     provider.daysOfWeek[index],
+//                                     style: const TextStyle(fontSize: 15,fontFamily: "Poppins",),
+//                                   ),
+//                                 ),
+//                               ),
+//                             );
+//                           },
+//                         );
+//                       }
+//                   ),
+//                 ),
+//               ],
+//             ),
+//           ),
+//         );
+//       });
+//     },
+//   );
+// }
+
+void showWeekBottomSheet(BuildContext context, String weekController) {
+  TextEditingController searchController = TextEditingController();
+  searchController.text = weekController;
+
+  int? selectedIndex;
+
+  showModalBottomSheet(
+    context: context,
+    backgroundColor: Colors.transparent,
+    barrierColor: Colors.black54,
+    builder: (context) {
       return StatefulBuilder(builder: (context56, setState) {
         return Container(
           width: MediaQuery.of(context).size.width,
-          height: MediaQuery.of(context).size.height * 0.47,
+          height: MediaQuery.of(context).size.height * 0.51,
           decoration: const BoxDecoration(
             color: Colors.white,
             borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
@@ -815,7 +1322,6 @@ void showWeekBottomSheet(BuildContext context,String weekController) {
                         textAlign: TextAlign.center,
                       ),
                     ),
-
                     IconButton(
                       icon: Container(
                           height: 23,
@@ -823,22 +1329,20 @@ void showWeekBottomSheet(BuildContext context,String weekController) {
                           decoration: BoxDecoration(
                               color: Colors.white,
                               shape: BoxShape.circle,
-                              border: Border.all(color: Colors.black,)
-                          ),
-                          child: const Icon(Icons.close, size: 18,color: Colors.black,)),
+                              border: Border.all(color: Colors.black)),
+                          child: const Icon(Icons.close, size: 18, color: Colors.black)),
                       onPressed: () => Navigator.pop(context),
                     ),
                   ],
                 ),
-
                 const SizedBox(height: 10),
                 Expanded(
-                  child:Consumer<SalesExecutiveProvider>(
-                      builder: (context125,provider,child) {
+                  child: Consumer<SalesExecutiveProvider>(
+                      builder: (context125, provider, child) {
                         return ListView.separated(
                           shrinkWrap: true,
                           physics: const NeverScrollableScrollPhysics(),
-                          itemCount: provider.daysOfWeek.length,
+                          itemCount: provider.deliveryDayList.length,
                           separatorBuilder: (_, index) => const Divider(height: 1),
                           itemBuilder: (_, index) {
                             bool isSelected = selectedIndex == index;
@@ -846,29 +1350,30 @@ void showWeekBottomSheet(BuildContext context,String weekController) {
                               onTap: () {
                                 setState(() {
                                   selectedIndex = index;
-                                  provider.pickWeek(provider.daysOfWeek[index]);
-                                  finish(context);
-
+                                  provider.pickWeekkk(provider.deliveryDayList[index]);
+                                  Navigator.pop(context);
                                 });
                               },
                               child: Container(
-                                color: isSelected ? blueDBF3 : Colors.transparent,
+                                color: isSelected ? Colors.blue.withOpacity(0.1) : Colors.transparent, // Replaced blueDBF3 with a fallback color
                                 child: Padding(
                                   padding: const EdgeInsets.symmetric(
                                     vertical: 10,
                                     horizontal: 10,
                                   ),
                                   child: Text(
-                                    provider.daysOfWeek[index],
-                                    style: const TextStyle(fontSize: 15,fontFamily: "Poppins",),
+                                    provider.deliveryDayList[index].day,
+                                    style: const TextStyle(
+                                      fontSize: 15,
+                                      fontFamily: "Poppins",
+                                    ),
                                   ),
                                 ),
                               ),
                             );
                           },
                         );
-                      }
-                  ),
+                      }),
                 ),
               ],
             ),
@@ -878,3 +1383,4 @@ void showWeekBottomSheet(BuildContext context,String weekController) {
     },
   );
 }
+

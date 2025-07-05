@@ -2,6 +2,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
+import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Salesman/views/salesReportScreen.dart/penaltyScreen.dart';
 import 'package:riviere/Modules/Salesman/views/salesReportScreen.dart/saleByOfflineCouponScreen.dart';
 import 'package:riviere/Modules/Salesman/views/salesReportScreen.dart/saleByOnlineCouponScreen.dart';
@@ -15,6 +16,8 @@ import '../../../../Constants/myColors.dart';
 import '../../../../Widgets/calendarTextfield_Widget.dart';
 import '../../../../Widgets/containerWidgets/container_Widget.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../controllers/saleReportScreenController.dart';
+import '../../controllers/salesManProvider.dart';
 import '../../controllers/salesmanHomeScreenController.dart';
 import '../homeScreen/widgets/DigitalCouponSaleDetailsScreen.dart';
 import 'companyAdjustment.dart';
@@ -23,111 +26,190 @@ import 'coupon_book_sale_screen.dart';
 import 'maintenance_charge_screen.dart';
 
 class salesReport_dashboardScreen extends StatelessWidget {
-  const salesReport_dashboardScreen({super.key});
+  String route,userId,fromWhere;
+   salesReport_dashboardScreen({super.key,required this.route,required this.userId,required this.fromWhere});
 
   @override
   Widget build(BuildContext context) {
     var height =MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
 
-    // TextEditingController datePickerController = TextEditingController();
-    //
-    // void onTapFunction(BuildContext context) async {
-    //   DateTime? pickedDate = await showDatePicker(
-    //     context: context,
-    //     lastDate: DateTime.now(),
-    //     firstDate: DateTime(2015),
-    //     initialDate: DateTime.now(),
-    //   );
-    //
-    //   if (pickedDate != null) {
-    //     datePickerController.text = DateFormat('dd-MM-yyyy').format(pickedDate);
-    //   }
-    // }
     return Column(
       children: [
+        fromWhere != "SALES_MANAGER" ?
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal:15),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+            children: [
+             Expanded(
+                flex: 1,
+                    child: Container(
+                                  height:height/17.5,
+                                  // width: width/2.2,
+                                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(14),
+                    color:whiteFFFF,
+                                  ),
+                                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text_Widget(text: 'Route No :',
+                          fontSize: font13,
+                      fontweight: wt600,
+                       color: blue3F9D,),
+                      Text_Widget(text:route, fontSize: font12,
+                        fontweight: wt600,
+                      color: blue3F9D,)
+                    ],
+                                  ),
+                                ),
+                  ),
+              const SizedBox(width: 10,),
+              Consumer<SaleReportScreenProvider>(
+                  builder: (context23,reportPro,child) {
+                  return Expanded(
+                    flex: 1,
+                    child: InkWell(
+                      onTap: (){
+                        selectDateDialogue(
+                          context: context,
+                          lastDate: DateTime.now(),
+                          firstDate: DateTime(2015),
+                          initialDate:DateTime.now() ,
+                          iconColor: blue3F9D,
+                          onDateSelected: (DateTime selectedDate) async {
+
+                            DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
+                            DateTime endDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59, 999);
+                            reportPro.setSelectedDashboardDate(selectedDate);
+                            reportPro.setDashboardDate(selectedDate);
+                            reportPro.fetchDashboardReportForSalesman(userId,firstDate,endDate);
+
+
+                          },
+                        );
+                      },
+                      child: Container(
+                        padding: const EdgeInsets.only(left: 12,top: 3),
+                        height:height/17.5,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(14),
+                          color:whiteFFFF,
+                        ),
+
+                        child:Row(
+                          mainAxisAlignment:MainAxisAlignment.center,
+                          children: [
+                            Text_Widget(text:reportPro.dashboardDateCt.text.isNotEmpty?reportPro.dashboardDateCt.text:"From Date", fontSize: font13),
+                            const SizedBox(width: 7,),
+                            const Icon(Icons.calendar_month_outlined,color: violet3F9D,)
+                          ],
+                        ),
+
+                      ),
+                    ),
+                  );
+                }
+              ),
+
+            ],
+          ),
+        ):
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceEvenly,
           children: [
-            Container(
-              height:height/17.5,
-              width: width/2.2,
-              padding: const EdgeInsets.symmetric(horizontal: 12),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(14),
-                color:whiteFFFF,
-              ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text_Widget(text: 'Root No :', 
-                      fontSize: font13,
-                  fontweight: wt600,
-                   color: blue3F9D,),
-                  Text_Widget(text: '101 A', fontSize: font12,
-                    fontweight: wt600,
-                  color: blue3F9D,)
-                ],
-              ),
-            ),
-            Container(
-              padding: const EdgeInsets.only(left: 12,top: 4),
-              height:height/17.5,
-              width: width/2.2,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(14),
-                color:whiteFFFF,
-              ),
+            Consumer<SaleReportScreenProvider>(
+                builder: (context23,reportPro,child) {
+                return Expanded(
+                  flex: 1,
+                  child: InkWell(
+                    onTap: (){
+                      selectDateDialogue(
+                        context: context,
+                        lastDate: DateTime.now(),
+                        firstDate: DateTime(2015),
+                        initialDate:DateTime.now() ,
+                        iconColor: blue3F9D,
+                        onDateSelected: (DateTime selectedDate) async {
+                          DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
+                          DateTime endDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59, 999);
+                          reportPro.setDashboardDate(selectedDate);
+                          reportPro.fetchDashboardReportForSalesman(userId,firstDate,endDate);
 
-              child: CalendarTextfield_Widget(
-                label: 'From Date',
-                iconColor: black0000,
-              ),
+                        },
+                      );
+                    },
+                    child: Container(
+                      margin: const EdgeInsets.symmetric(horizontal: 15),
+                      padding: const EdgeInsets.only(left: 15,top: 3,right: 10),
+                      height:height/17.5,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(14),
+                        color:whiteFFFF,
+                      ),
+
+                      child:Row(
+                        mainAxisAlignment:MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text_Widget(text:reportPro.dashboardDateCt.text.isNotEmpty?reportPro.dashboardDateCt.text:"From Date", fontSize: font13),
+                          const SizedBox(width: 7,),
+                          const Icon(Icons.calendar_month_outlined,color: violet3F9D,)
+                        ],
+                      ),
+
+                    ),
+                  ),
+                );
+              }
             ),
+
           ],
         ),
-        const SizedBox(height: 20,),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 8,vertical: 10),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Container(
-                height:height/28.1,
-                width: width/2.29,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(14),
-                  color:greenF1E9,
-                ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text_Widget(text: 'Store Status : ', fontSize: font13),
-                    Text_Widget(text: 'Closed', fontSize: font13,fontweight: wt600,color: greenB315,),
-                  ],
-                ),
-              ),
-              Container(
-                height:height/28.1,
-                width: width/2.1,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(14),
-                  color:greenF1E9,
-                ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text_Widget(text: 'Account Status : ', fontSize: font13),
-                    Text_Widget(text: 'Closed', fontSize: font13,fontweight: wt600,color: greenB315,),
-                  ],
-                ),),
-            ],
-          ),
-        ),
+
+        // Padding(
+        //   padding: const EdgeInsets.symmetric(horizontal: 8,vertical: 10),
+        //   child: Row(
+        //     mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        //     children: [
+        //       Container(
+        //         height:height/28.1,
+        //         width: width/2.29,
+        //         decoration: BoxDecoration(
+        //           borderRadius: BorderRadius.circular(14),
+        //           color:greenF1E9,
+        //         ),
+        //         child: Row(
+        //           mainAxisAlignment: MainAxisAlignment.center,
+        //           children: [
+        //             Text_Widget(text: 'Store Status : ', fontSize: font13),
+        //             Text_Widget(text: 'Closed', fontSize: font13,fontweight: wt600,color: greenB315,),
+        //           ],
+        //         ),
+        //       ),
+        //       Container(
+        //         height:height/28.1,
+        //         width: width/2.1,
+        //         decoration: BoxDecoration(
+        //           borderRadius: BorderRadius.circular(14),
+        //           color:greenF1E9,
+        //         ),
+        //         child: Row(
+        //           mainAxisAlignment: MainAxisAlignment.center,
+        //           children: [
+        //             Text_Widget(text: 'Account Status : ', fontSize: font13),
+        //             Text_Widget(text: 'Closed', fontSize: font13,fontweight: wt600,color: greenB315,),
+        //           ],
+        //         ),),
+        //     ],
+        //   ),
+        // ),
         Container(
-          height:height/8.3,
+          // height:height/8.3,
           width: width/1.1,
-          margin:  const EdgeInsets.only(top: 16,left: 16,right: 16),
+          margin:  const EdgeInsets.only(top: 16,left: 16,right: 16,),
+          padding:  const EdgeInsets.symmetric(vertical: 14,),
           decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(15),
               color:whiteFFFF,
@@ -142,12 +224,17 @@ class salesReport_dashboardScreen extends StatelessWidget {
           Column(
             mainAxisAlignment:MainAxisAlignment.center,
             children: [
-              Text_Widget(text: '1,360 AED',
-                fontSize:font32,
-                fontweight: wt800,
-                color: blue3F9D,
+              Consumer<SaleReportScreenProvider>(
+                builder: (context22,reportPro,child) {
+                  return Text_Widget(text:
+                      "${amountFormat(reportPro.totalSalesAmount)}AED",
+                    fontSize:font32,
+                    fontweight: wt800,
+                    color: blue3F9D,
+                  );
+                }
               ),
-              Text_Widget(text: 'Total Sales Amonut',
+              Text_Widget(text: 'Total Sales Amount',
                 fontSize:font14,
                 fontweight: wt500,
                 color: blue3F9D,
@@ -156,180 +243,265 @@ class salesReport_dashboardScreen extends StatelessWidget {
             ],
           ),
         ),
-        InkWell(
-          onTap: (){
-            Navigator.push(
-              context,
-              MaterialPageRoute(builder: (context) =>salesByCardScreen()),
+        Consumer<SaleReportScreenProvider>(
+            builder: (context22,reportPro,child) {
+              return InkWell(
+                onTap: (){
+
+                  DateTime day = reportPro.selectedDashboardDate ?? DateTime.now();
+                  DateTime firstDate = DateTime(day.year, day.month, day.day);
+                  DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+
+                  // DateTime day = DateTime.now();
+                  // DateTime firstDate = DateTime(day.year, day.month, day.day);
+                  // DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                  reportPro.setSalesByCashDefault(day);
+                  reportPro.paymentByCashListCollapse();
+                  reportPro.fetchSalesByCashForSalesman(userId,firstDate,endDate);
+                  callNext(SalesByCashScreen(userId: userId,), context);
+                },
+                child: Container_Widget(
+                    backgroundColor:orangeE6D2,
+                    title: 'Sales By Cash',
+                    paymentData: "${reportPro.amountFormat(reportPro.totalSalesByCashAmount)}AED",
+                    countData: reportPro.totalSalesByCashAmountCount.toString(),
+                    textColor: orange770A),
+              );
+            }
+        ),
+        Consumer<SaleReportScreenProvider>(
+            builder: (context22,reportPro,child) {
+            return InkWell(
+              onTap: (){
+                // DateTime day = DateTime.now();
+                // DateTime firstDate = DateTime(day.year, day.month, day.day);
+                // DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                DateTime day = reportPro.selectedDashboardDate ?? DateTime.now();
+                DateTime firstDate = DateTime(day.year, day.month, day.day);
+                DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                reportPro.setSalesByCardDefault(day);
+                reportPro.paymentByCardListCollapse();
+               reportPro.fetchSalesByCardForSalesman(userId,firstDate,endDate);
+                callNext(SalesByCardScreenForSalesman(userId: userId,), context);
+              },
+              child: Container_Widget(
+                backgroundColor:greenF0CC,
+                title: 'Sales By Card',
+                paymentData: "${reportPro.amountFormat(reportPro.totalSalesByCardAmount)}AED",
+                countData: reportPro.totalCountByCard.toString(),
+                textColor: green7100),
             );
-          },
-          child: const Container_Widget(
-              backgroundColor:greenF0CC,
-              title: 'Sales By Card',
-              paymentData: '170 AED',
-              countData: '20',
-              textColor: green7100),
+          }
         ),
-        InkWell(
-          onTap:(){
-              Navigator.push(
-               context,
-             MaterialPageRoute(builder: (context) =>salesByCreditScreen()),);},
-          child: const Container_Widget(
-              backgroundColor: blueF1F5,
-              title: 'Sales By Credit',
-              paymentData: '245',
-              countData: '30',
-              textColor: blueAFC2),
-        ),
-        InkWell(
-          onTap:(){
-            Navigator.push(
-              context,
-              MaterialPageRoute(builder: (context) =>saleByOfflineCouponScreen()),);},
+        // InkWell(
+        //   onTap:(){
+        //       Navigator.push(
+        //        context,
+        //      MaterialPageRoute(builder: (context) =>salesByCreditScreen()),);},
+        //   child: const Container_Widget(
+        //       backgroundColor: blueF1F5,
+        //       title: 'Sales By Credit',
+        //       paymentData: '245',
+        //       countData: '30',
+        //       textColor: blueAFC2),
+        // ),
+        Consumer<SaleReportScreenProvider>(
+            builder: (context,sa,_) {
+            return InkWell(
+              onTap:(){
+                // DateTime day = DateTime.now();
+                // DateTime firstDate = DateTime(day.year, day.month, day.day);
+                // DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                DateTime day = sa.selectedDashboardDate ?? DateTime.now();
+                DateTime firstDate = DateTime(day.year, day.month, day.day);
+                DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                // sa.setSalesByCardDefault(day);
+                // sa.paymentByCardListCollapse();
+                sa.fetchCouponsData(userId,firstDate,endDate);
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (context) => saleByOfflineCouponScreen(userId: userId,)),);},
 
-          child: const Container_Widget(
-              backgroundColor:blueE0F4,
-              title: 'Sale By Offline Coupon',
-              paymentData: '170',
-              countData: '20',
-              textColor: blue51C2),
+              child: Container_Widget(
+                  backgroundColor:blueE0F4,
+                  title: 'Sale By Coupon',
+                  paymentData:"${sa.amountFormat(sa.totalSalesCoupon.toDouble())}AED",
+                  countData: sa.totalSalesCouponCount.toString(),
+                  textColor: blue51C2),
+            );
+          }
         ),
-        InkWell(
-          onTap:(){
-            Navigator.push(
-              context,
-              MaterialPageRoute(builder: (context) =>saleByOnlineCouponScreen()),);},
-          child: const Container_Widget(
-              backgroundColor:yellowFFC1,
-              title: 'Sale by Online coupon',
-              paymentData: '340',
-              countData: '40',
-              textColor: yellowB500),
-        ),
-        InkWell(
-          onTap:(){
-            Navigator.push(
-              context,
-              MaterialPageRoute(builder: (context) =>CorporateCustomersScreenSM()),);},
-          child: const Container_Widget(
-              backgroundColor:violetCCF0,
-              title: 'Corporate Customers',
-              paymentData: '170 AED',
-              countData: '20',
-              textColor: violet2E9E),
-        ),
-        InkWell(
-          onTap:(){
-            Navigator.push(
-              context,
-              MaterialPageRoute(builder: (context) =>const MaintenanceChargeScreen()),);},
-          child: const Container_Widget(
-              backgroundColor:greenf8c9,
-              title: 'Maintenance Charge',
-              paymentData: '170 AED',
-              countData: '20',
-              textColor: greenA500),
-        ),
-        InkWell(
-          onTap:(){
-            Navigator.push(
-              context,
-              MaterialPageRoute(builder: (context) => const CouponBookSaleScreen()),);},
-          child: const Container_Widget(
-              backgroundColor:violetC9F8,
-              title: 'Coupon Book Sale',
-              paymentData: '200 AED',
-              countData: '3',
-              textColor: violet13A2),
-        ),
-        InkWell(
-          onTap:(){
-            Navigator.push(
-              context,
-              MaterialPageRoute(builder: (context) =>DigitalCouponSaleDetailsScreen()),);},
-          child: const Container_Widget(
-              backgroundColor:Color(0xffC9E9F8),
-              title: 'Digital Coupon Sale',
-              paymentData: '200 AED',
-              countData: '40',
-              textColor: Color(0xff0078B1)),
-        ),
-        const SizedBox(height: 16,),
-        SizedBox(
-          width: width/1.11,
-          child: Row(
-            children: [
-              Expanded(
-                child: Container(
-                  margin: const EdgeInsets.only(right: 10),
-                  height: 1,
-                  color: greyB2B2,
-                ),
+        // InkWell(
+        //   onTap:(){
+        //     Navigator.push(
+        //       context,
+        //       MaterialPageRoute(builder: (context) =>saleByOnlineCouponScreen()),);},
+        //   child: const Container_Widget(
+        //       backgroundColor:yellowFFC1,
+        //       title: 'Sale by Online coupon',
+        //       paymentData: '340',
+        //       countData: '40',
+        //       textColor: yellowB500),
+        // ),
+        Consumer<SaleReportScreenProvider>(
+            builder: (context22,reportPro,child) {
+              return InkWell(
+                onTap:(){
+                  // DateTime day = DateTime.now();
+                  // DateTime firstDate = DateTime(day.year, day.month, day.day);
+                  // DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                  DateTime day = reportPro.selectedDashboardDate ?? DateTime.now();
+                  DateTime firstDate = DateTime(day.year, day.month, day.day);
+                  DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                  reportPro.setSalesCorporateDateDefault(day);
+                  reportPro.paymentCorporateCollapse();
+                  reportPro.fetchCorporateReportForSalesman(userId,firstDate,endDate);
+             callNext(CorporateCustomersScreenSM(userId: userId,), context);
+                },
+              child: Consumer<SaleReportScreenProvider>(
+                  builder: (context22,reportPro,child) {
+                    return Container_Widget(
+                      backgroundColor:violetCCF0,
+                      title: 'Corporate Customers',
+                      paymentData:"${reportPro.amountFormat(reportPro.totalSalesByCorporateCustomers)}AED",
+                      countData: reportPro.totalSalesByCorporateCustomersCount.toString(),
+                      textColor: violet2E9E);
+                }
               ),
-              Text_Widget(text: 'Cash Payments',
-                fontSize: font14,
-                fontweight: wt600,
-                color: black0000,),
-              Expanded(
-                child: Container(
-                  margin: const EdgeInsets.only(left: 10),
-                  height: 1,
-                  color: greyB2B2,
-                ),
+            );
+          }
+        ),
+        // InkWell(
+        //   onTap:(){
+        //     Navigator.push(
+        //       context,
+        //       MaterialPageRoute(builder: (context) =>const MaintenanceChargeScreen()),);},
+        //   child: const Container_Widget(
+        //       backgroundColor:greenf8c9,
+        //       title: 'Maintenance Charge',
+        //       paymentData: '170 AED',
+        //       countData: '20',
+        //       textColor: greenA500),
+        // ),
+        // InkWell(
+        //   onTap:(){
+        //     Navigator.push(
+        //       context,
+        //       MaterialPageRoute(builder: (context) => const CouponBookSaleScreen()),);},
+        //   child: const Container_Widget(
+        //       backgroundColor:violetC9F8,
+        //       title: 'Coupon Book Sale',
+        //       paymentData: '200 AED',
+        //       countData: '3',
+        //       textColor: violet13A2),
+        // ),
+        // InkWell(
+        //   onTap:(){
+        //     Navigator.push(
+        //       context,
+        //       MaterialPageRoute(builder: (context) =>DigitalCouponSaleDetailsScreen()),);},
+        //   child: const Container_Widget(
+        //       backgroundColor:Color(0xffC9E9F8),
+        //       title: 'Digital Coupon Sale',
+        //       paymentData: '200 AED',
+        //       countData: '40',
+        //       textColor: Color(0xff0078B1)),
+        // ),
+        // const SizedBox(height: 16,),
+        // SizedBox(
+        //   width: width/1.11,
+        //   child: Row(
+        //     children: [
+        //       Expanded(
+        //         child: Container(
+        //           margin: const EdgeInsets.only(right: 10),
+        //           height: 1,
+        //           color: greyB2B2,
+        //         ),
+        //       ),
+        //       Text_Widget(text: 'Cash Payments',
+        //         fontSize: font14,
+        //         fontweight: wt600,
+        //         color: black0000,),
+        //       Expanded(
+        //         child: Container(
+        //           margin: const EdgeInsets.only(left: 10),
+        //           height: 1,
+        //           color: greyB2B2,
+        //         ),
+        //       ),
+        //
+        //     ],
+        //   ),
+        // ),
+        // InkWell(
+        //   onTap:(){
+        //     Navigator.push(
+        //       context,
+        //       MaterialPageRoute(builder: (context) =>SalesByCashScreen()),);},
+        //   child: const Container_Widget(
+        //       backgroundColor:orangeE6D2,
+        //       title: 'Sales By Cash',
+        //       paymentData: '1,360',
+        //       countData: '160',
+        //       textColor: orange770A),
+        // ),
+        Consumer<SaleReportScreenProvider>(
+            builder: (context22,reportPro,child) {
+            return InkWell(
+              onTap:(){
+                // DateTime day = DateTime.now();
+                // DateTime firstDate = DateTime(day.year, day.month, day.day);
+                // DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                DateTime day = reportPro.selectedDashboardDate ?? DateTime.now();
+                DateTime firstDate = DateTime(day.year, day.month, day.day);
+                DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                reportPro.paymentPenaltyCollapse();
+                reportPro.setSalesPenaltyDateDefault(day);
+                reportPro.fetchPenaltyReportForSalesman(userId,firstDate,endDate);
+              callNext(PenaltyScreen(userId:userId,), context);
+                },
+              child: Consumer<SaleReportScreenProvider>(
+                  builder: (context22,reportPro,child) {
+                    return Container_Widget(
+                      backgroundColor:redFCFCF,
+                      title: 'Penalty',
+                      // paymentData: '+85 AED',
+                      paymentData:  "${reportPro.amountFormat(reportPro.totalPenalty)}AED",
+                      countData: reportPro.totalPenaltyCount.toString(),
+                      textColor: redF0000);
+                }
               ),
-
-            ],
-          ),
+            );
+          }
         ),
-        InkWell(
-          onTap:(){
-            Navigator.push(
-              context,
-              MaterialPageRoute(builder: (context) =>SalesByCashScreen()),);},
-          child: const Container_Widget(
-              backgroundColor:orangeE6D2,
-              title: 'Sales By Cash',
-              paymentData: '1,360',
-              countData: '160',
-              textColor: orange770A),
-        ),
-        InkWell(
-          onTap:(){
-            Navigator.push(
-              context,
-              MaterialPageRoute(builder: (context) =>PenaltyScreen()),);},
-          child: const Container_Widget(
-              backgroundColor:redFCFCF,
-              title: 'Penalty',
-              paymentData: '+85 AED',
-              countData: '10',
-              textColor: redF0000),
-        ),
-        InkWell(
-          onTap:(){
-            Navigator.push(
-              context,
-              MaterialPageRoute(builder: (context) => CompanyAdjustmentScreen()),);},
-          child: const Container_Widget(
-              backgroundColor:greenFF95,
-              title: 'Company Adjustment',
-              paymentData: '-85 AED',
-              countData: '10',
-              textColor: greenC500),
-        ),
+        // InkWell(
+        //   onTap:(){
+        //     Navigator.push(
+        //       context,
+        //       MaterialPageRoute(builder: (context) => CompanyAdjustmentScreen()),);},
+        //   child: const Container_Widget(
+        //       backgroundColor:greenFF95,
+        //       title: 'Company Adjustment',
+        //       paymentData: '-85 AED',
+        //       countData: '10',
+        //       textColor: greenC500),
+        // ),
 
         Container(
           height:height/18.3,
           width: width/1.1,
           color: blueF3FF,
           margin: const EdgeInsets.all(17),
-          child: Center(
-            child: Text_Widget(text: 'Total Cash Payable 1,360 AED ',
-              fontSize:font14,
-              fontweight: wt700,
-              color: blue3F9D,
-            ),
+          alignment: Alignment.center,
+          child: Consumer<SaleReportScreenProvider>(
+              builder: (context22,reportPro,child) {
+              return Text_Widget(text: 'Total Cash Payable ${reportPro.amountFormat(reportPro.totalSalesByCashAmount)} AED ',
+                fontSize:font14,
+                fontweight: wt700,
+                color: blue3F9D,
+              );
+            }
           ),
 
         ),

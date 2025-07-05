@@ -6,10 +6,14 @@ import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
 import 'package:riviere/Modules/Sales%20Executive/models/routessModel.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../Admin(web)/models/adminModels.dart';
+import '../../Customer Care (Web)/modalClass/Ticket.dart';
+import '../../Sales Executive/models/customerDetailsModel.dart';
+import '../models/serviceAgreement_model.dart';
 
-class CustomerdetailscreenProvider with ChangeNotifier {
+class CustomerDetailsProvider with ChangeNotifier {
 
   final FirebaseFirestore db = FirebaseFirestore.instance;
 
@@ -252,6 +256,21 @@ class CustomerdetailscreenProvider with ChangeNotifier {
   TextEditingController floorCt = TextEditingController();
   TextEditingController remarksCt = TextEditingController();
 
+  void clearShiftLocationControllers() {
+    regionCt.clear();
+    routeCt.clear();
+    locationCt.clear();
+    buildingNameCt.clear();
+    buildingNumberCt.clear();
+    roomNumberCt.clear();
+    roadNameCt.clear();
+    streetNameCt.clear();
+    floorCt.clear();
+    remarksCt.clear();
+    notifyListeners();
+  }
+
+
   Future<void> submitShiftLocation(BuildContext context, String requestId,String customerId,
       String regionId,String addedById,String addedByPhone,String addedByType,String addedByName) async {
     try {
@@ -272,17 +291,17 @@ class CustomerdetailscreenProvider with ChangeNotifier {
       final Map<String, dynamic> requestData = {
         'REQUEST_ID': requestId,
         'CUSTOMER_ID': customerId,
-        'REGION': adminProvider.selectedBuildingRegion,
-        'REGION_ID':regionId,
-        'ROUTE_NUMBER': adminProvider.selectedBuildingRoute,
-        'LOCATION': adminProvider.selectedBuildingLocation,
-        'STREET_NAME': streetNameCt.text.trim(),
-        'MAIN_ROAD': roadNameCt.text.trim(),
-        'BUILDING_NAME': buildingNameCt.text.trim(),
-        'BUILDING_NUMBER': buildingNumberCt.text.trim(),
-        'FLOOR': floorCt.text.trim(),
-        'ROOM_NUMBER': roomNumberCt.text.trim(),
-        'LOCATION_REMARKS': remarksCt.text.trim(),
+        'SHIFTED_REGION': adminProvider.selectedBuildingRegion,
+        'SHIFTED_REGION_ID':regionId,
+        'SHIFTED_ROUTE_NUMBER': adminProvider.selectedBuildingRoute,
+        'SHIFTED_LOCATION': adminProvider.selectedBuildingLocation,
+        'SHIFTED_STREET_NAME': streetNameCt.text.trim(),
+        'SHIFTED_MAIN_ROAD': roadNameCt.text.trim(),
+        'SHIFTED_BUILDING_NAME': buildingNameCt.text.trim(),
+        'SHIFTED_BUILDING_NUMBER': buildingNumberCt.text.trim(),
+        'SHIFTED_FLOOR': floorCt.text.trim(),
+        'SHIFTED_ROOM_NUMBER': roomNumberCt.text.trim(),
+        'SHIFTED_LOCATION_REMARKS': remarksCt.text.trim(),
         'REQUEST_STATUS': 'PENDING',
         'REQUESTED_DATE': DateTime.now(),
         'ADDED_BY_TYPE':addedByType,
@@ -290,17 +309,70 @@ class CustomerdetailscreenProvider with ChangeNotifier {
         'ADDED_BY_PHONE':addedByPhone,
         'ADDED_BY_ID':addedById
       };
+      DocumentSnapshot customerDoc =
+      await db.collection("CUSTOMERS").doc(customerId).get();
 
+      if (!customerDoc.exists) {
 
+      }
+
+      Map<String, dynamic> customerData =
+      customerDoc.data() as Map<String, dynamic>;
+
+      // Retrieve forwarded user details from SharedPreferences
+      final prefs = await SharedPreferences.getInstance();
+      String forwardedById = prefs.getString('id') ?? 'Unknown';
+      String forwardedByName = prefs.getString('user_name') ?? 'Unknown';
+      String designationID = prefs.getString('Designation_id') ?? 'Unknown';
+      String? type = prefs.getString('Designation');
+
+      DateTime shiftingDate = DateTime.now();
+      final formattedDate = DateFormat('dd-MM-yyyy').format(shiftingDate!);
+
+      final shiftData = {
+        'CUSTOMER_ID': customerId,
+        'CUSTOMER_CATEGORY': customerData['CUSTOMER_CATEGORY'] ?? '',
+        'DELIVERY_DAY': customerData['DELIVERY_DAY'] ?? '',
+        'SHIFTED_FLOOR': customerData['FLOOR'] ?? '',
+        'CUSTOMER_NAME': customerData['CUSTOMER_NAME'] ?? '',
+        'CUSTOMER_PHONE_NUMBERS': customerData['CUSTOMER_PHONE_NUMBERS'] ?? '',
+        'CUSTOMER_PHONE': customerData['CUSTOMER_PHONE'] ?? '',
+        'SHIFTED_ROOM_NUMBER': customerData['ROOM_NUMBER'] ?? '',
+        'SHIFTED_ROUTE': customerData['ROUTE_NUMBER'] ?? '',
+        'SHIFTED_REGION': customerData['REGION'] ?? '',
+        'SHIFTED_BUILDING_NAME': customerData['BUILDING_NAME'] ?? '',
+        'SHIFTED_LOCATION': adminProvider.selectedBuildingLocation,
+        'REMARKS': remarksCt.text.trim(),
+        'DSR_BOTTLES': customerData['DSR_BOTTLES'] ?? '',
+        'ADDED_BY_NAME': forwardedByName,
+        'DATE': DateTime.now().toLocal().toString().split(' ')[0],
+        'TIME': DateTime.now().toLocal().toString().split(' ')[1],
+        'FORWARDED_BY_ID': forwardedById,
+        'FORWARDED_BY_NAME': forwardedByName,
+        'CREATED_AT': FieldValue.serverTimestamp(),
+        'CALL_TYPE': "SHIFT_LOCATION",
+        // 'SHIFTING_DATE': _shiftingDate,
+        'SHIFTING_DATE': formattedDate,
+        'ADDED_ADMIN_TYPE': type,
+        'REMARKS': remarksCt.text.trim(),
+        'SEARCHABLE_FIELD': [
+          customerData['CUSTOMER_NAME']?.toLowerCase() ?? '',
+          customerData['CUSTOMER_PHONE'] ?? '',
+          customerId
+        ],
+        // 'CUSTOMER_STATUS': "PENDING"
+      };
+
+      String key = DateTime
+          .now()
+          .millisecondsSinceEpoch
+          .toString();
+      db.collection("CUSTOMER_LOGS").doc(key).set(shiftData, SetOptions(merge: true));
       await db
           .collection('SHIFT_LOCATION_REQUEST')
           .doc(requestId)
           .set(requestData);
-
-
       Navigator.pop(context);
-
-
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Shift Location Request send successfully'),
@@ -348,7 +420,480 @@ class CustomerdetailscreenProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  List<ServiceAgreementModelForSalesman>customerSalesList=[];
+  fetchSalesForCustomer(String customerId,var startDate, var endDate) async {
+    customerSalesList.clear();
+    print("djjsnjvnsn : $customerId");
+    final billQuerySnapshot = await db.collection("BILLS")
+        .where("CUSTOMER_ID",isEqualTo: customerId)
+        .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
+        .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
+        .orderBy('ADDED_BY_DATE', descending: true)
+        .get();
+    if(billQuerySnapshot.docs.isNotEmpty){
+      customerSalesList.clear();
+      for(var element in billQuerySnapshot.docs){
+        Map<dynamic,dynamic>map=element.data();
+        Map<String, ProductsModel> products = {};
+        if (map['PRODUCTS'] != null) {
+          try {
+            final productsMap = map['PRODUCTS'] as Map<String, dynamic>;
+            productsMap.forEach((key, value) {
+              products[key] = ProductsModel.fromMap(value as Map<String, dynamic>);
+            });
+          } catch (e) {
+            print('Error parsing PRODUCTS: $e');
+          }
+        }
+        FiveGallonBottleModel fiveGallonBottle=FiveGallonBottleModel(
+          deposit: 0,
+          facility: 0,
+          totalPrice: 0,
+          totalCount: 0,
+          depositPrice: 0,
+          facilityPrice: 0,
+        );
+        if (map['FIVE_GALLON_BOTTLE'] != null) {
+          try {
+            fiveGallonBottle = FiveGallonBottleModel.fromMap(
+                map['FIVE_GALLON_BOTTLE'] as Map<String, dynamic>);
+          } catch (e) {
+            print('Error parsing FIVE_GALLON_BOTTLE: $e');
+          }
+        }
+        customerSalesList.add(ServiceAgreementModelForSalesman(
+          billId: map["BILL_ID"]??'',
+          customerId: map["CUSTOMER_ID"]??'',
+          customerName: map["CUSTOMER_NAME"]??'',
+          customerPhone:map["CUSTOMER_PHONE"]??'',
+          agreementType:map["AGREEMENT_TYPE"]??'',
+          buildingName: map["BUILDING_NAME"]??'',
+          buildingNumber:map["BUILDING_NUMBER"]??'',
+          buildingId:map["BUILDING_ID"]??'',
+          region:map["REGION"]??'',
+          landMark: map["LANDMARK"]??"",
+          roomNumber: map["ROOM_NUMBER"]??'',
+          route: map["ROUTE_NUMBER"]??'',
+          floor: map["FLOOR"]??'',
+          addedDate: map["ADDED_BY_DATE"].toDate(),
+          fiveGallonBottle:fiveGallonBottle,
+          products: products,
+          isExpanded: false,
+          totalPrice: map["TOTAL_PRICE"]??0,
+          serviceDay: map["DELIVERY_DAY"]??'',
+          email: map["EMAIL_ID"]??'',
+        ));
+      }
+      notifyListeners();
+    }else{
+      customerSalesList.clear();
+    }
+  }
 
+  List<PhoneOrderModelForSalesManager>customerPhoneOrdersList=[];
+  fetchPhoneOrdersForCustomerDetailsById(String customerId) async {
+    print("Fetching orders for customerId: $customerId");
+    customerPhoneOrdersList.clear();
 
+    final querySnapshot = await db
+        .collection("PHONE_ORDERS")
+        .where("CUSTOMER_ID", isEqualTo: customerId)
+        .get();
+
+    if (querySnapshot.docs.isNotEmpty) {
+      print("Found ${querySnapshot.docs.length} orders");
+      for (var element in querySnapshot.docs) {
+        final map = element.data();
+        print("Order data: $map");
+
+        Map<String, ProductsModel> products = {};
+        if (map['PRODUCTS'] != null) {
+          try {
+            final productsMap = map['PRODUCTS'] as Map<String, dynamic>;
+            productsMap.forEach((key, value) {
+              products[key] = ProductsModel.fromMap(value as Map<String, dynamic>);
+            });
+          } catch (e) {
+            print('Error parsing PRODUCTS: $e');
+          }
+        }
+
+        customerPhoneOrdersList.add(PhoneOrderModelForSalesManager(
+          billId: map["BILL_ID"] ?? '',
+          customerId: map["CUSTOMER_ID"] ?? '',
+          customerName: map["CUSTOMER_NAME"] ?? '',
+          customerPhone: map["CUSTOMER_PHONE"] ?? '',
+          agreementType: map["AGREEMENT_TYPE"] ?? '',
+          buildingName: map["BUILDING_NAME"] ?? '',
+          buildingNumber: map["BUILDING_NUMBER"] ?? '',
+          buildingId: map["BUILDING_ID"] ?? '',
+          region: map["REGION"] ?? '',
+          landMark: map["LANDMARK"] ?? "",
+          roomNumber: map["ROOM_NUMBER"] ?? '',
+          route: map["ROUTE_NUMBER"] ?? '',
+          floor: map["FLOOR"] ?? '',
+          addedDate: map["ADDED_DATE"]?.toDate() ?? DateTime.now(),
+          fiveGallonBottle: map["FIVE_GALLON_BOTTLE"] ?? 0,
+          products: products,
+          isExpanded: false,
+          totalPrice: (map["GRAND_TOTAL"] ?? 0).toDouble(),
+          serviceDay: map["DELIVERY_DAY"] ?? '',
+          email: map["EMAIL_ID"] ?? '',
+        ));
+      }
+
+      notifyListeners();
+    } else {
+      print("No orders found for customer ID: $customerId");
+    }
+  }
+
+  fetchPhoneOrdersForCustomer(String customerId,DateTime startDate,DateTime endDate) async {
+    print("dssssssss"+customerId);
+    customerPhoneOrdersList.clear();
+    final querySnapshot = await db.collection("PHONE_ORDERS")
+        .where("CUSTOMER_ID",isEqualTo: customerId)
+       .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
+       .where('ADDED_DATE', isLessThanOrEqualTo: endDate).get();
+    if(querySnapshot.docs.isNotEmpty){
+      customerPhoneOrdersList.clear();
+      for(var element in querySnapshot.docs){
+        Map<dynamic,dynamic>map=element.data();
+        Map<String, ProductsModel> products = {};
+        if (map['PRODUCTS'] != null) {
+          try {
+            final productsMap = map['PRODUCTS'] as Map<String, dynamic>;
+            productsMap.forEach((key, value) {
+              products[key] = ProductsModel.fromMap(value as Map<String, dynamic>);
+            });
+          } catch (e) {
+            print('Error parsing PRODUCTS: $e');
+          }
+        }
+
+        customerPhoneOrdersList.add(PhoneOrderModelForSalesManager(
+          billId: map["BILL_ID"]??'',
+          customerId: map["CUSTOMER_ID"]??'',
+          customerName: map["CUSTOMER_NAME"]??'',
+          customerPhone:map["CUSTOMER_PHONE"]??'',
+          agreementType:map["AGREEMENT_TYPE"]??'',
+          buildingName: map["BUILDING_NAME"]??'',
+          buildingNumber:map["BUILDING_NUMBER"]??'',
+          buildingId:map["BUILDING_ID"]??'',
+          region:map["REGION"]??'',
+          landMark: map["LANDMARK"]??"",
+          roomNumber: map["ROOM_NUMBER"]??'',
+          route: map["ROUTE_NUMBER"]??'',
+          floor: map["FLOOR"]??'',
+          addedDate: map["ADDED_DATE"].toDate(),
+          fiveGallonBottle:map["FIVE_GALLON_BOTTLE"]??0,
+          products: products,
+          isExpanded: false,
+          totalPrice: (map["GRAND_TOTAL"]??0).toDouble(),
+          serviceDay: map["DELIVERY_DAY"]??'',
+          email: map["EMAIL_ID"]??'',
+        ));
+      }
+      notifyListeners();
+    }
+  }
+  String phoneOrderFromDate="";
+  DateTime? phoneOrderFromDateTime=DateTime.now();
+
+  defaultPhoneOrderDate(DateTime date){
+    phoneOrderFromDateTime=date;
+    phoneOrderFromDate=DateFormat('dd-MM-yyyy').format(date);
+    phoneOrderToDate=DateFormat('dd-MM-yyyy').format(date);
+    notifyListeners();
+  }
+  setPhoneOrderFromDate(DateTime date){
+    phoneOrderToDate="";
+    phoneOrderFromDateTime=date;
+    phoneOrderFromDate=DateFormat('dd-MM-yyyy').format(date);
+    notifyListeners();
+  }
+  String phoneOrderToDate="";
+  setPhoneOrderToDate(DateTime date){
+    phoneOrderToDate=DateFormat('dd-MM-yyyy').format(date);
+    notifyListeners();
+  }
+
+  Future<Map<String, dynamic>> fetchInHandProducts(String customerId) async {
+    final billQuerySnapshot = await db
+        .collection("SERVICE_AGREEMENTS")
+        .where("CUSTOMER_ID", isEqualTo: customerId)
+        .get();
+
+    Map<String, dynamic> results = {
+      'fiveGallonBottle': {
+        'deposit': {'issued': 0.0, 'return': 0.0, 'net': 0.0, 'total': 0.0},
+        'facility': {'issued': 0.0, 'return': 0.0, 'net': 0.0, 'total': 0.0},
+        'total': 0.0,
+        'image':'',
+        'totalFiveGallon': 0.0,
+      },
+      'products': {},
+      'productsTotal': 0.0,
+      'productsCount': 0.0
+    };
+
+    if (billQuerySnapshot.docs.isNotEmpty) {
+      double depositIssuedCount = 0.0;
+      double depositReturnCount = 0.0;
+      double facilityIssuedCount = 0.0;
+      double facilityReturnCount = 0.0;
+      double depositPricePerUnit = 0.0;
+String productImage="";
+      for (var doc in billQuerySnapshot.docs) {
+        final map = Map<String, dynamic>.from(doc.data());
+        final isNewOrExtra = map["AGREEMENT_TYPE"] == "NEW" || map["AGREEMENT_TYPE"] == "EXTRA";
+        // ---- Handle Five Gallon Bottle ----
+        if (map["FIVE_GALLON_BOTTLE"] is Map<String, dynamic>) {
+          final bottleData =
+          Map<String, dynamic>.from(map["FIVE_GALLON_BOTTLE"]);
+
+          final deposit = (bottleData["DEPOSIT"] ?? 0).toDouble();
+          final facility = (bottleData["FACILITY"] ?? 0).toDouble();
+          final productImage = (bottleData["PRODUCT_IMAGE"]??"").toString();
+           depositPricePerUnit = (bottleData["DEPOSIT_PRICE"] ?? 0).toDouble();
+
+          if (isNewOrExtra) {
+            depositIssuedCount += deposit;
+            facilityIssuedCount += facility;
+          } else {
+            depositReturnCount += deposit;
+            facilityReturnCount += facility;
+          }
+        }
+
+        // ---- Handle Products ----
+        if (map['PRODUCTS'] is Map<String, dynamic>) {
+          try {
+            final productsMap = Map<String, dynamic>.from(map['PRODUCTS']);
+
+            for (var entry in productsMap.entries) {
+              final productId = entry.key;
+              final productData = Map<String, dynamic>.from(entry.value);
+
+              final planType = (productData["PLAN"] ?? '').toString();
+              final category = (productData["CATEGORY"] ?? '').toString();
+              final productName = (productData["NAME"] ?? '').toString();
+              final imageUrl = (productData["IMAGE_URL"] ?? '').toString();
+              final quantity = (productData["QUANTITY"] ?? 0).toDouble();
+              final price = (productData["PRICE"] ?? 0).toDouble();
+
+              if (category == "Accessories" && productName != "Fresh RiviereTissue") {
+                results['products'].putIfAbsent(productId, () {
+                  return {
+                    'name': productName,
+                    'image': imageUrl,
+                    'price': price,
+                    'facility': {'issued': 0.0, 'return': 0.0, 'net': 0.0},
+                    'sale': {'issued': 0.0, 'return': 0.0, 'net': 0.0},
+                    'total': 0.0
+                  };
+                });
+
+                final product = results['products'][productId];
+
+                if (planType == "Facility") {
+                  isNewOrExtra
+                      ? product['facility']['issued'] += quantity
+                      : product['facility']['return'] += quantity;
+                } else if (planType == "Sale") {
+                  isNewOrExtra
+                      ? product['sale']['issued'] += quantity
+                      : product['sale']['return'] += quantity;
+                }
+              }
+            }
+          } catch (e, stackTrace) {
+            debugPrint('Error parsing PRODUCTS: $e');
+            debugPrintStack(stackTrace: stackTrace);
+          }
+        }
+      }
+
+      final depositNet = depositIssuedCount - depositReturnCount;
+      final facilityNet = facilityIssuedCount - facilityReturnCount;
+
+      results['fiveGallonBottle']['deposit'] = {
+        'issued': depositIssuedCount,
+        'return': depositReturnCount,
+        'net': depositNet,
+        'image': productImage,
+        'total': depositNet * depositPricePerUnit,
+        'totalFiveGallon': depositNet +facilityNet,
+
+      };
+
+      results['fiveGallonBottle']['facility'] = {
+        'issued': facilityIssuedCount,
+        'return': facilityReturnCount,
+        'net': facilityNet,
+        'total': 0.0,
+        'image': productImage,
+        'totalFiveGallon': depositNet +facilityNet,
+      };
+
+      results['fiveGallonBottle']['total'] =
+      results['fiveGallonBottle']['deposit']['total'];
+
+      // ---- Compute Product Totals ----
+      double totalProductsAmount = 0.0;
+
+      results['products'].forEach((_, productData) {
+        productData['facility']['net'] = (productData['facility']['issued'] ?? 0.0) - (productData['facility']['return'] ?? 0.0);
+        productData['sale']['net'] = (productData['sale']['issued'] ?? 0.0) - (productData['sale']['return'] ?? 0.0);
+
+        productData['total'] = productData['sale']['net'] * (productData['price'] ?? 0.0);
+        productData['totalCount'] = productData['sale']['net'] + productData['facility']['net'];
+
+        totalProductsAmount += productData['total'];
+      });
+
+      results['productsTotal'] = totalProductsAmount;
+      results['productsCount'] = totalProductsAmount;
+    }
+
+    return results;
+  }
+
+  bool inHandProductIsLoading = true;
+  Map<String, dynamic> inHandProductData = {};
+
+  Future<void> loadInHandProductData(String customerId) async {
+    inHandProductIsLoading = true;
+    notifyListeners();
+    try {
+      final data = await fetchInHandProducts(customerId);
+      inHandProductData = data;
+      inHandProductIsLoading = false;
+      notifyListeners();
+    } catch (e) {
+      print('Error loading product data: $e');
+      inHandProductIsLoading = false;
+      notifyListeners();
+    }
+  }
+  String salesFromDate="";
+  DateTime? salesFromDateTime=DateTime.now();
+
+  defaultSalesDate(DateTime date){
+    salesFromDateTime=date;
+    salesFromDate=DateFormat('dd-MM-yyyy').format(date);
+    salesFromDate=DateFormat('dd-MM-yyyy').format(date);
+    notifyListeners();
+  }
+  setSalesFromDate(DateTime date){
+    salesToDate="";
+    salesFromDateTime=date;
+    salesFromDate=DateFormat('dd-MM-yyyy').format(date);
+    notifyListeners();
+  }
+  String salesToDate="";
+  setSalesToDate(DateTime date){
+    salesToDate=DateFormat('dd-MM-yyyy').format(date);
+    notifyListeners();
+  }
+List<ActivityModelForCustomer>customerActivityList=[];
+
+  // fetchCustomerActivities(String customerId) async {
+  //   customerActivityList.clear();
+  //   final querySnapshot = await db.collection("CUSTOMER_LOGS")
+  //       .where("CUSTOMER_ID",isEqualTo:customerId).get();
+  //   if(querySnapshot.docs.isNotEmpty){
+  //     customerActivityList.clear();
+  //     for(var element in querySnapshot.docs){
+  //       Map<dynamic,dynamic>map=element.data();
+  //       DateTime addedDate=DateTime.now();
+  //       DateTime vacationToDate=DateTime.now();
+  //       DateTime vacationFromDate=DateTime.now();
+  //       if(map["CREATED_AT"]!=null){
+  //         addedDate=map["CREATED_AT"].toDate();
+  //       }
+  //       if(map["VACATION_TO"]!=null){
+  //         vacationToDate=map["VACATION_TO"].toDate();
+  //       }
+  //       if(map["VACATION_FROM"]!=null){
+  //         vacationFromDate=map["VACATION_FROM"].toDate();
+  //       }
+  //       customerActivityList.add(ActivityModelForCustomer(
+  //           docId: element.id,
+  //           customerId: map["CUSTOMER_ID"]??"",
+  //           customerName: map["CUSTOMER_NAME"]??"",
+  //           customerPhone: map["CUSTOMER_PHONE"]??"",
+  //           activityType: map["CALL_TYPE"]??"",
+  //           remark: map["REMARKS"]??"",
+  //           mainIssue: map["MAIN_ISSUE"]??"",
+  //           shiftLocation: map["SHIFTED_LOCATION"]??"",
+  //           addedDate: addedDate,
+  //           vacationToDate: vacationToDate,
+  //           vacationFromDate: vacationFromDate,));
+  //     }
+  //     notifyListeners();
+  //   }
+  //
+  // }
+  Future<void> fetchCustomerActivities(String customerId) async {
+    customerActivityList.clear();
+    final querySnapshot = await db.collection("CUSTOMER_LOGS")
+        .where("CUSTOMER_ID", isEqualTo: customerId)
+        .get();
+
+    if (querySnapshot.docs.isNotEmpty) {
+      for (var element in querySnapshot.docs) {
+        Map<dynamic, dynamic> map = element.data();
+        DateTime addedDate = DateTime.now();
+        DateTime vacationToDate = DateTime.now();
+        DateTime vacationFromDate = DateTime.now();
+
+        if (map["CREATED_AT"] != null) {
+          addedDate = map["CREATED_AT"].toDate();
+        }
+        if (map["VACATION_TO"] != null) {
+          vacationToDate = map["VACATION_TO"].toDate();
+        }
+        if (map["VACATION_FROM"] != null) {
+          vacationFromDate = map["VACATION_FROM"].toDate();
+        }
+
+        customerActivityList.add(ActivityModelForCustomer(
+          docId: element.id,
+          customerId: map["CUSTOMER_ID"] ?? "",
+          customerName: map["CUSTOMER_NAME"] ?? "",
+          customerPhone: map["CUSTOMER_PHONE"] ?? "",
+          activityType: map["CALL_TYPE"] ?? "",
+          remark: map["REMARKS"] ?? "",
+          mainIssue: map["MAIN_ISSUE"] ?? "",
+          shiftLocation: map["SHIFTED_LOCATION"] ?? "",
+          addedDate: addedDate,
+          vacationToDate: vacationToDate,
+          vacationFromDate: vacationFromDate,
+        ));
+      }
+
+      print('Customer Activity List (Length: ${customerActivityList.length}):');
+      for (var activity in customerActivityList) {
+        print('Activity: {'
+            'docId: ${activity.docId}, '
+            'customerId: ${activity.customerId}, '
+            'customerName: ${activity.customerName}, '
+            'customerPhone: ${activity.customerPhone}, '
+            'activityType: ${activity.activityType}, '
+            'remark: ${activity.remark}, '
+            'mainIssue: ${activity.mainIssue}, '
+            'shiftLocation: ${activity.shiftLocation}, '
+            'addedDate: ${activity.addedDate}, '
+            'vacationToDate: ${activity.vacationToDate}, '
+            'vacationFromDate: ${activity.vacationFromDate}'
+            '}');
+      }
+
+      notifyListeners();
+    } else {
+      print('No customer activities found for customerId: $customerId');
+    }
+  }
 }
 

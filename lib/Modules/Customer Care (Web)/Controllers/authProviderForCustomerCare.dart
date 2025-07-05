@@ -3,7 +3,7 @@ import 'dart:math';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:riviere/Modules/Cashier(Web)/Views/cashier_searchscreen.dart';
+import 'package:riviere/Modules/Cashier(Web)/Views/cashierMainHome_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../views/HomeScreen_CustomerCare.dart';
@@ -246,6 +246,13 @@ class AuthProviderForCustomerCare with ChangeNotifier {
   ///customer care logins-----
   TextEditingController usernameController = TextEditingController();
   TextEditingController passwordController = TextEditingController();
+  bool isPasswordVisible = false;
+
+  togglePasswordVisible(){
+    isPasswordVisible = !isPasswordVisible;
+    notifyListeners();
+  }
+
   Future<Map<String, String>> loginCustomerCare(String name, String password) async {
     try {
 
@@ -257,7 +264,7 @@ class AuthProviderForCustomerCare with ChangeNotifier {
           .get();
 
       if (querySnapshot.docs.isEmpty) {
-
+              print("kkkkjjjj");
         return {"status": "User Name not found!", "designation": ""};
       }
 
@@ -287,12 +294,14 @@ class AuthProviderForCustomerCare with ChangeNotifier {
         };
 
 
+
       } else {
         return {"status": "Incorrect password!", "designation": ""};
       }
     } catch (e) {
       return {"status": "Error: ${e.toString()}", "designation": ""};
     }
+
   }
   Future<String> customerCareAuthorization(String name, String password) async {
     Map<String, String> result=await loginCustomerCare(name,password);
@@ -302,6 +311,10 @@ class AuthProviderForCustomerCare with ChangeNotifier {
       return "Login Failed";
     }
   }
+
+
+
+
 
   @override
   void dispose() {

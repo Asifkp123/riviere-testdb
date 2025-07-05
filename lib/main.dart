@@ -1,5 +1,9 @@
+import 'dart:ui';
+
 import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:provider/provider.dart';
@@ -12,14 +16,16 @@ import 'package:riviere/Modules/Admin(web)/controllers/dashboardScreenController
 import 'package:riviere/Modules/Admin(web)/controllers/pagination_provider.dart';
 import 'package:riviere/Modules/Admin(web)/views/LoginScreen/loginScreen.dart';
 import 'package:riviere/Modules/Admin(web)/views/homeScreen/home_screen.dart';
+import 'package:riviere/Modules/Admin(web)/views/splashforAdmin.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/authProviderForBM.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/crmProvider.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/dashboardScreenProviderforBM.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/inventoryProvider.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/salesProvider.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/serviceAgreementProvider.dart';
+import 'package:riviere/Modules/Branch%20Manager%20(web)/views/SplashScreen/splashScreenForBM.dart';
 import 'package:riviere/Modules/Cashier(Web)/Controllers/authProviderForCashier.dart';
-import 'package:riviere/Modules/Cashier(Web)/Views/cashier_searchscreen.dart';
+import 'package:riviere/Modules/Cashier(Web)/Views/cashierMainHome_screen.dart';
 import 'package:riviere/Modules/Customer%20App/views/Login%20Screen/SplashScreen.dart';
 import 'package:riviere/Modules/Customer%20App/views/LoginCustomer/Views/LoginCustomerController/LogInController.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/authProviderForCustomerCare.dart';
@@ -51,7 +57,7 @@ import 'package:riviere/Modules/SalesManager/controllers/salesExecutiveScreenCon
 import 'package:riviere/Modules/SalesManager/controllers/salesmanager_Home_Screen_Controller.dart';
 import 'package:riviere/Modules/SalesManager/views/splashScreen/splashScreenForSalesManager.dart';
 import 'package:riviere/Modules/Salesman/controllers/authProviderForSalesMan.dart';
-import 'package:riviere/Modules/Salesman/controllers/customerDetailScreenController.dart';
+// import 'package:riviere/Modules/Salesman/controllers/customerDetailScreenController.dart';
 import 'package:riviere/Modules/Salesman/controllers/customerStatusScreenController.dart';
 import 'package:riviere/Modules/Salesman/controllers/saleReportScreenController.dart';
 import 'package:riviere/Modules/Salesman/controllers/serviceAgreementController.dart';
@@ -63,18 +69,35 @@ import 'package:riviere/Modules/store%20manager%20(Web)/Controllers/dbProviderFo
 import 'package:riviere/Modules/store%20manager%20(Web)/Controllers/inventoryScreenController.dart';
 import 'package:riviere/Providers/storeManagerProvider.dart';
 import 'Modules/Branch Manager (web)/Branch Controller/branchProvider.dart';
+import 'Modules/Branch Manager (web)/views/HomeScreen/homeScreen.dart';
 import 'Modules/Cashier(Web)/Controllers/casher_controller.dart';
+import 'Modules/Cashier(Web)/Controllers/cashierSettlementProvider.dart';
+import 'Modules/Cashier(Web)/Views/LoginScreen/loginScreenForCashier.dart';
+import 'Modules/Cashier(Web)/Views/cashier_homescreen.dart';
+import 'Modules/Cashier(Web)/Views/splashScreen/splashScreenForCashier_screen.dart';
 import 'Modules/Customer App/Customer Controller/CustomerApp Controller.dart';
 import 'Modules/Customer App/Customer Controller/subscriberController.dart';
 import 'Modules/Customer Care (Web)/Controllers/CustomerCareWebMainProvider.dart';
+import 'Modules/Customer Care (Web)/Controllers/activityLogsProvider.dart';
+import 'Modules/Customer Care (Web)/Controllers/pendingTasksProvider.dart';
 import 'Modules/Customer Care (Web)/Controllers/testPaginationProvider.dart';
+import 'Modules/Customer Care (Web)/views/PendingTasksForCustomerCare/pendingTaskCallBackFor_CC.dart';
 import 'Modules/Customer Care (Web)/views/loginScreen_CustomerCare.dart';
-import 'Modules/Driver/views/splashScreen/splashScreenForSM.dart';
+import 'Modules/Driver/views/splashScreen/splashScreenForDriver.dart';
+import 'Modules/Driver/views/loginScreen/loginScreenForDriver.dart';
+
+import 'Modules/Finance Manager(Web)/Controllers/financeManagerMainProvider.dart';
 import 'Modules/Finance Manager(Web)/Controllers/finance_manager_controllers.dart';
 import 'Modules/Finance Manager(Web)/Controllers/loginScreenController.dart';
+import 'Modules/Finance Manager(Web)/views/DashboardScreen/homeScreen.dart';
+import 'Modules/Finance Manager(Web)/views/splashScreenForFinanceManager.dart';
 import 'Modules/General Manager(Web)/Controllers/dashboardScreenControllerForGM.dart';
 import 'Modules/General Manager(Web)/Controllers/generalcontroller.dart';
 import 'Modules/General Manager(Web)/Controllers/serviceAgreementControllerGM.dart';
+import 'Modules/Head Cashier/Controllers/HeadCashierMainProvider.dart';
+import 'Modules/Head Cashier/views/LoginScreen/loginScreenForHC.dart';
+import 'Modules/Head Cashier/views/splashScreenForHeadCasher/splashScreenForHeadCasher.dart';
+import 'Modules/Head Cashier/views/DashboardScreen/homeScreenForHeadCashier.dart';
 import 'Modules/Sales Executive/controller/salesExecutiveProvider.dart';
 import 'Modules/Sales Executive/splashScreenForSE.dart';
 import 'Modules/SalesManager/controllers/Route_Controllers.dart';
@@ -82,44 +105,67 @@ import 'Modules/SalesManager/controllers/SalesManagerReportController.dart';
 import 'Modules/SalesManager/controllers/driver_controller_for_salesmanager.dart';
 import 'Modules/SalesManager/controllers/salesManager/salesManagerMainProvider.dart';
 import 'Modules/SalesManager/controllers/serviceAgrementSEController.dart';
+import 'Modules/SalesManager/views/navigationScreen/salesmanager_navigation_screen.dart';
+import 'Modules/Salesman/controllers/ServiceRequestControllers.dart';
+import 'Modules/Salesman/controllers/customerDetailScreenController.dart';
 import 'Modules/Salesman/controllers/salesManProvider.dart';
 import 'Modules/Salesman/controllers/salesmanHomeScreenController.dart';
 import 'Modules/Salesman/views/homeScreen/views/InvoiceScreen.dart';
 import 'Modules/Salesman/views/splashScreen/splashScreenForSalesMan.dart';
+import 'Modules/Service Technician/Providers/serviceTechnicianProvider.dart';
 import 'Modules/Service Technician/controllers/serviceTech_Provider.dart';
 import 'Modules/Store Manager/views/navBar_storeManager/navBar_StoreManager.dart';
 import 'Modules/Store Operator/Provider/DbProviderForStoreOperator.dart';
 import 'Modules/Store Operator/Provider/StoreOperator_provider.dart';
 import 'Modules/Store Operator/views/navBar_StoreOperator/navBar_storeOperator.dart';
 import 'Modules/Store Operator/views/splashScreen/splashScreenForStoreOperator.dart';
+import 'Modules/store manager (Web)/Controllers/StoreManagerNotificationController.dart';
 import 'Modules/store manager (Web)/Controllers/dashboardScreenControllerForStoreManager.dart';
 import 'Modules/store manager (Web)/Controllers/store_manager_web_controller.dart';
 import 'Modules/store manager (Web)/views/LoginScreen/loginScreenForStoreManager.dart';
 import 'Modules/store manager (Web)/views/Stock Transfer/dailyClosingPageForStoreManager.dart';
 import 'Modules/store manager (Web)/views/Stock Transfer/transfer_storeweb.dart';
 import 'Modules/store manager (Web)/views/homeScreen/home_screen.dart';
+import 'Modules/store manager (Web)/views/web_splashscreen.dart';
 import 'Providers/MainProvider.dart';
+import 'Providers/ServiceAgrementProvider.dart';
+import '../Modules/Customer Care (Web)/Controllers/mapProvider.dart';
 
+// const String moduleName = String.fromEnvironment('MODULE_NAME');
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  if (kIsWeb) {
-    {
+  if (kIsWeb) {{
       await Firebase.initializeApp(
           options: const FirebaseOptions(
+
+              /// store manager
+//               apiKey: "AIzaSyCP0Ip8aeMqlVudRvwtepJJI95AUjj30tY",
+//               authDomain: "riviere-store-manger.firebaseapp.com",
+//               projectId: "riviere-store-manger",
+//               storageBucket: "riviere-store-manger.firebasestorage.app",
+//               messagingSenderId: "611686621927",
+//               appId: "1:611686621927:web:ec3647f61dc6f0983eb842",
+//               measurementId: "G-4936NHLNK7"
+              //
               apiKey: "AIzaSyBF5Lbjln0YHVhgVFjJXWx-JmyuWMGjoo0",
               authDomain: "riviere-a1ff4.firebaseapp.com",
               projectId: "riviere-a1ff4",
               storageBucket: "riviere-a1ff4.firebasestorage.app",
               messagingSenderId: "286707382981",
               appId: "1:286707382981:web:7298337c5f310494ffceac",
-              measurementId: "G-1QNGDN12YY"));
+              measurementId: "G-1QNGDN12YY",
+              databaseURL:
+                  "https://riviere-a1ff4-default-rtdb.firebaseio.com"));
     }
   } else {
     await Firebase.initializeApp();
+    FirebaseDatabase.instance.databaseURL =
+        "https://riviere-a1ff4-default-rtdb.firebaseio.com";
   }
 
-  runApp(MultiProvider(providers: [
+  runApp(
+      MultiProvider(providers: [
     ChangeNotifierProvider(
       create: (context) => PaginationProvider(),
     ),
@@ -148,7 +194,7 @@ void main() async {
       create: (context) => CustomerStatusScreenProvider(),
     ),
     ChangeNotifierProvider(
-      create: (context) => CustomerdetailscreenProvider(),
+      create: (context) => CustomerDetailsProvider(),
     ),
     ChangeNotifierProvider(
       create: (context) => SalesExecutiveHomeScreenProvider(),
@@ -184,7 +230,7 @@ void main() async {
       create: (context) => CashierProvider(),
     ),
     ChangeNotifierProvider(
-      create: (context) => LoginScreenProvider(),
+      create: (context) => LoginScreenProviderFM(),
     ),
     ChangeNotifierProvider(
       create: (context) => HeadCashierDashboardScreenProvider(),
@@ -280,7 +326,7 @@ void main() async {
       create: (context) => DriverProvider(),
     ),
     ChangeNotifierProvider(
-      create: (context) => SaleReportScreenProvider_Driver(),
+      create: (context) => SaleReportScreenProviderForDriver(),
     ),
     ChangeNotifierProvider(
       create: (context) => StoreOperator_provider(),
@@ -361,10 +407,36 @@ void main() async {
 
     ChangeNotifierProvider(
       create: (context) => DbProviderForStoreOperator(),
+    ), ChangeNotifierProvider(
+      create: (context) => ActivityLogsProvider(),
     ),
     ChangeNotifierProvider(
       create: (context) => DBProviderForStoreManager(),
     ),
+    ChangeNotifierProvider(
+      create: (context) => PendingTasksProvider(),
+    ), ChangeNotifierProvider(
+      create: (context) => ServiceAgreementProvider(),
+    ),
+        ChangeNotifierProvider(
+          create: (context) => HeadCashierMainProvider(),),
+        ChangeNotifierProvider(
+          create: (context) => CashierSettlementProvider(),),
+        ChangeNotifierProvider(
+          create: (context) => AuthProviderForServiceTechnician(),),
+        ChangeNotifierProvider(
+          create: (context) => MapProvider(),),
+        ChangeNotifierProvider(
+          create: (context) => Servicerequestcontrollers(),
+        ),
+        ChangeNotifierProvider(
+          create: (context) => FinanaceManagerMainProvider(),
+        ),
+        ChangeNotifierProvider(
+          create: (context) => StoreManagerNotificationProvider(),
+        ),
+        ChangeNotifierProvider(   create: (context) => ServiceTechnicianProvider()),
+
   ], child: const MyApp()));
 }
 
@@ -375,9 +447,10 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return ScreenUtilInit(
         designSize: const Size(360, 690),
-        // Use builder only if you need to use library outside ScreenUtilInit context
         builder: (context, child) {
           return MaterialApp(
+            // scrollBehavior:kIsWeb? NoBouncingScrollBehavior():null,
+            scrollBehavior: kIsWeb ? PreventHistoryScrollingBehavior() : null,
             debugShowCheckedModeBanner: false,
             builder: (context, child) {
               return MediaQuery(
@@ -392,13 +465,82 @@ class MyApp extends StatelessWidget {
               useMaterial3: true,
             ),
 
+            //storeoperator
+            //salesexecutive
+            //salesman
             // home: LoginScreen(),
-            // home: SplashScreen()
-            // home: SalesManagerNavBarScreen(),
-            // home: OfferDetails(),
-            home: LoginScreenForStoreManager(),
-         
+            // home: LoopScreen(),
+            // home: LoginScreenForDriver(addedById:'',),
+            // home: SplashScreenForSalesMan(),
+            // home: SalesManagerNavBarScreen(addedByName: '',addedById: '',addedByPhone: '',salesmanRegion: '',),
+            // home: SplashScreenForSalesManager(),
+            // home: const LoopScreen(),
+            // home: SplashScreenForAdmin(),
+            // home:  const SplashScreen(),
+            // home: LoginScreenForCustomerCare(),
+            // home:SplashScreenForStoreOperator(),
+             // home: SplashScreenForAdmin(),
+            // home: SplashScreenForDriver(),
+            // home: SplashScreenForStoreManager(),
+            // home: HomeScreenForAdmin(addedById: '',addedByName: '',addedByPhone: '',),
+            // home: LoginScreenForCashier(),
+            // home: LoopScreen(),
+            // home: SplashScreenForCashier(),
+            home: const SplashScreenForSE(),
+            // home: SplashScreenForServiceTechnician(),
+            // home: SplashScreenForHeadCashier(),
+            // home: LoginScreenForHC(),
+            //  home: LoginScreenForHC(),
+            // home:LoginScreenForStoreManager(),
+            // home:SplashScreenForFinanceManager(),
+            // home:SplashScreenForBranchManager(),
           );
         });
   }
 }
+
+class NoBouncingScrollBehavior extends ScrollBehavior {
+  @override
+  ScrollPhysics getScrollPhysics(BuildContext context) {
+    return const ClampingScrollPhysics();
+  }
+  @override
+  Widget buildViewportChrome(BuildContext context, Widget child, AxisDirection axisDirection) {
+    return child;
+  }
+
+}
+
+class PreventHistoryScrollingBehavior extends MaterialScrollBehavior {
+  @override
+  ScrollPhysics getScrollPhysics(BuildContext context) {
+    return const ClampingScrollPhysics();
+  }
+
+  @override
+  Set<PointerDeviceKind> get dragDevices => {
+    PointerDeviceKind.touch,
+    PointerDeviceKind.mouse,
+    PointerDeviceKind.stylus,
+    PointerDeviceKind.trackpad,
+    PointerDeviceKind.unknown,
+  };
+
+  @override
+  Widget buildOverscrollIndicator(BuildContext context, Widget child, ScrollableDetails details) {
+    return child;
+  }
+
+  @override
+  bool shouldNotify(ScrollBehavior oldDelegate) {
+    return true;
+  }
+
+  @override
+  bool platformNavigation(PointerScrollEvent event, HorizontalDragGestureRecognizer? drag) {
+
+    return false;
+  }
+}
+
+// riviere-store-manger

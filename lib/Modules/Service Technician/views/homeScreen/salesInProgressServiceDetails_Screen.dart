@@ -1,8 +1,11 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Service%20Technician/views/homeScreen/serviceTechnician_HomeScreen.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../Constants/SizedBox.dart';
 import '../../../../Constants/fontSize.dart';
@@ -12,16 +15,37 @@ import '../../../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
 import '../../../../Widgets/buttonWidgets/secondaryButton_Widget.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../../Salesman/controllers/ServiceRequestControllers.dart';
+import '../../../Salesman/models/serviceRequestSalesman.dart';
 import '../../Widgets/serviceTech_Alertwidget_Screen.dart';
 import '../../controllers/serviceTech_Provider.dart';
 
 class SalesInProgressServiceDetailsScreen extends StatelessWidget {
-  const SalesInProgressServiceDetailsScreen({super.key});
+  String userName;
+  String userId;
+  String userPhone;
+  String userRouteNumber;
+  String userRegionId;
+  String userRegion;
+  String userDesignation;
+  String userPhoto;
+  final ServiceRequestSalesMan request;
+   SalesInProgressServiceDetailsScreen({super.key,required this.userName,required this.userId,required this.userRouteNumber,required this.userRegion,required this.userPhone,required this.userDesignation,required this.userRegionId,required this.request,
+     required this.userPhoto
+   });
 
   @override
   Widget build(BuildContext context) {
+    final double totalAmountsss= request.charges.fold<double>(
+      0,
+          (sum, item) => sum + ((item['SERVICE_AMOUNT'] as num?) ?? 0).toDouble(),
+    );
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
+    String formatDate(Timestamp timestamp) {
+      final date = timestamp.toDate();
+      return DateFormat('dd-MM-yyyy   hh:mm a').format(date);
+    }
     return Scaffold(
         backgroundColor: whiteF4F4,
         appBar: Appbar_Widget(
@@ -39,495 +63,340 @@ class SalesInProgressServiceDetailsScreen extends StatelessWidget {
               children: [
                 Consumer<ServiceTechProvider>(
                     builder: (context, provider, child) {
-                      return InkWell(
-                        onTap: () {
-                          provider.toggle(0);
-                        },
-                        child: AnimatedContainer(
-                          duration: const Duration(milliseconds: 300),
-                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-                          decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(16),
-                              color: whiteFFFF),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Row(
-                                crossAxisAlignment: CrossAxisAlignment.center,
-                                children: [
-                                  Image.asset(
-                                    "assets/images/user 2.png",
-                                    scale: 1.9,
-                                  ),
-                                  const SizedBox(
-                                    width: 5,
-                                  ),
-                                  Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      const Text_Widget(
-                                        text: "Muhammed Al Waris P ",
-                                        fontSize: 14,
-                                        fontweight: FontWeight.w500,
-                                        color: black1111,
-                                      ),
-                                      const Text_Widget(
-                                        text: "+0548392361",
-                                        fontSize: 14,
-                                        fontweight: FontWeight.w400,
-                                        color: black1111,
-                                      ),
-                                      Container(
-                                        padding: const EdgeInsets.symmetric(
-                                            horizontal: 10, vertical: 6),
-                                        decoration: BoxDecoration(
-                                            borderRadius: BorderRadius.circular(20),
-                                            color: blueDBF3),
-                                        child: Row(
-                                          mainAxisAlignment:
-                                          MainAxisAlignment.spaceBetween,
-                                          children: [
-                                            Image.asset(
-                                              "assets/images/user.png",
-                                              scale: 5,
-                                              color: blue2C3F,
-                                            ),
-                                            const SizedBox(
-                                              width: 3,
-                                            ),
-                                            const Text_Widget(
-                                              text: "Residence Customer",
-                                              fontSize: 10,
-                                              fontweight: FontWeight.w400,
-                                              color: blue2C3F,
-                                            )
-                                          ],
-                                        ),
-                                      )
-                                    ],
-                                  )
-                                ],
-                              ),
-                              const SizedBox(
-                                height: 16,
-                              ),
-                              Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                children: [
-                                  Container(
-                                    width: width / 2.5,
-                                    padding: const EdgeInsets.symmetric(vertical: 11),
-                                    decoration: BoxDecoration(
-                                        borderRadius: BorderRadius.circular(14),
-                                        color: whiteF4F4),
-                                    child: const Column(
-                                      crossAxisAlignment: CrossAxisAlignment.center,
-                                      mainAxisAlignment: MainAxisAlignment.start,
-                                      children: [
-                                        Text_Widget(
-                                          text: "Customer Status",
-                                          fontSize: 10,
-                                          fontweight: FontWeight.w400,
-                                          color: black1111,
-                                        ),
-                                        Text_Widget(
-                                          text: "Active",
-                                          fontSize: 16,
-                                          fontweight: FontWeight.w700,
-                                          color: green35CB,
-                                        ),
-                                        Text_Widget(
-                                          text: "",
-                                          fontSize: 10,
-                                          fontweight: FontWeight.w700,
-                                          color: green35CB,
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                  Container(
-                                    width: width / 2.5,
-                                    padding: const EdgeInsets.symmetric(vertical: 11),
-                                    decoration: BoxDecoration(
-                                        borderRadius: BorderRadius.circular(14),
-                                        color: whiteF4F4),
-                                    child: const Column(
-                                      crossAxisAlignment: CrossAxisAlignment.center,
-                                      children: [
-                                        Text_Widget(
-                                          text: "Weekly Average \n Consumption",
-                                          fontSize: 10,
-                                          fontweight: FontWeight.w400,
-                                          color: black1111,
-                                        ),
-                                        Text_Widget(
-                                          text: "2",
-                                          fontSize: 16,
-                                          fontweight: FontWeight.w700,
-                                          color: blue008E,
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              const SizedBox(
-                                height: 16,
-                              ),
-
-                              if (provider.isExpanded(0))
-                                Column(
+                      return AnimatedContainer(
+                        duration: const Duration(milliseconds: 300),
+                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+                        decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(16),
+                            color: whiteFFFF),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Row(
+                                  crossAxisAlignment: CrossAxisAlignment.center,
                                   children: [
-                                    Row(mainAxisAlignment: MainAxisAlignment.start,
-                                      children: [
-                                        InkWell(
-                                          onTap:(){},
-                                          child: Image.asset("assets/mapButton.png",scale: 2.6,),
-                                        ),
-                                        sizedBoxWT20,
-                                        InkWell(
-                                          onTap: () {
-                                            print('whatapp Button clicked');
-                                          },
-                                          child: Image.asset(
-                                            'assets/whatsAppButton.png',
-                                            scale: 2.7,
-                                          ),
-                                        ),
-                                        sizedBoxWT20,
-                                        InkWell(
-                                          onTap: () {
-                                            print('call Button clicked');
-                                          },
-                                          child: Image.asset(
-                                            'assets/callButton.png',
-                                            scale: 2.6,
-                                          ),
-                                        ),
-                                      ],
+                                    Image.asset(
+                                      "assets/images/user 2.png",
+                                      scale: 1.9,
                                     ),
                                     const SizedBox(
-                                      height: 16,
+                                      width: 5,
                                     ),
-                                  ],
-                                ),
-
-
-                              const Text_Widget(
-                                text: "Building Name",
-                                fontSize: 12,
-                                fontweight: FontWeight.w400,
-                                color: grey9B9B,
-                              ),
-                              const SizedBox(
-                                height: 3,
-                              ),
-                              const Text_Widget(
-                                text: "Shadhiya STC Building",
-                                fontSize: 14,
-                                fontweight: FontWeight.w400,
-                                color: black1111,
-                              ),
-                              const SizedBox(
-                                height: 16,
-                              ),
-                              const Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                children: [
-                                  Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      Text_Widget(
-                                        text: "Region",
-                                        fontSize: 12,
-                                        fontweight: FontWeight.w400,
-                                        color: grey9B9B,
-                                      ),
-                                      SizedBox(
-                                        height: 3,
-                                      ),
-                                      Text_Widget(
-                                        text: "Dubai",
-                                        fontSize: 14,
-                                        fontweight: FontWeight.w400,
-                                        color: black1111,
-                                      ),
-                                    ],
-                                  ),
-                                  Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      Text_Widget(
-                                        text: "Route",
-                                        fontSize: 12,
-                                        fontweight: FontWeight.w400,
-                                        color: grey9B9B,
-                                      ),
-                                      SizedBox(
-                                        height: 3,
-                                      ),
-                                      Text_Widget(
-                                        text: "105",
-                                        fontSize: 14,
-                                        fontweight: FontWeight.w400,
-                                        color: black1111,
-                                      ),
-                                    ],
-                                  ),
-                                  Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      Text_Widget(
-                                        text: "Floor Number",
-                                        fontSize: 12,
-                                        fontweight: FontWeight.w400,
-                                        color: grey9B9B,
-                                      ),
-                                      SizedBox(
-                                        height: 3,
-                                      ),
-                                      Text_Widget(
-                                        text: "12",
-                                        fontSize: 14,
-                                        fontweight: FontWeight.w400,
-                                        color: black1111,
-                                      ),
-                                    ],
-                                  ),
-                                  Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      Text_Widget(
-                                        text: "Room Number",
-                                        fontSize: 12,
-                                        fontweight: FontWeight.w400,
-                                        color: grey9B9B,
-                                      ),
-                                      SizedBox(
-                                        height: 3,
-                                      ),
-                                      Text_Widget(
-                                        text: "313",
-                                        fontSize: 14,
-                                        fontweight: FontWeight.w400,
-                                        color: black1111,
-                                      ),
-                                    ],
-                                  ),
-                                ],
-                              ),
-                              const SizedBox(
-                                height: 16,
-                              ),
-                              Row(
-                                mainAxisAlignment: MainAxisAlignment.start,
-                                children: [
-                                  Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      SizedBox(
-                                        width:width/2.5,
-                                        child: const Text_Widget(
-                                          text: "Bottle Prize",
-                                          fontSize: 12,
-                                          fontweight: FontWeight.w400,
-                                          color: grey9B9B,
-                                        ),
-                                      ),
-                                      const SizedBox(
-                                        height: 3,
-                                      ),
-                                      const Text_Widget(
-                                        text: "6.5 AED",
-                                        fontSize: 14,
-                                        fontweight: FontWeight.w400,
-                                        color: black1111,
-                                      ),
-                                    ],
-                                  ),
-                                  if (provider.isExpanded(0))
-                                    const Column(
+                                    Column(
                                       crossAxisAlignment: CrossAxisAlignment.start,
                                       children: [
                                         Text_Widget(
-                                          text: "Customer ID",
-                                          fontSize: 12,
-                                          fontweight: FontWeight.w400,
-                                          color: grey9B9B,
-                                        ),
-                                        SizedBox(
-                                          height: 3,
+                                          text: request.customerName,
+                                          fontSize: 14,
+                                          fontweight: FontWeight.w500,
+                                          color: black1111,
                                         ),
                                         Text_Widget(
-                                          text: "12546",
+                                          text: request.customerPhone,
                                           fontSize: 14,
                                           fontweight: FontWeight.w400,
                                           color: black1111,
                                         ),
-                                      ],
-                                    ),
-                                  const SizedBox()
-                                ],
-                              ),
-                              const SizedBox(
-                                height: 16,
-                              ),
-
-                              if (provider.isExpanded(0))
-                                Column(mainAxisAlignment: MainAxisAlignment.start,
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Row(
-                                      mainAxisAlignment: MainAxisAlignment.start,
-                                      children: [
-                                        Column(
-                                          crossAxisAlignment: CrossAxisAlignment.start,
-                                          children: [
-                                            SizedBox(
-                                              width:width/2.5,
-                                              child: const Text_Widget(
-                                                text: "Service Day",
-                                                fontSize: 12,
-                                                fontweight: FontWeight.w400,
-                                                color: grey9B9B,
-                                              ),
-                                            ),
-                                            const SizedBox(
-                                              height: 3,
-                                            ),
-                                            const Text_Widget(
-                                              text: "Wednessday",
-                                              fontSize: 14,
-                                              fontweight: FontWeight.w400,
-                                              color: black1111,
-                                            ),
-                                          ],
-                                        ),
-                                        if (provider.isExpanded(0))
-                                          const Column(
-                                            crossAxisAlignment: CrossAxisAlignment.start,
+                                        Container(
+                                          padding: const EdgeInsets.symmetric(
+                                              horizontal: 10, vertical: 6),
+                                          decoration: BoxDecoration(
+                                              borderRadius: BorderRadius.circular(20),
+                                              color: blueDBF3),
+                                          child: Row(
+                                            mainAxisAlignment:
+                                            MainAxisAlignment.spaceBetween,
                                             children: [
-                                              Text_Widget(
-                                                text: "Customer ID",
-                                                fontSize: 12,
+                                              Image.asset(
+                                                "assets/images/user.png",
+                                                scale: 5,
+                                                color: blue2C3F,
+                                              ),
+                                              const SizedBox(
+                                                width: 3,
+                                              ),
+                                              const Text_Widget(
+                                                text: "Residence Customer",
+                                                fontSize: 10,
                                                 fontweight: FontWeight.w400,
-                                                color: grey9B9B,
-                                              ),
-                                              SizedBox(
-                                                height: 3,
-                                              ),
-                                              Text_Widget(
-                                                text: "12546",
-                                                fontSize: 14,
-                                                fontweight: FontWeight.w400,
-                                                color: black1111,
-                                              ),
+                                                color: blue2C3F,
+                                              )
                                             ],
                                           ),
-                                        const SizedBox()
+                                        )
                                       ],
-                                    ),
-                                    const SizedBox(
-                                      height: 16,
-                                    ),
-                                    const Text_Widget(
-                                      text: "WhatsApp Number",
+                                    )
+                                  ],
+                                ),
+                                Image.asset("assets/images/removeButton.png",scale: 3.6,)
+                              ],
+                            ),
+                            const SizedBox(
+                              height: 16,
+                            ),
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Container(
+                                  width: width / 2.5,
+                                  padding: const EdgeInsets.symmetric(vertical: 11),
+                                  decoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(14),
+                                      color: whiteF4F4),
+                                  child: const Column(
+                                    crossAxisAlignment: CrossAxisAlignment.center,
+                                    mainAxisAlignment: MainAxisAlignment.start,
+                                    children: [
+                                      Text_Widget(
+                                        text: "Customer Status",
+                                        fontSize: 10,
+                                        fontweight: FontWeight.w400,
+                                        color: black1111,
+                                      ),
+                                      Text_Widget(
+                                        text: "Active",
+                                        fontSize: 16,
+                                        fontweight: FontWeight.w700,
+                                        color: green35CB,
+                                      ),
+                                      Text_Widget(
+                                        text: "",
+                                        fontSize: 10,
+                                        fontweight: FontWeight.w700,
+                                        color: green35CB,
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                Container(
+                                  width: width / 2.5,
+                                  padding: const EdgeInsets.symmetric(vertical: 11),
+                                  decoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(14),
+                                      color: whiteF4F4),
+                                  child: const Column(
+                                    crossAxisAlignment: CrossAxisAlignment.center,
+                                    children: [
+                                      Text_Widget(
+                                        text: "Weekly Average \n Consumption",
+                                        fontSize: 10,
+                                        fontweight: FontWeight.w400,
+                                        color: black1111,
+                                      ),
+                                      Text_Widget(
+                                        text: "2",
+                                        fontSize: 16,
+                                        fontweight: FontWeight.w700,
+                                        color: blue008E,
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(
+                              height: 16,
+                            ),
+                            const Text_Widget(
+                              text: "Building Name",
+                              fontSize: 12,
+                              fontweight: FontWeight.w400,
+                              color: grey9B9B,
+                            ),
+                            const SizedBox(
+                              height: 3,
+                            ),
+                            Text_Widget(
+                              text:request.buildingname,
+                              fontSize: 14,
+                              fontweight: FontWeight.w400,
+                              color: black1111,
+                            ),
+                            const SizedBox(
+                              height: 16,
+                            ),
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text_Widget(
+                                      text: "Region",
                                       fontSize: 12,
                                       fontweight: FontWeight.w400,
                                       color: grey9B9B,
+                                    ),
+                                    SizedBox(
+                                      height: 3,
+                                    ),
+                                    Text_Widget(
+                                      text: userRegion,
+                                      fontSize: 14,
+                                      fontweight: FontWeight.w400,
+                                      color: black1111,
+                                    ),
+                                  ],
+                                ),
+                                Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text_Widget(
+                                      text: "Route",
+                                      fontSize: 12,
+                                      fontweight: FontWeight.w400,
+                                      color: grey9B9B,
+                                    ),
+                                    SizedBox(
+                                      height: 3,
+                                    ),
+                                    Text_Widget(
+                                      text: userRouteNumber,
+                                      fontSize: 14,
+                                      fontweight: FontWeight.w400,
+                                      color: black1111,
+                                    ),
+                                  ],
+                                ),
+                                Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text_Widget(
+                                      text: "Floor Number",
+                                      fontSize: 12,
+                                      fontweight: FontWeight.w400,
+                                      color: grey9B9B,
+                                    ),
+                                    SizedBox(
+                                      height: 3,
+                                    ),
+                                    Text_Widget(
+                                      text: request.floorno,
+                                      fontSize: 14,
+                                      fontweight: FontWeight.w400,
+                                      color: black1111,
+                                    ),
+                                  ],
+                                ),
+                                Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text_Widget(
+                                      text: "Room Number",
+                                      fontSize: 12,
+                                      fontweight: FontWeight.w400,
+                                      color: grey9B9B,
+                                    ),
+                                    SizedBox(
+                                      height: 3,
+                                    ),
+                                    Text_Widget(
+                                      text: request.roomNo,
+                                      fontSize: 14,
+                                      fontweight: FontWeight.w400,
+                                      color: black1111,
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            ),
+                            const SizedBox(
+                              height: 16,
+                            ),
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.start,
+                              children: [
+                                Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    SizedBox(
+                                      width:width/2.5,
+                                      child: const Text_Widget(
+                                        text: "Bottle Prize",
+                                        fontSize: 12,
+                                        fontweight: FontWeight.w400,
+                                        color: grey9B9B,
+                                      ),
                                     ),
                                     const SizedBox(
                                       height: 3,
                                     ),
                                     const Text_Widget(
-                                      text: "+0548637658",
+                                      text: "6.5 AED",
                                       fontSize: 14,
                                       fontweight: FontWeight.w400,
                                       color: black1111,
                                     ),
-                                    const SizedBox(
-                                      height: 16,
-                                    ),
-                                    const Text_Widget(
-                                      text: "Email ID",
-                                      fontSize: 12,
-                                      fontweight: FontWeight.w400,
-                                      color: grey9B9B,
-                                    ),
-                                    const SizedBox(
-                                      height: 3,
-                                    ),
-                                    const Text_Widget(
-                                      text: "customer@gmail.com",
-                                      fontSize: 14,
-                                      fontweight: FontWeight.w400,
-                                      color: black1111,
-                                    ),
-                                    const SizedBox(
-                                      height: 16,
-                                    ),
-                                    const Text_Widget(
-                                      text: "Location",
-                                      fontSize: 12,
-                                      fontweight: FontWeight.w400,
-                                      color: grey9B9B,
-                                    ),
-                                    const SizedBox(
-                                      height: 3,
-                                    ),
-                                    const Text_Widget(
-                                      text: "Location Name",
-                                      fontSize: 14,
-                                      fontweight: FontWeight.w400,
-                                      color: black1111,
-                                    ),
-                                    const SizedBox(
-                                      height: 16,
-                                    ),
-                                    const Text_Widget(
-                                      text: "Street Name",
-                                      fontSize: 12,
-                                      fontweight: FontWeight.w400,
-                                      color: grey9B9B,
-                                    ),
-                                    const SizedBox(
-                                      height: 3,
-                                    ),
-                                    const Text_Widget(
-                                      text: "Street Name",
-                                      fontSize: 14,
-                                      fontweight: FontWeight.w400,
-                                      color: black1111,
-                                    ),
-                                    const SizedBox(
-                                      height: 16,
-                                    ),
-                                    const Text_Widget(
-                                      text: "Main Road",
-                                      fontSize: 12,
-                                      fontweight: FontWeight.w400,
-                                      color: grey9B9B,
-                                    ),
-                                    const SizedBox(
-                                      height: 3,
-                                    ),
-                                    const Text_Widget(
-                                      text: "Road Name",
-                                      fontSize: 14,
-                                      fontweight: FontWeight.w400,
-                                      color: black1111,
-                                    ),
-                                    const SizedBox(
-                                      height: 16,
-                                    ),
-                                    Row(
-                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                      children: [
+                                  ],
+                                ),
+                                if (provider.isExpanded(0))
+                                  Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text_Widget(
+                                        text: "Customer ID",
+                                        fontSize: 12,
+                                        fontweight: FontWeight.w400,
+                                        color: grey9B9B,
+                                      ),
+                                      SizedBox(
+                                        height: 3,
+                                      ),
+                                      Text_Widget(
+                                        text: request.customerId,
+                                        fontSize: 14,
+                                        fontweight: FontWeight.w400,
+                                        color: black1111,
+                                      ),
+                                    ],
+                                  ),
+                                const SizedBox()
+                              ],
+                            ),
+                            const SizedBox(
+                              height: 16,
+                            ),
+
+                            if (provider.isExpanded(0))
+                              Column(mainAxisAlignment: MainAxisAlignment.start,
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Row(
+                                    mainAxisAlignment: MainAxisAlignment.start,
+                                    children: [
+                                      Column(
+                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        children: [
+                                          SizedBox(
+                                            width:width/2.5,
+                                            child: const Text_Widget(
+                                              text: "Service Day",
+                                              fontSize: 12,
+                                              fontweight: FontWeight.w400,
+                                              color: grey9B9B,
+                                            ),
+                                          ),
+                                          const SizedBox(
+                                            height: 3,
+                                          ),
+                                          const Text_Widget(
+                                            text: "Wednessday",
+                                            fontSize: 14,
+                                            fontweight: FontWeight.w400,
+                                            color: black1111,
+                                          ),
+                                        ],
+                                      ),
+                                      if (provider.isExpanded(0))
                                         const Column(
                                           crossAxisAlignment: CrossAxisAlignment.start,
                                           children: [
                                             Text_Widget(
-                                              text: "salesman",
+                                              text: "Next Service Date",
                                               fontSize: 12,
                                               fontweight: FontWeight.w400,
                                               color: grey9B9B,
@@ -536,141 +405,259 @@ class SalesInProgressServiceDetailsScreen extends StatelessWidget {
                                               height: 3,
                                             ),
                                             Text_Widget(
-                                              text: "Salesman Name",
+                                              text: "10/12/2024",
                                               fontSize: 14,
                                               fontweight: FontWeight.w400,
                                               color: black1111,
                                             ),
                                           ],
                                         ),
-                                        if (provider.isExpanded(0))
-                                          const Column(
-                                            crossAxisAlignment: CrossAxisAlignment.start,
-                                            children: [
-                                              Text_Widget(
-                                                text: "Sales Executive",
-                                                fontSize: 12,
-                                                fontweight: FontWeight.w400,
-                                                color: grey9B9B,
-                                              ),
-                                              SizedBox(
-                                                height: 3,
-                                              ),
-                                              Text_Widget(
-                                                text: "Sales Executive Name",
-                                                fontSize: 14,
-                                                fontweight: FontWeight.w400,
-                                                color: black1111,
-                                              ),
-                                            ],
+                                      const SizedBox()
+                                    ],
+                                  ),
+                                  const SizedBox(
+                                    height: 16,
+                                  ),
+                                  const Text_Widget(
+                                    text: "WhatsApp Number",
+                                    fontSize: 12,
+                                    fontweight: FontWeight.w400,
+                                    color: grey9B9B,
+                                  ),
+                                  const SizedBox(
+                                    height: 3,
+                                  ),
+                                  Text_Widget(
+                                    text: request.whatsappnum,
+                                    fontSize: 14,
+                                    fontweight: FontWeight.w400,
+                                    color: black1111,
+                                  ),
+                                  const SizedBox(
+                                    height: 16,
+                                  ),
+                                  const Text_Widget(
+                                    text: "Email ID",
+                                    fontSize: 12,
+                                    fontweight: FontWeight.w400,
+                                    color: grey9B9B,
+                                  ),
+                                  const SizedBox(
+                                    height: 3,
+                                  ),
+                                  Text_Widget(
+                                    text: request.email,
+                                    fontSize: 14,
+                                    fontweight: FontWeight.w400,
+                                    color: black1111,
+                                  ),
+                                  const SizedBox(
+                                    height: 16,
+                                  ),
+                                  const Text_Widget(
+                                    text: "Location",
+                                    fontSize: 12,
+                                    fontweight: FontWeight.w400,
+                                    color: grey9B9B,
+                                  ),
+                                  const SizedBox(
+                                    height: 3,
+                                  ),
+                                  Text_Widget(
+                                    text: request.location,
+                                    fontSize: 14,
+                                    fontweight: FontWeight.w400,
+                                    color: black1111,
+                                  ),
+                                  const SizedBox(
+                                    height: 16,
+                                  ),
+                                  const Text_Widget(
+                                    text: "Street Name",
+                                    fontSize: 12,
+                                    fontweight: FontWeight.w400,
+                                    color: grey9B9B,
+                                  ),
+                                  const SizedBox(
+                                    height: 3,
+                                  ),
+                                  Text_Widget(
+                                    text: request.street,
+                                    fontSize: 14,
+                                    fontweight: FontWeight.w400,
+                                    color: black1111,
+                                  ),
+                                  const SizedBox(
+                                    height: 16,
+                                  ),
+                                  const Text_Widget(
+                                    text: "Main Road",
+                                    fontSize: 12,
+                                    fontweight: FontWeight.w400,
+                                    color: grey9B9B,
+                                  ),
+                                  const SizedBox(
+                                    height: 3,
+                                  ),
+                                  Text_Widget(
+                                    text: request.mainroad,
+                                    fontSize: 14,
+                                    fontweight: FontWeight.w400,
+                                    color: black1111,
+                                  ),
+                                  const SizedBox(
+                                    height: 16,
+                                  ),
+                                  Row(
+                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      Column(
+                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        children: [
+                                          Text_Widget(
+                                            text: "salesman",
+                                            fontSize: 12,
+                                            fontweight: FontWeight.w400,
+                                            color: grey9B9B,
                                           ),
-                                      ],
+                                          SizedBox(
+                                            height: 3,
+                                          ),
+                                          Text_Widget(
+                                            text: request.salesmanName,
+                                            fontSize: 14,
+                                            fontweight: FontWeight.w400,
+                                            color: black1111,
+                                          ),
+                                        ],
+                                      ),
+                                      if (provider.isExpanded(0))
+                                        Column(
+                                          crossAxisAlignment: CrossAxisAlignment.start,
+                                          children: [
+                                            Text_Widget(
+                                              text: "Sales Executive",
+                                              fontSize: 12,
+                                              fontweight: FontWeight.w400,
+                                              color: grey9B9B,
+                                            ),
+                                            SizedBox(
+                                              height: 3,
+                                            ),
+                                            Text_Widget(
+                                              text: request.salesexeutiveName,
+                                              fontSize: 14,
+                                              fontweight: FontWeight.w400,
+                                              color: black1111,
+                                            ),
+                                          ],
+                                        ),
+                                    ],
+                                  ),
+                                  const SizedBox(
+                                    height: 16,
+                                  ),
+                                  const Text_Widget(
+                                    text: "Previous Supplier",
+                                    fontSize: 12,
+                                    fontweight: FontWeight.w400,
+                                    color: grey9B9B,
+                                  ),
+                                  const SizedBox(
+                                    height: 3,
+                                  ),
+                                  const Text_Widget(
+                                    text: "Rainbow Water LLC",
+                                    fontSize: 14,
+                                    fontweight: FontWeight.w400,
+                                    color: black1111,
+                                  ),
+                                  const SizedBox(
+                                    height: 16,
+                                  ),
+                                  const Text_Widget(
+                                    text: "Remarks",
+                                    fontSize: 12,
+                                    fontweight: FontWeight.w400,
+                                    color: grey9B9B,
+                                  ),
+                                  const SizedBox(
+                                    height: 3,
+                                  ),
+                                  const Text_Widget(
+                                    text: "Preffered Deliver Time 8 AM - 12 PM",
+                                    fontSize: 14,
+                                    fontweight: FontWeight.w400,
+                                    color: black1111,
+                                  ),
+                                  const SizedBox(
+                                    height: 16,
+                                  ),
+                                ],
+                              ),
+
+                            provider.isExpanded(0)
+                                ? InkWell(
+                              onTap: () {
+                                provider.toggle(0);
+                              },
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(vertical: 7),
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(8),
+                                  color: whiteF4F4,
+                                ),
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Image.asset(
+                                      "assets/images/foldIcon.png",
+                                      scale: 4,
                                     ),
                                     const SizedBox(
-                                      height: 16,
+                                      width: 5,
                                     ),
                                     const Text_Widget(
-                                      text: "Previous Supplier",
-                                      fontSize: 12,
+                                      text: "View Less",
+                                      fontSize: 16,
                                       fontweight: FontWeight.w400,
-                                      color: grey9B9B,
-                                    ),
-                                    const SizedBox(
-                                      height: 3,
-                                    ),
-                                    const Text_Widget(
-                                      text: "Rainbow Water LLC",
-                                      fontSize: 14,
-                                      fontweight: FontWeight.w400,
-                                      color: black1111,
-                                    ),
-                                    const SizedBox(
-                                      height: 16,
-                                    ),
-                                    const Text_Widget(
-                                      text: "Remarks",
-                                      fontSize: 12,
-                                      fontweight: FontWeight.w400,
-                                      color: grey9B9B,
-                                    ),
-                                    const SizedBox(
-                                      height: 3,
-                                    ),
-                                    const Text_Widget(
-                                      text: "Preffered Deliver Time 8 AM - 12 PM",
-                                      fontSize: 14,
-                                      fontweight: FontWeight.w400,
-                                      color: black1111,
-                                    ),
-                                    const SizedBox(
-                                      height: 16,
-                                    ),
+                                      color: blue2C3F,
+                                    )
                                   ],
                                 ),
-
-                              provider.isExpanded(0)
-                                  ? InkWell(
-                                onTap: () {
-                                  provider.toggle(0);
-                                },
-                                child: Container(
-                                  padding: const EdgeInsets.symmetric(vertical: 7),
-                                  decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(8),
-                                    color: whiteF4F4,
-                                  ),
-                                  child: Row(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    children: [
-                                      Image.asset(
-                                        "assets/images/foldIcon.png",
-                                        scale: 4,
-                                      ),
-                                      const SizedBox(
-                                        width: 5,
-                                      ),
-                                      const Text_Widget(
-                                        text: "View Less",
-                                        fontSize: 16,
-                                        fontweight: FontWeight.w400,
-                                        color: blue2C3F,
-                                      )
-                                    ],
-                                  ),
+                              ),
+                            )
+                                : InkWell(
+                              onTap: () {
+                                provider.toggle(0);
+                              },
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(vertical: 7),
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(8),
+                                  color: whiteF4F4,
                                 ),
-                              )
-                                  : InkWell(
-                                onTap: () {
-                                  provider.toggle(0);
-                                },
-                                child: Container(
-                                  padding: const EdgeInsets.symmetric(vertical: 7),
-                                  decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(8),
-                                    color: whiteF4F4,
-                                  ),
-                                  child: Row(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    children: [
-                                      Image.asset(
-                                        "assets/images/foldIcon.png",
-                                        scale: 4,
-                                      ),
-                                      const SizedBox(
-                                        width: 5,
-                                      ),
-                                      const Text_Widget(
-                                        text: "View More",
-                                        fontSize: 16,
-                                        fontweight: FontWeight.w400,
-                                        color: blue2C3F,
-                                      )
-                                    ],
-                                  ),
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Image.asset(
+                                      "assets/images/foldIcon.png",
+                                      scale: 4,
+                                    ),
+                                    const SizedBox(
+                                      width: 5,
+                                    ),
+                                    const Text_Widget(
+                                      text: "View More",
+                                      fontSize: 16,
+                                      fontweight: FontWeight.w400,
+                                      color: blue2C3F,
+                                    )
+                                  ],
                                 ),
                               ),
-                            ],
-                          ),
+                            ),
+                          ],
                         ),
                       );
                     }),
@@ -679,6 +666,7 @@ class SalesInProgressServiceDetailsScreen extends StatelessWidget {
                   decoration: BoxDecoration(
                     color: Colors.white,
                     borderRadius: BorderRadius.circular(12),
+
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -689,22 +677,22 @@ class SalesInProgressServiceDetailsScreen extends StatelessWidget {
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             Text_Widget(
-                              text: 'RD20012304',
+                              text: request.serviceRequestId,
                               fontSize: font16,
                               color: blue2C3F,
                               fontweight: wt600,),
                             Container(
                               padding: const EdgeInsets.symmetric(horizontal: 13,vertical: 6),
                               decoration: BoxDecoration(
-                                color:redDE6E6,
+                                color:greenFCE6,
                                 borderRadius: BorderRadius.circular(18),
                               ),
                               child: Row(mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
-                                  const Text_Widget(text: "In Progress", fontSize: 12,fontweight: FontWeight.w400,
-                                      color: yellowF395),
+                                  const Text_Widget(text: "Serviced", fontSize: 12,fontweight: FontWeight.w400,
+                                      color: greenA140),
                                   sizedBoxWT3,
-                                  Image.asset("assets/images/loading.png",scale: 3.5,)
+                                  Image.asset("assets/images/power-service.png",scale: 3.5,)
                                 ],
                               ),
                             )
@@ -721,8 +709,11 @@ class SalesInProgressServiceDetailsScreen extends StatelessWidget {
                               width: 100,
                               decoration: BoxDecoration(
                                 borderRadius: BorderRadius.circular(19),
-                                image: const DecorationImage(
-                                  image: AssetImage('assets/images/water.png'),
+                                image: DecorationImage(
+                                  image: request.servicePhoto.isNotEmpty
+                                      ? NetworkImage(request.servicePhoto)
+                                      : const AssetImage('assets/images/water.png')
+                                  as ImageProvider,
                                   fit: BoxFit.cover,
                                 ),
                               ),
@@ -732,19 +723,28 @@ class SalesInProgressServiceDetailsScreen extends StatelessWidget {
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  const Text_Widget(text: "Overheating", color: blue8ED0,fontweight: FontWeight.w600,
-                                    fontSize: 16,),
-                                  const Text_Widget(text: "Mini Water Dispenser", color: Colors.black,fontweight: FontWeight.w500, fontSize: 10,),
+                                  Text_Widget(
+                                    text: request.complaintTitle,
+                                    color: blue8ED0,
+                                    fontweight: FontWeight.w600,
+                                    fontSize: 16,
+                                  ),
+                                  Text_Widget(
+                                    text: request.customerType,
+                                    color: Colors.black,
+                                    fontweight: FontWeight.w500,
+                                    fontSize: 10,
+                                  ),
                                   const SizedBox(height: 4),
-                                  Text_Widget(text: "I Received A Water Dispenser That Is Leaking, Causing Inconvenience.", fontSize: 12,fontweight: wt400,),
+                                  Text_Widget(
+                                    text: request.complaintDetails,
+                                    fontSize: 12,
+                                    fontweight: wt400,
+                                  ),
                                   const SizedBox(height: 4),
-                                  const Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                    children: [
-                                      Text(
-                                        '12-08-2024   12:40 PM',
-                                        style: TextStyle(color: Colors.grey, fontSize: 12),
-                                      ),
-                                    ],
+                                  Text(
+                                    formatDate(request.createdDate),
+                                    style: const TextStyle(color: Colors.grey, fontSize: 12),
                                   ),
                                 ],
                               ),
@@ -769,45 +769,53 @@ class SalesInProgressServiceDetailsScreen extends StatelessWidget {
                                     crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
                                       Text_Widget(
-                                          text: 'Muhammed Faris kk',
+                                          text: request.customerName,
                                           color: black0000,
                                           fontweight: wt400,
                                           fontSize: font10),
                                       sizedBoxHT3,
 
                                       Text_Widget(
-                                        text: '055 7483347 ',
+                                        text: request.customerPhone,
                                         fontweight: wt400,
                                         fontSize: font10,
                                         color: grey5A5A,
                                       ),
                                     ],
                                   ),
-                                  Expanded(
-                                    child: Row(
-                                      mainAxisAlignment: MainAxisAlignment.end,
-                                      children: [
-                                        InkWell(
-                                          onTap: () {
-                                            print('whatapp Button clicked');
-                                          },
-                                          child: Image.asset(
-                                            'assets/whatsAppButton.png',
-                                            scale: 3,
+                                  Consumer<ServiceTechProvider>(
+                                      builder: (context1,value1,child) {
+                                        return Expanded(
+                                          child: Row(
+                                            mainAxisAlignment: MainAxisAlignment.end,
+                                            children: [
+                                              InkWell(
+                                                onTap: () {
+                                                  print('whatapp Button clicked');
+                                                  whatsappLaunch(number: request.whatsappnum, message: '');
+                                                },
+                                                child: Image.asset(
+                                                  'assets/whatsAppButton.png',
+                                                  scale: 2.50,
+                                                ),
+                                              ),
+                                              sizedBoxWT10,
+                                              InkWell(
+                                                onTap: () {
+                              launchUrl(
+                                  Uri.parse("tel://${request.customerPhone}"));
+
+                                                  print('call Button clicked');
+                                                },
+                                                child: Image.asset(
+                                                  'assets/callButton.png',
+                                                  scale: 2.30,
+                                                ),
+                                              ),
+                                            ],
                                           ),
-                                        ),
-                                        sizedBoxWT10,
-                                        InkWell(
-                                          onTap: () {
-                                            print('call Button clicked');
-                                          },
-                                          child: Image.asset(
-                                            'assets/callButton.png',
-                                            scale: 3,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
+                                        );
+                                      }
                                   ),
                                 ],
                               ),
@@ -816,7 +824,7 @@ class SalesInProgressServiceDetailsScreen extends StatelessWidget {
                                   SizedBox(
                                     width:width/5,
                                     child: Text_Widget(
-                                      text: 'J14602',
+                                      text: request.buildingno,
                                       fontweight: wt400,
                                       fontSize: font10,
                                       color: grey5A5A,
@@ -832,7 +840,7 @@ class SalesInProgressServiceDetailsScreen extends StatelessWidget {
                                             Image.asset("assets/images/location.png",scale: 4.5,color: grey5454,),
                                             const SizedBox(width: 2,),
                                             Text_Widget(
-                                              text: 'Ajman',
+                                              text: request.floorno,
                                               fontweight: wt400,
                                               fontSize: font10,
                                               color: grey5454,
@@ -846,7 +854,7 @@ class SalesInProgressServiceDetailsScreen extends StatelessWidget {
                                             Image.asset("assets/images/routeimg.png",scale: 4.5,color: grey5454,),
                                             const SizedBox(width: 2,),
                                             Text_Widget(
-                                              text: '109',
+                                              text: request.routeno,
                                               fontweight: wt400,
                                               fontSize: font10,
                                               color: grey5454,
@@ -904,156 +912,71 @@ class SalesInProgressServiceDetailsScreen extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(height: 16,),
-                      Container(
-                        width: width,
-                        padding: const EdgeInsets.symmetric(vertical: 15,horizontal: 15),
-                        decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(42),
-                            color: whiteF4F4
-                        ),
-                        child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            const Text_Widget(
-                              text: 'Change Water Reservoir',
-                              fontSize: 12,
-                              fontweight: FontWeight.w400,
-                              color: black1111,
-                            ),
-                            SizedBox(
-                              width: width/3.8,
-                              child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                children: [
-                                  const Text_Widget(
-                                    text: "3 AED",
-                                    fontSize: 12,
-                                    fontweight: FontWeight.w600,
-                                    color: black1111,
-                                  ),
-                                  Image.asset("assets/images/delete.png",scale: 3,)
-                                ],
+                      Consumer<Servicerequestcontrollers>(
+                          builder: (context, provider, child) {
+                            return Container(
+                              padding: const EdgeInsets.symmetric(vertical: 16,horizontal: 17),
+                              decoration: const BoxDecoration(
+                                borderRadius: BorderRadius.only(
+                                    bottomLeft:Radius.circular(16),
+                                    bottomRight: Radius.circular(16)),
+                                color: whiteFFFF,
                               ),
-                            )
-                          ],
-                        ),
-                      ),
-                      const SizedBox(height: 16,),
-                      Container(
-                        width: width,
-                        padding: const EdgeInsets.symmetric(vertical: 15,horizontal: 15),
-                        decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(42),
-                            color: whiteF4F4
-                        ),
-                        child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            const Text_Widget(
-                              text: 'Service Charge',
-                              fontSize: 12,
-                              fontweight: FontWeight.w400,
-                              color: black1111,
-                            ),
-                            SizedBox(
-                              width: width/3.8,
-                              child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              child:
+                              Column(
+                                mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  const Text_Widget(
-                                    text: "1 AED",
-                                    fontSize: 12,
-                                    fontweight: FontWeight.w600,
-                                    color: black1111,
-                                  ),
-                                  Image.asset("assets/images/delete.png",scale: 3,)
-                                ],
-                              ),
-                            )
-                          ],
-                        ),
-                      ),
-                      const SizedBox(height: 16,),
-                      Container(
-                        width: width,
-                        padding: const EdgeInsets.symmetric(vertical: 15,horizontal: 15),
-                        decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(42),
-                            color: whiteF4F4
-                        ),
-                        child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            const Text_Widget(
-                              text: 'Wiring and Connectors',
-                              fontSize: 12,
-                              fontweight: FontWeight.w400,
-                              color: black1111,
-                            ),
-                            SizedBox(
-                              width: width/3.2,
-                              child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                children: [
-                                  Container(
-                                    height:30,
-                                    width: 84,
-                                    decoration:BoxDecoration(
-                                      borderRadius: BorderRadius.circular(10),
-                                      color: whiteFFFF,
-                                    ),
-                                    padding:const EdgeInsets.symmetric(vertical: 6,horizontal: 9),
-                                    child: TextFormField(
+                                  ListView.builder(
+                                      shrinkWrap: true,
+                                      itemCount: request.charges.length,
+                                      physics: const NeverScrollableScrollPhysics(),
+                                      itemBuilder: (context, index) {
+                                        final item = request.charges[index];
+                                        return Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                          children: [
+                                            Text_Widget(
+                                              text: item['SERVICE_NAME'] ?? '',
+                                              fontSize: 12,
+                                              fontweight: FontWeight.w400,
+                                              color: black1111,
+                                            ),
 
-                                      decoration: InputDecoration(
-                                        contentPadding: const EdgeInsets.only(top:10),
-                                        hintText: "Enter Amount",
-                                        hintStyle: GoogleFonts.poppins(
-                                          fontWeight: FontWeight.w400,
-                                          fontSize: 12,
-                                          color: grey5454,
-                                        ),
-                                        border: OutlineInputBorder(
-                                          borderRadius: BorderRadius.circular(12),
-                                          borderSide: const BorderSide(color: Colors.transparent),
-                                        ),
-                                        enabledBorder: OutlineInputBorder(
-                                          borderRadius: BorderRadius.circular(12),
-                                          borderSide: const BorderSide(color: Colors.transparent),
-                                        ),
-                                        focusedBorder: OutlineInputBorder(
-                                          borderRadius: BorderRadius.circular(12),
-                                          borderSide: const BorderSide(color: Colors.transparent),
-                                        ),
-                                        disabledBorder: OutlineInputBorder(
-                                          borderRadius: BorderRadius.circular(12),
-                                          borderSide: const BorderSide(color: Colors.transparent),
-                                        ),
-                                      ),
-                                    ),
+                                            Text_Widget(
+                                              text: "${(item['SERVICE_AMOUNT'] as num?)?.toStringAsFixed(2) ?? '0.00'} AED",
+                                              fontSize: 13,
+                                              fontweight: FontWeight.w400,
+                                              color: black1111,
+                                            ),
+                                          ],
+                                        );
+                                      }
                                   ),
-                                  const Icon(Icons.add,size: 23,color: blue2C3F,)
+                                  const Divider(
+                                    height: 0.9,
+                                    color: greyE8E8,
+                                  ),
+                                  Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      Text_Widget(
+                                        text: "Total Amount",
+                                        fontSize: 16,
+                                        fontweight: FontWeight.w600,
+                                        color: blue2C3F,
+                                      ),
+
+                                      Text_Widget(
+                                        text:totalAmountsss.toString(),
+                                        fontSize: 16,
+                                        fontweight: FontWeight.w600,
+                                        color: blue2C3F,
+                                      ),
+                                    ],
+                                  ),
                                 ],
                               ),
-                            )
-                          ],
-                        ),
-                      ),
-                      const SizedBox(height: 5,),
-                      Center(
-                        child: Container(
-                          width: width/1.35,
-                          child: const Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Text_Widget(
-                                text: 'Total Amount',
-                                fontSize: 12,
-                                fontweight: FontWeight.w600,
-                                color: black1111,
-                              ),
-                              Text_Widget(
-                                text: '4 AED',
-                                fontSize: 12,
-                                fontweight: FontWeight.w600,
-                                color: black1111,
-                              ),
-                            ],
-                          ),
-                        ),
+
+                            );
+                          }
                       ),
                       const SizedBox(height: 16,),
                       Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -1063,7 +986,13 @@ class SalesInProgressServiceDetailsScreen extends StatelessWidget {
                             child: SecondaryButton_Widget(
                               text:"Postponed",
                               onPressed: () {
-                                alertDialogForPostponed(context);
+                                // alertDialogForPostponed(context, userId,
+                                //    userName,
+                                //    userPhone,
+                                //    userRouteNumber,
+                                //    userRegionId,
+                                //    userRegion,
+                                //    userDesignation,userPhoto,);
                                 },),
                           ),
 
@@ -1072,7 +1001,13 @@ class SalesInProgressServiceDetailsScreen extends StatelessWidget {
                             child: PrimaryButton_Widget(
                               text:"Serviced",
                               onPressed: () {
-                                servicedSuccessAlertDialogForSales(context);
+                                servicedSuccessAlertDialogForSales(context, userId,
+                                   userName,
+                                   userPhone,
+                                   userRouteNumber,
+                                   userRegionId,
+                                   userRegion,
+                                   userDesignation,userPhoto);
                               },),
                           ),
                         ],

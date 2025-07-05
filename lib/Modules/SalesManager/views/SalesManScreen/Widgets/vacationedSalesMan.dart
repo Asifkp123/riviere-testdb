@@ -1,187 +1,225 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:provider/provider.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/SalesManager/views/SalesManScreen/Widgets/vacationedSalesManDetailsScreen.dart';
 
 import '../../../../../Constants/SizedBox.dart';
 import '../../../../../Constants/myColors.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../../controllers/Salesman/salesmanController_SalesManager.dart';
+import '../../../controllers/salesManager/salesManagerMainProvider.dart';
+import '../../../controllers/salesmanager_Home_Screen_Controller.dart';
 import '../../Routes/homeScreen/edit_saleman_for_route.dart';
 
 Widget VacationedSalesman(BuildContext context, String addedById,
 String addedByName,
-String addedByPhone) {
+String addedByPhone,String addedRegion) {
 
   var width = MediaQuery.of(context).size.width;
   var height = MediaQuery.of(context).size.height;
-  return Column(
-    children: [
-      ListView.builder(
-        shrinkWrap: true,
-        itemCount: 8,
-        physics: const NeverScrollableScrollPhysics(),
-        itemBuilder: (context, index) {
-          return Padding(
-            padding: const EdgeInsets.only(bottom: 12),
-            child: InkWell(
-              onTap: () {
-                callNext(VacationedSalesManDetailsScreen(addedByName: addedByName,addedByPhone: addedByPhone,addedById: addedById,), context);
-              },
-              child: Container(
-                padding: const EdgeInsets.all(8),
-                margin: EdgeInsets.only(bottom: 10),
-                decoration: BoxDecoration(
-                  color: whiteFFFF,
-                  borderRadius: BorderRadius.circular(14),
-                ),
-                child: Column(
-                  children: [
-                    Row(
+  return Consumer2<SalesManagerMainProvider,SalesmanProvider_SalesManager>(
+      builder: (context1,sales,salesmanBySmPro,child) {
+      return Column(
+        children: [
+          ListView.builder(
+            shrinkWrap: true,
+            itemCount: sales.salesExecutiveListVacation.length,
+            physics: const NeverScrollableScrollPhysics(),
+            itemBuilder: (context68, index) {
+              final managerProviderServive = Provider.of<SalesManagerHomeScreenProvider>(context, listen: false);
+              final item = sales.salesExecutiveListVacation[index];
+              return Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: InkWell(
+                  onTap: () {
+                    callNext(VacationedSalesManDetailsScreen(addedByName: addedByName,addedByPhone: addedByPhone,addedById: addedById,addedRegion: addedRegion,  staffName: item.staffName,
+                      staffImage: item.staffImage,
+                      staffPhoneNumber: item.staffPhoneNumber,
+                      staffRoutes: item.staffRoute.join(", "),
+                      staffEID: item.staffEmiratesId,
+                      staffEMPID: item.staffEmployeeId,
+                      staffId: item.staffId,
+                      status: item.staffId,
+                      staffLatitude: item.stafflatitude,
+                      staffLongitude: item.stafflongitude,
+                    startdate: item.vacationFrom,
+                    endDate: item.vacationTo,), context);
+                  },
+                  child: Container(
+                    padding: const EdgeInsets.all(8),
+                    margin: EdgeInsets.only(bottom: 10),
+                    decoration: BoxDecoration(
+                      color: whiteFFFF,
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    child: Column(
                       children: [
-                        Container(
-                          height: 80,
-                          width: width / 4.9,
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(17),
-                            image: DecorationImage(
-                              image: AssetImage("assets/images/Ahsan.png"),
-                              fit: BoxFit.cover,
+                        Row(
+                          children: [
+                            Container(
+                              height: 80,
+                              width: width / 4.9,
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(17),
+                                color: Colors.grey[300], // Background color
+                              ),
+                              child: item.staffImage != null && item.staffImage!.isNotEmpty
+                                  ? ClipRRect(
+                                borderRadius: BorderRadius.circular(17),
+                                child: Image.network(
+                                  item.staffImage,
+                                  fit: BoxFit.cover,
+                                  errorBuilder: (context, error, stackTrace) {
+                                    return const Icon(
+                                      Icons.account_circle,
+                                      size: 50,
+                                      color: Colors.grey,
+                                    );
+                                  },
+                                ),
+                              )
+                                  : const Icon(
+                                Icons.account_circle,
+                                size: 50,
+                                color: Colors.grey,
+                              ),
                             ),
-                          ),
-                        ),
-                        sizedBoxWT5,
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            sizedBoxWT5,
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Text_Widget(
-                                    text: "Ahsan Abdullah",
-                                    fontSize: 14,
-                                    fontweight: FontWeight.w500,
-                                    color: black1111,
+                                  Row(
+                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      Text_Widget(
+                                        text: item.staffName,
+                                        fontSize: 14,
+                                        fontweight: FontWeight.w500,
+                                        color: black1111,
+                                      ),
+                                      // InkWell(
+                                      //   onTap: (){
+                                      //     callNext(EditSalesManForRoute(), context);
+                                      //   },
+                                      //     child: Image.asset("assets/images/edits.png",scale: 4,)
+                                      // ),
+                                    ],
                                   ),
-                                  // InkWell(
-                                  //   onTap: (){
-                                  //     callNext(EditSalesManForRoute(), context);
-                                  //   },
-                                  //     child: Image.asset("assets/images/edits.png",scale: 4,)
-                                  // ),
-                                ],
-                              ),
-                              Row(
-                                // mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                children: [
-                                  Expanded(
-                                    child: Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
-                                      children: [
-                                        RichText(
-                                          text: TextSpan(
-                                            children: [
-                                              TextSpan(
-                                                text: "EMP ID ",
-                                                style: GoogleFonts.poppins(
-                                                  fontSize: 10,
-                                                  color: grey5454,
-                                                  fontWeight: FontWeight.w400,
-                                                ),
+                                  Row(
+                                    // mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      Expanded(
+                                        child: Column(
+                                          crossAxisAlignment: CrossAxisAlignment.start,
+                                          children: [
+                                            RichText(
+                                              text: TextSpan(
+                                                children: [
+                                                  TextSpan(
+                                                    text: "EMP ID ",
+                                                    style: GoogleFonts.poppins(
+                                                      fontSize: 10,
+                                                      color: grey5454,
+                                                      fontWeight: FontWeight.w400,
+                                                    ),
+                                                  ),
+                                                  TextSpan(
+                                                    text: item.staffEmployeeId,
+                                                    style: GoogleFonts.poppins(
+                                                      fontSize: 12,
+                                                      color: blue008E,
+                                                      fontWeight: FontWeight.w600,
+                                                    ),
+                                                  ),
+                                                ],
                                               ),
-                                              TextSpan(
-                                                text: "1030",
-                                                style: GoogleFonts.poppins(
-                                                  fontSize: 12,
-                                                  color: blue008E,
-                                                  fontWeight: FontWeight.w600,
-                                                ),
-                                              ),
-                                            ],
-                                          ),
+                                            ),
+                                            sizedBoxWT3,
+                                             Text_Widget(
+                                              text:item.staffPhoneNumber,
+                                              fontSize: 10,
+                                              fontweight: FontWeight.w400,
+                                              color: grey5454,
+                                            ),
+                                            sizedBoxWT3,
+                                             Text_Widget(
+                                              text: "EID   ${ item.staffEmiratesId},",
+                                              fontSize: 10,
+                                              fontweight: FontWeight.w400,
+                                              color: grey5454,
+                                            ),
+                                          ],
                                         ),
-                                        sizedBoxWT3,
-                                        const Text_Widget(
-                                          text: "055 7483347",
-                                          fontSize: 10,
-                                          fontweight: FontWeight.w400,
-                                          color: grey5454,
-                                        ),
-                                        sizedBoxWT3,
-                                        const Text_Widget(
-                                          text: "EID 784 9876 12345671",
-                                          fontSize: 10,
-                                          fontweight: FontWeight.w400,
-                                          color: grey5454,
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                  sizedBoxHT20,
+                                      ),
+                                      sizedBoxHT20,
 
+                                    ],
+                                  ),
+                                  Row(
+                                    children: [
+                                      RichText(
+                                        text: TextSpan(
+                                          children: [
+                                            TextSpan(
+                                              text: "Start : ",
+                                              style: GoogleFonts.poppins(
+                                                fontSize: 10,
+                                                color: grey5454,
+                                                fontWeight: FontWeight.w400,
+                                              ),
+                                            ),
+                                            TextSpan(
+                                              text: item.vacationFrom,
+                                              style: GoogleFonts.poppins(
+                                                fontSize: 11,
+                                                color: black0000,
+                                                fontWeight: FontWeight.w500,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                      sizedBoxWT5,
+                                      RichText(
+                                        text: TextSpan(
+                                          children: [
+                                            TextSpan(
+                                              text: "End : ",
+                                              style: GoogleFonts.poppins(
+                                                fontSize: 10,
+                                                color: grey5454,
+                                                fontWeight: FontWeight.w400,
+                                              ),
+                                            ),
+                                            TextSpan(
+                                              text: item.vacationTo,
+                                              style: GoogleFonts.poppins(
+                                                fontSize: 11,
+                                                color: black0000,
+                                                fontWeight: FontWeight.w500,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ],
+                                  ),
                                 ],
                               ),
-                              Row(
-                                children: [
-                                  RichText(
-                                    text: TextSpan(
-                                      children: [
-                                        TextSpan(
-                                          text: "Start : ",
-                                          style: GoogleFonts.poppins(
-                                            fontSize: 10,
-                                            color: grey5454,
-                                            fontWeight: FontWeight.w400,
-                                          ),
-                                        ),
-                                        TextSpan(
-                                          text: "01-12-2024",
-                                          style: GoogleFonts.poppins(
-                                            fontSize: 11,
-                                            color: black0000,
-                                            fontWeight: FontWeight.w500,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                  sizedBoxWT5,
-                                  RichText(
-                                    text: TextSpan(
-                                      children: [
-                                        TextSpan(
-                                          text: "End : ",
-                                          style: GoogleFonts.poppins(
-                                            fontSize: 10,
-                                            color: grey5454,
-                                            fontWeight: FontWeight.w400,
-                                          ),
-                                        ),
-                                        TextSpan(
-                                          text: "04-12-2024",
-                                          style: GoogleFonts.poppins(
-                                            fontSize: 11,
-                                            color: black0000,
-                                            fontWeight: FontWeight.w500,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ],
-                          ),
+                            ),
+                          ],
                         ),
                       ],
                     ),
-                  ],
+                  ),
                 ),
-              ),
-            ),
-          );
-        },
-      )
-    ],
+              );
+            },
+          )
+        ],
+      );
+    }
   );
 }

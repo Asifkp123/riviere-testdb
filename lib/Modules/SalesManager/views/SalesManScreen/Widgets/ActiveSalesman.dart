@@ -8,39 +8,73 @@ import 'package:riviere/Modules/SalesManager/views/SalesManScreen/Views/Salesman
 import '../../../../../Constants/SizedBox.dart';
 import '../../../../../Constants/myColors.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../../controllers/Salesman/salesmanController_SalesManager.dart';
+import '../../../controllers/salesmanager_Home_Screen_Controller.dart';
 import '../../Routes/homeScreen/edit_saleman_for_route.dart';
 
-Widget ActiveSalesman(BuildContext context, String addedById,String addedByName, String addedByPhone) {
+Widget ActiveSalesman(BuildContext context, String addedById,String addedByName, String addedByPhone,String addedRegion) {
 
   var width = MediaQuery.of(context).size.width;
   var height = MediaQuery.of(context).size.height;
-  return Consumer<SalesManagerMainProvider>(
-    builder: (context1,sales,child) {
+  return Consumer2<SalesManagerMainProvider,SalesmanProvider_SalesManager>(
+    builder: (context1,sales,salesmanBySmPro,child) {
       return Column(
         children: [
           ListView.builder(
             shrinkWrap: true,
-            itemCount: sales.salesMenList.length,
+            itemCount: sales.salesExecutiveListAcitve.length,
             physics: const NeverScrollableScrollPhysics(),
-            itemBuilder: (context, index) {
-              final item = sales.salesMenList[index];
+            itemBuilder: (context68, index) {
+              final managerProviderServive = Provider.of<SalesManagerHomeScreenProvider>(context, listen: false);
+              final item = sales.salesExecutiveListAcitve[index];
               return Padding(
                 padding: const EdgeInsets.only(bottom: 12),
                 child: InkWell(
-                  onTap: () {
-                    callNext(SalesmanDetailsWithThreeTab(
-                      staffName: item.staffName,
-                      staffImage: item.staffImage,
-                      staffPhoneNumber: item.staffPhoneNumber,
-                      staffRoutes: item.staffRoute.join(", "),
-                      staffEID: item.staffEmiratesId,
-                      staffEMPID: item.staffEmployeeId,
-                      staffId: item.staffId,
-                      status: item.staffId,
-                      addedById: addedById,
-                      addedByPhone: addedByPhone,
-                      addedByName: addedByName,
-                    ), context);
+                  onTap: () async {
+                    DateTime now = DateTime.now();
+                    DateTime start = DateTime(now.year, now.month, now.day);
+                    DateTime end = start.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+
+                    showDialog(
+                      // barrierColor: Colors.transparent,/
+                      context: context,
+                      barrierDismissible: false,
+                      builder: (_) => const Center(child: CircularProgressIndicator(color: blue0DED,)),
+                    );
+
+                    try {
+                      await Future.wait([
+                        salesmanBySmPro.fetchTodayDeliveriesCount(item.staffRegionId, item.staffRoute.first, start, end),
+                        managerProviderServive.fetchServiceAgreementsForSalesMan(DateTime.now(), item.staffRoute.first,),
+                      ]);
+
+                      Navigator.of(context).pop();
+
+                      callNext(
+                        SalesmanDetailsWithThreeTab(
+                          staffName: item.staffName,
+                          staffImage: item.staffImage,
+                          staffPhoneNumber: item.staffPhoneNumber,
+                          staffRoutes: item.staffRoute.join(", "),
+                          staffEID: item.staffEmiratesId,
+                          staffEMPID: item.staffEmployeeId,
+                          staffId: item.staffId,
+                          status: item.staffId,
+                          staffLatitude: item.stafflatitude,
+                          staffLongitude: item.stafflongitude,
+                          addedById: addedById,
+                          addedByPhone: addedByPhone,
+                          addedByName: addedByName,
+                          addedRegion: addedRegion,
+                        ),
+                        context,
+                      );
+                    } catch (e) {
+                      Navigator.of(context).pop();
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(content: Text('Error loading data: $e')),
+                      );
+                    }
                   },
                   child:
                   Container(
@@ -140,11 +174,27 @@ Widget ActiveSalesman(BuildContext context, String addedById,String addedByName,
                                       color: grey5454,
                                     ),
                                     sizedBoxWT3,
-                                    Text_Widget(
-                                      text: item.staffEmployeeId,
-                                      fontSize: 10,
-                                      fontweight: FontWeight.w400,
-                                      color: grey5454,
+                                    RichText(
+                                      text: TextSpan(
+                                        children: [
+                                          TextSpan(
+                                            text: "EMIRATE ID ",
+                                            style: GoogleFonts.poppins(
+                                              fontSize: 10,
+                                              color: grey5454,
+                                              fontWeight: FontWeight.w400,
+                                            ),
+                                          ),
+                                          TextSpan(
+                                            text: item.staffEmiratesId,
+                                            style: GoogleFonts.poppins(
+                                              fontSize: 12,
+                                              color: grey5454,
+                                              fontWeight: FontWeight.w600,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
                                     ),
                                   ],
                                 ),
@@ -152,32 +202,30 @@ Widget ActiveSalesman(BuildContext context, String addedById,String addedByName,
                             ],
                           ),
                           sizedBoxHT10,
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              if (item.staffRoute.isNotEmpty)
-                                Container(
-                                  padding: const EdgeInsets.only(top: 1, left: 6, right: 6, bottom: 1),
-                                  decoration: const BoxDecoration(
-                                    borderRadius: BorderRadius.only(
-                                      topRight: Radius.circular(26),
-                                      bottomRight: Radius.circular(26),
-                                    ),
-                                    color: blueDBF3,
-                                  ),
-                                  child: Row(
-                                    children: [
-                                      const Text_Widget(
-                                        text: "In charge Route",
-                                        fontSize: 10,
-                                        fontweight: FontWeight.w400,
-                                        color: blue2C3F,
+                          SingleChildScrollView(
+                            scrollDirection: Axis.horizontal,
+                            child: Row(
+                              children: [
+                                if (item.staffRoute.isNotEmpty)
+                                  Container(
+                                    padding: const EdgeInsets.only(top: 1, left: 6, right: 6, bottom: 1),
+                                    decoration: const BoxDecoration(
+                                      borderRadius: BorderRadius.only(
+                                        topRight: Radius.circular(26),
+                                        bottomRight: Radius.circular(26),
                                       ),
-                                      sizedBoxWT5,
-
-                                      SingleChildScrollView(
-                                        scrollDirection: Axis.horizontal,
-                                        child: Row(
+                                      color: blueDBF3,
+                                    ),
+                                    child: Row(
+                                      children: [
+                                        const Text_Widget(
+                                          text: "In charge Route",
+                                          fontSize: 10,
+                                          fontweight: FontWeight.w400,
+                                          color: blue2C3F,
+                                        ),
+                                        sizedBoxWT5,
+                                        Row(
                                           children: item.staffRoute.map((route) {
                                             return Padding(
                                               padding: const EdgeInsets.only(left: 5),
@@ -199,13 +247,13 @@ Widget ActiveSalesman(BuildContext context, String addedById,String addedByName,
                                             );
                                           }).toList(),
                                         ),
-                                      ),
-                                    ],
+                                      ],
+                                    ),
                                   ),
-                                ),
-                              sizedBoxWT5,
-                            ],
+                              ],
+                            ),
                           ),
+
                         ],
                       ),
                     ),

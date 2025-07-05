@@ -290,6 +290,7 @@ class CustomerProvider extends ChangeNotifier {
   String serviceRequestPhotoNetwork = "";
 
   Future<void> addServiceRequest(BuildContext context, String customerId) async {
+    print("Service request started");
     final mainProvider = Provider.of<MainProvider>(context, listen: false);
 
     String complaintTitle = complaintTitleController.text.trim();

@@ -1,10 +1,15 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Modules/Head%20Cashier/Controllers/HeadCashierMainProvider.dart';
 import 'package:riviere/Modules/Head%20Cashier/Controllers/headCashierDashboardScreenController.dart';
+import 'package:riviere/Modules/Head%20Cashier/Controllers/head_cashier_controllers.dart';
 import 'package:riviere/Modules/Head%20Cashier/views/Cashiers/cashiers_home.dart';
 import 'package:riviere/Modules/Head%20Cashier/views/Cashiers/cashiers_info.dart';
 import 'package:riviere/Modules/Head%20Cashier/views/Cashiers/total_recieved_amount_all.dart';
@@ -43,127 +48,275 @@ import 'package:riviere/Modules/Head%20Cashier/views/HeadCashier%20Routs/finance
 import 'package:riviere/Modules/Head%20Cashier/views/Settlement%20Report/finance_settlement_report.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
-class HomeScreenForHeadCashier extends StatelessWidget {
-  final List<Widget> sections = [
-    const DashboardScreenForHeadCashier(),
-    CashiersHome(),
-    HeadCashierRoutes(),
-    HeadCashierSettlementTab(),
-    HeadCashierCreditSettlement(),
-    CorporateCustomersScreen()
-  ];
+import '../../../Cashier(Web)/Views/corporate_ customers_for_cashier.dart';
+import '../../../Cashier(Web)/Views/penalty_for_cashier.dart';
+import '../../../Cashier(Web)/Views/sales_by_card_for_cashier.dart';
+import '../../../Cashier(Web)/Views/sales_by_cash_for_cashier.dart';
+import '../../../Cashier(Web)/Views/total_recieved_amount_for_cashier.dart';
+import '../../../Cashier(Web)/Views/total_sales_amount_for_cashier.dart';
+import '../../Controllers/HeadCashierMainProvider.dart';
+import '../Cashiers/cashier_edit_screen.dart';
 
+class HomeScreenForHeadCashier extends StatelessWidget {
+  String adminName;
+  String adminRegion;
+  String adminRegionId;
+  // make it final
+
+  HomeScreenForHeadCashier({ super.key,required this.adminName,required this.adminRegion,required this.adminRegionId});
+  DateTime? _lastFetchedDate;
+  int? _lastFetchedIndex;
   @override
   Widget build(BuildContext context) {
-    final dateProvider =
-        Provider.of<HeadCashierDashboardScreenProvider>(context);
-    final sidebarProvider =
-        Provider.of<HeadCashierDashboardScreenProvider>(context);
+    final List<Widget> sections = [
+      DashboardScreenForHeadCashier(adminRegionId: adminRegionId,),
+      CashiersHome(),
+      HeadCashierRoutes(),
+      HeadCashierSettlementTab(),
+      HeadCashierCreditSettlement(),
+      CorporateCustomersScreen()
+    ];
+    final provider = Provider.of<HeadCashierProvider>(context);
+    final dateProvider = Provider.of<HeadCashierDashboardScreenProvider>(context);
+    final sidebarProvider = Provider.of<HeadCashierDashboardScreenProvider>(context);
+    if (sidebarProvider.selectedIndex == 0 &&
+        (_lastFetchedDate != dateProvider.selectedDate || _lastFetchedIndex != sidebarProvider.selectedIndex)) {
+      DateTime firstDate = DateTime(dateProvider.selectedDate.year, dateProvider.selectedDate.month, dateProvider.selectedDate.day);
+      DateTime endDate = DateTime(dateProvider.selectedDate.year, dateProvider.selectedDate.month, dateProvider.selectedDate.day, 23, 59, 59, 999);
+      print("Fetching counts for date: $firstDate");
+      sidebarProvider.fetchHeadCashierRoutesByRegion();
+      sidebarProvider.fetchSettlementCountForDate(firstDate, endDate);
+      _lastFetchedDate = dateProvider.selectedDate;
+      _lastFetchedIndex = sidebarProvider.selectedIndex;
+    }
+    return Consumer<HeadCashierMainProvider>(
+        builder: (context1,value22,child) {
+          // print( sidebarProvider.selectedIndex.toString()+"fvvvvvvvv");
+          return Scaffold(
+            backgroundColor: whiteFFFF,
+            body: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 50.0, vertical: 15),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      const CircleAvatar(
+                        radius: 20,
+                        backgroundColor: Colors.white,
+                        backgroundImage: AssetImage('assets/person.png'),
+                      ),
+                      sizedBoxWT10,
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text_Widget(
+                            text: adminName,
+                            fontSize: font14,
+                            color: blue3F9D,
+                            fontweight: wt600,
+                          ),
+                          Text_Widget(
+                            text: 'Head Cashier',
+                            fontSize: font14,
+                            color: grey5454,
+                            fontweight: wt600,
+                          ),
+                          Text_Widget(
+                            text: adminRegion,
+                            fontSize: font14,
+                            color: grey5454,
+                            fontweight: wt600,
+                          ),
+                        ],
+                      ),
+                      const Spacer(),
+                      sidebarProvider.selectedIndex==0|| sidebarProvider.selectedIndex==5&& sidebarProvider.showPaymentHistoryScreen == true&&sidebarProvider.showCorporateCustomer2DetailScreen == true?SizedBox():
+                      sidebarProvider.selectedIndex!=3? Container(
+                        width: 200,
+                        decoration: BoxDecoration(
+                          borderRadius: const BorderRadius.all(
+                            Radius.circular(30.0),
+                          ),
+                          color: whiteFFFF,
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.grey.withOpacity(0.5),
+                              spreadRadius: 1,
+                              blurRadius: 2,
+                              offset:
+                              const Offset(0, 1),
+                            ),
+                          ],
+                        ),
 
-    return Scaffold(
-      backgroundColor: whiteFFFF,
-      body: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 50.0, vertical: 15),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                const CircleAvatar(
-                  radius: 20,
-                  backgroundColor: Colors.white,
-                  backgroundImage: AssetImage('assets/person.png'),
-                ),
-                sizedBoxWT10,
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text_Widget(
-                      text: 'Muhammed Ameen',
-                      fontSize: font14,
-                      color: blue3F9D,
-                      fontweight: wt600,
-                    ),
-                    Text_Widget(
-                      text: 'Head Cashier',
-                      fontSize: font14,
-                      color: grey5454,
-                      fontweight: wt600,
-                    ),
-                    Text_Widget(
-                      text: 'Abu Dhabi',
-                      fontSize: font14,
-                      color: grey5454,
-                      fontweight: wt600,
-                    ),
-                  ],
-                ),
-                const Spacer(),
-                Container(
-                  width: 200,
-                  decoration: BoxDecoration(
-                    borderRadius: const BorderRadius.all(
-                      Radius.circular(30.0),
-                    ),
-                    color: whiteFFFF,
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.grey.withOpacity(0.5),
-                        spreadRadius: 1,
-                        blurRadius: 2,
-                        offset:
-                            const Offset(0, 1), // changes position of shadow
-                      ),
-                    ],
-                  ),
-                  child: const TextField(
-                    decoration: InputDecoration(
-                      hintText: 'Search...',
-                      prefixIcon: Icon(Icons.search),
-                      border: OutlineInputBorder(
-                        borderSide: BorderSide(color: grey5454),
-                        borderRadius: BorderRadius.all(
-                          Radius.circular(30.0),
-                        ),
-                      ),
-                      enabledBorder: OutlineInputBorder(
-                        borderSide: BorderSide(color: grey5454),
-                        borderRadius: BorderRadius.all(
-                          Radius.circular(30.0),
-                        ),
-                      ),
-                      disabledBorder: OutlineInputBorder(
-                        borderSide: BorderSide(color: grey5454),
-                        borderRadius: BorderRadius.all(
-                          Radius.circular(30.0),
-                        ),
-                      ),
-                      focusedBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.all(Radius.circular(30.0)),
-                      ),
-                    ),
-                  ),
-                ),
-                sidebarProvider.selectedIndex == 5
-                    ? Padding(
+                        child:
+
+
+                        sidebarProvider.selectedIndex == 1 && sidebarProvider.showHeadCashierInfoScreen == true
+                            ? Container(color: Colors.transparent,)
+                            : TextField(
+                            controller: () {
+                              switch (sidebarProvider.selectedIndex) {
+
+                              case 5:
+                                return value22.searchCorporateCustomerCT;
+                              case 4:
+                                return provider.creditSearchController;
+                              case 2:
+                                return sidebarProvider.searchRouteCT;
+                              case 1:
+                                return value22.searchHeadCashierCT;
+                              default:
+                                return TextEditingController();
+                              }
+                            }(),
+                            decoration: const InputDecoration(
+                              hintText: 'Search...',
+                              prefixIcon: Icon(Icons.search),
+                              border: OutlineInputBorder(
+                                borderSide: BorderSide(color: grey5454),
+                                borderRadius: BorderRadius.all(
+                                  Radius.circular(30.0),
+                                ),
+                              ),
+                              enabledBorder: OutlineInputBorder(
+                                borderSide: BorderSide(color: grey5454),
+                                borderRadius: BorderRadius.all(
+                                  Radius.circular(30.0),
+                                ),
+                              ),
+                              disabledBorder: OutlineInputBorder(
+                                borderSide: BorderSide(color: grey5454),
+                                borderRadius: BorderRadius.all(
+                                  Radius.circular(30.0),
+                                ),
+                              ),
+                              focusedBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.all(Radius.circular(30.0)),
+                              ),
+                            ),
+                            onChanged: (value) {
+                              dateProvider.clearDate();
+                              print("Search value: $value");
+                              print("Selected index: ${sidebarProvider.selectedIndex}");
+
+                                switch (sidebarProvider.selectedIndex) {
+                                case 5:
+                                  if (sidebarProvider.showCorporateRequestsScreen == true) {
+                                  print("Calling searchCorporateCustomerRequests");
+                                  value22.searchCorporateCustomerRequests(value);
+                                  } else {
+                                  print("Calling searchCorporateCustomer");
+                                  value22.searchCorporateCustomer(value);
+                                  }
+                                  break;
+                                case 4:
+                                  print("Calling searchCreditSettlement");
+                                  provider.filterSettlements();
+                                  break;
+                                case 2:
+                                  print("Calling searchRouteHC");
+                                  sidebarProvider.searchRouteHC(value);
+                                  break;
+                                case 1:
+                                  print("Calling searchHeadCashier");
+                                  value22.searchHeadCashier(value);
+                                  break;
+                                default:
+                                  print("No matching case for selectedIndex: ${sidebarProvider.selectedIndex}");
+                                }
+                            }
+                        )
+                      ):SizedBox(),
+                      sidebarProvider.selectedIndex==0|| sidebarProvider.selectedIndex==1|| sidebarProvider.selectedIndex==2||
+                          sidebarProvider.selectedIndex==3|| sidebarProvider.selectedIndex==4||sidebarProvider.showPaymentHistoryScreen == true
+                          ||sidebarProvider.showCorporateCustomer2DetailScreen == true
+                          ||sidebarProvider.showCorporateRequestsScreen == true
+                          ?SizedBox():
+                      Padding(
                         padding: const EdgeInsets.only(left: 12.0),
-                        child: RoundedDropdown(),
-                      )
-                    : SizedBox(),
-                sidebarProvider.selectedIndex == 1
-                    ? SizedBox.shrink()
-                    : InkWell(
+                        child: StatusDropDown(),
+                      ),
+                      sidebarProvider.selectedIndex == 1
+                          ? SizedBox.shrink()
+                          :      sidebarProvider.selectedIndex!=3&&
+                          sidebarProvider.showCorporateRequestsScreen != true&&
+                          sidebarProvider.showCorporateCustomer2DetailScreen != true
+                          ?
+                      InkWell(
                         onTap: () async {
-                          DateTime? pickedDate = await showDatePicker(
-                            context: context,
-                            initialDate: dateProvider.selectedDate,
-                            firstDate: DateTime(2000),
-                            lastDate: DateTime.now(),
-                          );
-                          if (pickedDate != null) {
-                            dateProvider.updateDate(pickedDate);
-                          }
+
+
+    if (sidebarProvider.selectedIndex == 4) {
+    DateTimeRange? dateRange = await showDateRangePicker(
+    context: context,
+    firstDate: DateTime(2020),
+    lastDate: DateTime.now(),
+    initialDateRange: provider.filterStartDate != null && provider.filterEndDate != null
+    ? DateTimeRange(start: provider.filterStartDate!, end: provider.filterEndDate!)
+        : null,
+    );
+
+    if (dateRange != null) {
+    provider.setDateFilter(dateRange.start, dateRange.end);
+    }
+    } else {
+    DateTime? pickedDate = await showDatePicker(
+    context: context,
+    initialDate: dateProvider.selectedDate,
+    firstDate: DateTime(2000),
+    lastDate: DateTime.now(),
+    );
+
+    if (pickedDate != null) {
+    DateTime firstDate = DateTime(pickedDate.year, pickedDate.month, pickedDate.day);
+    DateTime endDate = DateTime(pickedDate.year, pickedDate.month, pickedDate.day, 23, 59, 59, 999);
+
+    dateProvider.updateDate(pickedDate); // Update the selected date in the provider
+
+    switch (sidebarProvider.selectedIndex) {
+    case 5:
+    if (sidebarProvider.showCorporateRequestsScreen == true) {
+    print("Calling searchCorporateCustomerRequests");
+    value22.fetchCorporateCustomersDateWiseRequests(pickedDate, pickedDate);
+    } else {
+    print("Calling searchCorporateCustomer");
+    value22.fetchCorporateCustomerHead(pickedDate, pickedDate);
+    }
+    if (sidebarProvider.showPaymentHistoryScreen == true) {
+    value22.getPaymentDetailsByDate(pickedDate, pickedDate, customerId: value22.selectedCustomerId);
+    }
+    break;
+    case 2:
+    print("Calling searchddffRouteHC");
+    sidebarProvider.fetchRouteDateWiseRequests(pickedDate, pickedDate);
+    break;
+    case 0:
+    print("dashboardscreen");
+    value22.fetchSeOrRouteSalesReportForHeadCashier(adminRegionId, firstDate, endDate);
+    sidebarProvider.fetchSettlementCountForDate(firstDate, endDate); // Update completedSettlementCount
+    if (sidebarProvider.showSalesByCash == true) {
+    print("showSalesByCash");
+    value22.fetchCustomersByPaymentTypeForHeadCashier('CASH', adminRegionId, firstDate, endDate);
+    } else if (sidebarProvider.showSalesByCard == true) {
+    print("showSalesByCard");
+    value22.fetchCustomersByPaymentTypeForHeadCashier('CARD', adminRegionId, firstDate, endDate);
+    } else if (sidebarProvider.showCorporateCustomersDetailScreen == true) {
+    print("showCorporateCustomersDetailScreen");
+    value22.fetchCustomersByPaymentTypeForHeadCashier('CREDIT', adminRegionId, firstDate, endDate);
+    } else if (sidebarProvider.showPenaltyDetailScreen == true) {
+    print("showPenaltyDetailScreen");
+    value22.fetchCustomersByPaymentTypeForHeadCashier('LOST', adminRegionId, firstDate, endDate);
+    }
+    break;
+    default:
+    print("No matching case for selectedIndex: ${sidebarProvider.selectedIndex}");
+    break;
+    }
+                          }}
                         },
+
                         child: Container(
                           margin: EdgeInsets.only(left: 10),
                           padding: EdgeInsets.symmetric(
@@ -186,11 +339,13 @@ class HomeScreenForHeadCashier extends StatelessWidget {
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                Text(
+                                Text(sidebarProvider.selectedIndex==4? provider.filterStartDate != null
+                                        ? "${DateFormat('dd/MM/yyyy').format(provider.filterStartDate!)} - ${DateFormat('dd/MM/yyyy').format(provider.filterEndDate!)}"
+                                        : "Select Date Range":
                                   dateProvider.selectedDate == DateTime.now()
                                       ? "Today"
                                       : "${dateProvider.selectedDate.toLocal()}"
-                                          .split(' ')[0],
+                                      .split(' ')[0],
                                   style: TextStyle(fontSize: 16),
                                 ),
                                 SizedBox(width: 4),
@@ -209,14 +364,46 @@ class HomeScreenForHeadCashier extends StatelessWidget {
                             ),
                           ),
                         ),
-                      ),
-                sidebarProvider.selectedIndex == 0 ||
-                        sidebarProvider.selectedIndex == 1
-                    ? SizedBox()
-                    : Row(
+                      ):SizedBox(),
+                      sidebarProvider.selectedIndex == 0 ||
+                          sidebarProvider.selectedIndex == 1||
+                      sidebarProvider.showCorporateRequestsScreen == true ||sidebarProvider.showCorporateCustomer2DetailScreen == true
+                          ? SizedBox()
+                          :     sidebarProvider.selectedIndex!=3? Row(
                         children: [
                           InkWell(
-                            onTap: () {},
+                            onTap: () {
+                                switch (sidebarProvider.selectedIndex) {
+                                case 5:
+                                  if (sidebarProvider.showCorporateRequestsScreen == true) {
+                                  print("Calling searchCorporateCustomerRequests");
+                                  value22.downloadCorporateCustomerRequestPDF();
+                                  } else {
+                                  print("Calling searchCorporateCustomer");
+                                  value22.downloadCorporateCustomerPDF();
+                                  }
+                                  if (sidebarProvider.showPaymentHistoryScreen == true) {
+                                  print("exportPaymentsToPDF");
+                                  value22.exportPaymentsToPDF();
+                                  }
+                                  break;
+
+                                case 4:
+                                  print("Calling downloadCreditSettlementPDF");
+                                  provider.downloadFilteredSettlementsAsPDF();
+                                  break;
+                                case 2:
+                                  print("Calling downloadpdf");
+                                  sidebarProvider.downloadRoutePDF(); // Call the function to fetch route details
+                                  break;
+
+                                default:
+                                  print("No matching case for selectedIndex: ${sidebarProvider.selectedIndex}");
+                                  break;
+                                }
+
+
+                            },
                             child: Container(
                               margin: EdgeInsets.only(left: 10),
                               width: 44,
@@ -235,13 +422,43 @@ class HomeScreenForHeadCashier extends StatelessWidget {
                               ),
                               child: Center(
                                   child: Image.asset(
-                                "assets/images/vscode-icons_file-type-pdf2.png",
-                                scale: 4,
-                              )),
+                                    "assets/images/vscode-icons_file-type-pdf2.png",
+                                    scale: 4,
+                                  )),
                             ),
                           ),
                           InkWell(
-                            onTap: () {},
+                            onTap: () {
+                                switch (sidebarProvider.selectedIndex) {
+                                case 5:
+                                  if (sidebarProvider.showCorporateRequestsScreen == true) {
+                                  print("Calling searchCorporateCustomerRequests");
+                                  value22.downloadCorporateCustomerRequestExcel();
+                                  } else {
+                                  print("Calling searchCorporateCustomer");
+                                  value22.downloadCorporateCustomerExcel();
+                                  }
+                                  if (sidebarProvider.showPaymentHistoryScreen == true) {
+                                  print("exportPaymentsToExcel");
+                                  value22.exportPaymentsToExcel();
+                                  }
+                                  break;
+                                case 4:
+                                  print("Calling downloadCreditSettlementExcel");
+                                  provider.downloadFilteredSettlementsAsExcel();
+                                  break;
+                                case 2:
+                                  print("Calling excel");
+                                  sidebarProvider.downloadRouteExcel(); // Call the function to fetch route details
+                                  break;
+
+                                default:
+                                  print("No matching case for selectedIndex: ${sidebarProvider.selectedIndex}");
+                                  break;
+                                }
+
+
+                            },
                             child: Container(
                               margin: EdgeInsets.only(left: 10),
                               width: 44,
@@ -260,111 +477,120 @@ class HomeScreenForHeadCashier extends StatelessWidget {
                               ),
                               child: Center(
                                   child: Image.asset(
-                                "assets/images/vscode-icons_file-type-excel.png",
-                                scale: 4,
-                              )),
+                                    "assets/images/vscode-icons_file-type-excel.png",
+                                    scale: 4,
+                                  )),
                             ),
                           ),
                         ],
-                      ),
-              ],
-            ),
-            sizedBoxHT10,
-            Expanded(
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  SidebarForHeadCashier(),
-                  sizedBoxWT10,
-                  // Main Content
+                      ):SizedBox(),
+                    ],
+                  ),
+                  sizedBoxHT10,
                   Expanded(
-                    child: sidebarProvider.showSalesByCard == true &&
-                            sidebarProvider.selectedIndex == 0
-                        ? SalesByCardDetailScreenForHeadCashier()
-                        : sidebarProvider.showSalesByCash == true &&
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        SidebarForHeadCashier(regionId: adminRegionId,),
+                        sizedBoxWT10,
+                        // Main Content
+                        Expanded(
+                            child: sidebarProvider.showSalesByCard == true &&
                                 sidebarProvider.selectedIndex == 0
-                            ? SalesByCashDetailScreenForHeadCashier()
-                            : sidebarProvider.showSalesByCreditDetailScreen == true &&
-                                    sidebarProvider.selectedIndex == 0
-                                ? SalesByCreditDetailScreenForHeadCashier()
-                                : sidebarProvider.showSalesByOnlineCouponDetailScreen ==
-                                            true &&
+                                ? SalesByCardDetailScreenForHeadCashier()
+                                : sidebarProvider.showSalesByCash == true &&
+                                sidebarProvider.selectedIndex == 0
+                                ? SalesByCashDetailScreenForHeadCashier()
+                                : sidebarProvider.showSalesByCreditDetailScreen == true &&
                                         sidebarProvider.selectedIndex == 0
-                                    ? SalesByOnlineDetailScreenForHeadCashier()
-                                    : sidebarProvider.showCompanyAdjustmentDetailScreen ==
+                                    ? SalesByCreditDetailScreenForHeadCashier()
+                                    : sidebarProvider.showSalesByOnlineCouponDetailScreen ==
                                                 true &&
                                             sidebarProvider.selectedIndex == 0
-                                        ? CompanyAdjustmentDetailScreenForHeadCashier()
-                                        : sidebarProvider.showPenaltyDetailScreen ==
+                                        ? SalesByOnlineDetailScreenForHeadCashier()
+                                        : sidebarProvider.showCompanyAdjustmentDetailScreen ==
                                                     true &&
-                                                sidebarProvider.selectedIndex ==
-                                                    0
-                                            ? PenaltyDetailScreenForHeadCashier()
-                                            : sidebarProvider.showSalesByOfflineCouponDetailScreen ==
+                                                sidebarProvider.selectedIndex == 0
+                                            ? CompanyAdjustmentDetailScreenForHeadCashier()
+                                            : sidebarProvider.showPenaltyDetailScreen ==
                                                         true &&
                                                     sidebarProvider.selectedIndex ==
                                                         0
-                                                ? SalesByOfflineDetailScreenForHeadCashier()
-                                                : sidebarProvider.showCorporateCustomersDetailScreen ==
+                                                ? PenaltyDetailScreenForHeadCashier()
+                                                : sidebarProvider.showSalesByOfflineCouponDetailScreen ==
                                                             true &&
                                                         sidebarProvider.selectedIndex ==
                                                             0
-                                                    ? CorporateCustomerDetailScreenForHeadCashier()
-                                                    : sidebarProvider.showMaintenanceChargeDetailScreen ==
+                                                    ? SalesByOfflineDetailScreenForHeadCashier()
+                                                    : sidebarProvider.showCorporateCustomersDetailScreen ==
                                                                 true &&
                                                             sidebarProvider.selectedIndex ==
                                                                 0
-                                                        ? MaintenanceChargeDetailScreenForHeadCashier()
-                                                        : sidebarProvider.showCouponBookSaleDetailScreen ==
+                                                        ? CorporateCustomerDetailScreenForHeadCashier()
+                                                        : sidebarProvider.showMaintenanceChargeDetailScreen ==
                                                                     true &&
-                                                                sidebarProvider.selectedIndex == 0
-                                                            ? CouponBookSaleDetailScreenForHeadCashier()
-                                                            : sidebarProvider.showTotalSalesAmountDetailScreen == true && sidebarProvider.selectedIndex == 0
-                                                                ? const TotalSalesAmountDetailScreenForHeadCashier()
-                                                                : sidebarProvider.showTotalReceivedDetailScreen == true && sidebarProvider.selectedIndex == 0
-                                                                    ? TotalRecievedAmountDetailScreenForHeadCashier()
-                                                                    : sidebarProvider.showPaymentHistoryScreen == true && sidebarProvider.selectedIndex == 5
-                                                                        ? const PaymentHistoryForHeadCashier()
-                                                                        : sidebarProvider.showCorporateRequestsDetailScreen == true && sidebarProvider.selectedIndex == 5
-                                                                            ? CorporateCustomerRequestsDetailScreen()
-                                                                            : sidebarProvider.showCorporateRequestsScreen == true && sidebarProvider.selectedIndex == 5
-                                                                                ? CorporateCustomersRequestListScreen()
-                                                                                : sidebarProvider.showCorporateCustomer2DetailScreen == true && sidebarProvider.selectedIndex == 5
-                                                                                    ? CorporateCustomer2DetailScreenForHeadCashier()
-                                                                                    : sidebarProvider.showHeadCashierTotalSalesScreen == true && sidebarProvider.selectedIndex == 1
-                                                                                        ? const TotalSalesAmountForCashiersForHeadCashier()
-                                                                                        : sidebarProvider.showHeadCashierTotalReceivedScreen == true && sidebarProvider.selectedIndex == 1
-                                                                                            ? TotalRecievedAmountAllForHeadCashier()
-                                                                                            : sidebarProvider.showSalesByCardHC == true && sidebarProvider.selectedIndex == 1
-                                                                                                ? SalesByCardDetailScreenForCashierForHeadCashier()
-                                                                                                : sidebarProvider.showSalesByCashHC == true && sidebarProvider.selectedIndex == 1
-                                                                                                    ? SalesByCashDetailScreenCashierForHeadCashier()
-                                                                                                    : sidebarProvider.showSalesByCreditDetailScreenHC == true && sidebarProvider.selectedIndex == 1
-                                                                                                        ? SalesByCreditDetailScreenCashierForHeadCashier()
-                                                                                                        : sidebarProvider.showSalesByOnlineCouponDetailScreenHC == true && sidebarProvider.selectedIndex == 1
-                                                                                                            ? SalesByOnlineDetailScreenCashierForHeadCashier()
-                                                                                                            : sidebarProvider.showCompanyAdjustmentDetailScreenHC == true && sidebarProvider.selectedIndex == 1
-                                                                                                                ? CompanyAdjustmentDetailScreenCashierForHeadCashier()
-                                                                                                                : sidebarProvider.showPenaltyDetailScreenHC == true && sidebarProvider.selectedIndex == 1
-                                                                                                                    ? PenaltyDetailScreenCashierForHeadCashier()
-                                                                                                                    : sidebarProvider.showSalesByOfflineCouponDetailScreenHC == true && sidebarProvider.selectedIndex == 1
-                                                                                                                        ? SalesByOfflineDetailScreenCashierForHeadCashier()
-                                                                                                                        : sidebarProvider.showCorporateCustomersDetailScreenHC == true && sidebarProvider.selectedIndex == 1
-                                                                                                                            ? CorporateCustomerDetailScreenCashierForHeadCashier()
-                                                                                                                            : sidebarProvider.showMaintenanceChargeDetailScreenHC == true && sidebarProvider.selectedIndex == 1
-                                                                                                                                ? MaintenanceChargeDetailScreenCashierForHeadCashier()
-                                                                                                                                : sidebarProvider.showCouponBookSaleDetailScreenHC == true && sidebarProvider.selectedIndex == 1
-                                                                                                                                    ? CouponBookSaleDetailScreenCashierForHeadCashier()
-                                                                                                                                    : sidebarProvider.showHeadCashierInfoScreen == true && sidebarProvider.selectedIndex == 1
-                                                                                                                                        ? CashiersInfoForHeadCashier()
-                                                                                                                                        : sections[sidebarProvider.selectedIndex],
+                                                                sidebarProvider.selectedIndex ==
+                                                                    0
+                                                            ? MaintenanceChargeDetailScreenForHeadCashier()
+                                                            : sidebarProvider.showCouponBookSaleDetailScreen ==
+                                                                        true &&
+                                                                    sidebarProvider.selectedIndex == 0
+                                                                ? CouponBookSaleDetailScreenForHeadCashier()
+                                                                : sidebarProvider.showTotalSalesAmountDetailScreen == true && sidebarProvider.selectedIndex == 0
+                                                                    // ? const TotalSalesAmountDetailScreenForHeadCashier()
+                                                                    ?  TotalSalesAmountForCashier(fromWhere: 'DASHBOARD',)
+                                                                    : sidebarProvider.showTotalReceivedDetailScreen == true && sidebarProvider.selectedIndex == 0
+                                                                        ? TotalReceivedAmountForCashier(fromWhere:"DASHBOARD",)
+                                                                        : sidebarProvider.showPaymentHistoryScreen == true && sidebarProvider.selectedIndex == 5
+                                                                            ? PaymentHistoryForHeadCashier(customer:sidebarProvider.customerPayment!,)
+                                                                            : sidebarProvider.showCorporateRequestsDetailScreen == true && sidebarProvider.selectedIndex == 5
+                                                                                ? CorporateCustomerRequestsDetailScreen(corporateCustomerRequest: dateProvider.selectedCorporateRequest!,)
+                                                                                : sidebarProvider.showCorporateRequestsScreen == true && sidebarProvider.selectedIndex == 5
+                                                                                    ? CorporateCustomersRequestListScreen()
+                                                                                    : sidebarProvider.showCorporateCustomer2DetailScreen == true && sidebarProvider.selectedIndex == 5
+                                                                                        ? CorporateCustomer2DetailScreenForHeadCashier(customerId: sidebarProvider.customerId,customer:sidebarProvider.customer ,)
+                                                                                        : sidebarProvider.showHeadCashierTotalSalesScreen == true && sidebarProvider.selectedIndex == 1
+                                                                                            ?  TotalSalesAmountForCashier(fromWhere:"HC",)
+                                : sidebarProvider.showHeadCashierTotalReceivedScreen == true && sidebarProvider.selectedIndex == 1
+                                // ? TotalRecievedAmountAllForHeadCashier()
+                                                                                                ?  TotalReceivedAmountForCashier(fromWhere: 'HC',)
+                                                                                                : sidebarProvider.showSalesByCardHC == true && sidebarProvider.selectedIndex == 1
+                                                                                                    ?  SalesByCardForCashier(fromWhere: 'HC')
+                                : sidebarProvider.showSalesByCashHC == true && sidebarProvider.selectedIndex == 1
+                                ? SalesByCashForCashier(fromWhere: 'HC')
+                                : sidebarProvider.showSalesByCreditDetailScreenHC == true && sidebarProvider.selectedIndex == 1
+                                ? SalesByCreditDetailScreenCashierForHeadCashier()
+                                : sidebarProvider.showSalesByOnlineCouponDetailScreenHC == true && sidebarProvider.selectedIndex == 1
+                                ? SalesByOnlineDetailScreenCashierForHeadCashier()
+                                : sidebarProvider.showCompanyAdjustmentDetailScreenHC == true && sidebarProvider.selectedIndex == 1
+                                ? CompanyAdjustmentDetailScreenCashierForHeadCashier()
+                                : sidebarProvider.showPenaltyDetailScreenHC == true && sidebarProvider.selectedIndex == 1
+                                ? BottleLossForCashier(fromWhere: 'HC')
+                                : sidebarProvider.showSalesByOfflineCouponDetailScreenHC == true && sidebarProvider.selectedIndex == 1
+                                ? SalesByOfflineDetailScreenCashierForHeadCashier()
+                                : sidebarProvider.showCorporateCustomersDetailScreenHC == true && sidebarProvider.selectedIndex == 1
+                                ? CorporateCustomersForCashier(fromWhere: 'HC')
+                                : sidebarProvider.showMaintenanceChargeDetailScreenHC == true && sidebarProvider.selectedIndex == 1
+                                ? MaintenanceChargeDetailScreenCashierForHeadCashier()
+                                : sidebarProvider.showCouponBookSaleDetailScreenHC == true && sidebarProvider.selectedIndex == 1
+                                ? CouponBookSaleDetailScreenCashierForHeadCashier()
+
+                                : sidebarProvider.showHeadCashierInfoScreen == true && sidebarProvider.selectedIndex == 1
+                                ? CashiersDetailsScreen(staff: sidebarProvider.selectedStaff!)
+                                :  sidebarProvider.showHeadCashierEditPage == true && sidebarProvider.selectedIndex == 1
+                                ?CashierEditScreen(staff: sidebarProvider.edit!)
+                                : sections[sidebarProvider.selectedIndex]
+
+
+                        ),
+                      ],
+                    ),
                   ),
                 ],
               ),
             ),
-          ],
-        ),
-      ),
+          );
+        }
     );
   }
 }
@@ -506,59 +732,57 @@ class StatusCard extends StatelessWidget {
   }
 }
 
-class RoundedDropdown extends StatefulWidget {
-  @override
-  _RoundedDropdownState createState() => _RoundedDropdownState();
-}
-
-class _RoundedDropdownState extends State<RoundedDropdown> {
-  final List<String> items = ['Paid', 'Unpaid', 'Pending']; // Dropdown options
-  String selectedValue = 'Paid'; // Default selected value
+class StatusDropDown extends StatelessWidget {
+  final List<String> items = ['All', 'Paid', 'Unpaid'];
 
   @override
   Widget build(BuildContext context) {
-    return Center(
-      child: Container(
-        width: 150,
-        height: 48,
-        padding: const EdgeInsets.symmetric(horizontal: 20),
-        decoration: BoxDecoration(
-          color: whiteFFFF,
-          boxShadow: [
-            BoxShadow(
-              color: Colors.grey.withOpacity(0.5),
-              spreadRadius: 1,
-              blurRadius: 2,
-              offset: const Offset(0, 1), // changes position of shadow
+    return Consumer<HeadCashierMainProvider>(
+      builder: (context, provider, child) {
+        return Center(
+          child: Container(
+            width: 150,
+            height: 48,
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.grey.withOpacity(0.5),
+                  spreadRadius: 1,
+                  blurRadius: 2,
+                  offset: const Offset(0, 1),
+                ),
+              ],
+              border: Border.all(color: Colors.black, width: .7),
+              borderRadius: BorderRadius.circular(30),
             ),
-          ],
-          border: Border.all(color: Colors.black, width: .7),
-          borderRadius: BorderRadius.circular(30), // Rounded corners
-        ),
-        child: DropdownButtonHideUnderline(
-          child: DropdownButton<String>(
-            focusColor: whiteFFFF,
-            value: selectedValue,
-            icon: const Icon(
-              Icons.keyboard_arrow_down,
-              color: black0000,
+            child: DropdownButtonHideUnderline(
+              child: DropdownButton<String>(
+                focusColor: Colors.white,
+                value: provider.selectedPaymentFilter,
+                icon: const Icon(
+                  Icons.keyboard_arrow_down,
+                  color: Colors.black,
+                ),
+                style: TextStyle(
+                    color: Colors.black,
+                    fontWeight: FontWeight.w500
+                ),
+                onChanged: (String? newValue) {
+                  provider.filterByPaymentStatus(newValue!);
+                },
+                items: items.map<DropdownMenuItem<String>>((String value) {
+                  return DropdownMenuItem<String>(
+                    value: value,
+                    child: Text(value),
+                  );
+                }).toList(),
+              ),
             ),
-            style: TextStyle(color: Colors.black, fontWeight: wt500),
-            onChanged: (String? newValue) {
-              // Update the selected value
-              setState(() {
-                selectedValue = newValue!;
-              });
-            },
-            items: items.map<DropdownMenuItem<String>>((String value) {
-              return DropdownMenuItem<String>(
-                value: value,
-                child: Text(value),
-              );
-            }).toList(),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 }

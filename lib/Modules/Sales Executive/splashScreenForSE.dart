@@ -11,6 +11,7 @@ import '../Customer App/views/LoginCustomer/Views/LoginCustomerController/LogInC
 import 'controller/authProviderForSE.dart';
 
 class SplashScreenForSE extends StatefulWidget {
+  const SplashScreenForSE({super.key});
   @override
   _SplashScreenForSEState createState() => _SplashScreenForSEState();
 }
@@ -19,6 +20,7 @@ class _SplashScreenForSEState extends State<SplashScreenForSE> {
   late SharedPreferences prefs;
   Future<void> localDB() async {
     prefs = await SharedPreferences.getInstance();
+    prefs.clear();
   }
 
   @override
@@ -30,14 +32,13 @@ class _SplashScreenForSEState extends State<SplashScreenForSE> {
     AuthProviderForSE authProviderForSE=Provider.of<AuthProviderForSE>(context,listen: false);
     authProviderForSE.lockApp();
     authProviderForSE.getAppVersion();
-    Timer(const Duration(seconds: 4), ()  {
+    Timer(const Duration(seconds: 3), ()  {
       authProviderForSE.fixedOtpChecking();
       var user = prefs.getString("phoneNumber");
       if (user == null) {
         callNextReplacement(const LoginScreenForSEApp(), context);
       }else{
-
-authProviderForSE.userAuthorizedForSE(user, context);
+      authProviderForSE.userAuthorizedForSE(user, context);
       }
       }
     );
@@ -46,7 +47,7 @@ authProviderForSE.userAuthorizedForSE(user, context);
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-        backgroundColor: Colors.white, // Background color
+        backgroundColor: Colors.white,
         body: Container(
           width: double.infinity,
           height: double.infinity,

@@ -1,50 +1,75 @@
 import 'package:ant_design_flutter/ant_design_flutter.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 
+import '../../Admin(web)/models/adminModels.dart';
 import '../../Admin(web)/views/routes/product_wise_sales_report_for_admin.dart';
 
 
 class LoadedClass {
   String productId;
+  Map<String, dynamic>? productPrice;
+  Map<String, RegionPrice>? regionalPrices;
   String productName;
   TextEditingController controller;
   String productCategory;
+  String subCategoryName;
+  String subCategoryId;
   int quantity;
   String transferType;
   String transferId;
+  String productImage;
 
   LoadedClass({
     this.productId = '',
+    this.productPrice,
+    this.regionalPrices,
     this.productName = '',
     this.productCategory = '',
+    this.subCategoryName = '',
+    this.subCategoryId= '',
     this.quantity = 0,
     this.transferType = '',
     this.transferId = '',
+    this.productImage = '',
   }) : controller = TextEditingController();
 }
+
+
+
 
 
 class UnloadedClass {
   String productId;
   String productName;
+  Map<String, RegionPrice>? regionalPrices;
   TextEditingController controller;
   String productCategory;
+  String subCategoryName;
+  String subCategoryId;
   int quantity;
   String transferType;
   String transferId;
-
+  String productImage;
   UnloadedClass({
     this.productId = '',
     this.productName = '',
+    this.regionalPrices,
     this.productCategory = '',
+    this.subCategoryName = '',
+    this.subCategoryId= '',
     this.quantity = 0,
     this.transferType = '',
     this.transferId = '',
+    this.productImage = '',
   }) : controller = TextEditingController();
 }
 
 
 class StockTransferClass {
+  String? transferToRouteNumber;
+  String? transferToExecutiveId;
+  String? dailyClosingStatus;
+  String? dailyClosingUpdatedByType;
   String? executiveName;
   String? routeNumber;
   String? regionName;
@@ -67,6 +92,10 @@ class StockTransferClass {
   int? unloadedEmptyFiveGallonBottle;
 
   StockTransferClass({
+    this.transferToRouteNumber,
+    this.transferToExecutiveId,
+    this.dailyClosingStatus,
+    this.dailyClosingUpdatedByType,
     this.executiveName,
     this.routeNumber,
     this.regionName,
@@ -87,6 +116,75 @@ class StockTransferClass {
     this.approvedUserType,
     this.unloadedFiveGallonBottle,
     this.unloadedEmptyFiveGallonBottle,
+  });
+}
+
+class StockItem {
+  final String name;
+  final String productId;
+  final String categoryId;
+  final String categoryName;
+  final int stock;
+  final DateTime lastUpdated;
+  final String productImageBase64;
+  final String productImage;
+
+
+  StockItem({
+    required this.name,
+    required this.productId,
+    required this.categoryId,
+    required this.categoryName,
+    required this.stock,
+    required this.lastUpdated,
+    required this.productImageBase64,
+    required this.productImage,
+  });
+
+  factory StockItem.fromMap(Map<String, dynamic> map) {
+    return StockItem(
+      name: map['NAME'] ?? '',
+      productId: map['PRODUCT_ID'] ?? '',
+      categoryId: map['PRODUCT_CATEGORY_ID'] ?? '',
+      categoryName: map['PRODUCT_CATEGORY_NAME'] ?? '',
+      stock: map['STOCK'] ?? 0,
+      productImageBase64: map['PRODUCT_IMAGE_BASE64'] ?? "",
+      productImage: map['PRODUCT_IMAGE'] ?? "",
+      lastUpdated: map['LAST_UPDATE'] is Timestamp
+          ? (map['LAST_UPDATE'] as Timestamp).toDate()
+          : DateTime.now(),
+
+    );
+  }
+}
+
+class DriverStock {
+  final String driverId;
+  final String driverName;
+  final String regionId;
+  final String regionName;
+  final List<String> routes;
+  final List<String> routeIds;
+  final int filledFiveGallonStock;
+  final int emptyFiveGallonStock;
+  final List<StockItem> petBottles;
+  final List<StockItem> accessories;
+  final List<StockItem> others;
+  final DateTime lastUpdated;
+
+  DriverStock({
+    required this.driverId,
+    required this.driverName,
+    required this.regionId,
+    required this.regionName,
+    required this.routes,
+    required this.routeIds,
+    required this.filledFiveGallonStock,
+    required this.emptyFiveGallonStock,
+    required this.petBottles,
+    required this.accessories,
+    required this.others,
+    required this.lastUpdated,
   });
 }
 
@@ -112,7 +210,7 @@ class TransferModel {
   String? regionName;
   int? fiveGallonBottle;
   int? emptyFiveGallonBottle;
-  List<dynamic>? otherProducts;
+  List? otherProducts;
 
   TransferModel({
     this.id,
@@ -135,52 +233,93 @@ class TransferModel {
     this.otherProducts,
   });
 
-  factory TransferModel.fromJson(Map<String, dynamic> data) {
-    return TransferModel(
-      id: data['ID'] ?? '',
-      transferId: data['TRANSFER_ID'] ?? '',
-      transferType: data['TRANSFER_TYPE'] ?? '',
-      transferStatus: data['TRANSFER_STATUS'] ?? '',
-      transferTo: data['TRANSFER_TO'] ?? '',
-      routeNumber: data['ROUTE_NUMBER'] ?? '',
-      executiveName: data['SALES_EXECUTIVE_NAME'] ?? '',
-      addedBy: data['ADDED_BY'] ?? '',
-      addedByType: data['ADDED_BY_TYPE'] ?? '',
-      addedDate: data['ADDED_DATE'] != null ? data['ADDED_DATE'] as Timestamp : null,
-      approvedBy: data['APPROVED_BY'] ?? '',
-      approvedDate: data['APPROVED_DATE'] ?? '',
-      approvedUserType: data['APPROVED_USER_TYPE'] ?? '',
-      regionId: data['REGION_ID'] ?? '',
-      regionName: data['REGION_NAME'] ?? '',
-      fiveGallonBottle: data['LOADED_FIVE_GALLON_BOTTLE'] ?? 0,
-      emptyFiveGallonBottle: data['EMPTY_FIVE_GALLON_BOTTLE'] ?? 0,
-      otherProducts: data['OTHER_PRODUCTS'] ?? [],
-    );
+  factory TransferModel.fromJson(Map data) {
+    try {
+
+      for (var key in data.keys) {
+        // print("Field $key has type: ${data[key]?.runtimeType}");
+      }
+
+
+      var approvedBy = data['APPROVED_BY'];
+      if (approvedBy is List) {
+        approvedBy = approvedBy.isNotEmpty ? approvedBy.first.toString() : '';
+      }
+
+      var approvedDate = data['APPROVED_DATE'];
+      if (approvedDate is List) {
+        approvedDate = approvedDate.isNotEmpty ? approvedDate.first.toString() : '';
+      }
+
+      var approvedUserType = data['APPROVED_USER_TYPE'];
+      if (approvedUserType is List) {
+        approvedUserType = approvedUserType.isNotEmpty ? approvedUserType.first.toString() : '';
+      }
+
+      var transferId = data['TRANSFER_ID'];
+      if (transferId is List) {
+        transferId = transferId.isNotEmpty ? transferId.first.toString() : '';
+      }
+
+      return TransferModel(
+        id: data['ID'] is List ? data['ID'].first.toString() : data['ID'] ?? '',
+        transferId: data['TRANSFER_ID'] is List ? data['TRANSFER_ID'].first.toString() : data['TRANSFER_ID']?.toString() ?? '',
+        transferType: data['TRANSFER_TYPE'] is List ? data['TRANSFER_TYPE'].first.toString() : data['TRANSFER_TYPE'] ?? '',
+        transferStatus: data['TRANSFER_STATUS'] is List ? data['TRANSFER_STATUS'].first.toString() : data['TRANSFER_STATUS'] ?? '',
+        transferTo: data['TRANSFER_TO'] is List ? data['TRANSFER_TO'].first.toString() : data['TRANSFER_TO'] ?? '',
+        routeNumber: data['ROUTE_NUMBER'] is List ? data['ROUTE_NUMBER'].first.toString() : data['ROUTE_NUMBER'] ?? '',
+        executiveName: data['SALES_EXECUTIVE_NAME'] is List ? data['SALES_EXECUTIVE_NAME'].first.toString() : data['SALES_EXECUTIVE_NAME'] ?? '',
+        addedBy: data['ADDED_BY'] is List ? data['ADDED_BY'].first.toString() : data['ADDED_BY'] ?? '',
+        addedByType: data['ADDED_BY_TYPE'] is List ? data['ADDED_BY_TYPE'].first.toString() : data['ADDED_BY_TYPE'] ?? '',
+        addedDate: data['ADDED_DATE'] != null ?
+        (data['ADDED_DATE'] is Timestamp ? data['ADDED_DATE'] : null) : null,
+        approvedBy: approvedBy is String ? approvedBy : approvedBy?.toString() ?? '',
+        approvedDate: approvedDate is String ? approvedDate : approvedDate?.toString() ?? '',
+        approvedUserType: approvedUserType is String ? approvedUserType : approvedUserType?.toString() ?? '',
+        regionId: data['REGION_ID'] is List ? data['REGION_ID'].first.toString() : data['REGION_ID'] ?? '',
+        regionName: data['REGION_NAME'] is List ? data['REGION_NAME'].first.toString() : data['REGION_NAME'] ?? '',
+        fiveGallonBottle: data['FILLED_FIVE_GALLON_BOTTLE'] is int ? data['FILLED_FIVE_GALLON_BOTTLE'] :
+        (data['FILLED_FIVE_GALLON_BOTTLE'] is String ? int.tryParse(data['FILLED_FIVE_GALLON_BOTTLE']) ?? 0 : 0),
+        emptyFiveGallonBottle: data['EMPTY_FIVE_GALLON_BOTTLE'] is int ? data['EMPTY_FIVE_GALLON_BOTTLE'] :
+        (data['EMPTY_FIVE_GALLON_BOTTLE'] is String ? int.tryParse(data['EMPTY_FIVE_GALLON_BOTTLE']) ?? 0 : 0),
+        otherProducts: data['OTHER_PRODUCTS'] ?? [],
+      );
+    } catch (e, stackTrace) {
+      print("Error in TransferModel.fromJson: $e");
+      print("Stack trace: $stackTrace");
+      rethrow;
+    }
   }
 
-  Map<String, dynamic> toJson() {
-    return {
-      'ID': id,
-      'TRANSFER_ID': transferId,
-      'TRANSFER_TYPE': transferType,
-      'TRANSFER_STATUS': transferStatus,
-      'TRANSFER_TO': transferTo,
-      'ROUTE_NUMBER': routeNumber,
-      'SALES_EXECUTIVE_NAME': executiveName,
-      'ADDED_BY': addedBy,
-      'ADDED_BY_TYPE': addedByType,
-      'ADDED_DATE': addedDate,
-      'APPROVED_BY': approvedBy,
-      'APPROVED_DATE': approvedDate,
-      'APPROVED_USER_TYPE': approvedUserType,
-      'REGION_ID': regionId,
-      'REGION_NAME': regionName,
-      'LOADED_FIVE_GALLON_BOTTLE': fiveGallonBottle,
-      'EMPTY_FIVE_GALLON_BOTTLE': emptyFiveGallonBottle,
-      'OTHER_PRODUCTS': otherProducts,
-    };
+  Map toJson() {
+    try {
+      return {
+        'ID': id,
+        'TRANSFER_ID': transferId,
+        'TRANSFER_TYPE': transferType,
+        'TRANSFER_STATUS': transferStatus,
+        'TRANSFER_TO': transferTo,
+        'ROUTE_NUMBER': routeNumber,
+        'SALES_EXECUTIVE_NAME': executiveName,
+        'ADDED_BY': addedBy,
+        'ADDED_BY_TYPE': addedByType,
+        'ADDED_DATE': addedDate,
+        'APPROVED_BY': approvedBy,
+        'APPROVED_DATE': approvedDate,
+        'APPROVED_USER_TYPE': approvedUserType,
+        'REGION_ID': regionId,
+        'REGION_NAME': regionName,
+        'FILLED_FIVE_GALLON_BOTTLE': fiveGallonBottle,
+        'EMPTY_FIVE_GALLON_BOTTLE': emptyFiveGallonBottle,
+        'OTHER_PRODUCTS': otherProducts,
+      };
+    } catch (e) {
+      print("Error in TransferModel.toJson: $e");
+      rethrow;
+    }
   }
 }
+
 
 class TransferModel2 {
   String? id;
@@ -188,7 +327,7 @@ class TransferModel2 {
   String? transferType;
   String? transferStatus;
   String? transferTo;
-  List? routeNumber;
+  String? routeNumber;
   List? participants;
   String? executiveName;
   String? addedBy;
@@ -198,6 +337,7 @@ class TransferModel2 {
   DateTime? approvedDate;
   String? approvedUserType;
   String? regionId;
+  String? transferToRegionId;
   String? regionName;
   int? fiveGallonBottle;
   int? emptyFiveGallonBottle;
@@ -219,6 +359,7 @@ class TransferModel2 {
     this.approvedDate,
     this.approvedUserType,
     this.regionId,
+    this.transferToRegionId,
     this.regionName,
     this.fiveGallonBottle,
     this.emptyFiveGallonBottle,
@@ -232,7 +373,7 @@ class TransferModel2 {
       transferType: data['TRANSFER_TYPE'] ?? '',
       transferStatus: data['TRANSFER_STATUS'] ?? '',
       transferTo: data['TRANSFER_TO'] ?? '',
-      routeNumber: data['ROUTE_NUMBER'] ?? '',
+      routeNumber: data['ROUTE_NUMBER']?.toString() ?? '',
       participants: data['PARTICIPANTS'] ?? [],
       executiveName: data['SALES_EXECUTIVE_NAME'] ?? '',
       addedBy: data['ADDED_BY'] ?? '',
@@ -250,8 +391,9 @@ class TransferModel2 {
           : null,
       approvedUserType: data['APPROVED_USER_TYPE'] ?? '',
       regionId: data['REGION_ID'] ?? '',
+      transferToRegionId: data['TRANSFER_TO_REGION_ID'] ?? '',
       regionName: data['REGION_NAME'] ?? '',
-      fiveGallonBottle: data['LOADED_FIVE_GALLON_BOTTLE'] ?? 0,
+      fiveGallonBottle: data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0,
       emptyFiveGallonBottle: data['EMPTY_FIVE_GALLON_BOTTLE'] ?? 0,
       otherProducts: data['OTHER_PRODUCTS'] ?? [],
     );
@@ -274,8 +416,9 @@ class TransferModel2 {
       'APPROVED_DATE': approvedDate,
       'APPROVED_USER_TYPE': approvedUserType,
       'REGION_ID': regionId,
+      'TRANSFER_TO_REGION_ID': transferToRegionId,
       'REGION_NAME': regionName,
-      'LOADED_FIVE_GALLON_BOTTLE': fiveGallonBottle,
+      'FILLED_FIVE_GALLON_BOTTLE': fiveGallonBottle,
       'EMPTY_FIVE_GALLON_BOTTLE': emptyFiveGallonBottle,
       'OTHER_PRODUCTS': otherProducts,
     };
@@ -317,6 +460,7 @@ class TransferReportClass {
       this.total,
       );
   }
+
 class ReportClass {
   final String date;
   final String time;
@@ -362,3 +506,33 @@ class OtherProduct {
 }
 
   /// Report section.................
+class ProductStock {
+  final String productId;
+  final String name;
+  final String categoryName;
+  final int stock;
+  final DateTime lastUpdated;
+  final String productImage;
+
+  ProductStock({
+    required this.productId,
+    required this.name,
+    required this.categoryName,
+    required this.stock,
+    required this.lastUpdated,
+    required this.productImage,
+  });
+
+  factory ProductStock.fromMap(Map<String, dynamic> map) {
+    return ProductStock(
+      productId: map['PRODUCT_ID'] ?? '',
+      name: map['NAME'] ?? '',
+      categoryName: map['PRODUCT_CATEGORY_NAME'] ?? '',
+      stock: map['STOCK'] ?? 0,
+      lastUpdated: map['LAST_UPDATE'] is Timestamp
+          ? (map['LAST_UPDATE'] as Timestamp).toDate()
+          : DateTime.now(),
+      productImage: map['PRODUCT_IMAGE'] ?? '',
+    );
+  }
+}

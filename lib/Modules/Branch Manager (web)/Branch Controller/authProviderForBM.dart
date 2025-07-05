@@ -1,18 +1,26 @@
 import 'dart:async';
 import 'dart:math';
 import 'package:dio/dio.dart';
+import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:http/http.dart' as http;
+import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/DashboardScreen/dashboardScreenMain.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class AuthProviderForBM with ChangeNotifier {
   final FirebaseFirestore db = FirebaseFirestore.instance;
-  final TextEditingController _mobileController = TextEditingController();
-  TextEditingController otpController = TextEditingController();
-  bool _isOtpSent = false;
+  final DatabaseReference mRoot = FirebaseDatabase.instance.ref();
 
-  bool get isOtpSent => _isOtpSent;
+  AuthProviderForBM(){
+    fixedOtpChecking();
+  }
+
+
+  final TextEditingController mobileController = TextEditingController();
+  TextEditingController otpController = TextEditingController();
+  bool isOtpSent=false;
   String _mobileNumber = '';
   String adminId = 'BMLogin${DateTime.now().microsecondsSinceEpoch.toString()}';
   String _otp = '';
@@ -67,6 +75,7 @@ class AuthProviderForBM with ChangeNotifier {
   Future<void> sendOTP(BuildContext context) async {
     if (_isLoading) return;
 
+
     _isLoading = true;
     notifyListeners();
 
@@ -105,7 +114,7 @@ class AuthProviderForBM with ChangeNotifier {
     if (adminSnapshot.docs.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text("Mobile number not found or not an Branch Manager"),
+          content: Text("Mobile number not found or not an Branch manager"),
           backgroundColor: Colors.red,
         ),
       );
@@ -163,11 +172,18 @@ class AuthProviderForBM with ChangeNotifier {
       _isLoading = false;
       notifyListeners();
     }
-    _isOtpSent = true;
+    notifyOtpSendValue(true);
     notifyListeners();
   }
 
-  // 🔹 Validate OTP & Navigate to Next Screen
+
+  notifyOtpSendValue(bool value){
+    isOtpSent=value;
+    _isLoading=false;
+    notifyListeners();
+  }
+
+
   Future<void> login(BuildContext context) async {
     if (_mobileNumber.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -196,16 +212,14 @@ class AuthProviderForBM with ChangeNotifier {
     if (enteredOTP == _otp) {
       try {
         // 🔹 Save OTP and login timestamp to Firestore
-        await db.collection("LOGINS").doc(adminId).set(
-            {
-              'MOBILE': _mobileNumber,
-              'OTP': _otp,
-              'DESIGNATION': 'Branch Manager',
-              'LOGIN_TIMESTAMP': FieldValue.serverTimestamp(),
-            },
-            SetOptions(
-                merge: true)); // 🔹 Ensures existing data is not overwritten
+        await db.collection("LOGINS").doc(adminId).set({
+          'MOBILE': _mobileNumber,
+          'OTP': _otp,
+          'DESIGNATION': 'Branch Manager',
+          'LOGIN_TIMESTAMP': FieldValue.serverTimestamp(),
+        }, SetOptions(merge: true)); // 🔹 Ensures existing data is not overwritten
 
+        userAuthorizedForBM(_mobileNumber, context);
         // Show success message with duration and behavior
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
@@ -216,16 +230,8 @@ class AuthProviderForBM with ChangeNotifier {
           ),
         );
 
-        // Add delay before navigation
-        await Future.delayed(const Duration(milliseconds: 500));
+        notifyOtpSendValue(false);
 
-        // Navigate with mounted check
-        if (context.mounted) {
-          Navigator.pushReplacement(
-            context,
-            MaterialPageRoute(builder: (context) => DashboardScreenForBM()),
-          );
-        }
       } catch (e) {
         print("Error updating login data: $e");
       }
@@ -237,6 +243,87 @@ class AuthProviderForBM with ChangeNotifier {
         ),
       );
     }
+  }
+
+
+  /// for fixed otp
+  List<String> fixedOtpList = [];
+  void fixedOtpChecking() {
+    fixedOtpList.clear();
+    mRoot.child("FIXED_OTP").onValue.listen((databaseEvent) {
+      if (databaseEvent.snapshot.exists) {
+        fixedOtpList.clear();
+        Map<dynamic, dynamic> map = databaseEvent.snapshot.value as Map;
+        map.forEach((key, value) {
+          fixedOtpList.add(key.toString());
+        });
+        notifyListeners();
+      }
+      notifyListeners();
+    });
+
+  }
+  void checkValueForKey(String targetKey, String pin, BuildContext context) {
+    _isLoading = true;
+    notifyListeners();
+    mRoot.child("FIXED_OTP").onValue.listen((databaseEvent) {
+      if (databaseEvent.snapshot.exists) {
+        Map<dynamic, dynamic> map = databaseEvent.snapshot.value as Map;
+
+        map.forEach((key, value) {
+          String keyControllerValue = key.toString();
+          String valueControllerValue = value.toString();
+
+          if (keyControllerValue == targetKey) {
+            if (valueControllerValue == pin) {
+              userAuthorizedForBM(mobileController.text, context);
+            }else{
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(
+                  backgroundColor: Colors.red,
+                  content: Text("Invalid OTP. Please check your entered code"),
+                ),
+              );
+              _isLoading = false;
+              otpController.clear();
+              notifyListeners();
+            }
+          }
+        });
+      }
+    });
+
+  }
+
+  Future<void> userAuthorizedForBM(String? phoneNumber, BuildContext context) async {
+    final QuerySnapshot staffSnapshot = await db
+        .collection("STAFF_DETAILS")
+        .where("STAFF_PHONE_NUMBER", isEqualTo: phoneNumber)
+        .where("STATUS", isEqualTo: "ACTIVE")
+        .where("STAFF_JOB_ROLE", isEqualTo: "Branch Manager")
+        .get();
+    if (staffSnapshot.docs.isNotEmpty) {
+      Map<dynamic,dynamic>map=staffSnapshot.docs.first.data() as Map;
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+
+      String staffId= map["STAFF_ID"]??"";
+      String staffName= map["STAFF_NAME"]??"";
+      String staffPhone= map["STAFF_PHONE_NUMBER"]??"";
+      String staffRegion= map["STAFF_REGION"]??"";
+      String staffRegionId= map["STAFF_REGION_ID"]??"";
+      String staffJobRole= map["STAFF_JOB_ROLE"]??"";
+      prefs.setString('userName', staffName);
+      prefs.setString('userId', staffId);
+      prefs.setString('employeeId', map["STAFF_EMPLOYEE_ID"]??"");
+      prefs.setString('phoneNumber', staffPhone);
+      prefs.setString('region', staffRegion);
+      prefs.setString('regionId', staffRegionId);
+      prefs.setString('job_role', staffJobRole);
+      callNextReplacement(DashboardScreenForBM(), context);
+
+
+    }
+
   }
 
   @override

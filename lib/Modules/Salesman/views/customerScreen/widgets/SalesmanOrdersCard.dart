@@ -14,12 +14,12 @@ import '../../../../Sales Executive/models/EnquiryModel.dart';
 
 class SalesmanOrderCard extends StatelessWidget {
   EnquiryModel? enquiry;
-   SalesmanOrderCard(
-      {super.key,this.enquiry});
+   SalesmanOrderCard({super.key,this.enquiry});
 
   @override
   Widget build(BuildContext context) {
     final customerData = enquiry??EnquiryModel.dummy();
+
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     return Container(
@@ -83,7 +83,8 @@ class SalesmanOrderCard extends StatelessWidget {
                 ),
               ),
                 const Spacer(),
-               const Row(
+                customerData.dndStatus=="YES"?
+                Row(
                  children: [
                    Icon(
                     Icons.remove_circle,
@@ -91,31 +92,31 @@ class SalesmanOrderCard extends StatelessWidget {
                     color: red30000,
                                      ),
                  ],
-               ),
+               ):SizedBox(),
               // const SizedBox(width: 8),
-              Visibility(
-                visible: customerData.dndStatus=="Yes",
-                child: const Stack(
-                  children: [
-                    SizedBox(
-                      width: 30,
-                      child: Icon(
-                        Icons.circle,
-                        size: 14,
-                        color: greenCF08,
-                      ),
-                    ),
-                    Positioned(
-                      right: 0,
-                      child: Icon(
-                        Icons.remove_circle,
-                        size: 14,
-                        color: red30000,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
+              // Visibility(
+              //   visible:
+              //   child: const Stack(
+              //     children: [
+              //       SizedBox(
+              //         width: 30,
+              //         child: Icon(
+              //           Icons.circle,
+              //           size: 14,
+              //           color: greenCF08,
+              //         ),
+              //       ),
+              //       Positioned(
+              //         right: 0,
+              //         child: Icon(
+              //           Icons.remove_circle,
+              //           size: 14,
+              //           color: red30000,
+              //         ),
+              //       ),
+              //     ],
+              //   ),
+              // ),
             ],
           ),
           Row(
@@ -131,7 +132,7 @@ class SalesmanOrderCard extends StatelessWidget {
                   Padding(
                     padding: const EdgeInsets.only(left: 8),
                     child: SizedBox(
-                      width: width/1.3,
+                      width: width/1.5,
                       child: Text_Widget(
                         text: customerData.buildingName,
                         fontSize: font14,

@@ -1,0 +1,464 @@
+import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:pinput/pinput.dart';
+import 'package:provider/provider.dart';
+
+import '../Modules/Sales Executive/controller/salesExecutiveProvider.dart';
+import '../Modules/Sales Executive/controller/serviceAgreementControllerForSE.dart';
+import '../Modules/Sales Executive/views/homeScreen/view/AddEnquiryScreen/AgreementRecieptScreen.dart';
+import '../Modules/Salesman/controllers/authProviderForSalesMan.dart';
+import '../Modules/Salesman/controllers/salesManProvider.dart';
+import '../Modules/Salesman/views/homeScreen/views/phoneOrderScreen/replace_screen.dart';
+import '../Providers/MainProvider.dart';
+import '../Widgets/buttonWidgets/primaryButton_Widget.dart';
+import '../Widgets/textWidget/texts_Widget.dart';
+import 'SizedBox.dart';
+import 'fontSize.dart';
+import 'fontWeights.dart';
+import 'myColors.dart';
+import 'my_functions.dart';
+
+class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
+  String phoneNumber,
+      docId,
+      customerId,
+      fromWhere,
+      userId,
+      userName,
+      userPhone,
+      region,
+      regionId,
+      route;
+  NewAgreementOtpScreenForSalesScreen({
+    super.key,
+    required this.phoneNumber,
+    required this.docId,
+    required this.customerId,
+    required this.fromWhere,
+    required this.userId,
+    required this.userName,
+    required this.userPhone,
+    required this.region,
+    required this.regionId,
+    required this.route,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final defaultPinTheme = PinTheme(
+      width: 56,
+      height: 56,
+      textStyle:
+          TextStyle(fontSize: font16, color: black0000, fontWeight: wt400),
+      decoration: BoxDecoration(
+        border: Border.all(color: const Color.fromRGBO(234, 239, 243, 1)),
+        borderRadius: BorderRadius.circular(20),
+      ),
+    );
+
+    var height = MediaQuery.of(context).size.height;
+    var width = MediaQuery.of(context).size.width;
+
+    return Scaffold(
+      backgroundColor: whiteF7F7,
+      appBar: AppBar(
+        backgroundColor: whiteFFFF,
+        leading: IconButton(
+          onPressed: () {
+            Navigator.pop(context);
+          },
+          icon: const Icon(Icons.keyboard_arrow_left, color: Colors.black),
+        ),
+        title: const Text(
+          "OTP Verification",
+          style: TextStyle(
+            color: Colors.black,
+            fontSize: 15,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        centerTitle: true,
+      ),
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          ListView(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            children: [
+              sizedBoxHT35,
+              Container(
+                // color: Colors.red,
+                padding: EdgeInsets.symmetric(horizontal: width / 30),
+                child: Column(
+                  children: [
+                    Consumer<SalesManProvider>(
+                        builder: (context51, salesmanPro, child) {
+                      return Text_Widget(
+                        text: "Detecting OTP (${salesmanPro.otpValidity} s)",
+                        fontSize: font14,
+                        fontweight: wt500,
+                      );
+                    }),
+                    sizedBoxHT25,
+                    Text_Widget(
+                      text:
+                          'We have sent a 6-digit password on your mobile number',
+                      fontSize: font12,
+                      textAlign: TextAlign.center,
+                    ),
+                    sizedBoxHT8,
+                    Text_Widget(
+                      text: phoneNumber,
+                      fontSize: font12,
+                      textAlign: TextAlign.center,
+                    ),
+                    sizedBoxHT25,
+                  ],
+                ),
+              ),
+              Consumer5<
+                      SalesExecutiveProvider,
+                      SalesManProvider,
+                      AuthProviderForSalesMan,
+                      MainProvider,
+                      ServiceAgreementProviderForSE>(
+                  builder: (context23, provider, salesmanPro, authPro, mainPro,
+                      agreementPro, child) {
+                return Pinput(
+                  length: 6,
+                  keyboardType: TextInputType.number,
+                  inputFormatters: [
+                    FilteringTextInputFormatter.digitsOnly,
+                    LengthLimitingTextInputFormatter(6)
+                  ],
+                  defaultPinTheme: defaultPinTheme.copyWith(
+                    height: 40,
+                    width: 40,
+                    decoration: BoxDecoration(
+                      color: whiteFFFF,
+                      borderRadius: BorderRadius.circular(50),
+                    ),
+                  ),
+                  focusedPinTheme: defaultPinTheme.copyWith(
+                      height: 40,
+                      width: 40,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(50),
+                        color: whiteFFFF,
+                      )),
+                  pinputAutovalidateMode: PinputAutovalidateMode.onSubmit,
+                  showCursor: true,
+                  onChanged: (String pin) async {
+                    if (pin.length == 6) {
+                      mainPro.updateTabHome('Enquiries');
+                      showCustomBottomSheetAndNavigate(context);
+                      // salesmanPro.verifyNewAgreement(context);
+                      if (fromWhere == "EnquiryDetails") {
+                        await provider.addNewCustomerFromEnquiriesList(
+                          docId,
+                          customerId,
+                        );
+                        await provider.addEnquiryFromContinue(
+                          docId,
+                          customerId,context
+                        );
+                        print("docId: $docId");
+                      }
+                      else {
+
+                        List<String> phoneNumbers = provider.customerPhoneControllers.map((controller) => controller.text.trim()).toList();
+                        provider.addEnquiry(
+                          context,
+                          route,
+                          region,
+                          regionId,
+                          userName,
+                          userId,
+                          userPhone,
+                          docId,
+                          'Continue',
+                          fromWhere,
+                        );
+                        await provider.addEnquiryFromContinue(
+                          docId,
+                          customerId,context
+                        );
+                        if(provider.localSerialNumbers.isNotEmpty){
+                          await provider.allSerialNumbersAdd(
+                            customerId: customerId,
+                            customerName: provider.enquiryCustomerNameCt.text,
+                            customerPhone: phoneNumbers.isNotEmpty ? phoneNumbers.first : '',
+                            route: route,
+                            routeId: route,
+                            region: region,
+                            regionId: regionId,
+                            saleDate: DateTime.now().toString(),
+                            saleDateMilli: DateTime.now().millisecondsSinceEpoch,
+                          );
+                        }
+                      }
+
+                      Future.delayed(const Duration(seconds: 2), () async {
+                        final customerDetailsModel =
+                        await provider.getCustomerDetailsFromEnquiries(docId);
+                        if (customerDetailsModel != null) {
+                          final timestampMillis =
+                              DateTime.now().microsecondsSinceEpoch;
+                          String billId = timestampMillis.toString();
+                          await provider.enquiryToBillsFromContinue(billId, customerDetailsModel,context,);
+                          List<Map<String, dynamic>> items = [];
+                          List<Map<String, dynamic>> agreementItems = [];
+
+                          final totalCount = provider.depositQuantity +
+                              provider.facilityQuantity;
+                          final totalWaterPrice =
+                              provider.waterPrice * totalCount;
+
+                          items.add({
+                            'name': 'Water',
+                            'type': 'Sale',
+                            'quantity': totalCount,
+                            'rate': '6.5',
+                            'amount': totalWaterPrice.toString(),
+                          });
+
+// -- Five Gallon Bottle Deposit --
+                          final bottle = customerDetailsModel.fiveGallonBottle;
+
+                          if (bottle.deposit != 0) {
+                            final depositRate = provider.fiveGallonBottlePrice;
+                            final depositAmount = bottle.deposit * depositRate;
+
+                            final depositItem = {
+                              'name': 'Five Gallon Bottle',
+                              'type': 'Deposit',
+                              'quantity': bottle.deposit,
+                              'rate': depositRate.toString(),
+                              'amount': depositAmount.toString(),
+                            };
+
+                            // items.add(depositItem);
+                            agreementItems
+                                .add(depositItem); // Add to agreementItems
+                          }
+
+// -- Five Gallon Bottle Facility --
+                          if (bottle.facility != 0) {
+                            const facilityAmount = 0.0;
+
+                            final facilityItem = {
+                              'name': 'Five Gallon Bottle',
+                              'type': 'Facility',
+                              'quantity': bottle.facility,
+                              'rate': '0.0',
+                              'amount': facilityAmount.toString(),
+                            };
+
+                            // items.add(facilityItem);
+                            agreementItems
+                                .add(facilityItem); // Add to agreementItems
+                          }
+
+// -- Other Products -
+                          if (customerDetailsModel.products.isNotEmpty) {
+                            customerDetailsModel.products.forEach((key, value) {
+                              final planType = (value.plans == 'Sale' ||
+                                  value.plans == 'Facility')
+                                  ? value.plans
+                                  : 'Sale';
+                              final amount = value.plans == 'Facility'
+                                  ? '0.0'
+                                  : (value.price * value.quantity).toString();
+                              final rate = value.plans == 'Facility'
+                                  ? '0.0'
+                                  : value.price?.toString();
+
+                              final item = {
+                                'name': value.productName,
+                                'type': value.productCategory != "Accessories"
+                                    ? planType
+                                    : value.plans,
+                                'quantity': value.quantity,
+                                'rate': rate,
+                                'amount': amount,
+                              };
+
+                              if (value.productCategory == "Accessories") {
+                                if (value.plans == 'Sale') {
+                                  items.add(item);
+                                } else {
+                                  agreementItems.add(item);
+                                }
+                              } else {
+                                items.add(item);
+                              }
+                            });
+                          }
+
+                          /// Add coupons
+                          if (customerDetailsModel.coupons.isNotEmpty) {
+                            customerDetailsModel.coupons.forEach((key, value) {
+                              items.add({
+                                'name': value.name,
+                                'type': 'Sale',
+                                'quantity':1,
+                                'rate': value.price?.toString() ?? '0.00',
+                                'amount': value.price.toString(),
+                              });
+                            });
+                          }
+                          agreementPro.updateIndex(1);
+                          agreementPro.notifyAgreementPdf(true);
+                          double totalAmount = items.fold(
+                              0.0, (price, item) => price + double.parse(item['amount']) ?? 0.0);
+
+                          callNextReplacement(
+                            AgreementReceiptScreenSE(
+                              customerData: customerDetailsModel,
+                              items: items,
+                              totalAmount: totalAmount,
+                              userId: userId,
+                              userName: userName,
+                              userPhone: userPhone,
+                              region: region,
+                              regionId: regionId,
+                              route: route,
+                              loginUserType: '',
+                              docId: billId,
+                              agreementItems: agreementItems,
+                            ),
+                            context,
+                          );
+
+                          await provider.updateFiveGallonStock(
+                            regionId: regionId,
+                            loginUserId: userId,);
+
+
+                        } else {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                                content: Text('Customer details not found')),
+                          );
+                        }
+                      });
+                    }
+                  },
+                );
+              }),
+              sizedBoxHT25,
+              Consumer<SalesManProvider>(
+                  builder: (context21, salesmanPro, child) {
+                return TextButton(
+                  // onPressed: (){},
+                  onPressed: !salesmanPro.canResendOtp
+                      ? () => salesmanPro.sendOTPForNewAgreement(
+                          context,
+                          phoneNumber,
+                          'ResendOtp',
+                          docId,
+                          customerId,
+                          fromWhere,
+                          userId,
+                          userName,
+                          userPhone,
+                          region,
+                          regionId,
+                          route)
+                      : null,
+                  child: Text(
+                    'Resend OTP',
+                    style: GoogleFonts.poppins(
+                      textStyle: TextStyle(
+                        fontSize: font14,
+                        fontWeight: wt500,
+                        color: blue8ED0,
+                        decoration: TextDecoration.underline,
+                        decorationColor: blue8ED0,
+                        decorationThickness: 2,
+                        decorationStyle: TextDecorationStyle.solid,
+                      ),
+                    ),
+                  ),
+                );
+              }),
+            ],
+          ),
+        ],
+      ),
+      bottomNavigationBar: Padding(
+        padding: const EdgeInsets.only(bottom: 43.0, left: 25, right: 25),
+        child: PrimaryButton_Widget(
+          text: "Verify",
+          fontSize: 16,
+          width: width / 1.15,
+          height: height / 17,
+          onPressed: () {
+            // String agreementText = getAgreementTextForCategory(category);
+            // _showCustomBottomSheetAndNavigate(context, agreementText);
+          },
+        ),
+      ),
+    );
+  }
+
+  void showCustomBottomSheetAndNavigate(
+    BuildContext context,
+  ) {
+    showModalBottomSheet(
+      backgroundColor: Colors.white,
+      context: context,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+      ),
+      isDismissible: true,
+      builder: (BuildContext bottomSheetContext) {
+        return WillPopScope(
+          onWillPop: () async => false,
+          child: Container(
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Row(
+                  children: [
+                    ClipOval(
+                      child: Image.asset(
+                        'assets/images/Right gif.gif',
+                        width: 56,
+                        height: 56,
+                        fit: BoxFit.cover,
+                      ),
+                    ),
+                    const SizedBox(width: 20),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text_Widget(
+                          text: 'New Agreement Updated!',
+                          fontSize: 13,
+                          fontweight: wt500,
+                          color: black0000,
+                        ),
+                        Text_Widget(
+                          text: 'New agreement has been upgraded',
+                          fontSize: 11,
+                          fontweight: wt400,
+                          color: grey5454,
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+}

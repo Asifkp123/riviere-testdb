@@ -5,10 +5,17 @@ import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/Container/ContainerWithBackButton.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/Container/Results_advancedsearch_Transparent.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/Container/resultContainer.dart';
+import 'package:provider/provider.dart'; // Add provider import
 
 import '../../../Constants/fontWeights.dart';
 import '../../../Constants/myColors.dart';
+import '../../../Constants/my_functions.dart';
 import '../../../Widgets/textWidget/texts_Widget.dart';
+import '../../Salesman/controllers/customerDetailScreenController.dart';
+import '../Controllers/CustomerCareWebMainProvider.dart';
+import '../Controllers/activityLogsProvider.dart';
+import '../Controllers/customer.dart';
+import 'ExistingCustomer_Details.dart';
 
 class AdvancedSearch extends StatefulWidget {
   const AdvancedSearch({super.key});
@@ -25,6 +32,7 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
   final _customerMessageController = TextEditingController();
   final _customerMessageFocus = FocusNode();
   final formFocusNode = FocusNode();
+  List<Customer> searchResults = []; // To store search results
 
   @override
   void dispose() {
@@ -146,6 +154,9 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
   void _clearFormFields() {
     _customerFormData.clearAll();
     _customerMessageController.clear();
+    setState(() {
+      searchResults.clear(); // Clear search results
+    });
   }
 
   Widget _buildFormField({
@@ -179,21 +190,21 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
                     color: Color(0xFF545454),
                   ),
                 ),
-                if (isRequired)
-                  const Text(
-                    ' *',
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: Colors.red,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
+                // if (isRequired)
+                //   const Text(
+                //     ' *',
+                //     style: TextStyle(
+                //       fontSize: 12,
+                //       color: Colors.red,
+                //       fontWeight: FontWeight.bold,
+                //     ),
+                //   ),
               ],
             ),
           ),
           Container(
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: Color(0xFFFF4F4F4),
               borderRadius: BorderRadius.circular(12),
               boxShadow: [
                 BoxShadow(
@@ -218,14 +229,14 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
                   fontFamily: 'Google Popins',
                 ),
                 contentPadding:
-                    const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                 border: InputBorder.none,
                 suffixIcon: suffix,
               ),
               validator: isRequired
                   ? (value) => (value == null || value.isEmpty)
-                      ? 'This field is required'
-                      : null
+                  ? 'This field is required'
+                  : null
                   : null,
               onFieldSubmitted: (_) {
                 if (nextFocus != null) {
@@ -237,6 +248,31 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
         ],
       ),
     );
+  }
+
+  // Function to perform search using the provider
+  Future<void> _performSearch() async {
+    final provider = Provider.of<CustomerCareWebMainProvider>(context, listen: false);
+
+    final nameQuery = _customerFormData.customerNameController.text;
+    final emailQuery = _customerFormData.emailController.text;
+    final placeQuery = _customerFormData.locationNameController.text;
+    final phoneQuery = _customerFormData.phoneNumberController.text;
+    final streetQuery = _customerFormData.streetNameController.text;
+    final buildingQuery = _customerFormData.buildingNameController.text;
+
+    final results = await provider.searchCustomers(
+      nameQuery: nameQuery.isNotEmpty ? nameQuery : null,
+      emailQuery: emailQuery.isNotEmpty ? emailQuery : null,
+      placeQuery: placeQuery.isNotEmpty ? placeQuery : null,
+      phoneQuery: phoneQuery.isNotEmpty ? phoneQuery : null,
+      streetQuery: streetQuery.isNotEmpty ? streetQuery : null,
+      buildingQuery: buildingQuery.isNotEmpty ? buildingQuery : null,
+    );
+
+    setState(() {
+      searchResults = results;
+    });
   }
 
   @override
@@ -262,7 +298,7 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
           if (isAltPressed) {
             switch (event.logicalKey) {
               case LogicalKeyboardKey.keyS:
-                //_submitForm(context); // Alt + S to submit
+              //_submitForm(context); // Alt + S to submit
                 break;
               case LogicalKeyboardKey.keyC:
                 _clearFormFields(); // Alt + C to clear
@@ -274,14 +310,14 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
                 _customerFormData.customerNameFocus
                     .requestFocus(); // Alt + R to focus customer name
                 break;
-              // Add more shortcuts as needed
+            // Add more shortcuts as needed
             }
           } else if (isCtrlPressed) {
             switch (event.logicalKey) {
               case LogicalKeyboardKey.keyS:
-                //_submitForm(context); // Ctrl + S to submit
+              //_submitForm(context); // Ctrl + S to submit
                 break;
-              // Add more Ctrl combinations
+            // Add more Ctrl combinations
             }
           } else {
             // Handle arrow key navigation
@@ -324,7 +360,7 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
                       BoxShadow(
                         color: Colors.grey.withOpacity(0.5),
                         spreadRadius: -4,
-                        blurRadius: 13,
+                        blurRadius: 5,
                         offset: const Offset(0, 5),
                       ),
                     ],
@@ -334,7 +370,7 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
                     children: [
                       Text_Widget(
                         text: "Customer Message",
-                        fontSize: font10,
+                        fontSize: font13,
                         fontweight: wt600,
                         color: blue3F9D,
                       ),
@@ -350,8 +386,8 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
                           contentPadding: EdgeInsets.zero,
                           hintStyle: TextStyle(
                             color: grey9B9B,
-                            fontSize: font10,
-                            fontWeight: wt400,
+                            fontSize: font12,
+                            fontWeight: wt500,
                           ),
                         ),
                         onSubmitted: (_) {
@@ -361,7 +397,7 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
                     ],
                   ),
                 ),
-                sizedBoxHT10,
+                sizedBoxHT15,
 
                 // Search Form Container
                 Container(
@@ -374,7 +410,8 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
                       BoxShadow(
                         color: Colors.grey.withOpacity(0.3),
                         spreadRadius: -4,
-                        blurRadius: 10,
+                        blurRadius: 5,
+                        blurStyle: BlurStyle.outer,
                         offset: const Offset(0, 4),
                       ),
                     ],
@@ -391,45 +428,46 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
                               children: [
                                 _buildFormField(
                                   controller:
-                                      _customerFormData.phoneNumberController,
+                                  _customerFormData.phoneNumberController,
                                   label: "Phone Number",
                                   hint: "Enter phone number",
                                   focusNode: _customerFormData.phoneNumberFocus,
                                   nextFocus:
-                                      _customerFormData.whatsappNumberFocus,
+                                  _customerFormData.whatsappNumberFocus,
                                   isRequired: true,
                                   keyboardType: TextInputType.phone,
                                   width: formWidth,
                                 ),
                                 _buildFormField(
                                   controller:
-                                      _customerFormData.buildingNameController,
+                                  _customerFormData.buildingNameController,
                                   label: "Building Name",
                                   hint: "Enter building name",
                                   focusNode:
-                                      _customerFormData.buildingNameFocus,
+                                  _customerFormData.buildingNameFocus,
                                   nextFocus: _customerFormData.floorNumberFocus,
                                   isRequired: true,
+
                                   width: formWidth,
                                 ),
-                                _buildFormField(
-                                  controller:
-                                      _customerFormData.locationCodeController,
-                                  label: "Location Code",
-                                  hint: "Enter location code",
-                                  focusNode:
-                                      _customerFormData.locationCodeFocus,
-                                  nextFocus: _customerFormData.serviceDayFocus,
-                                  isRequired: true,
-                                  width: formWidth,
-                                ),
+                                // _buildFormField(
+                                //   controller:
+                                //   _customerFormData.locationCodeController,
+                                //   label: "Location Code",
+                                //   hint: "Enter location code",
+                                //   focusNode:
+                                //   _customerFormData.locationCodeFocus,
+                                //   nextFocus: _customerFormData.serviceDayFocus,
+                                //   isRequired: true,
+                                //   width: formWidth,
+                                // ),
                                 _buildFormField(
                                   controller: _customerFormData
                                       .weeklyConsumptionController,
                                   label: "Weekly Consumption",
                                   hint: "Enter consumption",
                                   focusNode:
-                                      _customerFormData.weeklyConsumptionFocus,
+                                  _customerFormData.weeklyConsumptionFocus,
                                   nextFocus: _customerFormData.customerIdFocus,
                                   isRequired: true,
                                   keyboardType: TextInputType.number,
@@ -441,14 +479,14 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
                                   label: "Customer Category",
                                   hint: "Select category",
                                   focusNode:
-                                      _customerFormData.customerCategoryFocus,
+                                  _customerFormData.customerCategoryFocus,
                                   nextFocus: _customerFormData.streetNameFocus,
                                   isRequired: true,
                                   width: formWidth,
                                 ),
                                 _buildFormField(
                                   controller:
-                                      _customerFormData.mainRoadController,
+                                  _customerFormData.mainRoadController,
                                   label: "Main Road",
                                   hint: "Enter main road",
                                   focusNode: _customerFormData.mainRoadFocus,
@@ -456,17 +494,17 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
                                   isRequired: true,
                                   width: formWidth,
                                 ),
-                                _buildFormField(
-                                  controller: _customerFormData
-                                      .salesExecutiveController,
-                                  label: "Sales Executive",
-                                  hint: "Select executive",
-                                  focusNode:
-                                      _customerFormData.salesExecutiveFocus,
-                                  nextFocus: _customerFormData.emiratesFocus,
-                                  isRequired: true,
-                                  width: formWidth,
-                                ),
+                                // _buildFormField(
+                                //   controller: _customerFormData
+                                //       .salesExecutiveController,
+                                //   label: "Sales Executive",
+                                //   hint: "Select executive",
+                                //   focusNode:
+                                //   _customerFormData.salesExecutiveFocus,
+                                //   nextFocus: _customerFormData.emiratesFocus,
+                                //   isRequired: true,
+                                //   width: formWidth,
+                                // ),
                               ],
                             ),
                           ),
@@ -481,9 +519,9 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
                                   label: "Whatsapp Number",
                                   hint: "Enter whatsapp number",
                                   focusNode:
-                                      _customerFormData.whatsappNumberFocus,
+                                  _customerFormData.whatsappNumberFocus,
                                   nextFocus:
-                                      _customerFormData.buildingNameFocus,
+                                  _customerFormData.buildingNameFocus,
                                   isRequired: true,
                                   keyboardType: TextInputType.phone,
                                   width: formWidth,
@@ -497,9 +535,9 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
                                         label: "Floor Number",
                                         hint: "Floor",
                                         focusNode:
-                                            _customerFormData.floorNumberFocus,
+                                        _customerFormData.floorNumberFocus,
                                         nextFocus:
-                                            _customerFormData.roomNumberFocus,
+                                        _customerFormData.roomNumberFocus,
                                         isRequired: true,
                                         keyboardType: TextInputType.number,
                                         width: (formWidth - 10) / 2,
@@ -513,9 +551,9 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
                                         label: "Room Number",
                                         hint: "Room",
                                         focusNode:
-                                            _customerFormData.roomNumberFocus,
+                                        _customerFormData.roomNumberFocus,
                                         nextFocus:
-                                            _customerFormData.locationCodeFocus,
+                                        _customerFormData.locationCodeFocus,
                                         isRequired: true,
                                         keyboardType: TextInputType.number,
                                         width: (formWidth - 10) / 2,
@@ -525,29 +563,29 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
                                 ),
                                 _buildFormField(
                                   controller:
-                                      _customerFormData.serviceDayController,
+                                  _customerFormData.serviceDayController,
                                   label: "Service Day",
                                   hint: "Select day",
                                   focusNode: _customerFormData.serviceDayFocus,
                                   nextFocus:
-                                      _customerFormData.weeklyConsumptionFocus,
+                                  _customerFormData.weeklyConsumptionFocus,
                                   isRequired: true,
                                   width: formWidth,
                                 ),
                                 _buildFormField(
                                   controller:
-                                      _customerFormData.customerIdController,
+                                  _customerFormData.customerIdController,
                                   label: "Customer ID",
                                   hint: "Enter customer ID",
                                   focusNode: _customerFormData.customerIdFocus,
                                   nextFocus:
-                                      _customerFormData.customerCategoryFocus,
+                                  _customerFormData.customerCategoryFocus,
                                   isRequired: true,
                                   width: formWidth,
                                 ),
                                 _buildFormField(
                                   controller:
-                                      _customerFormData.streetNameController,
+                                  _customerFormData.streetNameController,
                                   label: "Street Name",
                                   hint: "Enter street name",
                                   focusNode: _customerFormData.streetNameFocus,
@@ -555,17 +593,17 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
                                   isRequired: true,
                                   width: formWidth,
                                 ),
-                                _buildFormField(
-                                  controller:
-                                      _customerFormData.salesManController,
-                                  label: "Sales Man",
-                                  hint: "Select sales man",
-                                  focusNode: _customerFormData.salesManFocus,
-                                  nextFocus:
-                                      _customerFormData.salesExecutiveFocus,
-                                  isRequired: true,
-                                  width: formWidth,
-                                ),
+                                // _buildFormField(
+                                //   controller:
+                                //   _customerFormData.salesManController,
+                                //   label: "Sales Man",
+                                //   hint: "Select sales man",
+                                //   focusNode: _customerFormData.salesManFocus,
+                                //   nextFocus:
+                                //   _customerFormData.salesExecutiveFocus,
+                                //   isRequired: true,
+                                //   width: formWidth,
+                                // ),
                               ],
                             ),
                           ),
@@ -583,7 +621,7 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
                                         label: "Emirates",
                                         hint: "Select emirates",
                                         focusNode:
-                                            _customerFormData.emiratesFocus,
+                                        _customerFormData.emiratesFocus,
                                         nextFocus: _customerFormData.routeFocus,
                                         isRequired: true,
                                         width: (formWidth - 10) / 2,
@@ -593,7 +631,7 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
                                     Expanded(
                                       child: _buildFormField(
                                         controller:
-                                            _customerFormData.routeController,
+                                        _customerFormData.routeController,
                                         label: "Route",
                                         hint: "Select route",
                                         focusNode: _customerFormData.routeFocus,
@@ -607,20 +645,20 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
                                 ),
                                 Row(
                                   children: [
-                                    Expanded(
-                                      child: _buildFormField(
-                                        controller: _customerFormData
-                                            .buildingNameSecondController,
-                                        label: "Building Name",
-                                        hint: "Building name",
-                                        focusNode: _customerFormData
-                                            .buildingNameSecondFocus,
-                                        nextFocus:
-                                            _customerFormData.landMarkFocus,
-                                        isRequired: true,
-                                        width: (formWidth - 10) / 2,
-                                      ),
-                                    ),
+                                    // Expanded(
+                                    //   child: _buildFormField(
+                                    //     controller: _customerFormData
+                                    //         .buildingNameSecondController,
+                                    //     label: "Building Name",
+                                    //     hint: "Building name",
+                                    //     focusNode: _customerFormData
+                                    //         .buildingNameSecondFocus,
+                                    //     nextFocus:
+                                    //     _customerFormData.landMarkFocus,
+                                    //     isRequired: true,
+                                    //     width: (formWidth - 10) / 2,
+                                    //   ),
+                                    // ),
                                     const SizedBox(width: 10),
                                     Expanded(
                                       child: _buildFormField(
@@ -629,9 +667,9 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
                                         label: "Land Mark",
                                         hint: "Enter landmark",
                                         focusNode:
-                                            _customerFormData.landMarkFocus,
+                                        _customerFormData.landMarkFocus,
                                         nextFocus:
-                                            _customerFormData.locationNameFocus,
+                                        _customerFormData.locationNameFocus,
                                         isRequired: true,
                                         width: (formWidth - 10) / 2,
                                       ),
@@ -647,7 +685,7 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
                                         label: "Location Name",
                                         hint: "Enter location",
                                         focusNode:
-                                            _customerFormData.locationNameFocus,
+                                        _customerFormData.locationNameFocus,
                                         nextFocus: _customerFormData
                                             .customerPrizeFocus,
                                         isRequired: true,
@@ -655,21 +693,21 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
                                       ),
                                     ),
                                     const SizedBox(width: 10),
-                                    Expanded(
-                                      child: _buildFormField(
-                                        controller: _customerFormData
-                                            .customerPrizeController,
-                                        label: "Customer Prize",
-                                        hint: "Enter prize",
-                                        focusNode: _customerFormData
-                                            .customerPrizeFocus,
-                                        nextFocus: _customerFormData
-                                            .nextServiceDateFocus,
-                                        isRequired: true,
-                                        keyboardType: TextInputType.number,
-                                        width: (formWidth - 10) / 2,
-                                      ),
-                                    ),
+                                    // Expanded(
+                                    //   child: _buildFormField(
+                                    //     controller: _customerFormData
+                                    //         .customerPrizeController,
+                                    //     label: "Customer Prize",
+                                    //     hint: "Enter prize",
+                                    //     focusNode: _customerFormData
+                                    //         .customerPrizeFocus,
+                                    //     nextFocus: _customerFormData
+                                    //         .nextServiceDateFocus,
+                                    //     isRequired: true,
+                                    //     keyboardType: TextInputType.number,
+                                    //     width: (formWidth - 10) / 2,
+                                    //   ),
+                                    // ),
                                   ],
                                 ),
                                 _buildFormField(
@@ -678,9 +716,9 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
                                   label: "Next Service Date",
                                   hint: "Select date",
                                   focusNode:
-                                      _customerFormData.nextServiceDateFocus,
+                                  _customerFormData.nextServiceDateFocus,
                                   nextFocus:
-                                      _customerFormData.customerNameFocus,
+                                  _customerFormData.customerNameFocus,
                                   isRequired: true,
                                   readOnly: true,
                                   onTap: () {
@@ -694,9 +732,9 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
                                     ).then((selectedDate) {
                                       if (selectedDate != null) {
                                         _customerFormData
-                                                .nextServiceDateController
-                                                .text =
-                                            "${selectedDate.day}/${selectedDate.month}/${selectedDate.year}";
+                                            .nextServiceDateController
+                                            .text =
+                                        "${selectedDate.day}/${selectedDate.month}/${selectedDate.year}";
                                       }
                                     });
                                   },
@@ -706,11 +744,11 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
                                 ),
                                 _buildFormField(
                                   controller:
-                                      _customerFormData.customerNameController,
+                                  _customerFormData.customerNameController,
                                   label: "Customer Name",
                                   hint: "Enter customer name",
                                   focusNode:
-                                      _customerFormData.customerNameFocus,
+                                  _customerFormData.customerNameFocus,
                                   nextFocus: _customerFormData.emailFocus,
                                   isRequired: true,
                                   width: formWidth,
@@ -720,14 +758,14 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
                                     Expanded(
                                       child: _buildFormField(
                                         controller:
-                                            _customerFormData.emailController,
+                                        _customerFormData.emailController,
                                         label: "Email",
                                         hint: "Enter email",
                                         focusNode: _customerFormData.emailFocus,
                                         nextFocus:
-                                            _customerFormData.joinedDateFocus,
+                                        _customerFormData.joinedDateFocus,
                                         keyboardType:
-                                            TextInputType.emailAddress,
+                                        TextInputType.emailAddress,
                                         isRequired: true,
                                         width: (formWidth - 10) / 2,
                                       ),
@@ -740,7 +778,7 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
                                         label: "Joined Date",
                                         hint: "Select date",
                                         focusNode:
-                                            _customerFormData.joinedDateFocus,
+                                        _customerFormData.joinedDateFocus,
                                         nextFocus: _customerFormData
                                             .previousSupplierFocus,
                                         isRequired: true,
@@ -755,9 +793,9 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
                                           ).then((selectedDate) {
                                             if (selectedDate != null) {
                                               _customerFormData
-                                                      .joinedDateController
-                                                      .text =
-                                                  "${selectedDate.day}/${selectedDate.month}/${selectedDate.year}";
+                                                  .joinedDateController
+                                                  .text =
+                                              "${selectedDate.day}/${selectedDate.month}/${selectedDate.year}";
                                             }
                                           });
                                         },
@@ -822,6 +860,14 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
                               width: width / 2.18,
                               height: 50,
                               decoration: BoxDecoration(
+                                boxShadow: [
+                                  BoxShadow(
+                                      color: Colors.black12,
+                                      blurStyle: BlurStyle.outer,
+                                      blurRadius: 5
+
+                                  )
+                                ],
                                 color: whiteFFFF,
                                 borderRadius: BorderRadius.circular(20),
                                 border: Border.all(color: greyE9E9),
@@ -836,7 +882,7 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
                                   const SizedBox(width: 8),
                                   Text_Widget(
                                     text: "Clear all",
-                                    fontSize: font12,
+                                    fontSize: font18,
                                     fontweight: wt600,
                                     color: grey5454,
                                   )
@@ -848,58 +894,73 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
                           sizedBoxWT20,
 
                           // Search Button
-                          InkWell(
-                            onTap: () {
-                              showGeneralDialog(
-                                barrierLabel: "Label",
-                                barrierDismissible: true,
-                                barrierColor: Colors.black.withOpacity(0.5),
-                                transitionDuration:
-                                    const Duration(milliseconds: 700),
-                                context: context,
-                                pageBuilder: (context, anim1, anim2) {
-                                  return const Align(
-                                    alignment: Alignment.bottomCenter,
-                                    child: resultsadvancedSearch_transparent(),
-                                  );
+                          Consumer<CustomerCareWebMainProvider>(
+                            builder: (context,value,child) {
+                              return value.searchLoader?Center(child: CircularProgressIndicator(color: Colors.blue,)): InkWell(
+                                onTap: () async {
+                                  await _performSearch();
+                                  // showGeneralDialog(
+                                  //   barrierLabel: "Label",
+                                  //   barrierDismissible: true,
+                                  //   barrierColor: Colors.black.withOpacity(0.5),
+                                  //   transitionDuration:
+                                  //   const Duration(milliseconds: 700),
+                                  //   context: context,
+                                  //   pageBuilder: (context, anim1, anim2) {
+                                  //     return Align(
+                                  //       alignment: Alignment.bottomCenter,
+                                  //       child: Results_advancedsearch_transparent(
+                                  //         results: searchResults,
+                                  //       ),
+                                  //     );
+                                  //   },
+                                  //   transitionBuilder:
+                                  //       (context, anim1, anim2, child) {
+                                  //     return SlideTransition(
+                                  //       position: Tween(
+                                  //         begin: const Offset(0, 1),
+                                  //         end: const Offset(0, 0),
+                                  //       ).animate(anim1),
+                                  //       child: child,
+                                  //     );
+                                  //   },
+                                  // );
                                 },
-                                transitionBuilder:
-                                    (context, anim1, anim2, child) {
-                                  return SlideTransition(
-                                    position: Tween(
-                                      begin: const Offset(0, 1),
-                                      end: const Offset(0, 0),
-                                    ).animate(anim1),
-                                    child: child,
-                                  );
-                                },
-                              );
-                            },
-                            child: Container(
-                              width: width / 2.18,
-                              height: 50,
-                              decoration: BoxDecoration(
-                                color: blue3F9D,
-                                borderRadius: BorderRadius.circular(20),
-                              ),
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  const Icon(
-                                    Icons.search,
-                                    size: 15,
-                                    color: Colors.white,
+                                child: Container(
+                                  width: width / 2.18,
+                                  height: 50,
+                                  decoration: BoxDecoration(
+                                    color: blue3F9D,
+                                    boxShadow: [
+                                      BoxShadow(
+                                          color: Colors.black12,
+                                          blurStyle: BlurStyle.outer,
+                                          blurRadius: 5
+
+                                      )
+                                    ],
+                                    borderRadius: BorderRadius.circular(20),
                                   ),
-                                  const SizedBox(width: 8),
-                                  Text_Widget(
-                                    text: "Search",
-                                    fontSize: font12,
-                                    fontweight: wt600,
-                                    color: whiteFFFF,
-                                  )
-                                ],
-                              ),
-                            ),
+                                  child: Row(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      const Icon(
+                                        Icons.search,
+                                        size: 15,
+                                        color: Colors.white,
+                                      ),
+                                      const SizedBox(width: 8),
+                                      Text_Widget(
+                                        text: "Search",
+                                        fontSize: font18,
+                                        fontweight: wt600,
+                                        color: whiteFFFF,
+                                      )
+                                    ],
+                                  ),
+                                ),
+                              );
+                            }
                           ),
                         ],
                       ),
@@ -922,18 +983,86 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
                 sizedBoxHT25,
 
                 // Result Containers
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceAround,
-                  children: const [
-                    resultContainerWidget(
-                      name: 'Muhammed Faris kk',
-                    ),
-                    resultContainerWidget(
-                      name: 'Sabir Ali MN',
-                    ),
-                  ],
-                ),
+                // Row(
+                //   mainAxisAlignment: MainAxisAlignment.spaceAround,
+                //   children: searchResults.isNotEmpty
+                //       ? searchResults
+                //       .map((customer) => resultContainerWidget(
+                //     customer: customer,
+                //   ))
+                //       .toList()
+                //       :
+                //
+                //   const [
+                //     // resultContainerWidget(
+                //     //   name: 'Muhammed Faris kk',
+                //     // ),
+                //     // resultContainerWidget(
+                //     //   name: 'Sabir Ali MN',
+                //     // ),
+                //     SizedBox()
+                //   ],
+                // ),
+                Consumer3<CustomerCareWebMainProvider,ActivityLogsProvider,CustomerDetailsProvider>(
+                    builder: (context1,carePro,activityLogPro,customerPro,value) {
+                    return SizedBox(
+                      height: MediaQuery.of(context).size.height / 2 + 60, // Height to fit the grid
+                      child: searchResults.isNotEmpty
+                          ? GridView.builder(
+                        physics: NeverScrollableScrollPhysics(),
+                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10), // Padding around the grid
+                        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: 2, // 2 cards per row
+                          crossAxisSpacing: 16, // Horizontal spacing between cards
+                          mainAxisSpacing: 16, // Vertical spacing between cards
+                          childAspectRatio: 0.8, // Adjust the aspect ratio to fit the card content
+                        ),
+                        itemCount: searchResults.length,
+                        itemBuilder: (context, index) {
+                          final customer = searchResults[index];
+                          return GestureDetector(
+                            onTap: () async {
+                              carePro.tempCustomerMessageController.clear();
+                              carePro.messageController.clear();
+                              carePro.notifyListeners();
+                              var customers = await carePro.fetchCustomerDetailsNewStructure(customer.customerPhone!,context);
+                              if (customers != null) {
+                                String? region = customers.first['REGION']; // Use first customer's region
+                                String? cusID = customers.first['CUSTOMER_ID'];
+                                print("customer id ... ${customer.id}");
+                                carePro.fetchConsumptionHistory(customer.id);
+                                carePro.getGreetingMessage();
+                                carePro.getAllProducts(region);
+                                activityLogPro.applyInitalActivityLogs("");
+                                activityLogPro.fetchLastThreeActivityLogs(customer.id);
+                                activityLogPro.getUserName();
+                                await customerPro.loadInHandProductData(customer.id);
+                                callNext(
+                                  ExistingCustomer_Details(
+                                    customer: customer.id,
+                                    region: customer.region!,
+                                    customers:customers ,
 
+                                  ),
+                                  context,
+                                );
+                              }
+                            },
+
+                              child: resultContainerWidget(customer: customer));
+                        },
+                      )
+                          : Center(
+                        child: Text_Widget(
+                          text: "No data found",
+                          fontSize: font16, // Slightly larger for visibility
+                          fontweight: wt500,
+                          color: black1111,
+                        ),
+                      ),
+                    );
+                  }
+                ),
                 sizedBoxHT120,
               ],
             ),

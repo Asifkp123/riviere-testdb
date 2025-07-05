@@ -16,11 +16,17 @@ import 'package:flutter_sms_inbox/flutter_sms_inbox.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:firebase_database/firebase_database.dart';
+import 'package:riviere/Modules/Salesman/controllers/salesManProvider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../Constants/myColors.dart';
+import '../../../Providers/MainProvider.dart';
 import '../../../updateScreen.dart';
+import '../../Admin(web)/controllers/pagination_provider.dart';
+import '../../Salesman/controllers/salesmanHomeScreenController.dart';
+import '../../Salesman/controllers/serviceAgreementController.dart';
 import '../loginScreen.dart';
+import 'package:geolocator/geolocator.dart';
 
 class AuthProviderForSE with ChangeNotifier {
   final FirebaseFirestore db = FirebaseFirestore.instance;
@@ -125,6 +131,7 @@ class AuthProviderForSE with ChangeNotifier {
         _otpValidity--;
         notifyListeners();
       } else {
+        _otp = '';
         _canResendOtp = true;
         timer.cancel();
         notifyListeners();
@@ -138,6 +145,7 @@ class AuthProviderForSE with ChangeNotifier {
   }
 
   Future<void> sendOTP(BuildContext context,String mobileNumber) async {
+    otpController.clear();
     if (_isLoading) return; // Prevent multiple taps
 
     if (!_isConnected) {
@@ -154,18 +162,18 @@ class AuthProviderForSE with ChangeNotifier {
     _isLoading = true;
     notifyListeners();
 
-    if (!_canResendOtp) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-              "Please wait $_otpValidity seconds before requesting new OTP"),
-          backgroundColor: Colors.orange,
-        ),
-      );
-      _isLoading = false;
-      notifyListeners();
-      return;
-    }
+    // if (!_canResendOtp) {
+    //   ScaffoldMessenger.of(context).showSnackBar(
+    //     SnackBar(
+    //       content: Text(
+    //           "Please wait $_otpValidity seconds before requesting new OTP"),
+    //       backgroundColor: Colors.orange,
+    //     ),
+    //   );
+    //   _isLoading = false;
+    //   notifyListeners();
+    //   return;
+    // }
 
     if (mobileNumber.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -460,60 +468,106 @@ userAuthorizedForSE(phoneNumber, context);
 
   String staffEmployeeId="";
   String staffId= "";
+  String addedByIdUser= "";
   String staffName="";
   String staffPhone= "";
   String staffRegion= "";
   String staffRegionId= "";
-
+  List<dynamic> salesExecutiveRouteList=[];
+  List<String> salesExecutiveAllRouteList=[];
   Future<void> userAuthorizedForSE(String? phoneNumber, BuildContext context) async {
      staffEmployeeId="";
      staffId= "";
+     addedByIdUser= "";
      staffName="";
      staffPhone= "";
      staffRegion= "";
      staffRegionId= "";
+     salesExecutiveRouteList.clear();
     debugPrint("ddddddddddd "+phoneNumber!);
     SalesExecutiveProvider salesExecutiveProvider=Provider.of<SalesExecutiveProvider>(context,listen: false);
+    SalesManProvider salesManProvider=Provider.of<SalesManProvider>(context,listen: false);
 
     final QuerySnapshot staffSnapshot = await db
         .collection("STAFF_DETAILS")
         .where("STAFF_PHONE_NUMBER", isEqualTo: phoneNumber)
         .where("STAFF_JOB_ROLE", isEqualTo: "Sales Executive")
+        .where("STATUS", isEqualTo: "ACTIVE")
         .get();
     if (staffSnapshot.docs.isNotEmpty) {
-      print("jhbdhdbh d nhdn");
       Map<dynamic,dynamic>map=staffSnapshot.docs.first.data() as Map;
       SharedPreferences prefs = await SharedPreferences.getInstance();
+      print("asdkasdaksd");
+      prefs.clear();
 
            String staffId= map["STAFF_ID"]??"";
+           addedByIdUser = map["STAFF_ID"]??"";
            String staffName= map["STAFF_NAME"]??"";
            String staffPhone= map["STAFF_PHONE_NUMBER"]??"";
            String staffRegion= map["STAFF_REGION"]??"";
            String staffRegionId= map["STAFF_REGION_ID"]??"";
+           String staffJobRole= map["STAFF_JOB_ROLE"]??"";
             staffEmployeeId= map["STAFF_EMPLOYEE_ID"]??"";
+      List<String> staffRouteId = List<String>.from(map["STAFF_ROUTE_ID"] ?? []);
+      prefs.setString('userName', staffName);
+      prefs.setString('userId', staffId);
+      print("id...............$staffId");
       prefs.setString('employeeId', staffEmployeeId);
       prefs.setString('phoneNumber', phoneNumber);
       prefs.setString('region', staffRegion);
       prefs.setString('regionId', staffRegionId);
-
-      List<dynamic> salesExecutiveRouteList=[];
+      prefs.setString('job_role', staffJobRole);
+      await prefs.setStringList('routeId', staffRouteId);
       salesExecutiveRouteList = (map['STAFF_ROUTE'] is List)
           ? List<dynamic>.from(map['STAFF_ROUTE']) : [];
+      salesExecutiveProvider.underSalesExecutiveIdList = (map['UNDER_SALES_EXECUTIVE_ID'] is List)
+          ? List<dynamic>.from(map['UNDER_SALES_EXECUTIVE_ID']) : [];
       salesExecutiveRouteList.sort((a, b) => b.toString().compareTo(a.toString()));
+      salesExecutiveAllRouteList = List<String>.from(salesExecutiveRouteList);
       String staffRoute=salesExecutiveRouteList.first;
-                  switch(packageName){
-                   case "com.spine.salesexecutive":
+      notifyListeners();
+      Position? position;
+      try {
+        bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
+        LocationPermission permission = await Geolocator.checkPermission();
+
+        if (permission == LocationPermission.denied) {
+          permission = await Geolocator.requestPermission();
+        }
+
+        if (permission == LocationPermission.whileInUse || permission == LocationPermission.always) {
+          position = await Geolocator.getCurrentPosition(desiredAccuracy: LocationAccuracy.high);
+
+          // 🔁 Update Firestore with lat/lng
+          await db.collection("STAFF_DETAILS").doc(staffId).update({
+            "STAFF_LATITUDE": position.latitude,
+            "STAFF_LONGITUDE": position.longitude,
+          });
+        } else {
+          debugPrint("Location permission not granted");
+        }
+      } catch (e) {
+        debugPrint("Error getting location: $e");
+      }
+
+                  // switch(packageName){
+                  //  case "com.spine.salesexecutive":
                      salesExecutiveProvider.fetchSalesExecutiveRoutes(staffId);
                      DateTime day = DateTime.now();
                      DateTime firstDate = DateTime(day.year, day.month, day.day);
                      DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
                      salesExecutiveProvider.fetchFiveGallonBottlePrice(staffRegion);
+                     salesExecutiveProvider.setHomeFromDate(day);
+                     salesExecutiveProvider.setHomeToDate(day);
+      salesManProvider.fetchCoupons(staffRegionId,);
                      salesExecutiveProvider.fetchEnquiries(staffId,"SAVED",staffRegionId,staffRoute,firstDate,endDate);
+                     salesExecutiveProvider.fetchNotificationForSalesExecutive(staffRegionId,staffRoute);
+                     salesExecutiveProvider.fetchDeliveryDays();
                      callNextReplacement(BottomNavigation(userId: staffId, userName: staffName, userPhone: staffPhone, region: staffRegion, regionId: staffRegionId,), context);
-                     break;
-                   default:
-                     break;
-                 }
+                 //     break;
+                 //   default:
+                 //     break;
+                 // }
 
 
 
@@ -569,6 +623,11 @@ userAuthorizedForSE(phoneNumber, context);
                       style: TextStyle(color: Colors.white),
                     ),
                     onPressed: () async {
+
+                      final authProvider = Provider.of<AuthProviderForSE>(context, listen: false);
+                      authProvider._isLoading = false;
+                      authProvider.otpController.clear();
+                      authProvider.mobileController.clear();
                       SharedPreferences prefs =
                       await SharedPreferences.getInstance();
                       prefs.clear();
@@ -591,11 +650,12 @@ userAuthorizedForSE(phoneNumber, context);
       },
     );
   }
+
   void lockApp() {
     mRoot.child("0").onValue.listen((event) {
       if (event.snapshot.value != null) {
         Map<dynamic, dynamic> map = event.snapshot.value as Map;
-        List<String> versions = map[!Platform.isIOS ? 'AppVersion' : 'iOSVersion'].toString().split(',');
+        List<String> versions = map[!Platform.isIOS ? 'SALES_EXECUTIVE_VERSION' : 'iOSVersion'].toString().split(',');
         print(versions);
         print(appVersion.toString()+"app version");
         if (!versions.contains(appVersion)) {
@@ -614,6 +674,9 @@ userAuthorizedForSE(phoneNumber, context);
       }
     });
   }
+
+
+
   String? appVersion;
   String currentVersion='';
   String buildNumber="";
@@ -622,9 +685,7 @@ userAuthorizedForSE(phoneNumber, context);
       currentVersion=value.version;
       buildNumber = value.buildNumber;
       appVersion=buildNumber;
-
       print(appVersion.toString()+"edfesappversion");
-
 
       notifyListeners();
     });

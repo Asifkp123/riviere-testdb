@@ -12,8 +12,8 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import '../views/PhoneOrderCustomerCareWeb/PhoneOrderPageCustomerCareWeb.dart';
 
 class Buttons_customerDetails extends StatelessWidget {
-  String custID;
-   Buttons_customerDetails({super.key,required this.custID});
+  String custID,region;
+   Buttons_customerDetails({super.key,required this.custID,required this.region});
 
   @override
   Widget build(BuildContext context) {
@@ -30,7 +30,7 @@ class Buttons_customerDetails extends StatelessWidget {
                   showDialog(
                     context: context,
                     builder: (context) {
-                      return PhoneOrderPage_CustomerCareWeb();
+                      return PhoneOrderPage_CustomerCareWeb(region: region,cusID: custID,isEdit: false,docID: "", routeId: '',);
                     },
                   );
                 },
@@ -84,7 +84,7 @@ class Buttons_customerDetails extends StatelessWidget {
                   showDialog(
                     context: context,
                     builder: (context) {
-                      return ShiftCustomer_showDialogue();
+                      return ShiftCustomer_showDialogue(cusID: custID,region: region,);
                     },
                   );
                 },
@@ -144,7 +144,7 @@ class Buttons_customerDetails extends StatelessWidget {
                   showDialog(
                     context: context,
                     builder: (context) {
-                      return SplitAccount_showDialogue();
+                      return SplitAccountScreen();
                     },
                   );
                 },
@@ -253,114 +253,115 @@ class Buttons_customerDetails extends StatelessWidget {
           //3rd Row
 
           sizedBoxHT20,
-          Row(
-            children: [
-              InkWell(
-                onTap: () {
-                  showDialog(
-                    context: context,
-                    builder: (context) {
-                      return raise_a_ticket();
-                    },
-                  );
-                },
-                child: Container(
-                  height: height / 14,
-                  width: width / 5,
-                  decoration: BoxDecoration(
-                      color: whiteFFFF,
-                      borderRadius: BorderRadius.circular(30)),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 10),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Row(
-                          children: [
-                            CircleAvatar(
-                              radius: 18,
-                              backgroundColor: orange8000.withAlpha(10),
-                              child: Center(
-                                child: Image.asset(
-                                  "assets/icons/raise_a_ticket.png",
-                                  scale: 5,
-                                ),
-                              ),
-                            ),
-                            sizedBoxWT10,
-                            Text_Widget(
-                              text: "Raise a Ticket",
-                              fontSize: font12,
-                              fontweight: wt400,
-                              color: black0000,
-                            ),
-                          ],
-                        ),
-                        Icon(
-                          Icons.arrow_forward_ios,
-                          color: grey4F4F,
-                          size: 15,
-                        )
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-              sizedBoxWT25,
-              /****** remove sizedbox********/
-              InkWell(
-                onTap: () {
-                  showDialog(
-                    context: context,
-                    builder: (context) {
-                      return OtherCall_showDialog();
-                    },
-                  );
-                },
-                child: Container(
-                  height: height / 14,
-                  width: width / 5.3,
-                  decoration: BoxDecoration(
-                      color: whiteFFFF,
-                      borderRadius: BorderRadius.circular(30)),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 10),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Row(
-                          children: [
-                            CircleAvatar(
-                              radius: 18,
-                              backgroundColor: grey7070.withAlpha(8),
-                              child: Center(
-                                  child: Icon(
-                                Icons.more_horiz,
-                                color: black0000,
-                                size: 20,
-                              )),
-                            ),
-                            sizedBoxWT10,
-                            Text_Widget(
-                              text: "Other Call",
-                              fontSize: font12,
-                              fontweight: wt400,
-                              color: black0000,
-                            ),
-                          ],
-                        ),
-                        Icon(
-                          Icons.arrow_forward_ios,
-                          color: grey4F4F,
-                          size: 15,
-                        )
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
+          // Row(
+          //   children: [
+          //     InkWell(
+          //       onTap: () {
+          //         showDialog(
+          //           context: context,
+          //           builder: (context) {
+          //             return raise_a_ticket(id: '', customerMessage: '', briefComplaint: '', assignedTo: '',subIssue: "",mainIssue: "",
+          //             subDetailsIssue: "",);
+          //           },
+          //         );
+          //       },
+          //       child: Container(
+          //         height: height / 14,
+          //         width: width / 5,
+          //         decoration: BoxDecoration(
+          //             color: whiteFFFF,
+          //             borderRadius: BorderRadius.circular(30)),
+          //         child: Padding(
+          //           padding: const EdgeInsets.symmetric(horizontal: 10),
+          //           child: Row(
+          //             mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          //             children: [
+          //               Row(
+          //                 children: [
+          //                   CircleAvatar(
+          //                     radius: 18,
+          //                     backgroundColor: orange8000.withAlpha(10),
+          //                     child: Center(
+          //                       child: Image.asset(
+          //                         "assets/icons/raise_a_ticket.png",
+          //                         scale: 5,
+          //                       ),
+          //                     ),
+          //                   ),
+          //                   sizedBoxWT10,
+          //                   Text_Widget(
+          //                     text: "Raise a Ticket",
+          //                     fontSize: font12,
+          //                     fontweight: wt400,
+          //                     color: black0000,
+          //                   ),
+          //                 ],
+          //               ),
+          //               Icon(
+          //                 Icons.arrow_forward_ios,
+          //                 color: grey4F4F,
+          //                 size: 15,
+          //               )
+          //             ],
+          //           ),
+          //         ),
+          //       ),
+          //     ),
+          //     sizedBoxWT25,
+          //     /****** remove sizedbox********/
+          //     InkWell(
+          //       onTap: () {
+          //         showDialog(
+          //           context: context,
+          //           builder: (context) {
+          //             return OtherCall_showDialog();
+          //           },
+          //         );
+          //       },
+          //       child: Container(
+          //         height: height / 14,
+          //         width: width / 5.3,
+          //         decoration: BoxDecoration(
+          //             color: whiteFFFF,
+          //             borderRadius: BorderRadius.circular(30)),
+          //         child: Padding(
+          //           padding: const EdgeInsets.symmetric(horizontal: 10),
+          //           child: Row(
+          //             mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          //             children: [
+          //               Row(
+          //                 children: [
+          //                   CircleAvatar(
+          //                     radius: 18,
+          //                     backgroundColor: grey7070.withAlpha(8),
+          //                     child: Center(
+          //                         child: Icon(
+          //                       Icons.more_horiz,
+          //                       color: black0000,
+          //                       size: 20,
+          //                     )),
+          //                   ),
+          //                   sizedBoxWT10,
+          //                   Text_Widget(
+          //                     text: "Other Call",
+          //                     fontSize: font12,
+          //                     fontweight: wt400,
+          //                     color: black0000,
+          //                   ),
+          //                 ],
+          //               ),
+          //               Icon(
+          //                 Icons.arrow_forward_ios,
+          //                 color: grey4F4F,
+          //                 size: 15,
+          //               )
+          //             ],
+          //           ),
+          //         ),
+          //       ),
+          //     ),
+          //   ],
+          // ),
         ],
       ),
     );

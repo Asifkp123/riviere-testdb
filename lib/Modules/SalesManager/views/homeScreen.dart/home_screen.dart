@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:percent_indicator/multi_segment_linear_indicator.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/my_functions.dart';
@@ -8,12 +9,15 @@ import 'package:riviere/Modules/SalesManager/views/homeScreen.dart/newEnqueryDet
 import 'package:riviere/Modules/SalesManager/views/homeScreen.dart/productWiseSalesReport_Screen.dart';
 import 'package:riviere/Modules/SalesManager/views/homeScreen.dart/route_Screen.dart';
 import 'package:riviere/Modules/SalesManager/views/homeScreen.dart/serviceAgreement_Screen.dart';
+import 'package:riviere/Modules/SalesManager/views/homeScreen.dart/widgets/DsrClearanceRequestsForSM_screen.dart';
 import 'package:riviere/Providers/MainProvider.dart';
 
 import '../../../../Constants/myColors.dart';
+import '../../../../Constants/progressBarWithLabel_screen.dart';
 import '../../../../Widgets/calendarWidgets/horizontalCalender_Widget.dart';
 import '../../../../Widgets/containerWidgets/circular_indicator_widget.dart';
 import '../../controllers/salesManager/salesManagerMainProvider.dart';
+import '../../controllers/salesmanager_Home_Screen_Controller.dart';
 import 'assignedToMe_Screen.dart';
 import 'focRequestsScreen.dart';
 import 'missing_excess_Adjustment_Screen.dart';
@@ -22,13 +26,20 @@ class SalesManagerHomeScreen extends StatelessWidget {
   String addedById;
   String addedByName;
   String addedByPhone;
-  SalesManagerHomeScreen({super.key,required this.addedById,required this.addedByName,required this.addedByPhone});
+  String addedRegion;
+  String regionId;
+  SalesManagerHomeScreen({super.key,required this.addedById,required this.addedByName,required this.addedByPhone,required this.addedRegion,required this.regionId});
   List<String> productType = [
-    'Building',
     'Customers',
     'Bottles',
     'PhoneOrders',
-    'PetBottles'
+    // 'PetBottles'
+  ];
+  List<String> listItems = [
+    "assets/images/user-group.png",
+    "assets/images/waterbottle.png",
+    "assets/images/orderbox.png",
+    // "assets/images/petBottle.png"
   ];
   @override
   Widget build(BuildContext context) {
@@ -56,7 +67,7 @@ class SalesManagerHomeScreen extends StatelessWidget {
                     ),
                   ],
                 ),
-                child: const HorizontalCalendar(),
+                child:  HorizontalCalendar(staffRegionId: regionId,),
               ),
               const SizedBox(
                 height: 16,
@@ -78,7 +89,7 @@ class SalesManagerHomeScreen extends StatelessWidget {
               //   },
               // ),
 
-              Consumer<MainProvider>(builder: (context, mainPro, _) {
+              Consumer<SalesManagerHomeScreenProvider>(builder: (context58, mainPro, _) {
                 return Container(
                   width: width,
                   padding: const EdgeInsets.all(16),
@@ -96,7 +107,12 @@ class SalesManagerHomeScreen extends StatelessWidget {
                       // Header
                       InkWell(
                         onTap: () {
-                          callNext( SalesManagerRouteScreen(addedById: addedById,addedByName: addedByName,addedByPhone: addedByPhone,), context);
+                          DateTime day = DateTime.now();
+                          DateTime firstDate = DateTime(day.year, day.month, day.day);
+                          DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                           mainPro.fetchTodayDeliveriesCount(regionId,firstDate,endDate);
+                          mainPro.fetchTodayDeliveriesCountProgress(regionId,firstDate,endDate);
+                          callNext( SalesManagerRouteScreen(addedById: addedById,addedByName: addedByName,addedByPhone: addedByPhone,addedRegion: addedRegion,), context);
                         },
                         child: SizedBox(
                           // height: height / 8,
@@ -124,47 +140,55 @@ class SalesManagerHomeScreen extends StatelessWidget {
                                       )),
                                 ])),
                               ),
-                              SizedBox(
-                                width: width / 2.6,
-                                height: 100,
-                                child: Stack(
-                                  alignment: Alignment.bottomCenter,
-                                  children: [
-                                    CustomPaint(
-                                      size: const Size(250, 150),
-                                      painter: GaugePainter(mainPro
-                                          .currentPercent), // 18% progress
+                              Consumer<SalesManagerHomeScreenProvider>(
+                                  builder: (context58,smMainPro,child) {
+                                  return SizedBox(
+                                    width: width / 2.6,
+                                    height: 100,
+                                    child: Stack(
+                                      alignment: Alignment.bottomCenter,
+                                      children: [
+                                        CustomPaint(
+                                          size: const Size(250, 150),
+                                          painter: GaugePainter(smMainPro.smCurrentPercent), // 18% progress
+                                        ),
+                                        Text(
+                                          "${smMainPro.smCurrentPercent.toStringAsFixed(0)}%", // Dynamic percentage text
+                                          style: GoogleFonts.inter(
+                                            color: Colors.white,
+                                            fontSize: 25,
+                                            fontWeight: FontWeight.w700,
+                                          ),
+                                        ),
+                                      ],
                                     ),
-                                    Text(
-                                      "${mainPro.currentPercent.toStringAsFixed(0)}%", // Dynamic percentage text
-                                      style: GoogleFonts.inter(
-                                        color: Colors.white,
-                                        fontSize: 25,
-                                        fontWeight: FontWeight.w700,
-                                      ),
-                                    ),
-                                  ],
-                                ),
+                                  );
+                                }
                               ),
-                              SizedBox(
-                                width: width / 4.7,
-                                child: RichText(
-                                    text: TextSpan(children: [
-                                  TextSpan(
-                                      text: "16/11/2024\n",
-                                      style: GoogleFonts.inter(
-                                        color: whiteFFFF,
-                                        fontWeight: FontWeight.w400,
-                                        fontSize: 14,
-                                      )),
-                                  TextSpan(
-                                      text: "Tuesday",
-                                      style: GoogleFonts.inter(
-                                        color: whiteFFFF,
-                                        fontWeight: FontWeight.w700,
-                                        fontSize: 14,
-                                      )),
-                                ])),
+                              Consumer<SalesManagerHomeScreenProvider>(
+                                  builder: (context, smMainPro, _) {
+                                    DateTime displayDate = smMainPro.selectedDateForHome ?? DateTime.now();
+                                  return SizedBox(
+                                    width: width / 4.6,
+                                    child: RichText(
+                                        text: TextSpan(children: [
+                                      TextSpan(
+                                          text: "${outputDateFormat1.format(displayDate)}\n",
+                                          style: GoogleFonts.inter(
+                                            color: whiteFFFF,
+                                            fontWeight: FontWeight.w400,
+                                            fontSize: 13,
+                                          )),
+                                      TextSpan(
+                                          text: weekdayFormat.format(displayDate),
+                                          style: GoogleFonts.inter(
+                                            color: whiteFFFF,
+                                            fontWeight: FontWeight.w700,
+                                            fontSize: 13,
+                                          )),
+                                    ])),
+                                  );
+                                }
                               ),
                             ],
                           ),
@@ -179,114 +203,61 @@ class SalesManagerHomeScreen extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(height: 16),
-
                       Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
+                        mainAxisAlignment: MainAxisAlignment.spaceAround,
                         children: [
-                          SizedBox(
-                            width: width / 4.4,
+                          Flexible(
+                            flex: 1,
                             child: Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
+                                // icons
                                 Column(
                                   mainAxisAlignment: MainAxisAlignment.end,
                                   children: [
-                                    const SizedBox(
-                                      height: 19,
-                                    ),
-                                    Image.asset(
-                                      "assets/images/user-group.png",
-                                      scale: 3.8,
-                                    ),
-                                    Image.asset(
-                                      "assets/images/water-gallon.png",
-                                      scale: 3.7,
-                                    ),
+                                    const SizedBox(height: 19),
+                                    Image.asset("assets/images/user-group.png", scale: 4.2),
+                                    const SizedBox(height: 5),
+                                    Image.asset("assets/images/water-gallon.png", scale: 4.2),
                                   ],
                                 ),
-                                Column(
-                                  children: [
-                                    Text("Total",
-                                        style: GoogleFonts.inter(
-                                          color: greyDEDEDE,
-                                          fontWeight: FontWeight.w500,
-                                          fontSize: 11,
-                                        )),
-                                    Text("430",
-                                        style: GoogleFonts.inter(
-                                          color: whiteFFFF,
-                                          fontWeight: FontWeight.w700,
-                                          fontSize: 20,
-                                        )),
-                                    Text("2250",
-                                        style: GoogleFonts.inter(
-                                          color: whiteFFFF,
-                                          fontWeight: FontWeight.w500,
-                                          fontSize: 15,
-                                        )),
-                                  ],
+                                StatsColumn(
+                                  label: 'Total',
+                                  first: (p) => p.totalCustomersCount,
+                                  second: (p) => p.totalBottlesCount.toInt(),
                                 ),
                               ],
                             ),
                           ),
-                          SizedBox(
-                            width: width / 4,
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Text("Completed",
-                                    style: GoogleFonts.inter(
-                                      color: greyDEDEDE,
-                                      fontWeight: FontWeight.w500,
-                                      fontSize: 11,
-                                    )),
-                                Text("130",
-                                    style: GoogleFonts.inter(
-                                      color: whiteFFFF,
-                                      fontWeight: FontWeight.w700,
-                                      fontSize: 20,
-                                    )),
-                                Text("200",
-                                    style: GoogleFonts.inter(
-                                      color: whiteFFFF,
-                                      fontWeight: FontWeight.w500,
-                                      fontSize: 15,
-                                    )),
-                              ],
+                          Flexible(
+                            flex: 1,
+                            child: StatsColumn(
+                              label: 'Completed',
+                              first: (p) => p.completedCustomersCount,
+                              second: (p) => p.totalCompletedBottlesCount.toInt(),
                             ),
                           ),
-                          SizedBox(
-                            width: width / 4.5,
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Text("Pending",
-                                    style: GoogleFonts.inter(
-                                      color: greyDEDEDE,
-                                      fontWeight: FontWeight.w500,
-                                      fontSize: 11,
-                                    )),
-                                Text("300",
-                                    style: GoogleFonts.inter(
-                                      color: whiteFFFF,
-                                      fontWeight: FontWeight.w700,
-                                      fontSize: 20,
-                                    )),
-                                Text("2050",
-                                    style: GoogleFonts.inter(
-                                      color: whiteFFFF,
-                                      fontWeight: FontWeight.w500,
-                                      fontSize: 15,
-                                    )),
-                              ],
+                          Flexible(
+                            flex: 1,
+                            child: StatsColumn(
+                              label: 'Pending',
+                              first: (p) =>
+                              p.totalCustomersCount - (p.completedCustomersCount+p.cancelledCustomersCount),
+                              second: (p) =>
+                                  (p.totalBottlesCount - (p.totalCompletedBottlesCount+p.totalCancelledBottlesCount)).toInt(),
                             ),
                           ),
-                          const SizedBox(
-                            width: 10,
-                          )
+                          Flexible(
+                            flex: 1,
+                            child: StatsColumn(
+                              label: 'Cancelled',
+                              first: (p) =>
+                              p.cancelledCustomersCount,
+                              second: (p) =>p.totalCancelledBottlesCount.toInt(),
+                            ),
+                          ),
                         ],
                       ),
-                      // Statistics
                     ],
                   ),
                 );
@@ -420,263 +391,161 @@ class SalesManagerHomeScreen extends StatelessWidget {
                 ],
               ),
 
-               SizedBox(
+               const SizedBox(
                 height: 12,
               ),
-
-              Consumer<MainProvider>(
-                builder: (context, provider, _) {
-                  return SizedBox(
-                    child: ListView.separated(
-                      separatorBuilder: (BuildContext context, int index) {
-                        return const SizedBox(
-                          height: 10,
-                        );
-                      },
-                      itemCount: provider.progressBars.length,
-                      shrinkWrap: true,
-                      physics: const NeverScrollableScrollPhysics(),
-                      itemBuilder: (context, index) {
-                        final progressBarItem = provider.progressBars[index];
-                        return Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            // Progress Bar for each item
-                            Container(
-                              width: width,
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 8, vertical: 10),
-                              decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(6),
-                                  color: whiteFFFF),
-                              child: Row(
-                                children: [
-                                  SizedBox(
-                                    width: 53,
-                                    child: Column(
-                                      children: [
-                                        index == 0
-                                            ? Image.asset(
-                                                "assets/images/buildings.png",
-                                                scale: 4,
-                                              )
-                                            : index == 1
-                                                ? Image.asset(
-                                                    "assets/images/user-group.png",
-                                                    color: blue2C3F,
-                                                    scale: 3.8,
-                                                  )
-                                                : index == 2
-                                                    ? Image.asset(
-                                                        "assets/images/waterbottle.png",
-                                                        scale: 4,
-                                                      )
-                                                    : index == 3
-                                                        ? Image.asset(
-                                                            "assets/images/orderbox.png",
-                                                            scale: 4,
-                                                          )
-                                                        : Image.asset(
-                                                            "assets/images/petBottle.png",
-                                                            scale: 4,
-                                                          ),
-                                        SizedBox(height: 3,),
-                                        Text(productType[index],
-                                            style: GoogleFonts.inter(
-                                              color: grey5454,
-                                              fontWeight: FontWeight.w500,
-                                              fontSize: 7.34,
-                                            ),
-                                          maxLines: 1,
-                                        ),
-                                      ],
-                                    )
-                                    ,
-                                  ),
-                                  const SizedBox(
-                                    width: 20,
-                                  ),
-                                  Expanded(
-                                    flex: 78,
-                                    child: Stack(
-                                      children: [
-                                        Container(
-                                          width: width / 1.5,
-                                          height: 22,
-                                          decoration: BoxDecoration(
-                                            borderRadius:
-                                                BorderRadius.circular(4),
-                                            color: Colors.grey[300],
-                                          ),
-                                        ),
-                                        Row(
-                                          children: [
-                                            // First Section
-                                            Expanded(
-                                              flex: progressBarItem.percentage1
-                                                  .toInt(),
-                                              child: Container(
-                                                height: 22,
-                                                decoration: BoxDecoration(
-                                                  color: green34C7,
-                                                  borderRadius:
-                                                      BorderRadius.horizontal(
-                                                    left: const Radius.circular(
-                                                        4),
-                                                    right: Radius.circular(
-                                                      progressBarItem.percentage2 ==
-                                                                  0 &&
-                                                              progressBarItem
-                                                                      .percentage3 ==
-                                                                  0
-                                                          ? 4
-                                                          : 0,
-                                                    ),
-                                                  ),
-                                                ),
-                                                child: Align(
-                                                  alignment:
-                                                      Alignment.centerLeft,
-                                                  child: progressBarItem
-                                                              .percentage1 !=
-                                                          0
-                                                      ? Padding(
-                                                          padding:
-                                                              const EdgeInsets
-                                                                  .only(
-                                                                  left: 3),
-                                                          child: Text(
-                                                              "${progressBarItem.percentage1.toStringAsFixed(0)}",
-                                                              style: GoogleFonts
-                                                                  .inter(
-                                                                color:
-                                                                    whiteFFFF,
-                                                                fontWeight:
-                                                                    FontWeight
-                                                                        .w600,
-                                                                fontSize: 14,
-                                                              )),
-                                                        )
-                                                      : const SizedBox(),
-                                                ),
-                                              ),
-                                            ),
-                                            // Second Section
-                                            Expanded(
-                                              flex: progressBarItem.percentage2
-                                                  .toInt(),
-                                              child: Container(
-                                                height: 22,
-                                                color: Colors.red.shade400,
-                                                child: Align(
-                                                  alignment:
-                                                      Alignment.centerLeft,
-                                                  child: progressBarItem
-                                                              .percentage2 !=
-                                                          0
-                                                      ? Padding(
-                                                          padding:
-                                                              const EdgeInsets
-                                                                  .only(
-                                                                  left: 3),
-                                                          child: Text(
-                                                              "${progressBarItem.percentage2.toStringAsFixed(0)}",
-                                                              style: GoogleFonts
-                                                                  .inter(
-                                                                color:
-                                                                    whiteFFFF,
-                                                                fontWeight:
-                                                                    FontWeight
-                                                                        .w600,
-                                                                fontSize: 14,
-                                                              )),
-                                                        )
-                                                      : const SizedBox(),
-                                                ),
-                                              ),
-                                            ),
-                                            // Third Section
-                                            Expanded(
-                                              flex: progressBarItem.percentage3
-                                                  .toInt(),
-                                              child: Container(
-                                                height: 22,
-                                                decoration: BoxDecoration(
-                                                  color: blue32AD,
-                                                  borderRadius:
-                                                      BorderRadius.horizontal(
-                                                    right:
-                                                        const Radius.circular(
-                                                            4),
-                                                    left: Radius.circular(
-                                                      progressBarItem.percentage1 ==
-                                                                  0 &&
-                                                              progressBarItem
-                                                                      .percentage2 ==
-                                                                  0
-                                                          ? 4
-                                                          : 0,
-                                                    ),
-                                                  ),
-                                                ),
-                                                child: Align(
-                                                  alignment:
-                                                      Alignment.centerLeft,
-                                                  child: progressBarItem
-                                                              .percentage3 !=
-                                                          0
-                                                      ? Padding(
-                                                          padding:
-                                                              const EdgeInsets
-                                                                  .only(
-                                                                  left: 3),
-                                                          child: Text(
-                                                              "${progressBarItem.percentage3.toStringAsFixed(0)}",
-                                                              style: GoogleFonts
-                                                                  .inter(
-                                                                color:
-                                                                    whiteFFFF,
-                                                                fontWeight:
-                                                                    FontWeight
-                                                                        .w600,
-                                                                fontSize: 14,
-                                                              ),
-                                                          ),
-                                                        )
-                                                      : const SizedBox(),
-                                                ),
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                  const SizedBox(
-                                    width: 5,
-                                  ),
-                                  Container(
-                                    // height: 10,
-                                    padding: const EdgeInsets.symmetric(
-                                        horizontal: 8, vertical: 5),
-                                    decoration: BoxDecoration(
-                                        borderRadius: BorderRadius.circular(5),
-                                        color: blueDBF3),
-                                    child: Text("180",
-                                        style: GoogleFonts.inter(
-                                          color: black1111,
-                                          fontWeight: FontWeight.w500,
-                                          fontSize: 12,
-                                        )),
-                                  )
-                                ],
+              Consumer<SalesManagerHomeScreenProvider>(
+                  builder: (context58, provider, child) {
+                  return Container(
+                    width: width,
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 8, vertical: 10),
+                    decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(6),
+                        color: whiteFFFF),
+                    child: Row(
+                      children: [
+                        SizedBox(
+                          width: 53,
+                          child: Column(
+                            children: [
+                              Image.asset(
+                                color:blue2C3F,
+                                "assets/images/buildings.png", scale:3.9,),
+                              const SizedBox(height: 3,),
+                              Text('Building',
+                                style: GoogleFonts.inter(
+                                  color: grey5454,
+                                  fontWeight: FontWeight.w500,
+                                  fontSize: 7.34,
+                                ),
+                                maxLines: 1,
                               ),
-                            ),
+                            ],
+                          )
+                          ,
+                        ),
+                        const SizedBox(
+                          width: 10,
+                        ),
+                        MultiSegmentLinearIndicatorCustom(
+                          width: MediaQuery.of(context).size.width * .56,
+                          lineHeight: 22.0,
+                          barRadius: const Radius.circular(4.0),
+                          animation: true,
+                          animationDuration: 1000,
+                          curve: Curves.easeInOut,
+                          animateFromLastPercent: false,
+                          segments: [
+                            SegmentLinearIndicatorCustom(percent:provider.totalDeliveredBuilding/100.toDouble(), color: green34C7, originalCount: provider.totalDeliveredBuilding.toDouble()),
+                            SegmentLinearIndicatorCustom(percent:provider.totalPendingBuilding/100.toDouble(), color: blue32AD, originalCount:provider.totalPendingBuilding.toDouble()),
                           ],
-                        );
-                      },
+                        ),
+
+                        const SizedBox(
+                          width: 5,
+                        ),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 8, vertical: 5),
+                          decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(5),
+                              color: blueDBF3),
+                          child: Text(provider.totalBuildings.toString(),
+                              style: GoogleFonts.inter(
+                                color: black1111,
+                                fontWeight: FontWeight.w500,
+                                fontSize: 12,
+                              )),
+                        )
+                      ],
                     ),
                   );
+                }
+              ),
+              Consumer<SalesManagerHomeScreenProvider>(
+                builder: (context58, provider, child) {
+                  return provider.pendingProgressItems.isNotEmpty&&provider.cancelledProgressItems.isNotEmpty&&provider.deliveredProgressItems.isNotEmpty?
+                    ListView.separated(
+                    separatorBuilder: (BuildContext context58, int index) {
+                      return const SizedBox(
+                        height: 10,
+                      );
+                    },
+                    itemCount: productType.length,
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    itemBuilder: (context58, index) {
+                      return  provider.totalProgressItems[index]>0.0?
+                        Container(
+                        width: width,
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 8, vertical: 10),
+                        decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(6),
+                            color: whiteFFFF),
+                        child: Row(
+                          children: [
+                            SizedBox(
+                              width: 53,
+                              child: Column(
+                                children: [
+                                  Image.asset(
+                                    color:blue2C3F,
+                                    listItems[index], scale:3.9,),
+                                  const SizedBox(height: 3,),
+                                  Text(productType[index],
+                                    style: GoogleFonts.inter(
+                                      color: grey5454,
+                                      fontWeight: FontWeight.w500,
+                                      fontSize: 7.34,
+                                    ),
+                                    maxLines: 1,
+                                  ),
+                                ],
+                              )
+                              ,
+                            ),
+                            const SizedBox(
+                              width: 10,
+                            ),
+                            MultiSegmentLinearIndicatorCustom(
+                              width: MediaQuery.of(context).size.width * .56,
+                              lineHeight: 22.0,
+                              barRadius: const Radius.circular(4.0),
+                              animation: true,
+                              animationDuration: 1000,
+                              curve: Curves.easeInOut,
+                              animateFromLastPercent: false,
+                              segments:[
+                                SegmentLinearIndicatorCustom(percent:provider.deliveredProgressItems[index]/100.toDouble(), color: green34C7, originalCount: provider.deliveredProgressItems[index].toDouble()),
+                                SegmentLinearIndicatorCustom(percent:provider.cancelledProgressItems[index]/100.toDouble(), color: Colors.red.shade400, originalCount: provider.cancelledProgressItems[index].toDouble()),
+                                SegmentLinearIndicatorCustom(percent:provider.pendingProgressItems[index]/100.toDouble(), color: blue32AD, originalCount: provider.pendingProgressItems[index].toDouble()),
+                              ],
+                            ),
+
+                            const SizedBox(
+                              width: 5,
+                            ),
+                            Container(
+                              // height: 10,
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 8, vertical: 5),
+                              decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(5),
+                                  color: blueDBF3),
+                              child: Text(provider.totalProgressItems[index].toString(),
+                                  style: GoogleFonts.inter(
+                                    color: black1111,
+                                    fontWeight: FontWeight.w500,
+                                    fontSize: 12,
+                                  )),
+                            )
+                          ],
+                        ),
+                      ):const SizedBox.shrink();
+                    },
+                  ): Image.asset('assets/loading.gif', scale: 4.5,);
                 },
               ),
 
@@ -690,17 +559,85 @@ class SalesManagerHomeScreen extends StatelessWidget {
                   Expanded(
                     child: Consumer2<MainProvider,SalesManagerMainProvider>(
                       builder: (context,value,salesManagerProvider,child) {
+                        return Consumer<SalesManagerHomeScreenProvider>(
+                          builder: (context2,sPro,child) {
+                            return InkWell(
+                              onTap: () {
+                                print("cdmejfbrhgv "+addedById);
+
+                                value. setRouteForAssignedToMeCategory("Pending");
+                                sPro.getPhoneOrderAssignedFromCustomerCare(addedById);
+
+                                callNext( AssignedToMeScreen(addedById: addedById,addedByName: addedByName,addedByPhone: addedByPhone,), context);
+
+                                // salesManagerProvider.fetchShiftLocationRequests();
+                              },
+                              child: Container(
+                                width: width / 2.25,
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 10, vertical: 12),
+                                decoration: BoxDecoration(
+                                    color: whiteFFFF,
+                                    borderRadius: BorderRadius.circular(10)),
+                                child: Row(
+                                  crossAxisAlignment: CrossAxisAlignment.center,
+                                  children: [
+                                    Image.asset(
+                                      "assets/images/notePad.png",
+                                      scale: 3.6,
+                                    ),
+                                    const SizedBox(
+                                      width: 7,
+                                    ),
+                                    Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Text(sPro.taskCount.toString(),
+                                            style: GoogleFonts.inter(
+                                              color: black1111,
+                                              fontWeight: FontWeight.w600,
+                                              fontSize: 16,
+                                            )),
+                                        Text("Tasks",
+                                            style: GoogleFonts.inter(
+                                              color: grey5454,
+                                              fontWeight: FontWeight.w500,
+                                              fontSize: 10,
+                                            )),
+                                      ],
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            );
+                          }
+                        );
+                      }
+                    ),
+                  ),
+                  sizedBoxWT15,
+                  Expanded(
+                    child: Consumer2<SalesManagerMainProvider,SalesManagerHomeScreenProvider>(
+                      builder: (context32,salesManagerPro,smPro,child) {
                         return InkWell(
                           onTap: () {
+                            print("rfff" +regionId);
+                            salesManagerPro.selectedRoute='';
+                            salesManagerPro.salesReportFromDate='';
+                            salesManagerPro.salesReportToDate='';
 
-                            callNext( AssignedToMeScreen(addedById: addedById,addedByName: addedByName,addedByPhone: addedByPhone,), context);
-                            value. setRouteForAssignedToMeCategory("Pending");
-                            salesManagerProvider.fetchShiftLocationRequests();
+
+                            DateTime day = DateTime.now();
+                            DateTime firstDate = DateTime(day.year, day.month, day.day);
+                            DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                            salesManagerPro.fetchCancelledDsr(firstDate,endDate,regionId);
+
+                            callNext( Cancelleddsrscreen(regionId: regionId,), context);
                           },
                           child: Container(
                             width: width / 2.25,
                             padding: const EdgeInsets.symmetric(
-                                horizontal: 10, vertical: 12),
+                                horizontal: 10, vertical: 13),
                             decoration: BoxDecoration(
                                 color: whiteFFFF,
                                 borderRadius: BorderRadius.circular(10)),
@@ -708,7 +645,7 @@ class SalesManagerHomeScreen extends StatelessWidget {
                               crossAxisAlignment: CrossAxisAlignment.center,
                               children: [
                                 Image.asset(
-                                  "assets/images/notePad.png",
+                                  "assets/icons/canceldsricon.png",
                                   scale: 3.6,
                                 ),
                                 const SizedBox(
@@ -717,17 +654,17 @@ class SalesManagerHomeScreen extends StatelessWidget {
                                 Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    Text("16",
+                                    Text(smPro.cancelledDRSCount.toString(),
                                         style: GoogleFonts.inter(
                                           color: black1111,
                                           fontWeight: FontWeight.w600,
                                           fontSize: 16,
                                         )),
-                                    Text("Tasks",
+                                    Text("Cancelled DSR",
                                         style: GoogleFonts.inter(
                                           color: grey5454,
                                           fontWeight: FontWeight.w500,
-                                          fontSize: 10,
+                                          fontSize: 9,
                                         )),
                                   ],
                                 ),
@@ -736,51 +673,6 @@ class SalesManagerHomeScreen extends StatelessWidget {
                           ),
                         );
                       }
-                    ),
-                  ),
-                  sizedBoxWT15,
-                  Expanded(
-                    child: InkWell(
-                      onTap: () {
-                        callNext(const Cancelleddsrscreen(), context);
-                      },
-                      child: Container(
-                        width: width / 2.25,
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 10, vertical: 13),
-                        decoration: BoxDecoration(
-                            color: whiteFFFF,
-                            borderRadius: BorderRadius.circular(10)),
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.center,
-                          children: [
-                            Image.asset(
-                              "assets/icons/canceldsricon.png",
-                              scale: 3.6,
-                            ),
-                            const SizedBox(
-                              width: 7,
-                            ),
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text("10",
-                                    style: GoogleFonts.inter(
-                                      color: black1111,
-                                      fontWeight: FontWeight.w600,
-                                      fontSize: 16,
-                                    )),
-                                Text("Cancelled DSR",
-                                    style: GoogleFonts.inter(
-                                      color: grey5454,
-                                      fontWeight: FontWeight.w500,
-                                      fontSize: 9,
-                                    )),
-                              ],
-                            ),
-                          ],
-                        ),
-                      ),
                     ),
                   ),
                 ],
@@ -793,95 +685,131 @@ class SalesManagerHomeScreen extends StatelessWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Expanded(
-                    child: InkWell(
-                      onTap: () {
-                        callNext(const ServiceAgreementScreen(), context);
-                      },
-                      child: Container(
-                        width: width / 2.25,
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 10, vertical: 13),
-                        decoration: BoxDecoration(
-                            color: whiteFFFF,
-                            borderRadius: BorderRadius.circular(10)),
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.center,
-                          children: [
-                            Image.asset(
-                              "assets/images/agreement.png",
-                              scale: 3.6,
-                            ),
-                            const SizedBox(
-                              width: 7,
-                            ),
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
+                  Consumer2<MainProvider,SalesManagerHomeScreenProvider>(
+                      builder: (context, mainpro, smPro,child) {
+                        return Expanded(
+                          child: InkWell(
+                            onTap: () async {
+                              // Set the date range for the full day
+                              DateTime now = DateTime.now();
+                              DateTime firstDate = DateTime(now.year, now.month, now.day);
+                              DateTime endDate = DateTime(now.year, now.month, now.day, 23, 59, 59, 999);
+
+                              // Optionally, fetch data before navigation
+                              await mainpro.fetchServiceAgreementsForSalesManager(
+                                addedRegion,
+                                mainpro.selectedCategory.toUpperCase(),
+                                firstDate,
+                                endDate,
+                              );
+
+                              // Navigate to ServiceAgreementScreen
+                              callNext(
+                                ServiceAgreementScreen(
+                                  userId: addedById,
+                                  userPhone: addedByPhone,
+                                  userName: addedByName,
+                                  userRegion: addedRegion,
+                                ),
+                                context,
+                              );
+                            },
+                          child: Container(
+                            width: width / 2.25,
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 10, vertical: 13),
+                            decoration: BoxDecoration(
+                                color: whiteFFFF,
+                                borderRadius: BorderRadius.circular(10)),
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.center,
                               children: [
-                                Text("102",
-                                    style: GoogleFonts.inter(
-                                      color: black1111,
-                                      fontWeight: FontWeight.w600,
-                                      fontSize: 16,
-                                    )),
-                                Text("Service Agreements",
-                                    style: GoogleFonts.inter(
-                                      color: grey5454,
-                                      fontWeight: FontWeight.w500,
-                                      fontSize: 9,
-                                    )),
+                                Image.asset(
+                                  "assets/images/agreement.png",
+                                  scale: 3.6,
+                                ),
+                                const SizedBox(
+                                  width: 7,
+                                ),
+                                Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(smPro.serviceAgreementCount.toString(),
+                                        style: GoogleFonts.inter(
+                                          color: black1111,
+                                          fontWeight: FontWeight.w600,
+                                          fontSize: 16,
+                                        )),
+                                    Text("Service Agreements",
+                                        style: GoogleFonts.inter(
+                                          color: grey5454,
+                                          fontWeight: FontWeight.w500,
+                                          fontSize: 9,
+                                        )),
+                                  ],
+                                ),
                               ],
                             ),
-                          ],
+                          ),
                         ),
-                      ),
-                    ),
+                      );
+                    }
                   ),
-                  SizedBox(
+                  const SizedBox(
                     width: 13,
                   ),
                   Expanded(
-                    child: InkWell(
-                      onTap: () {
-                        callNext(MissingExcessAdjustmentScreen(), context);
-                      },
-                      child: Container(
-                        width: width / 2.25,
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 10, vertical: 13),
-                        decoration: BoxDecoration(
-                            color: whiteFFFF,
-                            borderRadius: BorderRadius.circular(10)),
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.center,
-                          children: [
-                            Image.asset(
-                              "assets/images/playlist_add_check.png",
-                              scale: 3.6,
-                            ),
-                            const SizedBox(
-                              width: 7,
-                            ),
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
+                    child: Consumer2<SalesManagerMainProvider,SalesManagerHomeScreenProvider>(
+                        builder: (context32,salesManagerPro,smPro,child) {
+                        return InkWell(
+                          onTap: () {
+                            DateTime day = DateTime.now();
+                            DateTime firstDate = DateTime(day.year, day.month, day.day);
+                            DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                            salesManagerPro.fetchMissingProducts(firstDate,endDate,regionId,"All");
+                            salesManagerPro.fetchExcessProducts(firstDate,endDate,regionId,'All');
+                            callNext(MissingExcessAdjustmentScreen(regionId: regionId,), context);
+                          },
+                          child: Container(
+                            width: width / 2.25,
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 10, vertical: 13),
+                            decoration: BoxDecoration(
+                                color: whiteFFFF,
+                                borderRadius: BorderRadius.circular(10)),
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.center,
                               children: [
-                                Text("32",
-                                    style: GoogleFonts.inter(
-                                      color: black1111,
-                                      fontWeight: FontWeight.w600,
-                                      fontSize: 16,
-                                    )),
-                                Text("Missing / Excess",
-                                    style: GoogleFonts.inter(
-                                      color: grey5454,
-                                      fontWeight: FontWeight.w500,
-                                      fontSize: 9,
-                                    )),
+                                Image.asset(
+                                  "assets/images/playlist_add_check.png",
+                                  scale: 3.6,
+                                ),
+                                const SizedBox(
+                                  width: 7,
+                                ),
+                                Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                smPro.  MissingExcessCount.toString(),
+                                        style: GoogleFonts.inter(
+                                          color: black1111,
+                                          fontWeight: FontWeight.w600,
+                                          fontSize: 16,
+                                        )),
+                                    Text("Missing / Excess",
+                                        style: GoogleFonts.inter(
+                                          color: grey5454,
+                                          fontWeight: FontWeight.w500,
+                                          fontSize: 9,
+                                        )),
+                                  ],
+                                ),
                               ],
                             ),
-                          ],
-                        ),
-                      ),
+                          ),
+                        );
+                      }
                     ),
                   ),
                 ],
@@ -893,95 +821,129 @@ class SalesManagerHomeScreen extends StatelessWidget {
               Row(
                 children: [
                   Expanded(
-                    child: InkWell(
-                      onTap: () {
-                        callNext(ProductWiseSalesReportScreen(), context);
-                      },
-                      child: Container(
-                        width: width / 2.3,
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 10, vertical: 11),
-                        decoration: BoxDecoration(
-                            color: whiteFFFF,
-                            borderRadius: BorderRadius.circular(10)),
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.center,
-                          children: [
-                            Image.asset(
-                              "assets/images/sales_Report.png",
-                              scale: 3.8,
-                            ),
-                            const SizedBox(
-                              width: 7,
-                            ),
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
+                    child: Consumer<SalesManagerMainProvider>(
+                      builder: (context33,smMainPro,child) {
+                        return InkWell(
+                          onTap: () {
+                            DateTime day = DateTime.now();
+                            DateTime firstDate = DateTime(day.year, day.month, day.day);
+                            DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                            smMainPro.setSalesReportFromDate(day);
+                            smMainPro.setSalesReportToDate(day);
+                            smMainPro.fetchProductSalesReportForSm(regionId: regionId, startDate: firstDate, endDate: endDate);
+                            callNext(ProductWiseSalesReportScreenForSalesManager(regionId: regionId,), context);
+                          },
+                          child: Container(
+                            width: width / 2.3,
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 10, vertical: 11),
+                            decoration: BoxDecoration(
+                                color: whiteFFFF,
+                                borderRadius: BorderRadius.circular(10)),
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.center,
                               children: [
-                                Text("800 AED",
-                                    style: GoogleFonts.inter(
-                                      color: black1111,
-                                      fontWeight: FontWeight.w600,
-                                      fontSize: 16,
-                                    )),
-                                Text("Product Wise Sales Report",
-                                    style: GoogleFonts.inter(
-                                      color: grey5454,
-                                      fontWeight: FontWeight.w500,
-                                      fontSize: width/45.66,
-                                    )),
+                                Image.asset(
+                                  "assets/images/sales_Report.png",
+                                  scale: 3.8,
+                                ),
+                                const SizedBox(
+                                  width: 7,
+                                ),
+                                Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Consumer<SalesManagerMainProvider>(
+                                      builder: (context32,smMainPro,child) {
+                                        return Text("${amountFormat(smMainPro.totalProductSaleAmount)} AED",
+                                            style: GoogleFonts.inter(
+                                              color: black1111,
+                                              fontWeight: FontWeight.w600,
+                                              fontSize: 15,
+                                            ));
+                                      }
+                                    ),
+                                    Text("Product Wise Sales Report",
+                                        style: GoogleFonts.inter(
+                                          color: grey5454,
+                                          fontWeight: FontWeight.w500,
+                                          fontSize: width/45.66,
+                                        )),
+                                  ],
+                                ),
                               ],
                             ),
-                          ],
-                        ),
-                      ),
+                          ),
+                        );
+                      }
                     ),
                   ),
                   SizedBox(
                     width: 13,
                   ),
                   Expanded(
-                    child: InkWell(
-                      onTap: () {
-                        callNext(FocRequestsScreen(addedById: addedById,addedByName: addedByName,addedByPhone: addedByPhone,), context);
-                      },
-                      child: Container(
-                        width: width / 2.3,
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 10, vertical: 11),
-                        decoration: BoxDecoration(
-                            color: whiteFFFF,
-                            borderRadius: BorderRadius.circular(10)),
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.center,
-                          children: [
-                            Image.asset(
-                              "assets/images/emptyBottle.png",
-                              scale: 3.0,
-                              color: blue3F9D,
-                            ),
-                            const SizedBox(
-                              width: 7,
-                            ),
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
+                    child:Consumer2<SalesManagerMainProvider,SalesManagerHomeScreenProvider>(
+                        builder: (context32,salesManagerPro,smPro,child) {
+                        return InkWell(
+                          onTap: () {
+                            salesManagerPro.selectedRoute='';
+                            salesManagerPro.salesReportFromDate='';
+                            salesManagerPro.salesReportToDate='';
+                            DateTime day = DateTime.now();
+                            DateTime firstDate = DateTime(day.year, day.month, day.day);
+                            DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                            salesManagerPro.getRouteNumbersForChange(addedRegion);
+                             salesManagerPro.fetchFOCStatusWiseData(addedRegion,'PENDING',firstDate,endDate);
+                            print("region id "+addedRegion);
+                            print("region  "+regionId);
+
+
+                            // callNext(FocRequestsScreen(addedById: addedById,addedByName: addedByName,addedByPhone: addedByPhone, addedRegion: addedRegion,addedRegionId: regionId,), context);
+                            // await salesManagerPro.getRouteNumbersForChange(addedRegion);
+                            callNext(FocRequestsScreen(addedById: addedById,addedByName: addedByName,addedByPhone: addedByPhone, addedRegion: addedRegion,addedRegionId: regionId,), context);
+                          },
+                          child: Container(
+                            width: width / 2.3,
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 10, vertical: 11),
+                            decoration: BoxDecoration(
+                                color: whiteFFFF,
+                                borderRadius: BorderRadius.circular(10)),
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.center,
                               children: [
-                                Text("10",
-                                    style: GoogleFonts.inter(
-                                      color: black1111,
-                                      fontWeight: FontWeight.w600,
-                                      fontSize: 16,
-                                    )),
-                                Text("FOC Requests",
-                                    style: GoogleFonts.inter(
-                                      color: grey5454,
-                                      fontWeight: FontWeight.w500,
-                                      fontSize: 9,
-                                    )),
+                                Image.asset(
+                                  "assets/images/emptyBottle.png",
+                                  scale: 3.0,
+                                  color: blue3F9D,
+                                ),
+                                const SizedBox(
+                                  width: 7,
+                                ),
+                                Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                        // salesManagerPro.countFOC,
+                                smPro. focRequestCount.toString(),
+                                        style: GoogleFonts.inter(
+                                          color: black1111,
+                                          fontWeight: FontWeight.w600,
+                                          fontSize: 16,
+                                        )),
+                                    Text("FOC Requests",
+                                        style: GoogleFonts.inter(
+                                          color: grey5454,
+                                          fontWeight: FontWeight.w500,
+                                          fontSize: 9,
+                                        )),
+                                  ],
+                                ),
                               ],
                             ),
-                          ],
-                        ),
-                      ),
+                          ),
+                        );
+                      }
                     ),
                   ),
                 ],
@@ -992,56 +954,122 @@ class SalesManagerHomeScreen extends StatelessWidget {
               Row(
                 children: [
                   Expanded(
-                    child: InkWell(
-                      onTap: () {
-                        callNext(Newenquerydetailscreen(), context);
-                      },
-                      child: Container(
-                        width: width / 2.3,
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 10, vertical: 11),
-                        decoration: BoxDecoration(
-                            color: whiteFFFF,
-                            borderRadius: BorderRadius.circular(10)),
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.center,
-                          children: [
-                            Image.asset(
-                              "assets/images/person.png",
-                              scale: 2.8,
-                              color: blue3F9D,
-                            ),
-                            const SizedBox(
-                              width: 7,
-                            ),
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
+                    child: Consumer2<SalesManagerMainProvider,SalesManagerHomeScreenProvider>(
+                        builder: (context,salesManagerPro,smpro,child) {
+                        return InkWell(
+                          onTap: () {
+                            print("ggghghhggh");
+                            DateTime day = DateTime.now();
+                            DateTime firstDate = DateTime(day.year, day.month, day.day);
+                            DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                              salesManagerPro.fetchEnquiries(addedRegion,firstDate,endDate);
+                            callNext(Newenquerydetailscreen(addedRegion: addedRegion,), context);
+                          },
+                          child: Container(
+                            width: width / 2.3,
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 10, vertical: 11),
+                            decoration: BoxDecoration(
+                                color: whiteFFFF,
+                                borderRadius: BorderRadius.circular(10)),
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.center,
                               children: [
-                                Text("280",
-                                    style: GoogleFonts.inter(
-                                      color: black1111,
-                                      fontWeight: FontWeight.w600,
-                                      fontSize: 16,
-                                    )),
-                                Text("New Enquiries",
-                                    style: GoogleFonts.inter(
-                                      color: grey5454,
-                                      fontWeight: FontWeight.w500,
-                                      fontSize: 9,
-                                    )),
+                                Image.asset(
+                                  "assets/images/person.png",
+                                  scale: 2.8,
+                                  color: blue3F9D,
+                                ),
+                                const SizedBox(
+                                  width: 7,
+                                ),
+                                Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      // salesManagerPro.countString,
+                                        smpro.NewEnquiryCount.toString(),
+                                        style: GoogleFonts.inter(
+                                          color: black1111,
+                                          fontWeight: FontWeight.w600,
+                                          fontSize: 16,
+                                        )),
+                                    Text("New Enquiries",
+                                        style: GoogleFonts.inter(
+                                          color: grey5454,
+                                          fontWeight: FontWeight.w500,
+                                          fontSize: 9,
+                                        )),
+                                  ],
+                                ),
                               ],
                             ),
-                          ],
-                        ),
-                      ),
+                          ),
+                        );
+                      }
                     ),
                   ),
-                  SizedBox(
-                    width: 13,
+                  const SizedBox(width: 13,),
+
+                  Expanded(
+                    child: Consumer2<SalesManagerMainProvider,SalesManagerHomeScreenProvider>(
+                        builder: (context54,salesManagerPro,salesHomePro,child) {
+                          return InkWell(
+                            onTap: () {
+                              salesHomePro.updateDsrClearanceHome("Pending");
+                              DateTime day = DateTime.now();
+                              DateTime firstDate = DateTime(day.year, day.month, day.day);
+                              DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                              salesHomePro.dsrClearReqControllers();
+                              // salesHomePro.fetchDsrClearanceRequests(firstDate,endDate,"PENDING",regionId,"All");
+                              // salesHomePro.fetchDsrClearanceRequests(firstDate,endDate,"REQUESTED",regionId,"All");
+                              callNext(DsrClearanceScreenForSM(regionId: regionId,addedbyid: addedById,addedbyname: addedByName,), context);
+                            },
+                            child: Container(
+                              width: width / 2.3,
+                              padding: const EdgeInsets.only(
+                                  left: 9, top: 11,bottom: 11,right: 5),
+                              decoration: BoxDecoration(
+                                  color: whiteFFFF,
+                                  borderRadius: BorderRadius.circular(10)),
+                              child: Row(
+                                crossAxisAlignment: CrossAxisAlignment.center,
+                                children: [
+                                  const Icon(Icons.do_not_disturb,color: blue3F9D,size: 22,),
+                                  const SizedBox(
+                                    width: 5,
+                                  ),
+                                  Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                  salesHomePro.dSRClearenceRequestCount.toString(),
+                                          // salesManagerPro.countString,
+                                          style: GoogleFonts.inter(
+                                            color: black1111,
+                                            fontWeight: FontWeight.w600,
+                                            fontSize: 16,
+                                          )),
+                                      Text("DSR Clearance Requests",
+                                          style: GoogleFonts.inter(
+                                            color: grey5454,
+                                            fontWeight: FontWeight.w500,
+                                            fontSize: 9,
+                                          )),
+                                    ],
+                                  ),
+                                ],
+                              ),
+                            ),
+                          );
+                        }
+                    ),
                   ),
-                  Expanded(child: SizedBox()),
                 ],
-              )
+              ),
+              const SizedBox(
+                height: 14,
+              ),
             ],
           ),
         ),
@@ -1080,6 +1108,58 @@ class SalesManagerHomeScreen extends StatelessWidget {
               )
             : SizedBox(),
       ),
+    );
+  }
+}
+class StatsColumn extends StatelessWidget {
+  const StatsColumn({super.key,
+    required this.label,
+    required this.first,
+    required this.second,
+  });
+
+  final String label;
+  final int Function(SalesManagerHomeScreenProvider) first;
+  final int Function(SalesManagerHomeScreenProvider) second;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        Text(
+          label,
+          textAlign: TextAlign.center,
+          style: GoogleFonts.inter(
+            color: greyDEDEDE,
+            fontWeight: FontWeight.w500,
+            fontSize: 11,
+          ),
+        ),
+        Consumer<SalesManagerHomeScreenProvider>(
+          builder: (_, p, __) => Text(
+            first(p).toString(),
+            textAlign: TextAlign.center,
+            style: GoogleFonts.inter(
+              color: whiteFFFF,
+              fontWeight: FontWeight.w700,
+              fontSize: 18,
+            ),
+          ),
+        ),
+        Consumer<SalesManagerHomeScreenProvider>(
+          builder: (_, p, __) => Text(
+            second(p).toString(),
+            textAlign: TextAlign.center,
+            style: GoogleFonts.inter(
+              color: whiteFFFF,
+              fontWeight: FontWeight.w500,
+              fontSize: 14,
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

@@ -17,6 +17,7 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import '../../../../Constants/fontWeights.dart';
 import '../../../Sales Executive/controller/salesExecutiveProvider.dart';
 import '../../../Sales Executive/views/homeScreen/view/AddEnquiryScreen/enquiryButtonTab_Screen.dart';
+// import '../../controllers/customerDetailScreenController.dart';
 import '../../controllers/customerDetailScreenController.dart';
 import '../../controllers/customerStatusScreenController.dart';
 
@@ -26,18 +27,22 @@ class CustomersScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    print("user $userId");
     return Scaffold(
       backgroundColor: whiteF7F7,
-      floatingActionButton: Consumer<SalesExecutiveProvider>(
-          builder: (context2,provider,child) {
-          return FloatingActionButton(
+      floatingActionButton: Consumer2<SalesExecutiveProvider,SalesManProvider>(
+          builder: (context2,provider,salesManPro,child) {
+          return salesManPro.selectedCategory=="Enquiries"?
+            FloatingActionButton(
             onPressed: () {
-              print("djjjjjjjjjjjjjj: $region");
+              if(provider.selectedRoute.isEmpty){
+                provider.selectedRoute=route;
+              }
+              salesManPro.checkStockAvailable(route);
               // String formattedRegion = region.toUpperCase().replaceAll(' ', '_');
               provider.clearAddEnquiryControllers();
               provider.fetchPetBottlesAndAccessories(region);
               provider.fetchLocation(provider.selectedRoute,region);
-              provider.fetchBuildings();
               provider.fetchSuppliers();
               callNext(CustomerAddEnquiryScreen(userId: userId, userName: userName, userPhone: userPhone, region: region,
                 regionId: regionId, fromWhere: 'NEW', enquiryId: '', route: route,), context);
@@ -50,12 +55,12 @@ class CustomersScreen extends StatelessWidget {
               color: whiteFFFF,
               size: 20,
             ),
-          );
+          ):const SizedBox.shrink();
         }
       ),
       body: Padding(
         padding: const EdgeInsets.all(12.0),
-        child: Consumer2<CustomerStatusScreenProvider,CustomerdetailscreenProvider>(
+        child: Consumer2<CustomerStatusScreenProvider,CustomerDetailsProvider>(
           builder: (context25,custPro,value,child) {
             return Column(
               children: [

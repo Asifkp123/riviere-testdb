@@ -116,7 +116,7 @@ class SalesmanFollowupList extends StatelessWidget {
                   label: 'Search',
                   controller: salesExPro.homeSearchController,
                   onChanged: (text) {
-                    salesExPro.searchEnquiriesList(text);
+                    salesExPro.searchEnquiriesList(text,'Follow-Up');
                   },
                   suffixIcon: salesExPro.isSearching
                       ? IconButton(
@@ -155,7 +155,7 @@ class SalesmanFollowupList extends StatelessWidget {
               child: Consumer<SalesExecutiveProvider>(
                   builder: (context02,salesExProv,child) {
                     return Padding(
-                      padding: const EdgeInsets.only(left: 5,right: 10),
+                      padding: const EdgeInsets.only(left: 5,right: 3),
                       child: CalendarDateTextFieldWidget(
                         controller:salesExProv.customerToDateCt,
                         label:salesExProv.customerToDateCt.text.isEmpty?'To Date':"",
@@ -169,6 +169,7 @@ class SalesmanFollowupList extends StatelessWidget {
             ),
           ],
         ),
+        const SizedBox(height: 6,),
         Consumer2<SalesExecutiveProvider,MainProvider>(
             builder: (context23,salesExPro,mainPro,child) {
               return salesExPro.isHomeListLoading?
@@ -200,9 +201,9 @@ class SalesmanFollowupList extends StatelessWidget {
                     onTap: () {
                       salesExPro.clearPickUpControllers();
                       mainPro.toggleDismiss();
-                      salesExPro.getCustomerDetails(item.enquiryId).then((customerDetailsModel) {
+                      salesExPro.getCustomerDetailsFromEnquiries(item.enquiryId).then((customerDetailsModel) {
                         if (customerDetailsModel != null) {
-                          callNext(EnquiryCustomerDetailsScreen(customerData: customerDetailsModel,userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId,), context);
+                          callNext(EnquiryCustomerDetailsScreen(customerData: customerDetailsModel,userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId, fromWhere: 'UPDATE',), context);
                         } else {
                           ScaffoldMessenger.of(context).showSnackBar(
                               const SnackBar(content: Text('Customer details not found'))
@@ -242,9 +243,9 @@ class SalesmanFollowupList extends StatelessWidget {
                       onTap: () {
                         provider.clearPickUpControllers();
                         mainPro.toggleDismiss();
-                        provider.getCustomerDetails(item.enquiryId).then((customerDetailsModel) {
+                        provider.getCustomerDetailsFromEnquiries(item.enquiryId).then((customerDetailsModel) {
                           if (customerDetailsModel != null) {
-                            callNext(EnquiryCustomerDetailsScreen(customerData: customerDetailsModel,userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId,), context);
+                            callNext(EnquiryCustomerDetailsScreen(customerData: customerDetailsModel,userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId, fromWhere: 'EDIT',), context);
                           } else {
                             ScaffoldMessenger.of(context).showSnackBar(
                                 const SnackBar(content: Text('Customer details not found'))

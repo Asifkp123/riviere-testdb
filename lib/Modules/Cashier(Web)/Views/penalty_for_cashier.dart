@@ -1,32 +1,20 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:provider/provider.dart';
 
 import '../../../Constants/SizedBox.dart';
+import '../../../Constants/fontSize.dart';
 import '../../../Constants/fontWeights.dart';
 import '../../../Constants/myColors.dart';
 import '../../../Constants/my_functions.dart';
 import '../../../Widgets/textWidget/texts_Widget.dart';
+import '../../Head Cashier/Controllers/HeadCashierMainProvider.dart';
+import '../../Head Cashier/Controllers/headCashierDashboardScreenController.dart';
+import '../Controllers/casher_controller.dart';
 
-class PenaltyForCashier extends StatelessWidget {
-  const PenaltyForCashier({super.key});
-  static List<Map<String, String>> _getPaymentHistory() {
-    return [
-      {"Customers": "Zayd ibn Khalid", "Bottle": "2", "Penalty": "40 AED", "Customer ID": "ID987456", "Payment mode": "Cash", "Time": "12.40 PM"},
-      {"Customers": "Amina bint Rafiq", "Bottle": "2", "Penalty": "40 AED", "Customer ID": "ID987456", "Payment mode": "Cash", "Time": "12.40 PM"},
-      {"Customers": "Omar ibn Tariq", "Bottle": "2", "Penalty": "40 AED", "Customer ID": "ID987456", "Payment mode": "Cash", "Time": "12.40 PM"},
-      {"Customers": "Fatima al-Sadiq", "Bottle": "2", "Penalty": "40 AED", "Customer ID": "ID987456", "Payment mode": "Cash", "Time": "12.40 PM"},
-      {"Customers": "Hassan ibn Jamil", "Bottle": "2", "Penalty": "40 AED", "Customer ID": "ID987456", "Payment mode": "Cash", "Time": "12.40 PM"},
-      {"Customers": "Layla bint Zahir", "Bottle": "2", "Penalty": "40 AED", "Customer ID": "ID987456", "Payment mode": "Cash", "Time": "12.40 PM"},
-      {"Customers": "Ali ibn Rashid", "Bottle": "2", "Penalty": "40 AED", "Customer ID": "ID987456", "Payment mode": "Cash", "Time": "12.40 PM"},
-      {"Customers": "Samira bint Noor", "Bottle": "2", "Penalty": "40 AED", "Customer ID": "ID987456", "Payment mode": "Cash", "Time": "12.40 PM"},
-      {"Customers": "Yusuf ibn Malik", "Bottle": "2", "Penalty": "40 AED", "Customer ID": "ID987456", "Payment mode": "Cash", "Time": "12.40 PM"},
-      {"Customers": "Nadia bint Asim", "Bottle": "2", "Penalty": "40 AED", "Customer ID": "ID987456", "Payment mode": "Cash", "Time": "12.40 PM"},
-      {"Customers": "Khalid ibn Zain", "Bottle": "2", "Penalty": "40 AED", "Customer ID": "ID987456", "Payment mode": "Cash", "Time": "12.40 PM"},
-      {"Customers": "Sara bint Idris", "Bottle": "2", "Penalty": "40 AED", "Customer ID": "ID987456", "Payment mode": "Cash", "Time": "12.40 PM"},
-      {"Customers": "Total", "Bottle": "12", "Penalty": "480 AED", "Customer ID": "", "Payment mode": "", "Time": ""},
-
-    ];
-  }
+class BottleLossForCashier extends StatelessWidget {
+  String fromWhere;
+   BottleLossForCashier({super.key,required this.fromWhere});
 
   @override
   Widget build(BuildContext context) {
@@ -41,36 +29,43 @@ class PenaltyForCashier extends StatelessWidget {
 
                   Row(
                     children: [
-                      InkWell(
-                        onTap: () {
-                          back(context);
-                        },
-                        child: const Icon(Icons.arrow_back_ios_new, size: 18, color: black1B1F),
+                      Consumer<HeadCashierDashboardScreenProvider>(
+                          builder: (context21,hcDPro,child) {
+                            return InkWell(
+                              onTap: () {
+                                if(fromWhere=="CASHIER"){
+                                  back(context);
+                                }else{
+                                  hcDPro.showBackHeadCashierInfo();
+                                }
+
+                              },
+                              child: const Icon(Icons.arrow_back_ios_new, size: 18, color: black1B1F),
+                            );
+                          }
                       ),
                       sizedBoxWT10,
                       Text_Widget(
-                        text: 'Penalty',
+                        text: 'Bottle Loss',
                         fontSize: 16,
                         fontweight: wt600,
                         color: black1111,
                       ),
                     ],
                   ),
-                  sizedBoxHT20,
-
-
+                  sizedBoxHT10,
                   Expanded(
                     child: Row(
                       children: [
 
-                        constraints.maxWidth>1000?Expanded(
+                        constraints.maxWidth>1000? Expanded(
                           flex: 1,
                           child: _buildSummarySection(),
                         ):_buildSummarySection(),
 
                         sizedBoxWT10,
 
-                        Flexible(
+                        Expanded(
                           flex: 3,
                           child: Container(
                             padding: const EdgeInsets.all(8),
@@ -87,7 +82,7 @@ class PenaltyForCashier extends StatelessWidget {
                             ),
                             child: Column(
                               children: [
-                                Expanded(child: _buildMainTableSection())
+                                Expanded(child: _buildMainTableSection(context))
                               ],
                             ),
                           ),
@@ -124,17 +119,45 @@ class PenaltyForCashier extends StatelessWidget {
                 ),
               ),
               sizedBoxWT5,
-              Text_Widget(text: 'Route 115', fontSize: 14,fontweight: wt600,color: black1111,)
+              Consumer<CashierProvider>(
+                  builder: (context32,cashierPro,child) {
+                    return Text_Widget(text: cashierPro.searchStaffRoute.isNotEmpty?cashierPro.searchStaffRoute.join(','):'',
+                      fontSize: 14,fontweight: wt600,color: black1111,);
+                  }
+              )
+
             ],
           ),
           sizedBoxHT10,
           _buildSalesByCardHeader(),
           sizedBoxHT10,
-          _buildSalesmanCard('Salesman 1', 'Sanil Abid', Colors.black),
-          sizedBoxHT10,
-          _buildSalesmanCard('Salesman 2', 'Muhammed Noushad', Colors.black),
-          sizedBoxHT10,
-          _buildSalesmanCard('Driver', 'Muhammed Ameen', Colors.black),
+          fromWhere=="HC"?
+          Consumer<HeadCashierMainProvider>(
+              builder: (context32,cashierPro,child) {
+                return _buildSalesmanCard(
+                  cashierPro.isSearchingExecutive
+                      ? 'Sales Executive'
+                      : cashierPro.isSearchingSalesman
+                      ? 'Salesman'
+                      : cashierPro.isSearchingDriver
+                      ? 'Driver'
+                      : cashierPro.searchText,   // default
+                  cashierPro.selectedStaffName ?? '',
+                  Colors.black,
+                );
+
+              }
+          ):
+          Consumer<CashierProvider>(
+              builder: (context32,cashierPro,child) {
+                return _buildSalesmanCard(
+                  cashierPro.searchStaffType,   // default
+                  cashierPro.searchStaffName ?? '',
+                  Colors.black,
+                );
+
+              }
+          ),
         ],
       ),
     );
@@ -210,7 +233,7 @@ class PenaltyForCashier extends StatelessWidget {
                   Image.asset('assets/finantialManager/penalty.png', scale: 4),
                   const SizedBox(width: 8),
                   Text(
-                    'Penalty',
+                    'Bottle Loss',
                     style: GoogleFonts.poppins(
                         textStyle: TextStyle(
                             fontSize: 14,
@@ -224,12 +247,28 @@ class PenaltyForCashier extends StatelessWidget {
             ),
           ),
           sizedBoxHT15,
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              _buildSummaryColumn('45', 'Count'),
-              _buildSummaryColumn('1452 AED', 'Payments'),
-            ],
+          fromWhere == "HC"
+              ? Consumer<HeadCashierMainProvider>(
+            builder: (context, hcProvider, child) {
+              return Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  _buildSummaryColumn('${hcProvider.penaltyCount}', 'Count'),
+                  _buildSummaryColumn('${hcProvider.penalty} AED', 'Payments'),
+                ],
+              );
+            },
+          ):
+          Consumer<CashierProvider>(
+              builder: (context21,cashierPro,child) {
+                return Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    _buildSummaryColumn('${cashierPro.totalPenaltyCount}', 'Count'),
+                    _buildSummaryColumn('${amountFormat(cashierPro.totalPenalty)} AED', 'Payments'),
+                  ],
+                );
+              }
           ),
         ],
       ),
@@ -249,7 +288,7 @@ class PenaltyForCashier extends StatelessWidget {
                     textStyle: const TextStyle(
                       fontSize: 24,
                       fontWeight: FontWeight.w600,
-                      color: black1111,
+                      color: blue51C2,
                     ),
                   )
               ),
@@ -259,7 +298,7 @@ class PenaltyForCashier extends StatelessWidget {
                     textStyle: const TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w600,
-                      color: grey5454,
+                      color: blue51C2,
                     ),
                   )
               ),
@@ -272,7 +311,7 @@ class PenaltyForCashier extends StatelessWidget {
               textStyle:  const TextStyle(
                 fontSize: 24,
                 fontWeight: FontWeight.w600,
-                color: redFF0000,
+                color: blue51C2,
               ),
             )
         ),
@@ -306,53 +345,52 @@ class PenaltyForCashier extends StatelessWidget {
     );
   }
 
-  Widget _buildMainTableSection() {
-    final paymentHistory = _getPaymentHistory();
-
+  Widget _buildMainTableSection(BuildContext context) {
+    var height=MediaQuery.of(context).size.height;
     return Column(
       children: [
         _buildTableHeader(),
         Expanded(
-          child: ListView.separated(
-            // padding: const EdgeInsets.all(8),
-            itemCount: paymentHistory.length,
-            separatorBuilder: (_, __) => const Divider(
-              color: greyDADA,
-              height: 1,
-              thickness: 1,
-            ),
-            itemBuilder: (context, index) {
-              return _buildPaymentRow(paymentHistory[index]);
-            },
+          child: Consumer<CashierProvider>(
+              builder: (context34,cashierPro,child) {
+                return cashierPro.customersByPaymentTypeList.isNotEmpty?
+                  ListView.separated(
+                  itemCount: cashierPro.customersByPaymentTypeList.length,
+                  separatorBuilder: (_, __) => const Divider(color: greyDADA, height: 1),
+                  itemBuilder: (context, index) => _buildPaymentRow(cashierPro.customersByPaymentTypeList[index],index),
+                ):Container(
+                height: height/2,
+                alignment:Alignment.center,
+                child:  Text_Widget(
+                text: "No Data found",
+                fontSize: font14,
+                fontweight: wt500,
+                color: Colors.black,
+                ),
+                );
+              }
           ),
         ),
       ],
     );
   }
-
   Widget _buildTableHeader() {
-    const headers = ['Customers', 'Bottle', 'Penalty', 'Customer ID', 'Payment mode', 'Time'];
+    const headers = ['SL No.','Customer Name', 'Mobile number', 'Customer Id',"Amount","Time"];
     return Container(
       color: blueF3FF,
       padding: const EdgeInsets.symmetric(vertical: 12),
       child: Row(
         children: headers.map((header) {
-          final isProductColumn = header == 'Customers';
+          final isProductColumn = header == 'Customer Name';
           return Expanded(
-            flex: isProductColumn ? 2 : 1,
+            flex:1,
             child: Align(
-              alignment: Alignment.centerLeft,
-              child: Padding(
-                padding: const EdgeInsets.only(left: 12),
-                child: Text(
-                  header,
-                  style: GoogleFonts.poppins(
-                    textStyle: TextStyle(
-                        fontSize: 16,
-                        fontWeight: wt500,
-                        color: black1111
-                    ),
-                  ),
+              alignment: isProductColumn ? Alignment.centerLeft : Alignment.center,
+              child: Text(
+                header,
+                textAlign: TextAlign.center,
+                style: GoogleFonts.poppins(
+                  textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w500, color: black1111),
                 ),
               ),
             ),
@@ -361,41 +399,97 @@ class PenaltyForCashier extends StatelessWidget {
       ),
     );
   }
+  Widget _buildPaymentRow(Map<String, dynamic> row,int index) {
 
-  Widget _buildPaymentRow(Map<String, String> payment) {
-    final isTotal = payment["Customers"] == "Total";
-    final keys = ['Customers', 'Bottle', 'Penalty', 'Customer ID', 'Payment mode', 'Time'];
-
-    return Container(
-      color: isTotal ? const Color(0xFFF0F0F0) : Colors.transparent,
-      padding: const EdgeInsets.symmetric(vertical: 12),
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 12),
       child: Row(
-        children: keys.map((key) {
-          final isProductColumn = key == 'Customers';
-          return Expanded(
-            flex: isProductColumn ? 2 : 1,
-            child: Align(
-              alignment: Alignment.centerLeft,
-              child: Padding(
-                padding: const EdgeInsets.only(left: 12),
-                child: Text(
-                  payment[key] ?? '',
-                  style: GoogleFonts.poppins(
-                    textStyle: const TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w500,
-                      color: Colors.black,
-                    ),
-                  ),
-                  overflow: TextOverflow.ellipsis,
-                  softWrap: false,
+        children: [
+          Expanded(
+            flex: 1,
+            child: Text(
+              '${index + 1}',
+              textAlign: TextAlign.center,
+              style: GoogleFonts.poppins(
+                textStyle: const TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w500,
+                  color: Colors.black,
                 ),
               ),
             ),
-          );
-
-        }).toList(),
+          ),
+          Expanded(
+            flex: 1,
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: Text(row['customer name'] ?? '', style:GoogleFonts.poppins(
+                textStyle:  TextStyle(
+                  fontSize: 14,
+                  fontWeight:wt500,
+                  color:  Colors.black,
+                ),
+              )),
+            ),
+          ),
+          Expanded(
+            flex: 1,
+            child: Align(
+              alignment: Alignment.center,
+              child: Text(row['customer phone'] ?? '', style:GoogleFonts.poppins(
+                textStyle:  TextStyle(
+                  fontSize: 14,
+                  fontWeight:wt500,
+                  color:  Colors.black,
+                ),
+              )),
+            ),
+          ),
+          Expanded(
+            flex: 1,
+            child: Align(
+              alignment: Alignment.center,
+              child: Text(row['customer id'] ?? '', style:GoogleFonts.poppins(
+                textStyle:  TextStyle(
+                  fontSize: 14,
+                  fontWeight:wt500,
+                  color:  Colors.black,
+                ),
+              )),
+            ),
+          ),
+          Expanded(
+            flex: 1,
+            child: Align(
+              alignment: Alignment.center,
+              child: Text('${row['totalAmount'].toStringAsFixed(2)} AED',  style:GoogleFonts.poppins(
+                textStyle:  TextStyle(
+                  fontSize: 14,
+                  fontWeight:wt500,
+                  color:  Colors.black,
+                ),),
+              ),
+            ),
+          ),
+          Expanded(
+            flex: 1,
+            child: Align(
+              alignment: Alignment.center,
+              child: Text(outputTimeFormat.format(row['time']),
+                textAlign: TextAlign.right,
+                style:GoogleFonts.poppins(
+                  textStyle:  TextStyle(
+                    fontSize: 14,
+                    fontWeight:wt500,
+                    color:  Colors.black,
+                  ),),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
+
+
 }

@@ -9,9 +9,9 @@ class SalesReportModelForSe {
   String floorNumber;
   String roomNumber;
   int bottleCount;
-  String paymentType;
+  List<dynamic> paymentType;
   DateTime saleDate;
-  bool isExpandedList;
+  bool  isExpandedList;
   double totalAmount;
   double couponAmount;
   List<String>coupons;

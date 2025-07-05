@@ -15,12 +15,13 @@ class PickUpScreen extends StatelessWidget {
   String addedById;
   String addedByName;
   String addedByPhone;
-   PickUpScreen({super.key,required this.addedById,required this.addedByName,required this.addedByPhone});
+  String requestId;
+   PickUpScreen({super.key,required this.addedById,required this.addedByName,required this.addedByPhone,required this.requestId});
 
   @override
   Widget build(BuildContext context) {
     Future.delayed(const Duration(seconds: 2), () {
-      alertPickUpScanQr(context,addedById,addedByName,addedByPhone);
+      alertPickUpScanQr(context,addedById,addedByName,addedByPhone,requestId);
     });
 
     return Scaffold(
@@ -98,7 +99,7 @@ class PickUpScreen extends StatelessWidget {
     );
   }
 
-  void alertPickUpScanQr(BuildContext context,String addedById,String addedByName,String addedByPhone) {
+  void alertPickUpScanQr(BuildContext context,String addedById,String addedByName,String addedByPhone,String reqID) {
     showDialog(
       context: context,
       builder: (context) {
@@ -123,7 +124,7 @@ class PickUpScreen extends StatelessWidget {
                 color: grey5454,
               ),
               Text_Widget(
-                text: "RD987456321359",
+                text: reqID,
                 fontSize: 16,
                 fontweight: FontWeight.w500,
                 color: black1111,
@@ -158,8 +159,8 @@ class PickUpScreen extends StatelessWidget {
                   InkWell(
                     onTap: () {
                       Navigator.of(context).pop();
-                      // pickupSuccessAlertDialog(context);
-                      callNextReplacement(ServiceAgreementForPhoneOrder(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,), context);
+                      // pickupSuccessAlertDialog(context,addedById,addedByName,addedByPhone);
+                      callNextReplacement(ServiceAgreementForPhoneOrder(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,requestId:requestId), context);
                     },
                     child: Container(
                       width: width / 2.55,
@@ -194,7 +195,7 @@ class PickUpScreen extends StatelessWidget {
         Future.delayed(const Duration(seconds: 3), () {
 
           Navigator.of(context).pop();
-          callNextReplacement(PhoneOrderScreen(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName, userRouteNumber: '',), context);
+          callNextReplacement(PhoneOrderScreen(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName, userRouteNumber: '', fromWhere: '', userDesignation: '',), context);
         });
 
         return AlertDialog(

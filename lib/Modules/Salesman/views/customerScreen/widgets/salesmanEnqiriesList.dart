@@ -116,7 +116,7 @@ class SalesmanEnquiriesList extends StatelessWidget {
                   label: 'Search',
                   controller: salesExPro.homeSearchController,
                   onChanged: (text) {
-                    salesExPro.searchEnquiriesList(text);
+                    salesExPro.searchEnquiriesList(text,'Enquiries');
                   },
                   suffixIcon: salesExPro.isSearching
                       ? IconButton(
@@ -155,11 +155,12 @@ class SalesmanEnquiriesList extends StatelessWidget {
               child: Consumer<SalesExecutiveProvider>(
                   builder: (context02,salesExProv,child) {
                     return Padding(
-                      padding: const EdgeInsets.only(left: 5,right: 10),
+                      padding: const EdgeInsets.only(left: 5,right: 3),
                       child: CalendarDateTextFieldWidget(
                         controller:salesExProv.customerToDateCt,
                         label:salesExProv.customerToDateCt.text.isEmpty?'To Date':"",
-                        iconColor: black0000, onPressed: () {
+                        iconColor: black0000,
+                        onPressed: () {
                         salesExProv.customerFilterDateWise(context,"TO_DATE","SAVED",userId,salesExProv.selectedRoute,regionId,'salesMan');
                       },
                       ),
@@ -202,22 +203,32 @@ class SalesmanEnquiriesList extends StatelessWidget {
                       salesExPro.clearPickUpControllers();
                       mainPro.toggleDismiss();
                       salesExPro.setFollowupNotRequired(false);
-                      salesExPro.getCustomerDetails(item.enquiryId).then((customerDetailsModel) {
-                        if (customerDetailsModel != null) {
-                          if(item.enquiryStatus!="SALE"){
-                            callNext(EnquiryCustomerDetailsScreen(customerData: customerDetailsModel,userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId,), context);
+                      if(item.enquiryStatus!="SALE"){
+                        salesExPro.getCustomerDetailsFromEnquiries(item.enquiryId).then((customerDetailsModel) {
+                          if (customerDetailsModel != null) {
+                            callNext(EnquiryCustomerDetailsScreen(customerData: customerDetailsModel,userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId, fromWhere: 'ENQUIRY',), context);
+
                           }else{
+                            ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(content: Text('Customer details not found'))
+                            );
+                          }
+                        });
+
+                      }else{
+                        salesExPro.getCustomerDetails(item.customerId).then((customerDetailsModel) {
+                          if (customerDetailsModel != null) {
                             callNext(Salesdetailsscreenforhomescreentabsalescustomers(customerData: customerDetailsModel), context);
                             salesExPro.downloadLoaderOff();
+                          }else{
+                            ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(content: Text('Customer details not found'))
+                            );
                           }
+                        });
 
-                        } else {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(content: Text('Customer details not found'))
-                          );
-                        }
-                      });
-                    },
+
+                      }                    },
                     child: SalesmanOrderCard(enquiry: item,),
                   );
                 },

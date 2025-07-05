@@ -4,33 +4,28 @@ class BuildingsData {
   final Map<String, Building> buildings;
 
   BuildingsData({required this.buildings});
+
   BuildingsData copyWith({Map<String, Building>? buildings}) {
     return BuildingsData(
       buildings: buildings ?? this.buildings,
     );
   }
 
-  factory BuildingsData.fromEnquiries(List<Map<String, dynamic>> rawEnquiries) {
+  factory BuildingsData.fromEnquiries(List<Map<String, dynamic>> rawEnquiries,List<String> buildingIdsWithYesStatus) {
     // Convert raw data to Enquiry objects
-    List<EnquiryModel> enquiries = rawEnquiries.map((data) => EnquiryModel.fromMap(data)).toList();
+
+    List<EnquiryModel> enquiries =
+    rawEnquiries.map((data) => EnquiryModel.fromMap(data)).toList();
     // Organize into buildings and floors
     Map<String, Map<String, List<EnquiryModel>>> organizedData = {};
-
-    // First pass: organize enquiries by building and floor
     for (var enquiry in enquiries) {
       String building = enquiry.buildingName;
       String floor = enquiry.floor;
 
       // Initialize the building if it doesn't exist
-      if (!organizedData.containsKey(building)) {
-        organizedData[building] = {};
-      }
-
+      organizedData.putIfAbsent(building, () => {});
       // Initialize the floor if it doesn't exist
-      if (!organizedData[building]!.containsKey(floor)) {
-        organizedData[building]![floor] = [];
-      }
-
+      organizedData[building]!.putIfAbsent(floor, () => []);
       // Add the enquiry to the floor
       organizedData[building]![floor]!.add(enquiry);
     }
@@ -38,7 +33,6 @@ class BuildingsData {
     Map<String, Building> buildings = {};
     organizedData.forEach((buildingName, floorsMap) {
       Map<String, Floor> floors = {};
-
       floorsMap.forEach((floorName, floorEnquiries) {
         floors[floorName] = Floor(
           name: floorName,
@@ -46,9 +40,17 @@ class BuildingsData {
           enquiries: floorEnquiries,
         );
       });
-
+      // String buildingId = floorsMap.values.first.first.buildingId;
+      String buildingId = floorsMap.values.first.first.buildingId;
+      String section = floorsMap.values.first.first.section;
+      String routeNumber = floorsMap.values.first.first.route;
+      bool hasYes = buildingIdsWithYesStatus.contains(buildingId);
       buildings[buildingName] = Building(
         name: buildingName,
+        buildingId: buildingId,
+        section: section,
+        routeNumber:routeNumber,
+        hasYesStatus: hasYes,
         isExpanded: false,
         floors: floors,
       );
@@ -56,26 +58,80 @@ class BuildingsData {
 
     return BuildingsData(buildings: buildings);
   }
-  int get totalBottles => buildings.values.fold(0, (total, building) => total + building.totalBottles);
-  List<Building> get buildingsList => buildings.values.toList()
-    ..sort((a, b) => a.name.compareTo(b.name));
+
+  int get totalBottles =>
+      buildings.values.fold(0, (total, building) => total + building.totalBottles);
+
+  /// Returns a sorted list of buildings.
+  List<Building> get buildingsList {
+    final list = buildings.values.toList();
+    // list.sort((a, b) => a.name.compareTo(b.name));
+    return list;
+  }
+
+  BuildingsData searchEnquiries(String query) {
+    final trimmedQuery = query.trim().toLowerCase();
+    if (trimmedQuery.isEmpty) return this;
+
+    final Map<String, Building> filteredBuildings = {};
+
+    buildings.forEach((buildingName, building) {
+      final lowerBuildingName = buildingName.toLowerCase();
+
+      // Case 1: Building name matches query
+      if (lowerBuildingName.contains(trimmedQuery)) {
+        filteredBuildings[buildingName] = building;
+        return;
+      }
+
+      // Case 2: Search in floors' enquiries
+      final Map<String, Floor> matchedFloors = {};
+
+      building.floors.forEach((floorName, floor) {
+        final matchedEnquiries = floor.enquiries.where((enquiry) {
+          return enquiry.customerName.toLowerCase().contains(trimmedQuery);
+        }).toList();
+
+        if (matchedEnquiries.isNotEmpty) {
+          matchedFloors[floorName] = floor.copyWith(enquiries: matchedEnquiries);
+        }
+      });
+
+      if (matchedFloors.isNotEmpty) {
+        filteredBuildings[buildingName] = building.copyWith(floors: matchedFloors);
+      }
+    });
+
+    return BuildingsData(buildings: filteredBuildings);
+  }
+
 }
 
 class Building {
   final String name;
+  final String buildingId;
+  final String section;
+  final String routeNumber;
+  final bool hasYesStatus;
   final bool isExpanded;
   final Map<String, Floor> floors;
 
   Building({
     required this.name,
+    required this.buildingId,
+    required this.section,
+    required this.routeNumber,
+    required this.hasYesStatus,
     required this.isExpanded,
     required this.floors,
   });
 
-  int get totalBottles => floors.values.fold(0, (total, floor) => total + floor.totalBottles);
+  int get totalBottles =>
+      floors.values.fold(0, (total, floor) => total + floor.totalBottles);
 
-  List<Floor> get floorsList => floors.values.toList()
-    ..sort((a, b) {
+  List<Floor> get floorsList {
+    final list = floors.values.toList();
+    list.sort((a, b) {
       int? aNum = int.tryParse(a.name);
       int? bNum = int.tryParse(b.name);
       if (aNum != null && bNum != null) {
@@ -83,20 +139,31 @@ class Building {
       }
       return a.name.compareTo(b.name);
     });
+    return list;
+  }
 
-  // Add the missing copyWith method
+  // Copy the Building with optionally modified properties.
   Building copyWith({
     String? name,
+    String? buildingId,
+    String? section,
+    String? routeNumber,
+    bool? hasYesStatus,
     bool? isExpanded,
     Map<String, Floor>? floors,
   }) {
     return Building(
       name: name ?? this.name,
+      buildingId: buildingId ?? this.buildingId,
+      section: section?? this.section,
+      routeNumber: routeNumber?? this.routeNumber,
+      hasYesStatus: hasYesStatus ?? this.hasYesStatus,
       isExpanded: isExpanded ?? this.isExpanded,
       floors: floors ?? this.floors,
     );
   }
 }
+
 class Floor {
   final String name;
   final bool floorExpanded;
@@ -108,10 +175,11 @@ class Floor {
     required this.enquiries,
   });
 
-  // Calculate total bottles on this floor
-  int get totalBottles => enquiries.fold(0, (sum, enquiry) => sum + enquiry.requiredBottles);
+  /// Calculate total bottles on this floor.
+  int get totalBottles =>
+      enquiries.fold(0, (sum, enquiry) => sum + enquiry.dsrBottles);
 
-  // Add the missing copyWith method
+  // Copy the Floor with optionally modified properties.
   Floor copyWith({
     String? name,
     bool? floorExpanded,
@@ -124,5 +192,3 @@ class Floor {
     );
   }
 }
-
-

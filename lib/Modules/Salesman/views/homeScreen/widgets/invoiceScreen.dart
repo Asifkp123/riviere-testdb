@@ -113,7 +113,7 @@ class InvoiceScreen extends StatelessWidget {
                   Navigator.pushAndRemoveUntil(
                     context,
                     MaterialPageRoute(
-                      builder: (context) => NavBarScreenForSaleMan(userId: '', userName: '', userPhone: '', region: '', regionId: '', route: '',),
+                      builder: (context) => NavBarScreenForSaleMan(userId: '', userName: '', userPhone: '', region: '', regionId: '', route: '', userDesignation: '', routeId: '',),
                     ),
                     (Route<dynamic> route) => false,
                   );
@@ -239,7 +239,7 @@ class AgreementContainer extends StatelessWidget {
                       children: [
                         const TextSpan(
                           text:
-                              "This agreed between both parties mentioned here under on the ",
+                              "This is agreed between both parties mentioned here under on the ",
                         ),
                         TextSpan(
                           text: "Date of 01/01/2025",

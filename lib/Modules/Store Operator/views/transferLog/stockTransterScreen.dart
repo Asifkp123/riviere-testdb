@@ -25,7 +25,11 @@ class StockTransferScreen_StoreOprator extends StatelessWidget {
           builder: (context1,value,child) {
             int pendingCount = value.loadedOnlyPendingList.length +
                 value.unloadedOnlyPendingList.length +
-                value.loadedAndUnloadedList.length;
+                value.loadedAndUnloadedPendingList.length;
+
+            int approveCount = value.loadedOnlyApprovedList.length +
+                value.unloadedOnlyApprovedList.length +
+                value.loadedAndUnloadedApprovedList.length;
 
             return Scaffold(
               backgroundColor: whiteF7F7,
@@ -40,6 +44,11 @@ class StockTransferScreen_StoreOprator extends StatelessWidget {
                         return TabBar(
                           onTap: (index) {
                             tabProvider.updateTabIndex(index);
+                            if (index == 1) {
+
+                              value.getPendingData();
+                              value.getApprovedData();
+                            }
                           },
                           indicatorColor: blue8ED0,
                           labelColor: black1111,
@@ -103,7 +112,7 @@ class StockTransferScreen_StoreOprator extends StatelessWidget {
                                           ),
                                           child: Center(
                                             child: Text(
-                                              '0',
+                                              approveCount.toString(),
                                               style: TextStyle(
                                                 color: black1111,
                                                 fontSize: 18,
@@ -113,7 +122,7 @@ class StockTransferScreen_StoreOprator extends StatelessWidget {
                                           ),
                                         )
                                       : Text(
-                                          '0',
+                                    approveCount.toString(),
                                           style: TextStyle(
                                               color: black1111,
                                               fontSize: 14,

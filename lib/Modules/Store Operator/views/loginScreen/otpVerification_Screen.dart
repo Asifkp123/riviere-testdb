@@ -3,6 +3,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:pinput/pinput.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Store%20Operator/Provider/DbProviderForStoreOperator.dart';
+
 import 'package:sms_autofill/sms_autofill.dart';
 
 // Import your necessary constants and provider
@@ -159,7 +160,7 @@ class _OtpVerificationScreenStoreOperatorState
                         ),
                         sizedBoxHT25,
                       ],
-                    ),
+                    )
                   ),
 
                   // Pinput OTP Input Field
@@ -219,27 +220,31 @@ class _OtpVerificationScreenStoreOperatorState
       // Verify Button
       bottomNavigationBar: Padding(
         padding: const EdgeInsets.only(bottom: 25.0, left: 25, right: 25),
-        child: PrimaryButton_Widget_AddProduct(
-          text: "Verify",
-          fontSize: 16,
-          width: double.infinity,
-          height: 50,
-          onPressed: authProvider.isLoading
-              ? null
-              : () {
+        child: Consumer<DbProviderForStoreOperator>(
+          builder: (context1,value3,child) {
+            return PrimaryButton_Widget_AddProduct(
+              text: "Verify",
+              fontSize: 16,
+              width: double.infinity,
+              height: 50,
+              onPressed: authProvider.isLoading
+                  ? null
+                  : () {
 
-                  authProvider.login(context,widget.addedById,widget.addedByName,widget.addedByPhone);
-                },
-          child: authProvider.isLoading
-              ? const SizedBox(
-                  height: 20,
-                  width: 20,
-                  child: CircularProgressIndicator(
-                    color: Colors.white,
-                    strokeWidth: 2,
-                  ),
-                )
-              : null,
+                      authProvider.login(context,widget.addedById,widget.addedByName,widget.addedByPhone);
+                    },
+              child: authProvider.isLoading
+                  ? const SizedBox(
+                      height: 20,
+                      width: 20,
+                      child: CircularProgressIndicator(
+                        color: Colors.white,
+                        strokeWidth: 2,
+                      ),
+                    )
+                  : null,
+            );
+          }
         ),
       ),
     );

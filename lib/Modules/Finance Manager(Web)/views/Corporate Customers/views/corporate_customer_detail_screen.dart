@@ -4,12 +4,18 @@ import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Finance%20Manager(Web)/Controllers/dashboardScreenController.dart';
+import 'package:riviere/Modules/Finance%20Manager(Web)/Controllers/financeManagerMainProvider.dart';
 import 'package:riviere/Modules/Finance%20Manager(Web)/Controllers/finance_manager_controllers.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
-class CorporateCustomer2DetailScreen extends StatelessWidget {
-  CorporateCustomer2DetailScreen({super.key});
+import '../../../../Head Cashier/model/CorpurateCustomerListModel.dart';
+
+class CorporateCustomer2DetailScreenFinanace extends StatelessWidget {
+  CorporateCustomerModel customer;
+  String staffId;
+  String staffJobRole;
+  CorporateCustomer2DetailScreenFinanace({super.key,required this.customer,required this.staffId,required this.staffJobRole});
 
   @override
   Widget build(BuildContext context) {
@@ -43,7 +49,7 @@ class CorporateCustomer2DetailScreen extends StatelessWidget {
                   ),
                   child: Column(
                     children: [
-                      _buildCustomerDetailsCard(context),
+                      _buildCustomerDetailsCard(context,customer),
                     ],
                   ),
                 ),
@@ -55,7 +61,7 @@ class CorporateCustomer2DetailScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildCustomerDetailsCard(BuildContext context) {
+  Widget _buildCustomerDetailsCard(BuildContext context,CorporateCustomerModel customer) {
     return Padding(
       padding: const EdgeInsets.all(8.0),
       child: Consumer<FinanceManagerProvider>(
@@ -63,49 +69,116 @@ class CorporateCustomer2DetailScreen extends StatelessWidget {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _buildTopSection(context),
+              _buildTopSection(context,customer),
               sizedBoxHT10,
-              _buildCustomerInfoGrid(controller.isExpanded),
+              _buildCustomerInfoGrid(controller.isExpanded,customer),
               sizedBoxHT10,
               _buildViewLessButton(),
               sizedBoxHT10,
-              _buildPaymentMethod(context),
-              sizedBoxHT10,
-              _buildCashReceivedButton(context),
+              _buildPaymentMethod(context,customer),
             ],
           );
         },
       ),
     );
   }
+    Widget _buildCashReceivedButton(BuildContext context, CorporateCustomerModel customer) {
+    final provider = Provider.of<DashboardScreenProvider>(context);
+    return Consumer<FinanaceManagerMainProvider>(
+        builder: (context11, value2, child) {
+        return Consumer<FinanceManagerProvider>(
+          builder: (context1, value1, child) {
+            bool isLoading = false;
+            final amount = value2.grandTotalForCorporateCustomer ?? 0.0;
+            if (amount <= 0) {
+              return SizedBox.shrink();
+            }
+            return StatefulBuilder(
+              builder: (context2, setState) {
+                return PrimaryButton_Widget(
+                  text: isLoading ? '' : 'Cash Received',
+                  onPressed: () async {
+                    if (value1.isSelected(0) && value1.checkNumberController.text.isEmpty) {
+                      ScaffoldMessenger.of(context1).showSnackBar(
+                        SnackBar(
+                          content: Text('Please enter a check number'),
+                          backgroundColor: Colors.red,
+                          duration: Duration(seconds: 2),
+                        ),
+                      );
+                      return;
+                    }
 
-  Widget _buildCashReceivedButton(BuildContext context) {
-    return PrimaryButton_Widget(
-      text: 'Cash Received',
-      onPressed: () {},
-      width: MediaQuery.of(context).size.width,
+                    setState(() {
+                      isLoading = true;
+                    });
+
+                    try {
+                      await value1.updatePaymentFunction(
+                        customer.customerId,
+                        context,
+                          value2.grandTotalForCorporateCustomer.abs(),
+                        staffId,staffJobRole,customer.customerName,customer.customerPhone,customer.region,customer.regionId,customer.routeNumber
+                      );
+                      await  value2.fetchCorporateCustomer();
+                      provider.backToPreviousScreen();
+                      ScaffoldMessenger.of(context1).showSnackBar(
+                        SnackBar(
+                          content: Text('Payment updated successfully for customer: ${customer.customerName}'),
+                          backgroundColor: Colors.green,
+                          duration: Duration(seconds: 2),
+                        ),
+                      );
+                    } catch (e) {
+                      ScaffoldMessenger.of(context1).showSnackBar(
+                        SnackBar(
+                          content: Text('Error updating payment: $e'),
+                          backgroundColor: Colors.red,
+                          duration: Duration(seconds: 2),
+                        ),
+                      );
+                    } finally {
+                      setState(() {
+                        isLoading = false;
+                      });
+                    }
+                  },
+                  width: MediaQuery.of(context).size.width,
+                  child: isLoading
+                      ? CircularProgressIndicator(
+                    valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                  )
+                      : null, // Show CircularProgressIndicator when loading
+                );
+              },
+            );
+          },
+        );
+      }
     );
   }
 
-  Widget _buildTopSection(BuildContext context) {
+  Widget _buildTopSection(BuildContext context,customer) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        _buildCompanyInfo(context),
+        _buildCompanyInfo(context,customer),
         _buildContactActions(),
-        _buildPaymentHistoryButton(context),
+        _buildPaymentHistoryButton(context,customer),
       ],
     );
   }
 
-  Widget _buildCompanyInfo(BuildContext context) {
+  Widget _buildCompanyInfo(BuildContext context,CorporateCustomerModel customer) {
     final provider = Provider.of<DashboardScreenProvider>(context);
+    final value = Provider.of<FinanaceManagerMainProvider>(context);
     return Row(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
         GestureDetector(
           onTap: () {
             provider.backToPreviousScreen();
+            value.clearFiltersForPaymentStatus();
           },
           child: const Icon(
             Icons.arrow_back_ios_new,
@@ -118,7 +191,7 @@ class CorporateCustomer2DetailScreen extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text_Widget(
-              text: 'Tech Innovations Inc.',
+              text: customer.customerName,
               fontSize: 18,
               fontweight: wt500,
               color: black1111,
@@ -166,11 +239,13 @@ class CorporateCustomer2DetailScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildPaymentHistoryButton(BuildContext context) {
+  Widget _buildPaymentHistoryButton(BuildContext context,CorporateCustomerModel customer) {
     final provider = Provider.of<DashboardScreenProvider>(context);
+    final value = Provider.of<FinanaceManagerMainProvider>(context);
     return InkWell(
-      onTap: () {
-        provider.showPaymentHistory();
+      onTap: ()async {
+        await value.fetchPaymentHistory(customer.customerId);
+        provider.showPaymentHistory(customer);
       },
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
@@ -188,176 +263,176 @@ class CorporateCustomer2DetailScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildCustomerInfoGrid(bool isExpanded) {
+  Widget _buildCustomerInfoGrid(bool isExpanded,CorporateCustomerModel customer) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Expanded(child: _buildInfoColumn1(isExpanded)),
+        Expanded(child: _buildInfoColumn1(isExpanded,customer)),
         sizedBoxWT20,
-        Expanded(child: _buildInfoColumn2(isExpanded)),
+        Expanded(child: _buildInfoColumn2(isExpanded,customer)),
         sizedBoxWT20,
-        Expanded(child: _buildInfoColumn3(isExpanded)),
+        Expanded(child: _buildInfoColumn3(isExpanded,customer)),
       ],
     );
   }
 
-  Widget _buildInfoColumn1(bool isExpanded) {
+  Widget _buildInfoColumn1(bool isExpanded,CorporateCustomerModel customer) {
     return _buildInfoColumnContent(
       [
         _buildInfoItem(
           label: 'Customer Status',
-          value: 'Active',
+          value: customer.customerStatus,
           valueColor: greenCB00,
           valueWeight: wt700,
         ),
         _buildInfoItem(
           label: 'Phone Number 1',
-          value: '+054 839 2339',
+          value: customer.customerPhone,
         ),
         _buildInfoItem(
           label: 'Phone Number 4',
-          value: '+054 839 2339',
+          value: customer.customerPhone,
         ),
       ],
       isExpanded
           ? [
-              _buildInfoItem(
-                label: 'Authority Name',
-                value: 'Ali Abdullah',
-              ),
-              _buildInfoItem(
-                label: 'Customer ID',
-                value: '10250',
-              ),
-              _buildInfoItem(
-                label: 'Email',
-                value: 'customer@gmail.com',
-              ),
-              _buildInfoItem(
-                label: 'Street Name',
-                value: 'Street Name',
-              ),
-              _buildInfoItem(
-                label: 'Sales Executive',
-                value: 'Executive Name',
-              ),
-              _buildInfoItem(
-                label: 'Building Number',
-                value: '80',
-              ),
-              _buildInfoItem(
-                label: 'Previous Supplier',
-                value: 'Rainbow Water LLC',
-              ),
-            ]
+        _buildInfoItem(
+          label: 'Authority Name',
+          value:customer.authorityName,
+        ),
+        _buildInfoItem(
+          label: 'Customer ID',
+          value: customer.id,
+        ),
+        _buildInfoItem(
+          label: 'Email',
+          value: customer.emailId,
+        ),
+        _buildInfoItem(
+          label: 'Street Name',
+          value: customer.streetName,
+        ),
+        _buildInfoItem(
+          label: 'Sales Executive',
+          value: customer.staffName,
+        ),
+        _buildInfoItem(
+          label: 'Building Number',
+          value: customer.buildingNumber,
+        ),
+        _buildInfoItem(
+          label: 'Previous Supplier',
+          value: "Dubai Water company"
+        ),
+      ]
           : [],
     );
   }
 
-  Widget _buildInfoColumn2(bool isExpanded) {
+  Widget _buildInfoColumn2(bool isExpanded,CorporateCustomerModel customer) {
     return _buildInfoColumnContent(
       [
         _buildInfoItem(
           label: 'Weekly Average Consumption',
-          value: '14',
+          value: customer.currentWeeklyConsumption.toString(),
           valueColor: blue8ED0,
           valueWeight: wt700,
         ),
         _buildInfoItem(
           label: 'Phone Number 2',
-          value: '+054 839 2339',
+          value: customer.customerPhone,
         ),
         _buildInfoItem(
           label: 'WhatsApp Number',
-          value: '+054 839 2339',
+          value: customer.customerPhone,
         ),
       ],
       isExpanded
           ? [
-              _buildInfoItem(
-                label: 'Designation',
-                value: 'Manager',
-              ),
-              _buildInfoItem(
-                label: 'Service Day',
-                value: 'Monday',
-              ),
-              _buildInfoItem(
-                label: 'Emirates',
-                value: 'Dubai',
-              ),
-              _buildInfoItem(
-                label: 'Main Road',
-                value: 'Main Road',
-              ),
-              _buildInfoItem(
-                label: 'Salesman',
-                value: 'Salesman Name',
-              ),
-              _buildInfoItem(
-                label: 'Floor',
-                value: '12',
-              ),
-              _buildInfoItem(
-                label: 'Previous Weekly Consumption',
-                value: '5',
-              ),
-            ]
+        _buildInfoItem(
+          label: 'Designation',
+          value: customer.designation,
+        ),
+        _buildInfoItem(
+          label: 'Service Day',
+          value: customer.deliveryDay,
+        ),
+        _buildInfoItem(
+          label: 'Emirates',
+          value: customer.region,
+        ),
+        _buildInfoItem(
+          label: 'Main Road',
+          value: customer.mainRoad,
+        ),
+        _buildInfoItem(
+          label: 'Salesman',
+          value: customer.staffName,
+        ),
+        _buildInfoItem(
+          label: 'Floor',
+          value: '12',
+        ),
+        _buildInfoItem(
+          label: 'Previous Weekly Consumption',
+          value: '5',
+        ),
+      ]
           : [],
     );
   }
 
-  Widget _buildInfoColumn3(bool isExpanded) {
+  Widget _buildInfoColumn3(bool isExpanded,CorporateCustomerModel customer) {
     return _buildInfoColumnContent(
       [
         _buildInfoItem(
           label: 'Customer Price',
-          value: '4 AED',
+          value: customer.customerPrice.toString(),
           valueColor: blue3F9D,
           valueWeight: wt700,
         ),
         _buildInfoItem(
           label: 'Phone Number 3',
-          value: '+054 839 2339',
+          value: customer.customerPhone,
         ),
         _buildInfoItem(
           label: 'Joined Date',
-          value: '12-02-2022',
+          value: customer.addedTime.toString(),
         ),
       ],
       isExpanded
           ? [
-              _buildInfoItem(
-                label: 'Mobile Number',
-                value: '+971 2-8765432',
-              ),
-              _buildInfoItem(
-                label: 'Next Service Date',
-                value: '10-12-2024',
-              ),
-              _buildInfoItem(
-                label: 'Location',
-                value: '12.401370, 75.716531',
-                valueColor: blue8ED0,
-              ),
-              _buildInfoItem(
-                label: 'Landmark',
-                value: 'Landmark',
-              ),
-              _buildInfoItem(
-                label: 'Building Name',
-                value: 'Shadhiya STC Building',
-              ),
-              _buildInfoItem(
-                label: 'Room Number',
-                value: '313',
-              ),
-              _buildInfoItem(
-                label: 'Route',
-                value: '106',
-              ),
-            ]
+        _buildInfoItem(
+          label: 'Mobile Number',
+          value: customer.customerPhone,
+        ),
+        _buildInfoItem(
+          label: 'Next Service Date',
+          value: customer.followUpDate.toString(),
+        ),
+        _buildInfoItem(
+          label: 'Location',
+          value: customer.location,
+          valueColor: blue8ED0,
+        ),
+        _buildInfoItem(
+          label: 'Landmark',
+          value: customer.landMark,
+        ),
+        _buildInfoItem(
+          label: 'Building Name',
+          value: customer.buildingName,
+        ),
+        _buildInfoItem(
+          label: 'Room Number',
+          value: customer.roomNumber,
+        ),
+        _buildInfoItem(
+          label: 'Route',
+          value: customer.routeNumber,
+        ),
+      ]
           : [],
     );
   }
@@ -442,21 +517,23 @@ class CorporateCustomer2DetailScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildPaymentMethod(BuildContext context) {
+  Widget _buildPaymentMethod(BuildContext context, CorporateCustomerModel customer) {
     return Row(
       children: [
         Expanded(
-          child: _buildReceivedAmountCard(),
+          child: _buildReceivedAmountCard(customer,context),
         ),
         sizedBoxWT10,
         Expanded(
           child: _buildPaymentMethodSection(context),
         ),
+
       ],
     );
   }
 
-  Widget _buildReceivedAmountCard() {
+  Widget _buildReceivedAmountCard( CorporateCustomerModel customer,BuildContext context) {
+    final value2 = Provider.of<FinanaceManagerMainProvider>(context);
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 30),
       decoration: BoxDecoration(
@@ -480,7 +557,7 @@ class CorporateCustomer2DetailScreen extends StatelessWidget {
       child: Column(
         children: [
           Text_Widget(
-            text: '1500.00 AED',
+            text: 'AED ${value2.grandTotalForCorporateCustomer.abs().toString()}',
             fontSize: 24,
             fontweight: wt500,
             color: black1111,
@@ -495,7 +572,6 @@ class CorporateCustomer2DetailScreen extends StatelessWidget {
       ),
     );
   }
-
   Widget _buildPaymentMethodSection(BuildContext context) {
     return Column(
       mainAxisAlignment: MainAxisAlignment.start,
@@ -509,10 +585,38 @@ class CorporateCustomer2DetailScreen extends StatelessWidget {
         ),
         sizedBoxHT10,
         _buildPaymentMethodOptions(context),
-        _buildCheckNumberTextField(),
+        sizedBoxHT10,
+        Row(
+          children: [
+            Consumer<FinanceManagerProvider>(
+              builder: (context, provider, child) {
+                if (provider.isSelected(0)) {
+                  return Expanded(
+                    child: TextField(
+                      controller: provider.checkNumberController,
+                      decoration: InputDecoration(
+                        hintText: 'Enter a Check Number Here',
+                        hintStyle: TextStyle(
+                          fontSize: 14,
+                          fontWeight: wt400,
+                          color: grey5454,
+                        ),
+                        border: const UnderlineInputBorder(),
+                      ),
+                    ),
+                  );
+                }
+                return const SizedBox.shrink();
+              },
+            ),
+
+              Expanded(child: _buildCashReceivedButton(context,customer)),
+          ],
+        ),
       ],
     );
   }
+
 
   Widget _buildPaymentMethodOptions(BuildContext context) {
     return Row(
@@ -567,20 +671,6 @@ class CorporateCustomer2DetailScreen extends StatelessWidget {
             color: grey5454,
           ),
         ],
-      ),
-    );
-  }
-
-  Widget _buildCheckNumberTextField() {
-    return TextField(
-      decoration: InputDecoration(
-        hintText: 'Enter a Check Number Here',
-        hintStyle: TextStyle(
-          fontSize: 14,
-          fontWeight: wt400,
-          color: grey5454,
-        ),
-        border: const UnderlineInputBorder(),
       ),
     );
   }

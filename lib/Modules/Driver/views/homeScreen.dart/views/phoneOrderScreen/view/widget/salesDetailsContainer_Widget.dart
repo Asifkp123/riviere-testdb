@@ -82,19 +82,27 @@ class SalesDetailsContainer_Widget extends StatelessWidget {
                  SizedBox(
                   child: Row(
                     children: [
-                      customerData.dndStatus=="YES"? const Icon(
-                        Icons.remove_circle,
-                        size: 14,
-                        color: red30000,
-                      ):const SizedBox.shrink(),
-                      const CircleAvatar(
-                        backgroundColor: yellowD200,
-                        radius: 6,
-                        child: ImageIcon(
-                            AssetImage('assets/icons/markVacation_Img.png'),
-                            color: whiteFFFF,
-                            size: 4),
-                      ),
+
+                      if (customerData.dndStatus == "YES")
+                        const Icon(
+                          Icons.remove_circle,
+                          size: 13.5,
+                          color: red30000,
+                        ),
+
+                      if (customerData.customerStatus == "VACATION")
+                        CircleAvatar(
+                          radius: 6,
+                          backgroundColor: yellowD200,
+                          child: Center(
+                            child: Image.asset(
+                              'assets/icons/markVacation_Img.png',
+                              color: whiteFFFF,
+                              fit: BoxFit.cover,
+                              scale: 6,
+                            ),
+                          ),
+                        ),
                     ],
                   ),
                 ),
@@ -430,7 +438,7 @@ class SalesDetailsContainer_Widget extends StatelessWidget {
                               fontSize: font14,
                             ),
                             Text_Widget(
-                              text: customerData.requiredBottles.toString(),
+                              text: customerData.dsrBottles.toString(),
                               fontSize: font14,
                               color: blue3F9D,
                               fontweight: FontWeight.w500,
@@ -466,24 +474,20 @@ class SalesDetailsContainer_Widget extends StatelessWidget {
                               ),
                             ],
                           ),
-                          child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Row(
-                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    Text("Customer Details",
-                                        style: TextStyle(
-                                            fontSize: 16,
-                                            fontWeight: wt500,
-                                            color: blue3F9D)),
-                                    const Icon(
-                                      Icons.keyboard_arrow_right,
-                                      color: blue3F9D,
-                                    )
-                                  ],
-                                ),
-                              ]),
+                          child:  Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text("Customer Details",
+                                  style: TextStyle(
+                                      fontSize: 16,
+                                      fontWeight: wt500,
+                                      color: blue3F9D)),
+                              const Icon(
+                                Icons.keyboard_arrow_right,
+                                color: blue3F9D,
+                              )
+                            ],
+                          ),
                         ),
                       );
                     }

@@ -23,9 +23,11 @@ import '../../../../Dialogs/deactiveCustomer_ForSM.dart';
 import '../../../../Dialogs/markVacation.dart';
 import '../../../../Dialogs/shiftCustomerLocation.dart';
 import '../../../../controllers/customerDetailScreenController.dart';
+import '../../../../controllers/serviceAgreementController.dart';
 import '../PhoneOrderFroCustomer/PhoneOrderCustomer.dart';
 import '../PhoneOrderFroCustomer/ServiceAgreementForCustomerDetails/ServiceAgreementForCustomerDetails.dart';
 import 'in_hand_product_for_salesman.dart';
+import 'phoneOrdersScreen_ForSalesman.dart';
 
 class CustomerDetailsScreenForSalesman extends StatelessWidget {
   final CustomerDetailsModel customerData;
@@ -292,7 +294,15 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                         ),
                       ],
                     ),
-
+                    sizedBoxHT10,
+                    Text_Widget(
+                        text: "DSR Bottles",
+                        color: grey9B9B,
+                        fontSize: font12),
+                    sizedBoxHT5,
+                    Text_Widget(
+                        text: customerData.dsrBottles.toString(),
+                        fontSize: font14),
                     sizedBoxHT10,
                     Text_Widget(
                         text: "Building Name",
@@ -385,13 +395,13 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                                   children: [
                                     sizedBoxHT10,
                                     Text_Widget(
-                                        text: "Bottle Price",
+                                        text: "Service Day",
                                         color: grey9B9B,
                                         fontSize: font12),
                                     sizedBoxHT5,
                                     Text_Widget(
                                         text:
-                                            "${customerData.customerPrice} AED",
+                                            customerData.serviceDay,
                                         fontSize: font14),
                                   ],
                                 ),
@@ -427,18 +437,18 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                                   children: [
                                     sizedBoxHT10,
                                     Text_Widget(
-                                        text: "Service Day",
+                                        text: "Whatsapp",
                                         color: grey9B9B,
                                         fontSize: font12),
                                     sizedBoxHT5,
                                     Text_Widget(
-                                        text: customerData.serviceDay,
+                                        text: customerData.whatsappNumber,
                                         fontSize: font14),
                                   ],
                                 ),
                               ),
                               SizedBox(
-                                width: width / 3.88,
+                                width: width / 4.5,
                               ),
                               SizedBox(
                                 child: Column(
@@ -451,21 +461,13 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                                         fontSize: font12),
                                     sizedBoxHT5,
                                     Text_Widget(
-                                        text: "12/12/2024", fontSize: font14),
+                                        text: "  -", fontSize: font14),
                                   ],
                                 ),
                               )
                             ],
                           ),
-                          sizedBoxHT10,
-                          Text_Widget(
-                              text: "WhatsApp Number",
-                              color: grey9B9B,
-                              fontSize: font12),
-                          sizedBoxHT5,
-                          Text_Widget(
-                              text: customerData.whatsappNumber,
-                              fontSize: font14),
+
                           sizedBoxHT10,
                           Text_Widget(
                               text: "Email ID",
@@ -476,6 +478,15 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                               text: customerData.email.isEmpty
                                   ? "Nil"
                                   : customerData.email,
+                              fontSize: font14),
+                          sizedBoxHT10,
+                          Text_Widget(
+                              text: "Building Location",
+                              color: grey9B9B,
+                              fontSize: font12),
+                          sizedBoxHT5,
+                          Text_Widget(
+                              text: customerData.buildingLocation,
                               fontSize: font14),
                           sizedBoxHT10,
                           Text_Widget(
@@ -545,7 +556,7 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                               fontSize: font12),
                           sizedBoxHT5,
                           Text_Widget(
-                              text: customerData.previousSupplier,
+                              text: customerData.previousSupplier.isEmpty?'Nil':customerData.previousSupplier,
                               fontSize: font14),
                           sizedBoxHT10,
                           Text_Widget(
@@ -554,7 +565,7 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                               fontSize: font12),
                           sizedBoxHT5,
                           Text_Widget(
-                              text: customerData.remarks, fontSize: font14),
+                              text: customerData.remarks.isEmpty?'Nil':customerData.remarks, fontSize: font14),
                         ],
                       ),
 
@@ -588,12 +599,12 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                 ),
               );
             }),
-            Consumer<SalesManProvider>(
-                builder: (context55, salesManPro, child) {
+            Consumer<ServiceAgreementProviderForSalesMan>(
+                builder: (context55,serviceProvider, child) {
               return InkWell(
                 onTap: () {
-                  // value.updateServiceItem('Extra');
-                  callNext(ServiceAgreementsScreenCustomerDetails(), context);
+                  serviceProvider.fetchServiceAgreementsForCustomer(customerData.customerId,"NEW");
+                  callNext(ServiceAgreementsScreenCustomerDetails(customerId: customerData.customerId,), context);
                 },
                 child: Container(
                   margin:
@@ -615,7 +626,7 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                       ),
                       sizedBoxWT10,
                       Text_Widget(
-                        text: "Service Agreements",
+                        text: "Service Agreements ",
                         fontSize: font14,
                       ),
                       const Spacer(),
@@ -630,52 +641,66 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                 ),
               );
             }),
-            InkWell(
-              onTap: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                      builder: (context) => const PhoneOrderScreenCustomer()),
+            Consumer<CustomerDetailsProvider>(
+                builder: (context25,customerPro,child) {
+                return InkWell(
+                  onTap: () {
+                    DateTime day = DateTime.now();
+                    DateTime firstDate = DateTime(day.year, day.month, day.day);
+                    DateTime endDate = DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
+                    customerPro.fetchPhoneOrdersForCustomer(customerData!.customerId,firstDate,endDate);
+                    customerPro.defaultPhoneOrderDate(day);
+                    // customerPro.fetchPhoneOrdersForCustomer("CT1745991290047",firstDate,endDate);
+                    callNext(PhoneOrderScreenForSalesman(customerId:customerData!.customerId,), context);
+                  },
+                  child: Container(
+                    margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                    padding: const EdgeInsets.only(left: 15, top: 9, bottom: 9),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(8),
+                      color: whiteFFFF,
+                    ),
+                    child: Row(
+                      children: [
+                        const CircleAvatar(
+                          backgroundColor: blueF0FF,
+                          child: ImageIcon(AssetImage('assets/icons/order.png'),
+                              color: blue66FF, size: 23),
+                        ),
+                        sizedBoxWT10,
+                        Text_Widget(
+                          text: "Phone Order",
+                          fontSize: font14,
+                        ),
+                        const Spacer(),
+                        IconButton(
+                          onPressed: () {
+
+                            DateTime day = DateTime.now();
+                            DateTime firstDate = DateTime(day.year, day.month, day.day);
+                            DateTime endDate = DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
+                            customerPro.fetchPhoneOrdersForCustomer(customerData!.customerId,firstDate,endDate);
+                            customerPro.defaultPhoneOrderDate(day);
+                            // customerPro.fetchPhoneOrdersForCustomer("CT1745991290047",firstDate,endDate);
+                            callNext(PhoneOrderScreenForSalesman(customerId:customerData!.customerId,), context);
+                            // Navigator.push(
+                            //   context,
+                            //   MaterialPageRoute(
+                            //       builder: (context) => PhoneOrderScreenCustomer()),
+                            // );
+                          },
+                          icon: const Icon(
+                            Icons.navigate_next_outlined,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                 );
-              },
-              child: Container(
-                margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                padding: const EdgeInsets.only(left: 15, top: 9, bottom: 9),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(8),
-                  color: whiteFFFF,
-                ),
-                child: Row(
-                  children: [
-                    const CircleAvatar(
-                      backgroundColor: blueF0FF,
-                      child: ImageIcon(AssetImage('assets/icons/order.png'),
-                          color: blue66FF, size: 23),
-                    ),
-                    sizedBoxWT10,
-                    Text_Widget(
-                      text: "Phone Order",
-                      fontSize: font14,
-                    ),
-                    const Spacer(),
-                    IconButton(
-                      onPressed: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                              builder: (context) => PhoneOrderScreenCustomer()),
-                        );
-                      },
-                      icon: const Icon(
-                        Icons.navigate_next_outlined,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
+              }
             ),
             InkWell(
-              onTap: () => showServiceRequestForSMDialog(context),
+              onTap: () => showServiceRequestForSMDialog(context,customerData!.customerId,customerData!.customerName,customerData!.customerPhone,customerData!.designation,customerData!.route,addedByName),
               child: Container(
                 margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                 padding: const EdgeInsets.only(left: 15, top: 9, bottom: 9),
@@ -699,7 +724,7 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                     ),
                     const Spacer(),
                     IconButton(
-                      onPressed: () => showServiceRequestForSMDialog(context),
+                      onPressed: () => showServiceRequestForSMDialog(context,customerData!.customerId,customerData!.customerName,customerData!.customerPhone,customerData!.designation,customerData!.route,addedByName),
                       icon: const Icon(
                         Icons.navigate_next_outlined,
                       ),
@@ -713,7 +738,7 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                   showMarkVacationForSMDialog(context, customerData);
                 },
                 child: container),
-            Consumer<CustomerdetailscreenProvider>(
+            Consumer<CustomerDetailsProvider>(
                 builder: (context, value, child) {
               return InkWell(
                 onTap: () {
@@ -766,45 +791,50 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                 ),
               );
             }),
-            InkWell(
-              onTap: () {
-                callNext(const InHandProductForSalesman(), context);
-              },
-              child: Container(
-                margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                padding: const EdgeInsets.only(left: 15, top: 9, bottom: 9),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(8),
-                  color: whiteFFFF,
-                ),
-                child: Row(
-                  children: [
-                    const CircleAvatar(
-                      backgroundColor: violet00DA,
-                      child: ImageIcon(
-                          AssetImage(
-                            'assets/icons/inHandIcon.png',
+            Consumer<CustomerDetailsProvider>(
+                builder: (context25,customerPro,child) {
+                return InkWell(
+                  onTap: () {
+                    customerPro.loadInHandProductData(customerData!.customerId);
+                    callNext(const InHandProductForSalesman(), context);
+                  },
+                  child: Container(
+                    margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                    padding: const EdgeInsets.only(left: 15, top: 9, bottom: 9),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(8),
+                      color: whiteFFFF,
+                    ),
+                    child: Row(
+                      children: [
+                        const CircleAvatar(
+                          backgroundColor: violet00DA,
+                          child: ImageIcon(
+                              AssetImage(
+                                'assets/icons/inHandIcon.png',
+                              ),
+                              color: violet100DA,
+                              size: 20),
+                        ),
+                        sizedBoxWT10,
+                        Text_Widget(
+                          text: "In Hand Products",
+                          fontSize: font14,
+                        ),
+                        const Spacer(),
+                        IconButton(
+                          onPressed: () {
+                            // showShiftLocationDialog(context);
+                          },
+                          icon: Icon(
+                            Icons.navigate_next_outlined,
                           ),
-                          color: violet100DA,
-                          size: 20),
+                        ),
+                      ],
                     ),
-                    sizedBoxWT10,
-                    Text_Widget(
-                      text: "In Hand Products",
-                      fontSize: font14,
-                    ),
-                    const Spacer(),
-                    IconButton(
-                      onPressed: () {
-                        showShiftLocationDialog(context);
-                      },
-                      icon: Icon(
-                        Icons.navigate_next_outlined,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
+                  ),
+                );
+              }
             ),
             InkWell(
               onTap: () {
@@ -836,7 +866,7 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                     const Spacer(),
                     IconButton(
                       onPressed: () {
-                        showShiftLocationDialog(context);
+                        showRegisterComplaintDialog(context);
                       },
                       icon: Icon(
                         Icons.navigate_next_outlined,
@@ -1359,18 +1389,13 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                         spacing: 10,
                         runSpacing: 10,
                         children: [
-                          _buildSelectableComplaintType(
-                              context, setState, selectedComplaints, 'Quality'),
-                          _buildSelectableComplaintType(context, setState,
-                              selectedComplaints, 'Service Issue'),
-                          _buildSelectableComplaintType(context, setState,
-                              selectedComplaints, 'Equipment Issue'),
-                          _buildSelectableComplaintType(context, setState,
-                              selectedComplaints, 'Support Agent'),
-                          _buildSelectableComplaintType(context, setState,
-                              selectedComplaints, 'Replacement'),
-                          _buildSelectableComplaintType(
-                              context, setState, selectedComplaints, 'Other'),
+
+                          _buildSelectableComplaintType(context, setState, selectedComplaints, 'Quality'),
+                          _buildSelectableComplaintType(context, setState, selectedComplaints, 'Service Issue'),
+                          _buildSelectableComplaintType(context, setState, selectedComplaints, 'Equipment Issue'),
+                          _buildSelectableComplaintType(context, setState, selectedComplaints, 'Support Agent'),
+                          _buildSelectableComplaintType(context, setState, selectedComplaints, 'Replacement'),
+                          _buildSelectableComplaintType(context, setState, selectedComplaints, 'Other'),
                         ],
                       ),
 

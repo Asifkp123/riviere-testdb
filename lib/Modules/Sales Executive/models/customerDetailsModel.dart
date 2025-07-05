@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../../SalesManager/modalClass/coupenModel.dart';
+import '../../Salesman/models/serviceAgreement_model.dart';
 
 class CustomerDetailsModel {
   final String addedByName;
@@ -11,12 +12,15 @@ class CustomerDetailsModel {
   final String customerId;
   final String customerName;
   final String customerPhone;
+  final List<dynamic> customerPhoneNumbers;
   final String classification;
   final String isBachelor;
   final String isExistingCustomer;
+  final String isCreditCustomer;
   final double customerPrice;
   final String buildingName;
   final String buildingNumber;
+  final String buildingId;
   final String location;
   final String region;
   final String regionId;
@@ -46,7 +50,7 @@ class CustomerDetailsModel {
   final String paymentMode;
   final String paymentTerm;
   final String creditLimit;
-  final String paymentType;
+  final List<dynamic> paymentType;
   final String customerStatus;
   final DateTime? vacationFrom;
   final DateTime? vacationTo;
@@ -60,6 +64,9 @@ class CustomerDetailsModel {
   double totalAmount;
   int dsrBottles;
   final DateTime? lastServiceDate;
+  final DateTime? inActiveDate;
+  final String? section;
+  final int? focBottlesCount;
 
   CustomerDetailsModel({
     required this.addedByName,
@@ -67,15 +74,18 @@ class CustomerDetailsModel {
     required this.customerId,
     required this.customerName,
     required this.customerPhone,
+    required this.customerPhoneNumbers,
     this.addedById,
     this.addedByType,
     this.addedByPhone,
     this.classification = 'Residence Customer',
     this.isBachelor = 'NO',
     this.isExistingCustomer = 'NO',
+    this.isCreditCustomer = 'NO',
     this.customerPrice = 0.0,
     this.buildingName = '',
     this.buildingNumber = '',
+    this.buildingId = '',
     this.location = '',
     this.region = '',
     required this.regionId,
@@ -105,7 +115,7 @@ class CustomerDetailsModel {
     this.paymentMode = '',
     this.paymentTerm = '',
     this.creditLimit = '',
-    this.paymentType = '',
+    this.paymentType = const [],
     this.customerStatus = '',
     this.vacationFrom,
     this.vacationTo,
@@ -119,7 +129,42 @@ class CustomerDetailsModel {
     this.totalAmount = 0,
     this.dsrBottles = 0,
     this.lastServiceDate,
+    this.inActiveDate,
+     this.section,
+     this.focBottlesCount,
   });
+
+  factory CustomerDetailsModel.fromAgreement(ServiceAgreementModelForSalesman order) {
+
+    return CustomerDetailsModel(
+      addedByName: "",  // Set a default or get from somewhere
+      enquiryId: '',  // Using billId as enquiryId
+      customerId: order.customerId,
+      customerName: order.customerName,
+      customerPhone: order.customerPhone,
+      customerPhoneNumbers: [],
+      regionId: order.region,  // Using region as regionId
+      buildingName: order.buildingName,
+      buildingNumber: order.buildingNumber,
+      buildingId: order.buildingId,
+      route: order.route,
+      floor: order.floor,
+      roomNumber: order.roomNumber,
+      dndStatus: "",  // Set a default
+      customerStatus: "",  // Set a default
+      followUpHistoryList: [],  // Empty list
+      fiveGallonBottle: order.fiveGallonBottle,
+      products: order.products,
+      createdAt: order.addedDate,
+      email: order.email,
+      followUpDate: order.addedDate.add(const Duration(days: 7)),
+      serviceDay: order.serviceDay,
+      landMark: order.landMark,
+      requiredBottles: 0,
+      customerPrice:0,
+      totalAmount: 0,
+    );
+  }
 
   // Factory method to create a dummy CustomerDetailsModel for testing
   factory CustomerDetailsModel.dummy() {
@@ -129,12 +174,15 @@ class CustomerDetailsModel {
       customerId: 'CUST-0012345',
       customerName: 'Ahmed Al Mansouri',
       customerPhone: '+97150123456',
+      customerPhoneNumbers: [],
       classification: 'Residence Customer',
       isBachelor: 'NO',
       isExistingCustomer: 'NO',
+        isCreditCustomer: 'NO',
       customerPrice: 15.5,
       buildingName: 'Al Fattan Tower',
       buildingNumber: 'B-123',
+      buildingId: '123456790',
       location: 'Dubai Marina',
       region: 'Dubai',
       route: 'Marina Route 3',
@@ -163,7 +211,7 @@ class CustomerDetailsModel {
       paymentMode: 'Card',
       paymentTerm: 'Monthly',
       creditLimit: '2000',
-      paymentType: 'Postpaid',
+      paymentType: ['Cash'],
       customerStatus: 'Active',
       vacationFrom: DateTime.now().add(const Duration(days: 10)),
       vacationTo: DateTime.now().add(const Duration(days: 20)),
@@ -201,7 +249,7 @@ class CustomerDetailsModel {
           price: 15.5,
           symbol: 'AED',
           offerPrice: 14.0,
-          offer: 'Get 10% off on first order',
+          offer: 152,
           region: 'Dubai',
           offerPercentage: '10',
           isSelected: true,
@@ -211,6 +259,8 @@ class CustomerDetailsModel {
       dsrBottles: 1,
       regionId: 'R1739871714485000',
       lastServiceDate: DateTime.now(),
+      inActiveDate:DateTime.now(),
+      section: "Section A"
     );
   }
 
@@ -224,12 +274,15 @@ class CustomerDetailsModel {
     String? customerId,
     String? name,
     String? phone,
+    List<dynamic>? customerPhoneNumbers,
     String? classification,
     String? isBachelor,
     String? isExistingCustomer,
+    String? isCreditCustomer,
     double? customerPrice,
     String? buildingName,
     String? buildingNumber,
+    String? buildingId,
     String? location,
     String? region,
     String? regionId,
@@ -259,7 +312,7 @@ class CustomerDetailsModel {
     String? paymentMode,
     String? paymentTerm,
     String? creditLimit,
-    String? paymentType,
+    List<dynamic>? paymentType,
     String? customerStatus,
     DateTime? vacationFrom,
     DateTime? vacationTo,
@@ -273,6 +326,9 @@ class CustomerDetailsModel {
     double? totalAmount,
     int? dsrBottles,
     DateTime? lastServiceDate,
+    DateTime? inActiveDate,
+    final String? section,
+    final int? focBottlesCount,
   }) {
     return CustomerDetailsModel(
       addedByName: addedByName ?? this.addedByName,
@@ -283,12 +339,15 @@ class CustomerDetailsModel {
       customerId: customerId ?? this.customerId,
       customerName: name ?? this.customerName,
       customerPhone: phone ?? this.customerPhone,
+      customerPhoneNumbers: customerPhoneNumbers ?? this.customerPhoneNumbers,
       classification: classification ?? this.classification,
       isBachelor: isBachelor ?? this.isBachelor,
       isExistingCustomer: isExistingCustomer ?? this.isExistingCustomer,
+        isCreditCustomer: isCreditCustomer ?? this.isCreditCustomer,
       customerPrice: customerPrice ?? this.customerPrice,
       buildingName: buildingName ?? this.buildingName,
       buildingNumber: buildingNumber ?? this.buildingNumber,
+      buildingId: buildingId ?? this.buildingId,
       location: location ?? this.location,
       region: region ?? this.region,
       regionId: regionId ?? this.regionId,
@@ -332,6 +391,9 @@ class CustomerDetailsModel {
       totalAmount: totalAmount ?? this.totalAmount,
       dsrBottles: dsrBottles ?? this.dsrBottles,
       lastServiceDate: lastServiceDate ?? this.lastServiceDate,
+      inActiveDate:lastServiceDate ?? this.lastServiceDate,
+      section: section?? this.section,
+      focBottlesCount: focBottlesCount??this.focBottlesCount
     );
   }
 
@@ -396,12 +458,15 @@ class CustomerDetailsModel {
       customerId: customerId,
       customerName: customerName,
       customerPhone: customerPhone,
+      customerPhoneNumbers: customerPhoneNumbers,
       classification: classification,
       isBachelor: isBachelor,
       isExistingCustomer: isExistingCustomer,
+        isCreditCustomer: isCreditCustomer,
       customerPrice: customerPrice,
       buildingName: buildingName,
       buildingNumber: buildingNumber,
+      buildingId: buildingId,
       location: location,
       region: region,
       regionId: regionId,
@@ -457,6 +522,10 @@ class CustomerDetailsModel {
       lastServiceDate: lastServiceDate != null
           ? DateTime.fromMillisecondsSinceEpoch(lastServiceDate!.millisecondsSinceEpoch)
           : null,
+      inActiveDate: lastServiceDate != null
+          ? DateTime.fromMillisecondsSinceEpoch(lastServiceDate!.millisecondsSinceEpoch)
+          : null,
+      section: section
     );
   }
 
@@ -495,8 +564,7 @@ class CustomerDetailsModel {
     );
     if (map['FIVE_GALLON_BOTTLE'] != null) {
       try {
-        fiveGallonBottle = FiveGallonBottleModel.fromMap(
-            map['FIVE_GALLON_BOTTLE'] as Map<String, dynamic>);
+        fiveGallonBottle = FiveGallonBottleModel.fromMap(map['FIVE_GALLON_BOTTLE'] as Map<String, dynamic>);
       } catch (e) {
         print('Error parsing FIVE_GALLON_BOTTLE: $e');
       }
@@ -529,12 +597,15 @@ class CustomerDetailsModel {
       customerId: map['CUSTOMER_ID']?? '',
       customerName: map['CUSTOMER_NAME'] ?? '',
       customerPhone: map['CUSTOMER_PHONE'] ??"",
+      customerPhoneNumbers: map['CUSTOMER_PHONE_NUMBERS'] ??[],
       classification: map['CUSTOMER_CATEGORY'] ?? 'Residence Customer',
       isBachelor: map['CUSTOMER_BACHELOR'] ?? 'NO',
       isExistingCustomer: map['CUSTOMER_EXISTING_CUSTOMER'] ?? 'NO',
+        isCreditCustomer: map['CREDIT_CUSTOMER'] ?? 'NO',
       customerPrice: (map['CUSTOMER_PRICE'] ?? 0.0).toDouble(),
       buildingName: map['BUILDING_NAME'] ?? '',
-      buildingNumber: map['BUILDING_NUMBER'] ?? '',
+      buildingNumber: map['BUILDING_NUMBER'] ??'',
+      buildingId: map['BUILDING_ID'] ?? '',
       location: map['LOCATION'] ?? '',
       region: map['REGION'] ?? '',
       route: map['ROUTE_NUMBER'] ?? '',
@@ -553,7 +624,7 @@ class CustomerDetailsModel {
       latitude: (map['LATITUDE'] ?? 0).toDouble(),
       longitude: (map['LONGITUDE'] ?? 0).toDouble(),
       requiredBottles: (map['REQUIRED_BOTTLES'] ?? 0).toInt(),
-      noOfDispensers: (map['NUMBER_OF_DISPENSER'] ?? 0).toInt(),
+      noOfDispensers: (map['NUMBER_OF_DISPENSER'] ?? 0),
       previousSupplier: map['CURRENT_SUPPLIER'] ?? '',
       currentPrice: (map['CURRENT_PRICE'] ?? 0).toDouble(),
       weeklyConsumption: (map['CURRENT_WEEKLY_CONSUMPTION'] ?? 0).toInt(),
@@ -565,7 +636,7 @@ class CustomerDetailsModel {
       paymentMode: map['PAYMENT_MODE'] ?? '',
       paymentTerm: map['PAYMENT_TERM'] ?? '',
       creditLimit: map['CREDIT_LIMIT'] ?? '',
-      paymentType: map['PAYMENT_TYPE'] ?? '',
+      paymentType: map['PAYMENT_TYPE'] ?? [],
       customerStatus: map['CUSTOMER_STATUS'] ?? '',
       vacationFrom: map['VACATION_FROM'] != null
           ? (map['VACATION_FROM'] as Timestamp).toDate()
@@ -574,8 +645,8 @@ class CustomerDetailsModel {
           ? (map['VACATION_TO'] as Timestamp).toDate()
           : null,
       vacationRemarks: map['VACATION_REMARKS'] ?? '',
-      createdAt: map['ENQUIRY_DATE'] != null
-          ? (map['ENQUIRY_DATE'] as Timestamp).toDate()
+      createdAt: map['ADDED_DATE'] != null
+          ? (map['ADDED_DATE'] as Timestamp).toDate()
           : null,
       updatedAt: map['FOLLOW_UP_DATE'] != null
           ? (map['FOLLOW_UP_DATE'] as Timestamp).toDate()
@@ -588,6 +659,9 @@ class CustomerDetailsModel {
       dsrBottles:(map["DSR_BOTTLES"]??0).toInt(),
       regionId:  map['REGION_ID'] ?? '',
       lastServiceDate:  map['LAST_SERVICE_DATE'] != null ? (map['LAST_SERVICE_DATE'] as Timestamp).toDate():null,
+      inActiveDate:  map['INACTIVE_DATE'] != null ? (map['INACTIVE_DATE'] as Timestamp).toDate():null,
+      section: map["SECTION"]??"",
+      focBottlesCount:map["NUMBER_OF_FOC_BOTTLES"]??0
     );
   }
 
@@ -603,12 +677,15 @@ class CustomerDetailsModel {
       'CUSTOMER_ID': customerId,
       'CUSTOMER_NAME': customerName,
       'CUSTOMER_PHONE': customerPhone,
+      'CUSTOMER_PHONE_NUMBERS': customerPhoneNumbers,
       'CUSTOMER_CATEGORY': classification,
       'CUSTOMER_BACHELOR': isBachelor,
       'CUSTOMER_EXISTING_CUSTOMER': isExistingCustomer,
+      'CREDIT_CUSTOMER': isCreditCustomer,
       'CUSTOMER_PRICE': customerPrice,
       'BUILDING_NAME': buildingName,
       'BUILDING_NUMBER': buildingNumber,
+      'BUILDING_ID': buildingId,
       'LOCATION': location,
       'REGION': region,
       'ROUTE_NUMBER': route,
@@ -656,6 +733,10 @@ class CustomerDetailsModel {
       'COUPONS': coupons,
       'TOTAL_AMOUNT': totalAmount,
       'DSR_BOTTLES': dsrBottles,
+      'INACTIVE_DATE':  inActiveDate != null
+    ? Timestamp.fromDate(inActiveDate!)
+        : FieldValue.serverTimestamp(),
+      "SECTION":section
     };
   }
 }
@@ -730,19 +811,29 @@ class ProductsModel {
     this.salesCount = 0,
   });
 
+  // factory ProductsModel.fromMap(Map<String, dynamic> map) {
+  //   return ProductsModel(
+  //     productId: map['PRODUCT_ID'] ?? '',
+  //     productName: map['NAME'] ?? '',
+  //     price: (map['PRICE'] ?? 0).toDouble(),
+  //     quantity: (map['QUANTITY'] ?? 1).toInt(),
+  //     plans: map['PLAN'] ?? '',
+  //     productCategory: map['CATEGORY'] ?? '',
+  //     salesCount: 0,
+  //   );
+  // }
   factory ProductsModel.fromMap(Map<String, dynamic> map) {
     return ProductsModel(
-      productId: map['PRODUCT_ID'] ?? '',
-      productName: map['NAME'] ?? '',
-      price: (map['PRICE'] ?? 0).toDouble(),
-      quantity: (map['QUANTITY'] ?? 1).toInt(),
-      plans: map['PLAN'] ?? '',
-      productCategory: map['CATEGORY'] ?? '',
-      salesCount: 0,
+      productId:       map['PRODUCT_ID']       as String?  ?? '',
+      productName:     map['NAME']             as String?  ?? '',
+      price:           (map['PRICE']    as num? ?? 0).toDouble(),
+      quantity:        (map['QUANTITY'] as num? ?? 1).toInt(),
+      plans:           map['PLAN']             as String?  ?? '',
+      productCategory: map['CATEGORY']         as String?  ?? '',
+      salesCount:      0,
     );
   }
 
-  // Convert to map for Firestore
   Map<String, dynamic> toMap() {
     return {
       'PRODUCT_ID': productId,

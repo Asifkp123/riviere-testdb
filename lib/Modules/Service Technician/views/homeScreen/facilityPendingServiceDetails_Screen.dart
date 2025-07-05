@@ -1,7 +1,10 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Service%20Technician/views/homeScreen/serviceTechnician_HomeScreen.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../Constants/SizedBox.dart';
 import '../../../../Constants/fontSize.dart';
@@ -11,13 +14,25 @@ import '../../../../Constants/my_functions.dart';
 import '../../../../Providers/MainProvider.dart';
 import '../../../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../../Salesman/controllers/ServiceRequestControllers.dart';
+import '../../../Salesman/models/serviceRequestSalesman.dart';
 import '../../controllers/serviceTech_Provider.dart';
 import 'package:dotted_border/dotted_border.dart';
 
 class FacilityPendingServiceDetailsScreen extends StatelessWidget {
-  const FacilityPendingServiceDetailsScreen({super.key});
+  String userName;
+  String userId;
+  String userPhone;
+  String userRouteNumber;
+  String userRegionId;
+  String userRegion;
+  String userDesignation;
+  String userPhoto;
+  final ServiceRequestSalesMan request;
+   FacilityPendingServiceDetailsScreen({super.key,required this.userName,required this.userId,required this.userRouteNumber,required this.userRegion,required this.userPhone,required this.userDesignation,required this.userRegionId,required this.userPhoto,required this.request});
   Future<void> _selectDate(BuildContext context) async {
     final homeProvider = Provider.of<ServiceTechProvider>(context, listen: false);
+
     final DateTime? picked = await showDatePicker(
       context: context,
       initialDate: homeProvider.selectedDate,
@@ -44,8 +59,12 @@ class FacilityPendingServiceDetailsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-
+    String formatDate(Timestamp timestamp) {
+      final date = timestamp.toDate();
+      return DateFormat('dd-MM-yyyy   hh:mm a').format(date);
+    }
     final SerTechPro = Provider.of<ServiceTechProvider>(context);
+    final serviceReqPro = Provider.of<Servicerequestcontrollers>(context,listen: false);
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     return Scaffold(
@@ -87,10 +106,11 @@ class FacilityPendingServiceDetailsScreen extends StatelessWidget {
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
                                 Text_Widget(
-                                  text: 'RD20012304',
+                                  text: request.serviceRequestId,
                                   fontSize: font16,
                                   color: blue2C3F,
-                                  fontweight: wt600,),
+                                  fontweight: wt600,
+                                ),
                                 Column(crossAxisAlignment: CrossAxisAlignment.end,
                                   children: [
                                     Container(
@@ -109,9 +129,10 @@ class FacilityPendingServiceDetailsScreen extends StatelessWidget {
                                       ),
                                     ),
                                     sizedBoxHT5,
-                                    Text_Widget(text:
-                                      '12-08-2024   12:40 PM',color: Colors.grey, fontSize: 12,textAlign: TextAlign.right,),
-
+                                    Text(
+                                      formatDate(request.pickedupDate),
+                                      style: GoogleFonts.poppins(color: Colors.grey, fontSize: 10),
+                                    ),
 
                                   ],
                                 )
@@ -128,8 +149,11 @@ class FacilityPendingServiceDetailsScreen extends StatelessWidget {
                                   width: 100,
                                   decoration: BoxDecoration(
                                     borderRadius: BorderRadius.circular(19),
-                                    image: const DecorationImage(
-                                      image: AssetImage('assets/images/water.png'),
+                                    image: DecorationImage(
+                                      image: request.servicePhoto.isNotEmpty
+                                          ? NetworkImage(request.servicePhoto)
+                                          : const AssetImage('assets/images/water.png')
+                                      as ImageProvider,
                                       fit: BoxFit.cover,
                                     ),
                                   ),
@@ -139,19 +163,28 @@ class FacilityPendingServiceDetailsScreen extends StatelessWidget {
                                   child: Column(
                                     crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
-                                      const Text_Widget(text: "Overheating", color: blue8ED0,fontweight: FontWeight.w600,
-                                        fontSize: 16,),
-                                      const Text_Widget(text: "Mini Water Dispenser", color: Colors.black,fontweight: FontWeight.w500, fontSize: 10,),
+                                      Text_Widget(
+                                        text: request.complaintTitle,
+                                        color: blue8ED0,
+                                        fontweight: FontWeight.w600,
+                                        fontSize: 16,
+                                      ),
+                                      Text_Widget(
+                                        text: request.customerType,
+                                        color: Colors.black,
+                                        fontweight: FontWeight.w500,
+                                        fontSize: 10,
+                                      ),
                                       const SizedBox(height: 4),
-                                      Text_Widget(text: "I Received A Water Dispenser That Is Leaking, Causing Inconvenience.", fontSize: 12,fontweight: wt400,),
+                                      Text_Widget(
+                                        text: request.complaintDetails,
+                                        fontSize: 12,
+                                        fontweight: wt400,
+                                      ),
                                       const SizedBox(height: 4),
-                                      const Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                        children: [
-                                          Text(
-                                            '12-08-2024   12:40 PM',
-                                            style: TextStyle(color: Colors.grey, fontSize: 12),
-                                          ),
-                                        ],
+                                      Text(
+                                        formatDate(request.createdDate),
+                                        style: const TextStyle(color: Colors.grey, fontSize: 12),
                                       ),
                                     ],
                                   ),
@@ -176,51 +209,53 @@ class FacilityPendingServiceDetailsScreen extends StatelessWidget {
                                         crossAxisAlignment: CrossAxisAlignment.start,
                                         children: [
                                           Text_Widget(
-                                              text: 'Muhammed Faris kk',
+                                              text: request.customerName,
                                               color: black0000,
                                               fontweight: wt400,
                                               fontSize: font10),
                                           sizedBoxHT3,
 
                                           Text_Widget(
-                                            text: '055 7483347 ',
+                                            text: request.customerPhone,
                                             fontweight: wt400,
                                             fontSize: font10,
                                             color: grey5A5A,
                                           ),
                                         ],
                                       ),
-                                      Expanded(
-                                        child: Consumer<ServiceTechProvider>(
-                                          builder: (context,serPro,child) {
-                                            return Row(
-                                              mainAxisAlignment: MainAxisAlignment.end,
-                                              children: [
-                                                InkWell(
-                                                  onTap: () {
-                                                    serPro.launchWhatsApp();
-                                                    print('whatapp Button clicked');
-                                                  },
-                                                  child: Image.asset(
-                                                    'assets/whatsAppButton.png',
-                                                    scale: 2.50,
+                                      Consumer<ServiceTechProvider>(
+                                          builder: (context1,value1,child) {
+                                            return Expanded(
+                                              child: Row(
+                                                mainAxisAlignment: MainAxisAlignment.end,
+                                                children: [
+                                                  InkWell(
+                                                    onTap: () {
+                                                      print('whatapp Button clicked');
+                                                      whatsappLaunch(number: request.whatsappnum, message: '');
+                                                    },
+                                                    child: Image.asset(
+                                                      'assets/whatsAppButton.png',
+                                                      scale: 2.50,
+                                                    ),
                                                   ),
-                                                ),
-                                                sizedBoxWT10,
-                                                InkWell(
-                                                  onTap: () {
-                                                    serPro.launchPhoneDialer();
-                                                    print('call Button clicked');
-                                                  },
-                                                  child: Image.asset(
-                                                    'assets/callButton.png',
-                                                    scale: 2.30,
+                                                  sizedBoxWT10,
+                                                  InkWell(
+                                                    onTap: () {
+                                               launchUrl(
+                                                  Uri.parse("tel://${request.customerPhone}"));
+
+                                                      print('call Button clicked');
+                                                    },
+                                                    child: Image.asset(
+                                                      'assets/callButton.png',
+                                                      scale: 2.30,
+                                                    ),
                                                   ),
-                                                ),
-                                              ],
+                                                ],
+                                              ),
                                             );
                                           }
-                                        ),
                                       ),
                                     ],
                                   ),
@@ -229,7 +264,7 @@ class FacilityPendingServiceDetailsScreen extends StatelessWidget {
                                       SizedBox(
                                         width:width/5,
                                         child: Text_Widget(
-                                          text: 'J14602',
+                                          text: request.buildingno,
                                           fontweight: wt400,
                                           fontSize: font10,
                                           color: grey5A5A,
@@ -245,7 +280,7 @@ class FacilityPendingServiceDetailsScreen extends StatelessWidget {
                                                 Image.asset("assets/images/location.png",scale: 4.5,color: grey5454,),
                                                 const SizedBox(width: 2,),
                                                 Text_Widget(
-                                                  text: 'Ajman',
+                                                  text: request.floorno,
                                                   fontweight: wt400,
                                                   fontSize: font10,
                                                   color: grey5454,
@@ -259,7 +294,7 @@ class FacilityPendingServiceDetailsScreen extends StatelessWidget {
                                                 Image.asset("assets/images/routeimg.png",scale: 4.5,color: grey5454,),
                                                 const SizedBox(width: 2,),
                                                 Text_Widget(
-                                                  text: '109',
+                                                  text: request.routeno,
                                                   fontweight: wt400,
                                                   fontSize: font10,
                                                   color: grey5454,
@@ -472,7 +507,13 @@ class FacilityPendingServiceDetailsScreen extends StatelessWidget {
             children: [
               InkWell(
                 onTap: (){
-                  callNextReplacement(ServiceTechnicianHomeScreen(), context);
+                  callNextReplacement(ServiceTechnicianHomeScreen(userId: userId,
+                    userName: userName,
+                    userPhone: userPhone,
+                    userRouteNumber: userRouteNumber,
+                    userRegionId: userRegionId,
+                    userRegion: userRegion,
+                    userDesignation: userDesignation,userPhoto: userPhoto), context);
                 },
                 child: Container(
                   width: width/2.25,
@@ -495,8 +536,51 @@ class FacilityPendingServiceDetailsScreen extends StatelessWidget {
               Consumer<MainProvider>(
                   builder: (context,mainPro,_) {
                     return InkWell(
-                      onTap: (){
-                        callNextReplacement(ServiceTechnicianHomeScreen(selectedServiceCategory: "In Progress",), context);
+                      onTap: () async {
+                        final dateStr = SerTechPro.selectedDateController.text.trim();
+                        final timeStr = SerTechPro.selectedTimeController.text.trim();
+
+                        if (dateStr.isEmpty || timeStr.isEmpty) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(content: Text('Please select date and time')),
+                          );
+                          return;
+                        }
+
+                        DateTime eta;
+                        try {
+                          eta = DateFormat('dd/MM/yyyy hh:mm a').parse(
+                            "${SerTechPro.selectedDateController.text} ${SerTechPro.selectedTimeController.text}",
+                          );
+                          // Use eta...
+                        } on FormatException {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(content: Text('Invalid date/time format')),
+                          );
+                          return;
+                        }
+
+                        serviceReqPro.inProgressRequest(request.serviceRequestId,eta);
+
+
+
+
+                        // Navigate away …
+                        callNextReplacement(
+                          ServiceTechnicianHomeScreen(
+                            selectedServiceCategory: "In Progress",
+                            userId:        userId,
+                            userName:      userName,
+                            userPhone:     userPhone,
+                            userRouteNumber: userRouteNumber,
+                            userRegionId:  userRegionId,
+                            userRegion:    userRegion,
+                            userDesignation: userDesignation,
+                            userPhoto:     userPhoto,
+                          ),
+                          context,
+                        );
+                        mainPro.setServiceTechCategory("In Progress");
                       },
                       child: Container(
                         width: width/2.25,

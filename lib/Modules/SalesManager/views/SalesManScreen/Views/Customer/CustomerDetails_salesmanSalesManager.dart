@@ -23,6 +23,9 @@ import 'package:riviere/Providers/MainProvider.dart';
 import 'package:riviere/Widgets/appbarWidgets/appbar_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
+import '../../../../../Salesman/controllers/customerDetailScreenController.dart';
+import '../../../../../Salesman/controllers/serviceAgreementController.dart';
+import '../../../../../Salesman/views/customerScreen/views/PhoneOrderFroCustomer/ServiceAgreementForCustomerDetails/ServiceAgreementForCustomerDetails.dart';
 import '../../../../../Salesman/views/customerScreen/views/customerDetailsScreen/in_hand_product_for_salesman.dart';
 
 class CustomerDetails_salesmanSalesManager extends StatelessWidget {
@@ -553,24 +556,85 @@ class CustomerDetails_salesmanSalesManager extends StatelessWidget {
                   )),
                   sizedBoxWT10,
                   Expanded(
-                      child: InkWell(
-                    onTap: () {
-                      callNext(SalesScreenForSalesman(addedById: addedById, addedByName: addedByName, addedByPhone: addedByPhone,), context);
-                    },
+                      child: Consumer<CustomerDetailsProvider>(
+                        builder: (context25,customerPro,child) {
+                          return InkWell(
+                         onTap: () {
+                           DateTime day = DateTime.now();
+                           DateTime firstDate = DateTime(day.year, day.month, day.day);
+                           DateTime endDate = DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
+                           customerPro.fetchSalesForCustomer(customerData!.customerId??"",firstDate,endDate);
+
+                          },
+                         child: Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 10, vertical: 10),
+                          decoration: BoxDecoration(
+                              color: whiteFFFF,
+                              borderRadius: BorderRadius.circular(14)),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text_Widget(
+                                text: 'Sales',
+                                fontSize: 14,
+                                fontweight: wt400,
+                              ),
+                              const Icon(
+                                Icons.arrow_forward_ios_sharp,
+                                size: 18,
+                                color: black454F,
+                              )
+                            ],
+                          ),
+                                              ),
+                                            );
+                        }
+                      ))
+                ],
+              ),
+
+              sizedBoxHT10,
+
+              ///Service agreements
+              Consumer<ServiceAgreementProviderForSalesMan>(
+              builder: (context55,serviceProvider, child) {
+               return InkWell(
+               onTap: () {
+                 serviceProvider.fetchServiceAgreementsForCustomer('CT1745991290047',"NEW");
+                  // callNext(ServiceAgreementsScreenCustomerDetails(customerData: customerData,), context);
+               // callNext(ServiceAgreenemtSM(), context);
+                 },
                     child: Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 10, vertical: 10),
+                      padding:
+                          const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
                       decoration: BoxDecoration(
                           color: whiteFFFF,
                           borderRadius: BorderRadius.circular(14)),
                       child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
+                          Container(
+                            width: 40,
+                            height: 40,
+                            decoration: const BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: greenFCE6,
+                            ),
+                            child: Center(
+                                child: Image.asset(
+                              'assets/icons/serviceAgreements_Icon.png',
+                              color: greenE100,
+                              scale: 2.2,
+                            )),
+                          ),
+                          sizedBoxWT10,
                           Text_Widget(
-                            text: 'Sales',
+                            text: 'Service Agreements',
                             fontSize: 14,
                             fontweight: wt400,
+                            color: black0000,
                           ),
+                          const Spacer(),
                           const Icon(
                             Icons.arrow_forward_ios_sharp,
                             size: 18,
@@ -579,61 +643,11 @@ class CustomerDetails_salesmanSalesManager extends StatelessWidget {
                         ],
                       ),
                     ),
-                  ))
-                ],
-              ),
-
-              sizedBoxHT10,
-
-              ///Service agreements
-              InkWell(
-                onTap: () {
-                  //for service agreement screen
-                  // callNext(ServiceAgrimetScreen(), context);
-                  callNext(ServiceAgreenemtSM(), context);
-                },
-                child: Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-                  decoration: BoxDecoration(
-                      color: whiteFFFF,
-                      borderRadius: BorderRadius.circular(14)),
-                  child: Row(
-                    children: [
-                      Container(
-                        width: 40,
-                        height: 40,
-                        decoration: const BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: greenFCE6,
-                        ),
-                        child: Center(
-                            child: Image.asset(
-                          'assets/icons/serviceAgreements_Icon.png',
-                          color: greenE100,
-                          scale: 2.2,
-                        )),
-                      ),
-                      sizedBoxWT10,
-                      Text_Widget(
-                        text: 'Service Agreements',
-                        fontSize: 14,
-                        fontweight: wt400,
-                        color: black0000,
-                      ),
-                      const Spacer(),
-                      const Icon(
-                        Icons.arrow_forward_ios_sharp,
-                        size: 18,
-                        color: black454F,
-                      )
-                    ],
-                  ),
-                ),
+                  );
+                }
               ),
               sizedBoxHT10,
 
-              ///in hand product
               InkWell(
                 onTap: () {
                   callNext(InHandProductsForSM(), context);
@@ -680,55 +694,63 @@ class CustomerDetails_salesmanSalesManager extends StatelessWidget {
               sizedBoxHT10,
 
               ///phone orders
-              InkWell(
-                onTap: () {
-                  callNext(PhoneOrderScreenForSalesman(addedById: addedById, addedByName: addedByName, addedByPhone: addedByPhone,), context);
-                },
-                child: Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-                  decoration: BoxDecoration(
-                      color: whiteFFFF,
-                      borderRadius: BorderRadius.circular(14)),
-                  child: Row(
-                    children: [
-                      Container(
-                        width: 40,
-                        height: 40,
-                        decoration: const BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: Color(0x1A0066FF),
-                        ),
-                        child: Center(
-                            child: Image.asset(
-                          'assets/images/phoneordericon.png',
-                          color: blue66FF,
-                          scale: 2.8,
-                        )),
+               Consumer<CustomerDetailsProvider>(
+                  builder: (context25,customerPro,child) {
+                  return InkWell(
+                    onTap: () {
+                      DateTime day = DateTime.now();
+                      DateTime firstDate = DateTime(day.year, day.month, day.day);
+                      DateTime endDate = DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
+                      customerPro.fetchPhoneOrdersForCustomer(customerData!.customerId,firstDate,endDate);
+                      callNext(PhoneOrderScreenForSalesman(customerId: customerData!.customerId,), context);
+                    },
+                    child: Container(
+                      padding:
+                          const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                      decoration: BoxDecoration(
+                          color: whiteFFFF,
+                          borderRadius: BorderRadius.circular(14)),
+                      child: Row(
+                        children: [
+                          Container(
+                            width: 40,
+                            height: 40,
+                            decoration: const BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: Color(0x1A0066FF),
+                            ),
+                            child: Center(
+                                child: Image.asset(
+                              'assets/images/phoneordericon.png',
+                              color: blue66FF,
+                              scale: 2.8,
+                            )),
+                          ),
+                          sizedBoxWT10,
+                          Text_Widget(
+                            text: 'Phone Order',
+                            fontSize: 14,
+                            fontweight: wt400,
+                            color: black0000,
+                          ),
+                          const Spacer(),
+                          const Icon(
+                            Icons.arrow_forward_ios_sharp,
+                            size: 18,
+                            color: black454F,
+                          )
+                        ],
                       ),
-                      sizedBoxWT10,
-                      Text_Widget(
-                        text: 'Phone Order',
-                        fontSize: 14,
-                        fontweight: wt400,
-                        color: black0000,
-                      ),
-                      const Spacer(),
-                      const Icon(
-                        Icons.arrow_forward_ios_sharp,
-                        size: 18,
-                        color: black454F,
-                      )
-                    ],
-                  ),
-                ),
+                    ),
+                  );
+                }
               ),
               sizedBoxHT10,
 
               ///Service
               InkWell(
                 onTap: () {
-                  showServiceRequestForSMDialog(context);
+                  showServiceRequestForSMDialog(context,customerData!.customerId,customerData!.customerName,customerData!.customerPhone,customerData!.designation,customerData!.route,addedByName);
                 },
                 child: Container(
                   padding:

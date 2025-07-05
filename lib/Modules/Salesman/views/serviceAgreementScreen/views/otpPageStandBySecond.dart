@@ -1,10 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:intl/intl.dart';
 import 'package:pinput/pinput.dart';
+import 'package:provider/provider.dart';
 import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/Modules/Service%20Technician/controllers/serviceTech_Provider.dart';
 import '../../../../../Constants/fontWeights.dart';
 import '../../../../../Constants/myColors.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../../controllers/ServiceRequestControllers.dart';
 import 'invoiceServiseAgreement.dart';
 import 'invoiveStandBySecond.dart';
 
@@ -12,7 +16,8 @@ class OtpPageStandBySecond extends StatelessWidget {
   String addedById;
   String addedByName;
   String addedByPhone;
-  OtpPageStandBySecond({super.key,required this.addedById,required this.addedByName,required this.addedByPhone});
+  String requestId;
+  OtpPageStandBySecond({super.key,required this.addedById,required this.addedByName,required this.addedByPhone,required this.requestId});
 
   final TextEditingController otpController = TextEditingController();
 
@@ -130,24 +135,52 @@ class OtpPageStandBySecond extends StatelessWidget {
       ),
       bottomNavigationBar: Padding(
         padding: const EdgeInsets.symmetric(vertical: 33,horizontal: 20),
-        child: SizedBox(
-          height: 52,
-          child: ElevatedButton(
-            onPressed: () {
-              _showCustomBottomSheetAndNavigate(context,addedById,addedByName,addedByPhone);
-            },
-            style: ElevatedButton.styleFrom(
-              elevation: 0,
-              backgroundColor: Color(0xff2C3F9D),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(34),
+        child: Consumer2<Servicerequestcontrollers,ServiceTechProvider>(
+            builder: (context, controller,serTec, child) {
+            return SizedBox(
+              height: 52,
+              child: ElevatedButton(
+                onPressed: () {
+                  final dateStr = serTec.selectedDateController.text.trim();
+                  final timeStr = serTec.selectedTimeController.text.trim();
+
+
+                  if (dateStr.isEmpty || timeStr.isEmpty  ) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                          content: Text('Please select date, time, and reason')),
+                    );
+                    return;
+                  }
+
+                  DateTime eta;
+                  try {
+                    eta = DateFormat('dd/MM/yyyy hh:mm a').parse(
+                      "$dateStr $timeStr",
+                    );
+                  } on FormatException {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(content: Text('Invalid date/time format')),
+                    );
+                    return;
+                  }
+                   controller.completedRequest(requestId,eta);
+                  _showCustomBottomSheetAndNavigate(context,addedById,addedByName,addedByPhone);
+                },
+                style: ElevatedButton.styleFrom(
+                  elevation: 0,
+                  backgroundColor: Color(0xff2C3F9D),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(34),
+                  ),
+                ),
+                child: const Text(
+                  "Verify",
+                  style: TextStyle(fontSize: 16, color: Colors.white),
+                ),
               ),
-            ),
-            child: const Text(
-              "Verify",
-              style: TextStyle(fontSize: 16, color: Colors.white),
-            ),
-          ),
+            );
+          }
         ),
       ),
     );

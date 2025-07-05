@@ -5,6 +5,7 @@ import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Salesman/views/customerScreen/views/customerDetailsScreen/customerDetailsScreen_ForSalesman.dart';
 import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/cancelledOrderDetailCard.dart';
 import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/sale%20Cancel%20Page.dart';
@@ -19,8 +20,6 @@ class CancelledOrdersList extends StatelessWidget {
   String addedByName;
   String addedByPhone;
   CancelledOrdersList({super.key,required this.addedById,required this.addedByName,required this.addedByPhone});
-  List<String> customerType = ["Residence Customer", "Corporate Customer"];
-  List<String> customerType2 = ["Shop", "WatchMan"];
   @override
   Widget build(BuildContext context) {
     return Consumer<SalesManProvider>(
@@ -28,17 +27,21 @@ class CancelledOrdersList extends StatelessWidget {
         return ListView.separated(
             physics: const NeverScrollableScrollPhysics(),
             shrinkWrap: true,
-            itemBuilder: (context, index) => InkWell(
-                onTap: () {
-                  Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => CancelSalesDetailsScreenForPhoneOrder(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,)
-                      ));
-                },
-                child: CancelledOrderDetailCard(customerData: salesmanPro.saleManPhoneOrdersList[index],)),
+            itemBuilder: (context47, index){
+              var item= salesmanPro.filterSaleManPhoneOrdersList[index];
+              return InkWell(
+                  onTap: () async {
+                    salesmanPro.toggleDismiss();
+                    var customerDetailsModel = await salesmanPro.getCustomerDetails(salesmanPro.filterSaleManPhoneOrdersList[index].customerId);
+                    if (customerDetailsModel != null) {
+                      callNext(CancelSalesDetailsScreenForPhoneOrder(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,
+                        customerData:customerDetailsModel, cancelReason: item.cancelReason, addedDate: item.dateTime,), context);
+                    }
+                  },
+                  child: CancelledOrderDetailCard(customerData: salesmanPro.filterSaleManPhoneOrdersList[index],));
+            },
             separatorBuilder: (context, index) => sizedBoxHT10,
-            itemCount: salesmanPro.saleManPhoneOrdersList.length);
+            itemCount: salesmanPro.filterSaleManPhoneOrdersList.length);
       }
     );
   }

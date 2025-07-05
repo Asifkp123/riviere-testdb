@@ -51,7 +51,7 @@ class HeadCashiersTabsubpage extends StatelessWidget {
             itemBuilder: (BuildContext context, int index) {
               return InkWell(
                 onTap: () {
-                  provider.showHeadCashierInfo();
+                  // provider.showHeadCashierInfo();
                 },
                 child: Container(
                   padding:

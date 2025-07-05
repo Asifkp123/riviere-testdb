@@ -4,20 +4,30 @@ import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Head%20Cashier/Controllers/headCashierDashboardScreenController.dart';
-import 'package:riviere/Modules/Head%20Cashier/views/DashboardScreen/homeScreenForHeadCashier.dart';
 import 'package:riviere/Modules/Head%20Cashier/views/DashboardScreen/widgets/statsGrids.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
-class DashboardScreenForHeadCashier extends StatelessWidget {
-  const DashboardScreenForHeadCashier({super.key});
+class DashboardScreenForHeadCashier extends StatefulWidget {
+  final String adminRegionId;
+
+  const DashboardScreenForHeadCashier({super.key, required this.adminRegionId});
+
+  @override
+  State<DashboardScreenForHeadCashier> createState() => _DashboardScreenForHeadCashierState();
+}
+
+class _DashboardScreenForHeadCashierState extends State<DashboardScreenForHeadCashier> {
+  @override
+  void initState() {
+    super.initState();
+    // No fetch here; HomeScreenForHeadCashier triggers fetchSettlementCountForDate
+  }
 
   @override
   Widget build(BuildContext context) {
-    final dateProvider =
-        Provider.of<HeadCashierDashboardScreenProvider>(context);
     return Container(
       height: double.infinity,
-      padding: EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
       decoration: BoxDecoration(
         color: whiteFFFF,
         boxShadow: [
@@ -25,7 +35,7 @@ class DashboardScreenForHeadCashier extends StatelessWidget {
             color: Colors.grey.withOpacity(0.5),
             spreadRadius: 1,
             blurRadius: 2,
-            offset: Offset(0, 3), // changes position of shadow
+            offset: const Offset(0, 3),
           ),
         ],
       ),
@@ -33,59 +43,79 @@ class DashboardScreenForHeadCashier extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.max,
           children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Expanded(child: StatusCard(title: 'Pending', count: 62)),
-                sizedBoxWT15,
-                Expanded(child: StatusCard(title: 'Completed', count: 60)),
-                sizedBoxWT15,
-                Expanded(
-                  child: StatusCard(
-                    title: 'Pending Routs',
-                    count: 2,
-                    textColor: red30000,
-                  ),
-                ),
-              ],
+            Consumer<HeadCashierDashboardScreenProvider>(
+              builder: (context, cashierMainPro, child) {
+                print("UI: completedSettlementCount = ${cashierMainPro.completedSettlementCount}");
+                return Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Expanded(child: StatusCard(title: 'Total Routes', count: cashierMainPro.totalRouteCount)),
+                    sizedBoxWT15,
+                    Expanded(child: StatusCard(title: 'Completed', count: cashierMainPro.completedSettlementCount)),
+                    sizedBoxWT15,
+                   Expanded(child: StatusCard(title: 'Pending Routes', count: cashierMainPro.pendingSettlementCount)),
+                ],);
+              },
             ),
-            SizedBox(height: 16),
-
-            Divider(
+            const SizedBox(height: 16),
+            const Divider(
               height: 5,
               thickness: 5,
               color: greyF3F3,
             ),
-
-            SizedBox(height: 16),
-
-            // Grid of Stat Cards
-            StatsGridForHeadCashier(),
-            SizedBox(height: 16),
-            Row(
-              children: [
-                Expanded(
-                  child: Divider(
-                    color: grey5454,
-                  ),
-                ),
-                Text_Widget(
-                  text: '  Allocated Coupon Book  ',
-                  fontSize: 13,
-                  fontweight: wt600,
-                ),
-                Expanded(
-                  child: const Divider(
-                    height: 1,
-                    color: grey5454,
-                  ),
-                )
-              ],
-            ),
-            SizedBox(height: 16),
-            CouponCardSectionForHeadCashier()
+            const SizedBox(height: 16),
+            StatsGridForHeadCashier(adminRegionId: widget.adminRegionId),
+            const SizedBox(height: 16),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class StatusCard extends StatelessWidget {
+  const StatusCard({
+    super.key,
+    required this.title,
+    required this.count,
+    this.textColor,
+  });
+  final String title;
+  final Color? textColor;
+  final int count;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(15),
+      decoration: BoxDecoration(
+        boxShadow: [
+          BoxShadow(
+            color: Colors.grey.withOpacity(0.5),
+            spreadRadius: 1,
+            blurRadius: 2,
+            offset: const Offset(0, 1),
+          ),
+        ],
+        borderRadius: BorderRadius.circular(13),
+        color: whiteFFFF,
+      ),
+      child: Column(
+        children: [
+          Text_Widget(
+            text: title,
+            fontSize: 14,
+            fontweight: wt500,
+            color: textColor ?? black0000,
+          ),
+          sizedBoxHT10,
+          Text_Widget(
+            text: count.toString(),
+            fontSize: 21,
+            fontweight: wt600,
+            color: textColor ?? black0000,
+          ),
+        ],
       ),
     );
   }

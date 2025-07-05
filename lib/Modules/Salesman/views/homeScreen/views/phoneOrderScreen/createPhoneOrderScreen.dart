@@ -8,15 +8,20 @@ import 'package:riviere/Modules/Salesman/controllers/salesManProvider.dart';
 import 'package:riviere/Modules/Salesman/views/homeScreen/views/phoneOrderScreen/PhoneOrderScreen2.dart';
 import 'package:riviere/Modules/Salesman/views/homeScreen/views/phoneOrderScreen/advancedCreatePhoneOrderScreen.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../../../Constants/my_functions.dart';
+import '../../../../../Driver/Provider/authProviderForDriver.dart';
 import '../../../../controllers/authProviderForSalesMan.dart';
 
 class CreatePhoneOrderScreen extends StatelessWidget {
   String addedById;
   String addedByName;
   String addedByPhone;
-  CreatePhoneOrderScreen({super.key,required this.addedById,required this.addedByName,required this.addedByPhone});
+  String userRouteNumber;
+  String fromWhere;
+  String userDesignation;
+  CreatePhoneOrderScreen({super.key,required this.addedById,required this.addedByName,required this.addedByPhone,required this.userRouteNumber,required this.fromWhere,required this.userDesignation});
 
   @override
   Widget build(BuildContext context) {
@@ -59,13 +64,15 @@ class CreatePhoneOrderScreen extends StatelessWidget {
                             return SizedBox(
                               height: 45,
                               child: TextFormField(
+                                keyboardType: TextInputType.number,
                                 inputFormatters: [
-                                  LengthLimitingTextInputFormatter(10)
+                                  LengthLimitingTextInputFormatter(10),
+                                  FilteringTextInputFormatter.digitsOnly
                                 ],
                                 controller: salesManPro.searchController,
                                 decoration: InputDecoration(
-                                  hintText: "Search Mobile Number or Customer ID",
-                                  hintStyle: const TextStyle(color: grey5454,fontSize: 12.5),
+                                  hintText: "Search Mobile Number",
+                                  hintStyle: const TextStyle(color: grey5454,fontSize: 14),
                                   filled: true,
                                   fillColor: whiteFFFF,
                                   contentPadding: const EdgeInsets.symmetric(horizontal: 15.0),
@@ -80,15 +87,26 @@ class CreatePhoneOrderScreen extends StatelessWidget {
                         ),
                       ),
                       sizedBoxWT10,
-                      Consumer2<SalesManProvider,AuthProviderForSalesMan>(
-                        builder: (context12,salesManPro,authPro,child) {
+                      Consumer3<SalesManProvider,AuthProviderForSalesMan,AuthProviderForDriver>(
+                        builder: (context12,salesManPro,authPro,authProDriver,child) {
                           return FloatingActionButton(
-                            onPressed: () {
+                            onPressed: () async {
+
+                              final prefs = await SharedPreferences.getInstance();
+                              String? regionId =  prefs.getString('regionId');
+
+                              // String regionId="";
+                              // if(fromWhere!="DRIVER"){
+                              //   regionId=authPro.staffRegionId;
+                              // }else{
+                              //   regionId=authProDriver.driverRegionId;
+                              // }
+                              print("staffRegionId: ${regionId}");
                               if(salesManPro.searchController.text.isNotEmpty){
-                                salesManPro.searchPhoneOrCustomerIdForDetails(authPro.staffRoute,authPro.staffRegionId,salesManPro.searchController.text).then((customerDetailsModel) {
+                                salesManPro.searchPhoneOrCustomerIdForDetails(userRouteNumber,regionId!,salesManPro.searchController.text).then((customerDetailsModel) {
                                   if (customerDetailsModel != null) {
-                                    callNextReplacement(PhoneOrderScreen2(customerType:customerDetailsModel.customerId, customerData: customerDetailsModel ,addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,), context);
-                                    // callNext(PhoneOrderScreen2(data: customerDetailsModel, customerType: '',), context);
+                                    print("jheiuweijkds");
+                                    callNextReplacement(PhoneOrderScreen2(customerType:customerDetailsModel.customerId, customerData: customerDetailsModel ,addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName, fromWhere: fromWhere, userDesignation: userDesignation,), context);
                                   } else {
                                     ScaffoldMessenger.of(context).showSnackBar(
                                         const SnackBar(content: Text('Customer details not found'))
@@ -115,37 +133,37 @@ class CreatePhoneOrderScreen extends StatelessWidget {
                 const SizedBox(
                   height: 41,
                 ),
-                InkWell(
-                  onTap: () {
-                    Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) =>
-                              AdvancedCreatePhoneOrderScreen(),
-                        ));
-                  },
-                  child: SizedBox(
-                    width: 200,
-                    child: Column(
-                      children: [
-                         const Text(
-                          "Advanced Search",
-                          style: TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w500,
-                            color: Color(0xFF545454),
-                            fontFamily: 'Poppins',
-                          ),
-                           maxLines: 1,
-                        ),
+                Consumer<SalesManProvider>(
+                  builder: (context32,salesmanPro,child) {
+                    return InkWell(
+                      onTap: () async {
+                        salesmanPro.clearAdvanceSearchControllers();
+                      callNext(AdvancedCreatePhoneOrderScreen(addedById: addedById, addedByName: addedByName, addedByPhone: addedByPhone, fromWhere: fromWhere, userDesignation: userDesignation,), context);
+                      },
+                      child: SizedBox(
+                        width: 200,
+                        child: Column(
+                          children: [
+                             const Text(
+                              "Advanced Search",
+                              style: TextStyle(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w500,
+                                color: Color(0xFF545454),
+                                fontFamily: 'Poppins',
+                              ),
+                               maxLines: 1,
+                            ),
 
-                        Container(
-                          height: 1,
-                          color: grey5454,
-                        )
-                      ],
-                    ),
-                  ),
+                            Container(
+                              height: 1,
+                              color: grey5454,
+                            )
+                          ],
+                        ),
+                      ),
+                    );
+                  }
                 )
               ],
             ),

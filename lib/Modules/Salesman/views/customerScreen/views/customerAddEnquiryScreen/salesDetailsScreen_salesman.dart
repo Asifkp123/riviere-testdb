@@ -8,6 +8,7 @@ import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Views/Store/storeOperator/showAddStoreOperatorDialog.dart';
+import 'package:riviere/Modules/Salesman/controllers/customerDetailScreenController.dart';
 import 'package:riviere/Modules/Salesman/controllers/salesmanHomeScreenController.dart';
 import 'package:riviere/Modules/Salesman/views/customerScreen/views/customerAddEnquiryScreen/salesDetailsBottle.dart';
 import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/invoiceScreen.dart';
@@ -20,7 +21,7 @@ import 'package:riviere/Widgets/textWidget/TextLine_widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 import '../../../../../../Widgets/TextFormField_Widget.dart';
-import '../../../../controllers/customerDetailScreenController.dart';
+// import '../../../../controllers/customerDetailScreenController.dart';
 
 class SalesDetailsScreen_salesman extends StatelessWidget {
   const SalesDetailsScreen_salesman({super.key});
@@ -32,7 +33,7 @@ class SalesDetailsScreen_salesman extends StatelessWidget {
     var width = MediaQuery.of(context).size.width;
     final TextEditingController remarksController = TextEditingController();
 
-    return Consumer<CustomerdetailscreenProvider>(
+    return Consumer<CustomerDetailsProvider>(
         builder: (context, value1, child) {
       return Scaffold(
         backgroundColor: whiteF7F7,

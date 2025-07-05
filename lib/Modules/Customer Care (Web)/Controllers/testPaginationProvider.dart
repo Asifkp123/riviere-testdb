@@ -31,7 +31,7 @@ class PaginationProviderTest with ChangeNotifier {
       "${cusMonth.day}/${cusMonth.month}/${cusMonth.year}";
 
   Future<void> fetchPendingTasks() async {
-    try {
+    // try {
       Query query = db.collection('CUSTOMER_CARE_PENDING_TASKS')
           .orderBy('CREATED_AT', descending: true);
       print(selectedPTCategory+"asdasdasd");
@@ -44,9 +44,9 @@ class PaginationProviderTest with ChangeNotifier {
           .toList();
 
       applyFilters();
-    } catch (e) {
-      print('Error fetching pending tasks: $e');
-    }
+    // } catch (e) {
+    //   print('Error fetching pending tasks: $e');
+    // }
   }
 
   void applyFilters() {

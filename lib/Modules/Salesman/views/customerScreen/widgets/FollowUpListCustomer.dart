@@ -28,7 +28,7 @@ class FollowUpHomeContainerCustomer_Widget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final dateProvider = Provider.of<CustomerdetailscreenProvider>(context);
+    final dateProvider = Provider.of<CustomerDetailsProvider>(context);
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     return Container(
@@ -132,7 +132,7 @@ class FollowUpHomeContainerCustomer_Widget extends StatelessWidget {
                             backgroundColor: blue3F9D,
                             fontSize: font10,
                             onPressed: onPressed ?? () {
-                              saleExPro.editFollowUpDate(customerData.followUpDate);
+                              saleExPro.editFollowUpDate(customerData.followUpDate,customerData.remark);
                               showFollowUpDateDialog(context,customerData.enquiryId,customerData.followUpDate);
                             },
                           ),
@@ -196,10 +196,13 @@ class FollowUpHomeContainerCustomer_Widget extends StatelessWidget {
                 ),
                 Padding(
                   padding: const EdgeInsets.only(left: 8),
-                  child: Text_Widget(
-                    text: customerData.buildingName,
-                    fontSize: font14,
-                    fontweight: wt500,
+                  child: SizedBox(
+                    width: width*.76,
+                    child: Text_Widget(
+                      text: customerData.buildingName,
+                      fontSize: font14,
+                      fontweight: wt500,
+                    ),
                   ),
                 )
               ],

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Store%20Operator/Provider/DbProviderForStoreOperator.dart';
 
@@ -10,539 +11,69 @@ import '../../../../Providers/MainProvider.dart';
 import '../../../../Widgets/calendarWidgets/leftCalendarTextfield_Widget.dart';
 import '../../../../Widgets/textWidget/dropDownButton_Widget.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../../Admin(web)/models/adminModels.dart';
+import '../../../Driver/Provider/Driver_provider.dart';
+import '../../../store manager (Web)/Controllers/dashboardScreenControllerForStoreManager.dart';
 import '../../../store manager (Web)/Controllers/store_manager_web_controller.dart';
 import '../../../store manager (Web)/views/Stock Transfer/transfer_storeweb.dart';
+import '../../modals/class.dart';
+
 
 class InventoryStoreOperator extends StatelessWidget {
   InventoryStoreOperator({super.key});
-  TextEditingController routeController = TextEditingController();
-  bool isInitialized = false;
 
-  @override
-  Widget build(BuildContext context) {
+  List<String> inventoryOutColumns = [
+    'Date',
+    'Time',
+    'Particular',
+    'Count',
+    'Balance'
+  ];
 
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!isInitialized) {
-        final provider = Provider.of<DbProviderForStoreOperator>(context, listen: false);
+  List<String> routeColumns = [
+    'Date',
+    'Time',
+    'Particular',
+    'Loaded',
+    'Unloaded',
+  ];
 
-        final DateTime today = DateTime.now();
-        provider.fromDate = today;
-        provider.toDate = today;
-        provider.getTransferReport();
-        isInitialized = true;
-      }
-    });
-    final width = MediaQuery.of(context).size.width;
-    return Consumer<DbProviderForStoreOperator>(
-      builder: (context1,value1,child) {
-        List<String> allColumns = [
-          'Date',
-          'Time',
-          if (value1.selectedOptionForReport == 'SalesExecutive') "SalesExecutive",
-          'Loaded',
-          'Unloaded',
-        ];
-        return Scaffold(
-          backgroundColor: whiteF4F4,
-          body: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-            child: SingleChildScrollView(
-              child: Column(
-                children: [sizedBoxHT10,
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Expanded(
-                        child: _buildDateField('From Date', true, context),
-                      ),
-                      sizedBoxWT10,
-                      Expanded(
-                        child: _buildDateField('To Date', false, context),
-                      ),
-                    ],
-                  ),
-                  sizedBoxHT10,
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
+  List<String> wareHouseColumns = [
+    'Date',
+    'Time',
+    'Particular',
+    'Loaded',
+    'Unloaded',
+    'Balance'
+  ];
 
-                      // Products DropDown ..............
-
-                      Expanded(
-                        flex: 3,
-                        child: Consumer<DbProviderForStoreOperator>(
-                          builder: (context, productProvider, _) {
-                            return Container(
-                              height: 46,
-                              decoration: BoxDecoration(
-                                color: Colors.white,
-                                borderRadius: BorderRadius.circular(8),
-                              ),
-                              child: Autocomplete<String>(
-                                optionsBuilder: (TextEditingValue textEditingValue) {
-                                  if (textEditingValue.text.isEmpty) {
-                                    return productProvider.productNamesListForReport;
-                                  }
-                                  return productProvider.productNamesListForReport
-                                      .where((productName) =>
-                                      productName.toLowerCase().contains(textEditingValue.text.toLowerCase()))
-                                      .toList();
-                                },
-                                displayStringForOption: (String option) => option,
-                                fieldViewBuilder: (BuildContext context, TextEditingController fieldTextEditingController,
-                                    FocusNode fieldFocusNode, VoidCallback onFieldSubmitted) {
-                                  // Ensure default value persists
-                                  fieldTextEditingController.text = productProvider.productController.text;
-
-                                  return TextField(
-                                    textAlign: TextAlign.left,
-                                    focusNode: fieldFocusNode,
-                                    controller: fieldTextEditingController,
-                                    decoration: InputDecoration(
-                                      contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 7),
-                                      border: const OutlineInputBorder(
-                                        borderRadius: BorderRadius.all(Radius.circular(8)),
-                                        borderSide: BorderSide.none,
-                                      ),
-                                      hintText: "Select Product",
-                                      suffixIcon: GestureDetector(
-                                        onTap: () {
-                                          fieldTextEditingController.clear();
-                                          fieldFocusNode.requestFocus();
-                                        },
-                                        child: const Icon(Icons.keyboard_arrow_down, color: Colors.grey),
-                                      ),
-                                    ),
-                                    style: const TextStyle(fontSize: 14),
-                                  );
-                                },
-                                onSelected: (String selection) {
-                                  productProvider.setSelectedProduct(selection);
-                                },
-                                optionsViewBuilder: (BuildContext context, AutocompleteOnSelected<String> onSelected,
-                                    Iterable<String> options) {
-                                  return Align(
-                                    alignment: Alignment.topLeft,
-                                    child: Material(
-                                      child: Container(
-                                        width: MediaQuery.of(context).size.width - 30,
-                                        height: 200,
-                                        color: Colors.white,
-                                        child: ListView.builder(
-                                          padding: const EdgeInsets.all(10.0),
-                                          itemCount: options.length,
-                                          itemBuilder: (BuildContext context, int index) {
-                                            final String option = options.elementAt(index);
-                                            return ListTile(
-                                              title: Text(option, style: const TextStyle(fontWeight: FontWeight.w500)),
-                                              onTap: () {
-                                                onSelected(option);
-                                              },
-                                            );
-                                          },
-                                        ),
-                                      ),
-                                    ),
-                                  );
-                                },
-                              ),
-                            );
-                          },
-                        ),
-                      ),
-
-                      // Route or Executive ......
-                      sizedBoxWT10,
-                      Expanded(
-                        flex: 2,
-                        child: Container(
-                          height: 46,
-                          decoration: BoxDecoration(
-                            color: whiteFFFF,
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          child: Autocomplete<String>(
-                            optionsBuilder: (TextEditingValue textEditingValue) {
-                              return value1.assignedRoutesForReport
-                                  .where((String item) => item
-                                  .toLowerCase()
-                                  .contains(textEditingValue.text.toLowerCase()))
-                                  .toList();
-                            },
-                            displayStringForOption: (String option) => option,
-                            fieldViewBuilder: (BuildContext context,
-                                TextEditingController fieldTextEditingController,
-                                FocusNode fieldFocusNode,
-                                VoidCallback onFieldSubmitted) {
-                              // Set default value
-                              WidgetsBinding.instance.addPostFrameCallback((_) {
-                                if (fieldTextEditingController.text.isEmpty) {
-                                  fieldTextEditingController.text = value1.selectedOptionForReport;
-                                }
-                              });
-
-                              return TextField(
-                                textAlign: TextAlign.left,
-                                focusNode: fieldFocusNode,
-                                controller: fieldTextEditingController,
-                                decoration: InputDecoration(
-                                  contentPadding: const EdgeInsets.symmetric(
-                                      horizontal: 20, vertical: 7),
-                                  border: const OutlineInputBorder(
-                                    borderRadius: BorderRadius.all(Radius.circular(8)),
-                                    borderSide: BorderSide.none,
-                                  ),
-                                  hintText: value1.selectedOptionForReport.isEmpty
-                                      ? "Select Item"
-                                      : value1.selectedOptionForReport,
-                                  hintStyle: TextStyle(
-                                    color: grey5454,
-                                    fontSize: 14,
-                                    fontFamily: 'Poppins',
-                                    fontWeight: wt500,
-                                    height: 0,
-                                  ),
-                                  suffixIcon: GestureDetector(
-                                    onTap: () {
-                                      fieldTextEditingController.clear();
-                                      fieldFocusNode.requestFocus();
-                                    },
-                                    child: const Icon(Icons.keyboard_arrow_down, color: Colors.grey),
-                                  ),
-                                ),
-                                style: TextStyle(fontWeight: FontWeight.w400, fontSize: 14),
-                              );
-                            },
-                            onSelected: (String selection) {
-                              value1.selectTypeReport(selection);
-                              // Clear route selection when switching between Route and SalesExecutive
-                              if (value1.selected != null && value1.selected.isNotEmpty) {
-                                value1.selectType('');
-                                routeController.clear();
-                              }
-                              FocusScope.of(context).unfocus();
-                            },
-                            optionsViewBuilder: (BuildContext context,
-                                AutocompleteOnSelected<String> onSelected,
-                                Iterable<String> options) {
-                              return Align(
-                                alignment: Alignment.topLeft,
-                                child: Material(
-                                  child: Container(
-                                    width: MediaQuery.of(context).size.width - 30,
-                                    height: 150,
-                                    color: Colors.white,
-                                    child: ListView.builder(
-                                      padding: const EdgeInsets.all(10.0),
-                                      itemCount: options.length,
-                                      itemBuilder: (BuildContext context, int index) {
-                                        final String option = options.elementAt(index);
-                                        return ListTile(
-                                          title: Text(option,
-                                              style:
-                                              TextStyle(fontWeight: wt500, color: grey5454,fontSize: 15)),
-                                          onTap: () {
-                                            onSelected(option);
-                                          },
-                                        );
-                                      },
-                                    ),
-                                  ),
-                                ),
-                              );
-                            },
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-
-                  sizedBoxHT10,
-                  value1.selectedOptionForReport == 'SalesExecutive'
-                      ? SalesExecutiveDropdown()
-                      :
-                  Container(
-                    decoration: BoxDecoration(
-                      color: whiteFFFF,
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-
-                    child: Consumer<DbProviderForStoreOperator>(
-                      builder: (context, provider, child) {
-                        // Initialize route list if empty
-                        if (provider.assignedRoutes.isEmpty) {
-                          WidgetsBinding.instance.addPostFrameCallback((_) {
-                            provider.getAssignedRoutesForReport();
-                          });
-                        }
-
-                        return Autocomplete<String>(
-                          optionsBuilder: (TextEditingValue textEditingValue) {
-                            if (provider.assignedRoutes.isEmpty) {
-                              return ['No assigned routes'];
-                            }
-                            return provider.assignedRoutes
-                                .where((String route) => route.toLowerCase().contains(
-                                textEditingValue.text.toLowerCase()))
-                                .toList();
-                          },
-                          displayStringForOption: (String option) => option,
-                          fieldViewBuilder: (BuildContext context,
-                              TextEditingController fieldTextEditingController,
-                              FocusNode fieldFocusNode,
-                              VoidCallback onFieldSubmitted) {
-                            routeController = fieldTextEditingController;
-
-                            // Set default value from assignedRoutes if available
-                            WidgetsBinding.instance.addPostFrameCallback((_) {
-                              if (fieldTextEditingController.text.isEmpty &&
-                                  provider.assignedRoutes.isNotEmpty) {
-                                fieldTextEditingController.text = provider.assignedRoutes.first;
-                                provider.selectType(provider.assignedRoutes.first);
-                              }
-                            });
-
-                            return TextField(
-                              textAlign: TextAlign.left,
-                              focusNode: fieldFocusNode,
-                              controller: fieldTextEditingController,
-                              onTap: () {
-                                if (fieldTextEditingController.text.isEmpty) {
-                                  fieldFocusNode.requestFocus();
-                                }
-                              },
-                              decoration: InputDecoration(
-                                contentPadding:
-                                const EdgeInsets.symmetric(horizontal: 20, vertical: 0),
-                                border: const OutlineInputBorder(
-                                  borderRadius: BorderRadius.all(Radius.circular(8)),
-                                  borderSide: BorderSide.none,
-                                ),
-                                hintText: "Select Routes",
-                                hintStyle: TextStyle(
-                                  color: grey5454,
-                                  fontSize: 14,
-                                  fontFamily: 'Poppins',
-                                  fontWeight: wt500,
-                                  height: 0,
-                                ),
-                                suffixIcon: provider.selected == null || provider.selected.isEmpty
-                                    ? GestureDetector(
-                                  onTap: () async {
-                                    fieldFocusNode.requestFocus();
-                                  },
-                                  child: const Icon(Icons.keyboard_arrow_down, color: grey5454),
-                                )
-                                    : GestureDetector(
-                                  onTap: () {
-                                    provider.selectType('');
-                                    fieldTextEditingController.clear();
-                                  },
-                                  child: const Icon(Icons.clear, size: 19, color: grey5454),
-                                ),
-                              ),
-                              style: TextStyle(fontWeight: wt400, fontSize: 14),
-                            );
-                          },
-                          onSelected: (String selection) {
-                            provider.selectType(selection);
-                            FocusScope.of(context).unfocus();
-                          },
-                          optionsViewBuilder: (BuildContext context,
-                              AutocompleteOnSelected<String> onSelected,
-                              Iterable<String> options) {
-                            return Align(
-                              alignment: Alignment.topLeft,
-                              child: Material(
-                                child: Container(
-                                  decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(14),
-                                    color: Colors.white,
-                                  ),
-                                  width: MediaQuery.of(context).size.width - 20,
-                                  height: 200,
-                                  child: ListView.builder(
-                                    padding: const EdgeInsets.all(10.0),
-                                    itemCount: options.length,
-                                    itemBuilder: (BuildContext context, int index) {
-                                      final String option = options.elementAt(index);
-
-                                      return GestureDetector(
-                                        onTap: () {
-                                          onSelected(option);
-                                        },
-                                        child: Container(
-                                          color: Colors.white,
-                                          height: 50,
-                                          width: MediaQuery.of(context).size.width - 30,
-                                          child: Column(
-                                            crossAxisAlignment: CrossAxisAlignment.start,
-                                            children: [
-                                              Text(option,
-                                                  style: TextStyle(
-                                                      fontWeight: wt500, color: grey5454)),
-                                              const SizedBox(height: 10),
-                                            ],
-                                             ),
-                                           ),
-                                         );
-                                       },
-                                     ),
-                                   ),
-                                 ),
-                               );
-                             },
-                           );
-                         },
-                       ),
-
-                     ),
-
-                sizedBoxHT10,
-                  Consumer<DbProviderForStoreOperator>(builder: (context, filterProvider, child) {
-                    return Column(
-                      children: [
-                        InkWell(
-                          onTap: () {
-                            print("Manual search - From: ${value1.fromDate} To: ${value1.toDate}");
-                            value1.getTransferReport();
-                          },
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 10, vertical: 10),
-                            decoration: BoxDecoration(
-                              color: blue3F9D,
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                const Icon(Icons.search_sharp, color: whiteFFFF),
-                                sizedBoxWT5,
-                                Text(
-                                  "Search",
-                                  style: TextStyle(
-                                      fontSize: font16,
-                                      fontWeight: FontWeight.w500,
-                                      color: whiteFFFF),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                        if (value1.isLoadinggg)
-                          const Center(child: CircularProgressIndicator())
-                        else if (value1.hasError)
-                          Center(child: Text("Error: ${value1.errorMessage}"))
-                        else if (value1.tableData.isEmpty)
-                            Center(child: Text("No data available"))
-                          else
-                            _buildDataTable(value1.getTableColumns(), value1.tableData)
-                      ],
-                    );
-                  }),
-                ],
-              ),
-            ),
-          ),
-        );
-      }
-    );
-  }
-
-}
+  List<String> inventoryInColumns = [
+    'Date',
+    'Time',
+    'Particular',
+    'Loaded',
+    'Unloaded',
+    'Balance'
+  ];
 
 
+  List<DataRow> buildDataRows(List<List<String>> rows) {
+    return List.generate(rows.length, (index) {
+      // Only apply gray color to the last row (total row)
+      Color rowColor = index == rows.length - 1 ? Colors.grey[200]! : whiteFFFF;
 
-Widget _buildDateField(String label, bool isFromDate, BuildContext context) {
-  return Consumer<DbProviderForStoreOperator>(
-      builder: (context, value1, child) {
-        return GestureDetector(
-          onTap: () async {
-            final DateTime? picked = await showDatePicker(
-              context: context,
-              initialDate: isFromDate ? value1.fromDate ?? DateTime.now() : value1.toDate ?? DateTime.now(),
-              firstDate: DateTime(2020),
-              lastDate: DateTime(2025),
-            );
-            if (picked != null) {
-              if (isFromDate) {
-                value1.fromDate = picked;
-              } else {
-                value1.toDate = picked;
-              }
-              value1.notifyListeners();
-
-
-              if (!isFromDate || (isFromDate && value1.toDate != null)) {
-                // Print dates to debug
-                print("Selected date range - From: ${value1.fromDate} To: ${value1.toDate}");
-                value1.getTransferReport();
-              }
-            }
-          },
-          child: Container(
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(8),
-              color: whiteFFFF,
-            ),
-            child: LeftCalendarTextFieldWidget(
-              label: label,
-              iconColor: blue3F9D,
-              isFromDate: isFromDate,
-            ),
-          ),
-        );
-      }
-  );
-}
-
-List<DataRow> buildDataRows(List<List<String>> rowData, int columnCount) {
-  return rowData.asMap().map((index, row) {
-
-    List<String> displayRow = List.from(row);
-
-
-    bool isFooterRow = displayRow[0] == 'Total';
-
-
-    if (isFooterRow) {
-      displayRow.insert(0, "");
-    } else {
-      displayRow.insert(0, (index + 1).toString());
-    }
-
-    // Create cells for the row
-    List<DataCell> cells = displayRow.map((cellData) {
-      return DataCell(
-        Text_Widget(
-          text: cellData,
-          fontSize: font14,
-          color: isFooterRow ? black2129 : black2129,
+      return DataRow(
+        color: WidgetStateProperty.resolveWith((states) => rowColor),
+        cells: List.generate(
+          rows[index].length,
+              (cellIndex) => DataCell(Text(rows[index][cellIndex])),
         ),
       );
-    }).toList();
+    });
+  }
 
-    return MapEntry(
-      index,
-      DataRow(
-        color: MaterialStateProperty.resolveWith(
-              (states) => isFooterRow ? whiteE6E6 : whiteFFFF,
-        ),
-        cells: cells,
-      ),
-    );
-  }).values.toList();
-}
-
-
-
-List<DataColumn> buildDataColumns(List<String> columnLabels) {
-  return [
-    DataColumn(
-        label: Text_Widget(text: "SL", fontSize: 16, fontweight: FontWeight.w500, color: whiteFFFF)
-    ),
-    ...columnLabels.map((label) {
+  List<DataColumn> buildDataColumns(List<String> columnLabels) {
+    return columnLabels.map((label) {
       return DataColumn(
         label: Text_Widget(
           text: label,
@@ -551,87 +82,410 @@ List<DataColumn> buildDataColumns(List<String> columnLabels) {
           color: whiteFFFF,
         ),
       );
-    }).toList(),
-  ];
-}
+    }).toList();
+  }
 
+  Widget _buildSection(String filter, DbProviderForStoreOperator provider) {
+    return Consumer<DbProviderForStoreOperator>(
+        builder: (context, providerState, child) {
+          final stockTransfersFuture = provider.getTransferReport();
 
-Widget _buildDataTable(List<String> columns, List<List<String>> rows) {
-  // Add SL column to the column count
-  int columnCount = columns.length + 1;
+          return FutureBuilder<List<StockTransferClass>>(
+              future: stockTransfersFuture,
+              builder: (context, snapshot) {
+                if (snapshot.connectionState == ConnectionState.waiting) {
+                  return Center(child: CircularProgressIndicator());
+                }
 
-  // Print for debugging
-  print("Number of columns in header: $columnCount");
+                if (snapshot.hasError) {
+                  return Center(child: Text('Error: ${snapshot.error}'));
+                }
 
-  // Process rows to ensure each row has the correct number of cells
-  List<List<String>> processedRows = rows.map((row) {
-    print("Original row: $row with length ${row.length}");
+                if (!snapshot.hasData || snapshot.data!.isEmpty) {
+                  return Center(child: Text('No data available'));
+                }
 
-    List<String> newRow = List.from(row);
+                List<List<String>> rowData;
 
-    while (newRow.length < columns.length) {
-      newRow.add('');
-    }
-    if (newRow.length > columns.length) {
-      newRow = newRow.sublist(0, columns.length);
-    }
+                if (provider.selectedOptionForReport == 'Sales Executive') {
+                  rowData = provider.prepareExecutiveData(snapshot.data!);
+                } else {
+                  rowData = provider.prepareRouteData(snapshot.data!);
+                }
 
-    print("Processed row: $newRow with length ${newRow.length}");
-    return newRow;
-  }).toList();
+                if (rowData.isEmpty) {
+                  return Center(child: Text('No data available'));
+                }
 
-  return SingleChildScrollView(
-    scrollDirection: Axis.horizontal,
-    child: DataTable(
-      dividerThickness: 0,
-      border: TableBorder.all(color: whiteF7F7),
-      columns: buildDataColumns(columns),
-      rows: buildDataRows(processedRows, columnCount),
-      headingRowColor: MaterialStateProperty.resolveWith((states) => blue8ED0),
-      dataRowColor: MaterialStateProperty.resolveWith((states) => whiteFFFF),
-    ),
-  );
-}
+                // Calculate totals
+                int loadedTotal = 0;
+                int unloadedTotal = 0;
 
+                for (var row in rowData) {
+                  loadedTotal += int.parse(row[3]);
+                  unloadedTotal += int.parse(row[4]);
+                }
 
+                // Add total row
+                List<List<String>> rowsWithTotal = List.from(rowData);
+                rowsWithTotal.add([
+                  'Total',
+                  '',
+                  '',
+                  loadedTotal.toString(),
+                  unloadedTotal.toString(),
+                ]);
+                List<String> allColumns = [
+                  'Date',
+                  'Time',
+                  provider.selectedOptionForReport == 'Routes'?
+                  'Route':"Executive",
+                    'Loaded',
+                  'Unloaded',
+                ];
 
+                return Column(
+                  children: [
+                    sizedBoxHT15,
+                    sizedBoxHT10,
+                    _buildDataTable(allColumns, rowsWithTotal),
+                  ],
+                );
+              }
+          );
+        }
+    );
+  }
 
-
-
-// dropDown
-class SalesExecutiveDropdown extends StatefulWidget {
-  const SalesExecutiveDropdown({Key? key}) : super(key: key);
+  Widget _buildDataTable(List<String> columns, List<List<String>> rows) {
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: DataTable(
+        dividerThickness: 0,
+        border: TableBorder.all(color: whiteF7F7),
+        columns: buildDataColumns(columns),
+        rows: buildDataRows(rows),
+        headingRowColor: WidgetStateProperty.resolveWith((states) => blue8ED0),
+        dataRowColor: WidgetStateProperty.resolveWith((states) => whiteFFFF),
+      ),
+    );
+  }
 
   @override
-  State<SalesExecutiveDropdown> createState() => _SalesExecutiveDropdownState();
+  Widget build(BuildContext context) {
+    var height = MediaQuery.of(context).size.height;
+    final width = MediaQuery.of(context).size.width;
+    return Consumer<DbProviderForStoreOperator>(
+        builder: (context1, value1, child) {
+      return Scaffold(
+        backgroundColor: whiteF4F4,
+        body: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+          child: SingleChildScrollView(
+            child: Column(
+              children: [
+                sizedBoxHT10,
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Expanded(
+                      child: _buildDatePickerForReport(
+                        context,
+                        value1.fromDateForReport,
+                        (date) => value1.setFromDateForReport(date),
+                      ),
+                    ),
+                    const SizedBox(width: 16.0),
+                    Expanded(
+                      child: _buildDatePickerForReport(
+                        context,
+                        value1.toDateForReport,
+                        (date) => value1.setToDateForReport(date),
+                      ),
+                    ),
+                  ],
+                ),
+                sizedBoxHT10,
+                Consumer<MainProvider>(
+                  builder: (context, filterProvider, child) {
+                    return Column(children: [
+                      SizedBox(
+                        height: 45,
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            // Product Dropdown..........
+
+                            Expanded(
+                              flex: 3,
+                              child: Consumer<DbProviderForStoreOperator>(
+                                builder: (context, productProvider, _) {
+                                  String? currentValue = productProvider
+                                          .productNamesListForReport
+                                          .contains(productProvider
+                                              .productController.text)
+                                      ? productProvider.productController.text
+                                      : null;
+
+                                  return Container(
+                                    height: 46,
+                                    decoration: BoxDecoration(
+                                      color: Colors.white,
+                                      borderRadius: BorderRadius.circular(8),
+                                    ),
+                                    child: DropdownButtonHideUnderline(
+                                      child: DropdownButton<String>(
+                                        isExpanded: true,
+                                        value: currentValue,
+                                        hint: Text(
+                                          "Select Product",
+                                          style: TextStyle(
+                                            color: black1111,
+                                          ),
+                                        ),
+                                        icon: Icon(Icons.keyboard_arrow_down,
+                                            color: Colors.black),
+                                        style: const TextStyle(
+                                            fontSize: 14, color: Colors.black),
+                                        padding: const EdgeInsets.symmetric(
+                                            horizontal: 20),
+                                        borderRadius: BorderRadius.circular(8),
+                                        items: productProvider
+                                            .productNamesListForReport
+                                            .map<DropdownMenuItem<String>>(
+                                                (String value) {
+                                          return DropdownMenuItem<String>(
+                                            value: value,
+                                            child: Text(
+                                              value,
+                                              style: TextStyle(
+                                                  fontSize: 14,
+                                                  color: Colors.black),
+                                            ),
+                                          );
+                                        }).toList(),
+                                        onChanged: (String? newValue) {
+                                          if (newValue != null) {
+                                            productProvider
+                                                .setSelectedProductFilter(
+                                                    newValue);
+                                            productProvider
+                                                .setSelectedProduct(newValue);
+                                          }
+                                        },
+                                      ),
+                                    ),
+                                  );
+                                },
+                              ),
+                            ),
+                            sizedBoxWT10,
+                            Expanded(
+                              flex: 2,
+                              child: Container(
+                                height: 46,
+                                decoration: BoxDecoration(
+                                  color: whiteFFFF,
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                                child: DropdownButtonHideUnderline(
+                                  child: Theme(
+                                    data: Theme.of(context).copyWith(
+                                      canvasColor: Colors.white,
+                                    ),
+                                    child: DropdownButton<String>(
+                                      isExpanded: true,
+                                      value:
+                                          value1.selectedOptionForReport.isEmpty
+                                              ? null
+                                              : value1.selectedOptionForReport,
+                                      hint: Padding(
+                                        padding:
+                                            const EdgeInsets.only(left: 20),
+                                        child: Text(
+                                          "Select Item",
+                                          style: TextStyle(
+                                            color: Colors.black,
+                                            fontSize: 14,
+                                            fontFamily: 'Poppins',
+                                            fontWeight: wt400,
+                                            height: 0,
+                                          ),
+                                        ),
+                                      ),
+                                      icon: Icon(
+                                        Icons.keyboard_arrow_down,
+                                        color: Colors.grey,
+                                      ),
+                                      style: TextStyle(
+                                          fontSize: 14, color: Colors.black),
+                                      padding: const EdgeInsets.symmetric(
+                                          horizontal: 15),
+                                      dropdownColor: Colors.white,
+                                      borderRadius: BorderRadius.circular(8),
+                                      menuMaxHeight: 300,
+                                      items: value1.assignedRoutesForReportt
+                                          .map<DropdownMenuItem<String>>(
+                                              (String value) {
+                                        return DropdownMenuItem<String>(
+                                          value: value,
+                                          child: Container(
+                                            width: double.infinity,
+                                            decoration: BoxDecoration(
+                                              borderRadius:
+                                                  BorderRadius.circular(8),
+                                            ),
+                                            padding: EdgeInsets.symmetric(
+                                                vertical: 6),
+                                            child: Text(
+                                              value,
+                                              style: TextStyle(
+                                                  fontSize: 14,
+                                                  color: Colors.black),
+                                            ),
+                                          ),
+                                        );
+                                      }).toList(),
+                                      onChanged: (String? newValue) {
+                                        if (newValue != null && newValue != value1.selectedOptionForReport) {
+                                          value1.selectTypeReport(newValue);
+                                          if (value1.selected != null && value1.selected.isNotEmpty) {
+                                            value1.selectType('');
+                                            value1.routeController.clear();
+                                          }
+                                          FocusScope.of(context).unfocus();
+                                        }
+                                      },
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            )
+                          ],
+                        ),
+                      ),
+                      sizedBoxHT10,
+                      Row(
+                        children: [
+                          Expanded(
+                              child: value1.selectedOptionForReport == 'Sales Executive'
+                                  ? SalesExecutiveDropdown()
+                                  : RouteSelectionWidget(
+                                width: width,
+                              )
+                          ),
+                          sizedBoxWT10,
+                          Container(
+                            height: 45,
+                            width: 45,
+                            decoration: BoxDecoration(
+                              color: Color(0x2C3F9D).withOpacity(1),
+                              shape: BoxShape.circle,
+                              border: Border.all(
+                                color: Colors.grey.shade300,
+                                width: 1.5,
+                              ),
+                            ),
+                            child: Material(
+                              color: Colors.transparent,
+                              child: InkWell(
+                                borderRadius: BorderRadius.circular(22.5),
+                                onTap: () {
+                                  final provider = Provider.of<DbProviderForStoreOperator>(context, listen: false);
+                                  final mainProvider = Provider.of<MainProvider>(context, listen: false);
+
+
+                                  // provider.productController.clear();
+                                  // provider.setSelectedProductFilter('');
+                                  // provider.setSelectedProduct('');
+
+
+                                  provider.selectType('');
+                                  provider.routeController.clear();
+                                  provider.setSelectedRouteForReport('');
+
+                                  provider.selectTypeReport('Routes');
+
+                                  provider.selectedExecutiveForStock = '';
+
+
+                                  provider.notifyListeners();
+                                },
+                                child: Center(
+                                  child: Icon(
+                                    Icons.refresh,
+                                    color: Colors.white,
+                                    size: 24,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          )
+                        ],
+                      ),
+                      // sizedBoxHT20,
+
+                      // sizedBoxHT10,
+                      _buildSection(filterProvider.selectedFilter, value1),
+                    ]);
+                  },
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    });
+  }
 }
 
-class _SalesExecutiveDropdownState extends State<SalesExecutiveDropdown> {
-  final TextEditingController controller = TextEditingController();
+class RouteSelectionWidget extends StatefulWidget {
+  final double width;
+
+  const RouteSelectionWidget({Key? key, required this.width}) : super(key: key);
 
   @override
-  void dispose() {
-    controller.dispose();
-    super.dispose();
+  State<RouteSelectionWidget> createState() => _RouteSelectionWidgetState();
+}
+
+class _RouteSelectionWidgetState extends State<RouteSelectionWidget> {
+  bool _routesLoaded = false;
+
+  @override
+  void initState() {
+    super.initState();
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!_routesLoaded) {
+        final provider =
+            Provider.of<DbProviderForStoreOperator>(context, listen: false);
+        String userRegion = provider.currentStaffDetails?.staffRegion ?? "";
+        if (userRegion.isNotEmpty) {
+          provider.loadRoutesForRegionForReport(userRegion);
+          _routesLoaded = true;
+        }
+      }
+    });
   }
 
   @override
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white, // whiteFFFF
-        borderRadius: BorderRadius.circular(14),
+        color: whiteFFFF,
+        borderRadius: BorderRadius.circular(10),
       ),
-      child: Consumer<StoreManagerWebProvider>(
+      child: Consumer<DbProviderForStoreOperator>(
         builder: (context, provider, child) {
           return Autocomplete<String>(
             optionsBuilder: (TextEditingValue textEditingValue) {
-              if (provider.salesExecutiveNames.isEmpty) {
-                return ['No sales executives found'];
+              if (provider.assignedRoutesForReport.isEmpty) {
+                return ['No assigned routes'];
               }
-              return provider.salesExecutiveNames
-                  .where((String name) =>
-                  name.toLowerCase().contains(textEditingValue.text.toLowerCase()))
+              return provider.assignedRoutesForReport
+                  .where((String route) => route
+                      .toLowerCase()
+                      .contains(textEditingValue.text.toLowerCase()))
                   .toList();
             },
             displayStringForOption: (String option) => option,
@@ -639,6 +493,12 @@ class _SalesExecutiveDropdownState extends State<SalesExecutiveDropdown> {
                 TextEditingController fieldTextEditingController,
                 FocusNode fieldFocusNode,
                 VoidCallback onFieldSubmitted) {
+              // Get the parent Consumer's value
+              final parentValue = Provider.of<DbProviderForStoreOperator>(
+                  context,
+                  listen: false);
+              parentValue.routeController = fieldTextEditingController;
+
               return TextField(
                 textAlign: TextAlign.left,
                 focusNode: fieldFocusNode,
@@ -649,39 +509,41 @@ class _SalesExecutiveDropdownState extends State<SalesExecutiveDropdown> {
                   }
                 },
                 decoration: InputDecoration(
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 0),
+                  contentPadding:
+                      const EdgeInsets.symmetric(horizontal: 12, vertical: 0),
                   border: const OutlineInputBorder(
                     borderRadius: BorderRadius.all(Radius.circular(8)),
                     borderSide: BorderSide.none,
                   ),
-                  hintText: "Select Sales Executive",
+                  hintText: "Select Routes",
                   hintStyle: TextStyle(
-                    color: const Color(0xFF545454),
-                    fontSize: 14,
+                    color: Colors.black,
+                    fontSize: 13,
                     fontFamily: 'Poppins',
-                    fontWeight: FontWeight.w500,
+                    fontWeight: wt400,
                     height: 0,
                   ),
-                  suffixIcon: provider.selectedExecutive.isEmpty
+                  suffixIcon: provider.selectedForStock.isEmpty
                       ? GestureDetector(
-                    onTap: () async {
-                      fieldFocusNode.requestFocus();
-                    },
-                    child: const Icon(Icons.keyboard_arrow_down, color: Color(0xFF545454)),
-                  )
+                          onTap: () => fieldFocusNode.requestFocus(),
+                          child: const Icon(Icons.keyboard_arrow_down,
+                              color: grey5454),
+                        )
                       : GestureDetector(
-                    onTap: () {
-                      provider.selectExecutive('');
-                      fieldTextEditingController.clear();
-                    },
-                    child: const Icon(Icons.clear, size: 19, color: Color(0xFF545454)),
-                  ),
+                          onTap: () {
+                            provider.selectType('');
+                            fieldTextEditingController.clear();
+                          },
+                          child: const Icon(Icons.clear,
+                              size: 19, color: grey5454),
+                        ),
                 ),
-                style: const TextStyle(fontWeight: FontWeight.w400, fontSize: 14),
+                style: TextStyle(fontWeight: wt400, fontSize: 14),
               );
             },
             onSelected: (String selection) {
-              provider.selectExecutive(selection);
+              provider.selectType(selection);
+              provider.setSelectedRouteForReport(selection);
               FocusScope.of(context).unfocus();
             },
             optionsViewBuilder: (BuildContext context,
@@ -695,7 +557,7 @@ class _SalesExecutiveDropdownState extends State<SalesExecutiveDropdown> {
                       borderRadius: BorderRadius.circular(14),
                       color: Colors.white,
                     ),
-                    width: MediaQuery.of(context).size.width - 20,
+                    width: widget.width - 20,
                     height: 200,
                     child: ListView.builder(
                       padding: const EdgeInsets.all(10.0),
@@ -709,13 +571,13 @@ class _SalesExecutiveDropdownState extends State<SalesExecutiveDropdown> {
                           child: Container(
                             color: Colors.white,
                             height: 50,
-                            width: MediaQuery.of(context).size.width - 30,
+                            width: widget.width - 30,
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(option,
-                                    style: const TextStyle(
-                                        fontWeight: FontWeight.w500, color: Color(0xFF545454))),
+                                    style: TextStyle(
+                                        fontWeight: wt500, color: grey5454)),
                                 const SizedBox(height: 10),
                               ],
                             ),
@@ -727,6 +589,214 @@ class _SalesExecutiveDropdownState extends State<SalesExecutiveDropdown> {
                 ),
               );
             },
+          );
+        },
+      ),
+    );
+  }
+}
+
+Widget _buildDatePickerForReport(
+  BuildContext context,
+  DateTime selectedDate,
+  Function(DateTime) onDateSelected,
+) {
+  return Container(
+    decoration: BoxDecoration(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(12.0),
+    ),
+    child:
+        Consumer<DbProviderForStoreOperator>(builder: (context1, value, child) {
+      return InkWell(
+        borderRadius: BorderRadius.circular(12.0),
+        onTap: () =>
+            value.selectDateForReport(context, selectedDate, onDateSelected),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12.0),
+          child: Row(
+            children: [
+              Icon(
+                Icons.calendar_month,
+                color: Color(0xff2C3F9D),
+                size: 24.0,
+              ),
+              const SizedBox(width: 12.0),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const SizedBox(height: 4.0),
+                  Text(
+                    DateFormat('dd MMM yyyy').format(selectedDate),
+                    style: TextStyle(
+                      fontSize: 14.0,
+                      color: Colors.black87,
+                      fontWeight: FontWeight.w400,
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      );
+    }),
+  );
+}
+
+
+class SalesExecutiveDropdown extends StatefulWidget {
+  const SalesExecutiveDropdown({Key? key}) : super(key: key);
+  @override
+  State<SalesExecutiveDropdown> createState() => _SalesExecutiveDropdownState();
+}
+
+class _SalesExecutiveDropdownState extends State<SalesExecutiveDropdown> {
+  final TextEditingController controller = TextEditingController();
+  bool _isInitialized = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _initializeData();
+    });
+  }
+
+  void _initializeData() async {
+    if (_isInitialized) return;
+
+    final dbProvider = Provider.of<DbProviderForStoreOperator>(context, listen: false);
+
+    // Initialize the controller with any existing selected value
+    if (dbProvider.selectedExecutiveForStock.isNotEmpty) {
+      controller.text = dbProvider.selectedExecutiveForStock;
+    }
+
+    setState(() {
+      _isInitialized = true;
+    });
+
+    await dbProvider.fetchSalesExecutives();
+  }
+
+  @override
+  void dispose() {
+    controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Consumer<DbProviderForStoreOperator>(
+        builder: (context, provider, child) {
+          String currentRegion = provider.currentStaffDetails?.staffRegion ?? '';
+          List<StaffDetailsClass> salesExecutives =
+              provider.regionSalesExecutives[currentRegion] ?? [];
+          List<String> executiveNames =
+          salesExecutives.map((exec) => exec.staffName).toList();
+
+          // Debug print to see what values are available
+          print("Available executives: $executiveNames");
+          print("Currently selected: ${provider.selectedExecutiveForStock}");
+
+          if (executiveNames.isEmpty) {
+            return Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(color: Colors.grey.shade300),
+              ),
+              child: DropdownButtonHideUnderline(
+                child: DropdownButton<String>(
+                  hint: Text(
+                    provider.isLoading ? "Loading Sales Executives..." : "No Sales Executives Found",
+                    style: const TextStyle(
+                      color: Color(0xFF545454),
+                      fontSize: 14,
+                      fontFamily: 'Poppins',
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                  icon: const SizedBox.shrink(),
+                  isExpanded: true,
+                  onChanged: null,
+                  items: const [],
+                ),
+              ),
+            );
+          }
+
+          String? selectedValue = provider.selectedExecutiveForStock;
+
+          if (selectedValue.isEmpty && executiveNames.isNotEmpty && !provider.isChangingExecutive) {
+            selectedValue = null;
+          }
+
+          return Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(5),
+            ),
+            child: DropdownButtonHideUnderline(
+              child: DropdownButton<String>(
+                value: executiveNames.contains(selectedValue) ? selectedValue : null,
+                hint: const Text(
+                  "Select Sales Executive",
+                  style: TextStyle(
+                    color: Color(0xFF545454),
+                    fontSize: 14,
+                    fontFamily: 'Poppins',
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+                icon: const Icon(Icons.keyboard_arrow_down, size: 19, color: Color(0xFF545454)),
+                isExpanded: true,
+                style: const TextStyle(
+                  fontWeight: FontWeight.w400,
+                  fontSize: 14,
+                  color: Color(0xFF545454),
+                ),
+                dropdownColor: Colors.white,
+                items: executiveNames.map<DropdownMenuItem<String>>((String value) {
+                  return DropdownMenuItem<String>(
+                    value: value,
+                    child: Text(
+                      value,
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w500,
+                        color: Color(0xFF545454),
+                      ),
+                    ),
+                  );
+                }).toList(),
+                onChanged: (String? newValue) {
+                  if (newValue != null) {
+                    print("Selected executive changed to: $newValue");
+
+
+                    provider.isChangingExecutive = true;
+
+
+                    provider.selectExecutive(newValue);
+
+
+                    controller.text = newValue;
+
+                    Future.delayed(Duration(milliseconds: 100), () {
+                      provider.isChangingExecutive = false;
+                    });
+                  }
+                  FocusScope.of(context).unfocus();
+                },
+              ),
+            ),
           );
         },
       ),

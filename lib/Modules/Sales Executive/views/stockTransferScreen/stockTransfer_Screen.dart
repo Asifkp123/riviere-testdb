@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/Modules/Sales%20Executive/controller/salesExecutiveProvider.dart';
 import 'package:riviere/Modules/Sales%20Executive/views/stockTransferScreen/stockTransferApproved_Screen.dart';
 import 'package:riviere/Modules/Sales%20Executive/views/stockTransferScreen/stockTransferPending_Screen.dart';
 import 'package:riviere/Modules/Sales%20Executive/views/stockTransferScreen/transfer_for_salesexecutives.dart';
@@ -19,16 +20,12 @@ import '../homeScreen/view/informationScreen/information_Screen.dart';
 class StockTransferScreen extends StatelessWidget {
   String addedById;
   String addedByName;
-  String addedByPhone;
-   StockTransferScreen({super.key,required this.addedById,required this.addedByName,required this.addedByPhone});
+  String addedByPhone,region,regionId;
+   StockTransferScreen({super.key,required this.addedById,required this.addedByName,required this.addedByPhone,required this.region,required this.regionId});
 
   @override
   Widget build(BuildContext context) {
-    CustomAlertDialogNewScreen alertDialog = CustomAlertDialogNewScreen();
-    alertDialog.show(
-      context: context,
-      message: "This section will commence only after the successful completion of all tasks and functionalities related to the Store module, ensuring that all required processes are fully implemented and operational",
-    );
+
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     return Scaffold(
@@ -45,9 +42,16 @@ class StockTransferScreen extends StatelessWidget {
                   children: [
                     Expanded(
                       flex: 2,
-                      child: SearchBar_Widget(
-                        length: width / 1.58,
-                        label: "Search",
+                      child:  Consumer2<MainProvider,SalesExecutiveProvider>(
+                          builder: (context588,value,salesExPro,child) {
+                          return SearchBar_Widget(
+                            length: width / 1.58,
+                            label: "Search ",
+                            onChanged: (item){
+                              salesExPro.searchStockList(item,value.currentStockTransferTab);
+                            },
+                          );
+                        }
                       ),
                     ),
                     sizedBoxWT8,
@@ -55,7 +59,8 @@ class StockTransferScreen extends StatelessWidget {
                       flex: 1,
                       child: InkWell(
                         onTap: () {
-                          callNext(TransferForSalesExecutives(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,), context);
+                          callNext(TransferForSalesExecutives(addedByPhone:
+                          addedByPhone,addedById: addedById,addedByName: addedByName,), context);
                         },
                         child: PrimaryButtonWithIcon_Widget(
                           onPressed: () {},
@@ -68,7 +73,7 @@ class StockTransferScreen extends StatelessWidget {
                 ),
               ),
             ),
-            Consumer<MainProvider>(builder: (context, value, child) {
+            Consumer<MainProvider>(builder: (context588, value, child) {
               return Padding(
                 padding:
                     const EdgeInsets.symmetric(horizontal: 32, vertical: 8.0),
@@ -100,17 +105,26 @@ class StockTransferScreen extends StatelessWidget {
                     sizedBoxWT20,
                     Column(
                       children: [
-                        InkWell(
-                          child: Text_Widget(
-                              text: 'Approved',
-                              fontweight: wt500,
-                              fontSize:
-                                  value.currentStockTransferTab == 'Approved'
-                                      ? font22
-                                      : font14),
-                          onTap: () {
-                            value.updateStockTransferTab('Approved');
-                          },
+                        Consumer<SalesExecutiveProvider>(
+                          builder: (context21,salesExPro,child) {
+                            return InkWell(
+                              child: Text_Widget(
+                                  text: 'Approved',
+                                  fontweight: wt500,
+                                  fontSize:
+                                      value.currentStockTransferTab == 'Approved'
+                                          ? font22
+                                          : font14),
+                              onTap: () {
+                                DateTime day=DateTime.now();
+                                DateTime firstDate = DateTime(day.year, day.month, day.day);
+                                DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                                salesExPro.setStockTransferDate(day);
+                                salesExPro.fetchApproveStockTransfer(addedById,firstDate,endDate);
+                                value.updateStockTransferTab('Approved');
+                              },
+                            );
+                          }
                         ),
                         if (value.currentStockTransferTab == 'Approved')
                           Container(
@@ -128,8 +142,8 @@ class StockTransferScreen extends StatelessWidget {
             sizedBoxHT20,
             Consumer<MainProvider>(builder: (context56, value, child) {
               return value.currentStockTransferTab == 'Pending'
-                  ? const StockTransferPending_Screen()
-                  : const StockTransferApproved_Screen();
+                  ? StockTransferPending_Screen(regionId:regionId,region:region,)
+                  :StockTransferApproved_Screen(regionId:regionId,userId:addedById,);
             }),
           ],
         ),

@@ -26,12 +26,13 @@ class BottomNavigation extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final mainProvider = Provider.of<MainProvider>(context);
+    SalesExecutiveHomeScreenProvider salesExHomePro = Provider.of<SalesExecutiveHomeScreenProvider>(context);
     final List<Widget> pages = [
       HomeScreenForSalesExecutive(userId:userId,userName: userName,userPhone: userPhone,region: region,regionId: regionId,),
-      ReportScreen(userId:userId,),
+      ReportScreen(userId:userId, fromWhere: 'SALES_EXECUTIVE',),
       CustomersScreen(userId:userId,userName: userName,userPhone: userPhone,region: region,regionId: regionId),
-      StockTransferScreen(addedByName: userName,addedById: userId,addedByPhone: userPhone,),
-      VehicleStatusScreen(),
+      StockTransferScreen(addedByName: userName,addedById: userId,addedByPhone: userPhone,region: region,regionId: regionId),
+      VehicleStatusScreen(userId:userId,region: region,regionId: regionId),
     ];
 
     return Consumer<SalesExecutiveProvider>(
@@ -82,7 +83,7 @@ class BottomNavigation extends StatelessWidget {
                     elevation: 0,
                     leading: InkWell(
                       onTap: (){
-                        callNext(ProfileScreen(userId: userId, userPhone: userPhone, userName: userName,), context);
+                        callNext(ProfileScreenForSalesExecutive(userId: userId, userPhone: userPhone, userName: userName,), context);
                       },
                       child: const CircleAvatar(
                         radius: 0.1,
@@ -112,59 +113,59 @@ class BottomNavigation extends StatelessWidget {
                       ],
                     ),
                     actions: [
-                      IconButton(
-                        onPressed: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (context) => NotificationforSalesExecutive(),
-                            ),
-                          );
-                        },
-                        icon: Stack(
-                          clipBehavior: Clip.none,
-                          children: [
-                            const Icon(
-                              Icons.notifications_outlined,
-                              color: blue3F9D, // Replace with your blue color
-                              size: 24,
-                            ),
-                            Positioned(
-                              right: -2,
-                              top: -4,
-                              child: Container(
-                                padding: const EdgeInsets.all(2),
-                                decoration: const BoxDecoration(
-                                  color: Colors.red,
-                                  shape: BoxShape.circle,
+                      StreamBuilder<int>(
+                          stream: provider.getUnreadNotificationsCountForSalesExecutive(regionId,provider.selectedRoute),
+                          initialData: 0,
+                          builder: (context47, snapshot) {
+                            int notViewedCount = snapshot.data ?? 0;
+                          return IconButton(
+                            onPressed: () {
+                             callNext(const NotificationforSalesExecutive(), context);
+                             provider.markNotificationsAsViewed(userId);
+                            },
+                            icon: Stack(
+                              clipBehavior: Clip.none,
+                              children: [
+                                const Icon(
+                                  Icons.notifications_outlined,
+                                  color: blue3F9D, // Replace with your blue color
+                                  size: 24,
                                 ),
-                                constraints: const BoxConstraints(
-                                  minWidth: 17,
-                                  minHeight: 17,
-                                ),
-                                child: const Center(
-                                  child: Text(
-                                    '3',
-                                    style: TextStyle(
-                                      color: Colors.white,
-                                      fontSize: 9,
-                                      fontWeight: FontWeight.bold,
+                                if (notViewedCount > 0)
+                                Positioned(
+                                  right: -2,
+                                  top: -4,
+                                  child: Container(
+                                    padding: const EdgeInsets.all(2),
+                                    decoration: const BoxDecoration(
+                                      color: Colors.red,
+                                      shape: BoxShape.circle,
                                     ),
-                                    textAlign: TextAlign.center,
+                                    constraints: const BoxConstraints(
+                                      minWidth: 17,
+                                      minHeight: 17,
+                                    ),
+                                    child:  Center(
+                                      child: Text(
+                                        notViewedCount.toString(),
+                                        style: const TextStyle(
+                                          color: Colors.white,
+                                          fontSize: 9,
+                                          fontWeight: FontWeight.bold,
+                                        ),
+                                        textAlign: TextAlign.center,
+                                      ),
+                                    ),
                                   ),
                                 ),
-                              ),
+                              ],
                             ),
-                          ],
-                        ),
+                          );
+                        }
                       ),
                       IconButton(
                         onPressed: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                                builder: (context) =>  Information_Screen()),
-                          );
+                          callNext(Information_Screen(), context);
                         },
                         icon: const Icon(
                           Icons.info_outline,
@@ -201,6 +202,7 @@ class BottomNavigation extends StatelessWidget {
                                             DateTime firstDate = DateTime(day.year, day.month, day.day);
                                             DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
                                             value.fetchEnquiries(userId,"SAVED",regionId,value.salesExecutiveRouteList[index],firstDate,endDate);
+
                                           }else{
                                             value.clearCustomerSearch();
                                             mainPro.updateCustomersScreenTab('My Referrals');
@@ -264,7 +266,7 @@ class BottomNavigation extends StatelessWidget {
             ),
             bottomNavigationBar: Container(
               width: 410,
-              height: 70,
+              height: 80,
               decoration: BoxDecoration(
                 color: blue3F9D,
                 boxShadow: [
@@ -284,7 +286,15 @@ class BottomNavigation extends StatelessWidget {
                       mainPro.onItemTapped(index);
                       switch(index){
                         case 0:
+                          mainPro.updateTabHome('Enquiries');
                           saleExPro.clearCalenderController();
+                          saleExPro.fetchNotificationForSalesExecutive(regionId,saleExPro.selectedRoute);
+                          provider.datePickerController.text= DateFormat('dd-MM-yyyy').format(DateTime.now());
+                          DateTime day = DateTime.now();
+                          DateTime firstDate = DateTime(day.year, day.month, day.day);
+                          DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                          saleExPro.fetchEnquiries(userId,"SAVED",regionId,saleExPro.salesExecutiveRouteList[saleExPro.selectedHomeRouteIndex],firstDate,endDate);
+
                           break;
                           case 1:
                             saleExHomePro.notifyDateCt();
@@ -293,6 +303,7 @@ class BottomNavigation extends StatelessWidget {
                             DateTime day=DateTime.now();
                             DateTime firstDate = DateTime(day.year, day.month, day.day);
                             DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                            salesExHomePro.datePickerDashBoardController.text=DateFormat('dd-MM-yyyy').format(day);
                             saleExPro.fetchSalesReportForSalesExecutive(userId,firstDate,endDate);
                           break;
                           case 2:
@@ -300,8 +311,13 @@ class BottomNavigation extends StatelessWidget {
                             saleExPro.searchAllCustomersList.clear();
                             // saleExPro.fetchCustomers("Referral",userId,saleExPro.selectedRoute);
                         case 3:
-                          // saleExPro.fetchStockTransfer();
+                          mainPro.updateStockTransferTab('Pending');
+                          saleExPro.fetchStockTransfer();
                           break;
+                          case 4:
+                          saleExPro.getDamageData();
+                          saleExPro. fetchVehicleStatus(userId);
+                          saleExPro.fetchUnderExecutives();
                           break;
                         default:
                           break;
@@ -374,7 +390,7 @@ class BottomNavigation extends StatelessWidget {
                           child: Image.asset(
                               scale: 2.5, 'assets/icons/vehicleStatus_icon.png'),
                         ),
-                        label: 'Vehicle Status',
+                        label: 'Current Status',
                       ),
                     ],
                   );

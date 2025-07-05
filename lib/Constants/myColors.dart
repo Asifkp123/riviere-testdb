@@ -10,6 +10,7 @@ const black1616 = Color(0xff161616);
 const black454F = Color(0xff49454F);
 const black1B1F = Color(0xff1C1B1F);
 const black5454 = Color(0xff545454);
+const black3333 = Color(0xff333333);
 const black4D= Color(0xff4D4D4D);
 const whiteFFFF = Colors.white;
 const whiteop2FF = Color(0x44FFFFFF);
@@ -204,4 +205,21 @@ const green00B315 = Color(0xff00B315);
 const greenF5E9 = Color(0xffE5F5E9);
 const green9E2D = Color(0xff009E2D);
 const green00A82A = Color(0xff00A82A);
+const Color clr818181 = Color(0xFF818181);
+const Color clr34c759 = Color(0xFF34C759);
 
+
+
+
+
+
+
+
+
+
+
+const clF2F2F2 =Color(0xFFF2F2F2);
+const cl000000 =Color(0xFF000000);
+const clFFFFFF =Color(0xFFFFFFFF);
+const clB4B4B4 =Color(0xFFB4B4B4);
+const cl3333 =Color(0xFF333333);

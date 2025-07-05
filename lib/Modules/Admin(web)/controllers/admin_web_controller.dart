@@ -1,17 +1,484 @@
+
+import 'package:cloud_firestore/cloud_firestore.dart';
+
+import 'package:excel/excel.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/widgets.dart';
+import 'package:universal_html/html.dart' as html;
+
+import 'package:intl/intl.dart';
 import 'package:month_picker_dialog/month_picker_dialog.dart';
 
+import 'package:provider/provider.dart';
+import 'package:riviere/Modules/Admin(web)/controllers/pagination_provider.dart';
+import 'package:universal_html/html.dart';
+
 import '../../../Constants/myColors.dart';
+import '../../Sales Executive/models/EnquiryModel.dart';
+import '../widgets/filter_buttons_for_admin.dart';
 
 class AdminWebProvider with ChangeNotifier {
+
   String _selectedCategoryyy = "Inventory In";
 
   String get selectedCategoryy => _selectedCategoryyy;
 
+
   void setSelectedCategory(String category) {
     _selectedCategoryyy = category;
     notifyListeners();
+  }
+  bool isenquiryListLoading=false;
+  enquiryListLoaderOn(){
+    isenquiryListLoading=true;
+    notifyListeners();
+  }
+  enquiryListLoaderOff(){
+    isenquiryListLoading=false;
+    notifyListeners();
+  }
+
+  List<EnquiryModel> enquiriesList = [];
+  List<EnquiryModel> filterEnquiriesList = [];
+  List<EnquiryModel> followedUpEnquiriesList = [];
+  String selectedCityRegion = 'All';
+  int enquiryStatusCount = 0;
+  DateTime? fromEnquiryDate;
+  DateTime? toEnquiryDate;
+  final FirebaseFirestore db = FirebaseFirestore.instance;
+
+  String get selectedCity => selectedCityRegion;
+  List<String> executiveList = [];
+
+  Future<void> fetchExecutivesByRegion(String region,String role) async {
+    var query = FirebaseFirestore.instance
+        .collection('STAFF_DETAILS')
+        .where('STAFF_JOB_ROLE', isEqualTo: role);
+
+    if (region.isNotEmpty && region.toLowerCase() != 'all') {
+      query = query.where('STAFF_REGION', isEqualTo: region);
+    }
+
+    final snapshot = await query.get();
+    executiveList = snapshot.docs.map((doc) => doc['STAFF_NAME'] as String).toList();
+    notifyListeners();
+  }
+
+  List<String> getExecutivesByRegion() {
+    return executiveList; // ✅ synchronous access
+  }
+
+  void setSelectedCity(String city) {
+
+  print('Selected city: $city');
+  selectedCityRegion = city;
+
+  fetchEnquiries(
+  'SAVED',
+   fromEnquiryDate ??  DateTime.now().subtract(Duration(hours: DateTime.now().hour, minutes: DateTime.now().minute, seconds: DateTime.now().second)),
+    toEnquiryDate ?? DateTime.now(),
+
+  );
+  notifyListeners();
+  // fetchExecutivesByRegion(selectedCityRegion);
+
+  }
+  String? selectedEnquiryBy;
+  String? selectedExecutiveName;
+
+  void setSelectedEnquiryBy(String? value) {
+    selectedEnquiryBy = value;
+    notifyListeners();
+  }
+
+  void setSelectedExecutiveName(String? value) {
+    selectedExecutiveName = value;
+    notifyListeners();
+  }
+  String? selectedRoute;
+
+  void setSelectedRoute(String? val) {
+    selectedRoute = val;
+    notifyListeners();
+  }
+  List<AdminEnquiryModel> getFilteredEnquiries() {
+    print('Selected city: $selectedCityRegion'); // Debug print
+    if (selectedCityRegion == null || selectedCityRegion == 'All') {
+      return List<AdminEnquiryModel>.from(adminenquiriesList);
+    }
+    print(selectedCityRegion + "testtttdtstdstdtdtdtdt");
+    return adminenquiriesList
+        .where((enquiry) =>
+    enquiry.region?.toLowerCase() == selectedCityRegion.toLowerCase())
+        .toList();
+
+  }
+  void refresh(BuildContext context) {
+    selectedEnquiryBy = null;
+    selectedExecutiveName = null;
+    selectedRoute = null;
+    selectedCityRegion='All';
+    fromEnquiryDate = null;
+    toEnquiryDate = null;
+    searchController.clear();
+    fetchEnquiries(
+      'SAVED',
+      DateTime.now().subtract(Duration(hours: DateTime.now().hour, minutes: DateTime.now().minute, seconds: DateTime.now().second)),
+      DateTime.now(),
+    );
+    print('Refreshing with selectedCityRegion: $selectedCityRegion');
+    notifyListeners();
+
+
+  }
+  void performSearch({
+    required BuildContext context,
+    required DateTime fromDate,
+    required DateTime toDate,
+    String? selectedRoute,
+    String? enquiryBy,
+    String? executiveName,
+  }) {
+    // Step 1: Filter the main list based on selected conditions
+    final filteredList = adminenquiriesList.where((enquiry) {
+      final matchesRoute = selectedRoute == null || selectedRoute.isEmpty || enquiry.route == selectedRoute;
+      final matchesEnquiryBy = enquiryBy == null || enquiryBy.isEmpty || enquiry.addedType == enquiryBy;
+      final matchesExecutiveName = executiveName == null || executiveName.isEmpty || enquiry.addedBy == executiveName;
+      final enquiryDate = enquiry.enquiryDate;
+      final matchesDate = enquiryDate.isAfter(fromDate.subtract(const Duration(days: 1))) &&
+          enquiryDate.isBefore(toDate.add(const Duration(days: 1)));
+
+      print('Checking Enquiry:');
+      print('  Route Match: ${matchesRoute ? "✔" : "✘"} (Selected: $selectedRoute, Found: ${enquiry.route})');
+      print('  Enquiry By Match: ${matchesEnquiryBy ? "✔" : "✘"} (Selected: $enquiryBy, Found: ${enquiry.addedType})');
+      print('  Executive Match: ${matchesExecutiveName ? "✔" : "✘"} (Selected: $executiveName, Found: ${enquiry.salesman})');
+
+      return matchesRoute && matchesEnquiryBy && matchesExecutiveName && matchesDate;
+    }).toList();
+
+    // Step 2: Print how many matched
+    print('Filtered Enquiries Count: ${filteredList.length}');
+
+    // Step 3: Set the filtered list for UI display
+    setFilteredEnquiries(filteredList);
+  }
+
+  void setFilteredEnquiries(List<AdminEnquiryModel> filteredList) {
+    filteradminEnquiriesList = filteredList;
+    notifyListeners();
+  }
+  Future<void> downloadFilteredEnquiriesAsExcel() async {
+    final excel = Excel.createExcel(); // Create without default sheet
+    final customSheet = excel['Sheet1'];
+
+    // Title row
+    customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 0)).value = 'Enquiry Details Report';
+
+    // Date filter row
+    customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 1)).value =
+    'Date Range: ${fromEnquiryDate != null
+        ? '${DateFormat('dd/MM/yyyy').format(fromEnquiryDate!)} - ${DateFormat('dd/MM/yyyy').format(toEnquiryDate!)}'
+        : 'All Dates'}';
+
+    // Header row
+    final headers = [
+      'Date',
+      'Customer Name',
+      'Mobile Number',
+      'Region',
+      'Route',
+      'Enquiry Added By',
+      'Building Name',
+      'Building No',
+      'Floor No',
+      'Room No'
+    ];
+    for (var i = 0; i < headers.length; i++) {
+      customSheet.cell(CellIndex.indexByColumnRow(columnIndex: i, rowIndex: 3)).value = headers[i];
+    }
+
+    // Data rows
+    var row = 4;
+    for (var settlement in filterEnquiriesList) {
+      customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: row)).value =
+          DateFormat('dd/MM/yyyy').format(settlement.enquiryDate);
+      customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: row)).value = settlement.customerName;
+      customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row)).value = settlement.customerPhone;
+      customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 3, rowIndex: row)).value = settlement.region;
+      customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 4, rowIndex: row)).value = settlement.route;
+      customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 5, rowIndex: row)).value = settlement.addedBy;
+      customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 6, rowIndex: row)).value = settlement.buildingName;
+      customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 7, rowIndex: row)).value = settlement.buildingNumber;
+      customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 8, rowIndex: row)).value = settlement.floor;
+      customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 9, rowIndex: row)).value = settlement.roomNumber;
+      row++;
+    }
+
+    try {
+      final bytes = excel.save();
+      if (kIsWeb && bytes != null) {
+        final blob = html.Blob([bytes], 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+        final url = html.Url.createObjectUrlFromBlob(blob);
+        final anchor = html.AnchorElement(href: url)
+          ..setAttribute("download", "enquiry_report.xlsx")
+          ..click();
+        html.Url.revokeObjectUrl(url);
+      } else if (bytes != null) {
+        // Handle non-web platforms (e.g., save to local storage or share)
+        // Example: await File('enquiry_report.xlsx').writeAsBytes(bytes);
+      }
+    } catch (e) {
+      print('Error generating Excel: $e');
+      // Optionally notify user of the error (e.g., via a snackbar or dialog)
+    }
+  }
+  TextEditingController searchController = TextEditingController();
+  void searchEnquiries(String query) {
+    print('Searching for: $query');
+    if (query.isEmpty) {
+      // If search query is empty, restore the original list
+      filteradminEnquiriesList = List<AdminEnquiryModel>.from(adminenquiriesList);
+      print('Restored original list with ${filteradminEnquiriesList.length} items');
+    } else {
+      // Filter the list based on the query
+      filteradminEnquiriesList = adminenquiriesList.where((enquiry) {
+        final customerName = enquiry.customerName?.toLowerCase() ?? '';
+        // Join customerPhone list into a single string for searching
+        final customerPhone = enquiry.customerPhone?.join(' ')?.toLowerCase() ?? '';
+        final buildingName = enquiry.buildingName?.toLowerCase() ?? '';
+        final queryLower = query.toLowerCase();
+
+        return customerName.contains(queryLower) ||
+            customerPhone.contains(queryLower) ||
+            buildingName.contains(queryLower);
+      }).toList();
+      print('Filtered list to ${filteradminEnquiriesList.length} items for query: $query');
+    }
+    notifyListeners(); // Update the UI
+  }
+  List<AdminEnquiryModel> adminenquiriesList = [];
+  List<AdminEnquiryModel> filteradminEnquiriesList = [];
+  List<AdminEnquiryModel> followedUpadminEnquiriesList = [];
+  static List<String> _parseStringList(dynamic value) {
+    if (value == null) return [];
+    if (value is List) {
+      return value.map((e) => _parseString(e as String? ?? '')).toList();
+    }
+    if (value is String) {
+      return [value];
+    }
+    return [_parseString(value)];
+  }
+  static String _parseString(dynamic value) {
+    if (value == null) return '';
+    if (value is String) return value;
+    if (value is int || value is double) return value.toString();
+    return value.toString();
+  }
+  Future<void> fetchEnquiries(String enquiryStatus, DateTime startDate, DateTime endDate) async {
+    print('fetchEnquiries called with status: $enquiryStatus, startDate: $startDate, endDate: $endDate, selectedCityRegion: $selectedCityRegion');
+
+    enquiryListLoaderOn();
+    print('Loader turned ON');
+
+    filteradminEnquiriesList.clear();
+    adminenquiriesList.clear();
+    enquiryStatusCount = 0;
+    print('Cleared enquiriesList, filterEnquiriesList, and reset enquiryStatusCount');
+
+    Query query; // Declare query outside the switch statement
+    print('Building Firestore query for status: $enquiryStatus');
+    switch (enquiryStatus) {
+      case "FOLLOW_UP":
+        query = db
+            .collection("ENQUIRIES")
+            .where("ENQUIRY_STATUS", whereIn: ['SAVED', 'FOLLOW_UP'])
+            .where("FOLLOW_UP_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("FOLLOW_UP_DATE", isLessThanOrEqualTo: endDate);
+        break;
+      case "SAVED":
+        query = db
+            .collection("ENQUIRIES")
+            .where("ENQUIRY_STATUS", whereIn: ['SAVED', 'FOLLOW_UP'])
+            .where("ENQUIRY_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ENQUIRY_DATE", isLessThanOrEqualTo: endDate);
+        break;
+      case "CUSTOMERS":
+        query = db
+            .collection("CUSTOMERS")
+            .where("ENQUIRY_STATUS", isEqualTo: 'SALE')
+            .where("ENQUIRY_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ENQUIRY_DATE", isLessThanOrEqualTo: endDate);
+        break;
+      default:
+        query = db
+            .collection("ENQUIRIES")
+            .where("ENQUIRY_STATUS", isEqualTo: "SALE")
+            .where("SALE_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("SALE_DATE", isLessThanOrEqualTo: endDate);
+        break;
+    }
+
+    // Apply region filter if not 'All'
+    if (selectedCityRegion != 'All') {
+      query = query.where("REGION", isEqualTo: selectedCityRegion);
+    }
+
+    try {
+      QuerySnapshot querySnapshot = await query.orderBy("FOLLOW_UP_DATE", descending: true).get();
+      print('Fetched enquiries: ${querySnapshot.docs.length} documents');
+
+      if (querySnapshot.docs.isNotEmpty) {
+        print('Processing ${querySnapshot.docs.length} documents');
+        for (var element in querySnapshot.docs) {
+          Map<String, dynamic> map = element.data() as Map<String, dynamic>;
+          DateTime enquiryDate = DateTime.now();
+          DateTime followUpDate = DateTime.now();
+          if (map['ENQUIRY_DATE'] != null) {
+            Timestamp timestamp = map['ENQUIRY_DATE'];
+            enquiryDate = timestamp.toDate();
+            print('Parsed ENQUIRY_DATE for doc ${element.id}: $enquiryDate');
+          }
+          if (map['FOLLOW_UP_DATE'] != null) {
+            Timestamp timestamp = map['FOLLOW_UP_DATE'];
+            followUpDate = timestamp.toDate();
+            print('Parsed FOLLOW_UP_DATE for doc ${element.id}: $followUpDate');
+          }
+          int bottleCount = 0;
+          if (enquiryStatus == "CUSTOMERS" || enquiryStatus == "SALE") {
+            bottleCount = map["DSR_BOTTLES"] ?? 0;
+            print('Set bottleCount for ${element.id} (CUSTOMERS/SALE): $bottleCount');
+          } else {
+            bottleCount = map["REQUIRED_BOTTLES"] ?? 0;
+            print('Set bottleCount for ${element.id} (non-CUSTOMERS/SALE): $bottleCount');
+          }
+          // Debug customerPhone
+          dynamic phoneData = map["CUSTOMER_PHONE"];
+          print('Raw customerPhone data for doc ${element.id}: $phoneData, Type: ${phoneData.runtimeType}');
+          List<String> customerPhone = _parseStringList(phoneData) ?? [];
+          print('Parsed customerPhone for doc ${element.id}: $customerPhone');
+
+          adminenquiriesList.add(AdminEnquiryModel(
+            element.id,
+            map["CUSTOMER_CATEGORY"] ?? "",
+            map["BUILDING_NAME"] ?? "",
+            map["BUILDING_ID"] ?? "",
+            map["CUSTOMER_NAME"] ?? "",
+            customerPhone, // Use the parsed list
+            map["CUSTOMER_ID"] ?? "",
+            map["ROUTE_NUMBER"] ?? "",
+            map["BUILDING_NUMBER"] ?? "",
+            map["DND_STATUS"] ?? "",
+            map["RECENTLY_ADDED"] ?? "",
+            map["VACATION_STATUS"] ?? "",
+            map["ENQUIRY_STATUS"] ?? '',
+            map["FOLLOWUP_STATUS"] ?? '',
+            map["ROOM_NUMBER"] ?? '',
+            map["FLOOR"] ?? '',
+            bottleCount,
+            map["DSR_BOTTLES"] ?? 0,
+            map["CUSTOMER_PRICE"] ?? 0,
+            enquiryDate,
+            followUpDate,
+            map["WHATSAPP_NUMBER"] ?? "",
+            map["DELIVERY_DAY"] ?? "",
+            map["EMAIL_ID"] ?? "",
+            map["LOCATION"] ?? "",
+            map["STREET_NAME"] ?? "",
+            map["MAIN_ROAD"] ?? "",
+            map["ADDED_BY_NAME"] ?? "",
+            "",
+            map["LATITUDE"] ?? "",
+            map["LONGITUDE"] ?? "",
+            map["ADDED_ADMIN_TYPE"] ?? "",
+            map["REGION"] ?? "",
+            map["LAND_MARK"] ?? "",
+            map["ADDED_BY_NAME"] ?? "",
+            map["REMARKS"] ?? "",map['CUSTOMER_STATUS']??""
+          ));
+          print('Added EnquiryModel for doc ${element.id} to enquiriesList');
+          print('REGION for doc ${element.id}: ${map["REGION"]}');
+        }
+
+        if (enquiryStatus == "FOLLOW_UP") {
+          filteradminEnquiriesList = adminenquiriesList.where((element) => element.followUpStatus == "NOT_VIEWED").toSet().toList();
+          followedUpadminEnquiriesList = adminenquiriesList.where((element) => element.followUpStatus == "VIEWED").toSet().toList();
+          print('Filtered FOLLOW_UP: ${filteradminEnquiriesList.length} NOT_VIEWED, ${followedUpadminEnquiriesList.length} VIEWED');
+        } else {
+          filteradminEnquiriesList = List<AdminEnquiryModel>.from(adminenquiriesList);
+          print('Copied ${filteradminEnquiriesList.length} items to filterEnquiriesList');
+        }
+        enquiryListLoaderOff();
+        print('Loader turned OFF');
+        notifyListeners();
+      } else {
+        print('No documents found for query');
+        filteradminEnquiriesList.clear();
+        adminenquiriesList.clear();
+        enquiryListLoaderOff();
+        print('Cleared lists and turned loader OFF');
+        notifyListeners();
+      }
+    } catch (e) {
+      print('Error fetching enquiries: $e');
+      filteradminEnquiriesList.clear();
+      adminenquiriesList.clear();
+      enquiryListLoaderOff();
+      notifyListeners();
+    }
+  }
+
+  // Add methods to manage fromDate and toDate
+  void selectFromDate(BuildContext context) async {
+    DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: fromEnquiryDate ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime.now(),
+    );
+    if (picked != null) {
+      // Normalize picked date to start of day
+      picked = DateTime(picked.year, picked.month, picked.day);
+      if (toEnquiryDate != null && picked.isAfter(toEnquiryDate!)) {
+        // ScaffoldMessenger.of(context).showSnackBar(
+        //   const SnackBar(content: Text('From date cannot be after To date')),
+        // );
+        return;
+      }
+      fromEnquiryDate = picked;
+      notifyListeners();
+      fetchEnquiries(
+        'SAVED',
+        fromEnquiryDate!,
+        toEnquiryDate ?? DateTime.now(),
+      );
+    }
+  }
+
+  void selectToDate(BuildContext context) async {
+    DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: toEnquiryDate ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime.now(),
+    );
+    if (picked != null) {
+      // Normalize picked date to end of day
+      picked = DateTime(picked.year, picked.month, picked.day, 23, 59, 59);
+      if (fromEnquiryDate != null && picked.isBefore(fromEnquiryDate!)) {
+        // ScaffoldMessenger.of(context).showSnackBar(
+        //    SnackBar(content: Text('To date cannot be before From date')),
+        // );
+        return;
+      }
+      toEnquiryDate = picked;
+      notifyListeners();
+      fetchEnquiries(
+        'SAVED',
+        fromEnquiryDate ?? DateTime.now(),
+        toEnquiryDate!,
+      );
+    }
   }
 
   ///tabbar
@@ -239,9 +706,11 @@ class AdminWebProvider with ChangeNotifier {
 
   String get selectedFilter => _selectedFilter;
 
-  void setSelectedFilter(String filter) {
-    _selectedFilter = filter;
+  void setSelectedFilter(String region) {
+    print("DEBUG: Setting selected filter to: $region, previous: $_selectedFilter");
+    _selectedFilter = region;
     notifyListeners();
+    print("DEBUG: notifyListeners called for filter: $_selectedFilter");
   }
 
   String _selectedAccessoriesFilter = 'Hot & Cool Dispenser';
@@ -524,4 +993,6 @@ class AdminProviderTwo with ChangeNotifier {
     _selectedCallLoggTabCategory = category;
     notifyListeners();
   }
+
+
 }

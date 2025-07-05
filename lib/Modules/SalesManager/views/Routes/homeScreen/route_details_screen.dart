@@ -1,22 +1,34 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/Modules/Admin(web)/models/adminModels.dart';
 import 'package:riviere/Modules/SalesManager/controllers/Route_Controllers.dart';
+import 'package:riviere/Modules/SalesManager/views/Routes/buidingWidget.dart';
 import 'package:riviere/Modules/SalesManager/views/Routes/homeScreen/sale_executive_for_route.dart';
 import 'package:riviere/Modules/SalesManager/views/Routes/homeScreen/StatisticsView/salesman_for_Route.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/secondaryButton_Widget.dart';
 import 'package:riviere/Widgets/calendarWidgets/horizontalCalender_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../../../../../Constants/fontSize.dart';
 import '../../../../../Constants/fontWeights.dart';
+import '../../../../../Constants/progressBarWithLabel_screen.dart';
 import '../../../../../Providers/MainProvider.dart';
 import '../../../../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../../../../Widgets/textWidget/dropDownButton_Widget.dart';
+import '../../../../Salesman/views/homeScreen/widgets/orderCardLIst.dart';
+// import '../../../../Salesman/views/homeScreen/widgets/salesmanSalesBuildings.dart';
+import '../../../controllers/Salesman/salesmanController_SalesManager.dart';
+import '../../../controllers/salesManager/salesManagerMainProvider.dart';
+import '../../../controllers/salesmanager_Home_Screen_Controller.dart';
+import '../../SalesManScreen/Views/SalesmanWithThreeTab.dart';
 import '../../SalesManScreen/Widgets/pendingdetailsCard_widget.dart';
+import '../../serviceAgreement/serviceAgreementForSalesManager.dart';
 import '../add_sales_executive.dart';
 import '../Addsalesman_FoRoute.dart';
 import '../BuildingSettings.dart';
@@ -27,11 +39,35 @@ class RouteDetailsScreen extends StatelessWidget {
   String addedById;
   String addedByName;
   String addedByPhone;
-   RouteDetailsScreen({super.key,required this.addedById,required this.addedByName,required this.addedByPhone});
+  String addedRegion;
+  String routeNumber;
+  String regionId;
+  RouteDetailsScreen({
+    super.key,required this.addedById,
+    required this.addedByName,
+    required this.addedByPhone,
+    required this.addedRegion,
+    required this.routeNumber,
+    required this.regionId,
+  });
 
   @override
 
   Widget build(BuildContext context) {
+    List<String> productType = [
+      'Customers',
+      'Bottles',
+      'PhoneOrders',
+      // 'PetBottles'
+    ];
+    List<String> listItems = [
+      "assets/images/user-group.png",
+      "assets/images/waterbottle.png",
+      "assets/images/orderbox.png",
+      // "assets/images/petBottle.png"
+    ];
+    var width = MediaQuery.of(context).size.width;
+    final managerProvider = Provider.of<SalesManagerMainProvider>(context, listen: false);
     return Scaffold(
       backgroundColor: whiteF4F4,
       appBar: const Appbar_Widget(
@@ -58,36 +94,263 @@ class RouteDetailsScreen extends StatelessWidget {
                   child: _buildStatusLegend(),
                   bottomPadding: 10,
                 ),
-                _buildOptimizedSection(
-                  child: _buildProgressBarsColumn(context),
-                  bottomPadding: 10,
+
+                /// Progress bar ...........................................
+
+                Consumer<SalesManagerMainProvider>(
+                    builder: (context58, provider, child) {
+                      return Container(
+                        width: width,
+                        padding:  EdgeInsets.symmetric(
+                            horizontal: 8, vertical: 10),
+                        decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(6),
+                            color: whiteFFFF),
+                        child: Row(
+                          children: [
+                            SizedBox(
+                              width: 53,
+                              child: Column(
+                                children: [
+                                  Image.asset(
+                                    color:blue2C3F,
+                                    "assets/images/buildings.png", scale:3.9,),
+                                  const SizedBox(height: 3,),
+                                  Text('Building',
+                                    style: GoogleFonts.inter(
+                                      color: grey5454,
+                                      fontWeight: FontWeight.w500,
+                                      fontSize: 7.34,
+                                    ),
+                                    maxLines: 1,
+                                  ),
+                                ],
+                              )
+                              ,
+                            ),
+                            const SizedBox(
+                              width: 10,
+                            ),
+                            MultiSegmentLinearIndicatorCustom(
+                              width: MediaQuery.of(context).size.width * .56,
+                              lineHeight: 22.0,
+                              barRadius: const Radius.circular(4.0),
+                              animation: true,
+                              animationDuration: 1000,
+                              curve: Curves.easeInOut,
+                              animateFromLastPercent: false,
+                              segments: [
+                                SegmentLinearIndicatorCustom(percent:provider.totalDeliveredBuilding/100.toDouble(), color: green34C7, originalCount: provider.totalDeliveredBuilding.toDouble()),
+                                SegmentLinearIndicatorCustom(percent:provider.totalPendingBuilding/100.toDouble(), color: blue32AD, originalCount:provider.totalPendingBuilding.toDouble()),
+                              ],
+                            ),
+
+                            const SizedBox(
+                              width: 5,
+                            ),
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 8, vertical: 5),
+                              decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(5),
+                                  color: blueDBF3),
+                              child: Text(provider.totalBuildings.toString(),
+                                  style: GoogleFonts.inter(
+                                    color: black1111,
+                                    fontWeight: FontWeight.w500,
+                                    fontSize: 12,
+                                  )),
+                            )
+                          ],
+                        ),
+                      );
+                    }
                 ),
-                _buildOptimizedSection(
-                  child: _buildRowContainers(),
-                  bottomPadding: 20,
+                sizedBoxHT10,
+                Consumer<SalesManagerMainProvider>(
+                  builder: (context58, provider, child) {
+                    return provider.pendingProgressItems.isNotEmpty&&provider.cancelledProgressItems.isNotEmpty&&provider.deliveredProgressItems.isNotEmpty?
+                    ListView.separated(
+                      separatorBuilder: (BuildContext context58, int index) {
+                        return const SizedBox(
+                          height: 10,
+                        );
+                      },
+                      itemCount: productType.length,
+                      shrinkWrap: true,
+                      physics: const NeverScrollableScrollPhysics(),
+                      itemBuilder: (context58, index) {
+                        return Container(
+                          width: width,
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 8, vertical: 10),
+                          decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(6),
+                              color: whiteFFFF),
+                          child: Row(
+                            children: [
+                              SizedBox(
+                                width: 53,
+                                child: Column(
+                                  children: [
+                                    Image.asset(
+                                      color:blue2C3F,
+                                      listItems[index], scale:3.9,),
+                                    const SizedBox(height: 3,),
+                                    Text(productType[index],
+                                      style: GoogleFonts.inter(
+                                        color: grey5454,
+                                        fontWeight: FontWeight.w500,
+                                        fontSize: 7.34,
+                                      ),
+                                      maxLines: 1,
+                                    ),
+                                  ],
+                                )
+                                ,
+                              ),
+                              const SizedBox(
+                                width: 10,
+                              ),
+                              MultiSegmentLinearIndicatorCustom(
+                                width: MediaQuery.of(context).size.width * .56,
+                                lineHeight: 22.0,
+                                barRadius: const Radius.circular(4.0),
+                                animation: true,
+                                animationDuration: 1000,
+                                curve: Curves.easeInOut,
+                                animateFromLastPercent: false,
+                                segments: [
+                                  SegmentLinearIndicatorCustom(percent:provider.deliveredProgressItems[index]/100.toDouble(), color: green34C7, originalCount: provider.deliveredProgressItems[index].toDouble()),
+                                  SegmentLinearIndicatorCustom(percent:provider.cancelledProgressItems[index]/100.toDouble(), color: Colors.red.shade400, originalCount: provider.cancelledProgressItems[index].toDouble()),
+                                  SegmentLinearIndicatorCustom(percent:provider.pendingProgressItems[index]/100.toDouble(), color: blue32AD, originalCount: provider.pendingProgressItems[index].toDouble()),
+                                ],
+                              ),
+
+                              const SizedBox(
+                                width: 5,
+                              ),
+                              Container(
+                                // height: 10,
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 8, vertical: 5),
+                                decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(5),
+                                    color: blueDBF3),
+                                child: Text(provider.totalProgressItems[index].toString(),
+                                    style: GoogleFonts.inter(
+                                      color: black1111,
+                                      fontWeight: FontWeight.w500,
+                                      fontSize: 12,
+                                    )),
+                              )
+                            ],
+                          ),
+                        );
+                      },
+                    ): Image.asset('assets/loading.gif', scale: 4.5,);
+                  },
                 ),
+
+
+
+
+                 // Service Agreement ...
+
+                 sizedBoxHT10,
+                InkWell(
+                  onTap: () async{
+                    print("Route Number for clik : $routeNumber");
+                    final managerProviderServive = Provider.of<SalesManagerHomeScreenProvider>(context, listen: false);
+                    await managerProviderServive.fetchServiceAgreementsForSalesMan(
+                        DateTime.now(),
+                        routeNumber,
+                        agreementType: "NEW"
+                    );
+
+                    print("Data count: ${managerProviderServive.serviceAgreementsBySalesMan.length}");
+                    callNext(ServiceAgreementScreenForSalesManager(route:routeNumber,
+                      userId: addedById,userName: addedByName,userPhone: addedByPhone,staffId: '',), context);
+                  },
+                  child: Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 13),
+                    decoration: BoxDecoration(
+                      color: whiteFFFF,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        Image.asset(
+                          "assets/images/agreement.png",
+                          scale: 3.6,
+                        ),
+                        const SizedBox(width: 7),
+                        Consumer<SalesManagerHomeScreenProvider>(
+                          builder: (context1,value,child) {
+                            return Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                mainAxisAlignment: MainAxisAlignment.center, // Center vertically
+                                children: [
+                                  Text(
+                                    value.serviceAgreementsCount.toString(),
+                                    style: GoogleFonts.inter(
+                                      color: black1111,
+                                      fontWeight: FontWeight.w600,
+                                      fontSize: 16,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    "Service Agreements",
+                                    style: GoogleFonts.inter(
+                                      color: grey5454,
+                                      fontWeight: FontWeight.w500,
+                                      fontSize: 9,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            );
+                          }
+                        ),
+                        Icon(Icons.arrow_forward_ios, size: 14, color: grey5454), // Moved outside Column
+                      ],
+                    ),
+                  ),
+                ),
+
+
+                // managerProvider.executivesForRoute.isEmpty?
+                // SizedBox():
                 _buildSectionWithHeader(
                   title: 'Sales Executives',
                   onAddTap: () => callNext(AddSalesExecutive(), context),
                   child: _buildSalesExecutiveContent(context),
                 ),
+                // managerProvider.salesMenForRoute.isEmpty?
+                // SizedBox():
                 _buildSectionWithHeader(
                   title: 'Salesman',
                   onAddTap: () => callNext(AddSalesmanScreen(), context),
                   child: _buildSalesmanContent(context),
                 ),
+                // managerProvider.driverForRoute.isEmpty?
+                //     SizedBox():
                 _buildSectionWithHeader(
                   title: 'Driver',
                   onAddTap: () => callNext(AddDriverForRoute(), context),
-                  child: _buildDriverContent(context),
+                  child: _buildDriverContent(context,),
                 ),
                 sizedBoxHT10,
                 _buildBuildingTitleHeader(
                     title: 'Buildings',
-                    onTap: () { callNext(const BuildingSettings(), context); }
+                    onTap: () { callNext( BuildingSettings(), context); }
                 ),
                 sizedBoxHT20,
-                _buildBuildingContainers(context),
+                BuildingWithFloorsCardList(addedByPhone: '',addedById: '',addedByName: '',region: addedRegion,regionId: '',),
                 sizedBoxHT10,
               ]),
             ),
@@ -148,38 +411,38 @@ class RouteDetailsScreen extends StatelessWidget {
   }
 
   Widget _buildSalesExecutiveContent(BuildContext context) {
-    List<List<String>> routeNumbersList = [
-      ["102", "110", "111"],
-      ["202", "210", "211"],
-      ["302", "310", "311"],
+    final managerProvider = Provider.of<SalesManagerMainProvider>(context);
 
-    ];
-    List<String> personNames = [
-      'Arif Khan',
-      'Meera Patel',
-      'John Doe',
 
-    ];
+    if (managerProvider.filteredExecutivesForRoute.isEmpty) {
+      return Center(child: Text('No Sales Executives found for this route'));
+    }
+
     return _buildOptimizedSection(
       child:
           ListView.builder(
-            itemCount: personNames.length,
+            itemCount: managerProvider.filteredExecutivesForRoute.length,
             shrinkWrap: true,
             physics: ScrollPhysics(),
             itemBuilder: (context, index) {
+              final executive = managerProvider.filteredExecutivesForRoute[index];
             return Padding(
               padding: const EdgeInsets.symmetric(vertical: 5),
 
                 child: InkWell(
-                  onTap: () {
-                    callNext(SaleExecutiveForRoute(personName: personNames[index], routeNumber: routeNumbersList[index]), context);
+                  onTap: ()async {
+                    managerProvider.getRouteNumbersForChange(addedRegion);
+                    managerProvider.getDriverEnquiry(addedById,'SAVED',addedRegion,filterByDate: true,
+                      filterDate: DateTime.now(),);
+                    callNext(SaleExecutiveForRoute(executive: executive,isSalesExecutive: true,route: routeNumber,), context);
                   },
                   child: Container(
                     child:  _buildContainersCard(
                       context,
-                      routeNumbers:routeNumbersList[index],
-                      personImage: 'assets/images/personimg.png',
-                      personName:personNames[index],
+                      staffData: executive,
+                      personImage: executive.staffImage.isNotEmpty ?
+                      executive.staffImage : 'assets/images/personimg.png',
+                      personName: executive.staffName,
                     ),
                   ),
                 ));
@@ -190,76 +453,110 @@ class RouteDetailsScreen extends StatelessWidget {
   }
 
   Widget _buildSalesmanContent(BuildContext context) {
-    List<String> personImage = [
-      'assets/images/Rahman.png',
-      "assets/images/rashid.png"
-    ];
-    List<String> personName = ["Rahman", "Rashid"];
-    List<String> personRoute = ["109-A", "109-B"];
+    final managerProvider = Provider.of<SalesManagerMainProvider>(context);
 
-    return Column(
-      children: [
-        ListView.builder(
-          itemCount: personName.length, // Use the length of your lists
-          shrinkWrap: true,
-          physics: const ScrollPhysics(),
-          itemBuilder: (context, index) {
-            return InkWell(
-              onTap: () {
-                callNext( SalesManForRoute(personName: personName[index], personImage: personImage[index], personRoute: [personRoute[index]], addedById: addedById, addedByName: addedByName, addedByPhone: addedByPhone,), context);
-              },
-              child: Container(
-                child: _buildOptimizedSection(
-                  child: _buildContainersCard(
+
+    if (managerProvider.salesExecutives.isEmpty) {
+      return Center(child: Text('No SalesMen found for this route'));
+    }
+
+    return _buildOptimizedSection(
+      child:
+      ListView.builder(
+        itemCount: managerProvider.salesMenForRoute.length,
+        shrinkWrap: true,
+        physics: ScrollPhysics(),
+        itemBuilder: (context, index) {
+          final executive = managerProvider.salesMenForRoute[index];
+          return Padding(
+              padding: const EdgeInsets.symmetric(vertical: 5),
+
+              child: InkWell(
+                onTap: () {
+                  managerProvider.getRouteNumbersForChange(addedRegion);
+                  managerProvider.getDriverEnquiry(addedById,'SAVED',addedRegion,filterByDate: true,
+                    filterDate: DateTime.now(),);
+                  callNext(SalesmanDetailsWithThreeTab(
+                    staffEMPID: executive.staffEmployeeId ?? '',
+                    staffEID: executive.staffEmiratesId??'',
+                    staffPhoneNumber: executive.staffPhoneNumber??'',
+                    staffImage: executive.staffImage??'',
+                    staffName: executive.staffName??'',
+                    staffRoutes: executive.staffRoute.join(",")??"",
+                    staffId: executive.staffId??'',
+                    status: executive.staffPhoneNumber??"",
+                    staffLatitude:executive.stafflatitude??"",
+                    staffLongitude:executive.stafflongitude??"",
+                    addedByPhone: addedByPhone,
+                    addedByName: addedByName,
+                    addedById: addedById,addedRegion: addedRegion,
+                  ), context);
+                },
+
+                  // callNext(SaleExecutiveForRoute(executive: executive,isSalesMen: true,route: routeNumber), context);
+
+                child: Container(
+                  child:  _buildContainersCard(
                     context,
-                    routeNumbers: [personRoute[index]], // Pass as a list
-                    personImage: personImage[index],
-                    personName: personName[index],
+                    staffData: executive,
+                    personImage: executive.staffImage.isNotEmpty ?
+                    executive.staffImage : 'assets/images/personimg.png',
+                    personName: executive.staffName,
                   ),
                 ),
-              ),
-            );
-          },
-        ),
-      ],
+              ));
+
+        },),
+
     );
   }
 
 
-  Widget _buildDriverContent(BuildContext context) {
-    // Separate lists for route numbers and person names
-    List<String> routeNumbers = ["109", "110", "111", "112",];
-    List<String> personNames = [
-      "Ahsan Abdullah",
-      "Bilal Ahmed",
-      "Faisal Khan",
-      "Hassan Ali",
+  Widget _buildDriverContent(BuildContext context,) {
+    final managerProvider = Provider.of<SalesManagerMainProvider>(context);
 
-    ];
 
-    return ListView.builder(
-      itemCount: routeNumbers.length,
-      shrinkWrap: true,
-      physics: const ScrollPhysics(),
-      itemBuilder: (context, index) {
-        return InkWell(
-          onTap: () {
-            callNext(DriverForRoute(personName: personNames[index], routeNumber: [routeNumbers[index]],), context);
-          },
-          child: Container(
-            child: _buildOptimizedSection(
-              child: _buildContainersCard(
-                context,
-                routeNumbers: [routeNumbers[index]],
-                personImage: 'assets/images/Ahsan.png',
-                personName: personNames[index],
-              ),
-            ),
-          ),
-        );
-      },
+    if (managerProvider.driverForRoute.isEmpty) {
+      return Center(child: Text('No driver found for this route'));
+    }
+
+    return _buildOptimizedSection(
+      child:
+      ListView.builder(
+        itemCount: managerProvider.driverForRoute.length,
+        shrinkWrap: true,
+        physics: ScrollPhysics(),
+        itemBuilder: (context, index) {
+          final executive = managerProvider.driverForRoute[index];
+          return Padding(
+              padding: const EdgeInsets.symmetric(vertical: 5),
+
+              child: InkWell(
+                onTap: () async{
+                  String routeStr = "";
+                  int damagedCount = await managerProvider.fetchDamagedBottlesCount(routeNumber);
+                  if (executive.staffRoute != null && executive.staffRoute.isNotEmpty) {
+                    routeStr = executive.staffRoute[0];
+                  }
+                  print("Selected route: " + routeStr);
+                  callNext(SaleExecutiveForRoute(executive: executive,isDriver: true,route: routeStr,damageCount: damagedCount,), context);
+                },
+                child: Container(
+                  child:  _buildContainersCard(
+                    context,
+                    staffData: executive,
+                    personImage: executive.staffImage.isNotEmpty ?
+                    executive.staffImage : 'assets/images/personimg.png',
+                    personName: executive.staffName,
+                  ),
+                ),
+              ));
+
+        },),
+
     );
   }
+
 
 
   Widget _buildCalendarContainer() {
@@ -269,7 +566,7 @@ class RouteDetailsScreen extends StatelessWidget {
         color: whiteFFFF,
         borderRadius: BorderRadius.circular(12),
       ),
-      child: const HorizontalCalendar(),
+      child:  HorizontalCalendar( routeNumber: routeNumber,),
     );
   }
 
@@ -285,80 +582,80 @@ class RouteDetailsScreen extends StatelessWidget {
   }
 
   void showChangeRouteDialog(BuildContext context) {
-    showDialog(
-      context: context,
-      builder: (BuildContext dialogContext) {
-        return _buildOptimizedRouteChangeDialog(dialogContext);
-      },
-    );
+    // showDialog(
+    //   context: context,
+    //   // builder: (BuildContext dialogContext) {
+    //   //   return _buildOptimizedRouteChangeDialog(dialogContext);
+    //   // },
+    // );
   }
 
-  AlertDialog _buildOptimizedRouteChangeDialog(BuildContext context) {
-    return AlertDialog(
-      backgroundColor: whiteF4F4,
-      insetPadding: const EdgeInsets.symmetric(horizontal: 10),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(15),
-      ),
-      content: Container(
-        width: 400,
-        padding: const EdgeInsets.symmetric(vertical: 1),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text_Widget(
-              text: 'Change Route',
-              fontSize: font14,
-              fontweight: wt600,
-              color: black1111,
-            ),
-            // Existing dialog content remains the same
-            const CustomDropDownButton(
-              items: ['Fujaira','Deira','Jumeirah',' Al Barsha','Dubai'],
-              label: 'Dubai',
-              title: 'Region',
-              textColor: black1111,
-
-            ),
-            const CustomDropDownButton(
-              items: ['Fujaira','Deira','Jumeirah',' Al Barsha','Dubai'],
-              label: 'Dubai',
-              title: 'Change to',
-              textColor: black1111,
-            ),
-            const CustomDropDownButton(
-              items: ['Section A','Section B'],
-              label: 'Section A',
-              title: 'Building Section',
-              textColor: black1111,
-            ),
-
-            sizedBoxHT10,
-            Row(
-              children: [
-                Expanded(
-                  child: SecondaryButton_Widget(text: 'Cancel', onPressed: (){
-                   back(context);
-                  }),
-                ),
-                sizedBoxWT5,
-                Expanded(
-                  child: PrimaryButton_Widget(text: 'Send Requests', onPressed: (){
-                    back(context);
-                  }),
-                )
-              ],
-            )
-          ],
-        ),
-      ),
-    );
-  }
+  // AlertDialog _buildOptimizedRouteChangeDialog(BuildContext context) {
+  //   return AlertDialog(
+  //     backgroundColor: whiteF4F4,
+  //     insetPadding: const EdgeInsets.symmetric(horizontal: 10),
+  //     shape: RoundedRectangleBorder(
+  //       borderRadius: BorderRadius.circular(15),
+  //     ),
+  //     content: Container(
+  //       width: 400,
+  //       padding: const EdgeInsets.symmetric(vertical: 1),
+  //       child: Column(
+  //         mainAxisSize: MainAxisSize.min,
+  //         children: [
+  //           Text_Widget(
+  //             text: 'Change Route',
+  //             fontSize: font14,
+  //             fontweight: wt600,
+  //             color: black1111,
+  //           ),
+  //           // Existing dialog content remains the same
+  //           const CustomDropDownButton(
+  //             items: ['Fujaira','Deira','Jumeirah',' Al Barsha','Dubai'],
+  //             label: 'Dubai',
+  //             title: 'Region',
+  //             textColor: black1111,
+  //
+  //           ),
+  //           const CustomDropDownButton(
+  //             items: ['Fujaira','Deira','Jumeirah',' Al Barsha','Dubai'],
+  //             label: 'Dubai',
+  //             title: 'Change to',
+  //             textColor: black1111,
+  //           ),
+  //           const CustomDropDownButton(
+  //             items: ['Section A','Section B'],
+  //             label: 'Section A',
+  //             title: 'Building Section',
+  //             textColor: black1111,
+  //           ),
+  //
+  //           sizedBoxHT10,
+  //           Row(
+  //             children: [
+  //               Expanded(
+  //                 child: SecondaryButton_Widget(text: 'Cancel', onPressed: (){
+  //                  back(context);
+  //                 }),
+  //               ),
+  //               sizedBoxWT5,
+  //               Expanded(
+  //                 child: PrimaryButton_Widget(text: 'Send Requests', onPressed: (){
+  //                   back(context);
+  //                 }),
+  //               )
+  //             ],
+  //           )
+  //         ],
+  //       ),
+  //     ),
+  //   );
+  // }
 
   Widget _buildStatusLegend() {
     return Row(
       children: [
-        _buildStatusItem(Colors.white, "Total"),
+        _buildStatusItem(Colors.lightBlueAccent.withOpacity(0.18), "Total"),
         sizedBoxWT10,
         _buildStatusItem(green34C7, "Delivered"),
         sizedBoxWT10,
@@ -398,7 +695,7 @@ class RouteDetailsScreen extends StatelessWidget {
   }
 
   Widget _buildContainersCard(BuildContext context,{
-        required List<String> routeNumbers,
+    required StaffDetailsClass staffData,
         required String personImage,
         required String personName,
       }) {
@@ -420,10 +717,13 @@ class RouteDetailsScreen extends StatelessWidget {
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(17),
                   image: DecorationImage(
-                    image: AssetImage(personImage),
+                    image: personImage.startsWith('http')
+                        ? NetworkImage(personImage)
+                        : AssetImage(personImage) as ImageProvider,
                     fit: BoxFit.cover,
                   ),
                 ),
+
               ),
               sizedBoxWT5,
               Expanded(
@@ -439,37 +739,7 @@ class RouteDetailsScreen extends StatelessWidget {
                           fontweight: FontWeight.w500,
                           color: black1111,
                         ),
-                        GestureDetector(
-                          onTap: (){
-                            showChangeRouteDialog(context);
-                          },
-                          child: Container(
-                            width: 97,
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 8, vertical: 4),
-                            decoration: BoxDecoration(
-                              color: blueDBF3,
-                              borderRadius: BorderRadius.circular(30),
-                            ),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                const Icon(
-                                  Icons.change_circle_outlined,
-                                  color: blue3F9D,
-                                  size: 18,
-                                ),
-                                sizedBoxWT3,
-                                Text_Widget(
-                                  text: 'Change',
-                                  fontSize: 14,
-                                  fontweight: wt500,
-                                  color: blue3F9D,
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
+
                       ],
                     ),
                     Row(
@@ -491,7 +761,7 @@ class RouteDetailsScreen extends StatelessWidget {
                                       ),
                                     ),
                                     TextSpan(
-                                      text: "1030",
+                                      text: staffData.staffEmployeeId,
                                       style: GoogleFonts.poppins(
                                         fontSize: 12,
                                         color: blue008E,
@@ -502,15 +772,15 @@ class RouteDetailsScreen extends StatelessWidget {
                                 ),
                               ),
                               sizedBoxWT3,
-                              const Text_Widget(
-                                text: "055 7483347",
+                               Text_Widget(
+                                text: staffData.staffPhoneNumber,
                                 fontSize: 10,
                                 fontweight: FontWeight.w400,
                                 color: grey5454,
                               ),
                               sizedBoxWT3,
-                              const Text_Widget(
-                                text: "EID 784 9876 12345671",
+                               Text_Widget(
+                                text: staffData.staffEmiratesId,
                                 fontSize: 10,
                                 fontweight: FontWeight.w400,
                                 color: grey5454,
@@ -518,8 +788,54 @@ class RouteDetailsScreen extends StatelessWidget {
                             ],
                           ),
                         ),
-                        sizedBoxHT20,
+                        // sizedBoxHT20,
+                        Consumer<SalesManagerHomeScreenProvider>(
+                            builder: (context1, value1, child) {
+                              return Padding(
+                                padding: const EdgeInsets.symmetric(vertical: 0.0,horizontal: 20),
+                                child: Row(
+                                  crossAxisAlignment: CrossAxisAlignment.end,
+                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
 
+                                  children: [
+                                    sizedBoxWT10,
+                                    InkWell(
+                                      onTap: () {
+                                        print('map Button clicked');
+                                        final double latitude = double.tryParse(staffData.stafflatitude.toString()) ?? 0.0;
+                                        final double longitude = double.tryParse(staffData.stafflongitude.toString()) ?? 0.0;
+
+                                        launchMaps(latitude, longitude);
+                                      },
+                                      child: Image.asset(
+                                        'assets/mapButton.png',
+                                        scale: 3,
+                                      ),
+                                    ),
+                                    SizedBox(width: 10,),
+                                    InkWell(
+                                      onTap: () {
+                                        whatsappLaunch(number:staffData.staffPhoneNumber, message: '');
+                                      },
+                                      child: Image.asset(
+                                        'assets/whatsAppButton.png',
+                                        scale: 3,
+                                      ),
+                                    ),
+                                    SizedBox(width: 10,),
+                                    InkWell(
+                                      onTap: () {
+                                        launchUrl(Uri.parse("tel://${staffData.staffPhoneNumber}"));
+                                      },
+                                      child: Image.asset(
+                                        'assets/callButton.png',
+                                        scale: 2.8,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              );
+                            }),
                       ],
                     ),
 
@@ -531,37 +847,147 @@ class RouteDetailsScreen extends StatelessWidget {
           ),
 
           sizedBoxHT10,
+          // Row(
+          //   mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          //   children: [
+          //     staffData.staffRoute.length > 1
+          //         ? Container(
+          //       padding: const EdgeInsets.only(top: 1, left: 6, right: 6, bottom: 1),
+          //       decoration: const BoxDecoration(
+          //         borderRadius: BorderRadius.only(
+          //           topRight: Radius.circular(26),
+          //           bottomRight: Radius.circular(26),
+          //         ),
+          //         color: blueDBF3,
+          //       ),
+          //       child: Row(
+          //         children: [
+          //           const Text_Widget(
+          //             text: "In charge Route",
+          //             fontSize: 10,
+          //             fontweight: FontWeight.w400,
+          //             color: blue2C3F,
+          //           ),
+          //           sizedBoxWT5,
+          //
+          //           SingleChildScrollView(
+          //             scrollDirection: Axis.horizontal,
+          //             child: Row(
+          //               children: [
+          //                 ... staffData.staffRoute.map((route) {
+          //                   return Padding(
+          //                     padding: const EdgeInsets.only(left: 5),
+          //                     child: Container(
+          //                       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+          //                       decoration: BoxDecoration(
+          //                         color: whiteFFFF,
+          //                         borderRadius: BorderRadius.circular(18),
+          //                       ),
+          //                       child: Center(
+          //                         child: Text_Widget(
+          //                           text: route,
+          //                           fontSize: 12,
+          //                           fontweight: FontWeight.w400,
+          //                           color: Colors.black,
+          //                         ),
+          //                       ),
+          //                     ),
+          //                   );
+          //                 }),
+          //               ],
+          //             ),
+          //           ),
+          //         ],
+          //       ),
+          //     )
+          //         : Container(
+          //       padding: const EdgeInsets.only(top: 1, left: 6, right: 6, bottom: 1),
+          //       decoration: const BoxDecoration(
+          //         borderRadius: BorderRadius.only(
+          //           topRight: Radius.circular(26),
+          //           bottomRight: Radius.circular(26),
+          //         ),
+          //         color: blueDBF3,
+          //       ),
+          //       child: Row(
+          //         children: [
+          //           const Text_Widget(
+          //             text: "In charge Route",
+          //             fontSize: 10,
+          //             fontweight: FontWeight.w400,
+          //             color: blue2C3F,
+          //           ),
+          //           sizedBoxWT5,
+          //           Container(
+          //             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+          //             decoration: BoxDecoration(
+          //               color: whiteFFFF,
+          //               borderRadius: BorderRadius.circular(18),
+          //             ),
+          //             child: Center(
+          //               child: Text_Widget(
+          //                 text: staffData.staffRoute.isEmpty ? 'None' : staffData.staffRoute[0],
+          //                 fontSize: 12,
+          //                 fontweight: FontWeight.w400,
+          //                 color: Colors.black,
+          //               ),
+          //             ),
+          //           ),
+          //         ],
+          //       ),
+          //     ),
+          //     sizedBoxWT5,
+          //   ],
+          // )
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              routeNumbers.length > 1
-                  ? Container(
-                padding: const EdgeInsets.only(top: 1, left: 6, right: 6, bottom: 1),
-                decoration: const BoxDecoration(
-                  borderRadius: BorderRadius.only(
-                    topRight: Radius.circular(26),
-                    bottomRight: Radius.circular(26),
-                  ),
-                  color: blueDBF3,
-                ),
-                child: Row(
-                  children: [
-                    const Text_Widget(
-                      text: "In charge Route",
-                      fontSize: 10,
-                      fontweight: FontWeight.w400,
-                      color: blue2C3F,
+              Flexible(  // 👈 Wrap your Left side inside Flexible
+                child: Container(
+                  padding: const EdgeInsets.only(top: 1, left: 6, right: 6, bottom: 1),
+                  decoration: const BoxDecoration(
+                    borderRadius: BorderRadius.only(
+                      topRight: Radius.circular(26),
+                      bottomRight: Radius.circular(26),
                     ),
-                    sizedBoxWT5,
-
-                    SingleChildScrollView(
-                      scrollDirection: Axis.horizontal,
-                      child: Row(
-                        children: [
-                          ...routeNumbers.map((route) {
-                            return Padding(
-                              padding: const EdgeInsets.only(left: 5),
-                              child: Container(
+                    color: blueDBF3,
+                  ),
+                  child: Row(
+                    children: [
+                      const Text_Widget(
+                        text: "In charge Route",
+                        fontSize: 10,
+                        fontweight: FontWeight.w400,
+                        color: blue2C3F,
+                      ),
+                      sizedBoxWT5,
+                      Expanded(  // 👈 Important: Expanded here for routes to scroll if needed
+                        child: SingleChildScrollView(
+                          scrollDirection: Axis.horizontal,
+                          child: Row(
+                            children: staffData.staffRoute.isNotEmpty
+                                ? staffData.staffRoute.map((route) {
+                              return Padding(
+                                padding: const EdgeInsets.only(left: 5),
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                                  decoration: BoxDecoration(
+                                    color: whiteFFFF,
+                                    borderRadius: BorderRadius.circular(18),
+                                  ),
+                                  child: Center(
+                                    child: Text_Widget(
+                                      text: route,
+                                      fontSize: 12,
+                                      fontweight: FontWeight.w400,
+                                      color: Colors.black,
+                                    ),
+                                  ),
+                                ),
+                              );
+                            }).toList()
+                                : [
+                              Container(
                                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                                 decoration: BoxDecoration(
                                   color: whiteFFFF,
@@ -569,58 +995,22 @@ class RouteDetailsScreen extends StatelessWidget {
                                 ),
                                 child: Center(
                                   child: Text_Widget(
-                                    text: route,
+                                    text: 'None',
                                     fontSize: 12,
                                     fontweight: FontWeight.w400,
                                     color: Colors.black,
                                   ),
                                 ),
-                              ),
-                            );
-                          }),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              )
-                  : Container(
-                padding: const EdgeInsets.only(top: 1, left: 6, right: 6, bottom: 1),
-                decoration: const BoxDecoration(
-                  borderRadius: BorderRadius.only(
-                    topRight: Radius.circular(26),
-                    bottomRight: Radius.circular(26),
-                  ),
-                  color: blueDBF3,
-                ),
-                child: Row(
-                  children: [
-                    const Text_Widget(
-                      text: "In charge Route",
-                      fontSize: 10,
-                      fontweight: FontWeight.w400,
-                      color: blue2C3F,
-                    ),
-                    sizedBoxWT5,
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                      decoration: BoxDecoration(
-                        color: whiteFFFF,
-                        borderRadius: BorderRadius.circular(18),
-                      ),
-                      child: Center(
-                        child: Text_Widget(
-                          text: routeNumbers[0],
-                          fontSize: 12,
-                          fontweight: FontWeight.w400,
-                          color: Colors.black,
+                              )
+                            ],
+                          ),
                         ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
-              sizedBoxWT5,
+              sizedBoxWT5, // Optional, small space after
             ],
           )
 
@@ -647,140 +1037,31 @@ class RouteDetailsScreen extends StatelessWidget {
             fontSize: 16,
           ),
         ),
-        InkWell(
-          onTap: onTap,
-          child: Container(
-            width: 80,
-            padding: const EdgeInsets.only(top: 4,  bottom: 4,),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(30),
-              border: Border.all(color: blue3F9D, width: 1),
-              color: Colors.transparent,
-            ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                const Icon(Icons.add_circle_outline, color: blue3F9D,size: 18,),
-                const SizedBox(width: 3),
-                Text_Widget(text: 'Add', fontSize: 14, fontweight: wt500,color: blue3F9D,),
-              ],
-            ),
-          ),
-        ),
+        // InkWell(
+        //   onTap: onTap,
+        //   child: Container(
+        //     width: 80,
+        //     padding: const EdgeInsets.only(top: 4,  bottom: 4,),
+        //     decoration: BoxDecoration(
+        //       borderRadius: BorderRadius.circular(30),
+        //       border: Border.all(color: blue3F9D, width: 1),
+        //       color: Colors.transparent,
+        //     ),
+        //     child: Row(
+        //       mainAxisAlignment: MainAxisAlignment.center,
+        //       children: [
+        //         const Icon(Icons.add_circle_outline, color: blue3F9D,size: 18,),
+        //         const SizedBox(width: 3),
+        //         Text_Widget(text: 'Add', fontSize: 14, fontweight: wt500,color: blue3F9D,),
+        //       ],
+        //     ),
+        //   ),
+        // ),
       ],
     );
   }
 
-  Widget _buildBuildingContainers(BuildContext context) {
 
-    final List<String> bottleCounts = ['100', '200', '150'];
-    final List<String> locationNames = [
-      '109 A - SHADIYA STC BUILDING',
-      '210 B - RASHID TOWER',
-      '305 C - HADIYA PLAZA'
-    ];
-
-    return ListView.separated(
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      itemCount: bottleCounts.length,
-      itemBuilder: (context, index) => PendingDetailsCardWidget(
-        showFloorToggleButton: true,
-        showDeliveryButton: true,
-        bottleCount: bottleCounts[index],
-        locationName: locationNames[index],
-        addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,
-        // shareToDriveButtonName: 'Change Day or Route',
-      ),
-      separatorBuilder: (context, index) => sizedBoxHT10, // Add the SizedBox as a separator
-    );
-  }
-
-  Widget _buildRowContainers() {
-    return Row(
-      children: [
-        Expanded(
-          child: Container(
-            padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 15),
-            decoration: BoxDecoration(
-              color: blueEEF8,
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: Row(
-              children: [
-                Image.asset(
-                  'assets/images/agreement.png',
-                  scale: 4,
-                  color: blue8ED0,
-                ),
-                sizedBoxWT10,
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text_Widget(
-                        text: '8',
-                        fontSize: 16,
-                        fontweight: wt600,
-                        color: black1111,
-                      ),
-                      Text_Widget(
-                        text: 'Service Agreements',
-                        fontSize: 10,
-                        fontweight: wt500,
-                        color: grey5454,
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-        sizedBoxWT10,
-        Expanded(
-          child: Container(
-            padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 15),
-            decoration: BoxDecoration(
-              color: blueEEF8,
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: Row(
-              children: [
-                Image.asset(
-                  'assets/images/playlist_add_check.png',
-                  scale: 4,
-                  color: blue8ED0,
-                ),
-                sizedBoxWT10,
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text_Widget(
-                        text: '1',
-                        fontSize: 16,
-                        fontweight: wt600,
-                        color: black1111,
-                      ),
-                      Text_Widget(
-                        text: 'Lost Adjustments',
-                        fontSize: 10,
-                        fontweight: wt500,
-                        color: grey5454,
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ],
-    );
-  }
 
   Widget _buildProgressBarItem(double width, int index, MainProvider provider) {
     final progressBarItem = provider.progressBarsForRoute[index];
@@ -1160,3 +1441,741 @@ Widget _buildContainersCard(BuildContext context, {
   );
 }
 
+
+// Assume this is part of HorizontalCalendar widget ....
+
+class HorizontalCalendar extends StatefulWidget {
+  final String? routeNumber; // Added route number parameter
+
+  const HorizontalCalendar({
+    super.key,
+    this.routeNumber, // Optional route number parameter
+  });
+
+  @override
+  _HorizontalCalendarState createState() => _HorizontalCalendarState();
+}
+
+class _HorizontalCalendarState extends State<HorizontalCalendar> {
+  late DateTime selectedDate;
+  DateTime currentMonth = DateTime(DateTime.now().year, DateTime.now().month);
+  final ScrollController _scrollController = ScrollController();
+  bool _isInitialScroll = true;
+
+  List<DateTime> generateDateList(DateTime month) {
+    int daysInMonth = DateTime(month.year, month.month + 1, 0).day;
+    return List<DateTime>.generate(daysInMonth, (index) {
+      return DateTime(month.year, month.month, index + 1);
+    });
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    final now = DateTime.now();
+    selectedDate = DateTime(now.year, now.month, now.day);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _scrollToCurrentDate();
+      Provider.of<SalesManagerMainProvider>(context, listen: false)
+          .setSelectedDate(selectedDate);
+
+      // If a route is available during initialization, load data
+      // _loadDataIfRouteAvailable();
+    });
+  }
+
+
+  void _scrollToCurrentDate() {
+    if (!_isInitialScroll) return;
+    List<DateTime> dateList = generateDateList(currentMonth);
+    int currentIndex = dateList.indexWhere((date) =>
+    date.day == selectedDate.day &&
+        date.month == selectedDate.month &&
+        date.year == selectedDate.year);
+    if (currentIndex != -1) {
+      double scrollTo = (currentIndex * 60.0) - (MediaQuery.of(context).size.width / 2) + 30;
+      _scrollController.jumpTo(scrollTo.clamp(0, _scrollController.position.maxScrollExtent));
+    }
+    _isInitialScroll = false;
+  }
+
+  String? _getEffectiveRouteNumber() {
+    final managerProvider = Provider.of<SalesManagerMainProvider>(context, listen: false);
+
+
+    String? routeNumber = widget.routeNumber ??
+        (managerProvider.routeNumber.isNotEmpty ? managerProvider.routeNumber[0] : null);
+
+
+    return (routeNumber != null && routeNumber != "Select Route") ? routeNumber : null;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final managerProvider = Provider.of<SalesManagerMainProvider>(context, listen: false);
+    List<DateTime> dateList = generateDateList(currentMonth);
+
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 0),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              IconButton(
+                icon: const Icon(Icons.arrow_back_ios, size: 12),
+                onPressed: () {
+                  setState(() {
+                    currentMonth = DateTime(currentMonth.year, currentMonth.month - 1);
+                  });
+                },
+              ),
+              Text_Widget(
+                text: DateFormat.yMMMM().format(currentMonth),
+                fontSize: font14,
+                fontweight: wt600,
+              ),
+              IconButton(
+                icon: const Icon(Icons.arrow_forward_ios, size: 12),
+                onPressed: () {
+                  setState(() {
+                    currentMonth = DateTime(currentMonth.year, currentMonth.month + 1);
+                  });
+                },
+              ),
+            ],
+          ),
+        ),
+        SizedBox(
+          height: 65,
+          child: ListView.builder(
+            controller: _scrollController,
+            scrollDirection: Axis.horizontal,
+            itemCount: dateList.length,
+            itemBuilder: (context, index) {
+              DateTime date = dateList[index];
+              bool isSelected = date.year == selectedDate.year &&
+                  date.month == selectedDate.month &&
+                  date.day == selectedDate.day;
+              bool isToday = date.day == DateTime.now().day &&
+                  date.month == DateTime.now().month &&
+                  date.year == DateTime.now().year;
+
+              final today = DateTime(DateTime.now().year, DateTime.now().month, DateTime.now().day);
+              bool isPastOrToday = date.compareTo(today) <= 0;
+              bool isFuture = date.compareTo(today) > 0;
+
+              return GestureDetector(
+
+                onTap: isPastOrToday
+                    ? () async {
+                  setState(() {
+                    selectedDate = date;
+                  });
+                  managerProvider.setSelectedDate(date);
+
+                  String? routeNumber = _getEffectiveRouteNumber();
+
+                  if (routeNumber != null) {
+                    print('Loading data for route: $routeNumber, date: $selectedDate');
+
+
+                    DateTime startDate = DateTime(date.year, date.month, date.day);
+                    DateTime endDate = DateTime(date.year, date.month, date.day, 23, 59, 59);
+
+                    await managerProvider.fetchTodayDeliveriesCount(
+                        routeNumber,
+                        startDate,
+                        endDate
+                    );
+                  } else {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(content: Text('route not fetch ..')),
+                    );
+                    print('No route selected or invalid route');
+                  }
+                }
+                    : null,
+                child: Container(
+                  width: 60,
+                  margin: const EdgeInsets.symmetric(horizontal: 5),
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      colors: isSelected
+                          ? [blueE9FF, blueFAFC, whiteFFFF]
+                          : isToday
+                          ? [blueE9FF.withOpacity(0.5), blueFAFC.withOpacity(0.5), whiteFFFF]
+                          : [transparent, transparent],
+                      begin: FractionalOffset.bottomCenter,
+                      end: FractionalOffset.topCenter,
+                    ),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(
+                        DateFormat.d().format(date),
+                        style: TextStyle(
+                          fontSize: font16,
+                          color: isSelected
+                              ? blue3F9D
+                              : isToday
+                              ? blue3F9D.withOpacity(0.7)
+                              : isFuture
+                              ? Colors.grey.withOpacity(0.5)  // Future dates are grayed out
+                              : Colors.black,
+                          fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                        ),
+                      ),
+                      Text(
+                        DateFormat.E().format(date),
+                        style: TextStyle(
+                          fontSize: font16,
+                          color: isSelected
+                              ? blue3F9D
+                              : isToday
+                              ? blue3F9D.withOpacity(0.7)
+                              : isFuture
+                              ? Colors.grey.withOpacity(0.5)  // Future dates are grayed out
+                              : Colors.black,
+                        ),
+                      ),
+                      if (isSelected)
+                        Container(
+                          margin: const EdgeInsets.only(top: 4),
+                          width: 6,
+                          height: 6,
+                          decoration: const BoxDecoration(
+                            color: blue3F9D,
+                            shape: BoxShape.circle,
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              );
+            },
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+
+class PendingDetailsCardWidget extends StatelessWidget {
+  final String locationName;
+  final String bottleCount;
+  final bool showDeliveryButton;
+  final bool showFloorToggleButton;
+  final String? shareToDriveButtonName;
+  final Color? shareToDriveButtonColor;
+  final Color? shareToDriveButtonTextColor;
+  final Color? shareToDriveButtonIconColor;
+  String addedById;
+  String addedByName;
+  String addedByPhone;
+
+  PendingDetailsCardWidget({
+    super.key,
+    required this.locationName,
+    required this.bottleCount,
+    required this.showDeliveryButton,
+    required this.showFloorToggleButton,
+    this.shareToDriveButtonName,
+    this.shareToDriveButtonColor,
+    this.shareToDriveButtonTextColor,
+    this.shareToDriveButtonIconColor,
+    required this.addedById,required this.addedByName,required this.addedByPhone
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final controller = Provider.of<SalesmanProvider_SalesManager>(context);
+    final width = MediaQuery.of(context).size.width;
+    final height = MediaQuery.of(context).size.height;
+
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        // Main Card
+        Container(
+          padding: EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+          // height: 87,
+          decoration: BoxDecoration(
+            color: blue3F9D,
+            borderRadius: BorderRadius.circular(20),
+          ),
+          child: Row(
+            children: [
+              const CircleAvatar(
+                backgroundImage: AssetImage('assets/icons/buildingIcon.png'),
+                radius: 23.64,
+              ),
+              const SizedBox(width: 15.6),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text_Widget(
+                      text: locationName,
+                      fontSize: 15,
+                      fontweight: FontWeight.w700,
+                      color: whiteFFFF,
+                    ),
+                    const SizedBox(height: 10),
+                    Row(
+                      children: [
+                        Row(
+                          children: [
+                            Image.asset(
+                              'assets/icons/water_bottle.png',
+                              color: whiteFFFF,
+                              scale: 3,
+                            ),
+                            sizedBoxWT5,
+                            Text(
+                              bottleCount,
+                              style: const TextStyle(
+                                color: whiteFFFF,
+                                fontWeight: FontWeight.w600,
+                                fontSize: 15,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const Spacer(),
+                        if (showDeliveryButton)
+                          _buildDeliveryButton(width, height, context),
+                        sizedBoxWT10,
+                        if (showFloorToggleButton)
+                          FloorToggleButton(
+                            isVisible: controller.isFloorListVisible,
+                            onToggle: controller.toggleFloorListVisibility,
+                          ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+
+        // Expanded Floor List
+        if (controller.isFloorListVisible) _buildFloorList(context),
+      ],
+    );
+  }
+
+  Widget _buildFloorList(BuildContext context) {
+    final controller = context.watch<SalesmanProvider_SalesManager>();
+
+    final List<String> floorNames = ["Floor 01", "Floor 02", "Floor 03"];
+
+    return ListView.builder(
+      shrinkWrap: true,
+      itemCount: floorNames.length,
+      physics: const NeverScrollableScrollPhysics(),
+      itemBuilder: (context, index) => Column(
+        children: [
+          sizedBoxHT10,
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10),
+            height: 42,
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(13.6),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.grey.withOpacity(0.2),
+                  spreadRadius: 2,
+                  blurRadius: 13.5,
+                  offset: const Offset(0, 3),
+                ),
+              ],
+            ),
+            child: Row(
+              children: [
+                const Icon(Icons.layers_outlined, color: blue3F9D),
+                sizedBoxWT10,
+                Text(
+                  floorNames[index],
+                  style: const TextStyle(
+                      fontWeight: FontWeight.bold, color: blue3F9D),
+                ),
+                sizedBoxWT20,
+                Image.asset(
+                  'assets/icons/waterBottleIcon.png',
+                  color: blue3F9D,
+                ),
+                const SizedBox(width: 5),
+                const Text(
+                  '60',
+                  style: TextStyle(
+                    color: blue3F9D,
+                    fontWeight: FontWeight.w600,
+                    fontSize: 15,
+                  ),
+                ),
+                const Spacer(),
+                OrderToggleButton(
+                  isVisible: controller.isDropdownOpen(index),
+                  onToggle: () {
+                    controller.toggleDropdown(index);
+                  },
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 14),
+          if (controller.isDropdownOpen(index)) OrderCardList(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,),
+        ],
+      ),
+    );
+  }
+
+
+
+
+
+  Widget _buildDeliveryButton(double width, double height,
+      BuildContext context) {
+    return InkWell(
+      onTap: () {
+        if (shareToDriveButtonName == "Change Day or Route") {
+          showChangeDayOrRouteDialog(context);
+        }
+      },
+      borderRadius: BorderRadius.circular(16),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 5),
+        height: height / 28,
+        decoration: BoxDecoration(
+          color: shareToDriveButtonColor ?? whiteFFFF,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: Colors.transparent),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Image.asset(
+              "assets/icons/shareDeliverIcon (2).png",
+              color: shareToDriveButtonIconColor ?? blue3F9D,
+              scale: 3,
+            ),
+
+            Padding(
+              padding: const EdgeInsets.only(left: 4),
+              child: Text(
+                shareToDriveButtonName ?? "Share to Drive",
+                style: GoogleFonts.poppins(
+                  textStyle: TextStyle(
+                    color: shareToDriveButtonTextColor ?? blue3F9D,
+                    fontWeight: wt500,
+                    fontSize: font14,
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void showChangeDayOrRouteDialog(BuildContext context) {
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          backgroundColor: whiteF4F4,
+          insetPadding: const EdgeInsets.symmetric(horizontal: 10),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(15),
+          ),
+          content: Container(
+            width: 400,
+            padding: const EdgeInsets.symmetric(vertical: 1),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                sizedBoxHT10,
+                Text_Widget(
+                  text: 'Change Day or Route',
+                  fontSize: font14,
+                  fontweight: wt600,
+                  color: black1111,
+                ),
+                const DropDownButton_Widget(
+                  items: [
+                    'Route 101',
+                    'Route 102',
+                    'Route 103',
+                    'Route 104',
+                    'Route 105'
+                  ],
+                  label: 'Route',
+                  title: 'Category',
+                ),
+                sizedBoxHT10,
+                const DropDownButton_Widget(
+                  items: [
+                    'Route 101',
+                    'Route 102',
+                    'Route 103',
+                    'Route 104',
+                    'Route 105'
+                  ],
+                  label: 'Route',
+                  title: 'Change to',
+                ),
+                sizedBoxHT20,
+                Row(
+                  children: [
+                    Expanded(
+                        child: SecondaryButton_Widget(
+                            text: 'Cancel',
+                            onPressed: () {
+                              Navigator.pop(context);
+                            })),
+                    sizedBoxWT10,
+                    Expanded(
+                      child: PrimaryButton_Widget(
+                        text: "Send Request",
+                        onPressed: () {
+                          Navigator.pop(context);
+                        },
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+
+class MultiSegmentLinearIndicatorCustom extends StatefulWidget {
+  final double width;
+  final double lineHeight;
+  final Radius barRadius;
+  final bool animation;
+  final int animationDuration;
+  final Curve curve;
+  final bool animateFromLastPercent;
+  final List<SegmentLinearIndicatorCustom> segments;
+  final bool showPercentages;
+
+  const MultiSegmentLinearIndicatorCustom({
+    super.key,
+    required this.width,
+    required this.lineHeight,
+    required this.barRadius,
+    this.animation = true,
+    this.animationDuration = 1000,
+    this.curve = Curves.easeInOut,
+    this.animateFromLastPercent = false,
+    required this.segments,
+    this.showPercentages = true,
+  });
+
+  @override
+  State<MultiSegmentLinearIndicatorCustom> createState() =>
+      _MultiSegmentLinearIndicatorCustomState();
+}
+
+class _MultiSegmentLinearIndicatorCustomState
+    extends State<MultiSegmentLinearIndicatorCustom> {
+  late List<double> animatedPercents; // 0‑1 numbers
+
+  @override
+  void initState() {
+    super.initState();
+    animatedPercents = List.filled(widget.segments.length, 0.0);
+
+    // start animation on next frame
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      setState(() {
+        for (int i = 0; i < widget.segments.length; i++) {
+          animatedPercents[i] = _normSegments[i].percent;
+        }
+      });
+    });
+  }
+
+  List<SegmentLinearIndicatorCustom> get _normSegments {
+    final total = widget.segments.fold<double>(
+        0.0, (sum, s) => sum + s.percent);
+
+    if (total == 0) {
+      // avoid /0
+      return widget.segments
+          .map((s) => s.copyWith(percent: 0))
+          .toList();
+    }
+
+    return widget.segments
+        .map((s) =>
+        s.copyWith(percent: s.percent / total))
+        .toList();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final segs = _normSegments;
+
+    return Stack(
+      children: [
+        SizedBox(
+          width: widget.width,
+          height: widget.lineHeight,
+          child: ClipRRect(
+            borderRadius: BorderRadius.all(widget.barRadius),
+            clipBehavior: Clip.hardEdge,
+            child: Row(children: _buildSegments(segs)),
+          ),
+        ),
+        if (widget.showPercentages)
+          Positioned(
+            top: 1,
+            child: SizedBox(
+              width: widget.width,
+              height: 20,
+              child: _buildPercentageLabels(segs),
+            ),
+          ),
+      ],
+    );
+  }
+
+  List<Widget> _buildSegments(List<SegmentLinearIndicatorCustom> segs) {
+    return List.generate(segs.length, (i) {
+      final max = segs[i].percent > 0.0 ? segs[i].percent : 0.00001;
+      final pct = animatedPercents[i].clamp(0.0, max);
+
+      return Flexible(
+        flex: (pct * 1000).round(),
+        child: AnimatedContainer(
+          duration: Duration(
+              milliseconds: widget.animation ? widget.animationDuration : 0),
+          curve: widget.curve,
+          width: widget.width * pct,
+          height: widget.lineHeight,
+          color: widget.segments[i].color,
+        ),
+      );
+    });
+  }
+
+
+  /// --------  Build labels  ------------------------------------------------
+
+  Widget _buildPercentageLabels(List<SegmentLinearIndicatorCustom> segs) {
+    return Stack(alignment: Alignment.center,
+        children: _buildPercentagePositions(segs));
+  }
+
+  // List<Widget> _buildPercentagePositions(List<SegmentLinearIndicatorCustom> segs) {
+  //   List<Widget> labels = [];
+  //   double left = 0;
+  //
+  //   for (final s in segs) {
+  //
+  //     final segW = widget.width * s.percent;
+  //     labels.add(Positioned(
+  //       top: 0,
+  //       left: left,
+  //       width: segW,
+  //       height: 20,
+  //       child: Center(
+  //         child: Text(
+  //           s.originalCount!=0?'${(s.originalCount).round()}':'',
+  //           style: const TextStyle(
+  //             fontWeight: FontWeight.bold,
+  //             fontSize: 12,
+  //             color: Colors.white,
+  //           ),
+  //           overflow: TextOverflow.visible,
+  //         ),
+  //       ),
+  //     ));
+  //
+  //     left += segW;
+  //   }
+  //   return labels;
+  // }
+
+  List<Widget> _buildPercentagePositions(List<SegmentLinearIndicatorCustom> segs) {
+    List<Widget> labels = [];
+    double left = 0;
+
+    for (int i = 0; i < segs.length; i++) {
+      final s = segs[i];
+      final segW = widget.width * s.percent;
+
+      // Skip zero-width segments
+      if (segW < 1) continue;
+
+      // Calculate center position for text
+      final centerPos = left + (segW / 2);
+
+      // Ensure text stays within bounds
+      double textPosition = centerPos;
+      if (textPosition < 10) textPosition = 10; // Keep text from going too far left
+      if (textPosition > widget.width - 10) textPosition = widget.width - 10; // Keep text from going too far right
+
+      labels.add(Positioned(
+        top: 0,
+        left: textPosition - 10, // Center around the position with some adjustment
+        width: 20, // Fixed width for the text container
+        height: 20,
+        child: Center(
+          child: Text(
+            s.originalCount != 0 ? '${(s.originalCount).round()}' : '',
+            style: const TextStyle(
+              fontWeight: FontWeight.bold,
+              fontSize: 12,
+              color: Colors.white,
+            ),
+            overflow: TextOverflow.visible,
+          ),
+        ),
+      ));
+
+      left += segW;
+    }
+    return labels;
+  }
+}
+
+
+class SegmentLinearIndicatorCustom {
+  final double percent;
+  final double originalCount;
+  final Color color;
+
+  const SegmentLinearIndicatorCustom({
+    required this.percent,
+    required this.originalCount,
+    required this.color,
+  });
+
+  SegmentLinearIndicatorCustom copyWith({
+    double? percent,
+    double? originalCount,
+    Color? color,
+  }) =>
+      SegmentLinearIndicatorCustom(
+        percent: percent ?? this.percent,
+        originalCount: originalCount ?? this.originalCount,
+        color: color ?? this.color,
+      );
+}

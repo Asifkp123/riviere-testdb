@@ -408,7 +408,7 @@ class _SalesExecutiveview_VacationState extends State<SalesExecutiveViewLeave> {
                                   child: Container(
                                       height: 110,
                                       child: Expanded(
-                                          child: HorizontalCalendar())),
+                                          child: HorizontalCalendar(staffRegionId: '',))),
                                 ),
                                 SizedBox(
                                   width: 23,

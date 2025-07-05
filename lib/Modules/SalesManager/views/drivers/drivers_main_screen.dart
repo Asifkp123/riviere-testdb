@@ -14,7 +14,8 @@ import '../../controllers/salesManager/salesManagerMainProvider.dart';
 import '../Customers/widgets/searchWidgetWithAutoComplete.dart';
 
 class DriversMainScreen extends StatelessWidget {
-  const DriversMainScreen({super.key});
+  final TextEditingController _searchController = TextEditingController();
+   DriversMainScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -39,6 +40,7 @@ class DriversMainScreen extends StatelessWidget {
                       selectedCategory: selected,
                       onCategorySelected: (category) {
                         value.driverScreenSelectTab(category);
+                        _searchController.clear();
                       },
                       onTabIndexChanged: (index) {
                         value.driverScreenSelectedTab;
@@ -46,6 +48,7 @@ class DriversMainScreen extends StatelessWidget {
                     ),
                     sizedBoxHT10,
                     DriverSearch(
+                      controller: _searchController,
                       staffDetailPageListDriver: sale.driverList,
                       label: "Search Name EMP ID",
                       textColor: grey9B9B,
@@ -61,6 +64,10 @@ class DriversMainScreen extends StatelessWidget {
                               staffEmpId: driver.staffEmployeeId??"",
                               staffEid:driver.staffEmiratesId??'',
                               staffRoute: driver.staffRoute != null ? driver.staffRoute.join(",") : "",
+                              staffLatitude: driver.stafflatitude??"",
+                              staffLongitude:driver.stafflongitude??"" ,
+                              staffregion: driver.staffRegion??"",
+                              staffJobRole: driver.staffJobRole??"", staffRouteId:driver.staffRouteId.first, staffregionId:driver.staffRegionId,
 
                             ),
                           ),

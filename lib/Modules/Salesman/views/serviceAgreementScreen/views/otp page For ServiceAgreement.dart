@@ -1,17 +1,22 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:pinput/pinput.dart';
+import 'package:provider/provider.dart';
 import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/Modules/SalesManager/views/homeScreen.dart/home_screen.dart';
 import '../../../../../Constants/fontWeights.dart';
 import '../../../../../Constants/myColors.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../../controllers/ServiceRequestControllers.dart';
+import '../../serviceRequestScreen/serviceRequestListScreen.dart';
 import 'invoiceServiseAgreement.dart';
 
 class OtpPageServiceAgreement extends StatelessWidget {
   String addedById;
   String addedByName;
   String addedByPhone;
-  OtpPageServiceAgreement({super.key,required this.addedById,required this.addedByName,required this.addedByPhone});
+  String requestId;
+  OtpPageServiceAgreement({super.key,required this.addedById,required this.addedByName,required this.addedByPhone,required this.requestId});
 
   final TextEditingController otpController = TextEditingController();
 
@@ -63,7 +68,7 @@ class OtpPageServiceAgreement extends StatelessWidget {
               Container(
                 padding: EdgeInsets.symmetric(horizontal: width / 30),
                 child: Column(
-                  children: const [
+                  children:  [
                     Text(
                       "Detecting OTP (29 s)",
                       style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
@@ -76,7 +81,7 @@ class OtpPageServiceAgreement extends StatelessWidget {
                     ),
                     SizedBox(height: 8),
                     Text(
-                      '+91 98765 43210',
+                      addedByPhone,
                       textAlign: TextAlign.center,
                       style: TextStyle(fontSize: 12),
                     ),
@@ -133,7 +138,7 @@ class OtpPageServiceAgreement extends StatelessWidget {
           height: 52,
           child: ElevatedButton(
             onPressed: () {
-              _showCustomBottomSheetAndNavigate(context,addedById,addedByName,addedByPhone);
+              _showCustomBottomSheetAndNavigate(context,addedById,addedByName,addedByPhone,requestId);
             },
             style: ElevatedButton.styleFrom(
               elevation: 0,
@@ -152,9 +157,9 @@ class OtpPageServiceAgreement extends StatelessWidget {
     );
   }
 }
-void _showCustomBottomSheetAndNavigate(BuildContext context,String addedById,String addedByName,String addedByPhone) {
+void _showCustomBottomSheetAndNavigate(BuildContext context,String addedById,String addedByName,String addedByPhone,String requestId) {
   String gifImage = getGifForCategory();
-
+  final salesManRequestProvider = Provider.of<Servicerequestcontrollers>(context, listen: false);
   showDialog(
     context: context,
     barrierDismissible: false,
@@ -191,8 +196,9 @@ void _showCustomBottomSheetAndNavigate(BuildContext context,String addedById,Str
   );
 
   Future.delayed(const Duration(seconds: 3), () {
-    Navigator.pop(context);
-    callNextReplacement(InvoiceForServiceAgreementRetrun(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,), context);
+
+    salesManRequestProvider.pickUpServiceRequest(requestId);
+    callNextReplacement(Servicerequestlistscreen(addedbyPhone: addedByPhone,addedById: addedById,addedbyName: addedByName, addedRoute: '', ), context);
   });
 }
 

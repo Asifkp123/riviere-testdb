@@ -13,7 +13,7 @@ import '../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../controllers/salesManager/salesManagerMainProvider.dart';
 import '../../controllers/salesmanager_Home_Screen_Controller.dart';
 
-Widget activeExecutive(BuildContext context){
+Widget activeExecutive(BuildContext context,String addedid,String addedName,String addedPhone,String addedRegion){
 
   var width = MediaQuery.of(context).size.width;
   var height = MediaQuery.of(context).size.height;
@@ -30,6 +30,12 @@ Widget activeExecutive(BuildContext context){
               final item = admin.salesExecutiveListAcitve[index];
               return   InkWell(
                 onTap: () {
+                  admin.getSalesExecutiveEnquiry(
+                      item.staffId,
+                      'SAVED',item.staffRegion,
+                      filterByDate: true, filterDate: DateTime.now(),
+                  );
+                  admin.getPhoneOrdersCount(addedid);
                   callNext(SaleExecutiveScreenInfo(
                     staffName: item.staffName,
                     staffImage: item.staffImage,
@@ -39,6 +45,9 @@ Widget activeExecutive(BuildContext context){
                     staffEMPID: item.staffEmployeeId,
                     staffId: item.staffId,
                     status: item.staffId,
+                      staffLatitude:item.stafflatitude,
+                      staffLongitude:item.stafflongitude,
+                    staffRegion: item.staffRegion,staffRegionId: item.staffRegionId,
                   ), context);
                 },
                 child: Container(
@@ -133,15 +142,15 @@ Widget activeExecutive(BuildContext context){
                                             ),
                                           ),
                                           sizedBoxWT3,
-                                          const Text_Widget(
-                                            text: "055 7483347",
+                                           Text_Widget(
+                                            text:item.staffPhoneNumber,
                                             fontSize: 10,
                                             fontweight: FontWeight.w400,
                                             color: grey5454,
                                           ),
                                           sizedBoxWT3,
                                            Text_Widget(
-                                            text: "EID ${item.staffEmiratesId}",
+                                            text: "EMIRATE ID ${item.staffEmiratesId}",
                                             fontSize: 10,
                                             fontweight: FontWeight.w400,
                                             color: grey5454,
@@ -165,56 +174,60 @@ Widget activeExecutive(BuildContext context){
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           if (item.staffRoute.isNotEmpty)
-                            Container(
-                              padding: const EdgeInsets.only(top: 1, left: 6, right: 6, bottom: 1),
-                              decoration: const BoxDecoration(
-                                borderRadius: BorderRadius.only(
-                                  topRight: Radius.circular(26),
-                                  bottomRight: Radius.circular(26),
+                            Flexible( // Allow it to shrink/expand based on available space
+                              child: Container(
+                                padding: const EdgeInsets.only(top: 1, left: 6, right: 6, bottom: 1),
+                                decoration: const BoxDecoration(
+                                  borderRadius: BorderRadius.only(
+                                    topRight: Radius.circular(26),
+                                    bottomRight: Radius.circular(26),
+                                  ),
+                                  color: blueDBF3,
                                 ),
-                                color: blueDBF3,
-                              ),
-                              child: Row(
-                                children: [
-                                  const Text_Widget(
-                                    text: "In charge Route",
-                                    fontSize: 10,
-                                    fontweight: FontWeight.w400,
-                                    color: blue2C3F,
-                                  ),
-                                  sizedBoxWT5,
-
-                                  SingleChildScrollView(
-                                    scrollDirection: Axis.horizontal,
-                                    child: Row(
-                                      children: item.staffRoute.map((route) {
-                                        return Padding(
-                                          padding: const EdgeInsets.only(left: 5),
-                                          child: Container(
-                                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                                            decoration: BoxDecoration(
-                                              color: whiteFFFF,
-                                              borderRadius: BorderRadius.circular(18),
-                                            ),
-                                            child: Center(
-                                              child: Text_Widget(
-                                                text: route,
-                                                fontSize: 12,
-                                                fontweight: FontWeight.w400,
-                                                color: Colors.black,
-                                              ),
-                                            ),
-                                          ),
-                                        );
-                                      }).toList(),
+                                child: Row(
+                                  children: [
+                                    const Text_Widget(
+                                      text: "In charge Route",
+                                      fontSize: 10,
+                                      fontweight: FontWeight.w400,
+                                      color: blue2C3F,
                                     ),
-                                  ),
-                                ],
+                                    sizedBoxWT5,
+                                    Expanded( // Important: This gives horizontal space to scroll
+                                      child: SingleChildScrollView(
+                                        scrollDirection: Axis.horizontal,
+                                        child: Row(
+                                          children: item.staffRoute.map((route) {
+                                            return Padding(
+                                              padding: const EdgeInsets.only(left: 5),
+                                              child: Container(
+                                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                                                decoration: BoxDecoration(
+                                                  color: whiteFFFF,
+                                                  borderRadius: BorderRadius.circular(18),
+                                                ),
+                                                child: Center(
+                                                  child: Text_Widget(
+                                                    text: route,
+                                                    fontSize: 12,
+                                                    fontweight: FontWeight.w400,
+                                                    color: Colors.black,
+                                                  ),
+                                                ),
+                                              ),
+                                            );
+                                          }).toList(),
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
                               ),
                             ),
                           sizedBoxWT5,
                         ],
                       ),
+
 
                     ],
                   ),

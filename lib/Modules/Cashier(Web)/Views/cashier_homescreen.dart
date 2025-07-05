@@ -1,4 +1,6 @@
- import 'package:flutter/material.dart';
+ import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/myColors.dart';
@@ -11,12 +13,15 @@ import 'package:riviere/Modules/Cashier(Web)/Views/sales_by_offline_coupon_cashi
 import 'package:riviere/Modules/Cashier(Web)/Views/sales_by_online_coupon_cashier.dart';
 import 'package:riviere/Modules/Cashier(Web)/Views/total_recieved_amount_for_cashier.dart';
 import 'package:riviere/Modules/Cashier(Web)/Views/total_sales_amount_for_cashier.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../Constants/SizedBox.dart';
 import '../../../Constants/fontWeights.dart';
 import '../../../Widgets/textWidget/texts_Widget.dart';
 import '../../Finance Manager(Web)/Controllers/dashboardScreenController.dart';
 import '../Controllers/casher_controller.dart';
+import '../models/searchRoute_Model.dart';
+import '../models/search_tabs_Model.dart';
 import 'company_ adjustment_for_cashier.dart';
 import 'corporate_ customers_for_cashier.dart';
 import 'coupon_book_sale_for_cashier.dart';
@@ -25,7 +30,12 @@ import 'credit_settlement_screen.dart';
 import 'maintenancecharge_cashierscreen.dart';
 
 class CashierHomeScreen extends StatelessWidget {
-  CashierHomeScreen({super.key});
+  String docId,fromWhere,regionId,routeNumber,queryId,cashierId,staffName,routeList;
+  SearchRouteAndSEModel searchedModel;
+  final bool isSalesmenRequired;
+  CashierHomeScreen({super.key,required this.docId,required this.fromWhere,required this.regionId,
+    required this.routeNumber,required this.searchedModel,required this.queryId,required this.cashierId,required this.staffName,required this.routeList,
+    this.isSalesmenRequired = false,});
 
   List<String> gridcount = [
     "Total Sales Amount",
@@ -41,65 +51,91 @@ class CashierHomeScreen extends StatelessWidget {
     "Total Recieved Amount",
     "Total Recieved Amount",
   ];
-  List<String> gridname = [
-    "13,360 AED",
-    "10,460 AED",
-    "10,460 AED",
-    "10,460 AED",
-    "10,460 AED",
-    "10,460 AED",
-    "10,460 AED",
-    "10,460 AED",
-    "10,460 AED",
-    "10,460 AED",
-    "10,460 AED",
-    "10,460 AED",
-  ];
   List<String> headimage = [
     "",
     "",
     "assets/images/cash Icon.png",
-    "assets/images/credit-card-svgrepo-com (1) 1.png",
-    "assets/images/mobile_off_24dp_E8EAED_FILL0_wght300_GRAD0_opsz24 1.png",
-    "assets/images/smartphone_24dp_E8EAED_FILL0_wght300_GRAD0_opsz24 1.png",
+    // "assets/images/credit-card-svgrepo-com (1) 1.png",
+    // "assets/images/mobile_off_24dp_E8EAED_FILL0_wght300_GRAD0_opsz24 1.png",
+    // "assets/images/smartphone_24dp_E8EAED_FILL0_wght300_GRAD0_opsz24 1.png",
     "assets/images/credit_card_24dp_E8EAED_FILL0_wght300_GRAD0_opsz24 1.png",
     "assets/images/credit red.png",
-    "assets/images/credit green.png",
+    // "assets/images/credit green.png",
     "assets/images/company-enterprise-icon 1.png",
-    "assets/images/crop_rotate_24dp_E8EAED_FILL0_wght300_GRAD0_opsz24 1.png",
-    "assets/images/lsicon_coupon-outline.png",
+    // "assets/images/crop_rotate_24dp_E8EAED_FILL0_wght300_GRAD0_opsz24 1.png",
+    // "assets/images/lsicon_coupon-outline.png",
   ];
-  List<String> headname = [
+  List<Color> get headColors => [
+    Colors.transparent,
+    Colors.transparent,
+    orange770A,
+    green7100,
+    yellowB500,
+    if (isSalesmenRequired) blue51C2,
+  ];
+
+  List<String> get headname => [
     "",
     "",
     "Sales By Cash",
-    "Sales By Credit",
-    "Sales By Offline Coupon",
-    "Sales By Online Coupon",
+    // "Sales By Credit",
+    // "Sales By Offline Coupon",
+    // "Sales By Online Coupon",
     "Sales By Card",
-    "Penalty",
-    "Company Adjustment",
+
+    // "Company Adjustment",
     "Corporate Customers",
-    "Maintenance Charge",
-    "Coupon Book Sale",
+    if (isSalesmenRequired) "Bottle Loss",
+    // "Maintenance Charge",
+    // "Coupon Book Sale",
+  ];
+  final List<Color> colors = [
+    orange770A,
+    blueAFC2,
+    orange770A,
+    green7100,
+    green500,
+    blue51C2,
+    blue51C2,
+    red70000,
+    greenC5000,
+    blue8ED0,
+    greenA500,
+    violet13A2,
   ];
 
-  final ValueNotifier<int> selectedIndexNotifier = ValueNotifier<int>(0);
+  final List<Color> countColors = [
+    orange770A,
+    blueAFC2,
+    orange770A,
+
+    green7100,
+
+    green500,
+    blue51C2,
+
+    green71000,
+    red70000,
+    greenC5000,
+    blue8ED0,
+    greenA500,
+    violet13A2,
+  ];
+
 
   @override
   Widget build(BuildContext context) {
-    final provider =
-        Provider.of<DashboardScreenProvider>(context, listen: false);
+    final rrrrrrrrrr = Provider.of<CashierProvider>(context, listen: false);
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     return Scaffold(
       backgroundColor: whiteFFFF,
       body: SingleChildScrollView(
-        child: Consumer<CashierProvider>(builder: (context, val, child) {
+        child: Consumer<CashierProvider>(builder: (context58, val, child) {
           return Column(
             children: [
               Container(
-                  padding: EdgeInsets.symmetric(
+                  padding: const EdgeInsets.symmetric(
                     horizontal: 15,
                   ),
                   height: 80,
@@ -110,122 +146,212 @@ class CashierHomeScreen extends StatelessWidget {
                     children: [
                       Row(
                         children: [
-                          SizedBox(
-                            height: 50,
-                            child: ValueListenableBuilder<int>(
-                              valueListenable: selectedIndexNotifier,
-                              builder: (context, selectedIndex, child) {
-                                return ListView.builder(
-                                  shrinkWrap: true,
-                                  scrollDirection: Axis.horizontal,
-                                  itemCount: val.tabs.length,
-                                  itemBuilder: (context, index) {
-                                    final tab = val.tabs[index];
-                                    bool isSelected = index == selectedIndex;
 
-                                    return Padding(
-                                      padding: const EdgeInsets.symmetric(
-                                          horizontal: 5),
-                                      child: GestureDetector(
-                                        onTap: () {
-                                          selectedIndexNotifier.value = index;
-                                        },
-                                        child: Container(
-                                          padding: const EdgeInsets.symmetric(
-                                              horizontal: 10, vertical: 5),
-                                          width: 175,
-                                          decoration: BoxDecoration(
-                                            borderRadius:
-                                                BorderRadius.circular(15),
-                                            color: isSelected
-                                                ? Colors.white
-                                                : Colors.white
-                                                    .withOpacity(0.15),
-                                          ),
-                                          child: Row(
-                                            mainAxisAlignment:
-                                                MainAxisAlignment.spaceBetween,
-                                            children: [
-                                              Container(
-                                                height: 25,
-                                                width: 25,
-                                                decoration: const BoxDecoration(
-                                                  shape: BoxShape.circle,
-                                                  color:
-                                                      blue008E, // blue008E color
-                                                ),
-                                                child: Image.asset(
-                                                  "assets/icons/route.png",
-                                                  scale: 4,
-                                                ),
-                                              ),
-                                              Text(
-                                                tab["title"]!,
-                                                style: GoogleFonts.poppins(
-                                                  fontWeight: FontWeight.w600,
-                                                  fontSize: 14,
-                                                  color: isSelected
-                                                      ? black1111
-                                                      : Colors.white,
-                                                ),
-                                              ),
-                                              GestureDetector(
-                                                onTap: () {
-                                                  val.closeTab(index);
-                                                  if (selectedIndex == index) {
-                                                    if (val.tabs.isNotEmpty) {
-                                                      // Select the nearest tab: either the previous one or the next one
-                                                      selectedIndexNotifier
-                                                              .value =
-                                                          index > 0
-                                                              ? index - 1
-                                                              : 0;
+                          Consumer<CashierProvider>(
+                              builder: (context25,cashierPro,child) {
+                                return cashierPro.dialyClosingStatus.isNotEmpty?
+                                  Text(' STATUS : ${cashierPro.dialyClosingStatus}',
+                                  style: const TextStyle(
+                                    fontSize: 15,
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ):SizedBox.shrink();
+                              }
+                          ),
+                          SizedBox(width: 10,),
+                          SizedBox(
+                            // color: Colors.red,
+                            height: 50,
+                            width: width * 0.7,
+                            child: Consumer<CashierProvider>(
+                              builder: (context98, cashierPro, child) {
+                                return ValueListenableBuilder<int>(
+                                    valueListenable:cashierPro.selectedIndexNotifier,
+                                    builder: (context69, selectedIndex, _) {
+                                      return ListView.builder(
+                                        scrollDirection: Axis.horizontal,
+                                        itemCount: cashierPro.cashierSearchedTabList.length,
+                                        itemBuilder: (context56, index) {
+                                          final item = cashierPro.cashierSearchedTabList[index];
+                                          final isSelected = index == selectedIndex;
+
+                                          return Padding(
+                                            padding: const EdgeInsets.symmetric(horizontal: 5),
+                                            child: GestureDetector(
+                                              // onTap: () => selectedIndexNotifier.value = index,
+                                              onTap: () async {
+                                                cashierPro.clearHomeSearchCt();
+                                                cashierPro.notifySelectedSearchTab(index);
+                                                DateTime day = DateTime.now();
+                                                DateTime firstDate = DateTime(day.year, day.month, day.day);
+                                                DateTime endDate = DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
+                                                showDialog(
+                                                  context: context,
+                                                  barrierDismissible: false,
+                                                  builder: (_) => const Center(child: CircularProgressIndicator()),
+                                                );
+                                                try {
+                                                  cashierPro.checkSettlementStatus(item.staffId,firstDate,endDate);
+                                                  print("queryCategory  : ${item.queryCategory}");
+                                                  if (item.queryCategory != "ROUTE") {
+                                                    cashierPro.selectCashierDate(day);
+                                                    await cashierPro.fetchSeOrRouteSalesReport(item.staffId, firstDate, endDate);
+                                                    await cashierPro.fetchStoreStatusForCashier(
+                                                      item.regionId, '', item.staffId, 'SALES_EXECUTIVE', firstDate, endDate,);
+                                                    Navigator.of(context).pop();
+                                                    cashierPro.setSearchStaffDetails(
+                                                        item.staffJobRole,
+                                                        item.staffName,
+                                                        item.staffId,item.staffPhone,"SALES_EXECUTIVE",item.routeNumber,
+                                                        item.creditLimit);
+
+                                                  } else {
+                                                    String loggedInCashierRoute = "104";
+                                                    print("Region Id  : ${item.regionId}");
+                                                    print("item.routeNumber.first : "+item.routeNumber.first);
+                                                    await cashierPro.checkSalesmanExistOrNotInRoute(item.regionId, item.routeNumber.first);
+                                                    if (cashierPro.searchedSalesMansList.isNotEmpty) {
+                                                      final firstDoc = cashierPro.searchedSalesMansList.first.docId;
+                                                      await cashierPro.fetchSeOrRouteSalesReport(firstDoc, firstDate, endDate);
+                                                      await cashierPro.fetchStoreStatusForCashier(
+                                                        item.regionId, item.routeNumber.first,item.staffId, 'ROUTE', firstDate, endDate,
+                                                      );
+                                                      Navigator.of(context).pop();
+                                                      cashierPro.setSalesmanSelection();
+                                                      cashierPro.setSearchStaffDetails(cashierPro.searchedSalesMansList.first.staffJobRole,
+                                                          cashierPro.searchedSalesMansList.first.staffName,
+                                                          cashierPro.searchedSalesMansList.first.staffId, cashierPro.searchedSalesMansList.first.staffPhone,"ROUTE",
+                                                          item.routeNumber,cashierPro.searchedSalesMansList.first.creditLimit);
+
+                                                      // callNextReplacement(
+                                                      //   CashierHomeScreen(
+                                                      //     docId: firstDoc,
+                                                      //     fromWhere: 'ROUTE',
+                                                      //     regionId: item.regionId,
+                                                      //     routeNumber: item.routeNumber,
+                                                      //     searchedModel: searchModel, queryId: item.queryId,cashierId:cashierId,
+                                                      //   ),
+                                                      //   context,
+                                                      // );
+
                                                     } else {
-                                                      // If no tabs remain, reset selectedIndexNotifier
-                                                      selectedIndexNotifier
-                                                          .value = -1;
+                                                      Navigator.of(context).pop(); // Close if no results
+                                                      ScaffoldMessenger.of(context).showSnackBar(
+                                                        const SnackBar(content: Text('No salesman found for this route.')),
+                                                      );
                                                     }
-                                                  } else if (selectedIndex >
-                                                      index) {
-                                                    // Adjust selectedIndex if a tab before the selected one is closed
-                                                    selectedIndexNotifier
-                                                            .value =
-                                                        selectedIndex - 1;
                                                   }
-                                                },
-                                                child: Container(
-                                                  height: 25,
-                                                  width: 25,
-                                                  decoration:
-                                                      const BoxDecoration(
-                                                    shape: BoxShape.circle,
-                                                    color:
-                                                        greyEBEB, // greyEBEB color
-                                                  ),
-                                                  child: const Icon(
-                                                    Icons.close,
-                                                    color: Colors.black54,
-                                                    size: 18,
-                                                  ),
+                                                  cashierPro.clearSettlementControllers();
+                                                  cashierPro.fetchCreditAmount(item.staffId);
+
+
+                                                } catch (e) {
+                                                  Navigator.of(context).pop(); // Ensure dialog is closed on error
+                                                  ScaffoldMessenger.of(context).showSnackBar(
+                                                    SnackBar(content: Text('Error: $e')),
+                                                  );
+                                                }
+                                              },
+                                              child: Container(
+                                                width: 175,
+                                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                                                decoration: BoxDecoration(
+                                                  borderRadius: BorderRadius.circular(15),
+                                                  color: isSelected ? Colors.white : Colors.white.withOpacity(0.15),
+                                                ),
+                                                child: Row(
+                                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                                  children: [
+                                                    Container(
+                                                      height: 25,
+                                                      width: 25,
+                                                      decoration: const BoxDecoration(
+                                                        shape: BoxShape.circle,
+                                                        color: blue008E,
+                                                      ),
+                                                      child: Image.asset(
+                                                        "assets/icons/route.png",
+                                                        scale: 4,
+                                                      ),
+                                                    ),
+                                                    Text(
+                                                      item.routeNumber.isNotEmpty?item.routeNumber.join(','):'',
+                                                      style: GoogleFonts.poppins(
+                                                        fontWeight: FontWeight.w600,
+                                                        fontSize: 14,
+                                                        color: isSelected ? black1111 : Colors.white,
+                                                      ),
+                                                    ),
+                                                    GestureDetector(
+                                                      onTap: () {
+                                                        if(cashierPro.cashierSearchedTabList.length==1){
+                                                          finish(context);
+                                                        }
+                                                        cashierPro.clearSearchTabInHome(item.queryId, cashierId);
+
+                                                      },
+                                                      child: Container(
+                                                        height: 25,
+                                                        width: 25,
+                                                        decoration: const BoxDecoration(
+                                                          shape: BoxShape.circle,
+                                                          color: greyEBEB,
+                                                        ),
+                                                        child: const Icon(
+                                                          Icons.close,
+                                                          color: Colors.black54,
+                                                          size: 18,
+                                                        ),
+                                                      ),
+                                                    ),
+                                                  ],
                                                 ),
                                               ),
-                                            ],
-                                          ),
-                                        ),
-                                      ),
-                                    );
-                                  },
-                                );
+                                            ),
+                                          );
+                                        },
+                                      );
+                                    },
+                                  );
                               },
                             ),
                           )
+
                         ],
                       ),
                       Row(
                         children: [
                           InkWell(
                             onTap: () {
-                              callNext(CreditSettlementScreen(), context);
+                              print("ddddddddddddddddd");
+                              if (fromWhere == 'ROUTE') {
+                                final cashierProvider = Provider.of<CashierProvider>(context, listen: false);
+
+                                SearchSalesmanDetailsModel? selectedSalesman;
+
+                                try {
+                                  selectedSalesman = cashierProvider.searchedSalesMansList
+                                      .firstWhere((element) => element.isSelected);
+                                } catch (e) {
+                                  selectedSalesman = null;
+                                }
+
+                                final staffIdToUse = selectedSalesman != null ? selectedSalesman.staffId : docId;
+                                final staffNameToUse = selectedSalesman != null ? selectedSalesman.staffName : staffName;
+                                print("Selected Staff ID (ROUTE): $staffIdToUse");
+                                print("Selected Staff Name : $staffNameToUse");
+                                cashierProvider.creditSearchController.clear();
+                                cashierProvider.filterStartDate = null;
+                                cashierProvider.filterEndDate = null;
+                                callNext(CreditSettlementScreen(staffId: staffIdToUse,route: routeNumber,staffName: staffNameToUse,routeList: routeList,isSelectedStaff: true, fromWhere: 'DASHBOARD',), context);
+                              } else if (fromWhere == 'SALES_EXECUTIVE') {
+                                final cashierProvider = Provider.of<CashierProvider>(context, listen: false);
+                                cashierProvider.creditSearchController.clear();
+                                cashierProvider.filterStartDate = null;
+                                cashierProvider.filterEndDate = null;
+                                callNext(CreditSettlementScreen(staffId: docId,route: routeNumber ,staffName: staffName, routeList: routeList,isSelectedStaff: true, fromWhere: 'DASHBOARD',), context);
+                              }
                             },
                             child: Container(
                                 height: 40,
@@ -239,7 +365,7 @@ class CashierHomeScreen extends StatelessWidget {
                                 child: Row(
                                   mainAxisAlignment: MainAxisAlignment.center,
                                   children: [
-                                    Icon(
+                                    const Icon(
                                       Icons.credit_card,
                                       color: whiteFFFF,
                                       size: 15,
@@ -261,40 +387,62 @@ class CashierHomeScreen extends StatelessWidget {
                           SizedBox(
                             width: width / 60,
                           ),
-                          InkWell(
-                            onTap: () {
-                              Navigator.pop(context);
-                            },
-                            child: Container(
-                              height: 32,
-                              width: 32,
-                              decoration: const BoxDecoration(
-                                  shape: BoxShape.circle, color: blueDBF3),
-                              child: Icon(
-                                Icons.remove,
-                                color: black1111,
-                                size: 18,
-                              ),
-                            ),
+                          Consumer<CashierProvider>(
+                              builder: (context33, cashierPro, child) {
+                              return InkWell(
+                                onTap: () {
+                                  if(fromWhere=="SALES_EXECUTIVE"){
+                                    cashierPro.addToCashierSearchedTabList('SALES_EXECUTIVE',docId,searchedModel.staffName,searchedModel.staffId,searchedModel.staffPhone,searchedModel.staffJobRole,
+                                        searchedModel.routeNumber,queryId,searchedModel.creditLimit,[]);
+                                  }else{
+
+                                    List<String>staffNamesList=cashierPro.searchedSalesMansList.map((e) => e.staffName).toList();
+                                    cashierPro.addToCashierSearchedTabList('ROUTE',docId,"","","","",
+                                        // cashierPro.addCashierSearchedTabsIntoDb('ROUTE',docId,"","","","",
+                                        searchedModel.routeNumber,queryId,0,staffNamesList);
+                                  }
+                                  Navigator.pop(context);
+                                },
+                                child: Container(
+                                  height: 32,
+                                  width: 32,
+                                  decoration: const BoxDecoration(
+                                      shape: BoxShape.circle, color: blueDBF3),
+                                  child: const Icon(
+                                    Icons.remove,
+                                    color: black1111,
+                                    size: 18,
+                                  ),
+                                ),
+                              );
+                            }
                           ),
                           SizedBox(
                             width: width / 60,
                           ),
-                          InkWell(
-                            onTap: () {
-                              back(context);
-                            },
-                            child: Container(
-                              height: 32,
-                              width: 32,
-                              decoration: const BoxDecoration(
-                                  shape: BoxShape.circle, color: redDD100),
-                              child: Icon(
-                                Icons.close,
-                                color: whiteFFFF,
-                                size: 18,
-                              ),
-                            ),
+                          Consumer<CashierProvider>(
+                              builder: (context33, cashierPro, child) {
+                              return InkWell(
+                                onTap: () async {
+                                  final prefs = await SharedPreferences.getInstance();
+                                  String cashierId= prefs.getString('userId') ?? '';
+                                  cashierPro.clearSearchTabInHome(queryId,cashierId);
+                                  cashierPro.clearHomeSearchCt();
+                                  back(context);
+                                },
+                                child: Container(
+                                  height: 32,
+                                  width: 32,
+                                  decoration: const BoxDecoration(
+                                      shape: BoxShape.circle, color: redDD100),
+                                  child: const Icon(
+                                    Icons.close,
+                                    color: whiteFFFF,
+                                    size: 18,
+                                  ),
+                                ),
+                              );
+                            }
                           ),
                         ],
                       ),
@@ -308,51 +456,286 @@ class CashierHomeScreen extends StatelessWidget {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text(
-                          "Today's Sales Report",
-                          style: GoogleFonts.poppins(
-                            color: black1111,
-                            fontWeight: FontWeight.w300,
-                            fontSize: 22,
+                      Row(
+                        children: [
+                          Text(
+                            "Today's Sales Report",
+                            style: GoogleFonts.poppins(
+                              color: black1111,
+                              fontWeight: FontWeight.w300,
+                              fontSize: 22,
+                            ),
                           ),
-                        ),
+                          const SizedBox(width: 20,),
+                          Consumer<CashierProvider>(
+                              builder: (context58, cashierPro,child){
+                                return SizedBox(
+                                  height: 50,
+                                  child: ListView.builder(
+                                      shrinkWrap: true,
+                                      scrollDirection:Axis.horizontal,
+                                      itemCount: cashierPro.searchedSalesMansList.length,
+                                      itemBuilder: (context21,int index){
+                                        SearchSalesmanDetailsModel item = cashierPro.searchedSalesMansList[index];
+                                        return InkWell(
+                                          splashColor: Colors.transparent,
+                                          hoverColor: Colors.transparent,
+                                          onTap: () async {
+                                            DateTime day = DateTime.now();
+                                            DateTime firstDate = DateTime(day.year, day.month, day.day);
+                                            DateTime endDate = DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
+                                            cashierPro.clearSettlementControllers();
+                                            cashierPro.fetchCreditAmount(item.staffId);
+                                            cashierPro.checkSettlementStatus(item.staffId,firstDate,endDate);
+                                            cashierPro.setSalesmanSelectionItemWiseSr(item.staffId);
+                                            cashierPro.selectCashierDate(day);
+
+                                            cashierPro.setSearchStaffDetails(
+                                                item.staffJobRole,item.staffName,item.staffId, item.staffPhone,"ROUTE",
+                                                item.routeNumber, item.creditLimit);
+                                            await cashierPro.fetchSeOrRouteSalesReport(item.staffId, firstDate, endDate);
+                                            cashierPro.setSearchFocused(false);
+                                            FocusScope.of(context).unfocus();
+                                          },
+                                          child: Container(
+                                            alignment: Alignment.center,
+                                            padding: const EdgeInsets.symmetric(vertical: 7,horizontal: 10),
+                                            margin: const EdgeInsets.only(top: 5,bottom: 5,right: 10),
+                                            decoration:  BoxDecoration(
+                                                color:item.isSelected?blue8ED0:Colors.white,
+                                                border: Border.all(color:item.isSelected?blue8ED0:Colors.grey, ),
+                                                borderRadius: const BorderRadius.all(Radius.circular(15))
+                                            ),
+                                            child: Text(item.staffName,style: GoogleFonts.poppins(
+                                                color:item.isSelected?Colors.white:Colors.black,
+                                                fontSize: 14,fontWeight: FontWeight.w500
+                                            ),),
+                                          ),
+                                        );
+                                      }),
+                                );
+                              }
+                          ),
+                        ],
+                      ),
+
                         Row(
                           children: [
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                  vertical: 12, horizontal: 15),
-                              // width: width / 7.5,
-                              decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(12),
-                                  color: green00B315.withOpacity(0.1)),
-                              child: RichText(
-                                textAlign: TextAlign.center,
-                                text: TextSpan(
-                                  children: [
-                                    TextSpan(
-                                      text: 'Store Status : ',
-                                      style: TextStyle(
-                                        fontSize: 16,
-                                        fontWeight: wt400,
-                                        color: black1111,
-                                      ),
+                            Consumer<CashierProvider>(
+                        builder: (context32,cashierPro,child) {
+                                return   cashierPro.storeClosingStatusForCashier.isNotEmpty?
+                                  Container(
+                                  padding: const EdgeInsets.symmetric(
+                                      vertical: 12, horizontal: 15),
+                                  // width: width / 7.5,
+                                  decoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(12),
+                                      color: green00B315.withOpacity(0.1)),
+                                  child: RichText(
+                                    textAlign: TextAlign.center,
+                                    text: TextSpan(
+                                      children: [
+                                        TextSpan(
+                                          text: 'Store Status : ',
+                                          style: TextStyle(
+                                            fontSize: 16,
+                                            fontWeight: wt400,
+                                            color: black1111,
+                                          ),
+                                        ),
+                                        TextSpan(
+                                          text: cashierPro.storeClosingStatusForCashier,
+                                          style: TextStyle(
+                                            fontSize: 16,
+                                            fontWeight: wt600,
+                                            color: green00B315,
+                                          ),
+                                        ),
+                                      ],
                                     ),
-                                    TextSpan(
-                                      text: 'Closed',
-                                      style: TextStyle(
-                                        fontSize: 16,
-                                        fontWeight: wt600,
-                                        color: green00B315,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
+                                  ),
+                                ):const SizedBox.shrink();
+                              }
                             ),
-                            SizedBox(
+                            const SizedBox(
                               width: 30,
                             ),
-                            const DatePicker(),
+                            // Consumer<CashierProvider>(
+                            // builder: (context58, cashierPro,child){
+                            //     return InkWell(
+                            //       onTap: (){
+                            //         selectDateDialogue(
+                            //           context: context,
+                            //           lastDate: DateTime.now(),
+                            //           firstDate: DateTime(2015),
+                            //           initialDate:DateTime.now() ,
+                            //           iconColor: blue3F9D,
+                            //           onDateSelected: (DateTime selectedDate) async {
+                            //             DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
+                            //             DateTime endDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59, 999);
+                            //             cashierPro.selectCashierDate(selectedDate);
+                            //             await cashierPro.fetchSeOrRouteSalesReport(docId,firstDate,endDate);
+                            //
+                            //             if(fromWhere!="ROUTE"){
+                            //               cashierPro.selectCashierDate(selectedDate);
+                            //               await cashierPro.fetchSeOrRouteSalesReport(docId, firstDate, endDate);
+                            //               cashierPro.fetchStoreStatusForCashier(regionId,routeNumber,'','SALES_EXECUTIVE',firstDate,endDate);
+                            //             }
+                            //             else{
+                            //               await cashierPro.checkSalesmanExistOrNotInRoute(regionId,routeNumber);
+                            //               if(cashierPro.searchedSalesMansList.isNotEmpty){
+                            //                 String? selectedDocId;
+                            //                 try {
+                            //                   selectedDocId = cashierPro.searchedSalesMansList
+                            //                       .firstWhere((item) => item.isSelected)
+                            //                       .docId;
+                            //                 } catch (e) {
+                            //                   selectedDocId = null;
+                            //                 }
+                            //                 await cashierPro.fetchSeOrRouteSalesReport(cashierPro.searchedSalesMansList.first.docId, firstDate, endDate);
+                            //                 cashierPro.fetchStoreStatusForCashier(regionId,routeNumber,'ROUTE',selectedDocId!,firstDate,endDate);
+                            //
+                            //               }
+                            //
+                            //             }
+                            //             cashierPro.checkSettlementStatus(docId,firstDate,endDate);
+                            //           },
+                            //         );
+                            //       },
+                            //       child: Container(
+                            //         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                            //         decoration: BoxDecoration(
+                            //           color: Colors.white,
+                            //           borderRadius: BorderRadius.circular(30),
+                            //           border: Border.all(color: Colors.grey),
+                            //           boxShadow: [
+                            //             BoxShadow(
+                            //               color: Colors.black.withOpacity(0.1),
+                            //               offset: const Offset(0, 4),
+                            //               blurRadius: 8,
+                            //               spreadRadius: -2,
+                            //             ),
+                            //           ],
+                            //         ),
+                            //         child: Row(
+                            //           mainAxisSize: MainAxisSize.min,
+                            //           children: [
+                            //             Consumer<CashierProvider>(
+                            //                 builder: (context33, cashierPro, child) {
+                            //                   return Text(
+                            //                     cashierPro.selectedCashierDate.isEmpty
+                            //                         ? 'Select Date'
+                            //                         : cashierPro.selectedCashierDate,
+                            //                     style: const TextStyle(fontSize: 14),
+                            //                   );
+                            //                 }
+                            //             ),
+                            //             const SizedBox(width: 5),
+                            //             Container(color: Colors.grey, width: 1, height: 20),
+                            //             const SizedBox(width: 5),
+                            //             const Icon(Icons.calendar_month),
+                            //           ],
+                            //         ),
+                            //       ),
+                            //     );
+                            //   }
+                            // ),
+                            Consumer<CashierProvider>(
+                                builder: (context58, cashierPro, child) {
+                                  return InkWell(
+                                    onTap: () {
+                                      selectDateDialogue(
+                                        context: context,
+                                        lastDate: DateTime.now(),
+                                        firstDate: DateTime(2015),
+                                        initialDate: DateTime.now(),
+                                        iconColor: blue3F9D,
+                                        onDateSelected: (DateTime selectedDate) async {
+                                          String? currentlySelectedStaffId;
+
+                                          if (cashierPro.searchedSalesMansList.isNotEmpty) {
+                                            try {
+                                              var selectedSalesman = cashierPro.searchedSalesMansList
+                                                  .firstWhere((item) => item.isSelected);
+                                              currentlySelectedStaffId = selectedSalesman.staffId;
+                                            } catch (e) {
+                                              currentlySelectedStaffId = null;
+                                            }
+                                          }
+
+                                          DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
+                                          DateTime endDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59, 999);
+                                          cashierPro.selectCashierDate(selectedDate);
+
+                                          if (fromWhere != "ROUTE") {
+                                            await cashierPro.fetchSeOrRouteSalesReport(docId, firstDate, endDate);
+                                            cashierPro.fetchStoreStatusForCashier(regionId, routeNumber, '', 'SALES_EXECUTIVE', firstDate, endDate);
+                                          } else {
+                                            await cashierPro.checkSalesmanExistOrNotInRoute(regionId, routeNumber);
+                                            if (cashierPro.searchedSalesMansList.isNotEmpty) {
+                                              if (currentlySelectedStaffId != null) {
+                                                cashierPro.setSalesmanSelectionItemWiseSr(currentlySelectedStaffId);
+                                              }
+
+                                              String? selectedDocId;
+                                              try {
+                                                selectedDocId = cashierPro.searchedSalesMansList
+                                                    .firstWhere((item) => item.isSelected)
+                                                    .docId;
+                                              } catch (e) {
+                                                selectedDocId = cashierPro.searchedSalesMansList.first.docId;
+                                              }
+
+                                              String staffIdToUse = currentlySelectedStaffId ?? cashierPro.searchedSalesMansList.first.staffId;
+                                              String docIdToUse = selectedDocId ?? cashierPro.searchedSalesMansList.first.docId;
+
+                                              await cashierPro.fetchSeOrRouteSalesReport(staffIdToUse, firstDate, endDate);
+                                              cashierPro.fetchStoreStatusForCashier(regionId, routeNumber, 'ROUTE', docIdToUse, firstDate, endDate);
+                                            }
+                                          }
+
+                                          cashierPro.checkSettlementStatus(docId, firstDate, endDate);
+                                        },
+                                      );
+                                    },
+                                    child: Container(
+                                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                                      decoration: BoxDecoration(
+                                        color: Colors.white,
+                                        borderRadius: BorderRadius.circular(30),
+                                        border: Border.all(color: Colors.grey),
+                                        boxShadow: [
+                                          BoxShadow(
+                                            color: Colors.black.withOpacity(0.1),
+                                            offset: const Offset(0, 4),
+                                            blurRadius: 8,
+                                            spreadRadius: -2,
+                                          ),
+                                        ],
+                                      ),
+                                      child: Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          Consumer<CashierProvider>(
+                                              builder: (context33, cashierPro, child) {
+                                                return Text(
+                                                  cashierPro.selectedCashierDate.isEmpty
+                                                      ? 'Select Date'
+                                                      : cashierPro.selectedCashierDate,
+                                                  style: const TextStyle(fontSize: 14),
+                                                );
+                                              }
+                                          ),
+                                          const SizedBox(width: 5),
+                                          Container(color: Colors.grey, width: 1, height: 20),
+                                          const SizedBox(width: 5),
+                                          const Icon(Icons.calendar_month),
+                                        ],
+                                      ),
+                                    ),
+                                  );
+                                }
+                            ),
                           ],
                         ),
                       ],
@@ -360,275 +743,190 @@ class CashierHomeScreen extends StatelessWidget {
                     SizedBox(
                       height: height / 20,
                     ),
-                    GridView.builder(
-                      gridDelegate:
-                          const SliverGridDelegateWithFixedCrossAxisCount(
-                              // childAspectRatio: 3.5,
-                              crossAxisSpacing: 14,
-                              crossAxisCount: 3,
-                              mainAxisSpacing: 14,
-                              mainAxisExtent: 150),
-                      physics: const NeverScrollableScrollPhysics(),
-                      itemCount: headname.length,
-                      shrinkWrap: true,
-                      itemBuilder: (BuildContext context, int index) {
-                        return InkWell(
-                          onTap: () {
-                            if (index == 0) {
-                              callNext(
-                                  const TotalSalesAmountForCashier(), context);
-                            } else if (index == 1) {
-                              callNext(const TotalReceivedAmountForCashier(),
-                                  context);
-                            } else if (index == 2) {
-                              callNext(const SalesByCashForCashier(), context);
-                            } else if (index == 3) {
-                              callNext(
-                                  const SalesByCreditForCashier(), context);
-                            } else if (index == 4) {
-                              callNext(
-                                  const SalesByOfflineCouponCashier(), context);
-                            } else if (index == 5) {
-                              callNext(
-                                  const SalesByOnlineCouponCashier(), context);
-                            } else if (index == 6) {
-                              callNext(const SalesByCardForCashier(), context);
-                            } else if (index == 7) {
-                              callNext(const PenaltyForCashier(), context);
-                            } else if (index == 8) {
-                              callNext(
-                                  const CompanyAdjustmentForCashier(), context);
-                            } else if (index == 9) {
-                              callNext(const CorporateCustomersForCashier(),
-                                  context);
-                            } else if (index == 10) {
-                              callNext(const MaintenancechargeCashierscreen(),
-                                  context);
-                            } else if (index == 11) {
-                              callNext(
-                                  const CouponBookSaleForCashier(), context);
-                            }
-                            // gridcount[index]==0?callNext(const TotalSalesAmountForHeadCashiers(), context):null;
-                            // print('dnfdkjdf'+gridcount[index]);
-                          },
-                          child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 8, vertical: 10),
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(18),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: Colors.grey.withOpacity(0.2),
-                                    spreadRadius: 2,
-                                    blurRadius: 13.5,
-                                    offset: const Offset(0, 3),
-                                  ),
-                                ],
-                                image: const DecorationImage(
-                                    image: AssetImage(
-                                      "assets/images/bachgroundmain.png",
+          Consumer<CashierProvider>(
+          builder: (context58, cashierPro,child){
+                        return cashierPro.cashierSalesReportAmountList.isNotEmpty?
+                        GridView.builder(
+                          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                            crossAxisSpacing: 14,
+                            crossAxisCount: 3,
+                            mainAxisSpacing: 14,
+                            mainAxisExtent: 150,
+                          ),
+                          physics: const NeverScrollableScrollPhysics(),
+                          itemCount: headname.length,
+                          shrinkWrap: true,
+                          itemBuilder: (BuildContext context55, int index) {
+                            return InkWell(
+                              onTap: () async {
+                                if (index == 0) {
+                                  await cashierPro.fetchTotalProductsFromTotalSales(cashierPro.searchStaffId);
+                                  callNext(TotalSalesAmountForCashier(fromWhere: 'CASHIER'), context);
+                                } else if (index == 1) {
+                                  DateTime day = cashierPro.selectedCashierDateTime;
+                                  DateTime startDate = DateTime(day.year, day.month, day.day);
+                                  DateTime endDate = DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
+                                  await cashierPro.fetchCustomersByCashReceived(cashierPro.searchStaffId, startDate, endDate);
+                                  callNext(TotalReceivedAmountForCashier(fromWhere: 'CASHIER'), context);
+                                } else if (index == 2) {
+                                  await cashierPro.fetchCustomersByPaymentType(cashierPro.searchStaffId, 'CASH');
+                                  callNext(SalesByCashForCashier(fromWhere: 'CASHIER'), context);
+                                } else if (index == 3) {
+                                  await cashierPro.fetchCustomersByPaymentType(cashierPro.searchStaffId, 'CARD');
+                                  callNext(SalesByCardForCashier(fromWhere: 'CASHIER'), context);
+                                } else if (index == 4) {
+                                  await cashierPro.fetchCustomersByPaymentType(cashierPro.searchStaffId, 'CREDIT');
+                                  callNext(CorporateCustomersForCashier(fromWhere: 'CASHIER'), context);
+                                } else if (index == 5 && isSalesmenRequired) {
+
+                                  await cashierPro.fetchCustomersByPaymentType(cashierPro.searchStaffId, 'LOST');
+                                  callNext(BottleLossForCashier(fromWhere: 'CASHIER'), context);
+                                } else if (index == 6) {
+
+                                } else if (index == 7) {
+
+                                } else if (index == 8) {
+                                  callNext(const CompanyAdjustmentForCashier(), context);
+                                } else if (index == 9) {
+
+                                } else if (index == 10) {
+                                  callNext(const MaintenancechargeCashierscreen(), context);
+                                } else if (index == 11) {
+                                  callNext(const CouponBookSaleForCashier(), context);
+                                }
+                              },
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(18),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: Colors.grey.withOpacity(0.2),
+                                      spreadRadius: 2,
+                                      blurRadius: 13.5,
+                                      offset: const Offset(0, 3),
                                     ),
-                                    fit: BoxFit.fill),
-                              ),
-                              child: index == 0 || index == 1
-                                  ? Column(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.center,
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.center,
-                                      children: [
-                                        Text_Widget(
-                                            text: gridname[index],
-                                            fontSize: 32,
-                                            fontweight: wt800,
-                                            color: index == 0
-                                                ? blue3F9D
-                                                : index == 1
-                                                    ? greenC346
-                                                    : Colors.black),
-                                        sizedBoxHT8,
-                                        Text_Widget(
-                                            text: gridcount[index],
-                                            fontSize: 12,
-                                            fontweight: wt500,
-                                            color: index == 2
-                                                ? Colors.red
-                                                : Colors.black),
-                                      ],
-                                    )
-                                  : Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        Container(
-                                          padding: const EdgeInsets.symmetric(
-                                              horizontal: 10, vertical: 5),
-                                          decoration: BoxDecoration(
-                                            color: whiteEBEB,
-                                            borderRadius:
-                                                BorderRadius.circular(20),
+                                  ],
+                                  image: const DecorationImage(
+                                    image: AssetImage("assets/images/bachgroundmain.png"),
+                                    fit: BoxFit.fill,
+                                  ),
+                                ),
+                                child: index == 0 || index == 1
+                                    ? Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  crossAxisAlignment: CrossAxisAlignment.center,
+                                  children: [
+                                    Consumer<CashierProvider>(
+                                      builder: (context32, cashierPro, child) {
+                                        return Text_Widget(
+                                          text: "${cashierPro.cashierSalesReportAmountList[index]} AED",
+                                          fontSize: 32,
+                                          fontweight: wt800,
+                                          color: index == 0 ? blue3F9D : greenC346,
+                                        );
+                                      },
+                                    ),
+                                    sizedBoxHT8,
+                                    Text_Widget(
+                                      text: gridcount[index],
+                                      fontSize: 15,
+                                      fontweight: wt500,
+                                      color: index == 2 ? Colors.red : Colors.black,
+                                    ),
+                                  ],
+                                )
+                                    : Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Container(
+                                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                                      decoration: BoxDecoration(
+                                        color: whiteEBEB,
+                                        borderRadius: BorderRadius.circular(20),
+                                      ),
+                                      child: Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          Image.asset(
+                                            headimage[index],
+                                            scale: 3.8,
+                                            color: headColors[index],
                                           ),
-                                          child: Row(
-                                            mainAxisSize: MainAxisSize.min,
-                                            children: [
-                                              Image.asset(
-                                                headimage[index],
-                                                scale: 3.8,
-                                              ),
-                                              const SizedBox(
-                                                  width: 5), // Adjust spacing
-                                              Text_Widget(
-                                                text: headname[index],
-                                                fontSize: width / 80,
-                                                fontweight: wt600,
-                                              ),
-                                            ],
+                                          const SizedBox(width: 5),
+                                          Text_Widget(
+                                            text: headname[index],
+                                            fontSize: width / 80,
+                                            fontweight: wt600,
                                           ),
-                                        ),
-                                        sizedBoxHT28,
-                                        Row(
+                                        ],
+                                      ),
+                                    ),
+                                    sizedBoxHT28,
+                                    Row(
+                                      children: [
+                                        Column(
+                                          crossAxisAlignment: CrossAxisAlignment.start,
                                           children: [
-                                            Column(
-                                              crossAxisAlignment:
-                                                  CrossAxisAlignment.start,
+                                            Consumer<CashierProvider>(
+                                              builder: (context32, cashierPro, child) {
+                                                return Text_Widget(
+                                                  text: "${cashierPro.cashierSalesReportCountList[index]}",
+                                                  fontSize: 24,
+                                                  fontweight: wt600,
+                                                  color: index < countColors.length ? countColors[index] : blue51C2,
+                                                );
+                                              },
+                                            ),
+                                            Text_Widget(
+                                              text: "Count",
+                                              fontSize: 15,
+                                              fontweight: wt500,
+                                              color: grey5454,
+                                            ),
+                                          ],
+                                        ),
+                                        SizedBox(width: width / 16),
+                                        Column(
+                                          crossAxisAlignment: CrossAxisAlignment.start,
+                                          children: [
+                                            Row(
                                               children: [
+                                                Consumer<CashierProvider>(
+                                                  builder: (context32, cashierPro, child) {
+                                                    return Text_Widget(
+                                                      text: "${cashierPro.cashierSalesReportAmountList[index]}",
+                                                      fontSize: 24,
+                                                      fontweight: wt600,
+                                                      color: index < colors.length ? colors[index] : blue51C2,
+                                                    );
+                                                  },
+                                                ),
                                                 Text_Widget(
-                                                    text: "20",
-                                                    fontSize: 24,
-                                                    fontweight: wt600,
-                                                    color: index == 0
-                                                        ? orange770A
-                                                        : index == 1
-                                                            ? blueAFC2
-                                                            : index == 2
-                                                                ? orange770A
-                                                                : index == 3
-                                                                    ? blueAFC2
-                                                                    : index == 4
-                                                                        ? blue51C2
-                                                                        : index ==
-                                                                                5
-                                                                            ? green500
-                                                                            : index == 6
-                                                                                ? green71000
-                                                                                : index == 7
-                                                                                    ? red70000
-                                                                                    : index == 8
-                                                                                        ? greenC5000
-                                                                                        : index == 9
-                                                                                            ? blue8ED0
-                                                                                            : index == 10
-                                                                                                ? greenA500
-                                                                                                : index == 11
-                                                                                                    ? violet13A2
-                                                                                                    : blue51C2),
-                                                Text_Widget(
-                                                  text: "Count",
-                                                  fontSize: 12,
-                                                  fontweight: wt500,
+                                                  text: "AED",
+                                                  fontSize: 16,
+                                                  fontweight: wt600,
                                                   color: grey5454,
                                                 ),
                                               ],
                                             ),
-                                            SizedBox(
-                                              width: width / 16,
-                                            ),
-                                            Column(
-                                              crossAxisAlignment:
-                                                  CrossAxisAlignment.start,
-                                              children: [
-                                                Row(
-                                                  children: [
-                                                    Text_Widget(
-                                                        text: "170",
-                                                        fontSize: 24,
-                                                        fontweight: wt600,
-                                                        color: index == 0
-                                                            ? orange770A
-                                                            : index == 1
-                                                                ? blueAFC2
-                                                                : index == 2
-                                                                    ? orange770A
-                                                                    : index == 3
-                                                                        ? blueAFC2
-                                                                        : index ==
-                                                                                4
-                                                                            ? blue51C2
-                                                                            : index == 5
-                                                                                ? green500
-                                                                                : index == 6
-                                                                                    ? green71000
-                                                                                    : index == 7
-                                                                                        ? red70000
-                                                                                        : index == 8
-                                                                                            ? greenC5000
-                                                                                            : index == 9
-                                                                                                ? blue8ED0
-                                                                                                : index == 10
-                                                                                                    ? greenA500
-                                                                                                    : index == 11
-                                                                                                        ? violet13A2
-                                                                                                        : blue51C2),
-                                                    Text_Widget(
-                                                        text: "AED",
-                                                        fontSize: 16,
-                                                        fontweight: wt600,
-                                                        color: grey5454),
-                                                    // SizedBox(),
-                                                    // Consumer<CashierControllers>(
-                                                    //   builder: (context, value, child) {
-                                                    //     return GestureDetector(
-                                                    //       onTap: () {
-                                                    //         value.toggleCashier(index);
-                                                    //       },
-                                                    //       child: Transform.scale(
-                                                    //         scale: 0.9,
-                                                    //         child: value.isVisiblecashier(index)
-                                                    //             ? Container(
-                                                    //           width: 30,
-                                                    //           height: width/50,
-                                                    //           decoration: BoxDecoration(
-                                                    //             color: redE3000,
-                                                    //             shape: BoxShape.circle,
-                                                    //           ),
-                                                    //           child: Icon(
-                                                    //             Icons.check,
-                                                    //             color: Colors.white,
-                                                    //             size: 20,
-                                                    //           ),
-                                                    //         )
-                                                    //             : Checkbox(
-                                                    //           value: value.isVisiblecashier(index),
-                                                    //           onChanged: (bool? value1) {
-                                                    //             value.toggleCashier(index);
-                                                    //           },
-                                                    //           shape: CircleBorder(),
-                                                    //           activeColor: redE3000,
-                                                    //           checkColor: Colors.white,
-                                                    //           side: BorderSide(
-                                                    //             color: grey9F9F,
-                                                    //           ),
-                                                    //         ),
-                                                    //       ),
-                                                    //     );
-                                                    //   },
-                                                    // ),
-                                                  ],
-                                                ),
-                                                Text_Widget(
-                                                  text: "Payments",
-                                                  fontSize: 12,
-                                                  fontweight: wt500,
-                                                  color: grey5454,
-                                                ),
-                                              ],
+                                            Text_Widget(
+                                              text: "Payments",
+                                              fontSize: 15,
+                                              fontweight: wt500,
+                                              color: grey5454,
                                             ),
                                           ],
                                         ),
                                       ],
-                                    )),
-                        );
-                      },
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            );
+                          },
+                        ):const CircularProgressIndicator(color: blue2C3F,);
+                      }
                     ),
                     SizedBox(
                       height: height / 40,
@@ -641,714 +939,769 @@ class CashierHomeScreen extends StatelessWidget {
                     ),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text_Widget(
-                                text: "200 AED",
-                                fontSize: 32,
-                                fontweight: wt800,
-                                color: blue008E,
-                              ),
-                              Text_Widget(
-                                text: "Total Credit Amount",
-                                fontSize: 12,
+                                text: "Credit Details",
+                                fontSize: 16,
                                 fontweight: wt500,
-                                color: grey5454,
+                                color: black5454,
                               ),
-                            ],
-                          ),
-                        ),
-                        SizedBox(
-                          width: 65,
-                        ),
-                        Expanded(
-                          child: Container(
-                            // width: 546,
-                            padding: const EdgeInsets.symmetric(vertical: 10),
-                            decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(9),
-                                color: blue008E),
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Text_Widget(
-                                  text: "Receivable Amount ",
-                                  fontSize: 14,
-                                  fontweight: wt400,
+                              const SizedBox(
+                                height: 20,
+                              ),
+                              Container(
+                                margin: const EdgeInsets.only(bottom: 8),
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 10, vertical: 8),
+                                width: 570,
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(11),
                                   color: whiteFFFF,
+                                  boxShadow: const [
+                                    BoxShadow(
+                                      color: Color(
+                                          0x1A000000), // Shadow color with 10% opacity (0x1A)
+                                      offset: Offset(0,
+                                          1), // 0px horizontal, 1px vertical offset
+                                      blurRadius: 20, // 20px blur radius
+                                      spreadRadius: 0, // 0px spread radius
+                                    ),
+                                  ],
                                 ),
-                                Text_Widget(
-                                  text: "1,360 AED",
-                                  fontSize: 20,
-                                  fontweight: wt600,
-                                  color: whiteFFFF,
-                                ),
-                              ],
-                            ),
-                          ),
-                        )
-                      ],
-                    ),
-                    SizedBox(
-                      height: height / 40,
-                    ),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: ListView.builder(
-                              itemCount: 3,
-                              shrinkWrap: true,
-                              physics: const NeverScrollableScrollPhysics(),
-                              itemBuilder: (BuildContext context, int index) {
-                                return Container(
-                                  margin: const EdgeInsets.only(bottom: 8),
-                                  padding: const EdgeInsets.symmetric(
-                                      horizontal: 10, vertical: 8),
-                                  width: 570,
-                                  decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(11),
-                                    color: whiteFFFF,
-                                    boxShadow: [
-                                      const BoxShadow(
-                                        color: Color(
-                                            0x1A000000), // Shadow color with 10% opacity (0x1A)
-                                        offset: Offset(0,
-                                            1), // 0px horizontal, 1px vertical offset
-                                        blurRadius: 20, // 20px blur radius
-                                        spreadRadius: 0, // 0px spread radius
-                                      ),
-                                    ],
-                                  ),
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Row(
+                                child: Column(
+                                  crossAxisAlignment:
+                                  CrossAxisAlignment.start,
+                                  children: [
+                                    Padding(
+                                      padding: const EdgeInsets.only(right:15),
+                                      child: Row(
                                         mainAxisAlignment:
-                                            MainAxisAlignment.spaceBetween,
+                                        MainAxisAlignment.spaceBetween,
                                         children: [
-                                          Container(
-                                            child: Column(
-                                              crossAxisAlignment:
-                                                  CrossAxisAlignment.start,
-                                              children: [
-                                                Text_Widget(
-                                                  text: index == 0
-                                                      ? "Salesman 1"
-                                                      : index == 1
-                                                          ? "Salesman 2"
-                                                          : "Driver",
-                                                  fontSize: 12,
-                                                  fontweight: wt500,
-                                                  color: grey5454,
-                                                ),
-                                                SizedBox(
-                                                  width: width / 8,
-                                                  child: Text_Widget(
-                                                    text: index == 0
-                                                        ? "Sainul Abid"
-                                                        : "Muhammed Noushad",
-                                                    fontSize: width / 100,
-                                                    fontweight: wt500,
-                                                    color: black1111,
-                                                  ),
-                                                ),
-                                              ],
-                                            ),
-                                          ),
-                                          Container(
-                                            width: width / 10,
-                                            decoration: const BoxDecoration(
-                                              color: whiteFFFF,
-                                              border: Border(
-                                                bottom: BorderSide(
-                                                  color: blue008E,
-                                                ),
+                                          Column(
+                                            crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                            children: [
+                                              Consumer<CashierProvider>(
+                                                builder: (context32,cashierPro,child) {
+                                                  return SizedBox(
+                                                    width: width / 8,
+                                                    child: Text_Widget(
+                                                      text:cashierPro.searchStaffType,
+                                                      fontSize: width / 110,
+                                                      fontweight: wt500,
+                                                      color: black1111,
+                                                    ),
+                                                  );
+                                                }
                                               ),
-                                            ),
-                                            child: Column(
-                                              crossAxisAlignment:
-                                                  CrossAxisAlignment.start,
-                                              children: [
-                                                Text_Widget(
-                                                  text: "Credit Due",
-                                                  fontSize: width / 100,
-                                                  fontweight: wt500,
-                                                  color: grey5454,
-                                                ),
-                                                RichText(
-                                                  text: TextSpan(
-                                                    children: [
-                                                      TextSpan(
-                                                        text: "125 ",
-                                                        style:
-                                                            GoogleFonts.poppins(
-                                                          fontSize: width / 80,
-                                                          color: black1111,
-                                                          fontWeight:
-                                                              FontWeight.w500,
-                                                        ),
-                                                      ),
-                                                      TextSpan(
-                                                        text: "AED",
-                                                        style:
-                                                            GoogleFonts.poppins(
-                                                          fontSize: width / 90,
-                                                          color: black1111,
-                                                          fontWeight:
-                                                              FontWeight.w500,
-                                                        ),
-                                                      ),
-                                                    ],
-                                                  ),
-                                                ),
-                                              ],
-                                            ),
-                                          ),
-                                          Container(
-                                            width: width / 8,
-                                            decoration: BoxDecoration(
-                                              color: whiteFFFF,
-                                              border: Border(
-                                                bottom: BorderSide(
-                                                  color: index == 0
-                                                      ? blue008E
-                                                      : grey9B9B,
-                                                ),
-                                              ),
-                                            ),
-                                            child: Column(
-                                              crossAxisAlignment:
-                                                  CrossAxisAlignment.start,
-                                              children: [
-                                                Row(
-                                                  mainAxisAlignment:
-                                                      MainAxisAlignment
-                                                          .spaceBetween,
-                                                  crossAxisAlignment:
-                                                      CrossAxisAlignment.start,
-                                                  children: [
-                                                    Text_Widget(
-                                                      text: "Credit Amount",
+                                              Consumer<CashierProvider>(
+                                                builder: (context32,cashierPro,child) {
+                                                  return SizedBox(
+                                                    width: width / 8,
+                                                    child: Text_Widget(
+                                                      text:cashierPro.searchStaffName,
                                                       fontSize: width / 100,
                                                       fontweight: wt500,
-                                                      color: grey5454,
+                                                      color: black1111,
                                                     ),
-                                                    InkWell(
-                                                        onTap: () {
-                                                          showDialog(
-                                                            context: context,
-                                                            builder:
-                                                                (context) =>
-                                                                    AlertDialog(
-                                                              contentPadding:
-                                                                  EdgeInsets.symmetric(
-                                                                      horizontal:
-                                                                          15),
-                                                              backgroundColor:
-                                                                  whiteFFFF,
-                                                              titlePadding:
-                                                                  EdgeInsets
-                                                                      .all(0),
-                                                              title: Container(
-                                                                padding:
-                                                                    const EdgeInsets
-                                                                        .symmetric(
-                                                                        vertical:
-                                                                            12),
-                                                                decoration:
-                                                                    const BoxDecoration(
-                                                                  borderRadius:
-                                                                      BorderRadius
-                                                                          .only(
-                                                                    bottomRight:
-                                                                        Radius.circular(
-                                                                            10),
-                                                                    bottomLeft:
-                                                                        Radius.circular(
-                                                                            10),
-                                                                    topRight: Radius
-                                                                        .circular(
-                                                                            22),
-                                                                    topLeft: Radius
-                                                                        .circular(
-                                                                            22),
-                                                                  ),
-                                                                  color:
-                                                                      whiteFFFF,
-                                                                  boxShadow: [
-                                                                    BoxShadow(
-                                                                      color: Color(
-                                                                          0x0D000000), // Shadow color with 5% opacity (#0000000D)
-                                                                      offset: Offset(
-                                                                          0,
-                                                                          4), // 0px horizontal and 4px vertical offset
-                                                                      blurRadius:
-                                                                          4, // 4px blur radius
-                                                                      spreadRadius:
-                                                                          0, // 0px spread radius (no spread)
-                                                                    ),
-                                                                  ],
-                                                                ),
-                                                                child:
-                                                                    Text_Widget(
-                                                                  textAlign:
-                                                                      TextAlign
-                                                                          .center,
-                                                                  text:
-                                                                      "Change Credit Limit",
-                                                                  fontSize: 16,
-                                                                  fontweight:
-                                                                      wt500,
-                                                                  color:
-                                                                      black1111,
-                                                                ),
+                                                  );
+                                                }
+                                              ),
+                                            ],
+                                          ),
+                                          Column(
+                                            crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                            children: [
+                                              Text_Widget(
+                                                text: "Credit Due",
+                                                fontSize: width / 100,
+                                                fontweight: wt500,
+                                                color: grey5454,
+                                              ),
+                                              Consumer<CashierProvider>(
+                                                  builder: (context32,cashierPro,child) {
+                                                  return Text_Widget(
+                                                    text: "${cashierPro.searchStaffCreditLimit} AED",
+                                                    fontSize: width / 100,
+                                                    fontweight: wt500,
+                                                    color: grey5454,
+                                                  );
+                                                }
+                                              ),
+
+                                            ],
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                    const SizedBox(
+                                      height: 20,
+                                    ),
+                                    Padding(
+                                      padding: const EdgeInsets.only(right:15),
+                                      child: Row(
+                                        crossAxisAlignment: CrossAxisAlignment.center,
+                                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                        children: [
+                                        Container(
+                                          width: width / 8,
+                                          decoration: const BoxDecoration(
+                                            color: whiteFFFF,
+                                            border: Border(
+                                              bottom: BorderSide(
+                                                color: blue0DED,
+                                              ),
+                                            ),
+                                          ),
+                                          child: Column(
+                                            crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                            children: [
+                                              Text_Widget(
+                                                text: "Credit Amount",
+                                                fontSize: width / 100,
+                                                fontweight: wt500,
+                                                color: grey5454,
+                                              ),
+                                              Row(
+                                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                                children: [
+                                                  Consumer<CashierProvider>(
+                                                    builder: (context32,cashierPro,child) {
+                                                      return RichText(
+                                                        text: TextSpan(
+                                                          children: [
+                                                            TextSpan(
+                                                              text:
+                                                        "${cashierPro.totalCreditAmountForStaff.abs()} AED",
+                                                              style: GoogleFonts
+                                                                  .poppins(
+                                                                fontSize:
+                                                                width / 80,
+                                                                color: grey9B9B,
+                                                                fontWeight:
+                                                                FontWeight
+                                                                    .w500,
                                                               ),
-                                                              content:
-                                                                  Container(
-                                                                width:
-                                                                    width / 5,
-                                                                child: Column(
-                                                                  mainAxisSize:
-                                                                      MainAxisSize
-                                                                          .min,
-                                                                  children: [
-                                                                    const SizedBox(
-                                                                      height:
-                                                                          30,
-                                                                    ),
-                                                                    Padding(
-                                                                      padding: const EdgeInsets
+                                                            ),
+
+                                                          ],
+                                                        ),
+                                                      );
+                                                    }
+                                                  ),
+
+                                                  Consumer<CashierProvider>(
+                                                    builder: (context56,cashierPro,child) {
+                                                      return InkWell(
+                                                          onTap: () async {
+                                                            cashierPro.clearEditCt();
+                                                            bool creditRequest=await cashierPro.creditLimitRequestSentOrNot(cashierPro.searchStaffId);
+                                                          if(!creditRequest){
+                                                            showDialog(
+                                                              context: context,
+                                                              builder: (context) =>
+                                                                  AlertDialog(
+                                                                    contentPadding:
+                                                                    const EdgeInsets.symmetric(
+                                                                        horizontal:
+                                                                        15),
+                                                                    backgroundColor:
+                                                                    whiteFFFF,
+                                                                    titlePadding:
+                                                                    const EdgeInsets
+                                                                        .all(0),
+                                                                    title: Container(
+                                                                      padding:
+                                                                      const EdgeInsets
                                                                           .symmetric(
-                                                                          horizontal:
-                                                                              15),
+                                                                          vertical:
+                                                                          12),
+                                                                      decoration:
+                                                                      const BoxDecoration(
+                                                                        borderRadius:
+                                                                        BorderRadius
+                                                                            .only(
+                                                                          bottomRight:
+                                                                          Radius.circular(
+                                                                              10),
+                                                                          bottomLeft:
+                                                                          Radius.circular(
+                                                                              10),
+                                                                          topRight: Radius
+                                                                              .circular(
+                                                                              22),
+                                                                          topLeft: Radius
+                                                                              .circular(
+                                                                              22),
+                                                                        ),
+                                                                        color:
+                                                                        whiteFFFF,
+                                                                        boxShadow: [
+                                                                          BoxShadow(
+                                                                            color: Color(
+                                                                                0x0D000000), // Shadow color with 5% opacity (#0000000D)
+                                                                            offset: Offset(
+                                                                                0,
+                                                                                4), // 0px horizontal and 4px vertical offset
+                                                                            blurRadius:
+                                                                            4, // 4px blur radius
+                                                                            spreadRadius:
+                                                                            0, // 0px spread radius (no spread)
+                                                                          ),
+                                                                        ],
+                                                                      ),
                                                                       child:
-                                                                          Column(
+                                                                      Text_Widget(
+                                                                        textAlign:
+                                                                        TextAlign
+                                                                            .center,
+                                                                        text:
+                                                                        "Edit Credit Limit",
+                                                                        fontSize: 16,
+                                                                        fontweight:
+                                                                        wt500,
+                                                                        color:
+                                                                        black1111,
+                                                                      ),
+                                                                    ),
+                                                                    content:
+                                                                    SizedBox(
+                                                                      width:
+                                                                      width / 5,
+                                                                      child: Column(
+                                                                        mainAxisSize:
+                                                                        MainAxisSize
+                                                                            .min,
                                                                         children: [
-                                                                          Container(
-                                                                            padding:
-                                                                                const EdgeInsets.symmetric(horizontal: 15),
+                                                                          const SizedBox(
                                                                             height:
-                                                                                60,
-                                                                            decoration:
-                                                                                BoxDecoration(
-                                                                              color: whiteFFFF,
-                                                                              borderRadius: BorderRadius.circular(9),
-                                                                              boxShadow: [
-                                                                                const BoxShadow(
-                                                                                  color: Color(0x0D000000), // Shadow color with 5% opacity (#0000000D)
-                                                                                  offset: Offset(0, 4), // 0px horizontal and 4px vertical offset
-                                                                                  blurRadius: 4, // 4px blur radius
-                                                                                  spreadRadius: 0, // 0px spread radius (no spread)
+                                                                            30,
+                                                                          ),
+                                                                          Padding(
+                                                                            padding: const EdgeInsets
+                                                                                .symmetric(
+                                                                                horizontal:
+                                                                                15),
+                                                                            child:
+                                                                            Column(
+                                                                              children: [
+
+                                                                                const SizedBox(
+                                                                                  height:
+                                                                                  20,
+                                                                                ),
+                                                                                Container(
+                                                                                  padding:
+                                                                                  const EdgeInsets.symmetric(horizontal: 10),
+                                                                                  height:
+                                                                                  75,
+                                                                                  decoration: BoxDecoration(
+                                                                                      color: whiteFFFF,
+                                                                                      borderRadius: BorderRadius.circular(9),
+                                                                                      border: Border.all(color: black1111)),
+                                                                                  child:
+                                                                                  Consumer<CashierProvider>(
+                                                                                      builder: (context34,cashierPro,child) {
+                                                                                        return TextFormField(
+                                                                                          controller:cashierPro.editCreditLimitCt,
+                                                                                          decoration: InputDecoration(
+                                                                                            border: InputBorder.none,
+                                                                                            labelText: "Credit Limit",
+                                                                                            labelStyle: GoogleFonts.poppins(
+                                                                                              fontSize: 14,
+                                                                                              color: grey5454,
+                                                                                              fontWeight: FontWeight.w400,
+                                                                                            ),
+                                                                                          ),
+                                                                                        );
+                                                                                      }
+                                                                                  ),
+                                                                                ),
+                                                                                const SizedBox(
+                                                                                  height:
+                                                                                  30,
                                                                                 ),
                                                                               ],
                                                                             ),
-                                                                            child:
-                                                                                TextFormField(
-                                                                              decoration: InputDecoration(
-                                                                                border: InputBorder.none,
-                                                                                labelText: "Salesman",
-                                                                                labelStyle: GoogleFonts.poppins(
-                                                                                  fontSize: 12,
-                                                                                  color: grey5454,
-                                                                                  fontWeight: FontWeight.w400,
-                                                                                ),
-                                                                              ),
-                                                                            ),
-                                                                          ),
-                                                                          const SizedBox(
-                                                                            height:
-                                                                                30,
-                                                                          ),
-                                                                          Container(
-                                                                            padding:
-                                                                                const EdgeInsets.symmetric(horizontal: 10),
-                                                                            height:
-                                                                                75,
-                                                                            decoration: BoxDecoration(
-                                                                                color: whiteFFFF,
-                                                                                borderRadius: BorderRadius.circular(9),
-                                                                                border: Border.all(color: black1111)),
-                                                                            child:
-                                                                                TextFormField(
-                                                                              decoration: InputDecoration(
-                                                                                border: InputBorder.none,
-                                                                                labelText: "Credit Limit",
-                                                                                labelStyle: GoogleFonts.poppins(
-                                                                                  fontSize: 14,
-                                                                                  color: grey5454,
-                                                                                  fontWeight: FontWeight.w400,
-                                                                                ),
-                                                                              ),
-                                                                            ),
-                                                                          ),
-                                                                          const SizedBox(
-                                                                            height:
-                                                                                30,
                                                                           ),
                                                                         ],
                                                                       ),
                                                                     ),
-                                                                  ],
-                                                                ),
-                                                              ),
-                                                              actions: [
-                                                                InkWell(
-                                                                  onTap: () {
-                                                                    back(
-                                                                        context);
-                                                                  },
-                                                                  child:
-                                                                      Container(
-                                                                    width:
-                                                                        width /
-                                                                            10,
-                                                                    padding: const EdgeInsets
-                                                                        .symmetric(
-                                                                        vertical:
-                                                                            12),
-                                                                    decoration: BoxDecoration(
-                                                                        borderRadius:
-                                                                            BorderRadius.circular(
-                                                                                42),
-                                                                        color:
-                                                                            whiteFFFF,
-                                                                        border: Border.all(
+                                                                    actions: [
+                                                                      InkWell(
+                                                                        onTap: () {
+                                                                          back(context);
+                                                                        },
+                                                                        child:
+                                                                        Container(
+                                                                          width:
+                                                                          width /
+                                                                              10,
+                                                                          padding: const EdgeInsets
+                                                                              .symmetric(
+                                                                              vertical:
+                                                                              12),
+                                                                          decoration: BoxDecoration(
+                                                                              borderRadius:
+                                                                              BorderRadius.circular(
+                                                                                  42),
+                                                                              color:
+                                                                              whiteFFFF,
+                                                                              border: Border.all(
+                                                                                  color:
+                                                                                  black1111)),
+                                                                          child:
+                                                                          Text_Widget(
+                                                                            textAlign:
+                                                                            TextAlign
+                                                                                .center,
+                                                                            text:
+                                                                            "Cancel",
+                                                                            fontSize:
+                                                                            16,
+                                                                            fontweight:
+                                                                            wt500,
                                                                             color:
-                                                                                black1111)),
-                                                                    child:
-                                                                        Text_Widget(
-                                                                      textAlign:
-                                                                          TextAlign
-                                                                              .center,
-                                                                      text:
-                                                                          "Cancel",
-                                                                      fontSize:
-                                                                          16,
-                                                                      fontweight:
-                                                                          wt500,
-                                                                      color:
-                                                                          black1111,
-                                                                    ),
+                                                                            black1111,
+                                                                          ),
+                                                                        ),
+                                                                      ),
+                                                                      Consumer<CashierProvider>(
+                                                                          builder: (context25,cashierPro,child) {
+                                                                            return InkWell(
+                                                                              onTap: (){
+                                                                                if(cashierPro.editCreditLimitCt.text.isNotEmpty){
+                                                                                  finish(context);
+                                                                                  cashierPro.editCreditLimit(searchedModel);
+                                                                                }else{
+                                                                                  showSnackbar(context, "Please enter amount");
+                                                                                }
+
+                                                                              },
+                                                                              child: Container(
+                                                                                width: width /
+                                                                                    10,
+                                                                                padding: const EdgeInsets
+                                                                                    .symmetric(
+                                                                                    vertical:
+                                                                                    12),
+                                                                                decoration:
+                                                                                BoxDecoration(
+                                                                                  borderRadius:
+                                                                                  BorderRadius.circular(
+                                                                                      42),
+                                                                                  color:
+                                                                                  blue2C3F,
+                                                                                ),
+                                                                                child:
+                                                                                Text_Widget(
+                                                                                  textAlign:
+                                                                                  TextAlign
+                                                                                      .center,
+                                                                                  text:
+                                                                                  "Submit",
+                                                                                  fontSize:
+                                                                                  16,
+                                                                                  fontweight:
+                                                                                  wt500,
+                                                                                  color:
+                                                                                  whiteFFFF,
+                                                                                ),
+                                                                              ),
+                                                                            );
+                                                                          }
+                                                                      ),
+                                                                    ],
                                                                   ),
-                                                                ),
-                                                                Container(
-                                                                  width: width /
-                                                                      10,
-                                                                  padding: const EdgeInsets
-                                                                      .symmetric(
-                                                                      vertical:
-                                                                          12),
-                                                                  decoration:
-                                                                      BoxDecoration(
-                                                                    borderRadius:
-                                                                        BorderRadius.circular(
-                                                                            42),
-                                                                    color:
-                                                                        blue2C3F,
-                                                                  ),
-                                                                  child:
-                                                                      Text_Widget(
-                                                                    textAlign:
-                                                                        TextAlign
-                                                                            .center,
-                                                                    text:
-                                                                        "Submit",
-                                                                    fontSize:
-                                                                        16,
-                                                                    fontweight:
-                                                                        wt500,
-                                                                    color:
-                                                                        whiteFFFF,
-                                                                  ),
-                                                                ),
-                                                              ],
-                                                            ),
-                                                          );
-                                                        },
-                                                        child: Image.asset(
-                                                          "assets/icons/streamline_credit-card-2.png",
-                                                          scale: 5,
-                                                        ))
-                                                  ],
-                                                ),
-                                                RichText(
-                                                  text: TextSpan(
+                                                            );
+                                                          }else{
+                                                            showSnackbar(context, "Request already sent");
+                                                          }
+                                                          },
+                                                          child: Image.asset(
+                                                            "assets/icons/streamline_credit-card-2.png",
+                                                            scale: 2,
+                                                          ));
+                                                    }
+                                                  )
+                                                ],
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      ],),
+                                    )
+                                  ],
+                                ),
+                              ),
+
+                            ],
+                          ),
+                        ),
+                        const SizedBox(
+                          width: 65,
+                        ),
+                        Consumer<CashierProvider>(
+                          builder: (context32,cashierPro,child) {
+                            return !cashierPro.isCashSettled?
+                              Expanded(
+                              child: Column(
+                                children: [
+                                  Row(
+                                    children: [
+                                      Expanded(
+                                        child: Container(
+                                          // width: 546,
+                                          padding: const EdgeInsets.symmetric(vertical: 10),
+                                          decoration: BoxDecoration(
+                                              borderRadius: BorderRadius.circular(9),
+                                              color: blue008E),
+                                          child: Column(
+                                            mainAxisAlignment: MainAxisAlignment.center,
+                                            children: [
+                                              Text_Widget(
+                                                text: "Receivable Amount ",
+                                                fontSize: 16,
+                                                fontweight: wt600,
+                                                color: whiteFFFF,
+                                              ),
+                                              SizedBox(height: 5,),
+                                              Consumer<CashierProvider>(
+                                                builder: (context25,cashierPro,child) {
+                                                  return Text_Widget(
+                                                    text: "${cashierPro.totalSalesByCashAmount} AED",
+                                                    fontSize: 20,
+                                                    fontweight: wt600,
+                                                    color: whiteFFFF,
+                                                  );
+                                                }
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  SizedBox(
+                                    height: height / 40,
+                                  ),
+                                  Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Row(
+                                        children: [
+                                          Expanded(
+                                            child: Container(
+                                              padding: const EdgeInsets.symmetric(vertical: 15),
+                                              decoration: BoxDecoration(
+                                                borderRadius: BorderRadius.circular(9),
+                                                color: whiteFFFF,
+                                                boxShadow: const [
+                                                  BoxShadow(
+                                                    color: Color(0x21000000), // Shadow color with 12.5% opacity (#00000021)
+                                                    offset: Offset(0, 0), // 0px horizontal and 0px vertical offset
+                                                    blurRadius: 5, // 5px blur radius
+                                                    spreadRadius: 0, // 0px spread radius (no spread)
+                                                  ),
+                                                ],
+                                              ),
+                                              child: Column(
+                                                mainAxisAlignment: MainAxisAlignment.center,
+                                                children: [
+                                                  Text_Widget(
+                                                    text: "Receiving Amount",
+                                                    fontSize: 16,
+                                                    fontweight: wt500,
+                                                    color: grey5454,
+                                                  ),
+                                                  Row(
+                                                    mainAxisAlignment: MainAxisAlignment.center,
+                                                    crossAxisAlignment: CrossAxisAlignment.baseline,
+                                                    textBaseline: TextBaseline.alphabetic,
                                                     children: [
-                                                      index == 0
-                                                          ? TextSpan(
-                                                              text: "200 ",
-                                                              style: GoogleFonts
-                                                                  .poppins(
-                                                                fontSize:
-                                                                    width / 80,
-                                                                color:
-                                                                    black1111,
-                                                                fontWeight:
-                                                                    FontWeight
-                                                                        .w500,
+                                                      Flexible(
+                                                        child: Consumer<CashierProvider>(
+                                                          builder: (context58,cashierPro,child) {
+                                                            return SizedBox(
+                                                              width: 125, // Adjust width as needed
+                                                              child: TextFormField(
+                                                                controller: cashierPro.receiveAmountCt,
+                                                                // keyboardType: const TextInputType.numberWithOptions(decimal: true,),
+                                                                style: GoogleFonts.poppins(
+                                                                  fontSize: 20,
+                                                                  color: black1111,
+                                                                  fontWeight: FontWeight.w600,
+                                                                ),
+                                                                keyboardType: TextInputType.phone,
+                                                                inputFormatters: [
+                                                                  // FilteringTextInputFormatter.digitsOnly,
+                                                                  LengthLimitingTextInputFormatter(7),
+                                                                ],
+                                                                decoration: InputDecoration(
+                                                                  isDense: true,
+                                                                  contentPadding: EdgeInsets.zero,
+                                                                  border: InputBorder.none,
+                                                                  hintText: "Enter amount",
+                                                                  hintStyle: GoogleFonts.poppins(
+                                                                    fontSize: 14,
+                                                                    color: black1111,
+                                                                    fontWeight: FontWeight.w500,
+                                                                  ),
+                                                                  suffixText: " | ",
+                                                                  suffixStyle: GoogleFonts.poppins(
+                                                                    fontSize: 20,
+                                                                    color: black1111,
+                                                                    fontWeight: FontWeight.w600,
+                                                                  ),
+                                                                ),
+                                                                textAlign: TextAlign.center,
+                                                                  onChanged: (text){
+                                                                    if(cashierPro.totalSalesByCashAmount>0){
+                                                                      if (text.isNotEmpty && double.tryParse(text) != null && double.parse(text) > cashierPro.totalSalesByCashAmount) {
+                                                                        ScaffoldMessenger.of(context58).showSnackBar(
+                                                                          SnackBar(
+                                                                            content: Text(
+                                                                              "Cannot pay more than the amount due",
+                                                                              style: GoogleFonts.poppins(
+                                                                                fontSize: 14,
+                                                                                fontWeight: FontWeight.w500,
+                                                                              ),
+                                                                            ),
+                                                                            backgroundColor: Colors.red,
+                                                                            duration: const Duration(seconds: 2),
+                                                                          ),
+                                                                        );
+                                                                        cashierPro.receiveAmountCt.text = cashierPro.totalSalesByCashAmount.toString();
+                                                                      }
+                                                                      cashierPro.calculateDailySettlementPendingAmount(
+                                                                          cashierPro.totalSalesByCashAmount, text);
+                                                                    }
+                                                                  }
                                                               ),
-                                                            )
-                                                          : TextSpan(
-                                                              text:
-                                                                  "Limit 400 ",
-                                                              style: GoogleFonts
-                                                                  .poppins(
-                                                                fontSize:
-                                                                    width / 80,
-                                                                color: grey9B9B,
-                                                                fontWeight:
-                                                                    FontWeight
-                                                                        .w500,
-                                                              ),
-                                                            ),
-                                                      TextSpan(
-                                                        text: "AED",
-                                                        style:
-                                                            GoogleFonts.poppins(
-                                                          fontSize: width / 90,
-                                                          color: index == 0
-                                                              ? black1111
-                                                              : grey9B9B,
-                                                          fontWeight:
-                                                              FontWeight.w500,
+                                                            );
+                                                          }
+                                                        ),
+                                                      ),
+                                                      Text(
+                                                        "AED",
+                                                        style: GoogleFonts.poppins(
+                                                          fontSize: 13,
+                                                          color: grey5454,
+                                                          fontWeight: FontWeight.w500,
                                                         ),
                                                       ),
                                                     ],
                                                   ),
+                                                ],
+                                              ),
+                                            ),
+                                          ),
+                                          const SizedBox(
+                                            width: 16,
+                                          ),
+                                          Expanded(
+                                            child: Container(
+                                              padding: const EdgeInsets.symmetric(
+                                                  vertical: 15),
+                                              decoration: BoxDecoration(
+                                                  borderRadius:
+                                                  BorderRadius.circular(9),
+                                                  color: orangeFFDFBC,
+                                                  border:
+                                                  Border.all(color: orangeF67F00)),
+                                              child: Column(
+                                                mainAxisAlignment:
+                                                MainAxisAlignment.center,
+                                                children: [
+                                                  Text_Widget(
+                                                    text: "Pending Amount",
+                                                    fontSize: 16,
+                                                    fontweight: wt500,
+                                                    color: grey5454,
+                                                  ),
+                                                  Consumer<CashierProvider>(
+                                                    builder: (context23,cashierPro,child) {
+                                                      return RichText(
+                                                        text: TextSpan(
+                                                          children: [
+                                                            TextSpan(
+                                                              text:'${cashierPro.salesPendingAmount}',
+                                                              style: GoogleFonts.poppins(
+                                                                fontSize: 20,
+                                                                color: black1111,
+                                                                fontWeight: FontWeight.w600,
+                                                              ),
+                                                            ),
+                                                            TextSpan(
+                                                              text: "AED",
+                                                              style: GoogleFonts.poppins(
+                                                                fontSize: 13,
+                                                                color: grey5454,
+                                                                fontWeight: FontWeight.w500,
+                                                              ),
+                                                            ),
+                                                          ],
+                                                        ),
+                                                      );
+                                                    }
+                                                  ),
+                                                ],
+                                              ),
+                                            ),
+                                          ),
+                            
+                                        ],
+                                      ),
+                                      SizedBox(
+                                        height: height / 40,
+                                      ),
+                                      Consumer<CashierProvider>(
+                                          builder: (context25,cashierPro,child) {
+                                            return InkWell(
+                                              // onTap:cashierPro.isLoadingDailySettlement?null: () {
+                                              //   if(cashierPro.receiveAmountCt.text.isNotEmpty){
+                                              //     cashierPro.addDailySettlement(
+                                              //       context,
+                                              //       searchedModel,
+                                              //       cashierPro.totalSalesByCashAmount,
+                                              //       cashierPro.totalSalesByCardAmount,
+                                              //       cashierPro.totalPenalty,
+                                              //       cashierPro.totalSalesByCashAmountCount,
+                                              //       cashierPro.totalCountByCard,
+                                              //       cashierPro.totalPenaltyCount,
+                                              //       double.tryParse(cashierPro.receiveAmountCt.text.trim()) ?? 0,
+                                              //     );
+                                              //   }else{
+                                              //     showSnackbar(context, "Please enter amount");
+                                              //   }
+                                              //
+                                              // },
+                                                onTap: cashierPro.isLoadingDailySettlement ? null : () {
+                                                  if (cashierPro.totalSalesByCashAmount == 0) {
+                                                    showSnackbar(context, "Your receivable amount is empty");
+                                                  } else if (cashierPro.receiveAmountCt.text.isNotEmpty) {
+                                                    if(cashierPro.dialyClosingStatus=='CLOSED'){
+                                                      showSalesSubmitDialog(context,cashierPro.receiveAmountCt.text.toString(),
+                                                          cashierPro.salesPendingAmount.toString());
+                                                    }else{
+                                                      showSnackbar(context, "Dialy Closing Not Done Yet");
+                                                    }
+
+
+                                                    // cashierPro.addDailySettlement(
+                                                    //   context,
+                                                    //   searchedModel,
+                                                    //   cashierPro.totalSalesByCashAmount,
+                                                    //   cashierPro.totalSalesByCardAmount,
+                                                    //   cashierPro.totalPenalty,
+                                                    //   cashierPro.totalSalesByCashAmountCount,
+                                                    //   cashierPro.totalCountByCard,
+                                                    //   cashierPro.totalPenaltyCount,
+                                                    //   double.tryParse(cashierPro.receiveAmountCt.text.trim()) ?? 0,
+                                                    // );
+                                                  } else {
+                                                    showSnackbar(context, "Please enter amount");
+                                                  }
+                                                },
+
+                                                child: Container(
+                                            width: double.infinity,
+                                            padding:
+                                            const EdgeInsets.symmetric(vertical: 15),
+                                            decoration: BoxDecoration(
+                                              borderRadius: BorderRadius.circular(42),
+                                              color: blue2C3F,
+                                            ),
+                                            child: Column(
+                                              mainAxisAlignment: MainAxisAlignment.center,
+                                              children: [
+                                                cashierPro.isLoadingDailySettlement?
+                                                const SizedBox(
+                                                    width: 20,
+                                                    height: 20,
+                                                    child: CircularProgressIndicator(color: blue0DED,)):
+                                                Text_Widget(
+                                                  text: "Submit",
+                                                  fontSize: 19,
+                                                  fontweight: wt600,
+                                                  color: whiteFFFF,
                                                 ),
                                               ],
                                             ),
-                                          ),
-                                        ],
+                                          ));
+                                        }
                                       ),
+                                      SizedBox(
+                                        height: height / 40,
+                                      ),
+                                      // InkWell(
+                                      //   onTap: () {
+                                      //     callNext(CouponDetailsForCashier(), context);
+                                      //   },
+                                      //   child: Container(
+                                      //     width: double.infinity,
+                                      //     padding:
+                                      //         const EdgeInsets.symmetric(vertical: 15),
+                                      //     decoration: BoxDecoration(
+                                      //         borderRadius: BorderRadius.circular(42),
+                                      //         color: blueDBF3,
+                                      //         border: Border.all(color: blue2C3F)),
+                                      //     child: Column(
+                                      //       mainAxisAlignment: MainAxisAlignment.center,
+                                      //       children: [
+                                      //         Text_Widget(
+                                      //           text: "Coupen Details",
+                                      //           fontSize: 16,
+                                      //           fontweight: wt500,
+                                      //           color: blue2C3F,
+                                      //         ),
+                                      //       ],
+                                      //     ),
+                                      //   ),
+                                      // ),
                                     ],
-                                  ),
-                                );
-                              }),
-                        ),
-                        SizedBox(
-                          width: 65,
-                        ),
-                        Expanded(
-                          child: Column(
-                            children: [
-                              Row(
-                                children: [
-                                  Expanded(
-                                    child: Container(
-                                      padding: const EdgeInsets.symmetric(
-                                          vertical: 15),
-                                      decoration: BoxDecoration(
-                                        borderRadius: BorderRadius.circular(9),
-                                        color: whiteFFFF,
-                                        boxShadow: [
-                                          const BoxShadow(
-                                            color: Color(
-                                                0x21000000), // Shadow color with 12.5% opacity (#00000021)
-                                            offset: Offset(0,
-                                                0), // 0px horizontal and 0px vertical offset
-                                            blurRadius: 5, // 5px blur radius
-                                            spreadRadius:
-                                                0, // 0px spread radius (no spread)
-                                          ),
-                                        ],
-                                      ),
-                                      child: Column(
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.center,
-                                        children: [
-                                          Text_Widget(
-                                            text: "Receiving Amount",
-                                            fontSize: 14,
-                                            fontweight: wt500,
-                                            color: grey5454,
-                                          ),
-                                          RichText(
-                                            text: TextSpan(
-                                              children: [
-                                                TextSpan(
-                                                  text: "1,000 | ",
-                                                  style: GoogleFonts.poppins(
-                                                    fontSize: 20,
-                                                    color: black1111,
-                                                    fontWeight: FontWeight.w600,
-                                                  ),
-                                                ),
-                                                TextSpan(
-                                                  text: "AED",
-                                                  style: GoogleFonts.poppins(
-                                                    fontSize: 13,
-                                                    color: grey5454,
-                                                    fontWeight: FontWeight.w500,
-                                                  ),
-                                                ),
-                                              ],
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  ),
-                                  SizedBox(
-                                    width: 16,
-                                  ),
-                                  Expanded(
-                                    child: Container(
-                                      padding: const EdgeInsets.symmetric(
-                                          vertical: 15),
-                                      decoration: BoxDecoration(
-                                          borderRadius:
-                                              BorderRadius.circular(9),
-                                          color: orangeFFDFBC,
-                                          border:
-                                              Border.all(color: orangeF67F00)),
-                                      child: Column(
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.center,
-                                        children: [
-                                          Text_Widget(
-                                            text: "Pending Amount",
-                                            fontSize: 14,
-                                            fontweight: wt500,
-                                            color: grey5454,
-                                          ),
-                                          RichText(
-                                            text: TextSpan(
-                                              children: [
-                                                TextSpan(
-                                                  text: "360 ",
-                                                  style: GoogleFonts.poppins(
-                                                    fontSize: 20,
-                                                    color: black1111,
-                                                    fontWeight: FontWeight.w600,
-                                                  ),
-                                                ),
-                                                TextSpan(
-                                                  text: "AED",
-                                                  style: GoogleFonts.poppins(
-                                                    fontSize: 13,
-                                                    color: grey5454,
-                                                    fontWeight: FontWeight.w500,
-                                                  ),
-                                                ),
-                                              ],
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  ),
-                                  SizedBox(
-                                    width: 16,
-                                  ),
-                                  Expanded(
-                                    child: Container(
-                                      padding: const EdgeInsets.symmetric(
-                                          vertical: 15),
-                                      decoration: BoxDecoration(
-                                          borderRadius:
-                                              BorderRadius.circular(9),
-                                          color: orangeFFDFBC,
-                                          border:
-                                              Border.all(color: orangeF67F00)),
-                                      child: Column(
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.center,
-                                        children: [
-                                          Text_Widget(
-                                            text: "Total Credit",
-                                            fontSize: 14,
-                                            fontweight: wt500,
-                                            color: grey5454,
-                                          ),
-                                          RichText(
-                                            text: TextSpan(
-                                              children: [
-                                                TextSpan(
-                                                  text: "200 | ",
-                                                  style: GoogleFonts.poppins(
-                                                    fontSize: 20,
-                                                    color: black1111,
-                                                    fontWeight: FontWeight.w600,
-                                                  ),
-                                                ),
-                                                TextSpan(
-                                                  text: "AED",
-                                                  style: GoogleFonts.poppins(
-                                                    fontSize: 13,
-                                                    color: grey5454,
-                                                    fontWeight: FontWeight.w500,
-                                                  ),
-                                                ),
-                                              ],
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
                                   ),
                                 ],
                               ),
-                              SizedBox(
-                                height: height / 40,
-                              ),
-                              Container(
-                                width: double.infinity,
-                                padding:
-                                    const EdgeInsets.symmetric(vertical: 15),
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(42),
-                                  color: blue2C3F,
-                                ),
-                                child: Column(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    Text_Widget(
-                                      text: "Submit",
-                                      fontSize: 16,
-                                      fontweight: wt500,
-                                      color: whiteFFFF,
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              SizedBox(
-                                height: height / 40,
-                              ),
-                              InkWell(
-                                onTap: () {
-                                  callNext(CouponDetailsForCashier(), context);
-                                },
-                                child: Container(
-                                  width: double.infinity,
-                                  padding:
-                                      const EdgeInsets.symmetric(vertical: 15),
-                                  decoration: BoxDecoration(
-                                      borderRadius: BorderRadius.circular(42),
-                                      color: blueDBF3,
-                                      border: Border.all(color: blue2C3F)),
-                                  child: Column(
-                                    mainAxisAlignment: MainAxisAlignment.center,
+                            ):const Expanded(child: SizedBox.shrink());
+                          }
+                        ),
+                        Consumer<CashierProvider>(
+                            builder: (context25,cashierPro,child) {
+                              return Visibility(visible:
+                              cashierPro.isCashSettled,
+                                  child: Container(
+                                    height: 200,
+                                    width: width*0.4,
+                                    // color: Colors.green,
+                                  
+                                  child: Column(mainAxisAlignment: MainAxisAlignment.center,
                                     children: [
-                                      Text_Widget(
-                                        text: "Coupen Details",
-                                        fontSize: 16,
-                                        fontweight: wt500,
-                                        color: blue2C3F,
-                                      ),
+                                      Text('Cash received by cashier and settled.',
+                                        style: const TextStyle(
+                                          fontSize: 17,
+                                          color: Colors.green,
+                                          fontWeight: FontWeight.w600,
+                                        ),),
+                                      SizedBox(height: 10,),
                                     ],
                                   ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
+                                  ),
+                              );
+                            }
+                        )
+
                       ],
                     ),
+
                   ],
                 ),
               ),
@@ -1358,64 +1711,207 @@ class CashierHomeScreen extends StatelessWidget {
       ),
     );
   }
-}
 
-class DatePicker extends StatelessWidget {
-  const DatePicker();
 
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(30),
-        border: Border.all(color: Colors.grey),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.1),
-            offset: const Offset(0, 4),
-            blurRadius: 8,
-            spreadRadius: -2,
+  Widget _buildAmountDisplay(String title, String amount) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Text(
+            title,
+            style: const TextStyle(
+              fontSize: 15,
+              color: Colors.black87,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+            decoration: BoxDecoration(
+              color: Colors.blue[50],
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(color: Colors.blue[100]!),
+            ),
+            child: Text(
+              amount,
+              style:  TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.bold,
+                color: Colors.blue[800],
+              ),
+            ),
           ),
         ],
       ),
-      child: Consumer<CashierProvider>(
-        builder: (context, dateProvider, _) => Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            GestureDetector(
-              onTap: () => _showDatePicker(context, dateProvider),
-              child: Text(
-                dateProvider.selectedCashierDate.isEmpty
-                    ? 'Select Date'
-                    : dateProvider.selectedCashierDate,
-                style: const TextStyle(fontSize: 14),
-              ),
-            ),
-            const SizedBox(width: 5),
-            Container(color: Colors.grey, width: 1, height: 20),
-            const SizedBox(width: 5),
-            const Icon(Icons.calendar_month),
-          ],
-        ),
-      ),
     );
   }
 
-  Future<void> _showDatePicker(
-      BuildContext context, CashierProvider dateProvider) async {
-    final DateTime? pickedDate = await showDatePicker(
+  void showSalesSubmitDialog(BuildContext context, String receivingAmount, String pendingAmount) {
+    showDialog(
       context: context,
-      initialDate: DateTime.now(),
-      firstDate: DateTime(2000),
-      lastDate: DateTime(2101),
-    );
+      builder: (BuildContext context) {
+        return Dialog(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
+          elevation: 4,
+          child: Container(
+            width: MediaQuery.of(context).size.width * 0.4,
+            padding: const EdgeInsets.all(24),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(16),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.1),
+                  blurRadius: 10,
+                  spreadRadius: 2,
+                ),
+              ],
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Header with icon
+                const Center(
+                  child: Column(
+                    children: [
+                      Icon(Icons.payment, size: 32, color: Colors.blue),
+                      SizedBox(height: 8),
+                      Text(
+                        "Payment Confirmation",
+                        style: TextStyle(
+                          fontSize: 20,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.blue,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 24),
 
-    if (pickedDate != null) {
-      final formattedDate =
-          "${pickedDate.day}/${pickedDate.month}/${pickedDate.year}";
-      dateProvider.selectCashierDate(formattedDate);
-    }
-  }
-}
+                // Amount Display Cards
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
+                  decoration: BoxDecoration(
+                    color: Colors.grey[50],
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: Colors.grey[200]!),
+                  ),
+                  child: Column(
+                    children: [
+                      _buildAmountDisplay("Receiving Amount", "$receivingAmount AED"),
+                      const SizedBox(height: 16),
+                      _buildAmountDisplay("Pending Amount", "$pendingAmount AED"),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 24),
+
+                // Warning Message
+                Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: Colors.red[50],
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: const Row(
+                    children: [
+                      Icon(Icons.warning_amber_rounded, color: Colors.red, size: 20),
+                      SizedBox(width: 12),
+                      Expanded(
+                        child: Text(
+                          "Are you sure you want to add this pending amount to credit?",
+                          style: TextStyle(
+                            fontSize: 14,
+                            color: Colors.red,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 28),
+
+                // Buttons Row
+                Consumer<CashierProvider>(
+                    builder: (context25, cashierPro, child) {
+                      return
+                        cashierPro.isLoadingDailySettlement?
+                        Align(alignment: Alignment.center,
+                          child: const SizedBox(
+                              width: 32,
+                              height: 32,
+                              child: CircularProgressIndicator(color: blue0DED,)),
+                        ):
+                        Row(
+                        children: [
+                          Expanded(
+                            child: OutlinedButton(
+                              style: OutlinedButton.styleFrom(
+                                side: const BorderSide(color: Colors.grey),
+                                padding: const EdgeInsets.symmetric(vertical: 14),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                              ),
+                              onPressed: () => Navigator.pop(context),
+                              child: const Text(
+                                "CANCEL",
+                                style: TextStyle(
+                                  color: Colors.grey,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 16),
+
+
+                          Expanded(
+                            child: ElevatedButton(
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: Colors.blue,
+                                padding: const EdgeInsets.symmetric(vertical: 14),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                                elevation: 2,
+                              ),
+                              onPressed: () {
+                                cashierPro.addDailySettlement(
+                                  context,
+                                  searchedModel,
+                                  cashierPro.totalSalesByCashAmount,
+                                  cashierPro.totalSalesByCardAmount,
+                                  cashierPro.totalPenalty,
+                                  cashierPro.totalSalesByCashAmountCount,
+                                  cashierPro.totalCountByCard,
+                                  cashierPro.totalPenaltyCount,
+                                  double.tryParse(cashierPro.receiveAmountCt.text.trim()) ?? 0,
+                                );
+                              },
+                              child: const Text(
+                                "SUBMIT",
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      );
+                    }
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }}

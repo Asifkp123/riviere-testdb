@@ -779,10 +779,10 @@ class CreateBuildingScreen extends StatelessWidget {
                                   fontSize: 12,
                                   fontweight: wt400,
                                 ),
-                                Text(
-                                  ' *',
-                                  style: TextStyle(color: Colors.red),
-                                )
+                                // Text(
+                                //   ' *',
+                                //   style: TextStyle(color: Colors.red),
+                                // )
                               ],
                             ),
                           ),
@@ -913,10 +913,10 @@ class CreateBuildingScreen extends StatelessWidget {
                                   fontSize: 12,
                                   fontweight: wt400,
                                 ),
-                                Text(
-                                  ' *',
-                                  style: TextStyle(color: Colors.red),
-                                )
+                                // Text(
+                                //   ' *',
+                                //   style: TextStyle(color: Colors.red),
+                                // )
                               ],
                             ),
                           ),
@@ -1019,6 +1019,81 @@ class CreateBuildingScreen extends StatelessWidget {
                     ),
                   ],
                 ),
+
+                //section dropdown
+                Consumer<AdminProvider>(
+                  builder: (context, staffValue, child) {
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        SizedBox(height: 14),
+                        Padding(
+                          padding: const EdgeInsets.only(left: 8.0),
+                          child: RichText(
+                            text: TextSpan(
+                              children: [
+                                TextSpan(
+                                  text: 'Route Section',
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    color: Colors.grey[600],
+                                  ),
+                                ),
+                                TextSpan(
+                                  text: '*',
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    color: Colors.red,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                        SizedBox(height: 1),
+                        Container(
+                          height: 59,
+                          width: double.infinity,
+                          margin: EdgeInsets.symmetric(horizontal: 4),
+                          padding: EdgeInsets.symmetric(horizontal: 3, vertical: 8),
+                          decoration: BoxDecoration(
+                            color: greyEBEB,
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                          child: DropdownButtonHideUnderline(
+                            child: DropdownButton<String>(
+                              value: staffValue.selectedSection.isNotEmpty
+                                  ? staffValue.selectedSection
+                                  : null,
+                              hint: Text(
+                                "Select Section",
+                                style: TextStyle(color: Colors.black),
+                              ),
+                              items: staffValue.sectionOptions.map((section) {
+                                return DropdownMenuItem<String>(
+                                  value: section,
+                                  child: Text(
+                                    section,
+                                    style: TextStyle(fontSize: 16, color: Colors.black),
+                                  ),
+                                );
+                              }).toList(),
+                              onChanged: (value) {
+                                staffValue.updateSection(value!);
+                              },
+                              icon: Icon(
+                                Icons.keyboard_arrow_down_outlined,
+                                color: Colors.black,
+                              ),
+                              isExpanded: true,
+                            ),
+                          ),
+                        ),
+                      ],
+                    );
+                  },
+                ),
+
                 sizedBoxHT20,
                 Row(
                   children: [
@@ -1032,10 +1107,10 @@ class CreateBuildingScreen extends StatelessWidget {
                               addBuilding.selectedBuildingRegion.isEmpty ||
                               addBuilding.selectedBuildingRoute.isEmpty ||
                               addBuilding.selectedBuildingLocation.isEmpty ||
-                              addBuilding
-                                  .buildingLatitudeController.text.isEmpty ||
-                              addBuilding
-                                  .buildingLongitudeController.text.isEmpty ||
+                              // addBuilding
+                              //     .buildingLatitudeController.text.isEmpty ||
+                              // addBuilding
+                              //     .buildingLongitudeController.text.isEmpty ||
                               addBuilding
                                   .buildingStreetNameController.text.isEmpty) {
                             ScaffoldMessenger.of(context).showSnackBar(
@@ -1339,10 +1414,10 @@ class UpdateBuildings extends StatelessWidget {
                                   fontSize: 12,
                                   fontweight: wt400,
                                 ),
-                                Text(
-                                  ' *',
-                                  style: TextStyle(color: Colors.red),
-                                )
+                                // Text(
+                                //   ' *',
+                                //   style: TextStyle(color: Colors.red),
+                                // )
                               ],
                             ),
                           ),
@@ -1417,10 +1492,10 @@ class UpdateBuildings extends StatelessWidget {
                                   fontSize: 12,
                                   fontweight: wt400,
                                 ),
-                                Text(
-                                  ' *',
-                                  style: TextStyle(color: Colors.red),
-                                )
+                                // Text(
+                                //   ' *',
+                                //   style: TextStyle(color: Colors.red),
+                                // )
                               ],
                             ),
                           ),
@@ -1530,11 +1605,11 @@ class UpdateBuildings extends StatelessWidget {
                         onPressed: () async {
                           if (building.buildingNameController.text.isEmpty ||
                               building.buildingNumberController.text.isEmpty ||
-                              building
-                                  .buildingLatitudeController.text.isEmpty ||
-                              building
-                                  .buildingLongitudeController.text.isEmpty ||
                               // building
+                              //     .buildingLatitudeController.text.isEmpty ||
+                              // building
+                              //     .buildingLongitudeController.text.isEmpty ||
+                              // // building
                               //     .buildingStreetNameController.text.isEmpty ||
                               building.selectedBuildingRegion.isEmpty ||
                               building.selectedBuildingRoute.isEmpty ||

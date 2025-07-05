@@ -1,19 +1,30 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/Modules/Admin(web)/controllers/authProvider.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/dashboardScreenControllerForAdmin.dart';
 import 'package:riviere/Modules/Admin(web)/widgets/sideBarItem.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
+import '../views/LoginScreen/loginScreen.dart';
+
 class SidebarForAdmin extends StatelessWidget {
+  String adminName;
+  SidebarForAdmin({super.key,
+  required this.adminName,});
+
   @override
   Widget build(BuildContext context) {
     final sidebarProvider =
         Provider.of<DashboardScreenProviderForAdmin>(context);
-
+    final authProvider =
+    Provider.of<AuthProviderForAdmin>(context);
+    bool _isTapped = false;
     return Container(
       height: double.infinity,
       padding: EdgeInsets.symmetric(horizontal: 20),
@@ -35,6 +46,7 @@ class SidebarForAdmin extends StatelessWidget {
           children: [
             Row(
               children: [
+
                 CircleAvatar(
                   radius: 20,
                   backgroundColor: Colors.white,
@@ -44,7 +56,7 @@ class SidebarForAdmin extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text_Widget(
-                      text: 'Muhammed Haneen',
+                      text: adminName,
                       fontSize: font14,
                       color: blue3F9D,
                       fontweight: wt600,
@@ -74,7 +86,7 @@ class SidebarForAdmin extends StatelessWidget {
             ),
             SidebarItemForAdmin(
               unselectedicon: "assets/adminImages/route.png",
-              label: 'Routs',
+              label: 'Routes',
               selected: sidebarProvider.selectedIndex == 2,
               onTap: () => sidebarProvider.setSelectedIndex(2),
             ),
@@ -157,47 +169,76 @@ class SidebarForAdmin extends StatelessWidget {
               onTap: () => sidebarProvider.setSelectedIndex(15),
             ),
             SidebarItemForAdmin(
-              unselectedicon: "assets/adminImages/add.png",
-              label: 'Add Routs',
+              unselectedicon: "assets/adminImages/addroute.png",
+              label: 'Add Route',
               selected: sidebarProvider.selectedIndex == 16,
               onTap: () => sidebarProvider.setSelectedIndex(16),
             ),
             SidebarItemForAdmin(
-              unselectedicon: "assets/adminImages/add.png",
-              label: 'Add Region',
+              unselectedicon: "assets/adminImages/addregion.png",
+              label: 'Regions',
               selected: sidebarProvider.selectedIndex == 17,
               onTap: () => sidebarProvider.setSelectedIndex(17),
             ),
             SidebarItemForAdmin(
-              unselectedicon: "assets/adminImages/add.png",
-              label: 'Add Location',
+              unselectedicon: "assets/adminImages/locations.png",
+              label: 'Locations',
               selected: sidebarProvider.selectedIndex == 18,
               onTap: () => sidebarProvider.setSelectedIndex(18),
             ),
             SidebarItemForAdmin(
-              unselectedicon: "assets/adminImages/add.png",
-              label: 'Add Building',
+              unselectedicon: "assets/adminImages/building (3).png",
+              label: 'Buildings',
               selected: sidebarProvider.selectedIndex == 19,
               onTap: () => sidebarProvider.setSelectedIndex(19),
             ),
             SidebarItemForAdmin(
-              unselectedicon: "assets/adminImages/add.png",
-              label: 'Add Customer Type',
+              unselectedicon: "assets/adminImages/customer.png",
+              label: 'Customer Type',
               selected: sidebarProvider.selectedIndex == 20,
               onTap: () => sidebarProvider.setSelectedIndex(20),
             ),
             SidebarItemForAdmin(
-              unselectedicon: "assets/adminImages/add.png",
-              label: 'Add Job Roll',
+              unselectedicon: "assets/adminImages/staff.png",
+              label: 'Add Job Role',
               selected: sidebarProvider.selectedIndex == 21,
               onTap: () => sidebarProvider.setSelectedIndex(21),
             ),
             SidebarItemForAdmin(
-              unselectedicon: "assets/adminImages/add.png",
+              unselectedicon: "assets/adminImages/currentsupplier.png",
               label: 'Current Suppliers ',
               selected: sidebarProvider.selectedIndex == 22,
               onTap: () => sidebarProvider.setSelectedIndex(22),
             ),
+            SidebarItemForAdmin(
+              unselectedicon: "assets/adminImages/zones.png",
+              label: 'Zone',
+              selected: sidebarProvider.selectedIndex == 23,
+              onTap: () => sidebarProvider.setSelectedIndex(23),
+            ),
+            SidebarItemForAdmin(
+              unselectedicon: "assets/adminImages/unavailable.png",
+              label: 'DSR CLEARANCE ',
+              selected: sidebarProvider.selectedIndex == 24,
+              onTap: () => sidebarProvider.setSelectedIndex(24),
+            ),
+            SidebarItemForAdmin(
+               unselectedicon: "assets/adminImages/log-out (1).png",// Add a logout icon to your assets
+               label: 'Logout',
+                    selected: sidebarProvider.selectedIndex == 25, // Adjust index as needed
+             onTap: () {
+          authProvider.otpController.clear();
+          if (!_isTapped) {
+            _isTapped = true;
+            print("dsddd");
+            showDialog(
+              context: context,
+              builder: (BuildContext context) {
+                return LogoutConfirmationDialog(context);
+              },
+            ).then((_) => _isTapped = false);
+          }
+        },),
           ],
         ),
       ),
@@ -256,6 +297,7 @@ class IconSidebarForAdmin extends StatelessWidget {
               selected: sidebarProvider.selectedIndex == 2,
               onTap: () => sidebarProvider.setSelectedIndex(2),
             ),
+
             IconSidebarItemForAdmin(
               unselectedicon: "assets/adminImages/staff.png",
               selected: sidebarProvider.selectedIndex == 3,
@@ -356,6 +398,18 @@ class IconSidebarForAdmin extends StatelessWidget {
               selected: sidebarProvider.selectedIndex == 22,
               onTap: () => sidebarProvider.setSelectedIndex(22),
             ),
+            IconSidebarItemForAdmin(
+              unselectedicon: "assets/adminImages/add.png",
+              selected: sidebarProvider.selectedIndex == 23,
+              onTap: () => sidebarProvider.setSelectedIndex(23),
+            ),
+            IconSidebarItemForAdmin(
+              unselectedicon: "assets/adminImages/route.png",
+              selected: sidebarProvider.selectedIndex == 24,
+              onTap: () => sidebarProvider.setSelectedIndex(24),
+            ),
+
+
           ],
         ),
       ),
@@ -532,4 +586,55 @@ class ReportSidebarForAdmin extends StatelessWidget {
       ),
     );
   }
+}
+
+// Your AlertDialog function
+Widget LogoutConfirmationDialog(BuildContext context) {
+return AlertDialog(
+title: Center(
+  child: Text(
+  'Logout Confirmation',
+  style: TextStyle(fontSize: font16, fontWeight: wt600, color: blue3F9D),
+  ),
+),
+content: Column(
+mainAxisSize: MainAxisSize.min,
+crossAxisAlignment: CrossAxisAlignment.center,
+children: [
+Text_Widget(
+text: 'Are you sure you want to logout?',
+fontSize: font14,
+color: Colors.black,
+fontweight: wt600,
+),
+],
+),
+actions: [
+TextButton(
+onPressed: () {
+Navigator.pop(context); // Use Navigator.pop instead of back(context)
+},
+child: Text_Widget(
+text: 'Cancel',
+fontSize: font14,
+color: Colors.grey,
+fontweight: wt600,
+),
+),
+TextButton(
+onPressed: () {
+Navigator.of(context).pushAndRemoveUntil(
+MaterialPageRoute(builder: (context) => LoginScreenAdmin()),
+(Route<dynamic> route) => false,
+);
+},
+child: Text_Widget(
+text: 'Logout',
+fontSize: font14,
+color: Colors.red,
+fontweight: wt600,
+),
+),
+],
+);
 }

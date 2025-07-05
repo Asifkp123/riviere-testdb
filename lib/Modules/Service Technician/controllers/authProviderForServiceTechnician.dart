@@ -1,25 +1,42 @@
 import 'dart:async';
 import 'dart:math';
 import 'dart:io';
+import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:geolocator/geolocator.dart';
 import 'package:http/http.dart' as http;
 
 import 'package:flutter_sms_inbox/flutter_sms_inbox.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
+import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Driver/views/loginScreen/otpVerification_Screen.dart';
 import 'package:riviere/Modules/Driver/views/navBarScreen_Driver/navBarScreen_Driver.dart';
 import 'package:riviere/Modules/Service%20Technician/views/homeScreen/serviceTechnician_HomeScreen.dart';
+import 'package:riviere/Modules/Service%20Technician/views/loginScreen/loginScreenForServiceTechnician.dart';
 import 'package:riviere/Modules/Service%20Technician/views/loginScreen/otpVerification_Screen.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../../../Constants/my_functions.dart';
+import '../../Salesman/controllers/ServiceRequestControllers.dart';
+import '../Providers/serviceTechnicianProvider.dart';
 
 class AuthProviderForServiceTechnician with ChangeNotifier {
   final FirebaseFirestore db = FirebaseFirestore.instance;
+  final DatabaseReference mRoot = FirebaseDatabase.instance.ref();
   final TextEditingController mobileController = TextEditingController();
   TextEditingController otpController = TextEditingController();
 
   String _mobileNumber = '';
-  String adminId = 'STlogin${DateTime.now().microsecondsSinceEpoch.toString()}';
+  String adminId = 'STlogin${DateTime
+      .now()
+      .microsecondsSinceEpoch
+      .toString()}';
+
+  String loginLogId =
+      'STlogin${DateTime.now().microsecondsSinceEpoch.toString()}';
   String _otp = '';
   int _otpValidity = 60;
   Timer? _timer;
@@ -28,12 +45,31 @@ class AuthProviderForServiceTechnician with ChangeNotifier {
   bool _canResendOtp = true;
   bool _isLoading = false;
   bool _isConnected = true;
+
   bool get isConnected => _isConnected;
   Timer? _connectivityTimer;
+
+
   final Connectivity _connectivity = Connectivity();
   StreamSubscription<ConnectivityResult>? _connectivitySubscription;
-
+  List<String> fixedOtpList = [];
+  String? packageName;
+  String currentVersion = '';
+  String buildNumber = "";
+ String serviceTechinicianId = "";
+  String serviceTechinicianName = "";
+  String serviceTechinicianPhone = "";
+  String serviceTechinicianEmployeeId = "";
+  String  serviceTechinicianRegion = "";
+  String serviceTechinicianRegionId = "";
+  String serviceTechinicianRouteNumber = "";
+  String serviceTechinicianDesignation = "";
+  String serviceTechinicianPhoto = "";
   AuthProviderForSE() {
+    lockApp();
+    getPackageName();
+    getAppVersion();
+    fixedOtpChecking();
     otpController = TextEditingController();
     initConnectivity();
   }
@@ -41,8 +77,8 @@ class AuthProviderForServiceTechnician with ChangeNotifier {
   void initConnectivity() {
     _connectivitySubscription =
         _connectivity.onConnectivityChanged.listen((ConnectivityResult result) {
-      _checkConnectivity();
-    });
+          _checkConnectivity();
+        });
 
     // Check connectivity every 30 seconds
     _connectivityTimer = Timer.periodic(const Duration(seconds: 30), (timer) {
@@ -86,8 +122,11 @@ class AuthProviderForServiceTechnician with ChangeNotifier {
   }
 
   String get mobileNumber => _mobileNumber;
+
   String get formattedTime => _otpValidity.toString();
+
   bool get canResendOtp => _canResendOtp;
+
   bool get isLoading => _isLoading;
 
   void updateMobileNumber(String number) {
@@ -125,6 +164,133 @@ class AuthProviderForServiceTechnician with ChangeNotifier {
     return (100000 + random.nextInt(900000)).toString();
   }
 
+
+  // Future<void> sendOTP(BuildContext context) async {
+  //   if (_isLoading) return; // Prevent multiple taps
+  //
+  //   if (!_isConnected) {
+  //     ScaffoldMessenger.of(context).showSnackBar(
+  //       const SnackBar(
+  //         content: Text(
+  //             "No internet connection. Please check your connection and try again."),
+  //         backgroundColor: Colors.orange,
+  //       ),
+  //     );
+  //     return;
+  //   }
+  //
+  //   _isLoading = true;
+  //   notifyListeners();
+  //
+  //   if (!_canResendOtp) {
+  //     ScaffoldMessenger.of(context).showSnackBar(
+  //       SnackBar(
+  //         content: Text(
+  //             "Please wait $_otpValidity seconds before requesting new OTP"),
+  //         backgroundColor: Colors.orange,
+  //       ),
+  //     );
+  //     _isLoading = false;
+  //     notifyListeners();
+  //     return;
+  //   }
+  //
+  //   if (_mobileNumber.isEmpty) {
+  //     ScaffoldMessenger.of(context).showSnackBar(
+  //       const SnackBar(
+  //         content: Text("Please enter your mobile number"),
+  //         backgroundColor: Colors.red,
+  //       ),
+  //     );
+  //     _isLoading = false;
+  //     notifyListeners();
+  //     return;
+  //   }
+  //
+  //   final QuerySnapshot adminSnapshot = await db
+  //       .collection("STAFF_DETAILS")
+  //       .where("STAFF_PHONE_NUMBER", isEqualTo: _mobileNumber)
+  //       .where("STAFF_JOB_ROLE", isEqualTo: "Service Technician")
+  //       .get();
+  //
+  //   if (adminSnapshot.docs.isEmpty) {
+  //     ScaffoldMessenger.of(context).showSnackBar(
+  //       const SnackBar(
+  //         content: Text(
+  //             "Mobile number not found or You are not a Service Technician"),
+  //         backgroundColor: Colors.red,
+  //       ),
+  //     );
+  //     _isLoading = false;
+  //     notifyListeners();
+  //     return;
+  //   }
+  //
+  //   try {
+  //     String generatedOTP = _generateOTP();
+  //     _otp = generatedOTP;
+  //     print("Generated OTP: $_otp"); // Debug print
+  //
+  //     String template =
+  //         "OTP+for+your+mobile+number+verification+is+$_otp.Spinecodes";
+  //
+  //     final uri = Uri.parse('https://m1.sarv.com/api/v2.0/sms_campaign.php'
+  //         '?token=140634824266559c35cb5aa4.81948085'
+  //         '&user_id=76595417'
+  //         '&route=TR'
+  //         '&template_id=13908'
+  //         '&sender_id=SPINEO'
+  //         '&language=EN'
+  //         '&template=$template'
+  //         '&contact_numbers=$_mobileNumber');
+  //
+  //     print("API URL: $uri"); // Debug print
+  //
+  //     final response = await http.get(uri);
+  //     print("API Response: ${response.body}"); // Debug print
+  //
+  //     if (response.statusCode == 200) {
+  //       // Start timer immediately after successful OTP send
+  //       _startTimer();
+  //
+  //       await db.collection("LOGINS").doc(adminId).set({
+  //         'MOBILE': _mobileNumber,
+  //         'OTP': generatedOTP,
+  //         'DESIGNATION': "Service Technician",
+  //         'LOGIN_TIMESTAMP': FieldValue.serverTimestamp(),
+  //       });
+  //
+  //       // Start SMS listener before navigation
+  //       startSmsListener();
+  //
+  //       ScaffoldMessenger.of(context).showSnackBar(
+  //         const SnackBar(
+  //           content: Text("OTP sent successfully!"),
+  //           backgroundColor: Colors.green,
+  //         ),
+  //       );
+  //
+  //       Navigator.push(
+  //         context,
+  //         MaterialPageRoute(
+  //             builder: (context) => OtpVerificationScreenServiceTechnician()),
+  //       );
+  //     } else {
+  //       throw Exception('HTTP Error: ${response.statusCode}');
+  //     }
+  //   } catch (e) {
+  //     print("Error sending OTP: $e"); // Debug print
+  //     ScaffoldMessenger.of(context).showSnackBar(
+  //       SnackBar(
+  //         content: Text("Error sending OTP: $e"),
+  //         backgroundColor: Colors.red,
+  //       ),
+  //     );
+  //   } finally {
+  //     _isLoading = false;
+  //     notifyListeners();
+  //   }
+  // }
   Future<void> sendOTP(BuildContext context) async {
     if (_isLoading) return; // Prevent multiple taps
 
@@ -167,17 +333,16 @@ class AuthProviderForServiceTechnician with ChangeNotifier {
       return;
     }
 
-    final QuerySnapshot adminSnapshot = await db
+    final QuerySnapshot serviceTechnicianSnapshot = await db
         .collection("STAFF_DETAILS")
         .where("STAFF_PHONE_NUMBER", isEqualTo: _mobileNumber)
         .where("STAFF_JOB_ROLE", isEqualTo: "Service Technician")
         .get();
 
-    if (adminSnapshot.docs.isEmpty) {
+    if (serviceTechnicianSnapshot.docs.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text(
-              "Mobile number not found or You are not a Service Technician"),
+          content: Text("Mobile number not found or You are not a servicetechnician"),
           backgroundColor: Colors.red,
         ),
       );
@@ -186,57 +351,82 @@ class AuthProviderForServiceTechnician with ChangeNotifier {
       return;
     }
 
+    String driverDocId = serviceTechnicianSnapshot.docs.first.id;
+
     try {
-      String generatedOTP = _generateOTP();
-      _otp = generatedOTP;
-      print("Generated OTP: $_otp"); // Debug print
-
-      String template =
-          "OTP+for+your+mobile+number+verification+is+$_otp.Spinecodes";
-
-      final uri = Uri.parse('https://m1.sarv.com/api/v2.0/sms_campaign.php'
-          '?token=140634824266559c35cb5aa4.81948085'
-          '&user_id=76595417'
-          '&route=TR'
-          '&template_id=13908'
-          '&sender_id=SPINEO'
-          '&language=EN'
-          '&template=$template'
-          '&contact_numbers=$_mobileNumber');
-
-      print("API URL: $uri"); // Debug print
-
-      final response = await http.get(uri);
-      print("API Response: ${response.body}"); // Debug print
-
-      if (response.statusCode == 200) {
-        // Start timer immediately after successful OTP send
-        _startTimer();
-
-        await db.collection("LOGINS").doc(adminId).set({
+      // For fixed OTP users, skip SMS sending
+      if (fixedOtpList.contains(_mobileNumber)) {
+        await db.collection("LOGIN_LOGS").doc(loginLogId).set({
+          'ADMIN_STAFF_ID': driverDocId,
           'MOBILE': _mobileNumber,
-          'OTP': generatedOTP,
+          'OTP': _otp,
           'DESIGNATION': "Service Technician",
           'LOGIN_TIMESTAMP': FieldValue.serverTimestamp(),
         });
 
-        // Start SMS listener before navigation
-        startSmsListener();
-
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text("OTP sent successfully!"),
-            backgroundColor: Colors.green,
-          ),
-        );
-
         Navigator.push(
           context,
           MaterialPageRoute(
-              builder: (context) => OtpVerificationScreenServiceTechnician()),
+              builder: (context) => OtpVerificationScreenServiceTechnician(
+
+              )),
         );
       } else {
-        throw Exception('HTTP Error: ${response.statusCode}');
+        // Normal OTP flow for regular users
+        String generatedOTP = _generateOTP();
+        _otp = generatedOTP;
+        print("Generated OTP: $_otp"); // Debug print
+
+        String template =
+            "OTP+for+your+mobile+number+verification+is+$_otp.Spinecodes";
+
+        final uri = Uri.parse('https://m1.sarv.com/api/v2.0/sms_campaign.php'
+            '?token=140634824266559c35cb5aa4.81948085'
+            '&user_id=76595417'
+            '&route=TR'
+            '&template_id=13908'
+            '&sender_id=SPINEO'
+            '&language=EN'
+            '&template=$template'
+            '&contact_numbers=$_mobileNumber');
+
+        print("API URL: $uri"); // Debug print
+
+        final response = await http.get(uri);
+        print("API Response: ${response.body}"); // Debug print
+
+        if (response.statusCode == 200) {
+          // Start timer immediately after successful OTP send
+          _startTimer();
+
+          await db.collection("LOGIN_LOGS").doc(loginLogId).set({
+            'ADMIN_STAFF_ID': driverDocId,
+            'MOBILE': _mobileNumber,
+            'OTP': generatedOTP,
+            'DESIGNATION': 'Service Technician',
+            'LOGIN_TIMESTAMP': FieldValue.serverTimestamp(),
+          });
+
+          // Start SMS listener before navigation
+          startSmsListener();
+
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text("OTP sent successfully!"),
+              backgroundColor: Colors.green,
+            ),
+          );
+
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+                builder: (context) => OtpVerificationScreenServiceTechnician(
+
+                )),
+          );
+        } else {
+          throw Exception('HTTP Error: ${response.statusCode}');
+        }
       }
     } catch (e) {
       print("Error sending OTP: $e"); // Debug print
@@ -251,15 +441,92 @@ class AuthProviderForServiceTechnician with ChangeNotifier {
       notifyListeners();
     }
   }
-
+  // Future<void> login(BuildContext context) async {
+  //   if (_isLoading) return; // Prevent multiple taps
+  //
+  //   if (!_isConnected) {
+  //     ScaffoldMessenger.of(context).showSnackBar(
+  //       const SnackBar(
+  //         content: Text(
+  //             "No internet connection. Please check your connection and try again."),
+  //         backgroundColor: Colors.orange,
+  //       ),
+  //     );
+  //     return;
+  //   }
+  //
+  //   _isLoading = true;
+  //   notifyListeners();
+  //
+  //   if (_mobileNumber.isEmpty) {
+  //     ScaffoldMessenger.of(context).showSnackBar(
+  //       const SnackBar(
+  //         content: Text("Please enter your mobile number"),
+  //         backgroundColor: Colors.red,
+  //       ),
+  //     );
+  //     _isLoading = false;
+  //     notifyListeners();
+  //     return;
+  //   }
+  //
+  //   String enteredOTP = otpController.text;
+  //
+  //   if (enteredOTP.length < 6) {
+  //     ScaffoldMessenger.of(context).showSnackBar(
+  //       const SnackBar(
+  //         content: Text("Please enter the full 6-digit OTP"),
+  //         backgroundColor: Colors.red,
+  //       ),
+  //     );
+  //     _isLoading = false;
+  //     notifyListeners();
+  //     return;
+  //   }
+  //
+  //   if (enteredOTP == _otp) {
+  //     try {
+  //       await db.collection("LOGINS").doc(adminId).set({
+  //         'MOBILE': _mobileNumber,
+  //         'OTP': _otp,
+  //         'DESIGNATION': "Service Technician",
+  //         'LOGIN_TIMESTAMP': FieldValue.serverTimestamp(),
+  //       }, SetOptions(merge: true));
+  //
+  //       Navigator.pushReplacement(
+  //         context,
+  //         MaterialPageRoute(
+  //             builder: (context) => ServiceTechnicianHomeScreen()),
+  //       );
+  //
+  //       ScaffoldMessenger.of(context).showSnackBar(
+  //         const SnackBar(
+  //           content: Text("Login successful!"),
+  //           backgroundColor: Colors.green,
+  //         ),
+  //       );
+  //     } catch (e) {
+  //       print("Error updating login data: $e");
+  //     }
+  //   } else {
+  //     ScaffoldMessenger.of(context).showSnackBar(
+  //       const SnackBar(
+  //         content: Text("Invalid OTP. Please try again."),
+  //         backgroundColor: Colors.red,
+  //       ),
+  //     );
+  //   }
+  //   _isLoading = false;
+  //   notifyListeners();
+  // }
   Future<void> login(BuildContext context) async {
-    if (_isLoading) return; // Prevent multiple taps
+    print("rhbbhhfhfh");
+    if (_isLoading) return;
 
     if (!_isConnected) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text(
-              "No internet connection. Please check your connection and try again."),
+          content: Text("No internet connection. Please check your connection and try again."),
           backgroundColor: Colors.orange,
         ),
       );
@@ -281,9 +548,9 @@ class AuthProviderForServiceTechnician with ChangeNotifier {
       return;
     }
 
-    String enteredOTP = otpController.text;
+    String enteredOTP = otpController.text.trim();
 
-    if (enteredOTP.length < 6) {
+    if (enteredOTP.length != 6) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text("Please enter the full 6-digit OTP"),
@@ -295,42 +562,199 @@ class AuthProviderForServiceTechnician with ChangeNotifier {
       return;
     }
 
-    if (enteredOTP == _otp) {
-      try {
-        await db.collection("LOGINS").doc(adminId).set({
-          'MOBILE': _mobileNumber,
-          'OTP': _otp,
-          'DESIGNATION': "Service Technician",
-          'LOGIN_TIMESTAMP': FieldValue.serverTimestamp(),
-        }, SetOptions(merge: true));
-
-        Navigator.pushReplacement(
-          context,
-          MaterialPageRoute(
-              builder: (context) => ServiceTechnicianHomeScreen()),
-        );
-
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text("Login successful!"),
-            backgroundColor: Colors.green,
-          ),
-        );
-      } catch (e) {
-        print("Error updating login data: $e");
+    try {
+      print(_mobileNumber+"ddddddddddd");
+      if (fixedOtpList.contains(_mobileNumber)) {
+        bool otpValid = false;
+        DatabaseEvent databaseEvent = await mRoot.child("FIXED_OTP").once();
+        if (databaseEvent.snapshot.exists && databaseEvent.snapshot.value is Map) {
+          Map<dynamic, dynamic> map = databaseEvent.snapshot.value as Map;
+          print("OTP for $_mobileNumber: ${map[_mobileNumber]}");
+          // Convert the Firebase OTP to a string before comparison
+          if (map[_mobileNumber].toString() == enteredOTP) {
+            otpValid = true;
+          } else {
+            print("OTP comparison failed: ${map[_mobileNumber].toString()} != $enteredOTP");
+          }
+        }
+        if (otpValid) {
+          // Proceed with login
+          await db.collection("LOGIN_LOGS").doc(loginLogId).set({
+            'ADMIN_DOC_ID': loginLogId,
+            'MOBILE': _mobileNumber,
+            'OTP': enteredOTP,
+            'DESIGNATION': "Service Technician",
+            'LOGIN_TIMESTAMP': FieldValue.serverTimestamp(),
+          }, SetOptions(merge: true));
+          await userAuthorizedForServiceTechnician(_mobileNumber, context);
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text("Login successful!"),
+              backgroundColor: Colors.green,
+            ),
+          );
+        } else {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              backgroundColor: Colors.red,
+              content: Text("Invalid OTP. Please check your entered code"),
+            ),
+          );
+          otpController.clear();
+        }
       }
-    } else {
+
+      else {
+        if (enteredOTP == _otp) {
+          await db.collection("LOGINS").doc(adminId).set({
+            'MOBILE': _mobileNumber,
+            'OTP': _otp,
+            'DESIGNATION': "Service Technician",
+            'LOGIN_TIMESTAMP': FieldValue.serverTimestamp(),
+          }, SetOptions(merge: true));
+
+          await userAuthorizedForServiceTechnician(_mobileNumber, context);
+
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text("Login successful!"),
+              backgroundColor: Colors.green,
+            ),
+          );
+        } else {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text("Invalid OTP. Please try again."),
+              backgroundColor: Colors.red,
+            ),
+          );
+          otpController.clear();
+        }
+      }
+    } catch (e) {
+      print("Error during login: $e");
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text("Invalid OTP. Please try again."),
+        SnackBar(
+          content: Text("Error during login: $e"),
           backgroundColor: Colors.red,
         ),
       );
+    } finally {
+      _isLoading = false;
+      notifyListeners();
     }
-    _isLoading = false;
-    notifyListeners();
   }
 
+  Future<void> userAuthorizedForServiceTechnician(
+      String? phoneNumber, BuildContext context) async {
+    final serviceTechnicianProvider = Provider.of<ServiceTechnicianProvider>(context, listen: false);
+    final servicerequestController = Provider.of<Servicerequestcontrollers>(context, listen: false);
+    serviceTechinicianId = "";
+    serviceTechinicianName = "";
+    serviceTechinicianPhone = "";
+    serviceTechinicianEmployeeId = "";
+    serviceTechinicianRegion = "";
+    serviceTechinicianRegionId = "";
+    serviceTechinicianRouteNumber = "";
+    serviceTechinicianDesignation = "";
+    serviceTechinicianPhoto = "";
+
+    debugPrint("Authorizing servicet with phone: $phoneNumber");
+
+
+    final QuerySnapshot serviceTechnicianSnapshot = await db
+        .collection("STAFF_DETAILS")
+        .where("STAFF_PHONE_NUMBER", isEqualTo: phoneNumber)
+        .where("STAFF_JOB_ROLE", isEqualTo: "Service Technician")
+        .get();
+
+    if (serviceTechnicianSnapshot.docs.isNotEmpty) {
+      print("Found servicetechnican record");
+      Map<dynamic, dynamic> map = serviceTechnicianSnapshot.docs.first.data() as Map;
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+
+      serviceTechinicianId = map["STAFF_ID"] ?? "";
+      serviceTechinicianName = map["STAFF_NAME"] ?? "";
+      serviceTechinicianPhone = map["STAFF_PHONE_NUMBER"] ?? "";
+      serviceTechinicianRegion = map["STAFF_REGION"] ?? "";
+      serviceTechinicianRegionId = map["STAFF_REGION_ID"] ?? "";
+      serviceTechinicianEmployeeId = map["STAFF_EMPLOYEE_ID"] ?? "";
+      serviceTechinicianDesignation =  map["STAFF_JOB_ROLE"]??"";
+      serviceTechinicianPhoto =  map["STAFF_IMAGE"]??"";
+
+      print("Loaded driver data:");
+      print("ID: $serviceTechinicianId");
+      print("Name: $serviceTechinicianName");
+      print("Phone: $serviceTechinicianPhone");
+      print("Region: $serviceTechinicianRegion");
+      print("Region ID: $serviceTechinicianRegionId");
+      print("Employee ID: $serviceTechinicianEmployeeId");
+      print("userimage $serviceTechinicianPhoto");
+
+      // Save all relevant driver data to SharedPreferences
+      await prefs.setBool('isLoggedIn', true);
+      prefs.setString('serviceTechnicianEmployeeId', serviceTechinicianEmployeeId);
+      prefs.setString('serviceTechnicianphoneNumber', phoneNumber!);
+      prefs.setString('region', serviceTechinicianRegion);
+      prefs.setString('regionId', serviceTechinicianRegionId);
+      prefs.setString('userId', serviceTechinicianId);
+      prefs.setString('userName', serviceTechinicianName);
+      prefs.setString('staff_phone', serviceTechinicianPhone);
+      prefs.setString('job_role', map["STAFF_JOB_ROLE"]??"");
+      prefs.setString('userimage', serviceTechinicianPhoto);
+
+      if (map.containsKey('STAFF_ROUTE')) {
+        List<dynamic> staffRouteList = map['STAFF_ROUTE'] as List<dynamic>;
+        if (staffRouteList.isNotEmpty) {
+          serviceTechinicianRouteNumber = staffRouteList.first.toString();
+        }
+      }
+      prefs.setString('route', serviceTechinicianRouteNumber);
+      Position? position;
+      try {
+        bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
+        LocationPermission permission = await Geolocator.checkPermission();
+
+        if (permission == LocationPermission.denied) {
+          permission = await Geolocator.requestPermission();
+        }
+
+        if (permission == LocationPermission.whileInUse || permission == LocationPermission.always) {
+          position = await Geolocator.getCurrentPosition(desiredAccuracy: LocationAccuracy.high);
+
+          // 🔁 Update Firestore with lat/lng
+          await db.collection("STAFF_DETAILS").doc(serviceTechinicianId).update({
+            "STAFF_LATITUDE": position.latitude,
+            "STAFF_LONGITUDE": position.longitude,
+          });
+        } else {
+          debugPrint("Location permission not granted");
+        }
+      } catch (e) {
+        debugPrint("Error getting location: $e");
+      }
+
+
+
+      bool loginSuccess = await serviceTechnicianProvider.checkServiceTechnicianLogin(context, serviceTechinicianPhone);
+
+      if (loginSuccess) {
+        servicerequestController.fetchServiceRequestCount(serviceTechinicianRouteNumber,serviceTechinicianRegion);
+        callNextReplacement(ServiceTechnicianHomeScreen(
+          userPhone: serviceTechinicianPhone,
+          userId: serviceTechinicianId,
+          userName: serviceTechinicianName, userRouteNumber:serviceTechinicianRouteNumber, userRegionId: serviceTechinicianRegionId, userRegion: serviceTechinicianRegion, userDesignation: serviceTechinicianDesignation,userPhoto:serviceTechinicianPhoto
+        ), context);
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text("Service Technician details not found!"),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+    }
+  }
   void startSmsListener() async {
     final permission = await Permission.sms.request();
     if (permission.isGranted) {
@@ -387,5 +811,131 @@ class AuthProviderForServiceTechnician with ChangeNotifier {
       print("Stack trace: $stackTrace");
       return null;
     }
+  }
+
+  void fixedOtpChecking() {
+    fixedOtpList.clear(); // Clear the list initially
+    mRoot.child("FIXED_OTP").onValue.listen(
+          (databaseEvent) {
+        try {
+          if (databaseEvent.snapshot.exists) {
+            fixedOtpList.clear(); // Clear the list before adding new data
+            var snapshotValue = databaseEvent.snapshot.value;
+            if (snapshotValue is Map) {
+              Map<dynamic, dynamic> map = snapshotValue;
+              map.forEach((key, value) {
+                fixedOtpList.add(key.toString());
+              });
+              print("Fixed OTP list updated: $fixedOtpList"); // Debug log
+            } else {
+              print("Unexpected data format in FIXED_OTP: $snapshotValue");
+            }
+          } else {
+            print("No data found in FIXED_OTP node");
+            fixedOtpList.clear(); // Ensure list is empty if no data exists
+          }
+          notifyListeners(); // Notify listeners only once after processing
+        } catch (e, stackTrace) {
+          print("Error in fixedOtpChecking: $e");
+          print("Stack trace: $stackTrace");
+        }
+      },
+      onError: (error) {
+        print("Realtime Database error in fixedOtpChecking: $error");
+      },
+    );
+  }
+
+  Future<void> getPackageName() async {
+    PackageInfo packageInfo = await PackageInfo.fromPlatform();
+    packageName = packageInfo.packageName;
+    notifyListeners();
+    print("$packageName packagenameee");
+  }
+
+// Get app version for update checking
+  Future<void> getAppVersion() async {
+    PackageInfo packageInfo = await PackageInfo.fromPlatform();
+    currentVersion = packageInfo.version;
+    buildNumber = packageInfo.buildNumber;
+    notifyListeners();
+  }
+
+  void lockApp() {
+    // Implementation for app lock functionality
+    // Can be expanded as needed
+  }
+  logOutAlertST(BuildContext context) {
+    AlertDialog alert = AlertDialog(
+      backgroundColor: Colors.white,
+      scrollable: true,
+      title: const Text(
+        "Do you want to Logout",
+        style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+      ),
+      content: Column(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+            children: [
+              Container(
+                height: 35,
+                width: 100,
+                decoration: BoxDecoration(
+                  border: Border.all(color: Colors.black),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: TextButton(
+                    child:
+                    const Text('No', style: TextStyle(color: Colors.black)),
+                    onPressed: () {
+                      Navigator.pop(context);
+                    }),
+              ),
+              Container(
+                height: 35,
+                width: 100,
+                decoration: BoxDecoration(
+                  border: Border.all(color: Colors.deepPurple),
+                  color: Colors.deepPurple,
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: TextButton(
+                    child: const Text(
+                      'Yes',
+                      style: TextStyle(color: Colors.white),
+                    ),
+                    onPressed: () async {
+                      SharedPreferences prefs =
+                      await SharedPreferences.getInstance();
+                      prefs.clear();
+
+                      mobileController.clear();
+                      _mobileNumber = '';
+                      // You'll need to create or use an existing Login screen for drivers
+                      Navigator.of(context).pushAndRemoveUntil(
+                          MaterialPageRoute(
+                              builder: (context) => LoginScreenForServiceTechnician(
+                                addedById: serviceTechinicianId,
+                                addedByName: serviceTechinicianName,
+                                addedByPhone: serviceTechinicianPhone,
+                              )),
+                              (Route<dynamic> route) => false);
+                      notifyListeners();
+                    }),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return alert;
+      },
+    );
   }
 }

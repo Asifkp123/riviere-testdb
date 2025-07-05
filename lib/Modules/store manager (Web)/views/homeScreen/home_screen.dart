@@ -4,9 +4,11 @@ import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Modules/Store%20Manager/views/currentStatus/views/view/editMOQScreen.dart';
 import 'package:riviere/Modules/Store%20Manager/views/stockTransferScreen/view/StockTrandfer_StoreManager.dart';
 import 'package:riviere/Modules/store%20manager%20(Web)/Controllers/dashboardScreenControllerForStoreManager.dart';
+import 'package:riviere/Modules/store%20manager%20(Web)/Controllers/store_manager_web_controller.dart';
 import 'package:riviere/Modules/store%20manager%20(Web)/views/Inventory%20Report/inventory_report_for_smweb.dart';
 import 'package:riviere/Modules/store%20manager%20(Web)/views/Inventory%20Transfer/inventory_transfer_home_for_smweb.dart';
 import 'package:riviere/Modules/store%20manager%20(Web)/views/Inventory%20Transfer/inventory_warehouse_transfer_for_sm_web.dart';
+import 'package:riviere/Modules/store%20manager%20(Web)/views/Stock%20Transfer/dailyClosingPageSecond.dart';
 import 'package:riviere/Modules/store%20manager%20(Web)/views/Stock%20Transfer/stock_transfer_tab_storeweb.dart';
 import 'package:riviere/Modules/store%20manager%20(Web)/views/Stock%20Transfer/transfer_preview_storeweb.dart';
 import 'package:riviere/Modules/store%20manager%20(Web)/views/Stock%20Transfer/transfer_status_storeweb.dart';
@@ -19,23 +21,42 @@ import 'package:riviere/Modules/store%20manager%20(Web)/views/storeOperator/stor
 import 'package:riviere/Modules/store%20manager%20(Web)/views/storeOperator/store_operators_screen.dart';
 import 'package:riviere/Modules/store%20manager%20(Web)/views/widgets/sideBar.dart';
 import '../../../../Constants/myColors.dart';
+import '../DeliveryOrderReport/deliveryOrderReportScreen.dart';
+import '../NotificationsScreen/NotificationsScreen.dart';
 import '../Stock Transfer/dailyClosingPageForStoreManager.dart';
 
-class HomeScreenHorStoreManagerWeb extends StatelessWidget {
-  final List<Widget> sections = [
-    RouteStoreweb(),
-    StockTransferTabStoreweb(),
-    InventoryTransferHomeForSMWeb(),
-    InventoryReportForSMWeb(),
-    CurrentStatusStoremanager(),
-    StoreOperatorsScreen()
-  ];
+class HomeScreenForStoreManagerWeb extends StatelessWidget {
+  String? regionId;
+  String? routeId;
+  HomeScreenForStoreManagerWeb({super.key, this.regionId,this.routeId});
+  // final List<Widget> sections = [
+  //   RouteStoreweb(),
+  //   StockTransferTabStoreweb(),
+  //   InventoryTransferHomeForSMWeb(),
+  //   InventoryReportForSMWeb(),
+  //   CurrentStatusStoremanager(),
+  //   StoreOperatorsScreen(),
+  //   DeliveryOrderReportScreen(),
+  // ];
+  List<Widget> get sections {
+    return [
+      RouteStoreweb(regionId: regionId),
+      StockTransferTabStoreweb(),
+      InventoryTransferHomeForSMWeb(),
+      InventoryReportForSMWeb(),
+      CurrentStatusStoremanager(),
+      StoreOperatorsScreen(),
+      DeliveryOrderReportScreen(),
+      StoreManagerNotificationScreen(),
+    ];
+  }
 
   @override
   Widget build(BuildContext context) {
     final sidebarProvider =
         Provider.of<DashboardScreenProviderForStoreManager>(context);
-
+    final otherProvider = Provider.of<StoreManagerWebProvider>(context);
+     otherProvider.clearFormFields();
     return Scaffold(
       backgroundColor: whiteFFFF,
       body: Padding(
@@ -47,58 +68,80 @@ class HomeScreenHorStoreManagerWeb extends StatelessWidget {
             sizedBoxWT10,
             // Main Content
             Expanded(
-              child:
-              sidebarProvider.showDailyClosing == true &&
-                  sidebarProvider.selectedIndex == 0
-                  ? DailyClosingPageStoreManagerWeb():
-              sidebarProvider.showRouteBottleStoreWeb == true &&
-                      sidebarProvider.selectedIndex == 0
-                  ? RouteBottleStoreweb()
-
-                  : sidebarProvider.showEditMOQ == true &&
-                          sidebarProvider.selectedIndex == 4
-                      ? EditMoqScreen_storeManager()
-                      : sidebarProvider.showMinimumOrder == true &&
-                              sidebarProvider.selectedIndex == 4
-                          ? MinimunOrderStoreweb()
-                          : sidebarProvider.showTransferPreview == true &&
-                                  sidebarProvider.selectedIndex == 1
-                              ? TransferPreviewStoreweb()
-                              : sidebarProvider.showTransferStatus == true &&
-                                      sidebarProvider.selectedIndex == 1
-                                  ? TransferStoreWeb()
-                                  : sidebarProvider.showPendingTransferStatus ==
-                                              true &&
-                                          sidebarProvider.selectedIndex == 1
-                                      ? TransferStatusStoreweb()
-                                      : sidebarProvider.showApprovedTransferStatus ==
-                                                  true &&
-                                              sidebarProvider.selectedIndex == 1
-                                          ? TransferStatusStoreweb()
-                                          : sidebarProvider.showInventoryTransfer ==
-                                                      true &&
-                                                  sidebarProvider.selectedIndex ==
-                                                      2
-                                              ? InventoryWarehouseTransferForSmWeb()
-                                              : sidebarProvider.showStockTransfer ==
-                                                          true &&
-                                                      sidebarProvider
-                                                              .selectedIndex ==
-                                                          5
-                                                  ? StockTransfer_StoreManager()
-                                                  : sidebarProvider.showStoreOperator ==
-                                                              true &&
-                                                          sidebarProvider
-                                                                  .selectedIndex ==
-                                                              5
-                                                      ? StoreOperatorsInfoScreen()
-                                                      : sections[sidebarProvider
-                                                          .selectedIndex],
+              child: _buildContent(sidebarProvider, otherProvider),
             ),
           ],
         ),
       ),
     );
+  }
+
+  Widget _buildContent(DashboardScreenProviderForStoreManager sidebarProvider, StoreManagerWebProvider otherProvider) {
+    switch (sidebarProvider.selectedIndex) {
+      case 0:
+        if (sidebarProvider.showTransferPreviewForRoute == true) {
+          return TransferPreviewStoreweb();
+        } else if (sidebarProvider.showTransferStatusForRoute == true) {
+          return StockTransferPageStoreManagerWeb();
+        }
+        else if (sidebarProvider.showDailyClosingSecond == true) {
+          return DailyClosingPageSecond(
+            executive: sidebarProvider.isExecutiveClosing,regionId: regionId,routeID:
+          routeId,executiveName:sidebarProvider.selectedExecutiveName,routenumber: sidebarProvider.routeNo,);
+        }
+        else if (sidebarProvider.showDailyClosing == true) {
+          return DailyClosingPageStoreManagerWeb(
+              executive: sidebarProvider.isExecutiveClosing,regionId: regionId,routeID:
+          routeId,executiveName:sidebarProvider.selectedExecutiveName,routenumber: sidebarProvider.routeNo,);
+        } else if (sidebarProvider.showRouteBottleStoreWeb == true) {
+          return RouteDetailsPageSM(
+            routeNumber: sidebarProvider.routeNo,
+            executiveName: otherProvider.selectedExecutiveName?.executiveName,
+            executive: sidebarProvider.isExecutive,
+            regionId: otherProvider.currentStaffDetails?.staffRegionId,
+
+          );
+
+        }
+        break;
+
+      case 1:
+        if (sidebarProvider.showTransferPreview == true) {
+          return TransferPreviewStoreweb();
+        } else if (sidebarProvider.showTransferStatus == true) {
+          return StockTransferPageStoreManagerWeb();
+        } else if (sidebarProvider.showPendingTransferStatus == true ||
+            sidebarProvider.showApprovedTransferStatus == true) {
+          return TransferStatusStoreweb();
+        }
+        break;
+
+      case 2:
+        if (sidebarProvider.showInventoryTransfer == true) {
+          return wareHouseTransferScreen();
+        }
+        break;
+      case 3:
+        break;
+
+      case 4:
+        if (sidebarProvider.showEditMOQ == true) {
+          return EditMoqScreen_storeManager();
+        } else if (sidebarProvider.showMinimumOrder == true) {
+          return MinimunOrderStoreweb();
+        }
+        break;
+
+      case 5:
+        if (sidebarProvider.showStockTransfer == true) {
+          return StockTransfer_StoreManager();
+        } else if (sidebarProvider.showStoreOperator == true) {
+          return StoreOperatorsInfoScreen();
+        }
+        break;
+    }
+
+    return sections[sidebarProvider.selectedIndex];
   }
 }
 

@@ -533,111 +533,164 @@ class generateQRcodeScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Consumer<AdminProvider>(builder: (context2, addBuilding, child) {
       return Scaffold(
-        // appBar:  AppBar(
-        //     scrolledUnderElevation: 0,
-        //     backgroundColor:whiteFFFF, //Color(0xFFF9F9F9),
-        //     toolbarHeight: 66.0,
-        //     automaticallyImplyLeading: true,
-        //     title: Text(
-        //       'Dispenser QR Code',
-        //       style: GoogleFonts.poppins(
-        //         fontSize: 22,
-        //         fontWeight: FontWeight.w600,
-        //       ),
-        //     ),
-        //     leading: IconButton(
-        //       onPressed:
-        //           () {
-        //         Navigator.of(context).pop();
-        //       },
-        //       icon: const Icon(
-        //         Icons.arrow_back_ios,
-        //         size: 18,
-        //         color: Colors.black,
-        //       ),
-        //     )
-        // ),
-
-
         backgroundColor: whiteFFFF,
         body: Column(
           mainAxisAlignment: MainAxisAlignment.center,
 
           children: [
-            Center(
-              child: Container(
-                width: 415,
-                height: 250,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(15),
-                  color: whiteFFFF,
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withOpacity(0.1), // Shadow color
-                      spreadRadius: 2, // Spread radius
-                      blurRadius: 5, // Blur radius
-                      offset: Offset(0, 1), // Changes the position of the shadow
+            Row(
+              children: [
+                Center(
+                  child: Container(
+                    width: 415,
+                    height: 250,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(15),
+                      color: whiteFFFF,
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withOpacity(0.1), // Shadow color
+                          spreadRadius: 2, // Spread radius
+                          blurRadius: 5, // Blur radius
+                          offset: Offset(0, 1), // Changes the position of the shadow
+                        ),
+                      ],
                     ),
-                  ],
-                ),
-                padding: EdgeInsets.all(16),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
+                    padding: EdgeInsets.all(16),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
 
-                  children: [
-                    Appbar_Widget(
-                      title: 'Dispenser QR Code',
-                      fontSize: 22,
-                      fontWeight: wt600,
-                    ),
-                    sizedBoxHT10,
-                    Expanded(
-                      child: Column(
-                        children: [
-                          Align(
-                            alignment: Alignment.centerLeft,
-                            child: Text_Widget(
-                              text: '   Number of QR Codes',
-                              fontSize: 12,
-                              fontweight: wt400,
-                              color: grey5454,
-                            ),
-                          ),
-                          sizedBoxHT5,
-                          Container(
-                            child: TextField(
-                              decoration: InputDecoration(
-                                filled: true,
-                                fillColor: greyEBEB,
-                                border: OutlineInputBorder(
-                                    borderSide: BorderSide.none,
-                                    borderRadius: BorderRadius.circular(8)),
-                                hintText: '1',
-                                hintStyle: TextStyle(color: grey9B9B)
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    sizedBoxHT20,
-                    Row(
                       children: [
+                        Appbar_Widget(
+                          title: 'Dispenser QR Code',
+                          fontSize: 22,
+                          fontWeight: wt600,
+                        ),
+                        sizedBoxHT10,
                         Expanded(
-                          child:
-                          PrimaryButton_Widget(
-                            text: 'Generate',
-                            onPressed: () {
-
-                            },
+                          child: Column(
+                            children: [
+                              Align(
+                                alignment: Alignment.centerLeft,
+                                child: Text_Widget(
+                                  text: '   Number of QR Codes',
+                                  fontSize: 12,
+                                  fontweight: wt400,
+                                  color: grey5454,
+                                ),
+                              ),
+                              sizedBoxHT5,
+                              Container(
+                                child: TextField(
+                                  decoration: InputDecoration(
+                                    filled: true,
+                                    fillColor: greyEBEB,
+                                    border: OutlineInputBorder(
+                                        borderSide: BorderSide.none,
+                                        borderRadius: BorderRadius.circular(8)),
+                                    hintText: '1',
+                                    hintStyle: TextStyle(color: grey9B9B)
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
+                        ),
+                        sizedBoxHT20,
+                        Row(
+                          children: [
+                            Expanded(
+                              child:
+                              PrimaryButton_Widget(
+                                text: 'Generate',
+                                onPressed: () {
 
+                                },
+                              ),
+
+                            )
+                          ],
                         )
                       ],
-                    )
-                  ],
+                    ),
+                  ),
                 ),
-              ),
+                Center(
+                  child: Container(
+                    width: 415,
+                    height: 250,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(15),
+                      color: whiteFFFF,
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withOpacity(0.1), // Shadow color
+                          spreadRadius: 2, // Spread radius
+                          blurRadius: 5, // Blur radius
+                          offset: Offset(0, 1), // Changes the position of the shadow
+                        ),
+                      ],
+                    ),
+                    padding: EdgeInsets.all(16),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+
+                      children: [
+                        Appbar_Widget(
+                          title: 'Dispenser QR Code',
+                          fontSize: 22,
+                          fontWeight: wt600,
+                        ),
+                        sizedBoxHT10,
+                        Expanded(
+                          child: Column(
+                            children: [
+                              Align(
+                                alignment: Alignment.centerLeft,
+                                child: Text_Widget(
+                                  text: '   Number of QR Codes',
+                                  fontSize: 12,
+                                  fontweight: wt400,
+                                  color: grey5454,
+                                ),
+                              ),
+                              sizedBoxHT5,
+                              Container(
+                                child: TextField(
+                                  decoration: InputDecoration(
+                                      filled: true,
+                                      fillColor: greyEBEB,
+                                      border: OutlineInputBorder(
+                                          borderSide: BorderSide.none,
+                                          borderRadius: BorderRadius.circular(8)),
+                                      hintText: '1',
+                                      hintStyle: TextStyle(color: grey9B9B)
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        sizedBoxHT20,
+                        Row(
+                          children: [
+                            Expanded(
+                              child:
+                              PrimaryButton_Widget(
+                                text: 'Generate',
+                                onPressed: () {
+
+                                },
+                              ),
+
+                            )
+                          ],
+                        )
+                      ],
+                    ),
+                  ),
+                ),
+              ],
             ),
           ],
         ),

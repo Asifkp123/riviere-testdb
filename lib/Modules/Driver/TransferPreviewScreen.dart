@@ -19,7 +19,12 @@ class TransferPreviewScreen extends StatelessWidget {
   String addedById;
   String addedByName;
   String addedByPhone;
-  TransferPreviewScreen({super.key,required this.addedById,required this.addedByName,required this.addedByPhone});
+  String userRegionId;
+  String userRegion;
+  String userRouteId;
+  TransferPreviewScreen({super.key,required this.addedById,required this.addedByName,required this.addedByPhone,required this.userRegionId,
+    required this.userRegion,
+    required this.userRouteId,});
 
   @override
   Widget build(BuildContext context) {
@@ -31,7 +36,9 @@ class TransferPreviewScreen extends StatelessWidget {
         title: 'Transfer Preview',
         onBackPressed: () {
           Navigator.pushReplacement(
-              context, MaterialPageRoute(builder: (context) => Transfer(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,)));
+              context, MaterialPageRoute(builder: (context) =>
+              Transfer(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,
+                userRoute: '', userRegionId: '', userRegion: '', userRouteId: '',)));
         },
         height: height / 12.7,
       ),

@@ -9,6 +9,7 @@ class ServiceTechnicianTabBarScreen extends StatefulWidget {
   final Function(String) onCategorySelected;
   final int ServiceTechAll;
   final int SerivceTechPickedUp;
+  final int ServiceTechAwaitingApproval;
   final int ServiceTechPending;
   final int ServiceTechInProgress;
   final int ServiceTechPostPoned;
@@ -16,12 +17,14 @@ class ServiceTechnicianTabBarScreen extends StatefulWidget {
   final int ServiceTechReturn;
   final int ServiceTechCompleted;
   late  String  selectedCategory;
+  bool isSale;
 
    ServiceTechnicianTabBarScreen(
       {super.key,
         required this.onCategorySelected,
         required this.ServiceTechAll,
         required this.SerivceTechPickedUp,
+        required this.ServiceTechAwaitingApproval,
         required this.ServiceTechPending,
         required this.ServiceTechInProgress,
         required this.ServiceTechPostPoned,
@@ -29,6 +32,7 @@ class ServiceTechnicianTabBarScreen extends StatefulWidget {
         required this.ServiceTechReturn,
         required this.ServiceTechCompleted,
         required this.selectedCategory,
+        required this.isSale,
       });
 
   @override
@@ -41,6 +45,7 @@ class _ServiceTechnicianTabBarScreenState extends State<ServiceTechnicianTabBarS
   void selectCategory(String category) {
     setState(() {
       widget.selectedCategory = category;
+      print(widget.selectedCategory+"tedtxtddttd");
     });
     widget.onCategorySelected(category);
   }
@@ -173,6 +178,63 @@ class _ServiceTechnicianTabBarScreenState extends State<ServiceTechnicianTabBarS
               ),
             ),
             sizedBoxWT10,
+          
+            widget.isSale?
+            InkWell(
+              onTap: () => selectCategory("Awaiting Approval"),
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 15),
+                height: 27,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(7),
+                  color: widget.selectedCategory == "Awaiting Approval"
+                      ? blue3F9D // Change to your desired selected background color
+                      : greyF3F3,
+                ),
+                child: Center(
+                    child: Row(
+                      children: [
+                        Text_Widget(
+                          text: "Awaiting Approval",
+                          fontSize: 12,
+                          fontweight: FontWeight.w400,
+                          color: widget.selectedCategory == "Awaiting Approval"
+                              ? Colors
+                              .white // Change to your desired selected text color
+                              : Colors.black,
+                        ),
+                        Visibility(
+                          visible: widget.selectedCategory == "Awaiting Approval" &&
+                              widget.ServiceTechAwaitingApproval > 0,
+                          child: Row(
+                            children: [
+                              sizedBoxWT10,
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 10,
+                                ),
+                                decoration: BoxDecoration(
+                                    color: const Color.fromARGB(29, 255, 255, 255),
+                                    borderRadius: BorderRadius.circular(10)),
+                                child: Center(
+                                  child: Text_Widget(
+                                    text: widget.ServiceTechAwaitingApproval.toString(),
+                                    fontSize: 12,
+                                    fontweight: FontWeight.w400,
+                                    color: widget.selectedCategory == "Awaiting Approval"
+                                        ? Colors
+                                        .white
+                                        : Colors.black,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    )),
+              ),
+            ):SizedBox.shrink(),
             InkWell(
               onTap: () => selectCategory("Pending"),
               child: Container(
@@ -228,6 +290,7 @@ class _ServiceTechnicianTabBarScreenState extends State<ServiceTechnicianTabBarS
                     )),
               ),
             ),
+
             sizedBoxWT10,
             InkWell(
               onTap: () => selectCategory("In Progress"),
@@ -586,8 +649,10 @@ class ServiceTechTabBar2 extends StatelessWidget {
   final Color unselectedColor;
   final double borderRadius;
   final double tabPadding;
+
   final TextStyle? selectedTextStyle;
   final TextStyle? unselectedTextStyle;
+
 
   const ServiceTechTabBar2({
     super.key,
@@ -601,6 +666,8 @@ class ServiceTechTabBar2 extends StatelessWidget {
     this.tabPadding = 12.0,
     this.selectedTextStyle,
     this.unselectedTextStyle,
+
+
   });
 
   @override

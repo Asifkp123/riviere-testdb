@@ -1,201 +1,572 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
+import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/backup.dart';
+import 'package:riviere/Modules/Customer%20Care%20(Web)/modalClass/modals.dart';
+import 'package:riviere/Modules/Customer%20Care%20(Web)/views/customerServiceAgrementScreen/customer_service_agremen_screen.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
-class ServiceAgreement_Widget extends StatelessWidget {
-  const ServiceAgreement_Widget({super.key});
+import '../../../../Providers/ServiceAgrementProvider.dart';
+import '../../views/serviceAgrementScreen/service_agremen_screen.dart';
+
+class ServiceAgreementWidget extends StatefulWidget {
+  final String customerId;
+  const ServiceAgreementWidget({super.key, required this.customerId});
+
+  @override
+  State<ServiceAgreementWidget> createState() => _ServiceAgreementWidgetState();
+}
+
+class _ServiceAgreementWidgetState extends State<ServiceAgreementWidget> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      context
+          .read<CustomerCareWebProvider>()
+          .loadCustomerAgreements(widget.customerId);
+    });
+  }
+
+  Color _getAgreementTypeColor(String type) {
+    switch (type) {
+      case 'EXTRA':
+        return Colors.green;
+      case 'LOST':
+        return Colors.orange;
+      case 'RETURN':
+        return Colors.blue;
+      case 'CANCEL':
+        return Colors.red;
+      default:
+        return grey5454;
+    }
+  }
+
+  String _getBottleTypeName(String? key) {
+    if (key == null) return "";
+    switch (key) {
+      case 'DEPOSIT':
+        return "Deposit";
+      case 'FACILITY':
+        return "Facility";
+      default:
+        return key;
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
-    return Row(
-      children: [
-        Container(
+
+    return Consumer<CustomerCareWebProvider>(
+      builder: (context, provider, child) {
+        if (provider.isLoadingAgreements) {
+          return Center(
+            child: Container(
+              height: height / 2.8,
+              width: width / 2.35,
+              decoration: BoxDecoration(
+                color: whiteFFFF,
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: const Center(child: CircularProgressIndicator()),
+            ),
+          );
+        }
+
+        if (provider.agreementError != null) {
+          return Container(
+            height: height / 2.8,
+            width: width / 2.35,
+            decoration: BoxDecoration(
+              color: whiteFFFF,
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child: Center(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(Icons.error_outline, color: Colors.red, size: 40),
+                  sizedBoxHT10,
+                  Text_Widget(
+                    text: "Error loading agreements",
+                    fontSize: font14,
+                    fontweight: wt500,
+                    color: black1111,
+                  ),
+                  sizedBoxHT5,
+                  Text_Widget(
+                    text: provider.agreementError!,
+                    fontSize: font12,
+                    fontweight: wt400,
+                    color: grey5454,
+                  ),
+                ],
+              ),
+            ),
+          );
+        }
+
+        final agreements = provider.customerAgreements;
+        final hasAgreements = agreements.values.any((list) => list.isNotEmpty);
+
+        return Container(
           height: height / 2.8,
           width: width / 2.35,
           decoration: BoxDecoration(
             color: whiteFFFF,
             borderRadius: BorderRadius.circular(20),
-          ),
-          child: Column(
-            children: [
-              Padding(
-                padding: const EdgeInsets.only(
-                    left: 20, right: 20, top: 10, bottom: 10),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text_Widget(
-                      text: "Service Agreements",
-                      fontSize: font14,
-                      fontweight: wt600,
-                      color: black1111,
-                    ),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Text_Widget(
-                          text: "View More",
-                          fontSize: font11,
-                          fontweight: wt500,
-                          color: blue3F9D,
-                        ),
-                        Icon(
-                          Icons.arrow_forward_ios,
-                          color: blue3F9D,
-                          size: 11,
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-              sizedBoxHT5,
-              Container(
-                padding: EdgeInsets.symmetric(horizontal: 15, vertical: 10),
-                height: height / 8,
-                width: width / 2.6,
-                decoration: BoxDecoration(
-                  color: whiteFFFF,
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: greyE9E9),
-                  boxShadow: [
-                    BoxShadow(
-                      color: black0000.withOpacity(0.1),
-                      spreadRadius: -5,
-                      blurRadius: 8,
-                      offset: Offset(0, 2),
-                    ),
-                  ],
-                ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text_Widget(
-                          text: "Extra Agreement",
-                          fontSize: font12,
-                          fontweight: wt600,
-                          color: black1111,
-                        ),
-                        sizedBoxHT5,
-                        Text_Widget(
-                          text: "Sale",
-                          fontSize: font12,
-                          fontweight: wt500,
-                          color: black1111,
-                        ),
-                        sizedBoxHT5,
-                        Text_Widget(
-                          text: "01-07-2024  04:37 PM",
-                          fontSize: font10,
-                          fontweight: wt400,
-                          color: grey5454,
-                        ),
-                      ],
-                    ),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        sizedBoxHT5,
-                        Padding(
-                          padding: const EdgeInsets.only(top: 15),
-                          child: Text_Widget(
-                            text: "2     |    13 AED",
-                            fontSize: font12,
-                            fontweight: wt500,
-                            color: black1111,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-              sizedBoxHT10,
-              Container(
-                padding: EdgeInsets.symmetric(horizontal: 15, vertical: 10),
-                height: height / 8,
-                width: width / 2.6,
-                decoration: BoxDecoration(
-                  color: whiteFFFF,
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: greyE9E9),
-                  boxShadow: [
-                    BoxShadow(
-                      color: black0000.withOpacity(0.1),
-                      spreadRadius: -5,
-                      blurRadius: 8,
-                      offset: Offset(0, 2),
-                    ),
-                  ],
-                ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text_Widget(
-                          text: "Lost Agreement",
-                          fontSize: font12,
-                          fontweight: wt600,
-                          color: black1111,
-                        ),
-                        sizedBoxHT5,
-                        Text_Widget(
-                          text: "Deposit",
-                          fontSize: font12,
-                          fontweight: wt500,
-                          color: black1111,
-                        ),
-                        sizedBoxHT5,
-                        Text_Widget(
-                          text: "01-07-2024  04:37 PM",
-                          fontSize: font10,
-                          fontweight: wt400,
-                          color: grey5454,
-                        ),
-                      ],
-                    ),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        sizedBoxHT5,
-                        Padding(
-                          padding: const EdgeInsets.only(top: 15),
-                          child: Row(
-                            children: [
-                              Text_Widget(
-                                text: "1     |    ",
-                                fontSize: font12,
-                                fontweight: wt500,
-                                color: black1111,
-                              ),
-                              Text_Widget(
-                                text: "0 AED",
-                                fontSize: font12,
-                                fontweight: wt500,
-                                color: red3B30,
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
+            boxShadow: [
+              BoxShadow(
+                color: black0000.withOpacity(0.1),
+                spreadRadius: 0,
+                blurRadius: 10,
+                offset: Offset(0, 2),
               ),
             ],
           ),
+          child: Column(
+            children: [
+              // Header
+              Container(
+                padding: EdgeInsets.all(15),
+                decoration: BoxDecoration(
+                  color: whiteFFFF,
+                  borderRadius: BorderRadius.only(
+                    topLeft: Radius.circular(20),
+                    topRight: Radius.circular(20),
+                  ),
+                  border: Border(
+                    bottom: BorderSide(color: greyE9E9, width: 1),
+                  ),
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Row(
+                      children: [
+                        Icon(Icons.description, color: blue3F9D, size: 20),
+                        SizedBox(width: 8),
+                        Text_Widget(
+                          text: "Service Agreements",
+                          fontSize: font16,
+                          fontweight: wt600,
+                          color: black1111,
+                        ),
+                      ],
+                    ),
+                    Consumer<ServiceAgreementProvider>(
+                        builder: (context,servicePro,child) {
+                        return InkWell(
+                            onTap: () {
+
+                            // callNext(
+                            //     CustomerServiceAgremenScreen(
+                            //         customerId: widget.customerId),
+                            //     context);
+                              servicePro.fetchInitalPendingTasks("NEW",'',context);
+                              servicePro.resetPendingFilters();
+                              servicePro.fetchActivityRegions();
+                              servicePro.initializeTabOptions(context, '');
+                              callNext( ServiceAgremenScreen(fromWhere: '',), context);
+
+
+                          },
+
+
+                          child: Container(
+                            padding:
+                                EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                            decoration: BoxDecoration(
+                              color: blue3F9D.withOpacity(0.1),
+                              borderRadius: BorderRadius.circular(15),
+                            ),
+                            child: Row(
+                              children: [
+                                Text_Widget(
+                                  text: "View All",
+                                  fontSize: font12,
+                                  fontweight: wt500,
+                                  color: blue3F9D,
+                                ),
+                                SizedBox(width: 4),
+                                Icon(Icons.arrow_forward,
+                                    color: blue3F9D, size: 14),
+                              ],
+                            ),
+                          ),
+                        );
+                      }
+                    ),
+                  ],
+                ),
+              ),
+
+              // Agreement List
+              Expanded(
+                child: !hasAgreements
+                    ? _buildEmptyState()
+                    : ListView(
+                        padding: EdgeInsets.symmetric(vertical: 10),
+                        children: _buildAgreementSections(agreements),
+                      ),
+              ),
+
+
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildEmptyState() {
+    return Center(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(Icons.assignment_outlined,
+              size: 40, color: grey5454.withOpacity(0.5)),
+          sizedBoxHT10,
+          Text_Widget(
+            text: "No service agreements found",
+            fontSize: font14,
+            fontweight: wt500,
+            color: grey5454,
+          ),
+          sizedBoxHT5,
+          Text_Widget(
+            text: "This customer has no service agreements yet",
+            fontSize: font12,
+            fontweight: wt400,
+            color: grey5454.withOpacity(0.7),
+          ),
+        ],
+      ),
+    );
+  }
+
+  List<Widget> _buildAgreementSections(
+      Map<String, List<ServiceAgreementModel>> agreements) {
+    List<Widget> sections = [];
+
+    // Count total agreements
+    int total = 0;
+    agreements.forEach((key, list) {
+      total += list.length;
+    });
+
+    // Add summary if there are many agreements
+    if (total > 2) {
+      sections.add(
+        Padding(
+          padding: EdgeInsets.symmetric(horizontal: 15, vertical: 5),
+          child: Text_Widget(
+            text: "$total Total Agreements",
+            fontSize: font12,
+            fontweight: wt500,
+            color: grey5454,
+          ),
+        ),
+      );
+    }
+
+    // Add each type that has agreements
+    agreements.forEach((type, typeAgreements) {
+      if (typeAgreements.isEmpty) return;
+
+      // Take only the first agreement per type to keep the widget compact
+      final displayedAgreements = typeAgreements.take(1).toList();
+
+      for (var agreement in displayedAgreements) {
+        sections.add(_buildAgreementCard(agreement));
+      }
+    });
+
+    return sections;
+  }
+
+  Widget _buildAgreementCard(ServiceAgreementModel agreement) {
+    final agreementDate =
+        DateTime.fromMicrosecondsSinceEpoch(agreement.addedByDateMillis);
+    final formattedDate = DateFormat('dd MMM yyyy').format(agreementDate);
+    final formattedTime = DateFormat('hh:mm a').format(agreementDate);
+
+    return Container(
+      margin: EdgeInsets.symmetric(horizontal: 15, vertical: 8),
+      decoration: BoxDecoration(
+        color: whiteFFFF,
+        borderRadius: BorderRadius.circular(15),
+        border: Border.all(color: greyE9E9),
+        boxShadow: [
+          BoxShadow(
+            color: black0000.withOpacity(0.05),
+            spreadRadius: 0,
+            blurRadius: 6,
+            offset: Offset(0, 2),
+          ),
+        ],
+      ),
+      child: Column(
+        children: [
+          // Header with agreement type
+          Container(
+            padding: EdgeInsets.symmetric(horizontal: 15, vertical: 10),
+            decoration: BoxDecoration(
+              color: _getAgreementTypeColor(agreement.agreementType)
+                  .withOpacity(0.1),
+              borderRadius: BorderRadius.only(
+                topLeft: Radius.circular(15),
+                topRight: Radius.circular(15),
+              ),
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Row(
+                  children: [
+                    Container(
+                      padding: EdgeInsets.all(6),
+                      decoration: BoxDecoration(
+                        color: _getAgreementTypeColor(agreement.agreementType)
+                            .withOpacity(0.2),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Icon(
+                        _getAgreementIcon(agreement.agreementType),
+                        color: _getAgreementTypeColor(agreement.agreementType),
+                        size: 16,
+                      ),
+                    ),
+                    SizedBox(width: 8),
+                    Text_Widget(
+                      text: "${agreement.agreementType} Agreement",
+                      fontSize: font13,
+                      fontweight: wt600,
+                      color: _getAgreementTypeColor(agreement.agreementType),
+                    ),
+                  ],
+                ),
+                Container(
+                  padding: EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: blue3F9D.withOpacity(0.1),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Text_Widget(
+                    text: "${agreement.totalPrice.toStringAsFixed(2)} AED",
+                    fontSize: font12,
+                    fontweight: wt600,
+                    color: blue3F9D,
+                  ),
+                ),
+              ],
+            ),
+          ),
+
+          // Details
+          Padding(
+            padding: EdgeInsets.all(15),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Location info if available
+                if (agreement.floorNumber != null ||
+                    agreement.roomNumber != null)
+                  Container(
+                    padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    margin: EdgeInsets.only(bottom: 8),
+                    decoration: BoxDecoration(
+                      color: greyE9E9.withOpacity(0.3),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(Icons.location_on_outlined,
+                            size: 14, color: grey5454),
+                        SizedBox(width: 4),
+                        Text_Widget(
+                          text: [
+                            if (agreement.buildingName.isNotEmpty)
+                              agreement.buildingName,
+                            if (agreement.floorNumber != null)
+                              "Floor: ${agreement.floorNumber}",
+                            if (agreement.roomNumber != null)
+                              "Room: ${agreement.roomNumber}",
+                          ].join(', '),
+                          fontSize: font11,
+                          fontweight: wt400,
+                          color: grey5454,
+                        ),
+                      ],
+                    ),
+                  ),
+
+                // Bottle type information
+                if (agreement.derivedSaleType.isNotEmpty)
+                  Row(
+                    children: [
+                      Icon(Icons.info_outline, size: 14, color: black1111),
+                      SizedBox(width: 6),
+                      Text_Widget(
+                        text: agreement.derivedSaleType,
+                        fontSize: font13,
+                        fontweight: wt500,
+                        color: black1111,
+                      ),
+                    ],
+                  ),
+                sizedBoxHT8,
+
+                // Bottle details
+                if (agreement.fiveGallonBottle != null)
+                  Container(
+                    padding: EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      color: greyE9E9.withOpacity(0.3),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceAround,
+                      children: _buildBottleItems(agreement.fiveGallonBottle!),
+                    ),
+                  ),
+
+                // Required and DSR bottles
+                if (agreement.requiredBottle > 0 || agreement.dsrBottle > 0)
+                  Container(
+                    padding: EdgeInsets.all(8),
+                    margin: EdgeInsets.only(top: 8),
+                    decoration: BoxDecoration(
+                      color: greyE9E9.withOpacity(0.3),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceAround,
+                      children: [
+                        if (agreement.requiredBottle > 0)
+                          _buildInfoItem(
+                            "Required",
+                            "${agreement.requiredBottle}",
+                            Icons.water_drop_outlined,
+                          ),
+                        if (agreement.dsrBottle > 0)
+                          _buildInfoItem(
+                            "DSR Bottles",
+                            "${agreement.dsrBottle}",
+                            Icons.inventory_2_outlined,
+                          ),
+                      ],
+                    ),
+                  ),
+
+                sizedBoxHT10,
+
+                // Date and added by info
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Row(
+                      children: [
+                        Icon(Icons.calendar_today, size: 12, color: grey5454),
+                        SizedBox(width: 4),
+                        Text_Widget(
+                          text: formattedDate,
+                          fontSize: font11,
+                          fontweight: wt400,
+                          color: grey5454,
+                        ),
+                        SizedBox(width: 8),
+                        Icon(Icons.access_time, size: 12, color: grey5454),
+                        SizedBox(width: 4),
+                        Text_Widget(
+                          text: formattedTime,
+                          fontSize: font11,
+                          fontweight: wt400,
+                          color: grey5454,
+                        ),
+                      ],
+                    ),
+                    Text_Widget(
+                      text: "By: ${agreement.addedByName}",
+                      fontSize: font11,
+                      fontweight: wt400,
+                      color: grey5454,
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  List<Widget> _buildBottleItems(Map<String, dynamic> bottleData) {
+    List<Widget> items = [];
+
+    bottleData.forEach((key, value) {
+      if (value is int && value > 0) {
+        items.add(_buildInfoItem(
+          _getBottleTypeName(key),
+          "$value",
+          key == 'DEPOSIT'
+              ? Icons.account_balance_outlined
+              : Icons.business_outlined,
+        ));
+      }
+    });
+
+    return items;
+  }
+
+  Widget _buildInfoItem(String label, String value, IconData icon) {
+    return Column(
+      children: [
+        Row(
+          children: [
+            Icon(icon, size: 14, color: grey5454),
+            SizedBox(width: 4),
+            Text_Widget(
+              text: value,
+              fontSize: font13,
+              fontweight: wt600,
+              color: black1111,
+            ),
+          ],
+        ),
+        SizedBox(height: 2),
+        Text_Widget(
+          text: label,
+          fontSize: font10,
+          fontweight: wt400,
+          color: grey5454,
         ),
       ],
     );
+  }
+
+  IconData _getAgreementIcon(String type) {
+    switch (type) {
+      case 'EXTRA':
+        return Icons.add_circle_outline;
+      case 'LOST':
+        return Icons.error_outline;
+      case 'RETURN':
+        return Icons.assignment_return_outlined;
+      case 'CANCEL':
+        return Icons.cancel_outlined;
+      default:
+        return Icons.description_outlined;
+    }
   }
 }

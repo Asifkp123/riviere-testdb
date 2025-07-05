@@ -17,6 +17,8 @@ import 'Widget/AjmanTextFieldGroup.dart';
 import 'Widget/AlAlinTextfieldGroup.dart';
 import 'Widget/DubaiTextFieldFroup.dart';
 import 'Widget/SharjaTextFieldGroup.dart';
+import 'dart:convert';
+import 'dart:typed_data';
 
 class ProductEditPage extends StatelessWidget {
   final String productId;
@@ -36,52 +38,44 @@ class ProductEditPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final functionProvider = Provider.of<AdminProvider>(context, listen: false);
     final _formKey = GlobalKey<FormState>();
-
+   print(productPrice.toString()+productCategoryName+"edittttttttt");
     // Initialize controllers with product price data
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (productPrice.isNotEmpty && productPrice['allRegionsPrice'] != null) {
-        List<dynamic> regionPrices = productPrice['allRegionsPrice'];
+      functionProvider.selectedCategoryForProducts = productCategoryName;
+      functionProvider.setSelectedCategory(productCategoryName);
+      print(productCategoryName+"fffssddddfffff");
+      if (productPrice.isNotEmpty && productPrice['PRODUCT_PRICE'] != null) {
+        Map<String, dynamic> regionPriceMap = productPrice['PRODUCT_PRICE'];
 
-        final regionNames = ["Dubai", "Abu Dhabi", "Al Ain", "Sharjah", "Ajman"];
+        regionPriceMap.forEach((regionName, priceData) {
+          String regionId = functionProvider.getRegionIdByName(regionName);
+          if (regionId.isEmpty) regionId = regionName;
 
-        // Set values for each region's controllers
-        for (int i = 0; i < regionPrices.length && i < regionNames.length; i++) {
-          String regionId = functionProvider.getRegionIdByName(regionNames[i]);
-          if (regionId.isEmpty) regionId = regionNames[i]; // Fallback
-
-          Map<String, dynamic> priceData = regionPrices[i];
-
-          // Set price controller
-          functionProvider.getPriceController(regionId).text =
-              (priceData['price'] ?? 0.0).toString();
-
-          // Set discount percentage controller
           functionProvider.getDiscountController(regionId).text =
-              (priceData['offPrice'] ?? 0.0).toString();
-
-          // Set offer price controller
+              (priceData['OFF_PRICE'] ?? 0.0).toString();
+          functionProvider.getPriceController(regionId).text =
+              (priceData['PRICE'] ?? 0.0).toString();
           functionProvider.getOfferPriceController(regionId).text =
-              (priceData['offerPrice'] ?? 0.0).toString();
-        }
+              (priceData['OFFER_PRICE'] ?? 0.0).toString();
+        });
       }
     });
     final regions = functionProvider.regionsList;
     return Consumer<AdminProvider>(
       builder: (context1,value,child) {
-        return Form(
+        return Scaffold(
+          backgroundColor: whiteFFFF,
+          appBar: Appbar_Widget(
+            title: 'Edit Product',
+            onBackPressed: () {
+              back(context);
+            },
+            fontSize: 16,
+            fontWeight: wt600,
+          ),
+          body: Form(
           key: _formKey,
-          autovalidateMode: AutovalidateMode.onUserInteraction,
-          child: Scaffold(
-            backgroundColor: whiteFFFF,
-            appBar: Appbar_Widget(
-              title: 'Edit Product',
-              onBackPressed: () {
-                back(context);
-              },
-              fontSize: 16,
-              fontWeight: wt600,
-            ),
-            body: Container(
+            child: Container(
               padding: EdgeInsets.all(16),
               child: SingleChildScrollView(
                 child: Column(
@@ -109,15 +103,37 @@ class ProductEditPage extends StatelessWidget {
                                   fit: BoxFit.contain,
                                 )
                                     : productImage.isNotEmpty
-                                    ? Image.network(
-                                  "https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/$productImage",
-                                  fit: BoxFit.contain,
-                                  errorBuilder: (context, error, stackTrace) {
-                                    return Icon(
-                                      Icons.image_not_supported,
-                                      size: 50,
-                                      color: Colors.grey,
-                                    );
+                                    ? Builder(
+                                  builder: (context) {
+                                    try {
+                                      if (productImage.isNotEmpty) {
+                                        Uint8List imageBytes = base64Decode(productImage);
+
+                                        return Image.memory(
+                                          imageBytes,
+                                          fit: BoxFit.contain,
+                                          errorBuilder: (context, error, stackTrace) {
+                                            return Icon(
+                                              Icons.image_not_supported,
+                                              size: 50,
+                                              color: Colors.grey,
+                                            );
+                                          },
+                                        );
+                                      } else {
+                                        return Icon(
+                                          Icons.image_not_supported,
+                                          size: 50,
+                                          color: Colors.grey,
+                                        );
+                                      }
+                                    } catch (e) {
+                                      return Icon(
+                                        Icons.broken_image,
+                                        size: 50,
+                                        color: Colors.red,
+                                      );
+                                    }
                                   },
                                 )
                                     : Icon(
@@ -194,136 +210,139 @@ class ProductEditPage extends StatelessWidget {
                       ],
                     ),
                     sizedBoxHT15,
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: regions.map((region) {
-                        return Container(
-                          width: 200,
-                          margin: EdgeInsets.only(right: 8),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              // Region name header
-                              Padding(
-                                padding: const EdgeInsets.all(12.0),
-                                child: Text(
-                                  region.regionName,
-                                  style: const TextStyle(
-                                    fontSize: 16,
-                                    fontWeight: FontWeight.w500,
+                    SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: regions.map((region) {
+                          return Container(
+                            width: 200,
+                            margin: EdgeInsets.only(right: 8),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                // Region name header
+                                Padding(
+                                  padding: const EdgeInsets.all(12.0),
+                                  child: Text(
+                                    region.regionName,
+                                    style: const TextStyle(
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.w500,
+                                    ),
                                   ),
                                 ),
-                              ),
 
-                              // Off % field
-                              Container(
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(14),
-                                  color: Color(0xffF4F4F4),
-                                ),
-                                padding: const EdgeInsets.symmetric(horizontal: 12.0, ),
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text('Off %', style: TextStyle(fontSize: 13,color: Color(0xff545454)),),
-                                    TextFormField(
-                                      controller: functionProvider.getDiscountController(region.regionId),
-                                      keyboardType: TextInputType.number,
-                                      decoration: InputDecoration(
-                                        contentPadding: EdgeInsets.only(left: 0),
-                                        hintText: "5 ",
-                                        border: OutlineInputBorder(borderSide: BorderSide.none),
+                                // Off % field
+                                Container(
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(14),
+                                    color: Color(0xffF4F4F4),
+                                  ),
+                                  padding: const EdgeInsets.symmetric(horizontal: 12.0, ),
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text('Off %', style: TextStyle(fontSize: 13,color: Color(0xff545454)),),
+                                      TextFormField(
+                                        controller: functionProvider.getDiscountController(region.regionId),
+                                        keyboardType: TextInputType.number,
+                                        decoration: InputDecoration(
+                                          contentPadding: EdgeInsets.only(left: 0),
+                                          hintText: "5 ",hintStyle: TextStyle(color: Colors.grey),
+                                          border: OutlineInputBorder(borderSide: BorderSide.none),
+                                        ),
+                                        style: TextStyle(fontSize: 16),
+                                        onChanged: (value) {
+                                          functionProvider.calculateOfferPrice(region.regionId);
+                                        },
+                                        validator: (value) {
+                                          if (value == null || value.trim().isEmpty) {
+                                            return 'Please enter a offPrice';
+                                          }
+                                          return null;
+                                        },
                                       ),
-                                      style: TextStyle(fontSize: 16),
-                                      onChanged: (value) {
-                                        functionProvider.calculateOfferPrice(region.regionId);
-                                      },
-                                      validator: (value) {
-                                        if (value == null || value.trim().isEmpty) {
-                                          return 'Please enter a offPrice';
-                                        }
-                                        return null;
-                                      },
-                                    ),
-                                  ],
-                                ),
-                              ),
-
-                              sizedBoxHT15,
-
-                              // Price field
-                              Container(
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(14),
-                                  color: Color(0xffF4F4F4),
+                                    ],
+                                  ),
                                 ),
 
-                                padding: const EdgeInsets.symmetric(horizontal: 12.0, ),
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text('Price', style: TextStyle(fontSize: 13,color: Color(0xff545454)),),
-                                    TextFormField(
-                                      controller: functionProvider.getPriceController(region.regionId),
-                                      keyboardType: TextInputType.number,
-                                      decoration: InputDecoration(
-                                        contentPadding: EdgeInsets.only(left: 0),
-                                        hintText: "10 AED",
-                                        border: OutlineInputBorder(borderSide: BorderSide.none),
+                                sizedBoxHT15,
+
+                                // Price field
+                                Container(
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(14),
+                                    color: Color(0xffF4F4F4),
+                                  ),
+
+                                  padding: const EdgeInsets.symmetric(horizontal: 12.0, ),
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text('Price', style: TextStyle(fontSize: 13,color: Color(0xff545454)),),
+                                      TextFormField(
+                                        controller: functionProvider.getPriceController(region.regionId),
+                                        keyboardType: TextInputType.number,
+                                        decoration: InputDecoration(
+                                          contentPadding: EdgeInsets.only(left: 0),
+                                          hintText: "10 AED",hintStyle: TextStyle(color: Colors.grey),
+                                          border: OutlineInputBorder(borderSide: BorderSide.none),
+                                        ),
+                                        style: TextStyle(fontSize: 16),
+                                        onChanged: (value) {
+                                          functionProvider.calculateOfferPrice(region.regionId);
+                                        },
+                                        validator: (value) {
+                                          if (value == null || value.trim().isEmpty) {
+                                            return 'Please enter a price';
+                                          }
+                                          return null;
+                                        },
                                       ),
-                                      style: TextStyle(fontSize: 16),
-                                      onChanged: (value) {
-                                        functionProvider.calculateOfferPrice(region.regionId);
-                                      },
-                                      validator: (value) {
-                                        if (value == null || value.trim().isEmpty) {
-                                          return 'Please enter a price';
-                                        }
-                                        return null;
-                                      },
-                                    ),
-                                  ],
+                                    ],
+                                  ),
                                 ),
-                              ),
-                              // this my detail page map.............
+                                // this my detail page map.............
 
-                              sizedBoxHT15,
+                                sizedBoxHT15,
 
-                              Container(
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(14),
-                                  color: Color(0xffF4F4F4),
-                                ),
+                                Container(
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(14),
+                                    color: Color(0xffF4F4F4),
+                                  ),
 
-                                padding: const EdgeInsets.symmetric(horizontal: 12.0, ),
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text('Offer Price', style: TextStyle(fontSize: 13,color: Color(0xff545454)),),
-                                    TextFormField(
-                                      controller: functionProvider.getOfferPriceController(region.regionId),
-                                      keyboardType: TextInputType.number,
-                                      decoration: InputDecoration(
-                                        contentPadding: EdgeInsets.only(left: 0),
-                                        hintText: "9 AED",
-                                        border: OutlineInputBorder(borderSide: BorderSide.none),
+                                  padding: const EdgeInsets.symmetric(horizontal: 12.0, ),
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text('Offer Price', style: TextStyle(fontSize: 13,color: Color(0xff545454)),),
+                                      TextFormField(
+                                        controller: functionProvider.getOfferPriceController(region.regionId),
+                                        keyboardType: TextInputType.number,
+                                        decoration: InputDecoration(
+                                          contentPadding: EdgeInsets.only(left: 0),
+                                          hintText: "9 AED",
+                                          border: OutlineInputBorder(borderSide: BorderSide.none),
+                                        ),
+                                        style: TextStyle(fontSize: 16,color: Colors.black),
+                                        enabled: false,
+                                        validator: (value) {
+                                          if (value == null || value.trim().isEmpty) {
+                                            return 'Please enter a offerPrice';
+                                          }
+                                          return null;
+                                        },
                                       ),
-                                      style: TextStyle(fontSize: 16,color: Colors.black),
-                                      enabled: false,
-                                      validator: (value) {
-                                        if (value == null || value.trim().isEmpty) {
-                                          return 'Please enter a offerPrice';
-                                        }
-                                        return null;
-                                      },
-                                    ),
-                                  ],
+                                    ],
+                                  ),
                                 ),
-                              ),
-                            ],
-                          ),
-                        );
-                      }).toList(),
+                              ],
+                            ),
+                          );
+                        }).toList(),
+                      ),
                     ),
                     // Container(
                     //   height: 270,
@@ -375,7 +394,16 @@ class ProductEditPage extends StatelessWidget {
                         Expanded(
                           child: PrimaryButton_Widget(
                             text: 'Update',
-                            onPressed: () {
+                            child:   value.isUpdating
+                            ? const SizedBox(
+                            width: 24,
+                            height: 24,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                              : null,
+                          onPressed: value.isUpdating
+                              ? null // Disable button during loading
+                              : ()  {
                               if (!_formKey.currentState!.validate()) {
                                 return;
                               }
@@ -392,17 +420,12 @@ class ProductEditPage extends StatelessWidget {
                                 return;
                               }
 
-                              value.updateProductImage(productId);
-                              value.editProductDetails(productId);
 
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(
-                                  content: Text('Product edited successfully!'),
-                                  backgroundColor: Colors.green,
-                                  behavior: SnackBarBehavior.floating,
-                                  duration: Duration(seconds: 2),
-                                ),
-                              );
+                              value.updateProductImage(productId);
+                              value.editProductDetails(productId,context1);
+                              // finish(context);
+
+
                             },
                           ),
                         ),

@@ -1,0 +1,45 @@
+class MissingAndExcessModel {
+  String docId;
+  String routeNumber;
+  String orderStatus;
+  String type;
+  List<ProductsForSalesManagerModel>productsList;
+  DateTime addedDate;
+
+  MissingAndExcessModel(
+      this.docId,
+      this.routeNumber,
+      this.orderStatus,
+      this.type,
+      this.productsList,
+      this.addedDate,
+   );
+}
+class ProductsForSalesManagerModel {
+  String productId;
+  String category;
+  String productName;
+  int quantity;
+  double price;
+
+  ProductsForSalesManagerModel(
+      this.productId,
+      this.category,
+      this.productName,
+      this.quantity,
+      this.price,
+      );
+}
+
+class RoutesForSalesManagerModel {
+  String routeId;
+  String routeName;
+  String region;
+  String regionId;
+  RoutesForSalesManagerModel(
+      this.routeId,
+      this.routeName,
+      this.region,
+      this.regionId,
+      );
+}

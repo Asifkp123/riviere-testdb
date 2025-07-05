@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
@@ -16,13 +17,15 @@ import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/showDialogs/Othe
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/showDialogs/ShiftCustomer_showDialogue.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/showDialogs/SplitAccount_showDialogue.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/showDialogs/raise_a_ticket.dart';
+import 'package:riviere/Modules/Customer%20Care%20(Web)/views/HomeScreen_CustomerCare.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
+import '../../Customer Care (Web)/Controllers/CustomerCareWebMainProvider.dart';
 import '../../Customer Care (Web)/Widgets/raise_a_ticket_for_customer.dart';
 import '../../Customer Care (Web)/views/PhoneOrderCustomerCareWeb/PhoneOrderPageCustomerCareWeb.dart';
 
 class ExistingCustomerManager extends StatelessWidget {
-String cusID;
-   ExistingCustomerManager({super.key,required this.cusID});
+  String cusID,region;
+  ExistingCustomerManager({super.key, required this.cusID,required this.region});
 
   @override
   Widget build(BuildContext context) {
@@ -35,7 +38,7 @@ String cusID;
         child: Column(
           children: [
             Container(
-              padding: EdgeInsets.symmetric(horizontal: 35, vertical: 26),
+              padding: const EdgeInsets.symmetric(horizontal: 35, vertical: 26),
               child: Center(
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -62,10 +65,10 @@ String cusID;
                             ),
                           ],
                         ),
-                        SizedBox(
+                        const SizedBox(
                           width: 8,
                         ),
-                        CircleAvatar(
+                        const CircleAvatar(
                           radius: 18,
                           backgroundImage: AssetImage('assets/person.png'),
                         ),
@@ -79,7 +82,7 @@ String cusID;
               width: width / 1,
               height: height / 10,
               decoration: BoxDecoration(
-                  borderRadius: BorderRadius.only(
+                  borderRadius: const BorderRadius.only(
                       bottomLeft: Radius.circular(20),
                       bottomRight: Radius.circular(20)),
                   // color: blue3F9D,
@@ -95,8 +98,9 @@ String cusID;
                     InkWell(
                       onTap: () {
                         back(context);
+
                       },
-                      child: Icon(
+                      child: const Icon(
                         Icons.keyboard_arrow_left_outlined,
                         color: whiteFFFF,
                         size: 40,
@@ -140,7 +144,7 @@ String cusID;
                               padding: const EdgeInsets.only(left: 10),
                               child: Row(
                                 children: [
-                                  CircleAvatar(
+                                  const CircleAvatar(
                                     radius: 15,
                                     backgroundColor: blue3F9D,
                                     child: Center(
@@ -185,7 +189,7 @@ String cusID;
                               padding: const EdgeInsets.only(left: 10),
                               child: Row(
                                 children: [
-                                  CircleAvatar(
+                                  const CircleAvatar(
                                     radius: 15,
                                     backgroundColor: blueF3FF,
                                     child: Center(
@@ -278,7 +282,7 @@ String cusID;
                                 ),
                               ),
                               Container(
-                                margin: EdgeInsets.only(left: 390, top: 1),
+                                margin: const EdgeInsets.only(left: 390, top: 1),
                                 width: width / 17,
                                 height: height / 27,
                                 decoration: BoxDecoration(
@@ -299,6 +303,7 @@ String cusID;
                       ),
 
                       // complete container good morning customer message phone order buttons
+
                       sizedBoxHT25,
                       Container(
                         child: Column(
@@ -311,7 +316,12 @@ String cusID;
                                     showDialog(
                                       context: context,
                                       builder: (context) {
-                                        return PhoneOrderPage_CustomerCareWeb();
+                                        return PhoneOrderPage_CustomerCareWeb(region: region,
+                                        cusID: "",
+                                          docID: "",
+                                          isEdit: false, routeId: '',
+
+                                        );
                                       },
                                     );
                                   },
@@ -352,7 +362,7 @@ String cusID;
                                               ),
                                             ],
                                           ),
-                                          Icon(
+                                          const Icon(
                                             Icons.arrow_forward_ios,
                                             color: grey4F4F,
                                             size: 15,
@@ -364,63 +374,71 @@ String cusID;
                                 ),
                                 sizedBoxWT25,
                                 /****** remove sizedbox********/
-                                InkWell(
-                                  onTap: () {
-                                    showDialog(
-                                      context: context,
-                                      builder: (context) {
-                                        return ShiftCustomer_showDialogue();
+                                Consumer<CustomerCareWebMainProvider>(
+                                    builder: (context1, value, child) {
+                                    return InkWell(
+                                      onTap: () {
+                                        value.selectedAgents.clear();
+                                        showDialog(
+                                          context: context,
+                                          builder: (context) {
+                                            return ShiftCustomer_showDialogue(
+                                              cusID: cusID,
+                                              region: region,
+                                            );
+                                          },
+                                        );
                                       },
-                                    );
-                                  },
-                                  child: Container(
-                                    height: height / 14,
-                                    width: width / 5,
-                                    decoration: BoxDecoration(
-                                        color: whiteFFFF,
-                                        borderRadius:
-                                            BorderRadius.circular(30)),
-                                    child: Padding(
-                                      padding: const EdgeInsets.symmetric(
-                                          horizontal: 10),
-                                      child: Row(
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.spaceBetween,
-                                        children: [
-                                          Row(
+                                      child: Container(
+                                        height: height / 14,
+                                        width: width / 5,
+                                        decoration: BoxDecoration(
+                                            color: whiteFFFF,
+                                            borderRadius:
+                                                BorderRadius.circular(30)),
+                                        child: Padding(
+                                          padding: const EdgeInsets.symmetric(
+                                              horizontal: 10),
+                                          child: Row(
+                                            mainAxisAlignment:
+                                                MainAxisAlignment.spaceBetween,
                                             children: [
-                                              CircleAvatar(
-                                                radius: 18,
-                                                backgroundColor:
-                                                    blueC6E1.withAlpha(10),
-                                                child: Center(
-                                                  child: Image.asset(
-                                                    "assets/icons/shiftCustomer_Icon.png",
-                                                    scale: 2.5,
-                                                  ),
-                                                ),
-                                                // Center(child: Icon(Icons.local_dining,color: blue66FF,size: 20,)),
+                                              Row(
+                                                children: [
+                                                  CircleAvatar(
+                                                    radius: 18,
+                                                    backgroundColor:
+                                                        blueC6E1.withAlpha(10),
+                                                    child: Center(
+                                                      child: Image.asset(
+                                                        "assets/icons/shiftCustomer_Icon.png",
+                                                        scale: 2.5,
+                                                      ),
+                                                    ),
+                                                    // Center(child: Icon(Icons.local_dining,color: blue66FF,size: 20,)),
 
-                                                // Center(child: Image.asset("assets/icons/order.png",scale: 1,),),
+                                                    // Center(child: Image.asset("assets/icons/order.png",scale: 1,),),
+                                                  ),
+                                                  sizedBoxWT10,
+                                                  Text_Widget(
+                                                    text: "Shift Location",
+                                                    fontSize: font12,
+                                                    fontweight: wt400,
+                                                    color: black0000,
+                                                  ),
+                                                ],
                                               ),
-                                              sizedBoxWT10,
-                                              Text_Widget(
-                                                text: "Shift Customer",
-                                                fontSize: font12,
-                                                fontweight: wt400,
-                                                color: black0000,
-                                              ),
+                                              const Icon(
+                                                Icons.arrow_forward_ios,
+                                                color: grey4F4F,
+                                                size: 15,
+                                              )
                                             ],
                                           ),
-                                          Icon(
-                                            Icons.arrow_forward_ios,
-                                            color: grey4F4F,
-                                            size: 15,
-                                          )
-                                        ],
+                                        ),
                                       ),
-                                    ),
-                                  ),
+                                    );
+                                  }
                                 ),
                               ],
                             ),
@@ -433,7 +451,7 @@ String cusID;
                                     showDialog(
                                       context: context,
                                       builder: (context) {
-                                        return SplitAccount_showDialogue();
+                                        return  SplitAccountScreen();
                                       },
                                     );
                                   },
@@ -474,7 +492,7 @@ String cusID;
                                               ),
                                             ],
                                           ),
-                                          Icon(
+                                          const Icon(
                                             Icons.arrow_forward_ios,
                                             color: grey4F4F,
                                             size: 15,
@@ -493,7 +511,9 @@ String cusID;
                                     showDialog(
                                       context: context,
                                       builder: (context) {
-                                        return MarkVacation_showDialog(customer: cusID,);
+                                        return MarkVacation_showDialog(
+                                          customer: cusID,
+                                        );
                                       },
                                     );
                                   },
@@ -536,7 +556,7 @@ String cusID;
                                               ),
                                             ],
                                           ),
-                                          Icon(
+                                          const Icon(
                                             Icons.arrow_forward_ios,
                                             color: grey4F4F,
                                             size: 15,
@@ -558,7 +578,9 @@ String cusID;
                                     showDialog(
                                       context: context,
                                       builder: (context) {
-                                        return RaiseATicketForCustomer(cusId: cusID,);
+                                        return RaiseATicketForCustomer(
+                                          cusId: cusID,
+                                        );
                                       },
                                     );
                                   },
@@ -598,7 +620,7 @@ String cusID;
                                               ),
                                             ],
                                           ),
-                                          Icon(
+                                          const Icon(
                                             Icons.arrow_forward_ios,
                                             color: grey4F4F,
                                             size: 15,
@@ -615,7 +637,7 @@ String cusID;
                                     showDialog(
                                       context: context,
                                       builder: (context) {
-                                        return OtherCall_showDialog();
+                                        return const OtherCall_showDialog();
                                       },
                                     );
                                   },
@@ -639,7 +661,7 @@ String cusID;
                                                 radius: 18,
                                                 backgroundColor:
                                                     grey7070.withAlpha(8),
-                                                child: Center(
+                                                child: const Center(
                                                     child: Icon(
                                                   Icons.more_horiz,
                                                   color: black0000,
@@ -655,7 +677,7 @@ String cusID;
                                               ),
                                             ],
                                           ),
-                                          Icon(
+                                          const Icon(
                                             Icons.arrow_forward_ios,
                                             color: grey4F4F,
                                             size: 15,
@@ -676,7 +698,7 @@ String cusID;
                                   showDialog(
                                     context: context,
                                     builder: (context) {
-                                      return NewConnections_showDialog();
+                                      return const NewConnections_showDialog();
                                     },
                                   );
                                 },
@@ -715,7 +737,7 @@ String cusID;
                                             ),
                                           ],
                                         ),
-                                        Icon(
+                                        const Icon(
                                           Icons.arrow_forward_ios,
                                           color: grey4F4F,
                                           size: 15,
@@ -735,13 +757,13 @@ String cusID;
                       ActivityLogs_Widget(),
                       sizedBoxHT25,
                       //Consumption History
-                      ConsumptionHistory_Widget(),
+                      const ConsumptionHistory_Widget(),
                       sizedBoxHT25,
                       //Service Agreements
-                      ServiceAgreement_Widget(),
+                      // ServiceAgreement_Widget(),
                       sizedBoxHT25,
                       //Credit History
-                      CreditHistory_Widget(),
+                      const CreditHistory_Widget(),
                       sizedBoxHT120,
                     ],
                   ),
@@ -753,11 +775,11 @@ String cusID;
                 Column(
                   children: [
                     sizedBoxHT20,
-                    ProductStatus_widget(),
+                    ProductStatus_widget(custId: cusID,),
                     sizedBoxHT25,
                     // information
 
-                    ThreeDropDown_Containers()
+                    const ThreeDropDown_Containers()
                   ],
                 ),
               ],

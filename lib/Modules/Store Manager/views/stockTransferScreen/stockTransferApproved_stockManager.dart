@@ -38,7 +38,7 @@ class StockTransferApproved_storeManager extends StatelessWidget {
                   ),
                 ],
               ),
-              child:const HorizontalCalendar(
+              child: HorizontalCalendar(staffRegionId: '',
 
               ) ,
             ),

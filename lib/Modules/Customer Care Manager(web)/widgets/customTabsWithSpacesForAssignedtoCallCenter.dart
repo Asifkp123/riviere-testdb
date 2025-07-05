@@ -1,14 +1,16 @@
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
 import '../../../Constants/SizedBox.dart';
 import '../../../Constants/myColors.dart';
 import '../../../Providers/MainProvider.dart';
-import '../views/Pending tasks/AssignedToCallCenter/existingCustomers_For_AssignedTabs.dart';
-import '../views/Pending tasks/AssignedToCallCenter/locationShifted_For_AssignedTabs.dart';
-import '../views/Pending tasks/AssignedToCallCenter/newCustomers_For_AssignedTabs.dart';
-import '../views/Pending tasks/AssignedToCallCenter/onVacation_For_AssignedTabs.dart';
-import '../views/Pending tasks/AssignedToCallCenter/others_For_AssignedTabs.dart';
+import '../../Customer Care (Web)/Controllers/pendingTasksProvider.dart';
+import '../../Customer Care (Web)/views/PendingTasksForCustomerCare/pending_service_request.dart';
+import '../../Customer Care (Web)/views/PendingTasksForCustomerCare/pending_task_existing_customer.dart';
+import '../../Customer Care (Web)/views/PendingTasksForCustomerCare/pending_task_location_task_widget.dart';
+import '../../Customer Care (Web)/views/PendingTasksForCustomerCare/pending_task_onvacations.dart';
+import '../../Customer Care (Web)/views/PendingTasksForCustomerCare/pending_task_other_calls.dart';
 import '../views/Pending tasks/AssignedToCallCenter/phoneOrders_For_AssignedTabs.dart';
 import '../views/Pending tasks/AssignedToCallCenter/splitAccount_For_AssignedTabs.dart';
 import '../views/Pending tasks/AssignedToCallCenter/ticketsRaised_For_AssignedTabs.dart';
@@ -33,7 +35,54 @@ class CustomTabsContent extends StatelessWidget {
     final mainProvider = Provider.of<MainProvider>(context);
     final screenWidth = MediaQuery.of(context).size.width;
     final screenHeight = MediaQuery.of(context).size.height;
+    PendingTasksProvider pendingProv=Provider.of<PendingTasksProvider>(context, listen: false);
+    final List<TabInfo> _tabs = [
 
+      TabInfo(
+        label: "Tickets Raised",
+        icon: "assets/images/ticketraisedicon.png",
+        index: 0, count:pendingProv.ticketRaisedCount ,
+      ),
+       TabInfo(
+        label: "Phone Orders",
+        icon: "assets/images/phoneordericon.png",
+        index: 1, count:pendingProv.phoneOrdersCount,
+      ),
+       TabInfo(
+        label: "Location Shifted",
+        icon: "assets/images/location icon.png",
+        index: 2, count: pendingProv.locationShiftedCount,
+      ),
+       TabInfo(
+        label: "On vacation",
+        icon: "assets/images/on vacationicon.png",
+        index: 3, count: pendingProv.onVacationCount,
+      ),
+    ];
+    final List<TabInfo> _tabs1 = [
+
+
+       TabInfo(
+        label: "Existing Customers",
+        icon: "assets/images/person.png",
+        index: 4,count: pendingProv.existingCustomerCount
+      ),
+       TabInfo(
+        label: "Split Account",
+        icon: "assets/images/spliticon.png",
+        index: 5,count: 0,
+      ),
+       TabInfo(
+        label: "Other",
+        icon: "assets/images/otherr.png",
+        index: 6,count: pendingProv.otherCallCount
+      ),
+       TabInfo(
+        label: "Service Request",
+        icon: "assets/images/group_add.png",
+        index: 7,count: pendingProv.serviceRequestCount
+      ),
+    ];
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -50,12 +99,16 @@ class CustomTabsContent extends StatelessWidget {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: _tabs.map((tab) => Expanded(
-                        child: _buildTab(
-                          context: context,
-                          label: tab.label,
-                          image: tab.icon,
-                          index: tab.index,
-                          width: screenWidth, availableWidth: constraints.maxWidth / _tabs.length,
+                        child: Consumer<PendingTasksProvider>(
+                          builder: (context5,customerPro,child) {
+                            return _buildTab(
+                              context: context,
+                              label: tab.label,
+                              image: tab.icon,
+                              index: tab.index,
+                              width: screenWidth, availableWidth: constraints.maxWidth / _tabs.length, itemCount:tab.count,
+                            );
+                          }
                         ),
                       )).toList(),
                     ),
@@ -68,7 +121,7 @@ class CustomTabsContent extends StatelessWidget {
                           label: tab.label,
                           image: tab.icon,
                           index: tab.index,
-                          width: screenWidth, availableWidth: constraints.maxWidth / _tabs1.length,
+                          width: screenWidth, availableWidth: constraints.maxWidth / _tabs1.length, itemCount: tab.count,
                         ),
                       )).toList(),
                     ),
@@ -103,6 +156,8 @@ class CustomTabsContent extends StatelessWidget {
     required int index,
     required double width,
     required double availableWidth,
+    required int itemCount,
+    
   }) {
     final mainProvider = Provider.of<MainProvider>(context);
 
@@ -124,6 +179,10 @@ class CustomTabsContent extends StatelessWidget {
 
     return GestureDetector(
       onTap: () {
+        print(index.toString()+"assdasdasdad");
+
+        mainProvider.setPageIndex(index);
+        _handleTabClick(context, index);
         mainProvider.setPageIndex(index);
       },
       child: Container(
@@ -181,7 +240,7 @@ class CustomTabsContent extends StatelessWidget {
                 borderRadius: BorderRadius.circular(18)
                 
               ),
-              child: Center(child: Text("5",style: textStyleForSmall,)),
+              child: Center(child: Text(itemCount.toString(),style: textStyleForSmall,)),
             )
           ],
         ),
@@ -205,21 +264,21 @@ class CustomTabsContent extends StatelessWidget {
   Widget _getContentForTab(int index,BuildContext context) {
     switch (index) {
       case 0:
-        return  TicketsRaisedForAssignedToTabs();
+        return   TicketsraisedForAssignedtabs();
       case 1:
-        return phoneOrdersForAssignedToCallCenterTab(context);
+        return PhoneordersForAssignedtabs();
       case 2:
-        return  locationShiftedForAssignedTabs(context);
+        return  PendingTaskLocationTaskWidget();
       case 3:
-        return onVacationForAssignedTabs(context);
+        return PendingTaskOnvacations();
       case 4:
-        return existingCustomersForAssignedTabs(context);
+        return PendingTaskExistingCustomer();
       case 5:
         return splitAccountForAssignedTabs(context);
       case 6:
-        return othersForAssignedTabs(context);
+        return PendingTaskOtherCalls();
       case 7:
-        return  newCustomersForAssignedTabs(context);
+        return  PendingServiceRequest();
       default:
         return const Center(child: Text("No content available"));
     }
@@ -232,57 +291,50 @@ class TabInfo {
   final String label;
   final String icon;
   final int index;
+  final int count;
 
   const TabInfo({
     required this.label,
     required this.icon,
     required this.index,
+    required this.count,
   });
 }
 
-final List<TabInfo> _tabs = [
-  const TabInfo(
-    label: "Tickets Raised",
-    icon: "assets/images/ticketraisedicon.png",
-    index: 0,
-  ),
-  const TabInfo(
-    label: "Phone Orders",
-    icon: "assets/images/phoneordericon.png",
-    index: 1,
-  ),
-  const TabInfo(
-    label: "Location Shifted",
-    icon: "assets/images/location icon.png",
-    index: 2,
-  ),
-  const TabInfo(
-    label: "On vacation",
-    icon: "assets/images/on vacationicon.png",
-    index: 3,
-  ),
-];
-final List<TabInfo> _tabs1 = [
 
 
-  const TabInfo(
-    label: "Existing Customers",
-    icon: "assets/images/person.png",
-    index: 4,
-  ),
-  const TabInfo(
-    label: "Split Account",
-    icon: "assets/images/spliticon.png",
-    index: 5,
-  ),
-  const TabInfo(
-    label: "Other",
-    icon: "assets/images/otherr.png",
-    index: 6,
-  ),
-  const TabInfo(
-    label: "New Customer",
-    icon: "assets/images/group_add.png",
-    index: 7,
-  ),
-];
+
+
+void _handleTabClick(BuildContext context, int index) {
+  final pendingTasksProvider = Provider.of<PendingTasksProvider>(context, listen: false);
+
+  switch (index) {
+    case 0:
+      pendingTasksProvider.fetchInitalPendingTasks("TICKET",context);
+      break;
+    case 1:
+      pendingTasksProvider.fetchInitalPendingTasks("PHONEORDER",context);
+      break;
+    case 2:
+      pendingTasksProvider.fetchInitalPendingTasks("SHIFT_LOCATION",context);
+      break;
+    case 3:
+      pendingTasksProvider.fetchInitalPendingTasks("MARK VACATION",context);
+      break;
+    case 4:
+      pendingTasksProvider.fetchInitalPendingTasks("EXISTING CUSTOMER",context);
+      break;
+    case 5:
+      pendingTasksProvider.fetchInitalPendingTasks("SPLIT ACCOUNT",context);
+      break;
+    case 6:
+      pendingTasksProvider.fetchInitalPendingTasks("OTHERCALL",context);
+      break;
+    case 7:
+      pendingTasksProvider.fetchInitalPendingTasks("SERVICE_REQUEST",context);
+      break;
+    default:
+      print("Invalid index");
+  }
+}
+

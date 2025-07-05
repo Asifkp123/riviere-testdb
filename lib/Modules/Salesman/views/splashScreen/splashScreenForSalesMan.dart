@@ -5,6 +5,8 @@ import 'package:riviere/Modules/Driver/views/loginScreen/loginScreenForDriver.da
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../Constants/my_functions.dart';
+import '../../../Sales Executive/controller/authProviderForSE.dart';
+import '../../../SalesManager/controllers/authProviderForSalesManager.dart';
 import '../../controllers/authProviderForSalesMan.dart';
 import '../loginScreen/loginScreenForSalesMan.dart';
 
@@ -28,16 +30,19 @@ class _SplashScreenForSalesManState extends State<SplashScreenForSalesMan> {
   void initState() {
     super.initState();
     localDB();
-
+    AuthProviderForSE authProviderForSE=Provider.of<AuthProviderForSE>(context,listen: false);
+    authProviderForSE.lockApp();
+    authProviderForSE.getAppVersion();
     AuthProviderForSalesMan authProviderForSalesMan=Provider.of<AuthProviderForSalesMan>(context,listen: false);
     Timer(const Duration(seconds: 4), ()  {
       authProviderForSalesMan.fixedOtpChecking();
-      var user = prefs.getString("phoneNumber");
+      String? user = prefs.getString('SM_phoneNumber') ?? prefs.getString('phoneNumber');
       if (user == null) {
         callNextReplacement(const LoginScreenForSalesMan(), context);
-      }else{
+      } else {
         authProviderForSalesMan.userAuthorizedForSalesMan(user, context);
       }
+
     }
     );
   }

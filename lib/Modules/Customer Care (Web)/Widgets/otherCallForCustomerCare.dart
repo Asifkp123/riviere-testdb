@@ -4,7 +4,6 @@ import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
-import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/assignto_chckbox.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 import '../Controllers/CustomerCareWebMainProvider.dart';
@@ -29,37 +28,56 @@ class OtherCallForCustomerCare extends StatelessWidget {
       ),
       content: Column(
         mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text_Widget(
-            text: "Other Call",
-            fontSize: font12,
-            fontweight: wt600,
-            color: black1111,
+          sizedBoxHT10,
+          Center(
+            child: Text_Widget(
+              text: "Other Call",
+              fontSize: font12,
+              fontweight: wt600,
+              color: black1111,
+            ),
           ),
           sizedBoxHT10,
-          sizedBoxHT10,
+
           Consumer<CustomerCareWebMainProvider>(
             builder: (context, value14, child) {
-              return SizedBox(
-                height: height / 14,
+              return Container(
+                // height: height / 14,
                 width: width / 2,
-                child: TextFormField(
-                  controller: value14.customerMessageForCallOtherCT,
-                  decoration: InputDecoration(
-                    hintText: "Customer Message",
-                    hintStyle: TextStyle(
-                      fontSize: font11,
-                      fontWeight: wt400,
-                      color: black1111,
+                decoration: BoxDecoration(
+                color: Colors.white,
+                border: Border.all(color: Colors.black45,width: 1),
+                borderRadius: BorderRadius.circular(13),
+              ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.only(left: 5,top: 5,),
+                      child: Text_Widget(
+                        text: "   Customer Message",
+                        fontSize: font13,
+                        fontweight: wt500,
+                        color: Colors.black,
+                      ),
                     ),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide: BorderSide.none,
+                    TextFormField(
+                      controller: value14.messageController,
+                      decoration: InputDecoration(
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                          borderSide: BorderSide.none,
+                        ),
+                        filled: true,
+                        fillColor: whiteFFFF,
+                        contentPadding: const EdgeInsets.only(left: 10, top: 7),
+                        hoverColor: whiteFFFF
+                      ),
                     ),
-                    filled: true,
-                    fillColor: whiteFFFF,
-                    contentPadding: const EdgeInsets.only(left: 10, top: 7),
-                  ),
+                  ],
                 ),
               );
             },
@@ -70,14 +88,14 @@ class OtherCallForCustomerCare extends StatelessWidget {
               return value12.selectedOtherCallImage != null
                   ? GestureDetector(
                 onTap: () {
-                  value12.pickTicketImage(context,"othercall");
+                  value12.pickTicketImage(context,"othercall","",0);
                 },
                 child: Container(
                   padding: const EdgeInsets.symmetric(vertical: 10),
-                  height: height / 4,
-                  width: width / 2,
+                  height: 50,
+                  width: 500,
                   decoration: BoxDecoration(
-                    color: whiteF4F4,
+                    color: Colors.white,
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Image.memory(
@@ -88,12 +106,12 @@ class OtherCallForCustomerCare extends StatelessWidget {
               )
                   : InkWell(
                 onTap: () {
-                  value12.pickTicketImage(context,"othercall");
+                  value12.pickTicketImage(context,"othercall","",0);
                 },
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 10),
-                  height: height / 23,
-                  width: width / 2,
+                  height:50,
+                  width: 500,
                   decoration: BoxDecoration(
                     color: whiteFFFF,
                     borderRadius: BorderRadius.circular(12),
@@ -104,15 +122,43 @@ class OtherCallForCustomerCare extends StatelessWidget {
                       Text_Widget(
                         text: "Upload Photo",
                         fontSize: font11,
-                        fontweight: wt400,
+                        fontweight: wt500,
                         color: black1111,
                       ),
-                      Icon(
+                      const Icon(
                         Icons.add_photo_alternate_outlined,
                         color: blue3F9D,
-                        size: 17,
+                        size: 18,
                       ),
                     ],
+                  ),
+                ),
+              );
+            },
+          ),
+          sizedBoxHT10,
+          Consumer<CustomerCareWebMainProvider>(
+            builder: (context, value, child) {
+              return SizedBox(
+                height: height / 14,
+                width: width / 2,
+                child: TextFormField(
+                  controller: value.remarkForCallOtherCT,
+                  decoration: InputDecoration(
+                      hintText: "Remarks",
+                      hintStyle: TextStyle(
+                        fontSize: font11,
+                        fontWeight: wt400,
+                        color: black1111,
+                      ),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: BorderSide.none,
+                      ),
+                      filled: true,
+                      fillColor: whiteFFFF,
+                      contentPadding: const EdgeInsets.only(left: 10, top: 7),
+                      hoverColor: whiteFFFF
                   ),
                 ),
               );
@@ -130,47 +176,39 @@ class OtherCallForCustomerCare extends StatelessWidget {
             ],
           ),
           const Assigncheckboxforcustomer(),
-          sizedBoxHT10,
+          sizedBoxHT5,
           Consumer<CustomerCareWebMainProvider>(
-            builder: (context, value, child) {
-              return SizedBox(
-                height: height / 14,
-                width: width / 2,
-                child: TextFormField(
-                  controller: value.remarkForCallOtherCT,
-                  decoration: InputDecoration(
-                    hintText: "Remarks",
-                    hintStyle: TextStyle(
-                      fontSize: font11,
-                      fontWeight: wt400,
-                      color: black1111,
-                    ),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide: BorderSide.none,
-                    ),
-                    filled: true,
-                    fillColor: whiteFFFF,
-                    contentPadding: const EdgeInsets.only(left: 10, top: 7),
-                  ),
-                ),
-              );
-            },
+              builder: (context1, provider, child) {
+                return Align(
+                    alignment: Alignment.bottomLeft,
+                    child: Text( provider.selectedAgents.map((a) => a.agentName).join(', ')));
+              }
           ),
-          sizedBoxHT15,
+
+
+          sizedBoxHT10,
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            mainAxisAlignment: MainAxisAlignment.center,
             children: [
               GestureDetector(
                 onTap: () {
                   Navigator.pop(context);
                 },
                 child:  Container(
-                height: height / 23,
+                height: height / 15,
                   width: formElementWidth / 3 , // Half of form width minus spacing
+                  margin: EdgeInsets.only(right: 10),
                 decoration: BoxDecoration(
                   color: whiteFFFF,
                   borderRadius: BorderRadius.circular(25),
+                  boxShadow: [
+                    BoxShadow(
+                        color: Colors.black12,
+                        blurStyle: BlurStyle.outer,
+                        blurRadius: 5
+
+                    )
+                  ],
                   border: Border.all(
                     color: black0000.withAlpha(20),
                   ),
@@ -185,74 +223,70 @@ class OtherCallForCustomerCare extends StatelessWidget {
                   ),
                 ),
               ),
-              // GestureDetector(
-              //   onTap: () async {
-              //     final provider = context.read<CustomerCareWebMainProvider>();
-              //     final result = await provider.addOtherCallToFirestore(
-              //       customerId: cusId,
-              //       remark: provider.remarkForCallOtherCT.text,
-              //       customerMessage: provider.customerMessageForCallOtherCT.text,
-              //     );
-              //
-              //     Navigator.pop(context);
-              //     ScaffoldMessenger.of(context).showSnackBar(
-              //       SnackBar(
-              //         content: Text(result.message),
-              //         backgroundColor: result.success ? Colors.green : Colors.red,
-              //         duration: const Duration(seconds: 2),
-              //       ),
-              //     );
-              //
-              //     if (result.success) {
-              //       provider.clearCallOtherFormData();
-              //     }
-              //   },
-              //   child: Container(
-              //     height: height / 23,
-              //     width: width / 5.7,
-              //     decoration: BoxDecoration(
-              //       color: blue3F9D,
-              //       borderRadius: BorderRadius.circular(25),
-              //     ),
-              //     child: Center(
-              //       child: Text_Widget(
-              //         text: "Submit",
-              //         fontSize: font11,
-              //         fontweight: wt600,
-              //         color: whiteFFFF,
-              //       ),
-              //     ),
-              //   ),
-              // ),
               Consumer<CustomerCareWebMainProvider>(
-                builder: (context,value19,child) {
+                builder: (context1,value19,child) {
                   return value19.isOtherCallLoad
                       ? const CircularProgressIndicator()
                       : GestureDetector(
                     onTap: () async {
-                      final result = await value19.addOtherCallToFirestore(
-                              customerId: cusId,
-                              remark: value19.remarkForCallOtherCT.text,
-                              customerMessage: value19.customerMessageForCallOtherCT.text,
-                            );
-                      Navigator.pop(context);
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Text(result.message),
-                          backgroundColor: result.success ? Colors.green : Colors.red,
-                          duration: const Duration(seconds: 2),
-                        ),
-                      );
+                      final jobRoleError = value19.jobRollValidation(selectedAgents: value19.selectedAgents);
 
-                      if (result.success) {
-                        value19.clearCallOtherFormData();
+                      if (jobRoleError == null) {
+                        if (value19.messageController.text.isNotEmpty) {
+                          final result = await value19.addOtherCallToFirestore(
+                            customerId: cusId,
+                            remark: value19.remarkForCallOtherCT.text,
+                            customerMessage: value19.messageController.text,
+                            context: context,
+                          );
+
+                          Navigator.pop(context);
+
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text(result.message),
+                              backgroundColor: result.success ? Colors.green : Colors.red,
+                              duration: const Duration(seconds: 2),
+                            ),
+                          );
+
+                          if (result.success) {
+                            value19.clearCallOtherFormData();
+                          }
+                        } else {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text("Please enter a customer message."),
+                              backgroundColor: Colors.red,
+                              duration: Duration(seconds: 2),
+                            ),
+                          );
+                        }
+                      } else {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text(jobRoleError),
+                            backgroundColor: Colors.red,
+                            duration: const Duration(seconds: 2),
+                          ),
+                        );
                       }
-                    },
+
+    },
                     child: Container(
-                      height: height / 23,
+                      height: height / 15,
                       width: formElementWidth / 3 , // Half of form width minus spacing
+                      margin: EdgeInsets.only(right: 10),
                       decoration: BoxDecoration(
                         color: blue3F9D,
+                        boxShadow: [
+                          BoxShadow(
+                              color: Colors.black12,
+                              blurStyle: BlurStyle.outer,
+                              blurRadius: 5
+
+                          )
+                        ],
                         borderRadius: BorderRadius.circular(25),
                       ),
                       child: Center(

@@ -7,25 +7,16 @@ import 'package:riviere/Modules/Head%20Cashier/Controllers/headCashierDashboardS
 import 'package:riviere/Modules/Head%20Cashier/views/Corporate%20Customers/views/abuDhabi_details_screen.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
+import '../../../Controllers/HeadCashierMainProvider.dart';
 import '../../../Controllers/head_cashier_controllers.dart';
 
 class CorporateCustomersScreen extends StatelessWidget {
   CorporateCustomersScreen({super.key});
 
-  final List<String> _locations = [
-    'All',
-    'Abu Dhabi',
-    'Dubai',
-    'Sharjah',
-    'Umm Al Qaiwain',
-    'Fujairah',
-    'Ajman',
-    'Ras Al Khaimah'
-  ];
-
   @override
   Widget build(BuildContext context) {
     final provider = Provider.of<HeadCashierDashboardScreenProvider>(context);
+    final mainPro = Provider.of<HeadCashierMainProvider>(context);
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
       child: Consumer<HeadCashierProvider>(builder: (context, value, child) {
@@ -63,9 +54,15 @@ class CorporateCustomersScreen extends StatelessWidget {
                   InkWell(
                     onTap: () {
                       provider.showCorporateRequests();
+                      DateTime day = DateTime.now();
+                      DateTime firstDate = DateTime(day.year, day.month, day.day);
+                      DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+
+                      mainPro.fetchCorporateCustomersDateWiseRequests(firstDate, endDate);
                     },
                     child: Container(
                       padding:
+
                           EdgeInsets.symmetric(horizontal: 16, vertical: 10),
                       decoration: BoxDecoration(
                           border: Border.all(color: blue3F9D, width: 1),
@@ -88,7 +85,7 @@ class CorporateCustomersScreen extends StatelessWidget {
                   )
                 ],
               ),
-              buildAbuDhabi(context)
+              Expanded(child: buildAbuDhabi(context))
             ],
           ),
         );
@@ -96,26 +93,4 @@ class CorporateCustomersScreen extends StatelessWidget {
     );
   }
 
-  Widget _getContentForSelectedCategory(String category, BuildContext context) {
-    switch (category) {
-      case "All":
-        return buildAbuDhabi(context);
-      case "Abu Dhabi":
-        return buildAbuDhabi(context);
-      case "Dubai":
-        return Text('Dubai');
-      case "Sharjah":
-        return Text('Sharjah');
-      case "Umm Al Qaiwain":
-        return Text('Umm Al Qaiwain');
-      case "Fujairah":
-        return Text('Fujairah');
-      case "Ajman":
-        return Text('Ajman');
-      case "Ras Al Khaimah":
-        return Text('Ras Al Khaimah');
-      default:
-        return const Center(child: Text("No Data Available"));
-    }
-  }
 }

@@ -21,7 +21,11 @@ import '../../../controllers/salesManager/salesManagerMainProvider.dart';
 import '../../homeScreen.dart/BuildingLocationMapScreen/BuildingMapScreen.dart';
 
 class AddWhatchManenquirydetailscreenSalesManager extends StatelessWidget {
-  AddWhatchManenquirydetailscreenSalesManager({super.key});
+  String addedById;
+  String addedByName;
+  String addedByPhone;
+  String addedregion;
+  AddWhatchManenquirydetailscreenSalesManager({super.key,required this.addedById,required this.addedByName,required this.addedByPhone,required this.addedregion});
   final _formKey = GlobalKey<FormState>();
 
   @override
@@ -267,6 +271,7 @@ class AddWhatchManenquirydetailscreenSalesManager extends StatelessWidget {
                                 controller: provider.customerBuildingNumber,
                                 showMandatoryIcon: true,
                                 title: "Building Number",
+                                readOnly: true,
                                 validator: (value) {
                                   if (value == null || value.isEmpty) {
                                     return 'Please enter your Route';
@@ -756,10 +761,10 @@ class AddWhatchManenquirydetailscreenSalesManager extends StatelessWidget {
                       child: PrimaryButton_Widget(
                           text: 'Save',
                           onPressed: () async {
-                            salesVal.validateAndSave(context);
+                            salesVal.validateAndSave(context,addedByName,addedByPhone,addedregion);
                             // Then proceed with form validation
                             if (_formKey.currentState!.validate()) {
-                              await salesVal.addCustomersBySalesManager();
+                              await salesVal.addCustomersBySalesManager(addedByName,addedByPhone,addedregion);
                               salesVal.clearAllCustomerData();
                               back(context);
                             }

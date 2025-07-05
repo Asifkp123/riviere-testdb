@@ -2,8 +2,17 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
+import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
+
+import '../Modules/SalesManager/controllers/salesmanager_Home_Screen_Controller.dart';
+import '../Widgets/textWidget/texts_Widget.dart';
+import 'fontSize.dart';
+import 'fontWeights.dart';
+import 'myColors.dart';
 
 callNext(var className, var context) {
   Navigator.push(context, MaterialPageRoute(builder: (context) => className),
@@ -40,22 +49,52 @@ void launchMaps(double latitude, double longitude) async {
   }
 }
 void showSnackbar(BuildContext context, String message) {
-  ScaffoldMessenger.of(context).showSnackBar(
+  final messenger = ScaffoldMessenger.of(context);
+  messenger.clearSnackBars();
+  messenger.showSnackBar(
     SnackBar(
+      content: Center(child: Text(message)),
       backgroundColor: Colors.red,
-      content: Text(message),
+      duration: const Duration(seconds: 2),
     ),
   );
+
 }
-void showGreenSnackbar(BuildContext context, String message) {
-  ScaffoldMessenger.of(context).showSnackBar(
+void showSuccessSnackbar(BuildContext context, String message) {
+  final messenger = ScaffoldMessenger.of(context);
+  messenger.clearSnackBars();
+  messenger.showSnackBar(
     SnackBar(
+      content: Center(child: Text(message)),
       backgroundColor: Colors.green,
+      duration: const Duration(seconds: 2),
+    ),
+  );
+
+}
+bool isBusy = false;
+Future<void> runOnce(Function action) async {
+  if (isBusy) return;
+  isBusy = true;
+  await action();
+  isBusy = false;
+}
+
+void showGreenSnackbar(BuildContext context, String message) {
+  final messenger = ScaffoldMessenger.of(context);
+  messenger.clearSnackBars();
+  messenger.showSnackBar(
+    SnackBar(
       content: Text(message),
+      backgroundColor: Colors.green,
+      duration: const Duration(seconds: 2),
     ),
   );
 }
+
 var outputDateFormat = DateFormat('dd-MM-yyyy');
+var weekdayFormat  = DateFormat('EEEE');
+var outputDateFormat1 = DateFormat('dd/MM/yyyy');
 var outputDateTimeFormat = DateFormat('dd-MM-yyyy hh:mm aa');
 var outputDateTimeInvoiceFormat = DateFormat("MMM d, y 'at' h:mm a");
 var outputTimeFormat = DateFormat("h:mm a");
@@ -119,6 +158,290 @@ Future<bool?> showExitDialog(BuildContext context) {
         ),
       ],
       actionsPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 5),
+    ),
+  );
+}
+Future<void> selectDateDialogue({
+  required BuildContext context,
+  required DateTime initialDate,
+  required DateTime firstDate,
+  required DateTime lastDate,
+  Color? iconColor,
+  Function(DateTime)? onDateSelected,
+}) async {
+  DateTime? pickedDate = await showDatePicker(
+    context: context,
+    lastDate:lastDate,
+    firstDate:firstDate,
+    initialDate: initialDate,
+    builder: (context, child) {
+      return Theme(
+        data: Theme.of(context).copyWith(
+          colorScheme: iconColor != null
+              ? ColorScheme.light(primary: iconColor)
+              : Theme.of(context).colorScheme,
+        ),
+        child: child!,
+      );
+    },
+  );
+
+  if (pickedDate != null) {
+    if (onDateSelected != null) {
+      onDateSelected(pickedDate);
+    }
+  }
+  return;
+}
+
+Widget buildHorizontalCalendar({
+  required BuildContext context,
+  required String staffRegion,
+  required DateTime selectedDate,
+  required DateTime currentMonth,
+  required Function(DateTime) onDateSelected,
+  required void Function(DateTime newMonth) onMonthChanged,
+  required ScrollController scrollController,
+}) {
+  // Generates a list of all dates in the given month
+  List<DateTime> generateDateList(DateTime month) {
+    int daysInMonth = DateTime(month.year, month.month + 1, 0).day;
+    return List<DateTime>.generate(daysInMonth, (index) {
+      return DateTime(month.year, month.month, index + 1);
+    });
+  }
+
+  // Compares dates without time
+  bool isSameDate(DateTime a, DateTime b) {
+    return a.year == b.year && a.month == b.month && a.day == b.day;
+  }
+
+  // Generate the list of days for the given month
+  List<DateTime> dateList = generateDateList(currentMonth);
+
+  // Scroll to the selected date after build
+  WidgetsBinding.instance.addPostFrameCallback((_) {
+    int currentIndex = dateList.indexWhere((date) => isSameDate(date, selectedDate));
+    if (currentIndex != -1 && scrollController.hasClients) {
+      try {
+        double scrollTo = (currentIndex * 60.0) - (MediaQuery.of(context).size.width / 2) + 30;
+        scrollController.jumpTo(
+          scrollTo.clamp(0, scrollController.position.maxScrollExtent),
+        );
+      } catch (e) {
+        // ignore or log
+      }
+    }
+
+  });
+
+  return Column(
+    children: [
+      // Month navigation row
+      Padding(
+        padding: const EdgeInsets.symmetric(vertical: 0),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            IconButton(
+              icon: const Icon(Icons.arrow_back_ios, size: 12),
+              onPressed: () {
+                final newMonth = DateTime(currentMonth.year, currentMonth.month - 1);
+                onMonthChanged(newMonth);
+              },
+            ),
+            Text_Widget(
+              text: DateFormat.yMMMM().format(currentMonth),
+              fontSize: font14,
+              fontweight: wt600,
+            ),
+            IconButton(
+              icon: const Icon(Icons.arrow_forward_ios, size: 12),
+              onPressed: () {
+                final newMonth = DateTime(currentMonth.year, currentMonth.month + 1);
+                onMonthChanged(newMonth);
+              },
+            ),
+          ],
+        ),
+      ),
+
+      // Date selector
+      SizedBox(
+        height: 65,
+        child: ListView.builder(
+          controller: scrollController,
+          scrollDirection: Axis.horizontal,
+          itemCount: dateList.length,
+          itemBuilder: (context, index) {
+            DateTime date = dateList[index];
+            bool isSelected = isSameDate(date, selectedDate);
+            bool isFuture = date.isAfter(DateTime.now());
+            bool isPastOrToday = !isFuture;
+
+            return GestureDetector(
+              onTap:
+              isPastOrToday ? () => onDateSelected(date) : null,
+              child: Container(
+                width: 60,
+                margin: const EdgeInsets.symmetric(horizontal: 5),
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: isSelected
+                        ? [Colors.blue.shade100, Colors.blue.shade200, Colors.white]
+                        : [Colors.transparent, Colors.transparent],
+                    begin: Alignment.bottomCenter,
+                    end: Alignment.topCenter,
+                  ),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text(
+                      DateFormat.d().format(date),
+                      style: TextStyle(
+                        fontSize: 16,
+                        color: isSelected
+                            ? Colors.blue.shade700
+                            : isFuture
+                            ? Colors.grey.withOpacity(0.5)
+                            : Colors.black,
+                        fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                      ),
+                    ),
+                    Text(
+                      DateFormat.E().format(date),
+                      style: TextStyle(
+                        fontSize: 16,
+                        color: isSelected
+                            ? Colors.blue.shade700
+                            : isFuture
+                            ? Colors.grey.withOpacity(0.5)
+                            : Colors.black,
+                      ),
+                    ),
+                    if (isSelected)
+                      Container(
+                        margin: const EdgeInsets.only(top: 4),
+                        width: 6,
+                        height: 6,
+                        decoration: const BoxDecoration(
+                          color: Colors.blue,
+                          shape: BoxShape.circle,
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            );
+          },
+        ),
+      ),
+    ],
+  );
+}
+
+
+
+
+
+class CapitalizeFirstLetterFormatter extends TextInputFormatter {
+  @override
+  TextEditingValue formatEditUpdate(
+      TextEditingValue oldValue, TextEditingValue newValue) {
+    if (newValue.text.isEmpty) {
+      return newValue;
+    }
+
+    String capitalizedText = newValue.text;
+
+    // Find the first non-space character and capitalize it
+    final trimmedText = newValue.text.trimLeft();
+    if (trimmedText.isNotEmpty) {
+      final leadingSpaces = newValue.text.length - trimmedText.length;
+      if (leadingSpaces < newValue.text.length) {
+        capitalizedText =
+            newValue.text.substring(0, leadingSpaces) +
+                trimmedText[0].toUpperCase() +
+                (trimmedText.length > 1 ? trimmedText.substring(1) : '');
+      }
+    }
+
+    return TextEditingValue(
+      text: capitalizedText,
+      selection: newValue.selection,
+    );
+  }
+  String amountFormat(double totalCollection) {
+    return NumberFormat('#,##,###.##').format(totalCollection);
+  }
+}
+
+
+
+void showRoomAlreadyEnquiredAlert(BuildContext context,) {
+  showDialog(
+    barrierDismissible: false,
+    context: context,
+    builder: (context) => AlertDialog(
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+      ),
+      title: Text(
+        'Room Enquiry Status',
+        style: GoogleFonts.poppins(
+          fontSize: 16,
+          color: Colors.black87,
+          fontWeight: FontWeight.w600,
+        ),
+      ),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'This room already has a customer',
+            style: GoogleFonts.poppins(
+              fontSize: 14,
+              color: Colors.black87,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+          SizedBox(height: 12),
+
+        ],
+      ),
+      actions: [
+        Row(
+          children: [
+            Expanded(
+              child: TextButton(
+                onPressed: () => Navigator.of(context).pop(),
+                style: TextButton.styleFrom(
+                  backgroundColor: Colors.blue.shade600,
+                  foregroundColor: Colors.white,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                ),
+                child: Text(
+                  'OK',
+                  style: GoogleFonts.poppins(
+                    fontSize: 14,
+                    color: Colors.white,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ],
+      backgroundColor: Colors.white,
+      elevation: 8,
+      contentPadding: EdgeInsets.symmetric(horizontal: 20, vertical: 16),
     ),
   );
 }

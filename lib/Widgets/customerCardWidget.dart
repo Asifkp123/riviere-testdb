@@ -15,6 +15,7 @@ import '../Modules/SalesManager/Widgets/customerCardWidget.dart';
 import '../Modules/SalesManager/controllers/salesManager/salesManagerMainProvider.dart';
 
 class CustomerCardWidget extends StatelessWidget {
+
   CustomerCardWidget({
     super.key,
     this.items,
@@ -112,7 +113,7 @@ class CustomerCardWidget extends StatelessWidget {
                           ),
                           sizedBoxWT5,
                           Text_Widget(
-                            text: enquiry.requiredBottles.toString(),
+                            text:enquiry.enquiryStatus=="SAVED"?enquiry.requiredBottles.toString():enquiry.dsrBottles.toString(),
                             fontSize: font16,
                             color: whiteFFFF,
                             fontweight: wt600,
@@ -168,23 +169,26 @@ class CustomerCardWidget extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.end,
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text_Widget(
-                                  text: enquiry.customerPhone,
-                                  fontSize: font13,
-                                  color: grey5A5A,
-                                ),
-                                enquiry.enquiryStatus=="SALE"
-                                    ? Text_Widget(
-                                        // text: 'dummy',
-                                        text: enquiry.customerId,
-                                        fontSize: font13,
-                                        color: grey5A5A,
-                                      )
-                                    : const SizedBox(),
-                              ],
+                            Flexible(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text_Widget(
+                                    text: enquiry.customerPhone,
+                                    fontSize: font13,
+                                    color: grey5A5A,
+                                    textOverflow: TextOverflow.ellipsis, // Truncate with ellipsis if too long
+                                  ),
+                                  enquiry.enquiryStatus == "SALE"
+                                      ? Text_Widget(
+                                    text: enquiry.customerId,
+                                    fontSize: font13,
+                                    color: grey5A5A,
+                                    textOverflow: TextOverflow.ellipsis, // Truncate with ellipsis
+                                  )
+                                      : const SizedBox(),
+                                ],
+                              ),
                             ),
                             Column(
                               children: [
@@ -322,6 +326,7 @@ class CustomerCardWidgetSalesManagerSalesExecutiveEnquiry extends StatelessWidge
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     return Consumer<SalesManagerMainProvider>(builder: (context48, value, child) {
+      print("Customer Name: ${items.customerName}");
       return Padding(
         padding: const EdgeInsets.only(top: 10.0),
         child: Row(
@@ -329,6 +334,7 @@ class CustomerCardWidgetSalesManagerSalesExecutiveEnquiry extends StatelessWidge
           children: [
             Column(
               children: [
+
                 Stack(
                   children: [
                     Container(
@@ -403,7 +409,7 @@ class CustomerCardWidgetSalesManagerSalesExecutiveEnquiry extends StatelessWidge
                           ),
                           sizedBoxWT5,
                           Text_Widget(
-                            text: "5",
+                            text:items.enquiryStatus=="SAVED"?items.requiredBottles.toString():items.dsrBottles.toString(),
                             fontSize: font16,
                             color: whiteFFFF,
                             fontweight: wt600,
@@ -438,8 +444,8 @@ class CustomerCardWidgetSalesManagerSalesExecutiveEnquiry extends StatelessWidge
             Expanded(
               child: Column(
                 children: [
-                  Container(
-                    // width: width / 1.44,
+            Container(
+                     // width: width / 1.44,
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(12),
                       color: const Color.fromARGB(125, 244, 244, 245),
@@ -450,7 +456,7 @@ class CustomerCardWidgetSalesManagerSalesExecutiveEnquiry extends StatelessWidge
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text_Widget(
-                            text: items.customerName.toString(),
+                            text: items.customerName,
                             color: black0000,
                             fontweight: wt500,
                             fontSize: font13),

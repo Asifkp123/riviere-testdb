@@ -1,10 +1,20 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:excel/excel.dart';
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import '../model/CorpurateCustomerListModel.dart';
+import '../model/routeModelHeadCashier.dart';
+import 'package:pdf/widgets.dart' as pw;
+// import 'dart:html' as html;
+import '../model/CorporateRequestModelClass.dart';
+import '../../Admin(web)/models/adminModels.dart';
 
 class HeadCashierDashboardScreenProvider with ChangeNotifier {
   int _selectedIndex = 0;
 
   int get selectedIndex => _selectedIndex;
-
+  final FirebaseFirestore db = FirebaseFirestore.instance;
   void setSelectedIndex(int index) {
     _selectedIndex = index;
     notifyListeners();
@@ -27,7 +37,10 @@ class HeadCashierDashboardScreenProvider with ChangeNotifier {
     _selectedDate = newDate;
     notifyListeners();
   }
-
+  void clearDate() {
+    _selectedDate = DateTime.now();
+    notifyListeners();
+  }
   bool? showSalesByCardHC;
   bool? showSalesByCashHC;
   bool? showPenaltyDetailScreenHC;
@@ -53,13 +66,17 @@ class HeadCashierDashboardScreenProvider with ChangeNotifier {
   bool? showCorporateCustomer2DetailScreen;
   bool? showPaymentHistoryScreen;
   bool? showHeadCashierInfoScreen;
+  bool? showHeadCashierEditPage;
   bool? showHeadCashierTotalSalesScreen;
   bool? showHeadCashierTotalReceivedScreen;
   bool? showCorporateRequestsScreen;
   bool? showCorporateRequestsDetailScreen;
 
-  void showCorporateRequestsDetail() {
+  CustomerEnquiry? selectedCorporateRequest;
+
+  void showCorporateRequestsDetail( CustomerEnquiry modelList ) {
     showCorporateRequestsDetailScreen = true;
+    selectedCorporateRequest = modelList;
     notifyListeners();
   }
 
@@ -122,21 +139,53 @@ class HeadCashierDashboardScreenProvider with ChangeNotifier {
     showHeadCashierTotalSalesScreen = true;
     notifyListeners();
   }
-
-  void showHeadCashierInfo() {
+  StaffDetailsClass? selectedStaff;
+  void showHeadCashierInfo(StaffDetailsClass staff,) {
+    selectedStaff = staff;
     showHeadCashierInfoScreen = true;
     notifyListeners();
   }
+  void showBackHeadCashierInfo() {
+    showHeadCashierInfoScreen = true;
+    showHeadCashierTotalReceivedScreen = false;
+    showSalesByCashHC = false;
+    showSalesByCashHC = false;
+    showSalesByCardHC = false;
+    showPenaltyDetailScreenHC = false;
+    showHeadCashierTotalSalesScreen = false;
+    showCorporateCustomersDetailScreenHC = false;
+    _selectedIndex=1;
+    notifyListeners();
+  }
 
-  void showPaymentHistory() {
+
+  StaffDetailsClass? edit;
+  void showHeadCashierEditPagee(StaffDetailsClass staff,) {
+    edit = staff;
+    showHeadCashierEditPage = true;
+    notifyListeners();
+  }
+
+  CorporateCustomerModel? customerPayment;
+  void showPaymentHistory(CorporateCustomerModel id) {
     showPaymentHistoryScreen = true;
+    customerPayment=id;
+    notifyListeners();
+  }
+String customerId="";
+  CorporateCustomerModel? customer;
+  void showCorporateCustomer2Screen(String id,CorporateCustomerModel cop) {
+    customer = cop;
+    showCorporateCustomer2DetailScreen = true;
+    customerId=id;
     notifyListeners();
   }
 
-  void showCorporateCustomer2Screen() {
-    showCorporateCustomer2DetailScreen = true;
-    notifyListeners();
-  }
+
+
+
+
+
 
   void showSalesByCardScreenHC() {
     showSalesByCardHC = true;
@@ -251,10 +300,421 @@ class HeadCashierDashboardScreenProvider with ChangeNotifier {
     showSalesByCard = false;
 
     showHeadCashierInfoScreen = false;
+    showHeadCashierEditPage = false;
     showPenaltyDetailScreen = false;
     showPaymentHistoryScreen = false;
     showCorporateCustomer2DetailScreen = false;
 
     notifyListeners();
   }
+  double _toDouble(dynamic value) {
+    if (value == null) return 0.0;
+    if (value is int) return value.toDouble();
+    if (value is double) return value;
+    if (value is String) return double.tryParse(value) ?? 0.0;
+    return 0.0;
+  }
+
+  List<String> routeList = [];
+  ValueNotifier<String?> selectedActivityRoute = ValueNotifier<String?>(null);
+  List<RouteSettlement> routeSettlementList = [];
+  List<RouteSettlement> filterrouteSettlementList = [];
+
+  int totalRouteCount = 0;
+  int completedCount = 0;
+  int pendingCount = 0;
+  Future fetchHeadCashierRoutesByRegion() async {
+    final prefs = await SharedPreferences.getInstance();
+    String? region = prefs.getString('staffRegion');
+    print(region.toString() + "region ,region");
+    if (region.toString().isEmpty) {
+      print("No region selected, no routes to display");
+      return;
+    }
+
+    try {
+      final querySnapshot = await db
+          .collection("ROUTES")
+          .where("REGION_NAME", isEqualTo: region.toString())
+          .get();
+
+      routeList.clear();
+      routeSettlementList.clear();
+      filterrouteSettlementList.clear();
+
+      totalRouteCount = querySnapshot.docs.length;
+      completedCount = 0;
+      pendingCount = 0;
+
+      for (var doc in querySnapshot.docs) {
+        final data = doc.data();
+
+        String routeNo = data["ROUTE_NO"] ?? "";
+        String region = data["REGION_NAME"] ?? "";
+        DateTime addedDate = data['ADDED_DATE'] is Timestamp
+            ? (data['ADDED_DATE'] as Timestamp).toDate()
+            : DateTime.now();
+
+        String salesmanName = '';
+        double creditAmount = 0;
+        String cashierName = '';
+        double cashReceived = 0;
+
+        final cashSnap = await db
+            .collection("CASHIER_SETTLEMENT")
+            .where("ROUTE_NUMBER", arrayContains: routeNo)
+            .get();
+
+        if (cashSnap.docs.isNotEmpty) {
+          final cashData = cashSnap.docs.first.data();
+          creditAmount = _toDouble(cashData["PENDING_AMOUNT"]);
+          cashReceived = _toDouble(cashData["CASH_RECEIVED"]);
+          salesmanName = cashData['STAFF_NAME'] ?? "";
+          cashierName = cashData['CASHIER'] ?? "";
+
+          if (creditAmount > 0) {
+            pendingCount++;
+          } else {
+            completedCount++;
+          }
+        } else {
+          pendingCount++;
+        }
+
+        routeSettlementList.add(RouteSettlement(
+          routeNo: routeNo,
+          salesmanName: salesmanName,
+          regionName: region,
+          creditAmount: creditAmount,
+          cashReceived: cashReceived,
+          cashierName: cashierName,
+          addedDate: addedDate,
+        ));
+
+        routeList.add(routeNo);
+      }
+
+      filterrouteSettlementList = List.from(routeSettlementList);
+
+      print("Total: $totalRouteCount | Completed: $completedCount | Pending: $pendingCount");
+
+      selectedActivityRoute.value = null;
+      notifyListeners();
+    } catch (e) {
+      print("Error fetching route details for region $region.toString(): $e");
+    }
+  }
+  int _completedSettlementCount = 0;
+  int _pendingSettlementCount = 0;
+  int get completedSettlementCount => _completedSettlementCount;
+  int get pendingSettlementCount => _pendingSettlementCount;
+  int settlementCount=0;
+  Future<void> fetchSettlementCountForDate(
+      DateTime startDate,
+      DateTime endDate, ) async {
+    try {
+      final result = await fetchSettlementCountsByRegionAndDate(
+        startDate: startDate,
+        endDate: endDate,
+
+      );
+
+      _completedSettlementCount = result['settlementCount']!;
+      _pendingSettlementCount = result['pendingSettlementCount']!;
+
+      print("Updated completedSettlementCount: $_completedSettlementCount");
+      print("Updated pendingSettlementCount: $_pendingSettlementCount");
+
+      notifyListeners();
+    } catch (e) {
+      print("Error in fetchSettlementCountForDate: $e");
+      _completedSettlementCount = 0;
+      _pendingSettlementCount = 0;
+      notifyListeners();
+    }
+  }
+
+  Future<Map<String, int>> fetchSettlementCountsByRegionAndDate({
+    required DateTime startDate,
+    required DateTime endDate,
+
+  }) async {
+    final prefs = await SharedPreferences.getInstance();
+    String? region = prefs.getString('staffRegion');
+
+    if (region == null || region.isEmpty) {
+      print("No region selected, no settlements to count");
+      return {'settlementCount': 0, 'pendingSettlementCount': 0};
+    }
+
+    try {
+      final querySnapshot = await db
+          .collection("CASHIER_SETTLEMENT")
+          .where("REGION", isEqualTo: region)
+          .where("ADDED_DATE", isGreaterThanOrEqualTo: Timestamp.fromDate(startDate))
+          .where("ADDED_DATE", isLessThanOrEqualTo: Timestamp.fromDate(endDate))
+          .get();
+
+      int settlementCount = querySnapshot.docs.length;
+      int pendingSettlementCount = totalRouteCount - settlementCount;
+
+      print("Settlement count for region $region from $startDate to $endDate: $settlementCount");
+      print("Pending settlement count: $pendingSettlementCount");
+
+      return {
+        'settlementCount': settlementCount,
+        'pendingSettlementCount': pendingSettlementCount,
+      };
+    } catch (e) {
+      print("Error fetching settlement counts for region $region: $e");
+      return {'settlementCount': 0, 'pendingSettlementCount': 0};
+    }
+  }
+
+
+  TextEditingController searchRouteCT = TextEditingController();
+  void searchRouteHC(String query) {
+    filterrouteSettlementList = routeSettlementList.where((customer) {
+      final name = customer.regionName.toLowerCase();
+      final salesname = customer.salesmanName.toLowerCase();
+      final routeno = customer.routeNo.toLowerCase();
+      final cashiername = customer.cashierName.toLowerCase();
+      final input = query.toLowerCase();
+      return name.contains(input) ||
+          salesname.contains(input) ||
+          routeno.contains(input) ||
+          cashiername.contains(input);
+    }).toList();
+    notifyListeners();
+  }
+ bool routeloader=false;
+  Future<List<RouteSettlement>> fetchRouteDateWiseRequests(DateTime startDate, DateTime endDate,) async {
+    final prefs = await SharedPreferences.getInstance();
+    String? region = prefs.getString('staffRegion');
+    DateTime start = DateTime(startDate.year, startDate.month, startDate.day);
+    DateTime end = DateTime(endDate.year, endDate.month, endDate.day).add(Duration(days: 1));
+
+    print("Querying from $start to $end");
+
+    try {
+      // Clear previous lists before fetching new data
+      routeSettlementList.clear();
+      filterrouteSettlementList.clear();
+
+      // Show loader
+      routeloader = true;
+      notifyListeners();
+
+      // Fetch data from Firestore
+      QuerySnapshot snapshot = await FirebaseFirestore.instance
+          .collection('ROUTES')
+          .where('REGION_NAME', isEqualTo: region.toString())
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: start)
+          .where('ADDED_DATE', isLessThan: end)
+          .get();
+
+      // Add the fetched data to the routeSettlementList
+      for (var doc in snapshot.docs) {
+        routeSettlementList.add(RouteSettlement.fromMap(doc.data() as Map<String, dynamic>));
+      }
+
+      // Update the filter list after data is fetched
+      filterrouteSettlementList.addAll(routeSettlementList);
+
+      // Return the fetched data
+      return routeSettlementList;
+
+    } catch (e) {
+      print('Error fetching routes: $e');
+      return []; // Return empty list in case of error
+    } finally {
+      // Hide loader and notify listeners
+      routeloader = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> downloadRoutePDF() async {
+    final pdf = pw.Document();
+
+    pdf.addPage(
+      pw.Page(
+        build: (context) {
+          return pw.Column(
+            children: [
+              pw.Text(
+                'Route Report',
+                style: const pw.TextStyle(
+                  fontSize: 20,
+                  // Remove fontWeight to avoid font issues
+                ),
+              ),
+              pw.SizedBox(height: 20),
+
+              // Table
+              pw.Table(
+                border: pw.TableBorder.all(),
+                children: [
+                  // Header row
+                  pw.TableRow(
+                    children: [
+                      pw.Padding(
+                        padding: const pw.EdgeInsets.all(4),
+                        child: pw.Text(
+                          'Route Name',
+                          style: pw.TextStyle(fontSize: 20, fontWeight: pw.FontWeight.bold),
+                        ),
+                      ),
+                      pw.Padding(
+                        padding: const pw.EdgeInsets.all(4),
+                        child: pw.Text(
+                          'Salesman Name',
+                          style: const pw.TextStyle(fontSize: 10),
+                        ),
+                      ),
+                      pw.Padding(
+                        padding: const pw.EdgeInsets.all(4),
+                        child: pw.Text(
+                          'Received Amount',
+                          style: const pw.TextStyle(fontSize: 10),
+                        ),
+                      ),
+                      pw.Padding(
+                        padding: const pw.EdgeInsets.all(4),
+                        child: pw.Text(
+                          'Credit Amount',
+                          style: const pw.TextStyle(fontSize: 10),
+                        ),
+                      ),
+                      pw.Padding(
+                        padding: const pw.EdgeInsets.all(4),
+                        child: pw.Text(
+                          'Received By',
+                          style: const pw.TextStyle(fontSize: 10),
+                        ),
+                      ),
+                    ],
+                  ),
+
+                  // Data rows
+                  ...filterrouteSettlementList.map(
+                        (route) => pw.TableRow(
+                      children: [
+                        pw.Padding(
+                          padding: const pw.EdgeInsets.all(4),
+                          child: pw.Text(route.routeNo ?? ''),
+                        ),
+                        pw.Padding(
+                          padding: const pw.EdgeInsets.all(4),
+                          child: pw.Text(route.salesmanName ?? ''),
+                        ),
+                        pw.Padding(
+                          padding: const pw.EdgeInsets.all(4),
+                          child: pw.Text(route.cashReceived?.toString() ?? '0'),
+                        ),
+                        pw.Padding(
+                          padding: const pw.EdgeInsets.all(4),
+                          child: pw.Text(route.creditAmount?.toString() ?? '0'),
+                        ),
+                        pw.Padding(
+                          padding: const pw.EdgeInsets.all(4),
+                          child: pw.Text(route.cashierName ?? ''),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          );
+        },
+      ),
+    );
+
+    final bytes = await pdf.save();
+
+    // Fixed download for web
+  //   final blob = html.Blob([bytes], 'application/pdf');
+  //   final url = html.Url.createObjectUrlFromBlob(blob);
+  //   final anchor = html.AnchorElement(href: url)
+  //     ..setAttribute("download",
+  //         "routeReport_${DateFormat('dd_MM_yyyy').format(DateTime.now())}.pdf")
+  //     ..click();
+  //   html.Url.revokeObjectUrl(url);
+  }
+
+
+  Future<void> downloadRouteExcel() async {
+    final excel = Excel.createExcel();
+    final sheet = excel['Route Report'];
+
+    // Title
+    sheet
+        .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 0))
+        .value = 'Route Report';
+    sheet
+        .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 0))
+        .cellStyle = CellStyle(bold: true, fontSize: 14);
+
+    // Headers
+    final headers = [
+      'Route Name',
+      'Salesman Name',
+      'Received Amount',
+      'Credit Amount',
+      'Received By',
+
+    ];
+
+    for (var i = 0; i < headers.length; i++) {
+      final cell = sheet.cell(CellIndex.indexByColumnRow(columnIndex: i, rowIndex: 2));
+      cell.value = headers[i];
+      cell.cellStyle = CellStyle(bold: true, horizontalAlign: HorizontalAlign.Center);
+    }
+
+    // Data Rows
+    int row = 3;
+    for (var route in filterrouteSettlementList) {
+
+
+      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: row)).value =
+          route.routeNo;
+      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: row)).value =
+      '${route.salesmanName}';
+      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row)).value =
+          route.cashReceived.toString() ;
+      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row)).value =
+          route.creditAmount.toString() ;
+      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: row)).value =
+      '${route.cashierName}';
+
+      row++;
+    }
+
+    // Auto column width (approximation)
+    for (int i = 0; i < headers.length; i++) {
+      sheet.setColAutoFit(i);
+    }
+
+    try {
+      final bytes = excel.save();
+      if (bytes != null) {
+        // final blob = html.Blob(
+        //     [bytes],
+        //     'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+        // final url = html.Url.createObjectUrlFromBlob(blob);
+        // final anchor = html.AnchorElement(href: url)
+        //   ..setAttribute("download",
+        //       "route_report${DateFormat('dd_MM_yyyy').format(DateTime.now())}.xlsx")
+        //   ..style.display = 'none';
+        // html.document.body?.children.add(anchor);
+        // anchor.click();
+        // html.document.body?.children.remove(anchor);
+        // html.Url.revokeObjectUrl(url);
+      }
+    } catch (e) {
+      print('Error downloading Excel: $e');
+    }
+  }
+
 }

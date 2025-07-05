@@ -25,6 +25,8 @@ class CustomDropdownWidget extends StatelessWidget {
   final double borderRadius;
   final bool showShadow;
   final bool showTitle;
+  final String? selectedValue;
+
 
   const CustomDropdownWidget({
     super.key,
@@ -45,6 +47,7 @@ class CustomDropdownWidget extends StatelessWidget {
     this.borderRadius = 8.0,
     this.showShadow = false,
     this.showTitle = true,
+    this.selectedValue,
   });
 
   @override
@@ -57,16 +60,18 @@ class CustomDropdownWidget extends StatelessWidget {
         if (showTitle)
           Align(
             alignment: const Alignment(-0.88, 0),
-            child: Text(
-              title,
-              style: itemStyle ??
-                  GoogleFonts.poppins(
-                    textStyle: TextStyle(
-                      color: grey5454,
-                      fontSize: font13,
-                      fontWeight: wt400,
+            child: Container(
+              child: Text(
+                title,
+                style: itemStyle ??
+                    GoogleFonts.poppins(
+                      textStyle: TextStyle(
+                        color: grey5454,
+                        fontSize: font13,
+                        fontWeight: wt400,
+                      ),
                     ),
-                  ),
+              ),
             ),
           ),
         if (showTitle) const SizedBox(height: 1),
@@ -118,16 +123,18 @@ class CustomDropdownWidget extends StatelessWidget {
             ),
             hint: Align(
               alignment: Alignment.centerLeft,
-              child: Text(
-                label ?? "",
-                style: TextStyle(
-                  color: textColor ?? grey9B9B,
-                  fontSize: fontSize ?? font14,
-                  fontWeight: fontWeight ?? FontWeight.w400,
+              child: Container(
+                child: Text(
+                  label ?? "",
+                  style: TextStyle(
+                    color: textColor ?? grey9B9B,
+                    fontSize: fontSize ?? font14,
+                    fontWeight: fontWeight ?? FontWeight.w400,
+                  ),
                 ),
               ),
             ),
-            value: dropDownProvider.selectedValue ?? initialValue,
+
             isExpanded: true,
             icon: const Icon(
               Icons.keyboard_arrow_down_outlined,
@@ -138,8 +145,8 @@ class CustomDropdownWidget extends StatelessWidget {
                 GoogleFonts.poppins(
                   textStyle: TextStyle(color: black0000, fontSize: font12),
                 ),
+            value: selectedValue != null && items.contains(selectedValue) ? selectedValue : null,
             onChanged: (String? newValue) {
-              dropDownProvider.selectedValue = newValue;
               if (onChanged != null) {
                 onChanged!(newValue);
               }
@@ -147,9 +154,22 @@ class CustomDropdownWidget extends StatelessWidget {
             items: items.map<DropdownMenuItem<String>>((String value) {
               return DropdownMenuItem<String>(
                 value: value,
-                child: Text(value),
+                child: Container(
+                    child: Text(value,
+                      style: itemStyle ??
+                          GoogleFonts.poppins(
+                            textStyle: TextStyle(
+                              color: black0000,
+                              fontSize: font12,
+                              overflow: TextOverflow.ellipsis, // Prevent text breaking
+                            ),
+                          ),
+                      maxLines: 1,),
+                ),
+                enabled: value != '',  // disable selection
               );
             }).toList(),
+
             dropdownColor: whiteFFFF,
           ),
         ),

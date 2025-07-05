@@ -19,10 +19,10 @@ class CompletedOrdersList extends StatelessWidget {
         return ListView.separated(
             physics: const NeverScrollableScrollPhysics(),
             shrinkWrap: true,
-            itemBuilder: (context, index) =>  CompletedOrderDetailCard(
-                DeliveredTime: "12:10 PM", customerData: salesmanPro.saleManPhoneOrdersList[index],),
+            itemBuilder: (context58, index) =>  CompletedOrderDetailCard(
+                DeliveredTime: "", customerData: salesmanPro.filterSaleManPhoneOrdersList[index], addedById: addedById, addedByName: addedByName, addedByPhone: addedByPhone,),
             separatorBuilder: (context, index) => sizedBoxHT10,
-            itemCount:salesmanPro.saleManPhoneOrdersList.length);
+            itemCount:salesmanPro.filterSaleManPhoneOrdersList.length);
       }
     );
   }

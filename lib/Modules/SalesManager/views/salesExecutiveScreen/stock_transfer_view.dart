@@ -381,7 +381,7 @@ class _StockViewState extends State<StockTransferViewexecutive> with SingleTicke
             color: whiteFFFF,
             borderRadius: BorderRadius.circular(22),
           ),
-          child: const HorizontalCalendar(),
+          child:  HorizontalCalendar(staffRegionId: '',),
         ),
         sizedBoxHT10,
         Row(

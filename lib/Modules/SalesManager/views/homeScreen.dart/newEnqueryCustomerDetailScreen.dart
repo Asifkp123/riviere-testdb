@@ -7,12 +7,17 @@ import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Providers/MainProvider.dart';
 import 'package:riviere/Widgets/appbarWidgets/appbar_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
+import 'package:url_launcher/url_launcher.dart';
 
+import '../../../../Constants/my_functions.dart';
+import '../../../Sales Executive/models/EnquiryModel.dart';
 import '../../controllers/Route_Controllers.dart';
 
 class NewEnqueryCustomerDetailScreen extends StatelessWidget {
-  const NewEnqueryCustomerDetailScreen({
-    super.key,
+  final EnquiryModel enquiry;
+  String addedRegion;
+   NewEnqueryCustomerDetailScreen({
+    super.key,required this.enquiry,required this.addedRegion
   });
 
   @override
@@ -76,12 +81,12 @@ class NewEnqueryCustomerDetailScreen extends StatelessWidget {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text_Widget(
-                                text: 'Muhammed Al Waris P ',
+                                text: enquiry.customerName,
                                 fontSize: font14,
                                 fontweight: wt500,
                               ),
                               Text_Widget(
-                                text: '+0548392361',
+                                text: enquiry.customerPhone,
                                 fontSize: font14,
                               ),
                               Container(
@@ -101,7 +106,7 @@ class NewEnqueryCustomerDetailScreen extends StatelessWidget {
                                     Padding(
                                       padding: const EdgeInsets.only(left: 2),
                                       child: Text_Widget(
-                                        text: 'Residence Customer',
+                                        text:enquiry.customerCategory,
                                         fontSize: font10,
                                         color: blue3F9D,
                                       ),
@@ -147,7 +152,11 @@ class NewEnqueryCustomerDetailScreen extends StatelessWidget {
                                     InkWell(
                                       onTap: () {
                                         print('map Button clicked');
-                                        value1.launchGoogleMaps();
+                                        print('map Button clicked');
+                                        final double latitude = enquiry.customerLat?? 0.0;
+                                        final double longitude = enquiry.customerLong?? 0.0;
+
+                                        launchMaps(latitude, longitude);
                                       },
                                       child: Image.asset(
                                         'assets/mapButton.png',
@@ -157,7 +166,7 @@ class NewEnqueryCustomerDetailScreen extends StatelessWidget {
                                     sizedBoxWT20,
                                     InkWell(
                                       onTap: () {
-                                        value1.launchWhatsApp();
+                                        whatsappLaunch(number:enquiry.whatsappNumber, message: '');
                                         print('whatapp Button clicked');
                                       },
                                       child: Image.asset(
@@ -168,7 +177,7 @@ class NewEnqueryCustomerDetailScreen extends StatelessWidget {
                                     sizedBoxWT20,
                                     InkWell(
                                       onTap: () {
-                                        value1.launchPhoneDialer();
+                                        launchUrl(Uri.parse("tel://${enquiry.customerPhone}"));
                                         print('call Button clicked');
                                       },
                                       child: Image.asset(
@@ -191,7 +200,7 @@ class NewEnqueryCustomerDetailScreen extends StatelessWidget {
                       sizedBoxHT5,
 
                       Text_Widget(
-                          text: "Shadhiya STC Building", fontSize: font14),
+                          text: enquiry.buildingName, fontSize: font14),
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
@@ -205,7 +214,7 @@ class NewEnqueryCustomerDetailScreen extends StatelessWidget {
                                     color: grey9B9B,
                                     fontSize: font12),
                                 sizedBoxHT5,
-                                Text_Widget(text: "Dubai", fontSize: font14),
+                                Text_Widget(text: addedRegion, fontSize: font14),
                               ],
                             ),
                           ),
@@ -219,7 +228,7 @@ class NewEnqueryCustomerDetailScreen extends StatelessWidget {
                                     color: grey9B9B,
                                     fontSize: font12),
                                 sizedBoxHT5,
-                                Text_Widget(text: "105", fontSize: font14),
+                                Text_Widget(text: enquiry.route, fontSize: font14),
                               ],
                             ),
                           ),
@@ -233,7 +242,7 @@ class NewEnqueryCustomerDetailScreen extends StatelessWidget {
                                     color: grey9B9B,
                                     fontSize: font12),
                                 sizedBoxHT5,
-                                Text_Widget(text: "12", fontSize: font14),
+                                Text_Widget(text: enquiry.floor, fontSize: font14),
                               ],
                             ),
                           ),
@@ -247,8 +256,9 @@ class NewEnqueryCustomerDetailScreen extends StatelessWidget {
                                     color: grey9B9B,
                                     fontSize: font12),
                                 sizedBoxHT5,
-                                Text_Widget(text: "313", fontSize: font14),
+                                Text_Widget(text: enquiry.roomNumber, fontSize: font14),
                               ],
+
                             ),
                           )
                         ],
@@ -293,7 +303,7 @@ class NewEnqueryCustomerDetailScreen extends StatelessWidget {
                                             fontSize: font12),
                                         sizedBoxHT5,
                                         Text_Widget(
-                                            text: "12313", fontSize: font14),
+                                            text: enquiry.customerId, fontSize: font14),
                                       ],
                                     ),
                                   ),
@@ -316,7 +326,7 @@ class NewEnqueryCustomerDetailScreen extends StatelessWidget {
                                             fontSize: font12),
                                         sizedBoxHT5,
                                         Text_Widget(
-                                            text: "Monday", fontSize: font14),
+                                            text: enquiry.serviceDay, fontSize: font14),
                                       ],
                                     ),
                                   ),
@@ -347,7 +357,7 @@ class NewEnqueryCustomerDetailScreen extends StatelessWidget {
                                 color: grey9B9B,
                                 fontSize: font12),
                             sizedBoxHT5,
-                            Text_Widget(text: "+027741491", fontSize: font14),
+                            Text_Widget(text: enquiry.whatsappNumber, fontSize: font14),
                             sizedBoxHT10,
                             Text_Widget(
                                 text: "Email ID",
@@ -355,7 +365,7 @@ class NewEnqueryCustomerDetailScreen extends StatelessWidget {
                                 fontSize: font12),
                             sizedBoxHT5,
                             Text_Widget(
-                                text: "customer@gmail.com", fontSize: font14),
+                                text: enquiry.email, fontSize: font14),
                             sizedBoxHT10,
                             Text_Widget(
                                 text: "Location",
@@ -363,21 +373,21 @@ class NewEnqueryCustomerDetailScreen extends StatelessWidget {
                                 fontSize: font12),
                             sizedBoxHT5,
                             Text_Widget(
-                                text: "Location Name", fontSize: font14),
+                                text: enquiry.location, fontSize: font14),
                             sizedBoxHT10,
                             Text_Widget(
                                 text: "Street Name",
                                 color: grey9B9B,
                                 fontSize: font12),
                             sizedBoxHT5,
-                            Text_Widget(text: "Street Name", fontSize: font14),
+                            Text_Widget(text:enquiry.street, fontSize: font14),
                             sizedBoxHT10,
                             Text_Widget(
                                 text: "Main Road",
                                 color: grey9B9B,
                                 fontSize: font12),
                             sizedBoxHT5,
-                            Text_Widget(text: "Road Name", fontSize: font14),
+                            Text_Widget(text: enquiry.road, fontSize: font14),
                             Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
@@ -393,7 +403,7 @@ class NewEnqueryCustomerDetailScreen extends StatelessWidget {
                                           fontSize: font12),
                                       sizedBoxHT5,
                                       Text_Widget(
-                                          text: "Salesman Name",
+                                          text: enquiry.salesman,
                                           fontSize: font14),
                                     ],
                                   ),
@@ -410,7 +420,7 @@ class NewEnqueryCustomerDetailScreen extends StatelessWidget {
                                           fontSize: font12),
                                       sizedBoxHT5,
                                       Text_Widget(
-                                          text: "Sales Executive Name",
+                                          text: enquiry.salesexecutive,
                                           fontSize: font14),
                                     ],
                                   ),
@@ -488,39 +498,39 @@ class NewEnqueryCustomerDetailScreen extends StatelessWidget {
                 ),
               );
             }),
-            Container(
-              padding: const EdgeInsets.only(
-                left: 16.0,
-              ),
-              margin: EdgeInsets.symmetric(
-                horizontal: 15,
-              ),
-              height: height / 18.7,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(14),
-                color: whiteFFFF,
-              ),
-              child: Row(
-                //mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                children: [
-                  Row(
-                    children: [
-                      Image.asset(
-                        'assets/notfolloup.png',
-                        scale: 2,
-                      ),
-                      const SizedBox(width: 10),
-                      Text_Widget(
-                        text: 'Follow-Up Not Required',
-                        fontSize: font12,
-                      )
-                    ],
-                  ),
-                  const Spacer(),
-                  EnableSwitch_Widget1(),
-                ],
-              ),
-            ),
+            // Container(
+            //   padding: const EdgeInsets.only(
+            //     left: 16.0,
+            //   ),
+            //   margin: EdgeInsets.symmetric(
+            //     horizontal: 15,
+            //   ),
+            //   height: height / 18.7,
+            //   decoration: BoxDecoration(
+            //     borderRadius: BorderRadius.circular(14),
+            //     color: whiteFFFF,
+            //   ),
+            //   child: Row(
+            //     //mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+            //     children: [
+            //       Row(
+            //         children: [
+            //           Image.asset(
+            //             'assets/notfolloup.png',
+            //             scale: 2,
+            //           ),
+            //           const SizedBox(width: 10),
+            //           Text_Widget(
+            //             text: 'Follow-Up Not Required',
+            //             fontSize: font12,
+            //           )
+            //         ],
+            //       ),
+            //       const Spacer(),
+            //       EnableSwitch_Widget1(),
+            //     ],
+            //   ),
+            // ),
             sizedBoxHT15
             // Padding(
             //   padding: const EdgeInsets.symmetric(horizontal: 16),

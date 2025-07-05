@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
+// import 'package:provider/provider.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Driver/Provider/Driver_provider.dart';
 import 'package:riviere/Modules/Sales%20Executive/Dialogs/showMarkVacationDialog.dart';
+// import 'package:riviere/Modules/Salesman/controllers/customerDetailScreenController.dart';
 import 'package:riviere/Modules/Salesman/views/customerScreen/views/EditCustomerProfileScreen/editCustomerDetails.dart';
 import '../../../../../../Constants/SizedBox.dart';
 import '../../../../../../Constants/fontSize.dart';
@@ -15,6 +17,7 @@ import '../../../../../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
 import '../../../Widgets/buttonWidgets/secondaryButton_Widget.dart';
+// import '../controllers/customerDetailScreenController.dart';
 import '../controllers/customerDetailScreenController.dart';
 import '../views/customerScreen/views/PhoneOrderFroCustomer/PhoneOrderCustomer.dart';
 import '../views/customerScreen/views/customerAddEnquiryScreen/salesDetailsScreen_salesman.dart';
@@ -560,7 +563,7 @@ class CustomerDetailsScreenForSalesmanForEnqiries extends StatelessWidget {
                 ),
               );
             }),
-            Consumer<CustomerdetailscreenProvider>(
+            Consumer<CustomerDetailsProvider>(
                 builder: (context1, value, child) {
               return Padding(
                 padding: const EdgeInsets.symmetric(
@@ -859,7 +862,7 @@ class CalendarTextfield_MarckVacationDate extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Consumer<CustomerdetailscreenProvider>(
+    return Consumer<CustomerDetailsProvider>(
       builder: (context, value1, child) {
         return Padding(
           padding: const EdgeInsets.only(bottom: 8.0),
@@ -899,7 +902,7 @@ class CalendarTextfield_MarckVacationDate extends StatelessWidget {
   }
 
   void onTapFunction(
-      BuildContext context, CustomerdetailscreenProvider value1) async {
+      BuildContext context, CustomerDetailsProvider value1) async {
     DateTime? pickedDate = await showDatePicker(
       context: context,
       lastDate: DateTime(9999),

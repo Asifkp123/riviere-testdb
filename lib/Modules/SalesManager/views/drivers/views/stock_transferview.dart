@@ -240,7 +240,7 @@ class _StockViewState extends State<StockView>
             color: whiteFFFF,
             borderRadius: BorderRadius.circular(22),
           ),
-          child: const HorizontalCalendar(),
+          child:  HorizontalCalendar(staffRegionId: '',),
         ),
         sizedBoxHT10,
         Row(

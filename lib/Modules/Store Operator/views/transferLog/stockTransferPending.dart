@@ -45,10 +45,10 @@ class StockTransferPending_storeOperator extends StatelessWidget {
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
-    // WidgetsBinding.instance.addPostFrameCallback((_) {
-    //   final provider = Provider.of<DbProviderForStoreOperator>(context, listen: false);
-    //   provider.fetchPendingTransfers();
-    // });
+    WidgetsBinding.instance.addPostFrameCallback((_) async{
+      final provider = Provider.of<DbProviderForStoreOperator>(context, listen: false);
+    await provider.getPendingData();
+    });
 
     return Consumer<DbProviderForStoreOperator>(
         builder: (context, value, child) {
@@ -58,15 +58,56 @@ class StockTransferPending_storeOperator extends StatelessWidget {
             child: Column(
               children: [
                sizedBoxHT10,
-                if (value.loadedOnlyPendingList.isEmpty &&
-                    value.loadedAndUnloadedList.isEmpty &&
+                if (value.isLoadingTransferData)
+                  Container(
+                    height: MediaQuery.of(context).size.height * 0.6,
+                    child: Center(
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Image.asset('assets/loading.gif', scale: 5),
+                          SizedBox(height: 16),
+                          Text_Widget(
+                            text: "Loading Transfer Data...",
+                            fontSize: font14,
+                            fontweight: wt400,
+                            color: grey5454,
+                          ),
+                        ],
+                      ),
+                    ),
+                  )
+                else if (!value.isLoadingTransferData &&
+                    value.loadedOnlyPendingList.isEmpty &&
+                    value.loadedAndUnloadedPendingList.isEmpty &&
                     value.unloadedOnlyPendingList.isEmpty)
-                  Center(
-                    child: Text_Widget(
-                      text: "No Pending",
-                      fontSize: font16,
-                      fontweight: wt500,
-                      color: grey5454,
+                  Container(
+                    height: MediaQuery.of(context).size.height * 0.6,
+                    child: Center(
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(
+                            Icons.inbox_outlined,
+                            size: 64,
+                            color: grey5454.withOpacity(0.5),
+                          ),
+                          SizedBox(height: 16),
+                          Text_Widget(
+                            text: "No Pending Transfers",
+                            fontSize: font16,
+                            fontweight: wt500,
+                            color: grey5454,
+                          ),
+                          SizedBox(height: 8),
+                          Text_Widget(
+                            text: "All transfers have been processed",
+                            fontSize: font12,
+                            fontweight: wt400,
+                            color:Colors.transparent,
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 if (value.loadedOnlyPendingList.isNotEmpty)
@@ -179,19 +220,19 @@ class StockTransferPending_storeOperator extends StatelessWidget {
 
 
                 // loaded and unloaded list..........
-                if (value.loadedAndUnloadedList.isNotEmpty)
+                if (value.loadedAndUnloadedPendingList.isNotEmpty)
                 sizedBoxHT15,
                 ListView.builder(
                   shrinkWrap: true,
-                  itemCount: value.loadedAndUnloadedList.length ~/ 2,
+                  itemCount: value.loadedAndUnloadedPendingList.length ~/ 2,
                   physics: NeverScrollableScrollPhysics(),
                   itemBuilder: (context, index) {
                     // Find the loaded and unloaded transfers with the same ID
-                    final loadedTransfer = value.loadedAndUnloadedList.firstWhere(
-                            (t) => t.transferId == value.loadedAndUnloadedList[index * 2].transferId && t.transferType == "LOADED"
+                    final loadedTransfer = value.loadedAndUnloadedPendingList.firstWhere(
+                            (t) => t.transferId == value.loadedAndUnloadedPendingList[index * 2].transferId && t.transferType == "LOADED"
                     );
-                    final unloadedTransfer = value.loadedAndUnloadedList.firstWhere(
-                            (t) => t.transferId == value.loadedAndUnloadedList[index * 2].transferId && t.transferType == "UNLOADED"
+                    final unloadedTransfer = value.loadedAndUnloadedPendingList.firstWhere(
+                            (t) => t.transferId == value.loadedAndUnloadedPendingList[index * 2].transferId && t.transferType == "UNLOADED"
                     );
 
                     return Container(
@@ -375,7 +416,7 @@ class StockTransferPending_storeOperator extends StatelessWidget {
 
 
                 // unlode section.......
-                if (value.loadedAndUnloadedList.isNotEmpty)
+                if (value.loadedAndUnloadedPendingList.isNotEmpty)
                 sizedBoxHT15,
                 ListView.builder(
                   itemCount: value.unloadedOnlyPendingList.length,

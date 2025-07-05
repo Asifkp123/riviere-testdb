@@ -1,16 +1,21 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Modules/Head%20Cashier/Controllers/HeadCashierMainProvider.dart';
 import 'package:riviere/Modules/Head%20Cashier/Controllers/headCashierDashboardScreenController.dart';
 import 'package:riviere/Modules/Head%20Cashier/Controllers/head_cashier_controllers.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/secondaryButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
+import '../../../model/CorporateRequestModelClass.dart';
+
 class CorporateCustomerRequestsDetailScreen extends StatelessWidget {
-  CorporateCustomerRequestsDetailScreen({super.key});
+  CustomerEnquiry? corporateCustomerRequest;
+  CorporateCustomerRequestsDetailScreen({super.key,required this.corporateCustomerRequest});
 
   @override
   Widget build(BuildContext context) {
@@ -58,6 +63,7 @@ class CorporateCustomerRequestsDetailScreen extends StatelessWidget {
 
   Widget _buildCustomerDetailsCard(BuildContext context) {
     final provider = Provider.of<HeadCashierDashboardScreenProvider>(context);
+    final value = Provider.of<HeadCashierMainProvider>(context,listen: false);
     return Padding(
       padding: const EdgeInsets.all(8.0),
       child: Consumer<HeadCashierProvider>(
@@ -86,7 +92,7 @@ class CorporateCustomerRequestsDetailScreen extends StatelessWidget {
               _buildInfoItem(
                 label: 'Remarks',
                 value:
-                    'Business customer - deliver during offline hours (10 AM - 4 Am)',
+                corporateCustomerRequest!.remarks,
               ),
               Row(
                 mainAxisAlignment: MainAxisAlignment.end,
@@ -97,13 +103,56 @@ class CorporateCustomerRequestsDetailScreen extends StatelessWidget {
                         provider.backToPreviousCorporateRequestScreen();
                       }),
                   sizedBoxWT10,
-                  PrimaryButton_Widget(
-                      text: 'Accept',
-                      onPressed: () {
+                  value.copUpdating
+                      ? const CircularProgressIndicator() // Show loading indicator
+                      : PrimaryButton_Widget(
+                    text: 'Accept',
+                    onPressed: () async {
+
+                      try {
+                        await value.acceptCorporateCustomerRequest(
+                            corporateCustomerRequest!.customerId);
+
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: const Text(
+                              'Request accepted successfully!',
+                              style: TextStyle(fontWeight: FontWeight.bold),
+                            ),
+                            backgroundColor: Colors.green[700],
+                            behavior: SnackBarBehavior.floating,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            duration: const Duration(seconds: 3),
+                          ),
+                        );
+                        DateTime today = DateTime.now();
+                        DateTime startOfDay = DateTime(today.year, today.month, today.day);
+                        DateTime endOfDay = DateTime(today.year, today.month, today.day, 23, 59, 59);
+                        value.fetchCorporateCustomersDateWiseRequests(startOfDay, endOfDay);
                         provider.backToPreviousCorporateRequestScreen();
-                      })
+                      } catch (e) {
+
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: const Text(
+                              'Failed to accept request. Please try again.',
+                              style: TextStyle(fontWeight: FontWeight.bold),
+                            ),
+                            backgroundColor: Colors.red[700],
+                            behavior: SnackBarBehavior.floating,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            duration: const Duration(seconds: 3),
+                          ),
+                        );
+                      }
+                    },
+                  ),
                 ],
-              )
+              ),
               // _buildViewLessButton(),
               // sizedBoxHT10,
               // _buildPaymentMethod(context),
@@ -116,13 +165,6 @@ class CorporateCustomerRequestsDetailScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildCashReceivedButton(BuildContext context) {
-    return PrimaryButton_Widget(
-      text: 'Cash Received',
-      onPressed: () {},
-      width: MediaQuery.of(context).size.width,
-    );
-  }
 
   Widget _buildTopSection(BuildContext context) {
     return Row(
@@ -155,7 +197,7 @@ class CorporateCustomerRequestsDetailScreen extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text_Widget(
-              text: 'Tech Innovations Inc.',
+              text:corporateCustomerRequest!.customerName,
               fontSize: 18,
               fontweight: wt500,
               color: black1111,
@@ -207,7 +249,7 @@ class CorporateCustomerRequestsDetailScreen extends StatelessWidget {
     final provider = Provider.of<HeadCashierDashboardScreenProvider>(context);
     return InkWell(
       onTap: () {
-        provider.showPaymentHistory();
+        // provider.showPaymentHistory();
       },
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
@@ -249,40 +291,42 @@ class CorporateCustomerRequestsDetailScreen extends StatelessWidget {
       // ),
       _buildInfoItem(
         label: 'Phone Number 1',
-        value: '+054 839 2339',
+        value: corporateCustomerRequest!.customerPhoneNumbers[0],
       ),
       _buildInfoItem(
         label: 'Phone Number 4',
-        value: '+054 839 2339',
+        value: corporateCustomerRequest!.customerPhoneNumbers.length > 3
+            ? corporateCustomerRequest!.customerPhoneNumbers[3]
+            : 'N/A',
       ),
     ], [
       _buildInfoItem(
         label: 'Authority Name',
-        value: 'Ali Abdullah',
+        value: corporateCustomerRequest!.authorityName,
       ),
       _buildInfoItem(
         label: 'Customer ID',
-        value: '10250',
+        value:corporateCustomerRequest!.customerId,
       ),
       _buildInfoItem(
         label: 'Email',
-        value: 'customer@gmail.com',
+        value: corporateCustomerRequest!.emailId,
       ),
       _buildInfoItem(
         label: 'Street Name',
-        value: 'Street Name',
+        value: corporateCustomerRequest!.streetName,
       ),
       _buildInfoItem(
         label: 'Sales Executive',
-        value: 'Executive Name',
+        value: corporateCustomerRequest!.addedByName,
       ),
       _buildInfoItem(
         label: 'Building Number',
-        value: '80',
+        value:  corporateCustomerRequest!.buildingNumber,
       ),
       _buildInfoItem(
         label: 'Previous Supplier',
-        value: 'Rainbow Water LLC',
+        value: 'N/A',
       ),
     ]);
   }
@@ -297,40 +341,42 @@ class CorporateCustomerRequestsDetailScreen extends StatelessWidget {
       // ),
       _buildInfoItem(
         label: 'Phone Number 2',
-        value: '+054 839 2339',
+        value:corporateCustomerRequest!.customerPhoneNumbers.length > 1
+            ? corporateCustomerRequest!.customerPhoneNumbers[1]
+            : 'N/A',
       ),
       _buildInfoItem(
         label: 'WhatsApp Number',
-        value: '+054 839 2339',
+        value: corporateCustomerRequest!.whatsappNumber,
       ),
     ], [
       _buildInfoItem(
         label: 'Designation',
-        value: 'Manager',
+        value:  corporateCustomerRequest!.designation,
       ),
       _buildInfoItem(
         label: 'Service Day',
-        value: 'Monday',
+        value:  corporateCustomerRequest!.deliveryDay,
       ),
       _buildInfoItem(
         label: 'Emirates',
-        value: 'Dubai',
+        value:  corporateCustomerRequest!.region,
       ),
       _buildInfoItem(
         label: 'Main Road',
-        value: 'Main Road',
+        value: corporateCustomerRequest!.mainRoad,
       ),
       _buildInfoItem(
         label: 'Salesman',
-        value: 'Salesman Name',
+        value: corporateCustomerRequest!.addedByName,
       ),
       _buildInfoItem(
         label: 'Floor',
-        value: '12',
+        value:  corporateCustomerRequest!.floor,
       ),
       _buildInfoItem(
         label: 'Previous Weekly Consumption',
-        value: '5',
+        value: 'N/A',
       ),
     ]);
   }
@@ -345,16 +391,18 @@ class CorporateCustomerRequestsDetailScreen extends StatelessWidget {
       // ),
       _buildInfoItem(
         label: 'Phone Number 3',
-        value: '+054 839 2339',
+        value: corporateCustomerRequest!.customerPhoneNumbers.length > 2
+            ? corporateCustomerRequest!.customerPhoneNumbers[2]
+            : 'N/A',
       ),
       _buildInfoItem(
         label: 'Joined Date',
-        value: '12-02-2022',
+        value: DateFormat('dd/MM/yyyy').format(corporateCustomerRequest!.addedByDate),
       ),
     ], [
       _buildInfoItem(
         label: 'Mobile Number',
-        value: '+971 2-8765432',
+        value: '+971${corporateCustomerRequest!.customerPhone}',
       ),
       _buildInfoItem(
         label: 'Next Service Date',
@@ -362,24 +410,24 @@ class CorporateCustomerRequestsDetailScreen extends StatelessWidget {
       ),
       _buildInfoItem(
         label: 'Location',
-        value: '12.401370, 75.716531',
+        value: double.parse(corporateCustomerRequest!.latitude .toString()).toString()+","+double.parse(corporateCustomerRequest!.longitude .toString()).toString(),
         valueColor: blue8ED0,
       ),
       _buildInfoItem(
         label: 'Landmark',
-        value: 'Landmark',
+        value: corporateCustomerRequest!.landMark,
       ),
       _buildInfoItem(
         label: 'Building Name',
-        value: 'Shadhiya STC Building',
+        value: corporateCustomerRequest!.buildingName,
       ),
       _buildInfoItem(
         label: 'Room Number',
-        value: '313',
+        value:corporateCustomerRequest!.roomNumber,
       ),
       _buildInfoItem(
         label: 'Route',
-        value: '106',
+        value: corporateCustomerRequest!.routeNumber,
       ),
     ]);
   }

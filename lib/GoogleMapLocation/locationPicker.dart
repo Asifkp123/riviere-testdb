@@ -49,13 +49,13 @@ class _DetailedMapScreenState extends State<DetailedMapScreen> {
       if (permission == LocationPermission.denied) {
         permission = await Geolocator.requestPermission();
         if (permission == LocationPermission.denied) {
-          _showSnackBar('Location permissions are denied');
+          _showSnackBar('Location permissions are denied',context);
           return;
         }
       }
 
       if (permission == LocationPermission.deniedForever) {
-        _showSnackBar('Location permissions are permanently denied');
+        _showSnackBar('Location permissions are permanently denied',context);
         return;
       }
 
@@ -70,7 +70,7 @@ class _DetailedMapScreenState extends State<DetailedMapScreen> {
       _mapController?.animateCamera(CameraUpdate.newLatLngZoom(location, 15));
     } catch (e) {
       // _showSnackBar('Error getting location: $e');
-      _showSnackBar('Error getting location');
+      _showSnackBar('Error getting location',context);
     } finally {
       setState(() => _isLoading = false);
     }
@@ -107,7 +107,6 @@ class _DetailedMapScreenState extends State<DetailedMapScreen> {
         };
       });
     } catch (e) {
-      _showSnackBar('Error getting address: $e');
     }
   }
 
@@ -126,13 +125,13 @@ class _DetailedMapScreenState extends State<DetailedMapScreen> {
         _mapController?.animateCamera(CameraUpdate.newLatLngZoom(location, 15));
       }
     } catch (e) {
-      _showSnackBar('Error searching location: $e');
+      _showSnackBar('Error searching location: $e',context);
     } finally {
       setState(() => _isLoading = false);
     }
   }
 
-  void _showSnackBar(String message) {
+  void _showSnackBar(String message,BuildContext context) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text(message)),
     );
@@ -140,13 +139,13 @@ class _DetailedMapScreenState extends State<DetailedMapScreen> {
 
   Future<void> _showConfirmationDialog() async {
     if (_selectedLocation == null) {
-      _showSnackBar('Please select a location first');
+      _showSnackBar('Please select a location first',context);
       return;
     }
 
     showDialog(
       context: context,
-      builder: (BuildContext context) {
+      builder: (BuildContext context56) {
         return Dialog(
           backgroundColor: Colors.white,
           shape: RoundedRectangleBorder(
@@ -265,7 +264,7 @@ class _DetailedMapScreenState extends State<DetailedMapScreen> {
                         onPressed: () {
                           Navigator.pop(context);
                           widget.onLocationPicked?.call(_selectedLocation!, _address);
-                          _showSnackBar('Location picked successfully');
+                          _showSnackBar('Location picked successfully',context);
                         },
                         child: const Text(
                           'Confirm',

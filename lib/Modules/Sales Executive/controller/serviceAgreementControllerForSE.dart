@@ -1,10 +1,15 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
+
+import '../../../Models/productModel.dart';
+import '../models/ServiceAgreementforSE.dart';
+import '../models/customerDetailsModel.dart';
 
 class ServiceAgreementProviderForSE with ChangeNotifier {
   String _selectedCategory = "New";
 
   String get selectedCategory => _selectedCategory;
-
+  final FirebaseFirestore db = FirebaseFirestore.instance;
   void setSelectedCategory(String category) {
     _selectedCategory = category;
     notifyListeners(); // Notify listeners to rebuild the UI
@@ -251,7 +256,18 @@ class ServiceAgreementProviderForSE with ChangeNotifier {
     _selectedIndex = index;
     notifyListeners();
   }
+  bool isAccessoryGenerated = false;
 
+  void notifyAgreementPdf(bool value) {
+    isAccessoryGenerated = value;
+    notifyListeners();
+  }
+
+  // Add this new method to check accessories and update flag
+  void updateAgreementGeneratedStatus(List<ProductModel> accessoriesList) {
+    bool hasSelectedAccessory = accessoriesList.any((product) => product.isSelected);
+    notifyAgreementPdf(hasSelectedAccessory);
+  }
   int _selectedIndexforinvoice =
       1; // Initialize with -1 to indicate no selection
 
@@ -260,5 +276,84 @@ class ServiceAgreementProviderForSE with ChangeNotifier {
   void updateIndexforinvoice(int index) {
     _selectedIndexforinvoice = index;
     notifyListeners();
+  }
+  bool _isGeneratePdf = false;
+
+  bool get isGeneratePdf => _isGeneratePdf;
+  void isLoadingPdf(bool val) {
+    _isGeneratePdf = val;
+    notifyListeners();
+  }
+  void toggleForCustomer(int index) {
+    serviceAgreementsForCustomerList[index].isExpanded = !serviceAgreementsForCustomerList[index].isExpanded;
+    notifyListeners();
+  }
+
+  List<ServiceAgreementModelForSE>serviceAgreementsForCustomerList=[];
+  fetchServiceAgreementsForCustomer(String customerId,String agreementType) async {
+    serviceAgreementsForCustomerList.clear();
+    print("djjsnjvnsn : $customerId");
+    print("agreementType : $agreementType");
+    final billQuerySnapshot = await db.collection("SERVICE_AGREEMENTS")
+        .where("CUSTOMER_ID",isEqualTo: customerId)
+        .where("AGREEMENT_TYPE",isEqualTo: agreementType)
+        .get();
+    if(billQuerySnapshot.docs.isNotEmpty){
+      serviceAgreementsForCustomerList.clear();
+      for(var element in billQuerySnapshot.docs){
+        Map<dynamic,dynamic>map=element.data();
+        Map<String, ProductsModel> products = {};
+        if (map['PRODUCTS'] != null) {
+          try {
+            final productsMap = map['PRODUCTS'] as Map<String, dynamic>;
+            productsMap.forEach((key, value) {
+              products[key] = ProductsModel.fromMap(value as Map<String, dynamic>);
+            });
+          } catch (e) {
+            print('Error parsing PRODUCTS: $e');
+          }
+        }
+        FiveGallonBottleModel fiveGallonBottle=FiveGallonBottleModel(
+          deposit: 0,
+          facility: 0,
+          totalPrice: 0,
+          totalCount: 0,
+          depositPrice: 0,
+          facilityPrice: 0,
+        );
+        if (map['FIVE_GALLON_BOTTLE'] != null) {
+          try {
+            fiveGallonBottle = FiveGallonBottleModel.fromMap(
+                map['FIVE_GALLON_BOTTLE'] as Map<String, dynamic>);
+          } catch (e) {
+            print('Error parsing FIVE_GALLON_BOTTLE: $e');
+          }
+        }
+        serviceAgreementsForCustomerList.add(ServiceAgreementModelForSE(
+          billId: map["BILL_ID"]??'',
+          customerId: map["CUSTOMER_ID"]??'',
+          customerName: map["CUSTOMER_NAME"]??'',
+          customerPhone:map["CUSTOMER_PHONE"]??'',
+          agreementType:map["AGREEMENT_TYPE"]??'',
+          buildingName: map["BUILDING_NAME"]??'',
+          buildingNumber:map["BUILDING_NUMBER"]??'',
+          buildingId:map["BUILDING_ID"]??'',
+          region:map["REGION"]??'',
+          landMark: map["LANDMARK"]??"",
+          roomNumber: map["ROOM_NUMBER"]??'',
+          route: map["ROUTE_NUMBER"]??'',
+          floor: map["FLOOR"]??'',
+          addedDate: map["ADDED_BY_DATE"].toDate(),
+          fiveGallonBottle:fiveGallonBottle,
+          products: products,
+          isExpanded: false,
+          totalPrice: map["TOTAL_PRICE"]??0,
+          serviceDay: map["DELIVERY_DAY"]??'',
+          email: map["EMAIL_ID"]??'',
+        ));
+      }
+      notifyListeners();
+    }else{
+    }
   }
 }

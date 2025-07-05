@@ -14,7 +14,8 @@ import '../../../controllers/Salesman/salesmanController_SalesManager.dart';
 import '../../Customers/views/Customer HomeScreen/Customer Details/inactive_CustomerDetails.dart';
 
 class CustomerNotReachable extends StatelessWidget {
-  const CustomerNotReachable({super.key});
+  final VoidCallback onTap;
+   CustomerNotReachable({super.key,required this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -108,7 +109,21 @@ class CustomerNotReachable extends StatelessWidget {
               padding: const EdgeInsets.only(bottom: 12),
               child: InkWell(
                 onTap: () {
-                  callNext(CustomerInactiveDetails(), context);
+                  callNext(CustomerInactiveDetails( customerBuildingName: '',
+                    customerEmail:'',
+                    customerFloor:  '',
+                    customerLocation: '',
+                    customerMainRoade:'',
+                    customerMobileNumber: '',
+                    customerName: '',
+                    customerRoomNumber: '',
+                    customerRoute:  '',
+                    customerStreetName:  '',
+                    customerWhatsAppNumber: '',
+                    customerId: '',
+                    customerRegion: '',
+                    addedBy: '',
+                    serviceDay:  '',), context);
                 },
                 child: Container(
                   padding: EdgeInsets.symmetric(horizontal: 10, vertical: 10),

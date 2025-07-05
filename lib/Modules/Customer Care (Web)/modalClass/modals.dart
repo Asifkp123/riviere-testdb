@@ -1,70 +1,131 @@
-// class SelectedProduct {
-//   final String productName;
-//   final String productCategory;
-//   final double productPrice;
-//   double quantity;
-//
-//  // total price calculate
-//   double get totalPrice => productPrice * quantity;
-//
-//  // for ui see price/categori.........
-//   String get displayPrice => "${totalPrice.toStringAsFixed(2)} AED / $productCategory";
-//
-//  // for firebase see only price.......
-//   double get priceForFirebase => totalPrice;
-//
-//   SelectedProduct({
-//     required this.productName,
-//     required this.productCategory,
-//     required String price,
-//     this.quantity = 1,
-//   }) : productPrice = double.tryParse(price.replaceAll(RegExp(r'[^\d.]'), '')) ?? 0.0;
-// }
+import 'package:ant_design_flutter/ant_design_flutter.dart';
+import 'package:flutter/material.dart';
 
+// Updated SelectedProduct class
 class SelectedProduct {
-  final String productName;
-  final String productCategory;
-  final double productPrice;
+  String productID;
+  String productName;
+  String productCategory;
+  String price;
   double quantity;
+  String? productPlan;
   String? couponId;
   String? offer;
   String? offerPercentage;
   String? offerPrice;
+  TextEditingController proQuantity;
 
-  // total price calculate
+  double get productPrice =>
+      double.tryParse(price.replaceAll(RegExp(r'[^\d.]'), '')) ?? 0.0;
+
   double get totalPrice => productPrice * quantity;
 
-  // for ui see price/categori.........
-  String get displayPrice => "${totalPrice.toStringAsFixed(2)} AED / $productCategory";
+  String get displayPrice =>
+      "${totalPrice.toStringAsFixed(2)} AED / $productCategory";
 
-  // for firebase see only price.......
   double get priceForFirebase => totalPrice;
 
-  SelectedProduct({
+  SelectedProduct._internal({
+    required this.productID,
     required this.productName,
     required this.productCategory,
-    required String price,
-    this.quantity = 1,
+    required this.price,
+    required this.quantity,
+    this.productPlan,
     this.couponId,
     this.offer,
     this.offerPercentage,
     this.offerPrice,
-  }) : productPrice = double.tryParse(price.replaceAll(RegExp(r'[^\d.]'), '')) ?? 0.0;
-}
+    required this.proQuantity,
+  });
 
-class PhoneOrderDetailsClass{
+  factory SelectedProduct({
+    required String productID,
+    required String productName,
+    required String productCategory,
+    required String price,
+    double quantity = 1.0,
+    String? productPlan,
+    String? couponId,
+    String? offer,
+    String? offerPercentage,
+    String? offerPrice,
+  }) {
+    return SelectedProduct._internal(
+      productID: productID,
+      productName: productName,
+      productCategory: productCategory,
+      price: price,
+      quantity: quantity,
+      productPlan: productPlan,
+      couponId: couponId,
+      offer: offer,
+      offerPercentage: offerPercentage,
+      offerPrice: offerPrice,
+      proQuantity: TextEditingController(text: quantity.toString()),
+    );
+  }
+
+  factory SelectedProduct.fromMap(String productID, Map<String, dynamic> map) {
+    // Helper function to parse quantity safely
+    double parseQuantity(dynamic value) {
+      print("Parsing QUANTITY in SelectedProduct: $value (Type: ${value.runtimeType})");
+      if (value == null) return 1.0;
+      if (value is double) return value;
+      if (value is int) return value.toDouble();
+      if (value is String) return double.tryParse(value) ?? 1.0;
+      return 1.0; // Fallback for unexpected types
+    }
+
+    print("Processing SelectedProduct for productId: $productID, data: $map");
+    return SelectedProduct(
+      productID: productID,
+      productName: map['NAME'] ?? '',
+      productCategory: map['CATEGORY'] ?? '',
+      price: (map['PRICE'] ?? '0').toString(),
+      quantity: parseQuantity(map['QUANTITY']),
+      productPlan: map['PLAN'],
+      couponId: map['COUPON_ID'],
+      offer: map['OFFER'],
+      offerPercentage: map['OFFER_PERCENTAGE'],
+      offerPrice: map['OFFER_PRICE']?.toString(),
+    );
+  }
+
+  Map<String, dynamic> toMap() {
+    return {
+      "NAME": productName,
+      "CATEGORY": productCategory,
+      "PRICE": price,
+      "QUANTITY": quantity,
+      "TOTAL_PRICE": totalPrice,
+      "PLAN": productPlan,
+      "COUPON_ID": couponId,
+      "OFFER": offer,
+      "OFFER_PERCENTAGE": offerPercentage,
+      "OFFER_PRICE": offerPrice,
+    };
+  }
+
+  void dispose() {
+    proQuantity.dispose();
+  }
+}
+class PhoneOrderDetailsClass {
   final String productName;
   final String productPrice;
   final String quantity;
   final String orderTime;
   PhoneOrderDetailsClass(
-      this.productName,
-      this.productPrice,
-      this.quantity,
-      this.orderTime,
-      );
+    this.productName,
+    this.productPrice,
+    this.quantity,
+    this.orderTime,
+  );
 }
+
 class ServiceAgreementModel {
+  final int serialNumber;
   final String? roomNumber;
   final String? floorNumber;
   final String agreementId;
@@ -85,6 +146,9 @@ class ServiceAgreementModel {
   final int addedByDateMillis;
   final Map<String, dynamic>? products;
   final Map<String, dynamic>? fiveGallonBottle;
+  final String remark;
+  final int extraDeposit; // New variable
+  final int extraFacility; // New variable
 
   String get derivedSaleType {
     if (fiveGallonBottle == null) return "";
@@ -104,6 +168,7 @@ class ServiceAgreementModel {
   }
 
   ServiceAgreementModel({
+    required this.serialNumber,
     this.floorNumber,
     this.roomNumber,
     required this.agreementId,
@@ -124,11 +189,23 @@ class ServiceAgreementModel {
     required this.addedByDateMillis,
     this.products,
     this.fiveGallonBottle,
-  });
+    required this.remark,
+    int? extraDeposit, // Allow null for initialization
+    int? extraFacility, // Allow null for initialization
+  })  : extraDeposit = extraDeposit ?? fiveGallonBottle?["DEPOSIT"] ?? 0, // Initialize from map or default to 0
+        extraFacility = extraFacility ?? fiveGallonBottle?["FACILITY"] ?? 0; // Initialize from map or default to 0
 
   @override
   String toString() {
-    return 'ServiceAgreementModel(customerId: $customerId, customerName: $customerName, customerPhone: $customerPhone, addedByDateMillis: $addedByDateMillis, totalPrice: $totalPrice, region: $region, route: $route)';
+    return 'ServiceAgreementModel('
+        'customerId: $customerId, '
+        'customerName: $customerName, '
+        'customerPhone: $customerPhone, '
+        'addedByDateMillis: $addedByDateMillis, '
+        'totalPrice: $totalPrice, '
+        'region: $region, '
+        'route: $route, '
+        'extraDeposit: $extraDeposit, '
+        'extraFacility: $extraFacility)';
   }
-
 }

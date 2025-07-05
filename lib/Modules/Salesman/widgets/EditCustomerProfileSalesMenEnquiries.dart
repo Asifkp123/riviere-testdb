@@ -146,7 +146,7 @@ class EditCustomerProfileScreenSales extends StatelessWidget {
               SizedBox(height: 15),
               Container(
                 padding: const EdgeInsets.symmetric(),
-                child: Consumer<CustomerdetailscreenProvider>(
+                child: Consumer<CustomerDetailsProvider>(
                     builder: (context, value, child) {
                   return Column(
                     children: [
@@ -256,7 +256,7 @@ class EditCustomerProfileScreenSales extends StatelessWidget {
                   );
                 }),
               ),
-              Consumer<CustomerdetailscreenProvider>(
+              Consumer<CustomerDetailsProvider>(
                   builder: (context, value, child) {
                 return value.currentIndexCustomer == 0
                     ? EditCustomerResidence_Screen_SalseMen()

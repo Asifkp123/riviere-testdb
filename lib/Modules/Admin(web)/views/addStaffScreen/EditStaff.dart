@@ -1,4 +1,7 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:multi_select_flutter/chip_display/multi_select_chip_display.dart';
 import 'package:multi_select_flutter/dialog/multi_select_dialog_field.dart';
@@ -98,22 +101,33 @@ class StaffEditPage extends StatelessWidget {
                                     ),
                                   )
                                 : staffImage.isNotEmpty
-                                    ? ClipRRect(
-                                        borderRadius: BorderRadius.circular(30),
-                                        child: Image.network(
-                                          "https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/$staffImage",
-                                          width: 120,
-                                          height: 120,
-                                          fit: BoxFit.cover,
-                                          errorBuilder:
-                                              (context, error, stackTrace) =>
-                                                  Icon(
-                                            Icons.person,
-                                            size: 55,
-                                            color: greyEAED,
-                                          ),
-                                        ),
-                                      )
+                                    ? Image.memory(
+                              base64Decode(staffImage),
+                              width: 120,
+                              height: 120,
+                              fit: BoxFit.cover,
+                              errorBuilder: (context, error, stackTrace) => Icon(
+                                Icons.person,
+                                size: 55,
+                                color: greyEAED,
+                              ),
+                            )
+                            // ClipRRect(
+                            //             borderRadius: BorderRadius.circular(30),
+                            //             child: Image.network(
+                            //               "https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/$staffImage",
+                            //               width: 120,
+                            //               height: 120,
+                            //               fit: BoxFit.cover,
+                            //               errorBuilder:
+                            //                   (context, error, stackTrace) =>
+                            //                       Icon(
+                            //                 Icons.person,
+                            //                 size: 55,
+                            //                 color: greyEAED,
+                            //               ),
+                            //             ),
+                            //           )
                                     : Icon(
                                         Icons.person,
                                         size: 55,
@@ -355,87 +369,77 @@ class StaffEditPage extends StatelessWidget {
                                     height: 59,
                                     width: 500,
                                     margin: EdgeInsets.symmetric(horizontal: 4),
-                                    padding: EdgeInsets.symmetric(
-                                        vertical: 3, horizontal: 3),
+                                    padding: EdgeInsets.symmetric(vertical: 3, horizontal: 3),
                                     decoration: BoxDecoration(
                                       color: Colors.white,
                                       borderRadius: BorderRadius.circular(14),
                                     ),
                                     child: Consumer<AdminProvider>(
-                                      builder:
-                                          (context, databaseProvider, child) {
+                                      builder: (context, databaseProvider, child) {
                                         return Consumer<AdminProvider>(
-                                          builder:
-                                              (context, adminProvider, child) {
+                                          builder: (context, adminProvider, child) {
                                             // Filter routes based on selected region
-                                            List<String> filteredRoutes =
-                                                databaseProvider
-                                                    .routeDetailsList
-                                                    .where((route) =>
-                                                        route.region ==
-                                                        adminProvider
-                                                            .selectedRegion)
-                                                    .map((route) =>
-                                                        route.routeNo)
-                                                    .toList();
+                                            List<String> filteredRoutes = databaseProvider.routeDetailsList
+                                                .where((route) => route.region == adminProvider.selectedRegion)
+                                                .map((route) => route.routeNo)
+                                                .toList();
 
-                                            return Container(
-                                              width: 500,
-                                              decoration: BoxDecoration(
-                                                color: Colors.white,
-                                                borderRadius:
-                                                    BorderRadius.circular(14),
-                                              ),
-                                              child: Padding(
-                                                padding:
-                                                    const EdgeInsets.symmetric(
-                                                        vertical: 4),
-                                                child: MultiSelectDialogField(
-                                                  items: filteredRoutes
-                                                      .map((routeNo) =>
-                                                          MultiSelectItem<
-                                                                  String>(
-                                                              routeNo, routeNo))
-                                                      .toList(),
-                                                  initialValue: adminProvider
-                                                      .selectedRoutes,
-                                                  title: Text("Select Routes"),
-                                                  buttonText: Text(
-                                                    adminProvider.selectedRoutes
-                                                            .isNotEmpty
-                                                        ? adminProvider
-                                                            .selectedRoutes
-                                                            .join(", ")
-                                                        : "Select Routes",
-                                                    style: TextStyle(
-                                                        color: Colors.black,
-                                                        fontSize: 16),
-                                                    overflow:
-                                                        TextOverflow.ellipsis,
-                                                  ),
-                                                  onConfirm: (values) {
-                                                    adminProvider.updateRoutes(
-                                                        values.cast<String>());
-                                                  },
-                                                  chipDisplay:
-                                                      MultiSelectChipDisplay
-                                                          .none(),
-                                                  decoration: BoxDecoration(),
-                                                  buttonIcon: Icon(
-                                                      Icons
-                                                          .keyboard_arrow_down_sharp,
-                                                      color: Colors.black),
-                                                  dialogWidth:
-                                                      MediaQuery.of(context)
-                                                              .size
-                                                              .width *
-                                                          0.3,
-                                                  dialogHeight:
-                                                      MediaQuery.of(context)
-                                                              .size
-                                                              .height *
-                                                          0.3,
+                                            final jobRole = adminProvider.selectedJobRole.toLowerCase();
+
+                                            final isSingleRoute =
+                                                jobRole == 'driver' || jobRole == 'salesman';
+
+                                            return Padding(
+                                              padding: const EdgeInsets.symmetric(vertical: 4),
+                                              child: isSingleRoute
+                                                  ? DropdownButtonFormField<String>(
+                                                value: adminProvider.selectedRoutes.isNotEmpty
+                                                    ? adminProvider.selectedRoutes.first
+                                                    : null,
+                                                decoration: InputDecoration(
+                                                  border: InputBorder.none,
+                                                  contentPadding: EdgeInsets.symmetric(horizontal: 10),
                                                 ),
+                                                hint: Text("Select Route",
+                                                    style: TextStyle(color: Colors.black, fontSize: 16)),
+                                                items: filteredRoutes.map((routeNo) {
+                                                  return DropdownMenuItem<String>(
+                                                    value: routeNo,
+                                                    child: Text(routeNo),
+                                                  );
+                                                }).toList(),
+                                                onChanged: (selected) {
+                                                  if (selected != null) {
+                                                    adminProvider.updateRoutes([selected]);
+                                                  }
+                                                },
+                                                icon: Icon(Icons.keyboard_arrow_down_sharp,
+                                                    color: Colors.black),
+                                              )
+                                                  : MultiSelectDialogField(
+                                                items: filteredRoutes
+                                                    .map((routeNo) =>
+                                                    MultiSelectItem<String>(routeNo, routeNo))
+                                                    .toList(),
+                                                initialValue: adminProvider.selectedRoutes,
+                                                title: Text("Select Routes"),
+                                                buttonText: Text(
+                                                  adminProvider.selectedRoutes.isNotEmpty
+                                                      ? adminProvider.selectedRoutes.join(", ")
+                                                      : "Select Routes",
+                                                  style: TextStyle(
+                                                      color: Colors.black, fontSize: 16),
+                                                  overflow: TextOverflow.ellipsis,
+                                                ),
+                                                onConfirm: (values) {
+                                                  adminProvider.updateRoutes(values.cast<String>());
+                                                },
+                                                chipDisplay: MultiSelectChipDisplay.none(),
+                                                decoration: BoxDecoration(),
+                                                buttonIcon: Icon(Icons.keyboard_arrow_down_sharp,
+                                                    color: Colors.black),
+                                                dialogWidth: MediaQuery.of(context).size.width * 0.3,
+                                                dialogHeight: MediaQuery.of(context).size.height * 0.3,
                                               ),
                                             );
                                           },
@@ -443,6 +447,7 @@ class StaffEditPage extends StatelessWidget {
                                       },
                                     ),
                                   ),
+
                                 ],
                               ),
                             ),
@@ -473,12 +478,80 @@ class StaffEditPage extends StatelessWidget {
                         Row(
                           children: [
                             Expanded(
-                              child: buildTextFieldAddStaff(
-                                'Phone Number',
-                                'Enter phone number',
-                                staffValue.staffPhoneNumberController,
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Padding(
+                                    padding: const EdgeInsets.only(left: 8.0),
+                                    child: RichText(
+                                      text: TextSpan(
+                                        children: [
+                                          TextSpan(
+                                            text: "Phone Number",
+                                            style: TextStyle(
+                                              fontSize: 12,
+                                              color: Colors.grey[600],
+                                            ),
+                                          ),
+                                          TextSpan(
+                                            text: '*',
+                                            style: TextStyle(
+                                              fontSize: 12,
+                                              color: Colors.red,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                  SizedBox(height: 4),
+                                  Container(
+                                    margin: EdgeInsets.symmetric(horizontal: 4),
+                                    padding: EdgeInsets.all(8),
+                                    decoration: BoxDecoration(
+                                      color: Colors.white,
+                                      borderRadius: BorderRadius.circular(14),
+                                    ),
+                                    child: TextFormField(
+                                      inputFormatters: [
+                                        FilteringTextInputFormatter.digitsOnly,
+                                        LengthLimitingTextInputFormatter(15)
+                                      ],
+                                      controller: staffValue.staffPhoneNumberController,
+                                      keyboardType:  TextInputType.number, // Integer mode uses number keyboard
+                                      decoration: InputDecoration(
+                                        contentPadding: EdgeInsets.only(left: 0),
+                                        hintText: "Enter phone number",
+                                        border: OutlineInputBorder(borderSide: BorderSide.none),
+                                      ),
+                                      autovalidateMode: AutovalidateMode.onUserInteraction, // Validate while typing
+                                      validator: (value) {
+                                        if (value == null || value.isEmpty) {
+                                          return 'Please enter mobile number';
+                                        }
+                                        if (value.length < 7) {
+                                          return 'Mobile number must be at least 7 digits';
+                                        }
+                                        if (value.length > 15) {
+                                          return 'Mobile number cannot exceed 15 digits';
+                                        }
+                                        if (!RegExp(r'^[0-9]+$').hasMatch(value)) {
+                                          return 'Please enter a valid number';
+                                        }
+                                        return null;
+                                      },
+                                    ),
+                                  ),
+                                ],
                               ),
                             ),
+                            // Expanded(
+                            //   child: buildTextFieldAddStaff(
+                            //     'Phone Number',
+                            //     'Enter phone number',
+                            //     staffValue.staffPhoneNumberController,
+                            //   ),
+                            // ),
                             const SizedBox(width: 35),
 
                             // Radio Button with Label
@@ -579,12 +652,80 @@ class StaffEditPage extends StatelessWidget {
                         Row(
                           children: [
                             Expanded(
-                              child: buildTextFieldAddStaff(
-                                'Whatsapp Number',
-                                'Enter whatsapp number',
-                                staffValue.staffWhatsappController,
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Padding(
+                                    padding: const EdgeInsets.only(left: 8.0),
+                                    child: RichText(
+                                      text: TextSpan(
+                                        children: [
+                                          TextSpan(
+                                            text: "Whatsapp Number",
+                                            style: TextStyle(
+                                              fontSize: 12,
+                                              color: Colors.grey[600],
+                                            ),
+                                          ),
+                                          TextSpan(
+                                            text: '*',
+                                            style: TextStyle(
+                                              fontSize: 12,
+                                              color: Colors.red,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                  SizedBox(height: 4),
+                                  Container(
+                                    margin: EdgeInsets.symmetric(horizontal: 4),
+                                    padding: EdgeInsets.all(8),
+                                    decoration: BoxDecoration(
+                                      color: Colors.white,
+                                      borderRadius: BorderRadius.circular(14),
+                                    ),
+                                    child: TextFormField(
+                                      inputFormatters: [
+                                        FilteringTextInputFormatter.digitsOnly,
+                                        LengthLimitingTextInputFormatter(15)
+                                      ],
+                                      controller: staffValue.staffWhatsappController,
+                                      keyboardType:  TextInputType.number, // Integer mode uses number keyboard
+                                      decoration: InputDecoration(
+                                        contentPadding: EdgeInsets.only(left: 0),
+                                        hintText: "Enter whatsapp number",
+                                        border: OutlineInputBorder(borderSide: BorderSide.none),
+                                      ),
+                                      autovalidateMode: AutovalidateMode.onUserInteraction, // Validate while typing
+                                      validator: (value) {
+                                        if (value == null || value.isEmpty) {
+                                          return 'Please enter mobile number';
+                                        }
+                                        if (value.length < 7) {
+                                          return 'Mobile number must be at least 7 digits';
+                                        }
+                                        if (value.length > 15) {
+                                          return 'Mobile number cannot exceed 15 digits';
+                                        }
+                                        if (!RegExp(r'^[0-9]+$').hasMatch(value)) {
+                                          return 'Please enter a valid number';
+                                        }
+                                        return null;
+                                      },
+                                    ),
+                                  ),
+                                ],
                               ),
                             ),
+                            // Expanded(
+                            //   child: buildTextFieldAddStaff(
+                            //     'Whatsapp Number',
+                            //     'Enter whatsapp number',
+                            //     staffValue.staffWhatsappController,
+                            //   ),
+                            // ),
                             SizedBox(width: 16),
                             Expanded(child: SizedBox()),
                           ],
@@ -635,7 +776,7 @@ class StaffEditPage extends StatelessWidget {
                                     staffValue.editStaffDetails(
                                         context, staffId);
                                     callNextReplacement(
-                                        HomeScreenForAdmin(), context);
+                                        HomeScreenForAdmin(addedByName: '',addedByPhone:'' ,addedById: '',), context);
                                   }
                                 },
                               ),

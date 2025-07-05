@@ -19,6 +19,9 @@
 //
 //       );
 // }
+
+import 'package:flutter/cupertino.dart';
+
 class ProductModel {
   String productId;
   String productImage;
@@ -44,5 +47,125 @@ class ProductModel {
       this.offerPrice,
       this.offPrice,
       this.region,
+      );
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+          other is ProductModel && runtimeType == other.runtimeType && productId == other.productId;
+
+  @override
+  int get hashCode => productId.hashCode;
+}
+
+class ExistingProductModel {
+  String productId;
+  String productImage;
+  String productName;
+  double price;
+  int salesCount;
+  bool isSelected;
+  String plans;
+  String productCategory;
+  double offerPrice;
+  double offPrice;
+  String region;
+  TextEditingController productSaleQuantity;
+  TextEditingController productFacilityQuantity;
+  ExistingProductModel(
+      this.productId,
+      this.productImage,
+      this.productName,
+      this.price,
+      this.salesCount,
+      this.isSelected,
+      this.plans,
+      this.productCategory,
+      this.offerPrice,
+      this.offPrice,
+      this.region,
+      this.productSaleQuantity,
+      this.productFacilityQuantity,
+      );
+}
+
+
+class SerialNumberModel {
+  final String serialNumber;
+  final String productId;
+  final String productName;
+  final String productImage;
+  final String productCategory;
+  final DateTime addedTime;
+  final String addedByName;
+  final String addedByRegion;
+  final String? phoneNumber;
+  final String? route;
+  final String? routeId;
+
+  SerialNumberModel({
+    required this.serialNumber,
+    required this.productId,
+    required this.productName,
+    required this.productImage,
+    required this.productCategory,
+    required this.addedTime,
+    required this.addedByName,
+    required this.addedByRegion,
+    this.phoneNumber,
+    this.route,
+    this.routeId,
+  });
+
+
+  Map<String, dynamic> toFirebaseMap(String userId, String regionId, String jobRole) {
+    String docId = DateTime.now().millisecondsSinceEpoch.toString();
+    return {
+      'SERIAL_NUMBER': serialNumber,
+      'ADDED_TIME': addedTime,
+      'ADDED_BY_ID': userId,
+      'ADDED_BY_NAME': addedByName,
+      'ADDED_BY_TYPE': jobRole,
+      'PRODUCT_ID': productId,
+      'PRODUCT_NAME': productName,
+      'PRODUCT_IMAGE': productImage,
+      'PRODUCT_CATEGORY_NAME': productCategory,
+      'ADDED_BY_REGION': addedByRegion,
+      'ADDED_BY_REGION_ID': regionId,
+      'ADDED_BY_PHONE_NUMBER': phoneNumber ?? '',
+      'ADDED_BY_ROUTE': route ?? '',
+      'ADDED_BY_ROUTE_ID': routeId ?? '',
+      'DOC_ID': docId,
+
+    };
+  }
+}
+
+class ProductStockModel {
+  String productId;
+  String productName;
+  String categoryId;
+  String categoryName;
+  int stockCount;
+
+  ProductStockModel(
+      this.productId,
+      this.productName,
+      this.categoryId,
+      this.categoryName,
+      this.stockCount,
+      );
+}
+
+
+class SalesExecutiveDetailModel {
+  String staffId;
+  String staffName;
+  String staffPhone;
+
+  SalesExecutiveDetailModel(
+      this.staffId,
+      this.staffName,
+      this.staffPhone,
       );
 }

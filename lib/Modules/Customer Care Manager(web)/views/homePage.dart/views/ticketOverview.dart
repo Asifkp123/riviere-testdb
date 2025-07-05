@@ -263,7 +263,7 @@ class Ticketoverview extends StatelessWidget {
                 ),
                 InkWell(
                   onTap: () =>
-                      callNext( ExistingCustomerManager(cusID: "",), context),
+                      callNext( ExistingCustomerManager(cusID: "",region: "",), context),
                   child: const CategoryContainer(
                     completedVisibility: false,
                     iconColor: Color(0xFFB11F9F),

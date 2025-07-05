@@ -11,8 +11,11 @@ import 'package:riviere/Modules/Salesman/controllers/salesManProvider.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
+import '../../../../../models/customerDetailsModel.dart';
+
 class ShowAddOtherProductDialoge extends StatelessWidget {
-  const ShowAddOtherProductDialoge({super.key});
+  CustomerDetailsModel customerData;
+   ShowAddOtherProductDialoge({super.key,required this.customerData});
 
   @override
   Widget build(BuildContext context) {
@@ -56,10 +59,13 @@ class ShowAddOtherProductDialoge extends StatelessWidget {
                           return InkWell(
                             onTap: () {
                               if(item.isSelected){
-                                salesmanPro.unselectPetBottlesAndTissue(item.productName);
+                                salesmanPro.unselectPetBottlesAndTissue(item.productId);
                               }else{
-                                salesmanPro.selectPetBottlesAndTissue(item.productName);
+                                salesmanPro.selectPetBottlesAndTissue(item.productId);
+                                Navigator.pop(context);
                               }
+                              salesmanPro.salesDetailsGrandTotalSum(customerData);
+
                             },
                             child: Container(
                                 padding: const EdgeInsets.symmetric(
@@ -108,25 +114,26 @@ class ShowAddOtherProductDialoge extends StatelessWidget {
                         });
                   }
               ),
-
-              Consumer<SalesManProvider>(
-                  builder: (context56, salesmanPro,child) {
-                return Padding(
-                  padding: const EdgeInsets.symmetric(
-                      horizontal: 16.0, vertical: 10),
-                  child: PrimaryButton_Widget(
-                    width: double.maxFinite,
-                    text: "Continue",
-                    onPressed: (salesmanPro.petBottlesWithTissueList.any((e)=>e.isSelected))
-                        ? () {
-                            Navigator.pop(context);
-                          }
-                        : () {},
-
-                    // Disable button if nothing is selected
-                  ),
-                );
-              }),
+              sizedBoxHT15,
+              // Consumer<SalesManProvider>(
+              //     builder: (context56, salesmanPro,child) {
+              //   return Padding(
+              //     padding: const EdgeInsets.symmetric(
+              //         horizontal: 16.0, vertical: 10),
+              //     child: PrimaryButton_Widget(
+              //       width: double.maxFinite,
+              //       text: "Continue",
+              //       onPressed: (salesmanPro.petBottlesWithTissueList.any((e)=>e.isSelected))
+              //           ? () {
+              //         salesmanPro.salesDetailsGrandTotalSum(customerData);
+              //               Navigator.pop(context);
+              //             }
+              //           : () {},
+              //
+              //       // Disable button if nothing is selected
+              //     ),
+              //   );
+              // }),
 
               // Accessories Section
               // Padding(
@@ -222,11 +229,17 @@ class ShowAddOtherProductDialoge extends StatelessWidget {
         Positioned(
             top: 0,
             right: 0,
-            child: IconButton(
-                onPressed: () {
-                  Navigator.pop(context);
-                },
-                icon: Icon(Icons.close)))
+            child:  Consumer<SalesManProvider>(
+                builder: (context56, salesmanPro,child) {
+                return IconButton(
+                    onPressed: () {
+                      salesmanPro.clearProducts();
+                      Navigator.pop(context);
+                      salesmanPro.salesDetailsGrandTotalSum(customerData);
+                    },
+                    icon: const Icon(Icons.close));
+              }
+            ))
       ],
     );
   }
@@ -249,115 +262,138 @@ class ShowAddOtherProductDialogeForAddAccessories extends StatelessWidget {
               color: whiteF7F7,
               borderRadius: BorderRadius.circular(20.0),
             ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                sizedBoxHT8,
-                Padding(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                  child: Align(
-                    alignment: Alignment.centerLeft,
-                    child: Text_Widget(
-                      text: 'Accessories',
-                      fontSize: font12,
-                      color: grey5454,
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  sizedBoxHT8,
+                  Padding(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: Text_Widget(
+                        text: 'Accessories',
+                        fontSize: font12,
+                        color: grey5454,
+                      ),
                     ),
                   ),
-                ),
-                Consumer2<SalesExecutiveProvider,SalesManProvider>(
-                  builder: (context33,salesExPro,salesmanPro,child) {
-                    return ListView.builder(
-                        physics: const NeverScrollableScrollPhysics(),
-                        itemCount: salesExPro.extraAgreementAccessoriesList.length,
-                        shrinkWrap: true,
-                        itemBuilder: (BuildContext context25, int index) {
-                          var item =salesExPro.extraAgreementAccessoriesList[index];
-                          return InkWell(
-                            onTap: () {
-                              if(item.isSelected){
-                                salesExPro.unselectAccessories(item.productName,salesExPro.extraAgreementAccessoriesList);
-                              }else{
-                                salesExPro.selectAccessories(item.productName,salesExPro.extraAgreementAccessoriesList);
-                              }
-                              salesmanPro.extraGrandTotal();
-                            },
-                            child: Container(
-                                padding: const EdgeInsets.symmetric(
-                                    vertical: 10, horizontal: 10),
-                                margin: const EdgeInsets.symmetric(
-                                    horizontal: 16, vertical: 5),
-                                width: width / 1.1,
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(15),
-                                  color: item.isSelected ? blueF3FF : whiteFFFF,
-                                  border: item.isSelected
-                                      ? Border.all(color: blue3F9D, width: 1)
-                                      : null,
-                                ),
-                                child: Row(
-                                  children: [
-                                    Container(
-                                        height: height / 19,
-                                        width: width / 8,
-                                        margin: const EdgeInsets.only(right: 10),
-                                        padding: const EdgeInsets.all(6),
-                                        decoration: BoxDecoration(
-                                          borderRadius: BorderRadius.circular(10),
-                                          boxShadow: const [
-                                            BoxShadow(
-                                              color: grey0D0D,
-                                              blurRadius: 1,
-                                              spreadRadius: 1,
-                                            ),
-                                          ],
-                                          color: whiteFFFF,
+                  Consumer2<SalesExecutiveProvider,SalesManProvider>(
+                    builder: (context33,salesExPro,salesmanPro,child) {
+                      return ListView.builder(
+                          physics: const NeverScrollableScrollPhysics(),
+                          itemCount: salesExPro.extraAgreementAccessoriesList.length,
+                          shrinkWrap: true,
+                          itemBuilder: (BuildContext context25, int index) {
+                            var item =salesExPro.extraAgreementAccessoriesList[index];
+                            return InkWell(
+                              onTap: () {
+                                if(item.isSelected){
+                                  salesExPro.unselectAccessories(item.productName,salesExPro.extraAgreementAccessoriesList);
+                                }else{
+                                  salesExPro.selectAccessories(item.productName,salesExPro.extraAgreementAccessoriesList);
+                                  bool hasQRProducts = salesExPro.checkForQRRequiredProducts(salesExPro.extraAgreementAccessoriesList);
+                                  if (hasQRProducts) {
+                                    print("inserrted to .......... ");
+                                    salesExPro.startQRScanningProcess(salesExPro.extraAgreementAccessoriesList);
+                                    Future.delayed(Duration(milliseconds: 100), () {
+                                      salesExPro.showQRDialog(context,salesExPro.extraAgreementAccessoriesList).then((_) {
+                                      });
+                                    });
+                                    Navigator.pop(context);
+                                  } else {
+                                    Navigator.pop(context);
+                                  }
+
+                                }
+                                salesmanPro.extraGrandTotal();
+                              },
+                              child: Container(
+                                  padding: const EdgeInsets.symmetric(
+                                      vertical: 10, horizontal: 10),
+                                  margin: const EdgeInsets.symmetric(
+                                      horizontal: 16, vertical: 5),
+                                  width: width / 1.1,
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(15),
+                                    color: item.isSelected ? blueF3FF : whiteFFFF,
+                                    border: item.isSelected
+                                        ? Border.all(color: blue3F9D, width: 1)
+                                        : null,
+                                  ),
+                                  child: Row(
+                                    children: [
+                                      Container(
+                                          height: height / 19,
+                                          width: width / 8,
+                                          margin: const EdgeInsets.only(right: 10),
+                                          padding: const EdgeInsets.all(6),
+                                          decoration: BoxDecoration(
+                                            borderRadius: BorderRadius.circular(10),
+                                            boxShadow: const [
+                                              BoxShadow(
+                                                color: grey0D0D,
+                                                blurRadius: 1,
+                                                spreadRadius: 1,
+                                              ),
+                                            ],
+                                            color: whiteFFFF,
+                                          ),
+                                          child: Image.network(item.productImage)),
+                                      Expanded(
+                                        child: Text_Widget(
+                                          text: item.productName,
+                                          fontSize: font12,
                                         ),
-                                        child: Image.network(item.productImage)),
-                                    Text_Widget(
-                                      text: item.productName,
-                                      fontSize: font12,
-                                    ),
-                                    Spacer(),
-                                    Text_Widget(
-                                      text: '${item.price} AED',
-                                      fontSize: font12,
-                                    )
-                                  ],
-                                )),
-                          );
-                        });
-                  }
-                ),
-                Consumer<SalesExecutiveProvider>(
-                    builder: (context33, salesExPro, child) {
-                  return Padding(
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 16.0, vertical: 10),
-                    child: PrimaryButton_Widget(
-                      width: double.maxFinite,
-                      text: "Continue",
-                      onPressed: (salesExPro.accessoriesList.any((e)=>e.isSelected))
-                          ? () {
-                              // saleValue.clearSelections();
-                              Navigator.pop(context);
-                            }
-                          : () {}, // Disable button if nothing is selected
-                    ),
-                  );
-                }),
-              ],
+                                      ),
+                                      // Spacer(),
+                                      Text_Widget(
+                                        text: '${item.price} AED',
+                                        fontSize: font12,
+                                      )
+                                    ],
+                                  )),
+                            );
+                          });
+                    }
+                  ),
+                  sizedBoxHT15,
+                  // Consumer<SalesExecutiveProvider>(
+                  //     builder: (context33, salesExPro, child) {
+                  //   return Padding(
+                  //     padding: const EdgeInsets.symmetric(
+                  //         horizontal: 16.0, vertical: 10),
+                  //     child: PrimaryButton_Widget(
+                  //       width: double.maxFinite,
+                  //       text: "Continue",
+                  //       onPressed: (salesExPro.accessoriesList.any((e)=>e.isSelected))
+                  //           ? () {
+                  //               // saleValue.clearSelections();
+                  //               Navigator.pop(context);
+                  //             }
+                  //           : () {}, // Disable button if nothing is selected
+                  //     ),
+                  //   );
+                  // }),
+                ],
+              ),
             ),
           );
         }),
         Positioned(
             top: 0,
             right: 0,
-            child: IconButton(
-                onPressed: () {
-                  Navigator.pop(context);
-                },
-                icon: Icon(Icons.close)))
+            child: Consumer<SalesExecutiveProvider>(
+                builder: (context33,salesExPro,child) {
+                return IconButton(
+                    onPressed: () {
+                      salesExPro.clearExtraAgreements();
+                      Navigator.pop(context);
+                    },
+                    icon: Icon(Icons.close));
+              }
+            ))
       ],
     );
   }

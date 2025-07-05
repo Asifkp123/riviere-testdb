@@ -207,7 +207,7 @@ class SubserviceAgreementLost extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text_Widget(
-                    text: 'Total Amount',
+                    text: 'Lost Charge',
                     fontSize: font14,
                     fontweight: wt600,
                   ),
@@ -230,9 +230,13 @@ class SubserviceAgreementLost extends StatelessWidget {
               return ListView.builder(
                   shrinkWrap: true,
                   physics: const NeverScrollableScrollPhysics(),
-                  itemCount:salesmanPro.lostAccessoriesList.length,
+                  itemCount: salesmanPro.lostAccessoriesList
+                      .where((e) => e.productName != "Fresh RiviereTissue")
+                      .length,
                   itemBuilder: (BuildContext context23,int index){
-                    var item = salesmanPro.lostAccessoriesList[index];
+                    var item = salesmanPro.lostAccessoriesList
+                        .where((e) => e.productName != "Fresh RiviereTissue")
+                        .toList()[index];
                     return Container(
                       margin:  const EdgeInsets.symmetric(vertical: 7),
                       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
@@ -392,28 +396,7 @@ class SubserviceAgreementLost extends StatelessWidget {
                   ),
                 ],
               ),
-              sizedBoxHT10,
-              Consumer<SalesManProvider>(
-                  builder: (context34,salesmanPro,child) {
-                    return Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text_Widget(
-                          text: 'Five Gallon - Deposit (${salesmanPro.fiveGallonLostDeposit})',
-                          fontSize: font12,
-                          fontweight: wt400,
-                          color: Colors.black,
-                        ),
-                        Text_Widget(
-                          text: '0 AED',
-                          fontSize: font12,
-                          fontweight: wt400,
-                          color: Colors.black,
-                        ),
-                      ],
-                    );
-                  }
-              ),
+
               sizedBoxHT5,
               Consumer<SalesManProvider>(
                   builder: (context34,salesmanPro,child) {
@@ -472,7 +455,7 @@ class SubserviceAgreementLost extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text_Widget(
-                    text: 'Total Amount ',
+                    text: 'Total Lost Charge ',
                     fontSize: font14,
                     fontweight: wt600,
                   ),

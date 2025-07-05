@@ -1,0 +1,354 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:riviere/Constants/SizedBox.dart';
+import 'package:riviere/Constants/fontSize.dart';
+import 'package:riviere/Constants/fontWeights.dart';
+import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
+import '../../../Models/ComplaintTypeModel.dart';
+import '../Controllers/CustomerCareWebMainProvider.dart';
+
+class ComplaintForm extends StatefulWidget {
+  @override
+  _ComplaintFormState createState() => _ComplaintFormState();
+}
+
+class _ComplaintFormState extends State<ComplaintForm> {
+
+
+  @override
+  Widget build(BuildContext context) {
+    final provider = context.watch<CustomerCareWebMainProvider>();
+
+    if (provider.isLoading) {
+      return const Center(child: CircularProgressIndicator());
+    }
+
+    if (provider.error != null) {
+      return Center(child: Text(provider.error!));
+    }
+
+    return SingleChildScrollView(
+      child: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Render complaint types
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: provider.complaintTypes
+                  .map((type) => _buildSelectableComplaintType(context, type.name,type.id)) // Updated field name
+                  .toList(),
+            ),
+
+            // Render sub-options and metadata-driven UI for the selected complaint
+            if (provider.chosenComplaint != null) // Updated field name
+              ...provider.complaintTypes
+                  .where((type) => type.name == provider.chosenComplaint) // Updated field name
+                  .map((type) {
+                    print(type.name);
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // Render sub-options if available
+                    if (type.subOptions.isNotEmpty) ...[
+                      sizedBoxHT10,
+                      Text_Widget(
+                        text: 'Select ${type.name} Type',
+                        fontSize: font11,
+                        fontweight: wt400,
+                        color: grey5454,
+                      ),
+                      sizedBoxHT10,
+
+                      ...type.subOptions.map((subOption) {
+                        final isSelected = provider.selectedSubOption == subOption;
+
+                        return Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Padding(
+                              padding: const EdgeInsets.only(bottom: 10),
+                              child: _buildSubOption(context, subOption, type.name),
+                            ),
+
+                            if (isSelected &&
+                                type.subOptionDetails.containsKey(subOption) &&
+                                type.subOptionDetails[subOption]!.isNotEmpty) ...[
+                              sizedBoxHT10,
+                              Text_Widget(
+                                text: 'Select ${subOption} Issues',
+                                fontSize: font11,
+                                fontweight: wt400,
+                                color: grey5454,
+                              ),
+                              sizedBoxHT10,
+                              Wrap(
+                                spacing: 10,
+                                runSpacing: 10,
+                                children: type.subOptionDetails[subOption]!.map((detail) {
+                                  return _buildSubOptionDetail(
+                                    context,
+                                    provider.selectedSubOptionDetails[type.name] ?? [],
+                                    detail,
+                                  );
+                                }).toList(),
+                              ),
+                              // ✅ Add spacing below the issue block
+                              SizedBox(height: 20),
+                            ],
+                          ],
+                        );
+                      }),
+
+
+                      // ✅ Add spacing after entire type block
+                      SizedBox(height: 20),
+                    ],
+
+                    // Render bottle count if required
+                    if (type.requiresBottleCount) ...[
+                      sizedBoxHT10,
+                      _buildBottleCountWidget(context),
+                    ],
+
+                    // Render text input if required
+                    if (type.name=="Other") ...[
+                      sizedBoxHT10,
+                      Text_Widget(
+                        text: 'Any additional complaints that do not fit into the above categories.',
+                        fontSize: font11,
+                        fontweight: wt400,
+                        color: grey5454,
+                      ),
+                      sizedBoxHT10,
+                      _buildOtherComplaintTextField(context),
+                    ],
+                  ],
+                );
+              }).toList(),
+          ],
+        ),
+      ),
+    );
+  }
+  // Validation function
+}
+
+
+
+
+// Build selectable complaint type
+Widget _buildSelectableComplaintType(BuildContext context, String complaint,String complaintID) {
+  final provider = context.watch<CustomerCareWebMainProvider>();
+  bool isSelected = provider.chosenComplaint == complaint; // Updated field name
+  bool isSelectedID = provider.chosenComplaintID == complaintID; // Updated field name
+
+  return InkWell(
+    onTap: () {
+        provider.updateComplaintSelection(complaint, !isSelected,complaintID);
+    },
+    child: Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(14),
+        color: whiteFFFF,
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text_Widget(
+            text: complaint,
+            fontSize: font14,
+            fontweight: wt400,
+            color: black1111,
+          ),
+          const SizedBox(width: 8),
+          Container(
+            width: 16,
+            height: 16,
+            decoration: BoxDecoration(
+              border: Border.all(
+                color: blue3F9D,
+                width: 1,
+              ),
+              shape: BoxShape.circle,
+              color: isSelected ? blue3F9D : Colors.transparent,
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
+// Build sub-option widget
+Widget _buildSubOption(BuildContext context, String subOption, String parentComplaint) {
+  final provider = context.watch<CustomerCareWebMainProvider>();
+  bool isSelected = provider.selectedSubOption == subOption;
+
+  return   GestureDetector(
+      onTap: () {
+          provider.updateSubOptionSelection(subOption, parentComplaint, !isSelected);
+      },
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(14),
+          color: whiteFFFF,
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text_Widget(
+              text: subOption,
+              fontSize: font14,
+              fontweight: wt400,
+              color: black1111,
+            ),
+            const SizedBox(width: 8),
+            Container(
+              width: 16,
+              height: 16,
+              decoration: BoxDecoration(
+                border: Border.all(
+                  color: blue3F9D,
+                  width: 1,
+                ),
+                shape: BoxShape.circle,
+                color: isSelected ? blue3F9D : Colors.transparent,
+              ),
+            ),
+
+          ],
+        ),
+      ));
+}
+
+// Build sub-option detail widget
+Widget _buildSubOptionDetail(BuildContext context, List<String> selectedDetails, String detail) {
+  final provider = context.watch<CustomerCareWebMainProvider>();
+  bool isSelected = selectedDetails.contains(detail);
+
+  return InkWell(
+    onTap: () {
+        provider.updateSubOptionDetailSelection(detail, selectedDetails, !isSelected);
+    },
+    child: Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(14),
+        color: whiteFFFF,
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text_Widget(
+            text: detail,
+            fontSize: font14,
+            fontweight: wt400,
+            color: black1111,
+          ),
+          const SizedBox(width: 8),
+          Container(
+            width: 16,
+            height: 16,
+            decoration: BoxDecoration(
+              border: Border.all(
+                color: blue3F9D,
+                width: 1,
+              ),
+              shape: BoxShape.circle,
+              color: isSelected ? blue3F9D : Colors.transparent,
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
+// Build bottle count widget
+Widget _buildBottleCountWidget(BuildContext context) {
+  final provider = context.watch<CustomerCareWebMainProvider>();
+
+  return Container(
+    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+    decoration: BoxDecoration(
+      color: whiteFFFF,
+      borderRadius: BorderRadius.circular(8),
+    ),
+    child: Row(
+      children: [
+        Text_Widget(
+          text: 'Bottle Quantity', // Updated label for clarity
+          fontSize: font14,
+          fontweight: wt400,
+          color: black1111,
+        ),
+        const Spacer(),
+        GestureDetector(
+          onTap: () {
+              provider.updateBottleQuantity(provider.bottleQuantity - 1); // Updated method and getter
+          },
+          child: Container(
+            height: 30,
+            width: 30,
+            decoration: const BoxDecoration(
+              color: blueF3FF,
+              shape: BoxShape.circle,
+            ),
+            child: const Icon(Icons.remove, size: 20),
+          ),
+        ),
+        const SizedBox(width: 8),
+        Text_Widget(
+          text: '${provider.bottleQuantity}', // Updated getter
+          fontSize: font17,
+          fontweight: wt400,
+          color: black1111,
+        ),
+        const SizedBox(width: 8),
+        GestureDetector(
+          onTap: () {
+              provider.updateBottleQuantity(provider.bottleQuantity + 1); // Updated method and getter
+          },
+          child: Container(
+            height: 30,
+            width: 30,
+            decoration: const BoxDecoration(
+              color: blueF3FF,
+              shape: BoxShape.circle,
+            ),
+            child: const Icon(Icons.add),
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
+// Build text input widget for "Other"
+Widget _buildOtherComplaintTextField(BuildContext context) {
+  final provider = context.watch<CustomerCareWebMainProvider>();
+
+  return TextField(
+    controller:provider.otherComplaintController,
+    decoration: InputDecoration(
+      hintText: 'Enter additional complaints',
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(8),
+      ),
+      filled: true,
+      fillColor: whiteFFFF,
+    ),
+    maxLines: 3,
+    onChanged: (value) {
+      provider.updateOtherComplaintText(value);
+    },
+  );
+}

@@ -11,7 +11,8 @@ class PendingOrdersList extends StatelessWidget {
   String addedById;
   String addedByName;
   String addedByPhone;
-  PendingOrdersList({super.key,required this.addedById,required this.addedByName,required this.addedByPhone});
+  String userDesignation;
+  PendingOrdersList({super.key,required this.addedById,required this.addedByName,required this.addedByPhone,required this.userDesignation});
   @override
   Widget build(BuildContext context) {
     return Consumer<SalesManProvider>(
@@ -20,11 +21,11 @@ class PendingOrdersList extends StatelessWidget {
             physics: const NeverScrollableScrollPhysics(),
             shrinkWrap: true,
             itemBuilder: (context, index) => PendingOrderDetailCard_PhoneOrder(
-              customerName: salesmanPro.saleManPhoneOrdersList[index].customerName,
+              customerName: salesmanPro.filterSaleManPhoneOrdersList[index].customerName,
               addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,
-              customerData: salesmanPro.saleManPhoneOrdersList[index],),
+              customerData: salesmanPro.filterSaleManPhoneOrdersList[index], userDesignation: userDesignation,),
             separatorBuilder: (context, index) => sizedBoxHT10,
-            itemCount:salesmanPro.saleManPhoneOrdersList.length
+            itemCount:salesmanPro.filterSaleManPhoneOrdersList.length
         );
       }
     );

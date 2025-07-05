@@ -21,80 +21,67 @@ class CustomerSearchBarForSalesManagerCustomers extends StatefulWidget {
   final Color? iconColor;
   final Color? borderColor;
   final double? borderRadius;
+  final Function(String)? onSearchChanged;
+  final TextEditingController controller; // Add controller as a parameter
 
   const CustomerSearchBarForSalesManagerCustomers({
     Key? key,
     required this.customersList,
     required this.onCustomerSelected,
     required this.label,
+    required this.controller, // Require controller
     this.textColor,
     this.length,
     this.boxHeight,
     this.iconColor,
     this.borderColor,
     this.borderRadius,
+    this.onSearchChanged,
   }) : super(key: key);
 
   @override
-  State<CustomerSearchBarForSalesManagerCustomers> createState() => _CustomerSearchBarForSalesManagerCustomersState();
+  State<CustomerSearchBarForSalesManagerCustomers> createState() =>
+      _CustomerSearchBarForSalesManagerCustomersState();
 }
 
-class _CustomerSearchBarForSalesManagerCustomersState extends State<CustomerSearchBarForSalesManagerCustomers> {
-  final TextEditingController _controller = TextEditingController();
-  List<CustomerDetailsSalesManager> _filteredCustomers = [];
+class _CustomerSearchBarForSalesManagerCustomersState
+    extends State<CustomerSearchBarForSalesManagerCustomers> {
   final FocusNode _focusNode = FocusNode();
   bool _showSuggestions = false;
 
   @override
   void initState() {
     super.initState();
-    _controller.addListener(_onSearchChanged);
+    widget.controller.addListener(_onSearchChanged);
   }
 
   @override
   void dispose() {
-    _controller.removeListener(_onSearchChanged);
-    _controller.dispose();
+    widget.controller.removeListener(_onSearchChanged);
     _focusNode.dispose();
     super.dispose();
   }
 
   void _onSearchChanged() {
-    if (_controller.text.isEmpty) {
-      setState(() {
-        _filteredCustomers = [];
-        _showSuggestions = false;
-      });
-      return;
-    }
-
-    final query = _controller.text.toLowerCase();
-    final results = widget.customersList.where((customer) {
-
-      return (customer.customerName?.toLowerCase().contains(query) ?? false) ||
-          (customer.customerMobileNumber?.toLowerCase().contains(query) ?? false) ||
-          (customer.customerBuildingName?.toLowerCase().contains(query) ?? false) ||
-          (customer.customerEmail?.toLowerCase().contains(query) ?? false) ||
-          (customer.customerLocation?.toLowerCase().contains(query) ?? false);
-    }).toList();
-
+    final query = widget.controller.text.trim();
+    widget.onSearchChanged?.call(query);
     setState(() {
-      _filteredCustomers = results;
-      _showSuggestions = true;
+      _showSuggestions = query.isNotEmpty;
     });
   }
 
   void _clearSearch() {
+    widget.controller.clear();
+    widget.onSearchChanged?.call('');
     setState(() {
-      _controller.clear();
-      _filteredCustomers = [];
       _showSuggestions = false;
     });
+    _focusNode.unfocus();
   }
 
   void _selectCustomer(CustomerDetailsSalesManager customer) {
     widget.onCustomerSelected(customer);
-    _controller.text = customer.customerName ?? '';
+    widget.controller.text = customer.customerName ?? '';
     setState(() {
       _showSuggestions = false;
     });
@@ -112,7 +99,7 @@ class _CustomerSearchBarForSalesManagerCustomersState extends State<CustomerSear
           height: widget.boxHeight ?? 50,
           width: widget.length ?? width,
           child: TextField(
-            controller: _controller,
+            controller: widget.controller, // Use the passed controller
             focusNode: _focusNode,
             decoration: InputDecoration(
               contentPadding: const EdgeInsets.only(bottom: 11),
@@ -130,43 +117,36 @@ class _CustomerSearchBarForSalesManagerCustomersState extends State<CustomerSear
                 Icons.search,
                 color: widget.iconColor ?? black0000,
               ),
-              suffixIcon: _controller.text.isNotEmpty
+              suffixIcon: widget.controller.text.isNotEmpty
                   ? IconButton(
-                  icon: const Icon(Icons.clear),
-                  onPressed:() {
-                    _controller.clear();
-                    FocusScope.of(context).unfocus();
-                  }
+                icon: const Icon(Icons.clear),
+                onPressed: _clearSearch,
               )
                   : null,
               border: OutlineInputBorder(
                 borderSide: BorderSide(
-                  color: widget.borderColor ?? greyDEDEDE,
-                  width: 1.0,
+                  color: widget.borderColor ?? whiteFFFF,
+                  width: 0.5,
                 ),
-                borderRadius: BorderRadius.circular(
-                  (widget.borderRadius ?? 12),
-                ),
+                borderRadius: BorderRadius.circular(widget.borderRadius ?? 12),
               ),
               enabledBorder: OutlineInputBorder(
                 borderSide: BorderSide(
-                  color: widget.borderColor ?? greyDEDEDE,
-                  width: 1.0,
+                  color: widget.borderColor ?? whiteFFFF,
+                  width: 0.5,
                 ),
-                borderRadius: BorderRadius.circular(
-                  (widget.borderRadius ?? 12),
-                ),
+                borderRadius: BorderRadius.circular(widget.borderRadius ?? 12),
               ),
               focusedBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(widget.borderRadius ?? 12),
                 borderSide: BorderSide(
-                  color: widget.borderColor ?? greyDEDEDE,
-                  width: 1,
+                  color: widget.borderColor ?? whiteFFFF,
+                  width: 0.5,
                 ),
               ),
             ),
             onTap: () {
-              if (_controller.text.isNotEmpty) {
+              if (widget.controller.text.isNotEmpty) {
                 setState(() {
                   _showSuggestions = true;
                 });
@@ -174,7 +154,7 @@ class _CustomerSearchBarForSalesManagerCustomersState extends State<CustomerSear
             },
           ),
         ),
-        if (_showSuggestions && _filteredCustomers.isNotEmpty)
+        if (_showSuggestions && widget.customersList.isNotEmpty)
           Container(
             width: widget.length ?? width,
             constraints: const BoxConstraints(maxHeight: 200),
@@ -192,21 +172,17 @@ class _CustomerSearchBarForSalesManagerCustomersState extends State<CustomerSear
             ),
             child: ListView.builder(
               shrinkWrap: true,
-              itemCount: _filteredCustomers.length,
+              itemCount: widget.customersList.length,
               itemBuilder: (context, index) {
-                final customer = _filteredCustomers[index];
+                final customer = widget.customersList[index];
                 return ListTile(
                   title: Text(
                     customer.customerName ?? 'No Name',
-                    style: GoogleFonts.poppins(
-                      fontWeight: FontWeight.w500,
-                    ),
+                    style: GoogleFonts.poppins(fontWeight: FontWeight.w500),
                   ),
                   subtitle: Text(
-                    '${customer.customerMobileNumber } | Route - ${customer.customerRoute}',
-                    style: GoogleFonts.poppins(
-                      fontSize: 12,
-                    ),
+                    '${customer.customerMobileNumber ?? ''} | Route - ${customer.customerRoute ?? ''}',
+                    style: GoogleFonts.poppins(fontSize: 12),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -214,12 +190,35 @@ class _CustomerSearchBarForSalesManagerCustomersState extends State<CustomerSear
                 );
               },
             ),
+          )
+        else if (_showSuggestions)
+          Container(
+            width: widget.length ?? width,
+            constraints: const BoxConstraints(maxHeight: 200),
+            margin: const EdgeInsets.only(top: 4),
+            decoration: BoxDecoration(
+              color: whiteFFFF,
+              borderRadius: BorderRadius.circular(12),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.1),
+                  blurRadius: 10,
+                  offset: const Offset(0, 5),
+                ),
+              ],
+            ),
+            child: const Padding(
+              padding: EdgeInsets.all(8.0),
+              child: Text(
+                "No data found",
+                style: TextStyle(fontSize: 14, color: Colors.grey),
+              ),
+            ),
           ),
       ],
     );
   }
 }
-
 
 // salesExicutive...........
 
@@ -386,7 +385,7 @@ class _SalesExecutiveSearchBarForSalesManagerSalesExecutives extends State<Sales
             },
           ),
         ),
-        if (_showSuggestions && _filteredCustomers.isNotEmpty)
+        if (_showSuggestions)
           Container(
             width: widget.length ?? width,
             constraints: const BoxConstraints(maxHeight: 200),
@@ -402,7 +401,8 @@ class _SalesExecutiveSearchBarForSalesManagerSalesExecutives extends State<Sales
                 ),
               ],
             ),
-            child: ListView.builder(
+            child: _filteredCustomers.isNotEmpty
+                ? ListView.builder(
               shrinkWrap: true,
               itemCount: _filteredCustomers.length,
               itemBuilder: (context, index) {
@@ -415,7 +415,7 @@ class _SalesExecutiveSearchBarForSalesManagerSalesExecutives extends State<Sales
                     ),
                   ),
                   subtitle: Text(
-                    '${customer.staffPhoneNumber } | Route - ${customer.staffRoute.join(",")}',
+                    '${customer.staffPhoneNumber} | Route - ${customer.staffRoute.join(",")}',
                     style: GoogleFonts.poppins(
                       fontSize: 12,
                     ),
@@ -425,8 +425,18 @@ class _SalesExecutiveSearchBarForSalesManagerSalesExecutives extends State<Sales
                   onTap: () => _selectCustomer(customer),
                 );
               },
+            )
+                :
+               const Padding(
+                padding: EdgeInsets.all(8.0),
+                child: Text(
+                  "No data found",
+                  style: TextStyle(fontSize: 14, color: Colors.grey),
+                ),
+              ),
             ),
-          ),
+
+
       ],
     );
   }
@@ -445,6 +455,7 @@ class SalesMenSearchBarForSalesManager extends StatefulWidget {
   final Color? iconColor;
   final Color? borderColor;
   final double? borderRadius;
+  final Function(String)? onSearchChanged;
 
   const SalesMenSearchBarForSalesManager({
     Key? key,
@@ -457,6 +468,7 @@ class SalesMenSearchBarForSalesManager extends StatefulWidget {
     this.iconColor,
     this.borderColor,
     this.borderRadius,
+    this.onSearchChanged,
   }) : super(key: key);
 
   @override
@@ -598,7 +610,7 @@ class _SalesMenSearchBarForSalesManagerState extends State<SalesMenSearchBarForS
             },
           ),
         ),
-        if (_showSuggestions && _filteredSalesMen.isNotEmpty)
+        if (_showSuggestions)
           Container(
             width: widget.length ?? width,
             constraints: const BoxConstraints(maxHeight: 200),
@@ -614,7 +626,8 @@ class _SalesMenSearchBarForSalesManagerState extends State<SalesMenSearchBarForS
                 ),
               ],
             ),
-            child: ListView.builder(
+            child: _filteredSalesMen.isNotEmpty
+                ? ListView.builder(
               shrinkWrap: true,
               itemCount: _filteredSalesMen.length,
               itemBuilder: (context, index) {
@@ -627,7 +640,7 @@ class _SalesMenSearchBarForSalesManagerState extends State<SalesMenSearchBarForS
                     ),
                   ),
                   subtitle: Text(
-                    '${customer.staffPhoneNumber } | Route - ${customer.staffRoute.join(",")}',
+                    '${customer.staffPhoneNumber} | Route - ${customer.staffRoute.join(",")}',
                     style: GoogleFonts.poppins(
                       fontSize: 12,
                     ),
@@ -637,8 +650,20 @@ class _SalesMenSearchBarForSalesManagerState extends State<SalesMenSearchBarForS
                   onTap: () => _selectCustomer(customer),
                 );
               },
+            )
+                : Padding(
+              padding: const EdgeInsets.all(16.0),
+              child: Text(
+                'No data found',
+                style: GoogleFonts.poppins(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w400,
+                  color: Colors.grey,
+                ),
+              ),
             ),
           ),
+
       ],
     );
   }
@@ -872,7 +897,7 @@ class _SalesExecutiveDetailsPageSearchState  extends State<SalesExecutiveDetails
 
 // DriverHome.......Search......
 
-class DriverSearch   extends StatefulWidget {
+class DriverSearch extends StatefulWidget {
   final List<StaffDetailsClass> staffDetailPageListDriver;
   final Function(StaffDetailsClass) onCustomerSelected;
   final String label;
@@ -882,12 +907,14 @@ class DriverSearch   extends StatefulWidget {
   final Color? iconColor;
   final Color? borderColor;
   final double? borderRadius;
+  final TextEditingController controller;
 
   const DriverSearch({
     Key? key,
     required this.staffDetailPageListDriver,
     required this.onCustomerSelected,
     required this.label,
+    required this.controller,
     this.textColor,
     this.length,
     this.boxHeight,
@@ -900,8 +927,7 @@ class DriverSearch   extends StatefulWidget {
   State<DriverSearch> createState() => _DriverSearchState();
 }
 
-class _DriverSearchState   extends State<DriverSearch> {
-  final TextEditingController _controller = TextEditingController();
+class _DriverSearchState extends State<DriverSearch> {
   List<StaffDetailsClass> _filteredDriverList = [];
   final FocusNode _focusNode = FocusNode();
   bool _showSuggestions = false;
@@ -909,19 +935,18 @@ class _DriverSearchState   extends State<DriverSearch> {
   @override
   void initState() {
     super.initState();
-    _controller.addListener(_onSearchChanged);
+    widget.controller.addListener(_onSearchChanged);
   }
 
   @override
   void dispose() {
-    _controller.removeListener(_onSearchChanged);
-    _controller.dispose();
+    widget.controller.removeListener(_onSearchChanged);
     _focusNode.dispose();
     super.dispose();
   }
 
   void _onSearchChanged() {
-    if (_controller.text.isEmpty) {
+    if (widget.controller.text.isEmpty) {
       setState(() {
         _filteredDriverList = [];
         _showSuggestions = false;
@@ -929,12 +954,10 @@ class _DriverSearchState   extends State<DriverSearch> {
       return;
     }
 
-    final query = _controller.text.toLowerCase();
+    final query = widget.controller.text.toLowerCase();
     final results = widget.staffDetailPageListDriver.where((customer) {
-
       return (customer.staffName?.toLowerCase().contains(query) ?? false) ||
           (customer.staffPhoneNumber.toLowerCase().contains(query) ?? false);
-
     }).toList();
 
     setState(() {
@@ -945,15 +968,16 @@ class _DriverSearchState   extends State<DriverSearch> {
 
   void _clearSearch() {
     setState(() {
-      _controller.clear();
+      widget.controller.clear();
       _filteredDriverList = [];
       _showSuggestions = false;
     });
+    _focusNode.unfocus();
   }
 
   void _selectCustomer(StaffDetailsClass staff) {
     widget.onCustomerSelected(staff);
-    _controller.text = staff.staffName ?? '';
+    widget.controller.text = staff.staffName ?? '';
     setState(() {
       _showSuggestions = false;
     });
@@ -971,7 +995,7 @@ class _DriverSearchState   extends State<DriverSearch> {
           height: widget.boxHeight ?? 50,
           width: widget.length ?? width,
           child: TextField(
-            controller: _controller,
+            controller: widget.controller, // Use the passed controller
             focusNode: _focusNode,
             decoration: InputDecoration(
               contentPadding: const EdgeInsets.only(bottom: 11),
@@ -989,13 +1013,10 @@ class _DriverSearchState   extends State<DriverSearch> {
                 Icons.search,
                 color: widget.iconColor ?? black0000,
               ),
-              suffixIcon: _controller.text.isNotEmpty
+              suffixIcon: widget.controller.text.isNotEmpty
                   ? IconButton(
-                  icon: const Icon(Icons.clear),
-                  onPressed:() {
-                    _controller.clear();
-                    FocusScope.of(context).unfocus();
-                  }
+                icon: const Icon(Icons.clear),
+                onPressed: _clearSearch, // Use the updated _clearSearch
               )
                   : null,
               border: OutlineInputBorder(
@@ -1025,7 +1046,7 @@ class _DriverSearchState   extends State<DriverSearch> {
               ),
             ),
             onTap: () {
-              if (_controller.text.isNotEmpty) {
+              if (widget.controller.text.isNotEmpty) {
                 setState(() {
                   _showSuggestions = true;
                 });
@@ -1033,7 +1054,7 @@ class _DriverSearchState   extends State<DriverSearch> {
             },
           ),
         ),
-        if (_showSuggestions && _filteredDriverList.isNotEmpty)
+        if (_showSuggestions)
           Container(
             width: widget.length ?? width,
             constraints: const BoxConstraints(maxHeight: 200),
@@ -1049,7 +1070,8 @@ class _DriverSearchState   extends State<DriverSearch> {
                 ),
               ],
             ),
-            child: ListView.builder(
+            child: _filteredDriverList.isNotEmpty
+                ? ListView.builder(
               shrinkWrap: true,
               itemCount: _filteredDriverList.length,
               itemBuilder: (context, index) {
@@ -1062,7 +1084,7 @@ class _DriverSearchState   extends State<DriverSearch> {
                     ),
                   ),
                   subtitle: Text(
-                    '${customer.staffPhoneNumber } | Route - ${customer.staffRoute.join(",")}',
+                    '${customer.staffPhoneNumber} | Route - ${customer.staffRoute.join(",")}',
                     style: GoogleFonts.poppins(
                       fontSize: 12,
                     ),
@@ -1072,13 +1094,23 @@ class _DriverSearchState   extends State<DriverSearch> {
                   onTap: () => _selectCustomer(customer),
                 );
               },
+            )
+                : Padding(
+              padding: const EdgeInsets.all(16.0),
+              child: Text(
+                'No data found',
+                style: GoogleFonts.poppins(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w400,
+                  color: Colors.grey,
+                ),
+              ),
             ),
           ),
       ],
     );
   }
 }
-
 
 
 

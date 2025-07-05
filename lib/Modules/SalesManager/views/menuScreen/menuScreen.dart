@@ -13,7 +13,11 @@ import '../../controllers/salesManager/salesManagerMainProvider.dart';
 import 'new_customers.dart';
 
 class MenuScreen extends StatelessWidget {
-  const MenuScreen({super.key});
+  String addedById;
+  String addedByName;
+  String addedByPhone;
+  String addedregion;
+   MenuScreen({super.key,required this.addedById,required this.addedByName,required this.addedByPhone,required this.addedregion});
 
   @override
   Widget build(BuildContext context) {
@@ -29,10 +33,11 @@ class MenuScreen extends StatelessWidget {
                   text: "Customers",
                   icon: "assets/icons/user-group.png",
                   onPressed: () {
+                    admin.getCustomersDetailsSalesManager(addedregion);
                     Navigator.push(
                         context,
                         MaterialPageRoute(
-                          builder: (context) => CustomersHomeScreen(),
+                          builder: (context) => CustomersHomeScreen(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,addedregion:addedregion),
                         ));
                   }),
               sizedBoxHT10,
@@ -41,31 +46,33 @@ class MenuScreen extends StatelessWidget {
                   icon: "assets/icons/driverNew.png",
                   scale: 4.5,
                   onPressed: () {
+                    admin.getActiveDriver(addedregion
+                    );
+                    admin.getVacationDriver(addedregion);
                     Navigator.push(
                       context,
                       MaterialPageRoute(
-                        builder: (context) {
-                          if (admin.driverList.isEmpty) {
-                            admin.getDriver("Abu Dhabi"
-                            );
-                          }
-                          return DriversMainScreen();
-                        },
+                        builder: (context) => DriversMainScreen(), // ✅ Correct usage
                       ),
+
+
                     );
                   }
 
               ),
               sizedBoxHT10,
               ListContainer(
-                  text: "New Customers",
+                  text: "Inactive Customers",
                   icon: "assets/icons/user-group.png",
                   onPressed: () {
-                    admin.getSalesExecutiveNames();
-                    admin.getRouteNumbers();
+                    admin.getSalesExecutiveName();
+                    admin.getRouteNumbersForSalesExecutive();
                     admin.clearAllSelections();
-                    admin.getSalesExecutiveCustomerDetails();
-                    callNext(NewCustomersForSalesManager(), context);
+                    admin.getSalesManagerCustomerDetails();
+                    print(addedregion+"edd");
+                    admin.getCustomersDetailsSalesManagerInactive(addedregion);
+                    print(admin.customersListSalesManagerInactive.length.toString());
+                    callNext(NewCustomersForSalesManager(addedRegion: addedregion,), context);
                   })
             ],
           ),

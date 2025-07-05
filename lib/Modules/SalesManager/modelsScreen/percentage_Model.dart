@@ -1,11 +1,502 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+
 class ProgressBarItem {
   double percentage1;
   double percentage2;
   double percentage3;
 
+
   ProgressBarItem({
     required this.percentage1,
     required this.percentage2,
     required this.percentage3,
+
   });
+}
+
+class ProgressBarItemRoute {
+  int deliveredCount;
+  int cancelledCount;
+  int pendingCount;
+  int flex1;
+  int flex2;
+  int flex3;
+  String routeNumber;
+  int total;
+
+  ProgressBarItemRoute({
+    required this.deliveredCount,
+    required this.cancelledCount,
+    required this.pendingCount,
+    required this.flex1,
+    required this.flex2,
+    required this.flex3,
+    required this.routeNumber,
+    required this.total,
+  });
+}
+
+
+// building ....
+
+class BuildingModel {
+  final String buildingId;
+  final String buildingName;
+  final String buildingLocation;
+  final String buildingNumber;
+  final String floorNumber;
+  final String roomNumber;
+  final String streetName;
+  final String region;
+  final String regionId;
+  final String routeNumber;
+  final String deliveryDay;
+  final double latitude;
+  final double longitude;
+  final String addedBy;
+  final String addedById;
+  final String addedByName;
+  final String addedByPhone;
+  final String addedByType;
+  final Timestamp addedDate;
+  final int addedDateMilli;
+  final String section;
+
+  BuildingModel({
+    required this.buildingId,
+    required this.buildingName,
+    required this.buildingLocation,
+    required this.buildingNumber,
+    required this.floorNumber,
+    required this.roomNumber,
+    required this.streetName,
+    required this.region,
+    required this.regionId,
+    required this.routeNumber,
+    required this.deliveryDay,
+    required this.latitude,
+    required this.longitude,
+    required this.addedBy,
+    required this.addedById,
+    required this.addedByName,
+    required this.addedByPhone,
+    required this.addedByType,
+    required this.addedDate,
+    required this.addedDateMilli,
+    required this.section,
+  });
+
+  factory BuildingModel.fromJson(Map<String, dynamic> json) {
+    double getDoubleValue(dynamic value, double defaultValue) {
+      if (value == null) return defaultValue;
+      if (value is double) return value;
+      if (value is int) return value.toDouble();
+      return defaultValue;
+    }
+
+    int getIntValue(dynamic value, int defaultValue) {
+      if (value == null) return defaultValue;
+      if (value is int) return value;
+      if (value is double) return value.toInt();
+      return defaultValue;
+    }
+    return BuildingModel(
+      buildingId: json['BUILDING_ID'] ?? '',
+      buildingName: json['BUILDING_NAME'] ?? '',
+      buildingLocation: json['BUILDING_LOCATION'] ?? '',
+      buildingNumber: json['BUILDING_NUMBER'] ?? '',
+      floorNumber: json['FLOOR'] ?? '',
+      roomNumber: json['ROOM_NUMBER'] ?? '',
+      streetName: json['STREET_NAME'] ?? '',
+      region: json['REGION'] ?? '',
+      regionId: json['REGION_ID'] ?? '',
+      routeNumber: json['ROUTE_NUMBER'] ?? '',
+      deliveryDay: json['DELIVERY_DAY'] ?? '',
+      latitude: getDoubleValue(json['LATITUDE'], 0.0),
+      longitude: getDoubleValue(json['LONGITUDE'], 0.0),
+      addedBy: json['ADDED_BY'] ?? '',
+      addedById: json['ADDED_BY_ID'] ?? '',
+      addedByName: json['ADDED_BY_NAME'] ?? '',
+      addedByPhone: json['ADDED_BY_PHONE'] ?? '',
+      addedByType: json['ADDED_BY_TYPE'] ?? '',
+      addedDate: json['ADDED_DATE'] ?? Timestamp.now(),
+      addedDateMilli: json['ADDED_DATE_MILLI'] ?? 0,
+      section: json['SECTION'] ?? '',
+    );
+  }
+}
+
+class CustomerModel {
+  final String addedAdminType;
+  final List<dynamic> customerPhoneNumbers;
+  final Timestamp addedByDate;
+  final int addedByDateMillis;
+  final String addedById;
+  final String addedByName;
+  final String addedByPhone;
+  final Timestamp addedDate;
+  final String bachelor;
+  final String buildingId;
+  final String buildingLocation;
+  final String buildingName;
+  final String buildingNameSearch;
+  final String buildingNumber;
+  final Map<String, dynamic> coupons;
+  final double couponAmount;
+  final int couponCount;
+  final String couponPurchased;
+  final double currentPrize;
+  final String currentSupplier;
+  final int currentWeeklyConsumption;
+  final String customerCategory;
+  final String customerId;
+  final String customerName;
+  final String customerPhone;
+  final double customerPrice;
+  final String customerStatus;
+  final String deliveryDay;
+  final String dndStatus;
+  final int dsrBottles;
+  final String emailId;
+  final Timestamp enquiryDate;
+  final String enquiryId;
+  final String enquiryStatus;
+  final String existingCustomer;
+  final Map<String, dynamic> fiveGallonBottle;
+  final String floor;
+  final Timestamp followUpDate;
+  final int followUpDateMillis;
+  final String landMark;
+  final double latitude;
+  final String location;
+  final double longitude;
+  final String mainRoad;
+  final String nameSearch;
+  final int numberOfDispenser;
+  final List<dynamic> paymentType;
+  final Map<String, dynamic> products;
+  final String recentlyAdded;
+  final String region;
+  final String regionId;
+  final String remarks;
+  final int requiredBottles;
+  final String roomNumber;
+  final String routeNumber;
+  final Timestamp saleDate;
+  final int saleDateMilli;
+  final bool sameAsMobile;
+  final String streetName;
+  final double totalAmount;
+  final String whatsappNumber;
+
+  CustomerModel({
+    required this.addedAdminType,
+    required this.customerPhoneNumbers,
+    required this.addedByDate,
+    required this.addedByDateMillis,
+    required this.addedById,
+    required this.addedByName,
+    required this.addedByPhone,
+    required this.addedDate,
+    required this.bachelor,
+    required this.buildingId,
+    required this.buildingLocation,
+    required this.buildingName,
+    required this.buildingNameSearch,
+    required this.buildingNumber,
+    required this.coupons,
+    required this.couponAmount,
+    required this.couponCount,
+    required this.couponPurchased,
+    required this.currentPrize,
+    required this.currentSupplier,
+    required this.currentWeeklyConsumption,
+    required this.customerCategory,
+    required this.customerId,
+    required this.customerName,
+    required this.customerPhone,
+    required this.customerPrice,
+    required this.customerStatus,
+    required this.deliveryDay,
+    required this.dndStatus,
+    required this.dsrBottles,
+    required this.emailId,
+    required this.enquiryDate,
+    required this.enquiryId,
+    required this.enquiryStatus,
+    required this.existingCustomer,
+    required this.fiveGallonBottle,
+    required this.floor,
+    required this.followUpDate,
+    required this.followUpDateMillis,
+    required this.landMark,
+    required this.latitude,
+    required this.location,
+    required this.longitude,
+    required this.mainRoad,
+    required this.nameSearch,
+    required this.numberOfDispenser,
+    required this.paymentType,
+    required this.products,
+    required this.recentlyAdded,
+    required this.region,
+    required this.regionId,
+    required this.remarks,
+    required this.requiredBottles,
+    required this.roomNumber,
+    required this.routeNumber,
+    required this.saleDate,
+    required this.saleDateMilli,
+    required this.sameAsMobile,
+    required this.streetName,
+    required this.totalAmount,
+    required this.whatsappNumber,
+  });
+
+  factory CustomerModel.fromJson(Map<String, dynamic> json) {
+    return CustomerModel(
+      addedAdminType: json['ADDED_ADMIN_TYPE'] ?? '',
+      customerPhoneNumbers: json['CUSTOMER_PHONE_NUMBERS'] ?? [],
+      addedByDate: json['ADDED_BY_DATE'] ?? Timestamp.now(),
+      addedByDateMillis: json['ADDED_BY_DATE_MILLIS'] != null ? json['ADDED_BY_DATE_MILLIS'].toInt() : 0,
+      addedById: json['ADDED_BY_ID'] ?? '',
+      addedByName: json['ADDED_BY_NAME'] ?? '',
+      addedByPhone: json['ADDED_BY_PHONE'] ?? '',
+      addedDate: json['ADDED_DATE'] ?? Timestamp.now(),
+      bachelor: json['BACHELOR'] ?? '',
+      buildingId: json['BUILDING_ID'] ?? '',
+      buildingLocation: json['BUILDING_LOCATION'] ?? '',
+      buildingName: json['BUILDING_NAME'] ?? '',
+      buildingNameSearch: json['BUILDING_NAME_SEARCH'] ?? '',
+      buildingNumber: json['BUILDING_NUMBER'] ?? '',
+      coupons: json['COUPONS'] ?? {},
+      couponAmount: (json['COUPON_AMOUNT'] ?? 0).toDouble(),
+      couponCount: json['COUPON_COUNT'] != null ? json['COUPON_COUNT'].toInt() : 0,
+      couponPurchased: json['COUPON_PURCHASED'] ?? '',
+      currentPrize: (json['CURRENT_PRIZE'] ?? 0).toDouble(),
+      currentSupplier: json['CURRENT_SUPPLIER'] ?? '',
+      currentWeeklyConsumption: json['CURRENT_WEEKLY_CONSUMPTION'] != null ? json['CURRENT_WEEKLY_CONSUMPTION'].toInt() : 0,
+      customerCategory: json['CUSTOMER_CATEGORY'] ?? '',
+      customerId: json['CUSTOMER_ID'] ?? '',
+      customerName: json['CUSTOMER_NAME'] ?? '',
+      customerPhone: json['CUSTOMER_PHONE'] ?? '',
+      customerPrice: (json['CUSTOMER_PRICE'] ?? 0).toDouble(),
+      customerStatus: json['CUSTOMER_STATUS'] ?? '',
+      deliveryDay: json['DELIVERY_DAY'] ?? '',
+      dndStatus: json['DND_STATUS'] ?? '',
+      dsrBottles: json['DSR_BOTTLES'] != null ? json['DSR_BOTTLES'].toInt() : 0,
+      emailId: json['EMAIL_ID'] ?? '',
+      enquiryDate: json['ENQUIRY_DATE'] ?? Timestamp.now(),
+      enquiryId: json['ENQUIRY_ID'] ?? '',
+      enquiryStatus: json['ENQUIRY_STATUS'] ?? '',
+      existingCustomer: json['EXISTING_CUSTOMER'] ?? '',
+      fiveGallonBottle: json['FIVE_GALLON_BOTTLE'] ?? {},
+      floor: json['FLOOR'] ?? '',
+      followUpDate: json['FOLLOW_UP_DATE'] ?? Timestamp.now(),
+      followUpDateMillis: json['FOLLOW_UP_DATE_MILLIS'] != null ? json['FOLLOW_UP_DATE_MILLIS'].toInt() : 0,
+      landMark: json['LAND_MARK'] ?? '',
+      latitude: (json['LATITUDE'] ?? 0).toDouble(),
+      location: json['LOCATION'] ?? '',
+      longitude: (json['LONGITUDE'] ?? 0).toDouble(),
+      mainRoad: json['MAIN_ROAD'] ?? '',
+      nameSearch: json['NAME_SEARCH'] ?? '',
+      numberOfDispenser: json['NUMBER_OF_DISPENSER'] != null ? json['NUMBER_OF_DISPENSER'].toInt() : 0,
+      paymentType: json['PAYMENT_TYPE'] ?? [],
+      products: json['PRODUCTS'] ?? {},
+      recentlyAdded: json['RECENTLY_ADDED'] ?? '',
+      region: json['REGION'] ?? '',
+      regionId: json['REGION_ID'] ?? '',
+      remarks: json['REMARKS'] ?? '',
+      requiredBottles: json['REQUIRED_BOTTLES'] != null ? json['REQUIRED_BOTTLES'].toInt() : 0,
+      roomNumber: json['ROOM_NUMBER'] ?? '',
+      routeNumber: json['ROUTE_NUMBER'] ?? '',
+      saleDate: json['SALE_DATE'] ?? Timestamp.now(),
+      saleDateMilli: json['SALE_DATE_MILLI'] != null ? json['SALE_DATE_MILLI'].toInt() : 0,
+      sameAsMobile: json['SAME_AS_MOBILE'] ?? false,
+      streetName: json['STREET_NAME'] ?? '',
+      totalAmount: (json['TOTAL_AMOUNT'] ?? 0).toDouble(),
+      whatsappNumber: json['WHATSAPP_NUMBER'] ?? '',
+    );
+  }
+}
+class FollowupHistoryModel {
+  final String remarks;
+  final DateTime addedDate;
+  final int addedDateMilli;
+  final DateTime date;
+  final int dateMilli;
+
+  FollowupHistoryModel({
+    required this.remarks,
+    required this.addedDate,
+    required this.addedDateMilli,
+    required this.date,
+    required this.dateMilli,
+  });
+
+  factory FollowupHistoryModel.fromJson(Map<String, dynamic> json) {
+    return FollowupHistoryModel(
+      remarks: json['REMARKS'] ?? '',
+      addedDate: (json['ADDED_DATE'] as Timestamp).toDate(),
+      addedDateMilli: json['ADDED_DATE_MILLI'] ?? 0,
+      date: (json['DATE'] as Timestamp).toDate(),
+      dateMilli: json['DATE_MILLI'] ?? 0,
+    );
+  }
+}
+
+
+class FloorModel {
+  final String name;
+  final List<CustomerModel> customers;
+  final int dsrBottles;
+  bool isExpanded = false;
+
+  FloorModel({
+    required this.name,
+    required this.customers,
+    required this.dsrBottles,
+    this.isExpanded = false,
+  });
+}
+
+
+class PhoneOrderModel {
+  final String? id;
+  final Timestamp? addedDate;
+  final int? addedDateMilli;
+  final String? buildingName;
+  final String? buildingNumber;
+  final String? customerCategory;
+  final String? customerId;
+  final double? customerLatitude;
+  final double? customerLongitude;
+  final String? customerName;
+  final String? customerPhone;
+  final double? customerPrice;
+  final String? customerStatus;
+  final String? deliveredTimeCreated;
+  final String? dndStatus;
+  final int? dsrBottle;
+  final int? fiveGallonBottle;
+  final String? floor;
+  final Timestamp? orderByDate;
+  final int? orderByDateMilli;
+  final String? orderByDesignation;
+  final String? orderById;
+  final String? orderByName;
+  final String? orderByPhone;
+  final String? phoneOrderId;
+  final String? phoneOrderStatus;
+  final String? region;
+  final String? regionId;
+  final String? roomNumber;
+  final String? routeNumber;
+  final dynamic viewedBy;
+
+  PhoneOrderModel({
+    this.id,
+    this.addedDate,
+    this.addedDateMilli,
+    this.buildingName,
+    this.buildingNumber,
+    this.customerCategory,
+    this.customerId,
+    this.customerLatitude,
+    this.customerLongitude,
+    this.customerName,
+    this.customerPhone,
+    this.customerPrice,
+    this.customerStatus,
+    this.deliveredTimeCreated,
+    this.dndStatus,
+    this.dsrBottle,
+    this.fiveGallonBottle,
+    this.floor,
+    this.orderByDate,
+    this.orderByDateMilli,
+    this.orderByDesignation,
+    this.orderById,
+    this.orderByName,
+    this.orderByPhone,
+    this.phoneOrderId,
+    this.phoneOrderStatus,
+    this.region,
+    this.regionId,
+    this.roomNumber,
+    this.routeNumber,
+    this.viewedBy,
+  });
+
+  factory PhoneOrderModel.fromJson(Map<String, dynamic> json) {
+    return PhoneOrderModel(
+      id: json['id'],
+      addedDate: json['ADDED_DATE'],
+      addedDateMilli: json['ADDED_DATE_MILLI'],
+      buildingName: json['BUILDING_NAME'],
+      buildingNumber: json['BUILDING_NUMBER'],
+      customerCategory: json['CUSTOMER_CATEGORY'],
+      customerId: json['CUSTOMER_ID'],
+      customerLatitude: json['CUSTOMER_LATITUDE'],
+      customerLongitude: json['CUSTOMER_LONGITUDE'],
+      customerName: json['CUSTOMER_NAME'],
+      customerPhone: json['CUSTOMER_PHONE'],
+      customerPrice: json['CUSTOMER_PRICE'],
+      customerStatus: json['CUSTOMER_STATUS'],
+      deliveredTimeCreated: json['DELIVERED_TIME_CREATED'],
+      dndStatus: json['DND_STATUS'],
+      dsrBottle: json['DSR_BOTTLE'],
+      fiveGallonBottle: json['FIVE_GALLON_BOTTLE'],
+      floor: json['FLOOR'],
+      orderByDate: json['ORDER_BY_DATE'],
+      orderByDateMilli: json['ORDER_BY_DATE_MILLI'],
+      orderByDesignation: json['ORDER_BY_DESIGNATION'],
+      orderById: json['ORDER_BY_ID'],
+      orderByName: json['ORDER_BY_NAME'],
+      orderByPhone: json['ORDER_BY_PHONE'],
+      phoneOrderId: json['PHONE_ORDER_ID'],
+      phoneOrderStatus: json['PHONE_ORDER_STATUS'],
+      region: json['REGION'],
+      regionId: json['REGION_ID'],
+      roomNumber: json['ROOM_NUMBER'],
+      routeNumber: json['ROUTE_NUMBER'],
+      viewedBy: json['VIEWED_BY'],
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'id': id,
+      'ADDED_DATE': addedDate,
+      'ADDED_DATE_MILLI': addedDateMilli,
+      'BUILDING_NAME': buildingName,
+      'BUILDING_NUMBER': buildingNumber,
+      'CUSTOMER_CATEGORY': customerCategory,
+      'CUSTOMER_ID': customerId,
+      'CUSTOMER_LATITUDE': customerLatitude,
+      'CUSTOMER_LONGITUDE': customerLongitude,
+      'CUSTOMER_NAME': customerName,
+      'CUSTOMER_PHONE': customerPhone,
+      'CUSTOMER_PRICE': customerPrice,
+      'CUSTOMER_STATUS': customerStatus,
+      'DELIVERED_TIME_CREATED': deliveredTimeCreated,
+      'DND_STATUS': dndStatus,
+      'DSR_BOTTLE': dsrBottle,
+      'FIVE_GALLON_BOTTLE': fiveGallonBottle,
+      'FLOOR': floor,
+      'ORDER_BY_DATE': orderByDate,
+      'ORDER_BY_DATE_MILLI': orderByDateMilli,
+      'ORDER_BY_DESIGNATION': orderByDesignation,
+      'ORDER_BY_ID': orderById,
+      'ORDER_BY_NAME': orderByName,
+      'ORDER_BY_PHONE': orderByPhone,
+      'PHONE_ORDER_ID': phoneOrderId,
+      'PHONE_ORDER_STATUS': phoneOrderStatus,
+      'REGION': region,
+      'REGION_ID': regionId,
+      'ROOM_NUMBER': roomNumber,
+      'ROUTE_NUMBER': routeNumber,
+      'VIEWED_BY': viewedBy,
+    };
+  }
 }

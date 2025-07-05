@@ -29,11 +29,12 @@ class SalesManForRoute extends StatelessWidget {
   String addedById;
   String addedByName;
   String addedByPhone;
+  String addedRegion;
   SalesManForRoute(
       {super.key,
       required this.personName,
       required this.personImage,
-      required this.personRoute,required this.addedById,required this.addedByName,required this.addedByPhone});
+      required this.personRoute,required this.addedById,required this.addedByName,required this.addedByPhone,required this.addedRegion});
 
   @override
   Widget build(BuildContext context) {
@@ -252,7 +253,7 @@ class SalesManForRoute extends StatelessWidget {
                 padding: const EdgeInsets.only(bottom: 8),
                 decoration: BoxDecoration(
                     color: whiteFFFF, borderRadius: BorderRadius.circular(13)),
-                child: const HorizontalCalendar(),
+                child:  HorizontalCalendar(staffRegionId: '',),
               ),
               sizedBoxHT10,
 
@@ -399,7 +400,7 @@ class SalesManForRoute extends StatelessWidget {
                       children: [
                         InkWell(
                           onTap: () {
-                            callNext( CustomersSalesman_salesManager(addedById: addedById,addedByName: addedByName,addedByPhone: addedByPhone,),
+                            callNext( CustomersSalesman_salesManager(addedById: addedById,addedByName: addedByName,addedByPhone: addedByPhone,staffRoute:'123' ,staffRegion: '',staffId: '',),
                                 context);
                           },
                           child: Container(
@@ -429,7 +430,7 @@ class SalesManForRoute extends StatelessWidget {
                           onTap: () {
                             callNext(
                                  SalesReportScreen(
-                                  showAppBar: true, userId: '',
+                                  showAppBar: true, userId: '', route: '', fromWhere: '',
                                 ),
                                 context);
                           },
@@ -489,11 +490,11 @@ class SalesManForRoute extends StatelessWidget {
     switch (category) {
       case "Pending":
         // return CompactModePendingDeliveryCardList();
-        return  PendingSalesmenList_Salesmanager(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,);
+        return  PendingSalesmenList_Salesmanager(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,addedRegion: addedRegion);
       case "Completed":
-        return  completedSalesmenList_salesmanager(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,);
+        return  completedSalesmenList_salesmanager(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,addedRegion: addedRegion);
       case "Cancelled":
-        return  cancelledOrderList_salesmenSalesmanager(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,);
+        return  cancelledOrderList_salesmenSalesmanager(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,addedRegion: addedRegion);
       // return CancelledOrdersList_Driver();
       default:
         return const Center(child: Text("No Orders Available"));

@@ -13,6 +13,7 @@ class CustomAutocomplete extends StatelessWidget {
   final FontWeight? hintTextWeight;
   final List<String> options;
   final void Function(String) onSelected;
+  final void Function(String)? onChanged;
   final TextStyle? titleStyle;
   final TextStyle? optionStyle;
   final double borderRadius;
@@ -42,7 +43,7 @@ class CustomAutocomplete extends StatelessWidget {
     this.hintTextSize,
     this.hintTextColor,
     this.hintTextWeight,
-    this.controller,  // Added this.controller
+    this.controller,     this. onChanged,  // Added this.controller
   });
 
   @override
@@ -113,14 +114,16 @@ class CustomAutocomplete extends StatelessWidget {
               return TextField(
                 controller: effectiveController,
                 focusNode: fieldFocusNode,
+                onChanged: onChanged,
                 decoration: InputDecoration(
                   contentPadding:
                   const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-                  border: const OutlineInputBorder(
-                    borderRadius: BorderRadius.all(Radius.circular(8)),
-                    borderSide:
-                    BorderSide(width: 0.5, color: Colors.transparent),
-                  ),
+                  // border: const OutlineInputBorder(
+                  //   borderRadius: BorderRadius.all(Radius.circular(8)),
+                  //   borderSide:
+                  //   BorderSide(width: 0.5, color: Colors.transparent),
+                  // ),
+                  border: UnderlineInputBorder(borderSide: BorderSide.none),
                   hintText: hintText,
                   hintStyle: TextStyle(
                     color: hintTextColor ?? const Color(0xFF545454),

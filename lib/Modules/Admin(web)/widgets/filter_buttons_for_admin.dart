@@ -3,6 +3,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Modules/Admin(web)/controllers/admin_web_controller.dart';
 
 import '../controllers/admin_controllers.dart';
 
@@ -131,6 +132,7 @@ import '../controllers/admin_controllers.dart';
 // }
 
 class FilterItem {
+
   final String name;
   final int count;
 
@@ -160,7 +162,8 @@ class FilterButtonsForAdmin extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final adminController = Provider.of<AdminProvider>(context);
-    final selectedCity = adminController.selectedCity;
+    final adminController2 = Provider.of<AdminWebProvider>(context);
+    final selectedCity = adminController2.selectedCity;
     final selectedIndex = adminController.selectedIndex;
     var width = MediaQuery.of(context).size.width;
 
@@ -174,8 +177,9 @@ class FilterButtonsForAdmin extends StatelessWidget {
             children: items.map((item) {
               final bool isSelected = isStatusFilter
                   ? selectedIndex == items.indexOf(item)
-                  : selectedCity == item.name;
-
+                  : adminController.selectedRegions   == item.name;
+             print (isSelected.toString()+"regionsss");
+              print("${isSelected} - ${item.name} - Selected Region: ${adminController.selectedRegions}");
               return GestureDetector(
                 onTap: () {
                   if (isStatusFilter) {
@@ -183,7 +187,7 @@ class FilterButtonsForAdmin extends StatelessWidget {
                         .setSelectedIndex(items.indexOf(item));
                   } else {
                     Provider.of<AdminProvider>(context, listen: false)
-                        .setSelectedCity(item.name);
+                  .setSelectedLocRegions(item.name, context);
                   }
                   onItemSelected(item);
                 },
@@ -394,6 +398,223 @@ class FilterButtonsForAdminWithCount extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+class FilterButtonsForWithUnderline extends StatelessWidget {
+  final Color unSelectedTextColor;
+  final Color borderColor;
+  final double borderRadius;
+  final List<dynamic> items;
+  final Function(dynamic) onItemSelected;
+  final bool isStatusFilter;
+
+  const FilterButtonsForWithUnderline({
+    Key? key,
+    required this.unSelectedTextColor,
+    required this.borderColor,
+    required this.borderRadius,
+    required this.items,
+    required this.onItemSelected,
+    required this.isStatusFilter,
+  }) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    final adminController = Provider.of<AdminProvider>(context);
+    final selectedCity = adminController.selectedCity;
+    final selectedIndex = adminController.selectedIndex;
+    var width = MediaQuery.of(context).size.width;
+
+    const Color blue3F9D = Color(0xFF3F9DFF);
+    const FontWeight wt400 = FontWeight.w400;
+
+    // print('FilterButtonsForWithUnderline build, items: ${items.map((i) => i.toString()).toList()}');
+
+    return Column(
+      mainAxisAlignment: MainAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: items.map((item) {
+              final bool isSelected = isStatusFilter
+                  ? selectedIndex == items.indexOf(item)
+                  : selectedCity == item.name;
+
+              return GestureDetector(
+                onTap: () {
+                  print('Button tapped: ${item.toString()}, index=${items.indexOf(item)}, '
+                      'timestamp=${DateTime.now()}');
+                  // Only call onItemSelected, let it handle setSelectedIndex
+                  onItemSelected(item);
+                },
+                child: Column(
+                  children: [
+                    Container(
+                      height: 41,
+                      padding: EdgeInsets.symmetric(horizontal: width / 80),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(borderRadius),
+                        border: Border.all(
+                          color: borderColor,
+                          width: 1,
+                        ),
+                      ),
+                      child: Center(
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.start,
+                          children: [
+                            Text(
+                              item.name ?? item.toString(),
+                              style: GoogleFonts.poppins(
+                                textStyle: TextStyle(
+                                  fontSize: 15,
+                                  color: isSelected ? blue3F9D : unSelectedTextColor,
+                                  fontWeight: wt400,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    if (isSelected)
+                      Container(
+                        height: 2,
+                        width: (item.name ?? item.toString()).length * 10.0,
+                        color: blue3F9D,
+                      ),
+                  ],
+                ),
+              );
+            }).toList(),
+          ),
+        ),
+      ],
+    );
+  }
+}
+class FilterButtonsForAdminZone extends StatelessWidget {
+  final List<FilterItem> items;
+  final Function(FilterItem) onItemSelected;
+  final double borderRadius;
+  final Color unSelectedColor;
+  final Color borderColor;
+  final Color unSelectedTextColor;
+  final bool isStatusFilter;
+
+  const FilterButtonsForAdminZone({
+    super.key,
+    required this.items,
+    required this.onItemSelected,
+    this.borderRadius = 30,
+    required this.unSelectedColor,
+    required this.borderColor,
+    required this.unSelectedTextColor,
+    this.isStatusFilter = false,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final adminController = Provider.of<AdminProvider>(context);
+    final width = MediaQuery.of(context).size.width;
+
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.start,
+        children: items.map((item) {
+          final bool isSelected = isStatusFilter
+              ? adminController.selectedIndex == items.indexOf(item)
+              : adminController.selectedRegion == item.name;
+          print("${isSelected} - ${item.name} - Selected Region: ${adminController.selectedRegion}");
+          return GestureDetector(
+            onTap: () {
+              if (isStatusFilter) {
+                Provider.of<AdminProvider>(context, listen: false)
+                    .setSelectedIndex(items.indexOf(item));
+              } else {
+                Provider.of<AdminProvider>(context, listen: false)
+                    .setSelectedZonesRegions(item.name, context);
+              }
+              onItemSelected(item);
+            },
+            child: Padding(
+              padding: EdgeInsets.only(right: width / 80),
+              child: Container(
+                height: 41,
+                padding: EdgeInsets.symmetric(horizontal: width / 80),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(borderRadius),
+                  boxShadow: const [
+                    BoxShadow(
+                      color: Color(0x1A000000),
+                      offset: Offset(0, 4),
+                      blurRadius: 10,
+                      spreadRadius: -2,
+                    ),
+                    BoxShadow(
+                      color: Color(0x33000000),
+                      offset: Offset(0, 4),
+                      blurRadius: 10,
+                      spreadRadius: -2,
+                    ),
+                  ],
+                  border: Border.all(
+                    color: isSelected ? blue3F9D : borderColor,
+                    width: 1,
+                  ),
+                  color: isSelected ? blue3F9D : unSelectedColor,
+                ),
+                child: Center(
+                  child: Row(
+                    children: [
+                      Text(
+                        item.name,
+                        style: GoogleFonts.poppins(
+                          textStyle: TextStyle(
+                            fontSize: 15,
+                            color: isSelected ? whiteFFFF : unSelectedTextColor,
+                            fontWeight: wt400,
+                          ),
+                        ),
+                      ),
+                      if (isSelected) ...[
+                        const SizedBox(width: 8),
+                        Container(
+                          width: 22, // Simplified to a fixed size for consistency
+                          height: 22,
+                          padding: const EdgeInsets.symmetric(horizontal: 2),
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(18),
+                            color: const Color(0x26FFFFFF),
+                          ),
+                          child: Center(
+                            child: Text(
+                              '${item.count}',
+                              style: GoogleFonts.poppins(
+                                textStyle: TextStyle(
+                                  color: whiteFFFF,
+                                  fontSize: 13, // Slightly smaller for better fit
+                                  fontWeight: wt400,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          );
+        }).toList(),
+      ),
     );
   }
 }

@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Modules/Head%20Cashier/Controllers/HeadCashierMainProvider.dart';
 import 'package:riviere/Modules/Head%20Cashier/Controllers/authProviderForHC.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import 'package:pinput/pinput.dart';
@@ -75,7 +76,7 @@ class _LoginForm extends StatelessWidget {
                     ),
                     _buildTextField(
                       onSubmitted: (value) {
-                        authProvider.sendOTP(context);
+                        // authProvider.sendOTP(context);
                       },
                       controller: authProvider.mobileController,
                       hintText: "Enter Your Mobile Number",
@@ -90,34 +91,34 @@ class _LoginForm extends StatelessWidget {
               ),
               const SizedBox(height: 20),
               _buildLabel2("OTP"),
-              if (authProvider.isOtpSent)
-                Text_Widget(
-                  text: "Resend OTP in ${authProvider.formattedTime}",
-                  fontSize: 11,
-                  fontweight: wt400,
-                ),
+              // if (authProvider.isOtpSent)
+              //   Text_Widget(
+              //     text: "Resend OTP in ${authProvider.formattedTime}",
+              //     fontSize: 11,
+              //     fontweight: wt400,
+              //   ),
               const SizedBox(height: 20),
               _buildOtpFields(authProvider, context),
               const SizedBox(height: 20),
               GestureDetector(
-                onTap: authProvider.canResendOtp
-                    ? () {
-                        authProvider.sendOTP(context);
-                      }
-                    : null,
+                // onTap: authProvider.canResendOtp
+                //     ? () {
+                //         authProvider.sendOTP(context);
+                //       }
+                //     : null,
                 child: Text(
                   "Resend OTP",
                   style: GoogleFonts.poppins(
-                    textStyle: TextStyle(
-                      fontSize: font14,
-                      fontWeight: wt500,
-                      color: authProvider.canResendOtp ? blue8ED0 : Colors.grey,
-                      decoration: TextDecoration.underline,
-                      decorationColor:
-                          authProvider.canResendOtp ? blue8ED0 : Colors.grey,
-                      decorationThickness: 2,
-                      decorationStyle: TextDecorationStyle.solid,
-                    ),
+                    // textStyle: TextStyle(
+                    //   fontSize: font14,
+                    //   fontWeight: wt500,
+                    //   // color: authProvider.canResendOtp ? blue8ED0 : Colors.grey,
+                    //   decoration: TextDecoration.underline,
+                    //   decorationColor:
+                    //       // authProvider.canResendOtp ? blue8ED0 : Colors.grey,
+                    //   // decorationThickness: 2,
+                    //   // decorationStyle: TextDecorationStyle.solid,
+                    // ),
                   ),
                 ),
               ),
@@ -218,20 +219,44 @@ class _LoginForm extends StatelessWidget {
     );
   }
 
+  // Widget _buildLoginButton(AuthProviderForHC authProvider, BuildContext context) {
+  //   return SizedBox(
+  //     width: double.infinity,
+  //     height: 50,
+  //     child: ElevatedButton(
+  //       onPressed: () => authProvider.isOtpSent
+  //           ? authProvider.login(context)
+  //           : authProvider.sendOTP(context),
+  //       style: ElevatedButton.styleFrom(
+  //         backgroundColor: const Color(0xFF2C4BA6),
+  //         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+  //       ),
+  //       child: Text(authProvider.isOtpSent ? "Log In" : "Send OTP",
+  //           style: const TextStyle(fontSize: 18, color: Colors.white)),
+  //     ),
+  //   );
+  // }
   Widget _buildLoginButton(AuthProviderForHC authProvider, BuildContext context) {
     return SizedBox(
       width: double.infinity,
       height: 50,
-      child: ElevatedButton(
-        onPressed: () => authProvider.isOtpSent
-            ? authProvider.login(context)
-            : authProvider.sendOTP(context),
-        style: ElevatedButton.styleFrom(
-          backgroundColor: const Color(0xFF2C4BA6),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-        ),
-        child: Text(authProvider.isOtpSent ? "Log In" : "Send OTP",
-            style: const TextStyle(fontSize: 18, color: Colors.white)),
+      child: Consumer<HeadCashierMainProvider>(
+        builder: (context,headCashierProvider,child) {
+          return ElevatedButton(
+            onPressed: () {
+              authProvider.login(context);
+
+            },
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFF2C4BA6),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+            ),
+            child: const Text(
+                "Log In",
+                style: TextStyle(fontSize: 18, color: Colors.white)
+            ),
+          );
+        }
       ),
     );
   }

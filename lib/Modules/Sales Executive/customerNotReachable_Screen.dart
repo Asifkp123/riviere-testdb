@@ -209,6 +209,7 @@ import 'package:riviere/Modules/Sales%20Executive/inhand_products_for_executive.
 import 'package:riviere/Modules/Sales%20Executive/phoneOrder_Screen.dart';
 import 'package:riviere/Modules/Sales%20Executive/sales_Screen.dart';
 import 'package:riviere/Modules/Sales%20Executive/serviceAgreements_Screen.dart';
+import 'package:riviere/Modules/Sales%20Executive/widgets/InActiveCustomerDetails_Screen.dart';
 import 'package:riviere/Providers/MainProvider.dart';
 import 'package:riviere/Widgets/appbarWidgets/appbar_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/iconTextButton_Widget.dart';
@@ -236,7 +237,7 @@ class CustomerInactive_Screen extends StatelessWidget {
     var width = MediaQuery.of(context).size.width;
 
     return Consumer2<SalesExecutiveHomeScreenProvider,SalesExecutiveProvider>(
-        builder: (context, sePro, salesExPro,child) {
+        builder: (context58, sePro, salesExPro,child) {
       return Column(
         children: [
           Padding(
@@ -333,9 +334,10 @@ class CustomerInactive_Screen extends StatelessWidget {
                         onTap: () {
                           mainPro.toggleDismiss();
                           salesExPro.clearPickUpControllers();
-                          salesExPro.getCustomerDetails(item.enquiryId).then((customerDetailsModel) {
+                          salesExPro.getCustomerDetails(item.customerId).then((customerDetailsModel) {
                             if (customerDetailsModel != null) {
-                              callNext(CustomerDetailsScreen(data: customerDetailsModel), context);
+                              // callNext(CustomerDetailsScreen(data: customerDetailsModel), context);
+                              callNext(InActiveCustomerDetailScreen(data: customerDetailsModel), context);
                             } else {
                               ScaffoldMessenger.of(context).showSnackBar(
                                   const SnackBar(content: Text('Customer details not found'))
@@ -918,11 +920,11 @@ class CustomerDetailsScreen1 extends StatelessWidget {
               ),
             ),
             InkWell(
-              onTap: () => Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => PhoneOrderScreen(),
-                  )),
+              // onTap: () => Navigator.push(
+              //     context,
+              //     MaterialPageRoute(
+              //       builder: (context) => PhoneOrderScreen(),
+              //     )),
               child: Container(
                 margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                 padding: const EdgeInsets.only(left: 15, top: 9, bottom: 9),
@@ -945,11 +947,11 @@ class CustomerDetailsScreen1 extends StatelessWidget {
                     const Spacer(),
                     IconButton(
                       onPressed: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                              builder: (context) => PhoneOrderScreen()),
-                        );
+                        // Navigator.push(
+                        //   context,
+                        //   MaterialPageRoute(
+                        //       builder: (context) => PhoneOrderScreen()),
+                        // );
                       },
                       icon: Icon(
                         Icons.navigate_next_outlined,
@@ -1077,7 +1079,7 @@ class CustomerDetailsScreen1 extends StatelessWidget {
               onTap: () => Navigator.push(
                   context,
                   MaterialPageRoute(
-                    builder: (context) => ServiceAgreementsScreen(),
+                    builder: (context) => ServiceAgreementsScreen(customerId: '',),
                   )),
               child: Container(
                 margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -1106,7 +1108,7 @@ class CustomerDetailsScreen1 extends StatelessWidget {
                         Navigator.push(
                           context,
                           MaterialPageRoute(
-                              builder: (context) => ServiceAgreementsScreen()),
+                              builder: (context) => ServiceAgreementsScreen(customerId: '',)),
                         );
                       },
                       icon: Icon(

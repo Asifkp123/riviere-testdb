@@ -23,7 +23,10 @@ import 'Widget/DubaiTextFieldFroup.dart';
 import 'Widget/SharjaTextFieldGroup.dart';
 
 class AddProductScreen extends StatelessWidget {
-  const AddProductScreen({super.key});
+  String addedBy;
+  String addedById;
+  String addedbyNum;
+   AddProductScreen({super.key,required this.addedBy,required this.addedById,required this.addedbyNum});
 
   @override
   Widget build(BuildContext context) {
@@ -34,23 +37,21 @@ class AddProductScreen extends StatelessWidget {
     final regions = functionProvider.regionsList;
     return Consumer<AdminProvider>(
       builder: (context1,addValue,child) {
-        return Form(
-          key: _formKey,
-          autovalidateMode: AutovalidateMode.onUserInteraction,
-
-          child: Scaffold(
-            backgroundColor: whiteFFFF,
-            appBar: Appbar_Widget(
-              title: 'Add Product',
-              onBackPressed: () {
-                // provider.backToPreviousScreen();
-                addValue.backToPreviousPage();
-                // back(context);
-              },
-              fontSize: 16,
-              fontWeight: wt600,
-            ),
-            body: Container(
+        return Scaffold(
+          backgroundColor: whiteFFFF,
+          appBar: Appbar_Widget(
+            title: 'Add Product',
+            onBackPressed: () {
+              // provider.backToPreviousScreen();
+              addValue.backToPreviousPage();
+              // back(context);
+            },
+            fontSize: 16,
+            fontWeight: wt600,
+          ),
+          body: Form(
+            key: _formKey,
+            child: Container(
               padding: EdgeInsets.all(16),
               child: SingleChildScrollView(
                 child: Column(
@@ -168,7 +169,7 @@ class AddProductScreen extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             SizedBox(
-                              height: 250,
+                              height: 280,
                               child: Column(
                                 children: [
                                   CategoryDropDown(),
@@ -186,7 +187,7 @@ class AddProductScreen extends StatelessWidget {
 
                                   sizedBoxHT10,
                                   buildTextField('Description', 'Riviere 500ml Bottle',
-                                      270, 73, 3,addValue.productDescriptionController,
+                                      270, 50, 3,addValue.productDescriptionController,
                                     validator: (value) {
                                       if (value == null || value.trim().isEmpty) {
                                         return 'Please enter a product description';
@@ -197,7 +198,7 @@ class AddProductScreen extends StatelessWidget {
                                 ],
                               ),
                             ),
-                            sizedBoxHT10,
+                            sizedBoxHT40,
                             Text_Widget(
                               text: '  • Minimum Size: 800px × 800px ',
                               fontSize: 12,
@@ -253,12 +254,17 @@ class AddProductScreen extends StatelessWidget {
                                           keyboardType: TextInputType.number,
                                           decoration: InputDecoration(
                                             contentPadding: EdgeInsets.only(left: 0),
-                                            hintText: "5 ",
+                                            hintText: "5 ",hintStyle: TextStyle(color: Colors.grey),
                                             border: OutlineInputBorder(borderSide: BorderSide.none),
                                           ),
                                           style: TextStyle(fontSize: 16),
                                           onChanged: (value) {
-                                            functionProvider.calculateOfferPrice(region.regionId);
+                                            final priceText = functionProvider.getPriceController(region.regionId).text.trim();
+                                            final discountText = value.trim();
+
+                                            if (priceText.isNotEmpty && discountText.isNotEmpty) {
+                                              functionProvider.calculateOfferPrice(region.regionId);
+                                            }
                                           },
                                           validator: (value) {
                                             if (value == null || value.trim().isEmpty) {
@@ -290,14 +296,20 @@ class AddProductScreen extends StatelessWidget {
                                           keyboardType: TextInputType.number,
                                           decoration: InputDecoration(
                                             contentPadding: EdgeInsets.only(left: 0),
-                                            hintText: "10 AED",
+                                            hintText: "10 AED",hintStyle: TextStyle(color: Colors.grey),
                                             border: OutlineInputBorder(borderSide: BorderSide.none),
                                           ),
                                           style: TextStyle(fontSize: 16),
-                                          onChanged: (value) {
-                                            functionProvider.calculateOfferPrice(region.regionId);
-                                          },
-                                          validator: (value) {
+                                            onChanged: (value) {
+                                              final priceText = functionProvider.getPriceController(region.regionId).text.trim();
+                                              final discountText = functionProvider.getDiscountController(region.regionId).text.trim();
+
+                                              if (priceText.isNotEmpty && discountText.isNotEmpty) {
+                                                functionProvider.calculateOfferPrice(region.regionId);
+                                              }
+                                            },
+
+                                            validator: (value) {
                                             if (value == null || value.trim().isEmpty) {
                                               return 'Please enter a price';
                                             }
@@ -309,7 +321,6 @@ class AddProductScreen extends StatelessWidget {
                                   ),
 
                                  sizedBoxHT15,
-
                                   Container(
                                     decoration: BoxDecoration(
                                       borderRadius: BorderRadius.circular(14),
@@ -359,42 +370,62 @@ class AddProductScreen extends StatelessWidget {
                                   back(context);
                             })),
                         sizedBoxWT15,
-                        Expanded(
-                          child: PrimaryButton_Widget(
-                            text: 'Add',
-                            onPressed: () {
-                              if (!_formKey.currentState!.validate()) {
-                                return;
-                              }
 
-                              if (functionProvider.selectedCategoryForProducts == 'Select Category') {
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  SnackBar(
-                                    content: Text('Please select a category!'),
-                                    backgroundColor: Colors.red,
-                                    behavior: SnackBarBehavior.floating,
-                                    duration: Duration(seconds: 2),
-                                  ),
-                                );
-                                return;
-                              }
-
-                              addValue.backToPreviousPage();
-                              addValue.addProduct();
-
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(
-                                  content: Text('Product added successfully!'),
-                                  backgroundColor: Colors.green,
-                                  behavior: SnackBarBehavior.floating,
-                                  duration: Duration(seconds: 2),
-                                ),
-                              );
-                            },
-                          ),
+            Expanded(
+              child: PrimaryButton_Widget(
+                text: 'Add',
+                child: functionProvider.isAddProductLoading
+                    ? const SizedBox(
+                  width: 24,
+                  height: 24,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                )
+                    : null,
+                onPressed: functionProvider.isAddProductLoading
+                    ? null // Disable button during loading
+                    : () async {
+                  if (_formKey.currentState!.validate()) {
+                    if (functionProvider.selectedCategoryForProducts ==
+                        'Select Category') {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text('Please select a category!'),
+                          backgroundColor: Colors.red,
+                          behavior: SnackBarBehavior.floating,
+                          duration: Duration(seconds: 2),
                         ),
+                      );
+                      return;
+                    }
+                    if (functionProvider.selectedProductImage == null) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text('Please upload image first'),
+                          backgroundColor: Colors.red,
+                          behavior: SnackBarBehavior.floating,
+                          duration: Duration(seconds: 2),
+                        ),
+                      );
+                      return;
+                    }
 
-                      ],
+                    try {
+                      // Call addProduct and wait for completion
+                      addValue.addProduct(
+                          context, addedBy, addedById);
+                      _formKey.currentState!.reset();
+
+                    } catch (e) {
+                      // Error SnackBar is handled in addProduct, but log for debugging
+                      print("Error in onPressed: $e");
+                    }
+
+                  }
+                })),
+
+
+                              ],
+
                     )
                   ],
                 ),
@@ -407,7 +438,6 @@ class AddProductScreen extends StatelessWidget {
   }
 }
 
-
 Widget buildTextField(
     String label,
     String hint,
@@ -415,12 +445,13 @@ Widget buildTextField(
     double? height,
     int? maxline,
     TextEditingController controller,
-    {bool readOnly = false, String? Function(String?)? validator,}) {
-
+    {bool readOnly = false, String? Function(String?)? validator}) {
   return Container(
     width: width ?? double.infinity,
     margin: EdgeInsets.symmetric(horizontal: 4),
     padding: EdgeInsets.all(8),
+    // Ensure container adapts to content
+    constraints: BoxConstraints(minHeight: height ?? 50),
     decoration: BoxDecoration(
       color: Colors.grey[200],
       borderRadius: BorderRadius.circular(8),
@@ -428,18 +459,30 @@ Widget buildTextField(
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        SizedBox(
-          height: 1,
-        ),
         Text(
           label,
           style: TextStyle(fontSize: 12, color: Colors.grey[600]),
         ),
-        SizedBox(
+        // Don't constrain height with SizedBox for multiline fields
+        maxline != null && maxline > 1
+            ? TextFormField(
+          controller: controller,
+          maxLines: maxline,
+          readOnly: readOnly,
+          decoration: InputDecoration(
+            contentPadding: EdgeInsets.symmetric(vertical: 8),
+            hintText: hint,hintStyle: TextStyle(color: Colors.grey),
+            border: OutlineInputBorder(borderSide: BorderSide.none),
+          ),
+          onChanged: (text) {
+            print('Input: $text');
+          },
+          validator: validator,
+        )
+            : SizedBox(
           height: height ?? 30,
           child: TextFormField(
             controller: controller,
-
             maxLines: maxline ?? 1,
             readOnly: readOnly,
             decoration: InputDecoration(
@@ -448,7 +491,6 @@ Widget buildTextField(
               border: OutlineInputBorder(borderSide: BorderSide.none),
             ),
             onChanged: (text) {
-              // Handle the text input
               print('Input: $text');
             },
             validator: validator,
@@ -458,44 +500,48 @@ Widget buildTextField(
     ),
   );
 }
-
 class CategoryDropDown extends StatelessWidget {
   CategoryDropDown({super.key});
+
   final List<String> categories = [
     'Select Category',
     'Pet Bottles',
     'Five Gallon Bottle',
     'Accessories',
+    "Others",
+    "Five Gallon Filled Damage Bottle"
   ];
+
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: EdgeInsets.symmetric(
-        vertical: 6,
-        horizontal: 11,
-      ),
-      decoration: BoxDecoration(
-        color: Colors.grey[200],
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(
-            'Category',
-            style: TextStyle(fontSize: 12, color: Colors.grey[600]),
+    return Consumer<AdminProvider>(
+      builder: (context, provider, child) {
+        return Container(
+          padding: EdgeInsets.symmetric(
+            vertical: 6,
+            horizontal: 11,
           ),
-          SizedBox(
-            height: 30,
-            width: 250,
-            child: Consumer<AdminProvider>(
-              builder: (context, categoryProvider, child) {
-                return DropdownButtonHideUnderline(
-                  child:  DropdownButton<String>(
-                    value: categoryProvider.selectedCategoryForProducts == 'Select Category'
-                        ? null //
-                        : categoryProvider.selectedCategoryForProducts,
+          decoration: BoxDecoration(
+            color: Colors.grey[200],
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              // Main Category Dropdown
+              Text(
+                'Category',
+                style: TextStyle(fontSize: 12, color: Colors.grey[600]),
+              ),
+              SizedBox(
+                height: 30,
+                width: 259,
+                child: DropdownButtonHideUnderline(
+                  child: DropdownButton<String>(
+                    value: provider.selectedCategoryForProducts == 'Select Category'
+                        ? null
+                        : provider.selectedCategoryForProducts,
                     hint: Text(
                       'Select Category',
                       style: TextStyle(fontSize: 16, color: Colors.grey),
@@ -510,20 +556,145 @@ class CategoryDropDown extends StatelessWidget {
                       );
                     }).toList(),
                     onChanged: (value) {
-                      categoryProvider.updateCategoryForProducts(value!);
+                      if (value != null) {
+                        provider.updateCategoryForProducts(value);
+
+                        // Get the main category ID
+                        String selectedMainCategoryId = '';
+                        for (var category in provider.productCategoriesList) {
+                          if (category.productCategoryName == value) {
+                            selectedMainCategoryId = category.productCategoryId;
+                            break;
+                          }
+                        }
+
+                        // Load subcategories based on selected main category
+                        if (selectedMainCategoryId.isNotEmpty) {
+                          provider.getSubCategoriesByMainCategory(selectedMainCategoryId);
+                        }
+                      }
                     },
-                    icon: Icon(Icons.keyboard_arrow_down_outlined,
-                        color: Colors.black),
+                    icon: Icon(Icons.keyboard_arrow_down_outlined, color: Colors.black),
                   ),
-                );
-              },
-            ),
+                ),
+              ),
+
+              // Subcategory Dropdown (only show if main category is selected and subcategories exist)
+              if (provider.selectedCategoryForProducts != 'Select Category' &&
+                  provider.selectedCategoryForProducts != null &&
+                  provider.subCategoriesList.isNotEmpty)
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    SizedBox(height: 16),
+                    Text(
+                      'Sub Category',
+                      style: TextStyle(fontSize: 12, color: Colors.grey[600]),
+                    ),
+                    SizedBox(
+                      height: 30,
+                      width: 250,
+                      child: DropdownButtonHideUnderline(
+                        child: DropdownButton<String>(
+                          value: provider.selectedSubCategory,
+                          hint: Text(
+                            'Select Sub Category',
+                            style: TextStyle(fontSize: 16, color: Colors.grey),
+                          ),
+                          items: provider.subCategoriesList.map((subCategory) {
+                            return DropdownMenuItem<String>(
+                              value: subCategory.subCategoryName,
+                              child: Text(
+                                subCategory.subCategoryName,
+                                style: TextStyle(fontSize: 16, color: Colors.black),
+                              ),
+                            );
+                          }).toList(),
+                          onChanged: (value) {
+                            if (value != null) {
+                              provider.setSelectedSubCategory(value);
+                            }
+                          },
+                          icon: Icon(Icons.keyboard_arrow_down_outlined, color: Colors.black),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+            ],
           ),
-        ],
-      ),
+        );
+      },
     );
   }
 }
+// class CategoryDropDown extends StatelessWidget {
+//   CategoryDropDown({super.key});
+//   final List<String> categories = [
+//     'Select Category',
+//     'Pet Bottles',
+//     'Five Gallon Bottle',
+//     'Accessories',
+//     "Others",
+//     "Five Gallon Filled Damage Bottle"
+//   ];
+//   @override
+//   Widget build(BuildContext context) {
+//     return Container(
+//       padding: EdgeInsets.symmetric(
+//         vertical: 6,
+//         horizontal: 11,
+//       ),
+//       decoration: BoxDecoration(
+//         color: Colors.grey[200],
+//         borderRadius: BorderRadius.circular(12),
+//       ),
+//       child: Column(
+//         crossAxisAlignment: CrossAxisAlignment.start,
+//         mainAxisSize: MainAxisSize.min,
+//         children: [
+//           Text(
+//             'Category',
+//             style: TextStyle(fontSize: 12, color: Colors.grey[600]),
+//           ),
+//           SizedBox(
+//             height: 30,
+//             width: 250,
+//             child: Consumer<AdminProvider>(
+//               builder: (context, categoryProvider, child) {
+//                 return DropdownButtonHideUnderline(
+//                   child:  DropdownButton<String>(
+//                     value: categoryProvider.selectedCategoryForProducts == 'Select Category'
+//                         ? null //
+//                         : categoryProvider.selectedCategoryForProducts,
+//                     hint: Text(
+//                       'Select Category',
+//                       style: TextStyle(fontSize: 16, color: Colors.grey),
+//                     ),
+//                     items: categories.map((category) {
+//                       return DropdownMenuItem<String>(
+//                         value: category,
+//                         child: Text(
+//                           category,
+//                           style: TextStyle(fontSize: 16, color: Colors.black),
+//                         ),
+//                       );
+//                     }).toList(),
+//                     onChanged: (value) {
+//                       categoryProvider.updateCategoryForProducts(value!);
+//                     },
+//                     icon: Icon(Icons.keyboard_arrow_down_outlined,
+//                         color: Colors.black),
+//                   ),
+//                 );
+//               },
+//             ),
+//           ),
+//         ],
+//       ),
+//     );
+//   }
+// }
 
 
 Widget _buildTextField(String label, TextEditingController controller, String hintText, {bool isEditable = true}) {

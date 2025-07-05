@@ -9,13 +9,19 @@ class LoadedClassStoreManager {
   String productName;
   TextEditingController controller;
   String productCategory;
+  String subCategoryName;
+  String subCategoryId;
+  String productImage;
   int quantity;
 
   LoadedClassStoreManager({
     this.productId = '',
     this.productName = '',
     this.productCategory = '',
+    this.subCategoryName = '',
+    this.subCategoryId= '',
     this.quantity = 0,
+    this.productImage = '',
   }) : controller = TextEditingController();
 }
 
@@ -25,13 +31,19 @@ class UnloadedClassStoreManager {
   String productName;
   TextEditingController controller;
   String productCategory;
+  String subCategoryName;
+  String subCategoryId;
+  String productImage;
   int quantity;
 
   UnloadedClassStoreManager({
     this.productId = '',
     this.productName = '',
     this.productCategory = '',
+    this.subCategoryName = '',
+    this.subCategoryId= '',
     this.quantity = 0,
+    this.productImage = '',
   }) : controller = TextEditingController();
 }
 
@@ -170,4 +182,28 @@ class InventoryReportClass {
       unloadedCount: doc['UNLOADED_COUNT'] ?? 0,
     );
   }
+}
+
+class UnitModel {
+  final String id;
+  final String name;
+
+  UnitModel({
+    required this.id,
+    required this.name,
+  });
+
+  factory UnitModel.fromMap(Map<String, dynamic> map) {
+    return UnitModel(
+      id: map['PRODUCTION_UNIT_ID'] ?? '',
+      name: map['PRODUCTION_UNIT_NAME'] ?? '',
+    );
+  }
+}
+class ProductSummaryForSM {
+  final String name;
+  final int loaded;
+  final int unloaded;
+
+  ProductSummaryForSM({required this.name, required this.loaded, required this.unloaded});
 }

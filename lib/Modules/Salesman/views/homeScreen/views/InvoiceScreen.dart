@@ -5,6 +5,7 @@ import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/Modules/Driver/Provider/Driver_provider.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Views/Store/storeOperator/showAddStoreOperatorDialog.dart';
 import 'package:riviere/Modules/Sales%20Executive/controller/serviceAgreementControllerForSE.dart';
 import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/view/AddEnquiryScreen/AgreementRecieptScreen.dart';
@@ -15,7 +16,9 @@ import 'package:riviere/Widgets/appbarWidgets/appbar_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../../Driver/views/navBarScreen_Driver/navBarScreen_Driver.dart';
 import '../../../../Sales Executive/controller/salesExecutiveProvider.dart';
 import '../../../../Sales Executive/models/customerDetailsModel.dart';
 import '../../../controllers/serviceAgreementController.dart';
@@ -26,575 +29,38 @@ class InvoiceScreenForSalesMan extends StatelessWidget {
   String billId;
   String userPhone;
   double totalAmount;
-    InvoiceScreenForSalesMan({super.key,required this.customerData,required this.billId,required this.userPhone,required this.totalAmount,});
+  String fromWhere;
+  String userDesignation;
+    InvoiceScreenForSalesMan({super.key,required this.customerData,required this.billId,required this.userPhone,required this.totalAmount,required this.fromWhere,required this.userDesignation,});
 
   @override
   Widget build(BuildContext context) {
 
     var width = MediaQuery.of(context).size.width;
     final provider = Provider.of<ServiceAgreementProviderForSE>(context);
-    return Scaffold(
-      backgroundColor: whiteF7F7,
-      appBar: Appbar_Widget(
-        title: provider.selectedIndexforinvoice==1?"Invoice":'Service Agreement',
-        fontSize: 16,
-        fontWeight: wt500,
-        onBackPressed: () {
-          Navigator.pop(context);
-        },
-      ),
-      body: Padding(
-        padding: const EdgeInsets.all(15.0),
-        child: SingleChildScrollView(
-          child: Consumer2<ServiceAgreementProviderForSE,SalesManProvider>(
-            builder: (context56,provider,salesmanPro,child) {
-              return Column(
+    return PopScope(
+      canPop: false,
+      child: Scaffold(
+        backgroundColor: whiteF7F7,
+        appBar: Appbar_Widget(
+          title: provider.selectedIndexforinvoice==1?"Invoice":'Service Agreement',
+          fontSize: 16,
+          fontWeight: wt500,
+          onBackPressed: () {
+            Navigator.pop(context);
+          },
+        ),
+        body: Padding(
+          padding: const EdgeInsets.all(15.0),
+          child: SingleChildScrollView(
+            child: Consumer2<ServiceAgreementProviderForSE,SalesManProvider>(
+              builder: (context56,provider,salesmanPro,child) {
+                return Column(
+                  children: [
+                    salesmanPro.isAgreementGenerated?Column(
                 children: [
-                  salesmanPro.isAgreementGenerated?Column(
-              children: [
-                provider.selectedIndexforinvoice == 1
-                    ? AspectRatio(
-                  aspectRatio: 1 / 1.41,
-                  child: Container(
-                    width: double.infinity,
-                    padding:
-                    const EdgeInsets.symmetric(horizontal: 15, vertical: 20),
-                    decoration: const BoxDecoration(
-                      color: Colors.white, // Background color of the container
-                      boxShadow: [
-                        BoxShadow(
-                          color:
-                          Color(0x1A000000), // Matches #0000001A
-                          offset: Offset(
-                              0, 0), // No horizontal or vertical offset
-                          blurRadius: 6, // Creates a 6px blur
-                          spreadRadius: 0, // No spread
-                        ),
-                      ],
-                    ),
-                    child: Column(
-                      children: [
-                        Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  "Invoice",
-                                  style: GoogleFonts.inter(
-                                    fontSize: 14,
-                                    color: Colors.black,
-                                    fontWeight: FontWeight.w800,
-                                  ),
-                                ),
-                                sizedBoxHT3,
-                                Text(
-                                  "TRN: ${customerData.route}_$billId",
-                                  style: GoogleFonts.inter(
-                                    fontSize: 11,
-                                    color: Colors.black,
-                                    fontWeight: FontWeight.w500,
-                                  ),
-                                ),
-                              ],
-                            ),
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.end,
-                              children: [
-                                Image.asset(
-                                  "assets/images/Logo.png",
-                                  scale: 4,
-                                ),
-                                const SizedBox(
-                                  height: 2,
-                                ),
-                                Text(
-                                  "Mineral-Water",
-                                  style: GoogleFonts.inter(
-                                    fontSize: 8,
-                                    color: Colors.black,
-                                    fontWeight: FontWeight.w500,
-                                  ),
-                                ),
-                                Text(
-                                  "Desalination & Filling Factory ",
-                                  style: GoogleFonts.inter(
-                                    fontSize: 8,
-                                    color: Colors.black,
-                                    fontWeight: FontWeight.w400,
-                                  ),
-                                ),
-                                Text(
-                                  "Toll Free 800 50005",
-                                  style: GoogleFonts.inter(
-                                    fontSize: 8,
-                                    color: Colors.black,
-                                    fontWeight: FontWeight.w400,
-                                  ),
-                                ),
-                                Text(
-                                  "E-mail: info@rivierewater.com",
-                                  style: GoogleFonts.inter(
-                                    fontSize: 8,
-                                    color: Colors.black,
-                                    fontWeight: FontWeight.w400,
-                                  ),
-                                )
-                              ],
-                            ),
-                          ],
-                        ),
-                        sizedBoxHT3,
-                        Divider(
-                          color: grey9B9B.withOpacity(0.5),
-                        ),
-                        sizedBoxHT5,
-                        Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          mainAxisAlignment: MainAxisAlignment.start,
-                          children: [
-                            Expanded(
-                              child: Consumer<SalesManProvider>(
-                                  builder: (context34,salesmanPro,child) {
-                                    return Column(
-                                      crossAxisAlignment:
-                                      CrossAxisAlignment.start,
-                                      children: [
-                                        Text(
-                                          customerData.customerName,
-                                          style: GoogleFonts.inter(
-                                            fontSize: 10,
-                                            color: Colors.black,
-                                            fontWeight: FontWeight.w700,
-                                          ),
-                                        ),
-                                        Text(
-                                          "${customerData.region},${customerData.route},${customerData.buildingName},${customerData.buildingNumber},",
-                                          style: GoogleFonts.inter(
-                                            fontSize: 8,
-                                            color: Colors.black,
-                                            fontWeight: FontWeight.w500,
-                                          ),
-                                          maxLines: 1,
-                                        ),
-                                        Text(
-                                          customerData.customerPhone,
-                                          style: GoogleFonts.inter(
-                                            fontSize: 8,
-                                            color: Colors.black,
-                                            fontWeight: FontWeight.w500,
-                                          ),
-                                        ),
-                                        Text(
-                                          customerData.email,
-                                          style: GoogleFonts.inter(
-                                            fontSize: 8,
-                                            color: Colors.black,
-                                            fontWeight: FontWeight.w500,
-                                          ),
-                                        ),
-                                        sizedBoxHT5,
-                                        Text(
-                                          'Invoice No          : ${customerData.route}_$billId',
-                                          style: const TextStyle(fontWeight: FontWeight.w600,fontSize: 10),
-                                        ),
-                                        Text(
-                                          'Payment Mode  : ${salesmanPro.selectedSalePaymentType}',
-                                          style: const TextStyle(fontWeight: FontWeight.w600,fontSize: 10),
-                                        ),
-                                        Text(
-                                          'Date & Time       : ${outputDateTimeInvoiceFormat.format(DateTime.now())}',
-                                          style: const TextStyle(fontWeight: FontWeight.w600,fontSize: 10),
-                                        ),
-                                      ],
-                                    );
-                                  }
-                              ),
-                            ),
-                          ],
-                        ),
-                        sizedBoxHT10,
-                        Container(
-                          padding: const EdgeInsets.all(1),
-                          decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(5),
-                              border:Border.all(color: grey.shade300)
-                          ),
-                          child: Consumer<SalesManProvider>(
-                              builder: (context34,salesmanPro,child) {
-
-                                return Column(
-                                  children: [
-                                    SizedBox(
-                                      width: double.infinity,
-                                      child:Consumer<SalesManProvider>(
-                                          builder: (context, salesManPro, child) {
-                                            List<SalesTableItem> tableItems = [];
-                                            if (salesManPro.dsrSaleCount > 0) {
-                                              tableItems.add(
-                                                SalesTableItem(
-                                                  itemName: 'Water',
-                                                  saleType: 'Sale',
-                                                  price: customerData.customerPrice,
-                                                  quantity: salesManPro.dsrSaleCount+(salesManPro.extraFiveGallonFacilityQty+salesManPro.extraFiveGallonDepositQty),
-                                                  amount: customerData.customerPrice * salesManPro.dsrSaleCount+(salesManPro.extraFiveGallonFacilityQty+salesManPro.extraFiveGallonDepositQty),
-                                                ),
-                                              );
-                                            }
-                                            if (salesManPro.extraFiveGallonDepositQty != 0) {
-                                              tableItems.add(
-                                                SalesTableItem(
-                                                  itemName: 'Five Gallon -Deposit ',
-                                                  saleType: 'Extra',
-                                                  price: salesManPro.extraFiveGallonTotalPrice / salesManPro.extraFiveGallonDepositQty,
-                                                  quantity: salesManPro.extraFiveGallonDepositQty,
-                                                  amount: salesManPro.extraFiveGallonTotalPrice,
-                                                ),
-                                              );
-                                            }
-                                            if (salesManPro.extraFiveGallonFacilityQty != 0) {
-                                              tableItems.add(
-                                                SalesTableItem(
-                                                  itemName: 'Five Gallon-Facility',
-                                                  saleType: 'Extra',
-                                                  price: 0,
-                                                  quantity: salesManPro.extraFiveGallonFacilityQty,
-                                                  amount: 0,
-                                                ),
-                                              );
-                                            }
-                                            for (var item in salesManPro.getSelectedProductsItems()) {
-                                              tableItems.add(
-                                                SalesTableItem(
-                                                  itemName: item.productName,
-                                                  saleType: item.plans,
-                                                  price: item.price,
-                                                  quantity: item.salesCount,
-                                                  amount: item.price * item.salesCount,
-                                                ),
-                                              );
-                                            }
-                                            for (var item in salesManPro.getSelectedExtraAgreementItems()) {
-                                              tableItems.add(
-                                                SalesTableItem(
-                                                  itemName: item.productName,
-                                                  saleType: item.plans,
-                                                  price: item.plans == "Sale" ? item.price : 0,
-                                                  quantity: item.salesCount,
-                                                  amount: item.plans == "Sale" ? item.price * item.salesCount : 0,
-                                                ),
-                                              );
-                                            }
-                                            if (salesManPro.fiveGallonReturnDeposit != 0) {
-                                              tableItems.add(
-                                                SalesTableItem(
-                                                  itemName: 'Five Gallon - Deposit',
-                                                  saleType: 'Return',
-                                                  price: customerData.fiveGallonBottle.depositPrice,
-                                                  quantity: salesManPro.fiveGallonReturnDeposit,
-                                                  amount: salesManPro.fiveGallonReturnDeposit * customerData.fiveGallonBottle.depositPrice,
-                                                ),
-                                              );
-                                            }
-                                            if (salesManPro.fiveGallonReturnFacility != 0) {
-                                              tableItems.add(
-                                                SalesTableItem(
-                                                  itemName: 'Five Gallon - Facility',
-                                                  saleType: 'Return',
-                                                  price: 0,
-                                                  quantity: salesManPro.fiveGallonReturnFacility,
-                                                  amount: 0,
-                                                ),
-                                              );
-                                            }
-                                            // Add return agreement items
-                                            for (var item in salesManPro.getSelectedReturnAgreementItems()) {
-                                              tableItems.add(
-                                                SalesTableItem(
-                                                  itemName: '${item.productName} - Facility',
-                                                  saleType: 'Return',
-                                                  price: 0,
-                                                  quantity: item.salesCount,
-                                                  amount: 0,
-                                                ),
-                                              );
-                                            }
-                                            //lost agreement container
-                                            if (salesManPro.fiveGallonLostDeposit != 0) {
-                                              tableItems.add(
-                                                SalesTableItem(
-                                                  itemName: 'Five Gallon -Deposit',
-                                                  saleType: 'Lost',
-                                                  price: customerData.fiveGallonBottle.depositPrice,
-                                                  quantity: salesmanPro.fiveGallonLostDeposit,
-                                                  amount: 0,
-                                                ),
-                                              );
-                                            }
-                                            if (salesManPro.fiveGallonLostFacility != 0) {
-                                              tableItems.add(
-                                                SalesTableItem(
-                                                  itemName: 'Five Gallon -Facility',
-                                                  saleType: 'Lost',
-                                                  price: 0,
-                                                  quantity: salesmanPro.fiveGallonLostFacility,
-                                                  amount: salesManPro.fiveGallonLostFacility*customerData.fiveGallonBottle.depositPrice,
-                                                ),
-                                              );
-                                            }
-                                            for (var item in salesManPro.getSelectedLostAgreementItems()) {
-                                              tableItems.add(
-                                                SalesTableItem(
-                                                  itemName: '${item.productName} - Facility',
-                                                  saleType: 'Lost',
-                                                  price: item.price,
-                                                  quantity: item.salesCount,
-                                                  amount: item.price*item.salesCount,
-                                                ),
-                                              );
-                                            }
-                                            if( salesmanPro.isCancelAgreement=="YES"){
-                                              if (customerData.fiveGallonBottle.deposit != 0) {
-                                                tableItems.add(
-                                                  SalesTableItem(
-                                                    itemName: 'Five Gallon -Deposit',
-                                                    saleType: 'Cancel',
-                                                    price: customerData.fiveGallonBottle.depositPrice,
-                                                    quantity: customerData.fiveGallonBottle.deposit,
-                                                    amount: customerData.fiveGallonBottle.deposit*customerData.fiveGallonBottle.depositPrice,
-                                                  ),
-                                                );
-                                              }
-                                              if (customerData.fiveGallonBottle.facility != 0) {
-                                                tableItems.add(
-                                                  SalesTableItem(
-                                                    itemName: 'Five Gallon -Facility',
-                                                    saleType: 'Cancel',
-                                                    price: 0,
-                                                    quantity: customerData.fiveGallonBottle.facility,
-                                                    amount: 0,
-                                                  ),
-                                                );
-                                              }
-                                              for (var item in salesManPro.getSelectedCancelAgreementItems(customerData)) {
-                                                tableItems.add(
-                                                  SalesTableItem(
-                                                    itemName: '${item.productName} - Facility',
-                                                    saleType: 'Cancel',
-                                                    price: item.price,
-                                                    quantity: item.quantity,
-                                                    amount:0,
-                                                  ),
-                                                );
-                                              }
-                                            }
-                                            if (tableItems.isEmpty) {
-                                              return const SizedBox.shrink();
-                                            }
-                                            return DataTable(
-                                              columnSpacing: 20,
-                                              horizontalMargin: 3,
-                                              dataRowMinHeight: 7,
-                                              dataRowMaxHeight: 18,
-                                              headingRowColor: MaterialStateColor.resolveWith(
-                                                    (states) => whiteFFFF,
-                                              ),
-                                              dividerThickness: 1.01,
-                                              showBottomBorder: true,
-                                              headingRowHeight: 20,
-                                              columns: <DataColumn>[
-                                                DataColumn(
-                                                  label: Text(
-                                                    "ITEM",
-                                                    textAlign: TextAlign.center,
-                                                    style: GoogleFonts.inter(
-                                                      fontSize: 8,
-                                                      color: Colors.black,
-                                                      fontWeight: FontWeight.w600,
-                                                    ),
-                                                  ),
-                                                ),
-                                                DataColumn(
-                                                  label: Text(
-                                                    "TYPE",
-                                                    textAlign: TextAlign.center,
-                                                    style: GoogleFonts.inter(
-                                                      fontSize: 8,
-                                                      color: Colors.black,
-                                                      fontWeight: FontWeight.w600,
-                                                    ),
-                                                    maxLines: 1,
-                                                  ),
-                                                ),
-                                                DataColumn(
-                                                  label: Text(
-                                                    "PRICE",
-                                                    textAlign: TextAlign.center,
-                                                    style: GoogleFonts.inter(
-                                                      fontSize: 8,
-                                                      color: Colors.black,
-                                                      fontWeight: FontWeight.w600,
-                                                    ),
-                                                    maxLines: 1,
-                                                  ),
-                                                ),
-                                                DataColumn(
-                                                  label: Text(
-                                                    "QTY",
-                                                    textAlign: TextAlign.center,
-                                                    style: GoogleFonts.inter(
-                                                      fontSize: 8,
-                                                      color: Colors.black,
-                                                      fontWeight: FontWeight.w600,
-                                                    ),
-                                                    maxLines: 1,
-                                                  ),
-                                                ),
-                                                DataColumn(
-                                                  label: Text(
-                                                    "AMOUNT",
-                                                    textAlign: TextAlign.center,
-                                                    style: GoogleFonts.inter(
-                                                      fontSize: 8,
-                                                      color: Colors.black,
-                                                      fontWeight: FontWeight.w600,
-                                                    ),
-                                                  ),
-                                                ),
-                                              ],
-                                              rows: tableItems.map((item) => DataRow(
-                                                cells: [
-                                                  DataCell(
-                                                    Text(
-                                                      item.itemName,
-                                                      textAlign: TextAlign.center,
-                                                      style: GoogleFonts.inter(
-                                                        fontSize: 7.45,
-                                                        color: Colors.black,
-                                                        fontWeight: FontWeight.w500,
-                                                      ),
-                                                      maxLines: 1,
-                                                    ),
-                                                  ),
-                                                  DataCell(
-                                                    Text(
-                                                      item.saleType,
-                                                      textAlign: TextAlign.center,
-                                                      style: GoogleFonts.inter(
-                                                        fontSize: 7,
-                                                        color: Colors.black,
-                                                        fontWeight: FontWeight.w500,
-                                                      ),
-                                                      maxLines: 1,
-                                                    ),
-                                                  ),
-                                                  DataCell(
-                                                    Text(
-                                                      item.price.toStringAsFixed(2),
-                                                      textAlign: TextAlign.center,
-                                                      style: GoogleFonts.inter(
-                                                        fontSize: 7,
-                                                        color: Colors.black,
-                                                        fontWeight: FontWeight.w500,
-                                                      ),
-                                                      maxLines: 1,
-                                                    ),
-                                                  ),
-                                                  DataCell(
-                                                    Text(
-                                                      item.quantity.toString(),
-                                                      textAlign: TextAlign.center,
-                                                      style: GoogleFonts.inter(
-                                                        fontSize: 7,
-                                                        color: Colors.black,
-                                                        fontWeight: FontWeight.w500,
-                                                      ),
-                                                      maxLines: 1,
-                                                    ),
-                                                  ),
-                                                  DataCell(
-                                                    Text(
-                                                      item.amount.toStringAsFixed(2),
-                                                      textAlign: TextAlign.center,
-                                                      style: GoogleFonts.inter(
-                                                        fontSize: 7,
-                                                        color: Colors.black,
-                                                        fontWeight: FontWeight.w800,
-                                                      ),
-                                                      maxLines: 1,
-                                                    ),
-                                                  ),
-                                                ],
-                                              )).toList(),
-                                            );
-                                          }
-                                      ),
-                                    ),
-                                    sizedBoxHT10,
-                                    Padding(
-                                      padding: const EdgeInsets.only(right: 8),
-                                      child: Row(
-                                        mainAxisAlignment: MainAxisAlignment.end,
-                                        children: [
-                                          RichText(
-                                            text: TextSpan(
-                                              children: [
-                                                TextSpan(
-                                                  text: "Total Amount",
-                                                  style: GoogleFonts.inter(
-                                                    fontSize: 9,
-                                                    color: Colors.black,
-                                                    fontWeight: FontWeight.w600,
-                                                  ),
-                                                ),
-                                                TextSpan(
-                                                  text: ":     ",
-                                                  style: GoogleFonts.inter(
-                                                    fontSize: 9,
-                                                    color: Colors.black,
-                                                    fontWeight: FontWeight.w600,
-                                                  ),
-                                                ),
-                                                TextSpan(
-                                                  text: "AED $totalAmount",
-                                                  style: GoogleFonts.inter(
-                                                    fontSize: 9,
-                                                    color: Colors.black,
-                                                    fontWeight: FontWeight.w800,
-                                                  ),
-                                                ),
-                                              ],
-                                            ),
-                                          )
-                                        ],
-                                      ),
-                                    ),
-                                    sizedBoxHT5,
-                                  ],
-                                );
-                              }
-                          ),
-                        ),
-                        const Spacer(),
-                        Center(
-                          child: Text(
-                            "Thank you",
-                            style: GoogleFonts.inter(
-                              fontSize: 7,
-                              color: Colors.black,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                )
-                    : ServiceAgreementContainer(customerData: customerData, totalAmount: totalAmount, userPhone: userPhone,),
-              ],
-            ):AspectRatio(
+                  provider.selectedIndexforinvoice == 1
+                      ? AspectRatio(
                     aspectRatio: 1 / 1.41,
                     child: Container(
                       width: double.infinity,
@@ -699,59 +165,64 @@ class InvoiceScreenForSalesMan extends StatelessWidget {
                               Expanded(
                                 child: Consumer<SalesManProvider>(
                                     builder: (context34,salesmanPro,child) {
-                                    return Column(
-                                      crossAxisAlignment:
-                                      CrossAxisAlignment.start,
-                                      children: [
-                                        Text(
-                                          customerData.customerName,
-                                          style: GoogleFonts.inter(
-                                            fontSize: 10,
-                                            color: Colors.black,
-                                            fontWeight: FontWeight.w700,
-                                          ),
-                                        ),
-                                        Text(
-                                          "${customerData.region},${customerData.route},${customerData.buildingName},${customerData.buildingNumber},",
-                                          style: GoogleFonts.inter(
-                                            fontSize: 8,
-                                            color: Colors.black,
-                                            fontWeight: FontWeight.w500,
-                                          ),
-                                          maxLines: 1,
-                                        ),
-                                        Text(
-                                          customerData.customerPhone,
-                                          style: GoogleFonts.inter(
-                                            fontSize: 8,
-                                            color: Colors.black,
-                                            fontWeight: FontWeight.w500,
-                                          ),
-                                        ),
-                                        Text(
-                                          customerData.email,
-                                          style: GoogleFonts.inter(
-                                            fontSize: 8,
-                                            color: Colors.black,
-                                            fontWeight: FontWeight.w500,
-                                          ),
-                                        ),
-                                        sizedBoxHT5,
+                                      return Column(
+                                        crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                        children: [
                                           Text(
-                                          'Invoice No          : ${customerData.route}_$billId',
-                                          style: const TextStyle(fontWeight: FontWeight.w600,fontSize: 10),
-                                        ),
-                                         Text(
-                                          'Payment Mode  : ${salesmanPro.selectedSalePaymentType}',
-                                          style: const TextStyle(fontWeight: FontWeight.w600,fontSize: 10),
-                                        ),
-                                         Text(
-                                          'Date & Time       : ${outputDateTimeInvoiceFormat.format(DateTime.now())}',
-                                          style: const TextStyle(fontWeight: FontWeight.w600,fontSize: 10),
-                                        ),
-                                      ],
-                                    );
-                                  }
+                                            customerData.customerName,
+                                            style: GoogleFonts.inter(
+                                              fontSize: 10,
+                                              color: Colors.black,
+                                              fontWeight: FontWeight.w700,
+                                            ),
+                                          ),
+                                          Text(
+                                            "${customerData.region},${customerData.route},${customerData.buildingName},${customerData.buildingNumber},",
+                                            style: GoogleFonts.inter(
+                                              fontSize: 8,
+                                              color: Colors.black,
+                                              fontWeight: FontWeight.w500,
+                                            ),
+                                            maxLines: 1,
+                                          ),
+                                          Text(
+                                            customerData.customerPhone,
+                                            style: GoogleFonts.inter(
+                                              fontSize: 8,
+                                              color: Colors.black,
+                                              fontWeight: FontWeight.w500,
+                                            ),
+                                          ),
+                                          Text(
+                                            customerData.email,
+                                            style: GoogleFonts.inter(
+                                              fontSize: 8,
+                                              color: Colors.black,
+                                              fontWeight: FontWeight.w500,
+                                            ),
+                                          ),
+                                          sizedBoxHT5,
+
+                                          Text(
+                                            'Invoice No          : ${customerData.route}_$billId',
+                                            style: const TextStyle(fontWeight: FontWeight.w500,fontSize: 10),
+                                          ),
+                                          Consumer<SalesManProvider>(
+                                              builder: (context34,salesmanPro,child) {
+                                              return Text(
+                                                'Payment Mode  : ${salesmanPro.selectedPaymentTypes.join(", ")}',
+                                                style: const TextStyle(fontWeight: FontWeight.w500,fontSize: 10),
+                                              );
+                                            }
+                                          ),
+                                          Text(
+                                            'Date & Time       : ${outputDateTimeInvoiceFormat.format(DateTime.now())}',
+                                            style: const TextStyle(fontWeight: FontWeight.w500,fontSize: 10),
+                                          ),
+                                        ],
+                                      );
+                                    }
                                 ),
                               ),
                             ],
@@ -764,358 +235,371 @@ class InvoiceScreenForSalesMan extends StatelessWidget {
                                 border:Border.all(color: grey.shade300)
                             ),
                             child: Consumer<SalesManProvider>(
-                              builder: (context34,salesmanPro,child) {
+                                builder: (context34,salesmanPro,child) {
 
-                                return Column(
-                                  children: [
-                                    SizedBox(
-                                      width: double.infinity,
-                                      child:Consumer<SalesManProvider>(
-                                          builder: (context, salesManPro, child) {
-                                            List<SalesTableItem> tableItems = [];
-                                            if (salesManPro.dsrSaleCount > 0) {
-                                              tableItems.add(
-                                                SalesTableItem(
-                                                  itemName: 'Water',
-                                                  saleType: 'Sale',
-                                                  price: customerData.customerPrice,
-                                                  quantity: salesManPro.dsrSaleCount+(salesManPro.extraFiveGallonFacilityQty+salesManPro.extraFiveGallonDepositQty),
-                                                  amount: customerData.customerPrice * salesManPro.dsrSaleCount+(salesManPro.extraFiveGallonFacilityQty+salesManPro.extraFiveGallonDepositQty),
-                                                ),
-                                              );
-                                            }
-                                            if (salesManPro.extraFiveGallonDepositQty != 0) {
-                                              tableItems.add(
-                                                SalesTableItem(
-                                                  itemName: 'Five Gallon -Deposit ',
-                                                  saleType: 'Extra',
-                                                  price: salesManPro.extraFiveGallonTotalPrice / salesManPro.extraFiveGallonDepositQty,
-                                                  quantity: salesManPro.extraFiveGallonDepositQty,
-                                                  amount: salesManPro.extraFiveGallonTotalPrice,
-                                                ),
-                                              );
-                                            }
-                                            if (salesManPro.extraFiveGallonFacilityQty != 0) {
-                                              tableItems.add(
-                                                SalesTableItem(
-                                                  itemName: 'Five Gallon-Facility',
-                                                  saleType: 'Extra',
-                                                  price: 0,
-                                                  quantity: salesManPro.extraFiveGallonFacilityQty,
-                                                  amount: 0,
-                                                ),
-                                              );
-                                            }
-                                            for (var item in salesManPro.getSelectedProductsItems()) {
-                                              tableItems.add(
-                                                SalesTableItem(
-                                                  itemName: item.productName,
-                                                  saleType: item.plans,
-                                                  price: item.price,
-                                                  quantity: item.salesCount,
-                                                  amount: item.price * item.salesCount,
-                                                ),
-                                              );
-                                            }
-                                            for (var item in salesManPro.getSelectedExtraAgreementItems()) {
-                                              tableItems.add(
-                                                SalesTableItem(
-                                                  itemName: item.productName,
-                                                  saleType: item.plans,
-                                                  price: item.plans == "Sale" ? item.price : 0,
-                                                  quantity: item.salesCount,
-                                                  amount: item.plans == "Sale" ? item.price * item.salesCount : 0,
-                                                ),
-                                              );
-                                            }
-                                            if (salesManPro.fiveGallonReturnDeposit != 0) {
-                                              tableItems.add(
-                                                SalesTableItem(
-                                                  itemName: 'Five Gallon - Deposit',
-                                                  saleType: 'Return',
-                                                  price: customerData.fiveGallonBottle.depositPrice,
-                                                  quantity: salesManPro.fiveGallonReturnDeposit,
-                                                  amount: salesManPro.fiveGallonReturnDeposit * customerData.fiveGallonBottle.depositPrice,
-                                                ),
-                                              );
-                                            }
-                                            if (salesManPro.fiveGallonReturnFacility != 0) {
-                                              tableItems.add(
-                                                SalesTableItem(
-                                                  itemName: 'Five Gallon - Facility',
-                                                  saleType: 'Return',
-                                                  price: 0,
-                                                  quantity: salesManPro.fiveGallonReturnFacility,
-                                                  amount: 0,
-                                                ),
-                                              );
-                                            }
-                                            // Add return agreement items
-                                            for (var item in salesManPro.getSelectedReturnAgreementItems()) {
-                                              tableItems.add(
-                                                SalesTableItem(
-                                                  itemName: '${item.productName} - Facility',
-                                                  saleType: 'Return',
-                                                  price: 0,
-                                                  quantity: item.salesCount,
-                                                  amount: 0,
-                                                ),
-                                              );
-                                            }
-                                            //lost agreement container
-                                            if (salesManPro.fiveGallonLostDeposit != 0) {
-                                              tableItems.add(
-                                                SalesTableItem(
-                                                  itemName: 'Five Gallon -Deposit',
-                                                  saleType: 'Lost',
-                                                  price: customerData.fiveGallonBottle.depositPrice,
-                                                  quantity: salesmanPro.fiveGallonLostDeposit,
-                                                  amount: 0,
-                                                ),
-                                              );
-                                            }
-                                            if (salesManPro.fiveGallonLostFacility != 0) {
-                                              tableItems.add(
-                                                SalesTableItem(
-                                                  itemName: 'Five Gallon -Facility',
-                                                  saleType: 'Lost',
-                                                  price: 0,
-                                                  quantity: salesmanPro.fiveGallonLostFacility,
-                                                  amount: salesManPro.fiveGallonLostFacility*customerData.fiveGallonBottle.depositPrice,
-                                                ),
-                                              );
-                                            }
-                                            for (var item in salesManPro.getSelectedLostAgreementItems()) {
-                                              tableItems.add(
-                                                SalesTableItem(
-                                                  itemName: '${item.productName} - Facility',
-                                                  saleType: 'Lost',
-                                                  price: item.price,
-                                                  quantity: item.salesCount,
-                                                  amount: item.price*item.salesCount,
-                                                ),
-                                              );
-                                            }
-                                            if( salesmanPro.isCancelAgreement=="YES"){
-                                              if (customerData.fiveGallonBottle.deposit != 0) {
+                                  return Column(
+                                    children: [
+                                      SizedBox(
+                                        width: double.infinity,
+                                        child:Consumer<SalesManProvider>(
+                                            builder: (context, salesManPro, child) {
+                                              List<SalesTableItem> tableItems = [];
+                                              if (salesManPro.dsrSaleCount > 0) {
                                                 tableItems.add(
                                                   SalesTableItem(
-                                                    itemName: 'Five Gallon -Deposit',
-                                                    saleType: 'Cancel',
-                                                    price: customerData.fiveGallonBottle.depositPrice,
-                                                    quantity: customerData.fiveGallonBottle.deposit,
-                                                    amount: customerData.fiveGallonBottle.deposit*customerData.fiveGallonBottle.depositPrice,
+                                                    itemName: 'Water',
+                                                    saleType: 'Sale',
+                                                    price: customerData.customerPrice,
+                                                    quantity: salesManPro.dsrSaleCount+(salesManPro.extraFiveGallonFacilityQty+salesManPro.extraFiveGallonDepositQty),
+                                                    amount: customerData.customerPrice * (salesManPro.dsrSaleCount+(salesManPro.extraFiveGallonFacilityQty+salesManPro.extraFiveGallonDepositQty)),
                                                   ),
                                                 );
                                               }
-                                              if (customerData.fiveGallonBottle.facility != 0) {
+                                              if (salesManPro.extraFiveGallonDepositQty != 0) {
                                                 tableItems.add(
                                                   SalesTableItem(
-                                                    itemName: 'Five Gallon -Facility',
-                                                    saleType: 'Cancel',
+                                                    itemName: 'Five Gallon',
+                                                    saleType: 'Deposit',
+                                                    price: (salesManPro.extraFiveGallonTotalPrice / salesManPro.extraFiveGallonDepositQty),
+                                                    quantity: salesManPro.extraFiveGallonDepositQty,
+                                                    amount: salesManPro.extraFiveGallonTotalPrice,
+                                                  ),
+                                                );
+                                              }
+                                              if (salesManPro.extraFiveGallonFacilityQty != 0) {
+                                                tableItems.add(
+                                                  SalesTableItem(
+                                                    itemName: 'Five Gallon',
+                                                    saleType: 'Facility',
                                                     price: 0,
-                                                    quantity: customerData.fiveGallonBottle.facility,
+                                                    quantity: salesManPro.extraFiveGallonFacilityQty,
                                                     amount: 0,
                                                   ),
                                                 );
                                               }
-                                              for (var item in salesManPro.getSelectedCancelAgreementItems(customerData)) {
+                                              for (var item in salesManPro.getSelectedProductsItems()) {
                                                 tableItems.add(
                                                   SalesTableItem(
-                                                    itemName: '${item.productName} - Facility',
-                                                    saleType: 'Cancel',
+                                                    itemName: item.productName,
+                                                    saleType: "Sale",
                                                     price: item.price,
-                                                    quantity:item.quantity,
-                                                    amount:0,
+                                                    quantity: item.salesCount,
+                                                    amount: item.price * item.salesCount,
                                                   ),
                                                 );
                                               }
-                                            }
-                                            if (tableItems.isEmpty) {
-                                              return const SizedBox.shrink();
-                                            }
-                                            return DataTable(
-                                              columnSpacing: 20,
-                                              horizontalMargin: 3,
-                                              dataRowMinHeight: 7,
-                                              dataRowMaxHeight: 18,
-                                              headingRowColor: MaterialStateColor.resolveWith(
-                                                    (states) => whiteFFFF,
-                                              ),
-                                              dividerThickness: 1.01,
-                                              showBottomBorder: true,
-                                              headingRowHeight: 20,
-                                              columns: <DataColumn>[
-                                                DataColumn(
-                                                  label: Text(
-                                                    "ITEM",
-                                                    textAlign: TextAlign.center,
-                                                    style: GoogleFonts.inter(
-                                                      fontSize: 8,
-                                                      color: Colors.black,
-                                                      fontWeight: FontWeight.w600,
-                                                    ),
+                                              /// coupons
+                                              // for (var item in salesManPro.couponsDataList.where((item) => item.isSelected)) {
+                                              //   tableItems.add(
+                                              //     SalesTableItem(
+                                              //       itemName: item.couponName,
+                                              //       saleType: "Sale",
+                                              //       price: item.couponPrice.toDouble(),
+                                              //       quantity:1,
+                                              //       amount:item.couponPrice.toDouble(),
+                                              //     ),
+                                              //   );
+                                              // }
+
+                                              for (var item in salesManPro.getSelectedExtraAgreementItems()) {
+                                                tableItems.add(
+                                                  SalesTableItem(
+                                                    itemName: item.productName,
+                                                    saleType: item.plans,
+                                                    price: item.plans == "Sale" ? item.price : 0,
+                                                    quantity: item.salesCount,
+                                                    amount: item.plans == "Sale" ? item.price * item.salesCount : 0,
                                                   ),
-                                                ),
-                                                DataColumn(
-                                                  label: Text(
-                                                    "TYPE",
-                                                    textAlign: TextAlign.center,
-                                                    style: GoogleFonts.inter(
-                                                      fontSize: 8,
-                                                      color: Colors.black,
-                                                      fontWeight: FontWeight.w600,
-                                                    ),
-                                                    maxLines: 1,
+                                                );
+                                              }
+                                              if (salesManPro.fiveGallonReturnDeposit != 0) {
+                                                tableItems.add(
+                                                  SalesTableItem(
+                                                    itemName: 'Five Gallon',
+                                                    saleType: 'Deposit',
+                                                    price: customerData.fiveGallonBottle.depositPrice,
+                                                    quantity: salesManPro.fiveGallonReturnDeposit,
+                                                    amount: salesManPro.fiveGallonReturnDeposit * customerData.fiveGallonBottle.depositPrice,
                                                   ),
-                                                ),
-                                                DataColumn(
-                                                  label: Text(
-                                                    "PRICE",
-                                                    textAlign: TextAlign.center,
-                                                    style: GoogleFonts.inter(
-                                                      fontSize: 8,
-                                                      color: Colors.black,
-                                                      fontWeight: FontWeight.w600,
-                                                    ),
-                                                    maxLines: 1,
+                                                );
+                                              }
+                                              if (salesManPro.fiveGallonReturnFacility != 0) {
+                                                tableItems.add(
+                                                  SalesTableItem(
+                                                    itemName: 'Five Gallon',
+                                                    saleType: 'Facility',
+                                                    price: 0,
+                                                    quantity: salesManPro.fiveGallonReturnFacility,
+                                                    amount: 0,
                                                   ),
-                                                ),
-                                                DataColumn(
-                                                  label: Text(
-                                                    "QTY",
-                                                    textAlign: TextAlign.center,
-                                                    style: GoogleFonts.inter(
-                                                      fontSize: 8,
-                                                      color: Colors.black,
-                                                      fontWeight: FontWeight.w600,
-                                                    ),
-                                                    maxLines: 1,
+                                                );
+                                              }
+                                              // Add return agreement items
+                                              for (var item in salesManPro.getSelectedReturnAgreementItems()) {
+                                                tableItems.add(
+                                                  SalesTableItem(
+                                                    itemName: item.productName,
+                                                    saleType: 'Facility',
+                                                    price: 0,
+                                                    quantity: item.salesCount,
+                                                    amount: 0,
                                                   ),
-                                                ),
-                                                DataColumn(
-                                                  label: Text(
-                                                    "AMOUNT",
-                                                    textAlign: TextAlign.center,
-                                                    style: GoogleFonts.inter(
-                                                      fontSize: 8,
-                                                      color: Colors.black,
-                                                      fontWeight: FontWeight.w600,
-                                                    ),
+                                                );
+                                              }
+                                              //lost agreement container
+                                              if (salesManPro.fiveGallonLostDeposit != 0) {
+                                                tableItems.add(
+                                                  SalesTableItem(
+                                                    itemName: 'Five Gallon',
+                                                    saleType: 'Deposit',
+                                                    price: customerData.fiveGallonBottle.depositPrice,
+                                                    quantity: salesmanPro.fiveGallonLostDeposit,
+                                                    amount: 0,
                                                   ),
+                                                );
+                                              }
+                                              if (salesManPro.fiveGallonLostFacility != 0) {
+                                                tableItems.add(
+                                                  SalesTableItem(
+                                                    itemName: 'Five Gallon',
+                                                    saleType: 'Facility',
+                                                    price: 0,
+                                                    quantity: salesmanPro.fiveGallonLostFacility,
+                                                    amount: salesManPro.fiveGallonLostFacility*customerData.fiveGallonBottle.depositPrice,
+                                                  ),
+                                                );
+                                              }
+                                              for (var item in salesManPro.getSelectedLostAgreementItems()) {
+                                                tableItems.add(
+                                                  SalesTableItem(
+                                                    itemName: item.productName,
+                                                    saleType: 'Facility',
+                                                    price: item.price,
+                                                    quantity: item.salesCount,
+                                                    amount: item.price*item.salesCount,
+                                                  ),
+                                                );
+                                              }
+                                              if( salesmanPro.isCancelAgreement=="YES"){
+                                                if (customerData.fiveGallonBottle.deposit != 0) {
+                                                  tableItems.add(
+                                                    SalesTableItem(
+                                                      itemName: 'Five Gallon',
+                                                      saleType: 'Deposit',
+                                                      price: customerData.fiveGallonBottle.depositPrice,
+                                                      quantity: customerData.fiveGallonBottle.deposit,
+                                                      amount: (customerData.fiveGallonBottle.deposit*customerData.fiveGallonBottle.depositPrice),
+                                                    ),
+                                                  );
+                                                }
+                                                if (customerData.fiveGallonBottle.facility != 0) {
+                                                  tableItems.add(
+                                                    SalesTableItem(
+                                                      itemName: 'Five Gallon',
+                                                      saleType: 'Facility',
+                                                      price: 0,
+                                                      quantity: customerData.fiveGallonBottle.facility,
+                                                      amount: 0,
+                                                    ),
+                                                  );
+                                                }
+                                                for (var item in salesManPro.getSelectedCancelAgreementItems(customerData)) {
+                                                  tableItems.add(
+                                                    SalesTableItem(
+                                                      itemName: '${item.productName}',
+                                                      saleType: 'Facility',
+                                                      price: item.price,
+                                                      quantity: item.quantity,
+                                                      amount:0,
+                                                    ),
+                                                  );
+                                                }
+                                              }
+                                              if (tableItems.isEmpty) {
+                                                return const SizedBox.shrink();
+                                              }
+                                              return DataTable(
+                                                columnSpacing: 13,
+                                                horizontalMargin: 2,
+                                                dataRowMinHeight: 7,
+                                                dataRowMaxHeight: 20,
+                                                headingRowColor: MaterialStateColor.resolveWith(
+                                                      (states) => whiteFFFF,
                                                 ),
-                                              ],
-                                              rows: tableItems.map((item) => DataRow(
-                                                cells: [
-                                                  DataCell(
-                                                    Text(
-                                                      item.itemName,
+                                                dividerThickness: 1.01,
+                                                showBottomBorder: true,
+                                                headingRowHeight: 20,
+                                                columns: <DataColumn>[
+                                                  DataColumn(
+                                                    label: Text(
+                                                      "ITEM",
                                                       textAlign: TextAlign.center,
                                                       style: GoogleFonts.inter(
-                                                        fontSize: 7.45,
+                                                        fontSize: 8,
                                                         color: Colors.black,
-                                                        fontWeight: FontWeight.w500,
+                                                        fontWeight: FontWeight.w600,
+                                                      ),
+                                                    ),
+                                                  ),
+                                                  DataColumn(
+                                                    label: Text(
+                                                      "SALE TYPE",
+                                                      textAlign: TextAlign.center,
+                                                      style: GoogleFonts.inter(
+                                                        fontSize: 8,
+                                                        color: Colors.black,
+                                                        fontWeight: FontWeight.w600,
                                                       ),
                                                       maxLines: 1,
                                                     ),
                                                   ),
-                                                  DataCell(
-                                                    Text(
-                                                      item.saleType,
+                                                  DataColumn(
+                                                    label: Text(
+                                                      "PRICE",
                                                       textAlign: TextAlign.center,
                                                       style: GoogleFonts.inter(
-                                                        fontSize: 7,
+                                                        fontSize: 8,
                                                         color: Colors.black,
-                                                        fontWeight: FontWeight.w500,
+                                                        fontWeight: FontWeight.w600,
                                                       ),
                                                       maxLines: 1,
                                                     ),
                                                   ),
-                                                  DataCell(
-                                                    Text(
-                                                      item.price.toStringAsFixed(2),
+                                                  DataColumn(
+                                                    label: Text(
+                                                      "QTY",
                                                       textAlign: TextAlign.center,
                                                       style: GoogleFonts.inter(
-                                                        fontSize: 7,
+                                                        fontSize: 8,
                                                         color: Colors.black,
-                                                        fontWeight: FontWeight.w500,
+                                                        fontWeight: FontWeight.w600,
                                                       ),
                                                       maxLines: 1,
                                                     ),
                                                   ),
-                                                  DataCell(
-                                                    Text(
-                                                      item.quantity.toString(),
+                                                  DataColumn(
+                                                    label: Text(
+                                                      "TOTAL",
                                                       textAlign: TextAlign.center,
                                                       style: GoogleFonts.inter(
-                                                        fontSize: 7,
+                                                        fontSize: 8,
                                                         color: Colors.black,
-                                                        fontWeight: FontWeight.w500,
+                                                        fontWeight: FontWeight.w600,
                                                       ),
-                                                      maxLines: 1,
-                                                    ),
-                                                  ),
-                                                  DataCell(
-                                                    Text(
-                                                      item.amount.toStringAsFixed(2),
-                                                      textAlign: TextAlign.center,
-                                                      style: GoogleFonts.inter(
-                                                        fontSize: 7,
-                                                        color: Colors.black,
-                                                        fontWeight: FontWeight.w800,
-                                                      ),
-                                                      maxLines: 1,
                                                     ),
                                                   ),
                                                 ],
-                                              )).toList(),
-                                            );
-                                        }
+                                                rows: tableItems.map((item) => DataRow(
+                                                  cells: [
+                                                    DataCell(
+                                                      Text(
+                                                        item.itemName,
+                                                        textAlign: TextAlign.start,
+                                                        style: GoogleFonts.inter(
+                                                          fontSize: 7.45,
+                                                          color: Colors.black,
+                                                          fontWeight: FontWeight.w500,
+                                                        ),
+                                                        maxLines: 1,
+                                                      ),
+                                                    ),
+                                                    DataCell(
+                                                      Text(
+                                                        item.saleType,
+                                                        textAlign: TextAlign.center,
+                                                        style: GoogleFonts.inter(
+                                                          fontSize: 7,
+                                                          color: Colors.black,
+                                                          fontWeight: FontWeight.w500,
+                                                        ),
+                                                        maxLines: 1,
+                                                      ),
+                                                    ),
+                                                    DataCell(
+                                                      Text(
+                                                        item.price.toStringAsFixed(2),
+                                                        textAlign: TextAlign.center,
+                                                        style: GoogleFonts.inter(
+                                                          fontSize: 7,
+                                                          color: Colors.black,
+                                                          fontWeight: FontWeight.w500,
+                                                        ),
+                                                        maxLines: 1,
+                                                      ),
+                                                    ),
+                                                    DataCell(
+                                                      Text(
+                                                        item.quantity.toString(),
+                                                        textAlign: TextAlign.center,
+                                                        style: GoogleFonts.inter(
+                                                          fontSize: 7,
+                                                          color: Colors.black,
+                                                          fontWeight: FontWeight.w500,
+                                                        ),
+                                                        maxLines: 1,
+                                                      ),
+                                                    ),
+                                                    DataCell(
+                                                      Text(
+                                                        item.amount.toStringAsFixed(2),
+                                                        textAlign: TextAlign.center,
+                                                        style: GoogleFonts.inter(
+                                                          fontSize: 7,
+                                                          color: Colors.black,
+                                                          fontWeight: FontWeight.w800,
+                                                        ),
+                                                        maxLines: 1,
+                                                      ),
+                                                    ),
+                                                  ],
+                                                )).toList(),
+                                              );
+                                            }
+                                        ),
                                       ),
-                                    ),
-                                    sizedBoxHT10,
-                                    Padding(
-                                      padding: const EdgeInsets.only(right: 8),
-                                      child: Row(
-                                        mainAxisAlignment: MainAxisAlignment.end,
-                                        children: [
-                                          RichText(
-                                            text: TextSpan(
-                                              children: [
-                                                TextSpan(
-                                                  text: "Total Amount",
-                                                  style: GoogleFonts.inter(
-                                                    fontSize: 9,
-                                                    color: Colors.black,
-                                                    fontWeight: FontWeight.w600,
+                                      sizedBoxHT10,
+                                      Padding(
+                                        padding: const EdgeInsets.only(right: 8),
+                                        child: Row(
+                                          mainAxisAlignment: MainAxisAlignment.end,
+                                          children: [
+                                            RichText(
+                                              text: TextSpan(
+                                                children: [
+                                                  TextSpan(
+                                                    text: "Total Amount",
+                                                    style: GoogleFonts.inter(
+                                                      fontSize: 9,
+                                                      color: Colors.black,
+                                                      fontWeight: FontWeight.w600,
+                                                    ),
                                                   ),
-                                                ),
-                                                TextSpan(
-                                                  text: ":     ",
-                                                  style: GoogleFonts.inter(
-                                                    fontSize: 9,
-                                                    color: Colors.black,
-                                                    fontWeight: FontWeight.w600,
+                                                  TextSpan(
+                                                    text: ":     ",
+                                                    style: GoogleFonts.inter(
+                                                      fontSize: 9,
+                                                      color: Colors.black,
+                                                      fontWeight: FontWeight.w600,
+                                                    ),
                                                   ),
-                                                ),
-                                                TextSpan(
-                                                  text: "AED $totalAmount",
-                                                  style: GoogleFonts.inter(
-                                                    fontSize: 9,
-                                                    color: Colors.black,
-                                                    fontWeight: FontWeight.w800,
+                                                  TextSpan(
+                                                    text: "AED $totalAmount",
+                                                    style: GoogleFonts.inter(
+                                                      fontSize: 9,
+                                                      color: Colors.black,
+                                                      fontWeight: FontWeight.w800,
+                                                    ),
                                                   ),
-                                                ),
-                                              ],
-                                            ),
-                                          )
-                                        ],
+                                                ],
+                                              ),
+                                            )
+                                          ],
+                                        ),
                                       ),
-                                    ),
-                                    sizedBoxHT5,
-                                  ],
-                                );
-                              }
+                                      sizedBoxHT5,
+                                    ],
+                                  );
+                                }
                             ),
                           ),
                           const Spacer(),
@@ -1132,84 +616,651 @@ class InvoiceScreenForSalesMan extends StatelessWidget {
                         ],
                       ),
                     ),
-                  ),
-
-                  salesmanPro.isAgreementGenerated?
-                  Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 15.0),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        CustomIconButton(
-                          index: 1,
-                          onTap: () {
-                            provider.updateIndexforinvoice(1);
-                          },
-                          icon: Icons.keyboard_arrow_left,
-                        ),
-                        sizedBoxWT15,
-                        CustomIconButton(
-                          index: 0,
-                          onTap: () {
-                            provider.updateIndexforinvoice(0);
-                          },
-                          icon: Icons.keyboard_arrow_right,
-                        ),
-                      ],
-                    ),
-                  ):const SizedBox.shrink()
+                  )
+                      : ServiceAgreementContainer(customerData: customerData, totalAmount: totalAmount, userPhone: userPhone,),
                 ],
-              );
-            }
+              ):AspectRatio(
+                      aspectRatio: 1 / 1.41,
+                      child: Container(
+                        width: double.infinity,
+                        padding:
+                        const EdgeInsets.symmetric(horizontal: 15, vertical: 20),
+                        decoration: const BoxDecoration(
+                          color: Colors.white, // Background color of the container
+                          boxShadow: [
+                            BoxShadow(
+                              color:
+                              Color(0x1A000000), // Matches #0000001A
+                              offset: Offset(
+                                  0, 0), // No horizontal or vertical offset
+                              blurRadius: 6, // Creates a 6px blur
+                              spreadRadius: 0, // No spread
+                            ),
+                          ],
+                        ),
+                        child: Column(
+                          children: [
+                            Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      "Invoice",
+                                      style: GoogleFonts.inter(
+                                        fontSize: 14,
+                                        color: Colors.black,
+                                        fontWeight: FontWeight.w800,
+                                      ),
+                                    ),
+                                    sizedBoxHT3,
+                                    Text(
+                                      "TRN: ${customerData.route}_$billId",
+                                      style: GoogleFonts.inter(
+                                        fontSize: 11,
+                                        color: Colors.black,
+                                        fontWeight: FontWeight.w500,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                Column(
+                                  crossAxisAlignment: CrossAxisAlignment.end,
+                                  children: [
+                                    Image.asset(
+                                      "assets/images/Logo.png",
+                                      scale: 4,
+                                    ),
+                                    const SizedBox(
+                                      height: 2,
+                                    ),
+                                    Text(
+                                      "Mineral-Water",
+                                      style: GoogleFonts.inter(
+                                        fontSize: 8,
+                                        color: Colors.black,
+                                        fontWeight: FontWeight.w500,
+                                      ),
+                                    ),
+                                    Text(
+                                      "Desalination & Filling Factory ",
+                                      style: GoogleFonts.inter(
+                                        fontSize: 8,
+                                        color: Colors.black,
+                                        fontWeight: FontWeight.w400,
+                                      ),
+                                    ),
+                                    Text(
+                                      "Toll Free 800 50005",
+                                      style: GoogleFonts.inter(
+                                        fontSize: 8,
+                                        color: Colors.black,
+                                        fontWeight: FontWeight.w400,
+                                      ),
+                                    ),
+                                    Text(
+                                      "E-mail: info@rivierewater.com",
+                                      style: GoogleFonts.inter(
+                                        fontSize: 8,
+                                        color: Colors.black,
+                                        fontWeight: FontWeight.w400,
+                                      ),
+                                    )
+                                  ],
+                                ),
+                              ],
+                            ),
+                            sizedBoxHT3,
+                            Divider(
+                              color: grey9B9B.withOpacity(0.5),
+                            ),
+                            sizedBoxHT5,
+                            Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              mainAxisAlignment: MainAxisAlignment.start,
+                              children: [
+                                Expanded(
+                                  child: Consumer<SalesManProvider>(
+                                      builder: (context34,salesmanPro,child) {
+                                      return Column(
+                                        crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                        children: [
+                                          Text(
+                                            customerData.customerName,
+                                            style: GoogleFonts.inter(
+                                              fontSize: 10,
+                                              color: Colors.black,
+                                              fontWeight: FontWeight.w700,
+                                            ),
+                                          ),
+                                          Text(
+                                            "${customerData.region},${customerData.route},${customerData.buildingName},${customerData.buildingNumber},",
+                                            style: GoogleFonts.inter(
+                                              fontSize: 8,
+                                              color: Colors.black,
+                                              fontWeight: FontWeight.w500,
+                                            ),
+                                            maxLines: 1,
+                                          ),
+                                          Text(
+                                            customerData.customerPhone,
+                                            style: GoogleFonts.inter(
+                                              fontSize: 8,
+                                              color: Colors.black,
+                                              fontWeight: FontWeight.w500,
+                                            ),
+                                          ),
+                                          Text(
+                                            customerData.email,
+                                            style: GoogleFonts.inter(
+                                              fontSize: 8,
+                                              color: Colors.black,
+                                              fontWeight: FontWeight.w500,
+                                            ),
+                                          ),
+                                          sizedBoxHT5,
+                                            Text(
+                                            'Invoice No          : ${customerData.route}_$billId',
+                                            style: const TextStyle(fontWeight: FontWeight.w600,fontSize: 10),
+                                          ),
+                                          Consumer<SalesManProvider>(
+                                              builder: (context34,salesmanPro,child) {
+                                                return Text(
+                                                  'Payment Mode  : ${salesmanPro.selectedPaymentTypes.join(", ")}',
+                                                  style: const TextStyle(fontWeight: FontWeight.w600,fontSize: 10),
+                                                );
+                                              }
+                                          ),
+                                           Text(
+                                            'Date & Time       : ${outputDateTimeInvoiceFormat.format(DateTime.now())}',
+                                            style: const TextStyle(fontWeight: FontWeight.w600,fontSize: 10),
+                                          ),
+                                        ],
+                                      );
+                                    }
+                                  ),
+                                ),
+                              ],
+                            ),
+                            sizedBoxHT10,
+                            Container(
+                              padding: const EdgeInsets.all(1),
+                              decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(5),
+                                  border:Border.all(color: grey.shade300)
+                              ),
+                              child: Consumer<SalesManProvider>(
+                                builder: (context34,salesmanPro,child) {
+
+                                  return Column(
+                                    children: [
+                                      SizedBox(
+                                        width: double.infinity,
+                                        child:Consumer<SalesManProvider>(
+                                            builder: (context, salesManPro, child) {
+                                              List<SalesTableItem> tableItems = [];
+                                              if (salesManPro.dsrSaleCount > 0) {
+                                                tableItems.add(
+                                                  SalesTableItem(
+                                                    itemName: 'Water',
+                                                    saleType: 'Sale',
+                                                    price: customerData.customerPrice,
+                                                    quantity: salesManPro.dsrSaleCount+(salesManPro.extraFiveGallonFacilityQty+salesManPro.extraFiveGallonDepositQty),
+                                                    amount: customerData.customerPrice * salesManPro.dsrSaleCount+(salesManPro.extraFiveGallonFacilityQty+salesManPro.extraFiveGallonDepositQty),
+                                                  ),
+                                                );
+                                              }
+                                              if (salesManPro.extraFiveGallonDepositQty != 0) {
+                                                tableItems.add(
+                                                  SalesTableItem(
+                                                    itemName: 'Five Gallon',
+                                                    saleType: 'Deposit',
+                                                    price: salesManPro.extraFiveGallonTotalPrice / salesManPro.extraFiveGallonDepositQty,
+                                                    quantity: salesManPro.extraFiveGallonDepositQty,
+                                                    amount: salesManPro.extraFiveGallonTotalPrice,
+                                                  ),
+                                                );
+                                              }
+                                              if (salesManPro.extraFiveGallonFacilityQty != 0) {
+                                                tableItems.add(
+                                                  SalesTableItem(
+                                                    itemName: 'Five Gallon',
+                                                    saleType: 'Facility',
+                                                    price: 0,
+                                                    quantity: salesManPro.extraFiveGallonFacilityQty,
+                                                    amount: 0,
+                                                  ),
+                                                );
+                                              }
+                                              for (var item in salesManPro.getSelectedProductsItems()) {
+                                                tableItems.add(
+                                                  SalesTableItem(
+                                                    itemName: item.productName,
+                                                    saleType: "Sale",
+                                                    price: item.price,
+                                                    quantity: item.salesCount,
+                                                    amount: item.price * item.salesCount,
+                                                  ),
+                                                );
+                                              }
+                                              for (var item in salesManPro.getSelectedExtraAgreementItems()) {
+                                                tableItems.add(
+                                                  SalesTableItem(
+                                                    itemName: item.productName,
+                                                    saleType: item.plans,
+                                                    price: item.plans == "Sale" ? item.price : 0,
+                                                    quantity: item.salesCount,
+                                                    amount: item.plans == "Sale" ? item.price * item.salesCount : 0,
+                                                  ),
+                                                );
+                                              }
+                                              if (salesManPro.fiveGallonReturnDeposit != 0) {
+                                                tableItems.add(
+                                                  SalesTableItem(
+                                                    itemName: 'Five Gallon',
+                                                    saleType: 'Deposit',
+                                                    price: customerData.fiveGallonBottle.depositPrice,
+                                                    quantity: salesManPro.fiveGallonReturnDeposit,
+                                                    amount: salesManPro.fiveGallonReturnDeposit * customerData.fiveGallonBottle.depositPrice,
+                                                  ),
+                                                );
+                                              }
+                                              if (salesManPro.fiveGallonReturnFacility != 0) {
+                                                tableItems.add(
+                                                  SalesTableItem(
+                                                    itemName: 'Five Gallon',
+                                                    saleType: 'Facility',
+                                                    price: 0,
+                                                    quantity: salesManPro.fiveGallonReturnFacility,
+                                                    amount: 0,
+                                                  ),
+                                                );
+                                              }
+                                              // Add return agreement items
+                                              for (var item in salesManPro.getSelectedReturnAgreementItems()) {
+                                                tableItems.add(
+                                                  SalesTableItem(
+                                                    itemName: item.productName,
+                                                    saleType: 'Facility',
+                                                    price: 0,
+                                                    quantity: item.salesCount,
+                                                    amount: 0,
+                                                  ),
+                                                );
+                                              }
+                                              //lost agreement container
+                                              if (salesManPro.fiveGallonLostDeposit != 0) {
+                                                tableItems.add(
+                                                  SalesTableItem(
+                                                    itemName: 'Five Gallon',
+                                                    saleType: 'Deposit',
+                                                    price: customerData.fiveGallonBottle.depositPrice,
+                                                    quantity: salesmanPro.fiveGallonLostDeposit,
+                                                    amount: 0,
+                                                  ),
+                                                );
+                                              }
+                                              if (salesManPro.fiveGallonLostFacility != 0) {
+                                                tableItems.add(
+                                                  SalesTableItem(
+                                                    itemName: 'Five Gallon',
+                                                    saleType: 'Facility',
+                                                    price: 0,
+                                                    quantity: salesmanPro.fiveGallonLostFacility,
+                                                    amount: salesManPro.fiveGallonLostFacility*customerData.fiveGallonBottle.depositPrice,
+                                                  ),
+                                                );
+                                              }
+                                              for (var item in salesManPro.getSelectedLostAgreementItems()) {
+                                                tableItems.add(
+                                                  SalesTableItem(
+                                                    itemName: '${item.productName} ',
+                                                    saleType: 'Facility',
+                                                    price: item.price,
+                                                    quantity: item.salesCount,
+                                                    amount: item.price*item.salesCount,
+                                                  ),
+                                                );
+                                              }
+                                              if( salesmanPro.isCancelAgreement=="YES"){
+                                                if (customerData.fiveGallonBottle.deposit != 0) {
+                                                  tableItems.add(
+                                                    SalesTableItem(
+                                                      itemName: 'Five Gallon',
+                                                      saleType: 'Deposit',
+                                                      price: customerData.fiveGallonBottle.depositPrice,
+                                                      quantity: customerData.fiveGallonBottle.deposit,
+                                                      amount: customerData.fiveGallonBottle.deposit*customerData.fiveGallonBottle.depositPrice,
+                                                    ),
+                                                  );
+                                                }
+                                                if (customerData.fiveGallonBottle.facility != 0) {
+                                                  tableItems.add(
+                                                    SalesTableItem(
+                                                      itemName: 'Five Gallon',
+                                                      saleType: 'Facility',
+                                                      price: 0,
+                                                      quantity: customerData.fiveGallonBottle.facility,
+                                                      amount: 0,
+                                                    ),
+                                                  );
+                                                }
+                                                for (var item in salesManPro.getSelectedCancelAgreementItems(customerData)) {
+                                                  tableItems.add(
+                                                    SalesTableItem(
+                                                      itemName: '${item.productName}',
+                                                      saleType: 'Facility',
+                                                      price: item.price,
+                                                      quantity:item.quantity,
+                                                      amount:0,
+                                                    ),
+                                                  );
+                                                }
+                                              }
+                                              if (tableItems.isEmpty) {
+                                                return const SizedBox.shrink();
+                                              }
+                                              return DataTable(
+                                                columnSpacing: 13,
+                                                horizontalMargin: 2,
+                                                dataRowMinHeight: 7,
+                                                dataRowMaxHeight: 20,
+                                                headingRowColor: MaterialStateColor.resolveWith(
+                                                      (states) => whiteFFFF,
+                                                ),
+                                                dividerThickness: 1.01,
+                                                showBottomBorder: true,
+                                                headingRowHeight: 20,
+                                                columns: <DataColumn>[
+                                                  DataColumn(
+                                                    label: Text(
+                                                      "ITEM",
+                                                      textAlign: TextAlign.center,
+                                                      style: GoogleFonts.inter(
+                                                        fontSize: 8,
+                                                        color: Colors.black,
+                                                        fontWeight: FontWeight.w600,
+                                                      ),
+                                                    ),
+                                                  ),
+                                                  DataColumn(
+                                                    label: Text(
+                                                      "SALE TYPE",
+                                                      textAlign: TextAlign.center,
+                                                      style: GoogleFonts.inter(
+                                                        fontSize: 8,
+                                                        color: Colors.black,
+                                                        fontWeight: FontWeight.w600,
+                                                      ),
+                                                      maxLines: 1,
+                                                    ),
+                                                  ),
+                                                  DataColumn(
+                                                    label: Text(
+                                                      "PRICE",
+                                                      textAlign: TextAlign.center,
+                                                      style: GoogleFonts.inter(
+                                                        fontSize: 8,
+                                                        color: Colors.black,
+                                                        fontWeight: FontWeight.w600,
+                                                      ),
+                                                      maxLines: 1,
+                                                    ),
+                                                  ),
+                                                  DataColumn(
+                                                    label: Text(
+                                                      "QTY",
+                                                      textAlign: TextAlign.center,
+                                                      style: GoogleFonts.inter(
+                                                        fontSize: 8,
+                                                        color: Colors.black,
+                                                        fontWeight: FontWeight.w600,
+                                                      ),
+                                                      maxLines: 1,
+                                                    ),
+                                                  ),
+                                                  DataColumn(
+                                                    label: Text(
+                                                      "TOTAL",
+                                                      textAlign: TextAlign.center,
+                                                      style: GoogleFonts.inter(
+                                                        fontSize: 8,
+                                                        color: Colors.black,
+                                                        fontWeight: FontWeight.w600,
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ],
+                                                rows: tableItems.map((item) => DataRow(
+                                                  cells: [
+                                                    DataCell(
+                                                      Text(
+                                                        item.itemName,
+                                                        textAlign: TextAlign.center,
+                                                        style: GoogleFonts.inter(
+                                                          fontSize: 7.45,
+                                                          color: Colors.black,
+                                                          fontWeight: FontWeight.w500,
+                                                        ),
+                                                        maxLines: 1,
+                                                      ),
+                                                    ),
+                                                    DataCell(
+                                                      Text(
+                                                        item.saleType,
+                                                        textAlign: TextAlign.center,
+                                                        style: GoogleFonts.inter(
+                                                          fontSize: 7,
+                                                          color: Colors.black,
+                                                          fontWeight: FontWeight.w500,
+                                                        ),
+                                                        maxLines: 1,
+                                                      ),
+                                                    ),
+                                                    DataCell(
+                                                      Text(
+                                                        item.price.toStringAsFixed(2),
+                                                        textAlign: TextAlign.center,
+                                                        style: GoogleFonts.inter(
+                                                          fontSize: 7,
+                                                          color: Colors.black,
+                                                          fontWeight: FontWeight.w500,
+                                                        ),
+                                                        maxLines: 1,
+                                                      ),
+                                                    ),
+                                                    DataCell(
+                                                      Text(
+                                                        item.quantity.toString(),
+                                                        textAlign: TextAlign.center,
+                                                        style: GoogleFonts.inter(
+                                                          fontSize: 7,
+                                                          color: Colors.black,
+                                                          fontWeight: FontWeight.w500,
+                                                        ),
+                                                        maxLines: 1,
+                                                      ),
+                                                    ),
+                                                    DataCell(
+                                                      Text(
+                                                        item.amount.toStringAsFixed(2),
+                                                        textAlign: TextAlign.center,
+                                                        style: GoogleFonts.inter(
+                                                          fontSize: 7,
+                                                          color: Colors.black,
+                                                          fontWeight: FontWeight.w800,
+                                                        ),
+                                                        maxLines: 1,
+                                                      ),
+                                                    ),
+                                                  ],
+                                                )).toList(),
+                                              );
+                                          }
+                                        ),
+                                      ),
+                                      sizedBoxHT10,
+                                      Padding(
+                                        padding: const EdgeInsets.only(right: 8),
+                                        child: Row(
+                                          mainAxisAlignment: MainAxisAlignment.end,
+                                          children: [
+                                            RichText(
+                                              text: TextSpan(
+                                                children: [
+                                                  TextSpan(
+                                                    text: "Total Amount",
+                                                    style: GoogleFonts.inter(
+                                                      fontSize: 9,
+                                                      color: Colors.black,
+                                                      fontWeight: FontWeight.w600,
+                                                    ),
+                                                  ),
+                                                  TextSpan(
+                                                    text: ":     ",
+                                                    style: GoogleFonts.inter(
+                                                      fontSize: 9,
+                                                      color: Colors.black,
+                                                      fontWeight: FontWeight.w600,
+                                                    ),
+                                                  ),
+                                                  TextSpan(
+                                                    text: "AED $totalAmount",
+                                                    style: GoogleFonts.inter(
+                                                      fontSize: 9,
+                                                      color: Colors.black,
+                                                      fontWeight: FontWeight.w800,
+                                                    ),
+                                                  ),
+                                                ],
+                                              ),
+                                            )
+                                          ],
+                                        ),
+                                      ),
+                                      sizedBoxHT5,
+                                    ],
+                                  );
+                                }
+                              ),
+                            ),
+                            const Spacer(),
+                            Center(
+                              child: Text(
+                                "Thank you",
+                                style: GoogleFonts.inter(
+                                  fontSize: 7,
+                                  color: Colors.black,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+
+                    salesmanPro.isAgreementGenerated?
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 15.0),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          CustomIconButton(
+                            index: 1,
+                            onTap: () {
+                              provider.updateIndexforinvoice(1);
+                            },
+                            icon: Icons.keyboard_arrow_left,
+                          ),
+                          sizedBoxWT15,
+                          CustomIconButton(
+                            index: 0,
+                            onTap: () {
+                              provider.updateIndexforinvoice(0);
+                            },
+                            icon: Icons.keyboard_arrow_right,
+                          ),
+                        ],
+                      ),
+                    ):const SizedBox.shrink()
+                  ],
+                );
+              }
+            ),
           ),
         ),
-      ),
-      bottomNavigationBar: Padding(
-        padding: const EdgeInsets.all(15.0),
-        child: Row(
-          children: [
-            Expanded(
-              child: Consumer2<SalesManProvider,ServiceAgreementProviderForSE>(
-                builder: (context32,salesmanPro,agreementPro,child) {
-                  return SecondaryButton_Widget(
-                    text: "Share Invoice",
-                    onPressed: () async {
-                      if(agreementPro.selectedIndexforinvoice == 1){
-                        InvoicePdfExport.generateAndSharePdf(
-                          context: context,
-                          customerData: customerData,
-                          billId: billId,
-                          salesmanPro: Provider.of<SalesManProvider>(context, listen: false),
-                          totalAmount: totalAmount,
-                        );
-                      }else{
-                        await AgreementPdfExport.generateAndShareAgreementPdf(
-                          customerData: customerData,
-                          totalAmount: totalAmount,
-                          userPhone: userPhone, salesmanPro: Provider.of<SalesManProvider>(context, listen: false),
-                        );
-                      }
+        bottomNavigationBar: Padding(
+          padding: const EdgeInsets.all(15.0),
+          child: Row(
+            children: [
+              Expanded(
+                child: Consumer2<SalesManProvider,ServiceAgreementProviderForSE>(
+                  builder: (context32,salesmanPro,agreementPro,child) {
+                    return SecondaryButton_Widget(
+                      text: "Share Invoice",
+                      onPressed: () async {
+                        if(agreementPro.selectedIndexforinvoice == 1){
+                          InvoicePdfExport.generateAndSharePdf(
+                            context: context,
+                            customerData: customerData,
+                            billId: "${customerData.route}_$billId",
+                            salesmanPro: Provider.of<SalesManProvider>(context, listen: false),
+                            totalAmount: totalAmount,
+                          );
+                        }else{
+                          await AgreementPdfExport.generateAndShareAgreementPdf(
+                            customerData: customerData,
+                            totalAmount: totalAmount,
+                            userPhone: userPhone, salesmanPro: Provider.of<SalesManProvider>(context, listen: false), agreementType: salesmanPro.serviceAgreementType(),
+                          );
+                        }
 
-                    },
-                  );
-                }
+                      },
+                    );
+                  }
+                ),
               ),
-            ),
-            sizedBoxWT10,
-            Expanded(
-              child: Consumer<SalesManProvider>(
-                builder: (context32,salesmanPro,child) {
-                  return PrimaryButton_Widget(
-                    text: "Submit",
-                    onPressed: () async {
-                      final userData = await salesmanPro.getUserData();
-                      pushAndRemoveUntil(NavBarScreenForSaleMan(userId: userData["userId"]??"", userName: userData["userName"]??"", userPhone: userData["phoneNumber"]??"", region: userData["region"]??"", regionId: userData["regionId"]??"", route: userData["route"]??""), context);
-                    },
-                  );
-                }
+              sizedBoxWT10,
+              Expanded(
+                child: Consumer2<SalesManProvider,DriverProvider>(
+                  builder: (context32,salesmanPro,driverPro,child) {
+                    return PrimaryButton_Widget(
+                      text: "Home",
+                      onPressed: () async {
+                        final prefs = await SharedPreferences.getInstance();
+
+                        String? userId = prefs.getString('userId');
+                        String? userName = prefs.getString('userName');
+                        String? phoneNumber = prefs.getString('phoneNumber');
+                        String? route =  prefs.getString('route');
+                        String? region =   prefs.getString('region');
+                        String? regionId = prefs.getString('regionId');
+                        String? jobRole = prefs.getString('job_role');
+                        List<String>? routeId = prefs.getStringList('routeId');
+
+                        if(fromWhere=="DRIVER"||(userDesignation=="Driver"&&fromWhere=="PHONE_ORDER")){
+                          DateTime day = DateTime.now();
+                          DateTime firstDate = DateTime(day.year, day.month, day.day);
+                          DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                          driverPro.fetchSharedToDriverPendingBuilding(firstDate,endDate,route!,regionId!);
+                          pushAndRemoveUntil(NavBarScreen_Driver(userId: userId!, userName: userName!, userPhone: phoneNumber!, userRouteNumber: route, userRegionId: regionId!, userRegion: region!, userDesignation:jobRole!, userRouteId: routeId!.first,), context);
+                        }else if(fromWhere=="SALES_EXECUTIVE"||(userDesignation=="Sales Executive"&&fromWhere=="PHONE_ORDER")){
+                          pushAndRemoveUntil(BottomNavigation(userId: userId!, userName: userName!, userPhone: phoneNumber!, region: region!, regionId: regionId!,), context);
+                        } else{
+                          pushAndRemoveUntil(NavBarScreenForSaleMan(userId: userId!, userName: userName!, userPhone: phoneNumber!, region:region!,
+                            regionId: regionId!, route: route!, userDesignation: jobRole!, routeId: routeId!.first,), context);
+                        }
+                      },
+                    );
+                  }
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -1264,12 +1315,15 @@ class ServiceAgreementContainer extends StatelessWidget {
                       height: 2,
                     ),
                     Text(
-                      "Riviere-Mineral-Water",
+                      "Mineral-Water",
                       style: GoogleFonts.inter(
-                        fontSize: 8,
+                        fontSize: 12,
                         color: Colors.black,
                         fontWeight: FontWeight.w500,
                       ),
+                    ),
+                    const SizedBox(
+                      height: 3,
                     ),
                     Text(
                       "Inside (ICAD - Building #504 - Al Jazair St - 1)",
@@ -1448,8 +1502,8 @@ class ServiceAgreementContainer extends StatelessWidget {
                     if (salesManPro.extraFiveGallonDepositQty != 0) {
                       tableItems.add(
                         SalesTableItem(
-                          itemName: 'Five Gallon -Deposit ',
-                          saleType: 'Extra',
+                          itemName: 'Five Gallon',
+                          saleType: 'Deposit',
                           price: salesManPro.extraFiveGallonTotalPrice / salesManPro.extraFiveGallonDepositQty,
                           quantity: salesManPro.extraFiveGallonDepositQty,
                           amount: salesManPro.extraFiveGallonTotalPrice,
@@ -1459,25 +1513,15 @@ class ServiceAgreementContainer extends StatelessWidget {
                     if (salesManPro.extraFiveGallonFacilityQty != 0) {
                       tableItems.add(
                         SalesTableItem(
-                          itemName: 'Five Gallon-Facility',
-                          saleType: 'Extra',
+                          itemName: 'Five Gallon',
+                          saleType: 'Facility',
                           price: 0,
                           quantity: salesManPro.extraFiveGallonFacilityQty,
                           amount: 0,
                         ),
                       );
                     }
-                    for (var item in salesManPro.getSelectedProductsItems()) {
-                      tableItems.add(
-                        SalesTableItem(
-                          itemName: item.productName,
-                          saleType: item.plans,
-                          price: item.price,
-                          quantity: item.salesCount,
-                          amount: item.price * item.salesCount,
-                        ),
-                      );
-                    }
+
                     for (var item in salesManPro.getSelectedExtraAgreementItems()) {
                       tableItems.add(
                         SalesTableItem(
@@ -1492,8 +1536,8 @@ class ServiceAgreementContainer extends StatelessWidget {
                     if (salesManPro.fiveGallonReturnDeposit != 0) {
                       tableItems.add(
                         SalesTableItem(
-                          itemName: 'Five Gallon - Deposit',
-                          saleType: 'Return',
+                          itemName: 'Five Gallon',
+                          saleType: 'Deposit',
                           price: customerData.fiveGallonBottle.depositPrice,
                           quantity: salesManPro.fiveGallonReturnDeposit,
                           amount: salesManPro.fiveGallonReturnDeposit * customerData.fiveGallonBottle.depositPrice,
@@ -1503,8 +1547,8 @@ class ServiceAgreementContainer extends StatelessWidget {
                     if (salesManPro.fiveGallonReturnFacility != 0) {
                       tableItems.add(
                         SalesTableItem(
-                          itemName: 'Five Gallon - Facility',
-                          saleType: 'Return',
+                          itemName: 'Five Gallon',
+                          saleType: 'Facility',
                           price: 0,
                           quantity: salesManPro.fiveGallonReturnFacility,
                           amount: 0,
@@ -1515,8 +1559,8 @@ class ServiceAgreementContainer extends StatelessWidget {
                     for (var item in salesManPro.getSelectedReturnAgreementItems()) {
                       tableItems.add(
                         SalesTableItem(
-                          itemName: '${item.productName} - Facility',
-                          saleType: 'Return',
+                          itemName: item.productName,
+                          saleType: 'Facility',
                           price: 0,
                           quantity: item.salesCount,
                           amount: 0,
@@ -1527,8 +1571,8 @@ class ServiceAgreementContainer extends StatelessWidget {
                     if (salesManPro.fiveGallonLostDeposit != 0) {
                       tableItems.add(
                         SalesTableItem(
-                          itemName: 'Five Gallon -Deposit',
-                          saleType: 'Lost',
+                          itemName: 'Five Gallon',
+                          saleType: 'Deposit',
                           price: customerData.fiveGallonBottle.depositPrice,
                           quantity: salesManPro.fiveGallonLostDeposit,
                           amount: 0,
@@ -1538,8 +1582,8 @@ class ServiceAgreementContainer extends StatelessWidget {
                     if (salesManPro.fiveGallonLostFacility != 0) {
                       tableItems.add(
                         SalesTableItem(
-                          itemName: 'Five Gallon -Facility',
-                          saleType: 'Lost',
+                          itemName: 'Five Gallon',
+                          saleType: 'Facility',
                           price: 0,
                           quantity: salesManPro.fiveGallonLostFacility,
                           amount: salesManPro.fiveGallonLostFacility*customerData.fiveGallonBottle.depositPrice,
@@ -1549,8 +1593,8 @@ class ServiceAgreementContainer extends StatelessWidget {
                     for (var item in salesManPro.getSelectedLostAgreementItems()) {
                       tableItems.add(
                         SalesTableItem(
-                          itemName: '${item.productName} - Facility',
-                          saleType: 'Lost',
+                          itemName: item.productName,
+                          saleType: 'Facility',
                           price: item.price,
                           quantity: item.salesCount,
                           amount: item.price*item.salesCount,
@@ -1561,8 +1605,8 @@ class ServiceAgreementContainer extends StatelessWidget {
                       if (customerData.fiveGallonBottle.deposit != 0) {
                         tableItems.add(
                           SalesTableItem(
-                            itemName: 'Five Gallon -Deposit',
-                            saleType: 'Cancel',
+                            itemName: 'Five Gallon',
+                            saleType: 'Deposit',
                             price: customerData.fiveGallonBottle.depositPrice,
                             quantity: customerData.fiveGallonBottle.deposit,
                             amount: customerData.fiveGallonBottle.deposit*customerData.fiveGallonBottle.depositPrice,
@@ -1572,8 +1616,8 @@ class ServiceAgreementContainer extends StatelessWidget {
                       if (customerData.fiveGallonBottle.facility != 0) {
                         tableItems.add(
                           SalesTableItem(
-                            itemName: 'Five Gallon -Facility',
-                            saleType: 'Cancel',
+                            itemName: 'Five Gallon',
+                            saleType: 'Facility',
                             price: 0,
                             quantity: customerData.fiveGallonBottle.facility,
                             amount: 0,
@@ -1583,8 +1627,8 @@ class ServiceAgreementContainer extends StatelessWidget {
                       for (var item in salesManPro.getSelectedCancelAgreementItems(customerData)) {
                         tableItems.add(
                           SalesTableItem(
-                            itemName: '${item.productName} - Facility',
-                            saleType: 'Cancel',
+                            itemName: '${item.productName}',
+                            saleType: 'Facility',
                             price: item.price,
                             quantity: item.quantity,
                             amount:0,
@@ -1596,10 +1640,10 @@ class ServiceAgreementContainer extends StatelessWidget {
                       return const SizedBox.shrink();
                     }
                     return DataTable(
-                      columnSpacing: 20,
-                      horizontalMargin: 3,
+                      columnSpacing: 13,
+                      horizontalMargin: 2,
                       dataRowMinHeight: 7,
-                      dataRowMaxHeight: 18,
+                      dataRowMaxHeight: 20,
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(5),
                         border: Border.all(color: Colors.grey.shade200)
@@ -1624,7 +1668,7 @@ class ServiceAgreementContainer extends StatelessWidget {
                         ),
                         DataColumn(
                           label: Text(
-                            "TYPE",
+                            "SERIAL NUMBER",
                             textAlign: TextAlign.center,
                             style: GoogleFonts.inter(
                               fontSize: 8,
@@ -1636,7 +1680,7 @@ class ServiceAgreementContainer extends StatelessWidget {
                         ),
                         DataColumn(
                           label: Text(
-                            "PRICE",
+                            "SALE TYPE",
                             textAlign: TextAlign.center,
                             style: GoogleFonts.inter(
                               fontSize: 8,
@@ -1675,7 +1719,7 @@ class ServiceAgreementContainer extends StatelessWidget {
                           ),
                           DataCell(
                             Text(
-                              item.saleType,
+                             '--',
                               textAlign: TextAlign.center,
                               style: GoogleFonts.inter(
                                 fontSize: 7,
@@ -1687,7 +1731,7 @@ class ServiceAgreementContainer extends StatelessWidget {
                           ),
                           DataCell(
                             Text(
-                              item.price.toStringAsFixed(2),
+                              item.saleType,
                               textAlign: TextAlign.center,
                               style: GoogleFonts.inter(
                                 fontSize: 7,
@@ -1731,7 +1775,7 @@ class ServiceAgreementContainer extends StatelessWidget {
                             ),
                             children: [
                                TextSpan(
-                                text: "This agreed between both parties mentioned here under on the ",
+                                text: "This is agreed between both parties mentioned here under on the ",
                                 style: GoogleFonts.inter(
                                   fontWeight: FontWeight.w400,
                                   color: Colors.black,
@@ -1788,6 +1832,7 @@ class ServiceAgreementContainer extends StatelessWidget {
             sizedBoxHT15,
             Container(
               width: double.infinity,
+              alignment: Alignment.centerLeft,
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(5),
@@ -1846,6 +1891,7 @@ class ServiceAgreementContainer extends StatelessWidget {
     );
   }
 }
+
 class CustomIconButton extends StatelessWidget {
   final double? size;
   final int index;

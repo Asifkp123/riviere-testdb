@@ -346,6 +346,7 @@ class EditEnquiryWatchman_Screen extends StatelessWidget {
                   child: TextFormField2_Widget(
                     showMandatoryIcon: true,
                     controller: buildingNumberController,
+                    readOnly: true,
                     title: "Building Number",
                     validator: (value) {
                       if (value == null || value.isEmpty) {

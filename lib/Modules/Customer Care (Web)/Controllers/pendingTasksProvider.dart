@@ -1,0 +1,2355 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:intl/intl.dart';
+import 'package:provider/provider.dart';
+import 'package:riviere/Constants/my_functions.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:syncfusion_flutter_xlsio/xlsio.dart' as xlsio;
+// import 'dart:html' as html;
+import 'package:ant_design_flutter/ant_design_flutter.dart' as ant hide DropdownButton;
+
+import '../../../Models/newProductModel.dart';
+import '../../Admin(web)/models/adminModels.dart';
+import '../modalClass/Ticket.dart';
+import '../modalClass/activityModel.dart';
+import '../modalClass/modals.dart';
+import 'CustomerCareWebMainProvider.dart';
+
+class PendingTasksProvider with ChangeNotifier {
+
+  TextEditingController pendingSearchController=TextEditingController();
+
+  PendingTasksProvider(){
+    _generateDateRangesForCurrentMonth();
+    getRegionsForAdmin();
+  }
+
+
+
+  ValueNotifier<String?> selectedPendingTaskRegion = ValueNotifier<String?>(null);
+  ValueNotifier<String?> selectedPendingTaskRoute = ValueNotifier<String?>(null);
+
+  // ValueNotifier<ProductSelection?> selectedProductName = ValueNotifier(null);
+
+  List<String> routeList = [];
+
+  /// Fetch routes based on the selected region
+  Future<void> fetchRoutesByRegion(String regionName) async {
+    if (regionName.isEmpty) {
+      print("No region selected, no routes to display");
+      return;
+    }
+    try {
+      final querySnapshot = await db
+          .collection("ROUTES")
+          .where("REGION_NAME", isEqualTo: regionName)
+          .get();
+
+      routeList.clear();
+      for (var doc in querySnapshot.docs) {
+        String routeNo = doc.data()["ROUTE_NO"];
+        routeList.add(routeNo);
+      }
+
+      print("Routes for region $regionName: $routeList");
+      // Reset the selected route to avoid inconsistencies
+      selectedPendingTaskRoute.value = null;
+      notifyListeners(); // Update the UI
+    } catch (e) {
+      print("Error fetching routes for region $regionName: $e");
+    }
+  }
+  List<RegionModel> regionModelList = [];
+  Future<void> getRegionsForAdmin() async {
+    db.collection("REGIONS").orderBy("ADDED_DATE", descending: true).get().then(
+          (value) {
+        if (value.docs.isNotEmpty) {
+          regionModelList.clear();
+          for (var element in value.docs) {
+            Map<String, dynamic> reg = element.data();
+            regionModelList.add(
+                RegionModel(
+                    element.id, reg["REGION_NAME"].toString() ?? "", false));
+          }}});
+  }
+
+  int pendingTaskPageSize=10 ;
+  DocumentSnapshot? pendingTaskLastDocument;
+  List<List<DocumentSnapshot>>pendingTaskPages=[];
+  int pendingTaskCurrentPageIndex=-1;
+  bool isLoadingFetchpendingTask=false;
+  int pendingTaskDocCount=0;
+  List<ActivityModel>pendingTaskList=[];
+  List<ActivityModel> filterpendingTaskList=[];
+  final FirebaseFirestore db = FirebaseFirestore.instance;
+
+
+  // Filter variables
+  DateTime? fromDate;
+  DateTime? toDate;
+  String? selectedWeek;
+  String? selectedMonth;
+  String? selectedRegion;
+  String? selectedRoute;
+
+  // Date range for week/month filters
+  DateTime? weekStart;
+  DateTime? weekEnd;
+  DateTime? monthStart;
+  DateTime? monthEnd;
+
+  // Firestore instance
+  void setActivityAllDate(dynamic args) {
+    fromDate = args.value.startDate;
+    toDate = args.value.endDate;
+    notifyListeners();
+  }
+  void setActivityAllDateClear() {
+    fromDate = null;
+    toDate = null;
+    notifyListeners();
+  }
+
+  // Methods to set filter values
+  void setFromDate(DateTime? date) {
+    fromDate = date;
+    notifyListeners();
+  }
+  void setToDate(DateTime? date) {
+    toDate = date;
+    notifyListeners();
+  }
+  void setSelectedWeek(String? week, {DateTime? start, DateTime? end}) {
+    selectedWeek = week;
+    weekStart = start;
+    weekEnd = end;
+    notifyListeners();
+  }
+  void setSelectedMonth(String? month, {DateTime? start, DateTime? end}) {
+    selectedMonth = month;
+    monthStart = start;
+    monthEnd = end;
+    notifyListeners();
+  }
+  void setSelectedRegion(String? region) {
+    selectedRegion = region;
+    notifyListeners();
+  }
+  void setSelectedRoute(String? route) {
+    selectedPendingTaskRoute.value = route;
+
+    selectedRoute = route;
+    notifyListeners();
+  }
+  // Date picker methods
+  Future<void> selectCusFromDate(BuildContext context) async {
+    final DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: fromDate ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime.now(),
+    );
+    if (picked != null) {
+      setFromDate(picked);
+    }
+  }
+  Future<void> selectCusToDate(BuildContext context) async {
+    final DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: toDate ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime.now(),
+    );
+    if (picked != null) {
+      setToDate(picked);
+    }
+  }
+  void selectCusWeekDate(String option) {
+    print(option);
+    selectedWeek = option;
+    if(selectedWeek !="Select Week") {
+      List<String> dates = selectedWeek!.split(" To ");
+      DateFormat dateFormat = DateFormat("dd-MM-yyyy");
+      fromDate = dateFormat.parse(dates[0]);
+      DateTime parsedEndDate = dateFormat.parse(dates[1]);
+      toDate = DateTime(
+        parsedEndDate.year,
+        parsedEndDate.month,
+        parsedEndDate.day,
+        23,
+        59,
+        59,
+      );
+
+    }else{
+      fromDate = null;
+      toDate = null;
+    }
+    print(fromDate);
+    print(toDate);
+    print("wifhwfweuwe");
+    notifyListeners();
+    // fetchInitialCustomerReports();
+  }
+  void weekClear() {
+    selectedMonth = "Select Month";
+
+    notifyListeners();
+  }
+  void monthClear() {
+    selectedWeek = "Select Week";
+
+    notifyListeners();
+  }
+
+  List<String> dateRanges = [];
+  String? _selectedDateRange;
+
+  String? get selectedDateRange => _selectedDateRange;
+
+  void _generateDateRangesForCurrentMonth() {
+    DateTime now = DateTime.now();
+    int daysInMonth = DateTime(now.year, now.month + 1, 0).day;
+
+    dateRanges = [];
+    for (int i = 1; i <= daysInMonth; i += 7) {
+      DateTime customerStartDate = DateTime(now.year, now.month, i);
+      DateTime customerEndDate = DateTime(
+        now.year,
+        now.month,
+        (i + 6 > daysInMonth) ? daysInMonth : i + 6,
+      );
+      dateRanges.add(
+        '${DateFormat('dd-MM-yyyy').format(customerStartDate)} To ${DateFormat('dd-MM-yyyy').format(customerEndDate)}',
+      );
+    }
+    dateRanges.insert(0, "Select Week");
+    notifyListeners();
+  }
+
+  void selectMonth(String month) {
+    selectedMonth = month;
+    if (selectedMonth == "Select Month") {
+      fromDate = null;
+      toDate = null;
+    } else {
+      int monthIndex = _getMonthIndex(month);
+      fromDate = DateTime(DateTime.now().year, monthIndex, 1);
+      toDate = DateTime(DateTime.now().year, monthIndex + 1, 0);
+
+    }
+
+    // showSelectedDate1=formatter.format(startDate!);
+    // showSelectedDate2=formatter.format(endDate!);
+
+    notifyListeners();
+  }
+
+  int _getMonthIndex(String month) {
+    List<String> months = [
+      // "Select Month",
+      'January', 'February', 'March', 'April', 'May', 'June',
+      'July', 'August', 'September', 'October', 'November', 'December'
+    ];
+    return months.indexOf(month) + 1;
+  }
+
+  Future<void> selectCusMonthDate(BuildContext context) async {
+    // Define months
+    final months = [
+      "January", "February", "March", "April", "May", "June",
+      "July", "August", "September", "October", "November", "December"
+    ];
+    final now = DateTime.now();
+    final year = now.year;
+    List<String> monthOptions = [];
+    List<Map<String, DateTime>> monthRanges = [];
+
+    // Generate month options up to the current month
+    for (int i = 0; i < months.length; i++) {
+      DateTime monthStart = DateTime(year, i + 1, 1);
+      DateTime monthEnd = DateTime(year, i + 2, 0); // Last day of the month
+
+      // Only include months up to the current month
+      if (monthStart.isBefore(now) || monthStart.month == now.month) {
+        monthOptions.add("${months[i]} $year");
+        monthRanges.add({
+          'start': monthStart,
+          'end': monthEnd,
+        });
+      }
+    }
+
+    // Show dialog with dropdown
+    String? selected = await showDialog<String>(
+      context: context,
+      builder: (BuildContext context) {
+        return StatefulBuilder(
+          builder: (BuildContext context, StateSetter setState) {
+            String? tempSelectedMonth;
+            return AlertDialog(
+              title: const Text("Select Month"),
+              content: DropdownButton<String>(
+                value: tempSelectedMonth,
+                hint: const Text("Select a month"),
+                isExpanded: true,
+                items: monthOptions.map((String month) {
+                  return DropdownMenuItem<String>(
+                    value: month,
+                    child: Text(month),
+                  );
+                }).toList(),
+                onChanged: (String? newValue) {
+                  setState(() {
+                    tempSelectedMonth = newValue;
+                  });
+                },
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () {
+                    Navigator.of(context).pop();
+                  },
+                  child: const Text("Cancel"),
+                ),
+                TextButton(
+                  onPressed: () {
+                    Navigator.of(context).pop(tempSelectedMonth);
+                  },
+                  child: const Text("OK"),
+                ),
+              ],
+            );
+          },
+        );
+      },
+    );
+
+    if (selected != null) {
+      int monthIndex = monthOptions.indexOf(selected);
+      setSelectedMonth(
+        selected,
+        start: monthRanges[monthIndex]['start'],
+        end: monthRanges[monthIndex]['end'],
+      );
+    }
+  }
+
+
+
+  // void fetchInitalPendingTasks(String callType)async{
+  //   print("Activity fetch started for call type: $callType");
+  //   isLoadingFetchpendingTask=true;
+  //   notifyListeners();
+  //   try{
+  //
+  //     dynamic collectionRef=db.collection("CUSTOMER_CARE_PENDING_TASKS").where("CALL_TYPE",isEqualTo: callType);
+  //     dynamic query =db.collection("CUSTOMER_CARE_PENDING_TASKS")
+  //         .where("CALL_TYPE",isEqualTo: callType)
+  //         .orderBy("CREATED_AT",descending: true)
+  //         .limit(pendingTaskPageSize);
+  //
+  //     print("Total documents found: ${pendingTaskDocCount}");
+  //     final countQuery = collectionRef.count();
+  //     final snapshot = await countQuery.get();
+  //     pendingTaskDocCount=snapshot.count!;
+  //     notifyListeners();
+  //
+  //     final value1 = await query.get();
+  //     if(value1.docs.isNotEmpty){
+  //       print("uuuuuuuuuuuuuuuuu");
+  //       pendingTaskPages.clear();
+  //       pendingTaskList.clear();
+  //       filterpendingTaskList.clear();
+  //       pendingTaskPages=[value1.docs];
+  //       pendingTaskCurrentPageIndex=1;
+  //       pendingTaskLastDocument=value1.docs.last;
+  //       processFetchedActivities(value1.docs);
+  //       print("Fetched ${value1.docs.length} documents");
+  //
+  //     }
+  //     else {
+  //       pendingTaskList.clear();
+  //       filterpendingTaskList.clear();
+  //       print("No documents found for CALL_TYPE: $callType");
+  //     }
+  //   }
+  //   catch(e){
+  //     print("Unable to fetch the activites $e");
+  //   }
+  //   finally{
+  //     isLoadingFetchpendingTask=false;
+  //     notifyListeners();
+  //   }
+  // }
+
+  Future<void> fetchInitalPendingTasks(String type, BuildContext context) async {
+    // Set some initial filter values
+print("hrer reachedddddd");
+
+    // Apply the filter and fetch data
+    await   applyInitialPendingFilter(type,context);
+  }
+
+
+  int totalCallBackCount=0;
+  int totalAssignToCallCenterCount=0;
+  int totalCancelledOrdersCount=0;
+  int ticketRaisedCount=0;
+  int phoneOrdersCount=0;
+  int locationShiftedCount=0;
+  int onVacationCount=0;
+  int existingCustomerCount=0;
+  int serviceRequestCount=0;
+  int otherCallCount=0;
+
+  Future<void> getPendingTasksHeaderCount() async {
+    try {
+      // Reset counts
+
+      ticketRaisedCount = 0;
+      phoneOrdersCount = 0;
+      locationShiftedCount = 0;
+      onVacationCount = 0;
+      existingCustomerCount = 0;
+      serviceRequestCount = 0;
+      otherCallCount = 0;
+      totalCallBackCount = 0;
+      totalAssignToCallCenterCount = 0;
+      totalCancelledOrdersCount = 0;
+
+      final assignTypes = [
+        'MARK VACATION',       // → onVacationCount
+        'TICKET',              // → ticketRaisedCount
+        'OTHERCALL',           // → otherCallCount
+        'SHIFT_LOCATION',      // → locationShiftedCount
+        'PHONEORDER',          // → phoneOrdersCount
+        'EXISTING CUSTOMER',   // → existingCustomerCount
+        'SERVICE_REQUEST',     // → serviceRequestCount
+      ];
+
+      final assignTypeFutures = assignTypes.map((type) {
+        return FirebaseFirestore.instance
+            .collection("CUSTOMER_CARE_PENDING_TASKS")
+            .where("CALL_TYPE", isEqualTo: type)
+            .count()
+            .get();
+      }).toList();
+
+      assignTypeFutures.addAll([
+        FirebaseFirestore.instance
+            .collection("CUSTOMER_CARE_PENDING_TASKS")
+            .where("CALL_TYPE", isEqualTo: 'CALL_BACK')
+            .count()
+            .get(),
+        FirebaseFirestore.instance
+            .collection("CUSTOMER_CARE_PENDING_TASKS")
+            .where("CALL_TYPE", isEqualTo: 'CANCELLED_ORDER')
+            .count()
+            .get(),
+      ]);
+
+      final results = await Future.wait(assignTypeFutures);
+
+      // Assign based on the order of assignTypes
+      onVacationCount = results[0].count!;
+      ticketRaisedCount = results[1].count!;
+      otherCallCount = results[2].count!;
+      locationShiftedCount = results[3].count!;
+      phoneOrdersCount = results[4].count!;
+      existingCustomerCount = results[5].count!;
+      serviceRequestCount = results[6].count!;
+
+      totalCallBackCount = results[7].count!;
+      totalCancelledOrdersCount = results[8].count!;
+      totalAssignToCallCenterCount = results.take(assignTypes.length).map((r) => r.count ?? 0).reduce((a, b) => a + b);
+      notifyListeners();
+    } catch (e) {
+
+      if (kDebugMode) {
+        print('Error fetching pending task counts: $e');
+      }
+    }
+  }
+
+
+
+
+  // Future<void> applyInitialPendingFilter(String callType) async {
+  //   print("callType: $callType");
+  //   print("fromDate: $fromDate");
+  //   print("toDate: $toDate");
+  //   print("selectedRegion: $selectedRegion");
+  //   print("selectedRoute: $selectedRoute");
+  //   final prefs = await SharedPreferences.getInstance();
+  //
+  //   String userID = prefs.getString('id') ?? 'Unknown';
+  //
+  //   print("Applying initial pending filter for call type: $callType");
+  //   isLoadingFetchpendingTask = true;
+  //   notifyListeners();
+  //
+  //   try {
+  //     // Base query for the collection
+  //     var collectionRef = db.collection("CUSTOMER_CARE_PENDING_TASKS")
+  //         .where("CALL_TYPE", isEqualTo: callType);
+  //     // Extra filter if it's a callback
+  //     if (callType == "CALL_BACK") {
+  //       collectionRef = collectionRef.where("SPECIFIED_ASSIGNED_ID", isEqualTo: userID);
+  //     }
+  //
+  //     // Apply search filter (NAME, CUSTOMER_ID, PHONE)
+  //     if (pendingSearchController.text.isNotEmpty) {
+  //       collectionRef = collectionRef.where("SEARCHABLE_FIELD", arrayContainsAny: [
+  //         pendingSearchController.text
+  //       ]);
+  //     }
+  //
+  //     // Apply date range filters if they exist
+  //     if (fromDate != null) {
+  //       collectionRef = collectionRef.where("CREATED_AT", isGreaterThanOrEqualTo: fromDate);
+  //     }
+  //     if (toDate != null) {
+  //       // Ensure toDate includes the full day by setting it to 23:59:59
+  //       DateTime endOfDay = DateTime(toDate!.year, toDate!.month, toDate!.day, 23, 59, 59);
+  //       collectionRef = collectionRef.where("CREATED_AT", isLessThanOrEqualTo: endOfDay);
+  //     }
+  //
+  //     // Apply region filter if set
+  //     if (selectedPendingTaskRegion.value != null && selectedPendingTaskRegion.value!.isNotEmpty && selectedPendingTaskRegion.value != "Select Region") {
+  //       collectionRef = collectionRef.where("REGION", isEqualTo: selectedPendingTaskRegion.value);
+  //     }
+  //
+  //     // Apply route filter if set
+  //     if (selectedPendingTaskRoute.value != null && selectedPendingTaskRoute.value!.isNotEmpty && selectedPendingTaskRoute.value != "Select Route") {
+  //       collectionRef = collectionRef.where("ROUTE", isEqualTo: selectedPendingTaskRoute.value);
+  //     }
+  //
+  //     // Final query with ordering and pagination
+  //     var query = collectionRef
+  //         .orderBy("CREATED_AT", descending: true)
+  //         .limit(pendingTaskPageSize);
+  //
+  //     // Get the total count of documents matching the filter
+  //     final countQuery = collectionRef.count();
+  //     final snapshot = await countQuery.get();
+  //     pendingTaskDocCount = snapshot.count!;
+  //     print("Total documents found with filters: $pendingTaskDocCount");
+  //     notifyListeners();
+  //
+  //     // Execute the query
+  //     final value1 = await query.get();
+  //     if (value1.docs.isNotEmpty) {
+  //       print("Fetched ${value1.docs.length} documents with applied filters");
+  //       pendingTaskPages.clear();
+  //       pendingTaskList.clear();
+  //       filterpendingTaskList.clear();
+  //       pendingTaskPages = [value1.docs];
+  //       pendingTaskCurrentPageIndex = 1;
+  //       pendingTaskLastDocument = value1.docs.last;
+  //       processFetchedActivities(value1.docs);
+  //     } else {
+  //       pendingTaskList.clear();
+  //       filterpendingTaskList.clear();
+  //       print("No documents found with the applied filters for CALL_TYPE: $callType");
+  //     }
+  //   } catch (e) {
+  //     print("Unable to fetch the activities with filters: $e");
+  //   } finally {
+  //     isLoadingFetchpendingTask = false;
+  //     notifyListeners();
+  //   }
+  // }
+  Future<void> applyInitialPendingFilter(String callType,BuildContext context) async {
+
+
+    CustomerCareWebMainProvider pro =
+    Provider.of<CustomerCareWebMainProvider>(context, listen: false);
+    print("callTypeeeeeeeeeeeeeee: $callType");
+    final prefs = await SharedPreferences.getInstance();
+    String userID = prefs.getString('id') ?? 'Unknown';
+    print("User ID: $userID");
+    print("fromDate: $fromDate");
+    print("toDate: $toDate");
+    print("selectedRegion: ${selectedPendingTaskRegion.value}");
+    print("selectedRoute: ${selectedPendingTaskRoute.value}");
+    print("searchText: ${pendingSearchController.text}");
+
+    print("Applying initial pending filter for call type: $callType");
+    isLoadingFetchpendingTask = true;
+    notifyListeners();
+
+    try {
+      // Base query
+      var baseQuery = db
+          .collection("CUSTOMER_CARE_PENDING_TASKS")
+          .where("CALL_TYPE", isEqualTo: callType);
+
+      // Build query with filters
+      var query = baseQuery;
+      if (callType == "CALL_BACK") {
+        query = baseQuery.where("SPECIFIED_ASSIGNED_ID", isEqualTo: userID);
+        print("Initial query with SPECIFIED_ASSIGNED_ID: $userID");
+      }
+
+      // Apply search filter
+      if (pendingSearchController.text.isNotEmpty) {
+        query = query.where("SEARCHABLE_FIELD", arrayContainsAny: [pendingSearchController.text]);
+        print("Applied search filter: ${pendingSearchController.text}");
+      }
+
+      // Apply date range filters
+      if (fromDate != null) {
+        query = query.where("CREATED_AT", isGreaterThanOrEqualTo: fromDate);
+        print("Applied fromDate filter: $fromDate");
+      }
+      if (toDate != null) {
+        DateTime endOfDay = DateTime(toDate!.year, toDate!.month, toDate!.day, 23, 59, 59);
+        query = query.where("CREATED_AT", isLessThanOrEqualTo: endOfDay);
+        print("Applied toDate filter: $endOfDay");
+      }
+
+      // Apply region filter
+      if (selectedPendingTaskRegion.value != null &&
+          selectedPendingTaskRegion.value!.isNotEmpty &&
+          selectedPendingTaskRegion.value != "Select Region") {
+        query = query.where("REGION", isEqualTo: selectedPendingTaskRegion.value);
+        print("Applied region filter: ${selectedPendingTaskRegion.value}");
+      }
+
+
+      if(pro.selectedProductName != null && pro.selectedProductName != "Product"){
+        query = query.where("PRODUCTS_IDS", arrayContains: pro.selectedProductName.value?.productId!);
+      }
+
+      if(pro.selectedComplaintType != null && pro.selectedComplaintType != "Complaint"){
+        query = query.where("MAIN_ISSUE_ID", isEqualTo: pro.selectedComplaintType.value?.id!);
+      }
+
+
+
+      // Apply route filter
+      if (selectedPendingTaskRoute.value != null &&
+          selectedPendingTaskRoute.value!.isNotEmpty &&
+          selectedPendingTaskRoute.value != "Select Route") {
+        query = query.where("ROUTE", isEqualTo: selectedPendingTaskRoute.value);
+        print("Applied route filter: ${selectedPendingTaskRoute.value}");
+      }
+
+      // Get total count of matching documents
+      final countQuery = baseQuery.count();
+      final countSnapshot = await countQuery.get();
+      int totalDocs = countSnapshot.count ?? 0;
+      print("Total documents found: $totalDocs");
+
+      // Final query with ordering and pagination
+      query = query.orderBy("CREATED_AT", descending: true).limit(pendingTaskPageSize);
+
+      // Execute initial query
+      final value1 = await query.get();
+      List<QueryDocumentSnapshot> matchedDocs = value1.docs;
+      print("Fetched ${matchedDocs.length} documents with initial filters");
+
+      // For CALL_BACK, try fallback query if no documents are found
+      if (callType == "CALL_BACK" && matchedDocs.isEmpty) {
+        print("Retrying query without SPECIFIED_ASSIGNED_ID filter");
+        var fallbackQuery = baseQuery;
+
+        // Apply search filter
+        if (pendingSearchController.text.isNotEmpty) {
+          fallbackQuery = fallbackQuery.where("SEARCHABLE_FIELD", arrayContainsAny: [pendingSearchController.text]);
+          print("Applied search filter on retry: ${pendingSearchController.text}");
+        }
+
+        // Apply date range filters
+        if (fromDate != null) {
+          fallbackQuery = fallbackQuery.where("CREATED_AT", isGreaterThanOrEqualTo: fromDate);
+          print("Applied fromDate filter on retry: $fromDate");
+        }
+        if (toDate != null) {
+          DateTime endOfDay = DateTime(toDate!.year, toDate!.month, toDate!.day, 23, 59, 59);
+          fallbackQuery = fallbackQuery.where("CREATED_AT", isLessThanOrEqualTo: endOfDay);
+          print("Applied toDate filter on retry: $endOfDay");
+        }
+
+        // Apply region filter
+        if (selectedPendingTaskRegion.value != null &&
+            selectedPendingTaskRegion.value!.isNotEmpty &&
+            selectedPendingTaskRegion.value != "Select Region") {
+          fallbackQuery = fallbackQuery.where("REGION", isEqualTo: selectedPendingTaskRegion.value);
+          print("Applied region filter on retry: ${selectedPendingTaskRegion.value}");
+        }
+
+        // Apply route filter
+        if (selectedPendingTaskRoute.value != null &&
+            selectedPendingTaskRoute.value!.isNotEmpty &&
+            selectedPendingTaskRoute.value != "Select Route") {
+          fallbackQuery = fallbackQuery.where("ROUTE", isEqualTo: selectedPendingTaskRoute.value);
+          print("Applied route filter on retry: ${selectedPendingTaskRoute.value}");
+        }
+
+        fallbackQuery = fallbackQuery.orderBy("CREATED_AT", descending: true).limit(pendingTaskPageSize);
+
+        final valueFallback = await fallbackQuery.get();
+        List<QueryDocumentSnapshot> fallbackDocs = valueFallback.docs;
+        print("Fetched ${fallbackDocs.length} documents without SPECIFIED_ASSIGNED_ID filter");
+
+        // Combine matched and fallback documents, removing duplicates
+        Set<String> docIds = matchedDocs.map((doc) => doc.id).toSet();
+        List<QueryDocumentSnapshot> allDocs = [...matchedDocs];
+        for (var doc in fallbackDocs) {
+          if (!docIds.contains(doc.id)) {
+            allDocs.add(doc);
+            docIds.add(doc.id);
+          }
+        }
+
+        if (allDocs.isNotEmpty) {
+          print("Fetched ${allDocs.length} total documents for initial page");
+          pendingTaskPages.clear();
+          pendingTaskList.clear();
+          filterpendingTaskList.clear();
+          pendingTaskPages = [allDocs.sublist(0, pendingTaskPageSize.clamp(0, allDocs.length))];
+          pendingTaskCurrentPageIndex = 1;
+          pendingTaskLastDocument = allDocs[pendingTaskPageSize.clamp(0, allDocs.length) - 1];
+          pendingTaskDocCount = totalDocs; // Use the total count
+          processFetchedActivities(pendingTaskPages.last);
+        } else {
+          pendingTaskList.clear();
+          filterpendingTaskList.clear();
+          print("No documents found after combining filters for CALL_TYPE: $callType");
+        }
+      } else {
+        if (matchedDocs.isNotEmpty) {
+          print("Fetched ${matchedDocs.length} documents with applied filters");
+          pendingTaskPages.clear();
+          pendingTaskList.clear();
+          filterpendingTaskList.clear();
+          pendingTaskPages = [matchedDocs];
+          pendingTaskCurrentPageIndex = 1;
+          pendingTaskLastDocument = matchedDocs.last;
+          pendingTaskDocCount = totalDocs; // Use the total count
+          processFetchedActivities(matchedDocs);
+        } else {
+          pendingTaskList.clear();
+          filterpendingTaskList.clear();
+          print("No documents found with the applied filters for CALL_TYPE: $callType");
+        }
+      }
+    } catch (e) {
+      print("Unable to fetch the activities with filters: $e");
+      pendingTaskList.clear();
+      filterpendingTaskList.clear();
+    } finally {
+      isLoadingFetchpendingTask = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> fetchActivityAtPage(int pageIndex,String callType) async {
+    if (pageIndex < 0 ||
+        pageIndex >=
+            (pendingTaskDocCount / pendingTaskPageSize).ceil()) {
+      return;
+    }
+    isLoadingFetchpendingTask = true;
+    notifyListeners();
+
+    if (pageIndex < pendingTaskPages.length) {
+      pendingTaskCurrentPageIndex = pageIndex;
+      processFetchedActivities(pendingTaskPages[pageIndex]);
+      isLoadingFetchpendingTask = false;
+      notifyListeners();
+      return;
+    }
+
+    for (int i = pendingTaskPages.length; i <= pageIndex; i++) {
+      await fetchNextActivity(callType);
+    }
+
+    if (pageIndex < pendingTaskPages.length) {
+      pendingTaskCurrentPageIndex = pageIndex;
+      processFetchedActivities(pendingTaskPages[pageIndex]);
+    }
+    isLoadingFetchpendingTask = false;
+    notifyListeners();
+  }
+
+
+  // Future<void> fetchNextActivity(String callType) async {
+  //   print("Next activity fetch started");
+  //   print(pendingTaskDocCount);
+  //   print(pendingTaskPageSize);
+  //
+  //   // Check if we've reached the total number of pages
+  //   int totalPages = (pendingTaskDocCount / pendingTaskPageSize).ceil();
+  //   if (pendingTaskCurrentPageIndex >= totalPages) {
+  //     print("Reached end of pages");
+  //     return;
+  //   }
+  //
+  //   isLoadingFetchpendingTask = true;
+  //   notifyListeners();
+  //
+  //   try {
+  //     // Use startAfterDocument to ensure we get the next set of documents
+  //     dynamic query = db.collection("CUSTOMER_CARE_PENDING_TASKS")
+  //         .where("CALL_TYPE", isEqualTo: callType)
+  //         .orderBy("CREATED_AT", descending: true)
+  //         .startAfterDocument(pendingTaskLastDocument!)
+  //         .limit(pendingTaskPageSize);
+  //
+  //     final value1 = await query.get();
+  //
+  //     if (value1.docs.isNotEmpty) {
+  //       // Clear the existing activity list instead of appending
+  //       // activityList.clear();
+  //       // filterActivityList.clear();
+  //
+  //       // Add the new page of documents to activityPages
+  //       pendingTaskPages.add(value1.docs);
+  //
+  //       // Update the last document for subsequent pagination
+  //       pendingTaskLastDocument = value1.docs.last;
+  //
+  //       // Increment current page index
+  //       pendingTaskCurrentPageIndex++;
+  //
+  //       // Process the new documents, replacing the existing data
+  //       processFetchedActivities(value1.docs);
+  //
+  //       print("Fetched ${value1.docs.length} documents for page $pendingTaskCurrentPageIndex");
+  //     } else {
+  //       print("No more documents to load");
+  //     }
+  //   } catch (error) {
+  //     print("Failed to fetch next activity: $error");
+  //   } finally {
+  //     isLoadingFetchpendingTask = false;
+  //     notifyListeners();
+  //   }
+  // }
+  Future<void> fetchNextActivity(String callType) async {
+    print("Next activity fetch started");
+    print("pendingTaskDocCount: $pendingTaskDocCount");
+    print("pendingTaskPageSize: $pendingTaskPageSize");
+
+    int totalPages = (pendingTaskDocCount / pendingTaskPageSize).ceil();
+    print("Total pages: $totalPages, Current page: $pendingTaskCurrentPageIndex");
+    if (pendingTaskCurrentPageIndex >= totalPages) {
+      print("Reached end of pages");
+      return;
+    }
+
+    isLoadingFetchpendingTask = true;
+    notifyListeners();
+
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      String userID = prefs.getString('id') ?? 'Unknown';
+      print("User ID: $userID");
+
+      var baseQuery = db
+          .collection("CUSTOMER_CARE_PENDING_TASKS")
+          .where("CALL_TYPE", isEqualTo: callType);
+
+      var query = baseQuery;
+      if (callType == "CALL_BACK") {
+        query = baseQuery.where("SPECIFIED_ASSIGNED_ID", isEqualTo: userID);
+        print("Initial query with SPECIFIED_ASSIGNED_ID: $userID");
+      }
+
+      if (pendingSearchController.text.isNotEmpty) {
+        query = query.where("SEARCHABLE_FIELD", arrayContainsAny: [pendingSearchController.text]);
+        print("Applied search filter: ${pendingSearchController.text}");
+      }
+
+      if (fromDate != null) {
+        query = query.where("CREATED_AT", isGreaterThanOrEqualTo: fromDate);
+        print("Applied fromDate filter: $fromDate");
+      }
+      if (toDate != null) {
+        DateTime endOfDay = DateTime(toDate!.year, toDate!.month, toDate!.day, 23, 59, 59);
+        query = query.where("CREATED_AT", isLessThanOrEqualTo: endOfDay);
+        print("Applied toDate filter: $endOfDay");
+      }
+
+      if (selectedPendingTaskRegion.value != null &&
+          selectedPendingTaskRegion.value!.isNotEmpty &&
+          selectedPendingTaskRegion.value != "Select Region") {
+        query = query.where("REGION", isEqualTo: selectedPendingTaskRegion.value);
+        print("Applied region filter: ${selectedPendingTaskRegion.value}");
+      }
+
+      if (selectedPendingTaskRoute.value != null &&
+          selectedPendingTaskRoute.value!.isNotEmpty &&
+          selectedPendingTaskRoute.value != "Select Route") {
+        query = query.where("ROUTE", isEqualTo: selectedPendingTaskRoute.value);
+        print("Applied route filter: ${selectedPendingTaskRoute.value}");
+      }
+
+      query = query
+          .orderBy("CREATED_AT", descending: true)
+          .startAfterDocument(pendingTaskLastDocument!)
+          .limit(pendingTaskPageSize);
+
+      final value1 = await query.get();
+      List<QueryDocumentSnapshot> matchedDocs = value1.docs;
+      print("Fetched ${matchedDocs.length} documents with SPECIFIED_ASSIGNED_ID filter");
+
+      List<QueryDocumentSnapshot> allDocs = [...matchedDocs];
+
+      if (callType == "CALL_BACK" && matchedDocs.isEmpty) {
+        print("Retrying query without SPECIFIED_ASSIGNED_ID filter");
+        var fallbackQuery = baseQuery
+            .orderBy("CREATED_AT", descending: true)
+            .startAfterDocument(pendingTaskLastDocument!)
+            .limit(pendingTaskPageSize);
+
+        if (pendingSearchController.text.isNotEmpty) {
+          fallbackQuery = fallbackQuery.where("SEARCHABLE_FIELD", arrayContainsAny: [pendingSearchController.text]);
+          print("Applied search filter on retry: ${pendingSearchController.text}");
+        }
+
+        if (fromDate != null) {
+          fallbackQuery = fallbackQuery.where("CREATED_AT", isGreaterThanOrEqualTo: fromDate);
+          print("Applied fromDate filter on retry: $fromDate");
+        }
+        if (toDate != null) {
+          DateTime endOfDay = DateTime(toDate!.year, toDate!.month, toDate!.day, 23, 59, 59);
+          fallbackQuery = fallbackQuery.where("CREATED_AT", isLessThanOrEqualTo: endOfDay);
+          print("Applied toDate filter on retry: $endOfDay");
+        }
+
+        if (selectedPendingTaskRegion.value != null &&
+            selectedPendingTaskRegion.value!.isNotEmpty &&
+            selectedPendingTaskRegion.value != "Select Region") {
+          fallbackQuery = fallbackQuery.where("REGION", isEqualTo: selectedPendingTaskRegion.value);
+          print("Applied region filter on retry: ${selectedPendingTaskRegion.value}");
+        }
+
+        if (selectedPendingTaskRoute.value != null &&
+            selectedPendingTaskRoute.value!.isNotEmpty &&
+            selectedPendingTaskRoute.value != "Select Route") {
+          fallbackQuery = fallbackQuery.where("ROUTE", isEqualTo: selectedPendingTaskRoute.value);
+          print("Applied route filter on retry: ${selectedPendingTaskRoute.value}");
+        }
+
+        final valueFallback = await fallbackQuery.get();
+        List<QueryDocumentSnapshot> fallbackDocs = valueFallback.docs;
+        print("Fetched ${fallbackDocs.length} documents without SPECIFIED_ASSIGNED_ID filter");
+
+        Set<String> docIds = matchedDocs.map((doc) => doc.id).toSet();
+        for (var doc in fallbackDocs) {
+          if (!docIds.contains(doc.id)) {
+            allDocs.add(doc);
+            docIds.add(doc.id);
+          }
+        }
+      }
+
+      if (allDocs.isNotEmpty) {
+        // Limit to page size and append as new page
+        int startIdx = (currentPage - 1) * pendingTaskPageSize;
+        int endIdx = startIdx + pendingTaskPageSize.clamp(0, allDocs.length - startIdx);
+        List<QueryDocumentSnapshot> pageDocs = allDocs.sublist(startIdx, endIdx);
+        pendingTaskPages.add(pageDocs);
+        pendingTaskLastDocument = pageDocs.last;
+        pendingTaskCurrentPageIndex++;
+        processFetchedActivities(pageDocs);
+        print("Fetched ${pageDocs.length} documents for page $pendingTaskCurrentPageIndex");
+      } else {
+        print("No more documents to load");
+      }
+    } catch (error) {
+      print("Failed to fetch next activity: $error");
+    } finally {
+      isLoadingFetchpendingTask = false;
+      notifyListeners();
+    }
+  }
+
+  void fetchPreviousActivity() {
+    print("Previous activity");
+
+    // Ensure we don't go below the first page
+    if (pendingTaskCurrentPageIndex <= 1) return;
+
+    // Decrement page index
+    pendingTaskCurrentPageIndex--;
+
+    // Clear existing list
+    pendingTaskList.clear();
+    filterpendingTaskList.clear();
+
+    // If we have the page in our loaded pages, use it
+    if (pendingTaskPages.isNotEmpty && pendingTaskCurrentPageIndex - 1 < pendingTaskPages.length) {
+      // Update last document to the last document of the previous page
+      pendingTaskLastDocument = pendingTaskPages[pendingTaskCurrentPageIndex - 1].last;
+
+      // Process the documents for this page, replacing existing data
+      processFetchedActivities(pendingTaskPages[pendingTaskCurrentPageIndex - 1]);
+    }
+
+    notifyListeners();
+  }
+
+  void processFetchedActivities(List<DocumentSnapshot> docs){
+    pendingTaskList.clear();
+    filterpendingTaskList.clear();
+
+    // Correctly calculate the start serial number
+    int startSerialNumber = (pendingTaskCurrentPageIndex - 1) * pendingTaskPageSize + 1;
+
+    for(int i=0;i<docs.length;i++){
+      print(i.toString()+"sdcsdfsdcsdc");
+      var doc = docs[i];
+      Map<String, dynamic> map = doc.data() as Map<String, dynamic>;
+
+      String createdAt = "-";
+      if (map["CREATED_AT"] != null && map["CREATED_AT"] is Timestamp) {
+        createdAt = (map["CREATED_AT"] as Timestamp).toDate().toString();
+      }
+      String formattedTime = "-";
+      if (map["TIME"] != null && map["TIME"] is String) {
+        try {
+          DateTime parsedTime = DateTime.parse("2000-01-01 ${map["TIME"]}");
+          formattedTime = DateFormat('hh:mm a').format(parsedTime);
+        } catch (e) {
+          formattedTime = map["TIME"]; // Fallback to raw value if parsing fails
+        }
+      }
+      String formattedDate = "-";
+      if (map["DATE"] != null) {
+        if (map["DATE"] is Timestamp) {
+          formattedDate = DateFormat('dd-MM-yyyy')
+              .format((map["DATE"] as Timestamp).toDate());
+        } else if (map["DATE"] is String) {
+          try {
+            DateTime parsedDate = DateTime.parse(map["DATE"]);
+            formattedDate = DateFormat('dd-MM-yyyy').format(parsedDate);
+          } catch (e) {
+            formattedDate = map["DATE"]; // Fallback if parsing fails
+          }
+        }
+      }
+      String formattedVacationFromDate = "-";
+      if (map["VACATION_FROM"] != null) {
+        if (map["VACATION_FROM"] is Timestamp) {
+          formattedVacationFromDate = DateFormat('dd-MM-yyyy')
+              .format((map["VACATION_FROM"] as Timestamp).toDate());
+        } else if (map["VACATION_FROM"] is String) {
+          try {
+            DateTime parsedDate = DateTime.parse(map["VACATION_FROM"]);
+            formattedVacationFromDate = DateFormat('dd-MM-yyyy').format(parsedDate);
+          } catch (e) {
+            formattedVacationFromDate = map["VACATION_FROM"]; // Fallback if parsing fails
+          }
+        }
+      }
+
+ String formattedNextDeliveryDate = "-";
+      if (map["VACATION_NEXT_DELIVERY_DATE"] != null) {
+        if (map["VACATION_NEXT_DELIVERY_DATE"] is Timestamp) {
+          formattedNextDeliveryDate = DateFormat('dd-MM-yyyy')
+              .format((map["VACATION_NEXT_DELIVERY_DATE"] as Timestamp).toDate());
+        } else if (map["VACATION_NEXT_DELIVERY_DATE"] is String) {
+          try {
+            DateTime parsedDate = DateTime.parse(map["VACATION_NEXT_DELIVERY_DATE"]);
+            formattedNextDeliveryDate = DateFormat('dd-MM-yyyy').format(parsedDate);
+          } catch (e) {
+            formattedNextDeliveryDate = map["VACATION_NEXT_DELIVERY_DATE"]; // Fallback if parsing fails
+          }
+        }
+      }
+
+
+
+
+
+      String formattedVacationToDate = "-";
+      if (map["VACATION_TO"] != null) {
+        if (map["VACATION_TO"] is Timestamp) {
+          formattedVacationToDate = DateFormat('dd-MM-yyyy')
+              .format((map["VACATION_TO"] as Timestamp).toDate());
+        } else if (map["VACATION_TO"] is String) {
+          try {
+            DateTime parsedDate = DateTime.parse(map["VACATION_TO"]);
+            formattedVacationToDate = DateFormat('dd-MM-yyyy').format(parsedDate);
+          } catch (e) {
+            formattedVacationToDate = map["VACATION_TO"]; // Fallback if parsing fails
+          }
+        }
+      }
+      String shiftedDate = "-";
+      if (map["SHIFTING_DATE"] != null) {
+        if (map["SHIFTING_DATE"] is Timestamp) {
+          formattedVacationToDate = DateFormat('dd-MM-yyyy')
+              .format((map["SHIFTING_DATE"] as Timestamp).toDate());
+        } else if (map["SHIFTING_DATE"] is String) {
+          try {
+            DateTime parsedDate = DateTime.parse(map["SHIFTING_DATE"]);
+            formattedVacationToDate = DateFormat('dd-MM-yyyy').format(parsedDate);
+          } catch (e) {
+            formattedVacationToDate = map["SHIFTING_DATE"]; // Fallback if parsing fails
+          }
+        }
+      }
+
+      // String fiveGallonCount = "";
+      //
+      // if (map != null && map.containsKey("FIVE_GALLON_BOTTLE")) {
+      //   var fiveGallonData = map["FIVE_GALLON_BOTTLE"];
+      //   int bottleCount = fiveGallonData["COUNT"] ?? 0;
+      //
+      //   fiveGallonCount = bottleCount.toString(); // Assign value to fiveGallonCount
+      //   print("Five Gallon Bottle Quantity: $fiveGallonCount");
+      // } else {
+      //   print("No Five Gallon Bottle data found.");
+      // }
+      //
+      // String deliveryDate = "-";
+      // if (map["DELIVARY_DATE"] != null) {
+      //   deliveryDate = map["DELIVARY_DATE"]??"-";
+      // }
+
+      // Counters
+      int newCustomerFiveGallonTotal = 0;
+      int existingCustomerFiveGallonTotal = 0;
+      int newCustomerMiniDispenserTotal = 0;
+      int existingCustomerMiniDispenserTotal = 0;
+      // Get customer status
+      String callType = map["CALL_TYPE"]?.toString().toUpperCase() ?? "EXISTING CUSTOMER";
+
+      // Five Gallon Bottle Count
+      int fiveGallonCount = 0;
+      // if (map.containsKey("FIVE_GALLON_BOTTLE")) {
+      //   var fiveGallonData = map["FIVE_GALLON_BOTTLE"];
+      //   fiveGallonCount = int.tryParse(fiveGallonData["TOTAL_COUNT"].toString()) ?? 0;
+      //   if (callType == "NEW CUSTOMER") {
+      //     newCustomerFiveGallonTotal += fiveGallonCount;
+      //   } else {
+      //     existingCustomerFiveGallonTotal += fiveGallonCount;
+      //   }
+      // }
+
+      int miniDispenserCount = 0;
+
+      if (map.containsKey("PRODUCTS")) {
+        var products = map["PRODUCTS"];
+        if (products is Map) {
+          products.forEach((key, value) {
+            // Case insensitive check for any product containing "mini" and "dispenser"
+            if (key.toString().toLowerCase().contains("mini") &&
+                key.toString().toLowerCase().contains("dispenser")) {
+              if (value is Map && value.containsKey("QUANTITY")) {
+                var quantity = value["QUANTITY"];
+                miniDispenserCount = int.tryParse(quantity.toString()) ?? 0;
+              }
+            }
+          });
+        }
+      }
+
+
+
+      if (callType == "NEW CUSTOMER") {
+        newCustomerMiniDispenserTotal += miniDispenserCount;
+      } else {
+        existingCustomerMiniDispenserTotal += miniDispenserCount;
+      }
+
+
+      int bottleRack = 0;
+      int hotcoolDispenser = 0;
+
+      if (map.containsKey("PRODUCTS")) {
+        var products = map["PRODUCTS"];
+        if (products is Map) {
+          products.forEach((key, value) {
+            String lowerKey = key.toString().toLowerCase();
+
+            // MINI DISPENSER
+            if (lowerKey.contains("mini") && lowerKey.contains("dispenser")) {
+              if (value is Map && value.containsKey("QUANTITY")) {
+                var quantity = value["QUANTITY"];
+                miniDispenserCount = int.tryParse(quantity.toString()) ?? 0;
+              }
+            }
+
+            // HOT AND COOL DISPENSER
+            else if (lowerKey.contains("hot") && lowerKey.contains("cool")) {
+              if (value is Map && value.containsKey("QUANTITY")) {
+                var quantity = value["QUANTITY"];
+                hotcoolDispenser = int.tryParse(quantity.toString()) ?? 0;
+              }
+            }
+
+            // BOTTLE RACK
+            else if (lowerKey.contains("bottle") && lowerKey.contains("rack")) {
+              if (value is Map && value.containsKey("QUANTITY")) {
+                var quantity = value["QUANTITY"];
+                bottleRack = int.tryParse(quantity.toString()) ?? 0;
+              }
+            }
+          });
+        }
+      }
+      String deliveryDate = "-";
+      if (map["DELIVERY_DATE"] != null) {
+        deliveryDate = map["DELIVERY_DATE"] ?? "-";
+      }
+
+
+      bool isUrgentOrder=false;
+      if(map["URGENT_ORDER"] !=null){
+        isUrgentOrder = map["URGENT_ORDER"]?.toString().toLowerCase() == "yes";
+      }
+      List<SelectedProduct> selectedProductsForCC = [];
+
+      if (map["PRODUCTS"] != null && map["PRODUCTS"] is Map) {
+        Map<String, dynamic> productsMap = Map<String, dynamic>.from(map["PRODUCTS"]);
+        productsMap.forEach((productId, productData) {
+          selectedProductsForCC.add(
+            SelectedProduct.fromMap(productId, Map<String, dynamic>.from(productData)),
+          );
+        });
+      }
+
+
+
+
+
+      dynamic imageData = map["image"];
+
+      String? imageUrl;
+      Uint8List? imageBytes;
+
+      if (imageData != null) {
+        print("as;alsla;sd;");
+
+        try {
+          if (imageData is Blob) {
+            print("ASdfsdfsdf");
+            imageBytes = (imageData as Blob).bytes;  // Convert Blob to Uint8List
+          } else if (imageData is String) {
+            print("asfasffsdf");
+
+            imageUrl = imageData;  // It's already a URL
+          }
+        } catch (e) {
+          print("Error handling image data: $e");
+        }
+      }
+
+      String phoneOrderDeliveryDate = "-";
+      if (map["PHONE_ORDER_DELIVERY_DATE"] != null) {
+        phoneOrderDeliveryDate = (map["PHONE_ORDER_DELIVERY_DATE"] as Timestamp).toDate().toString();
+
+      }
+      String  calledStatus= "";
+      if ( map["CALLED_STATUS"] != null) {
+        calledStatus = map["CALLED_STATUS"] ?? "-";
+      }
+      String  calledBy= "";
+      if ( map["CALLED_BY"] != null) {
+        calledBy = map["CALLED_BY"] ?? "-";
+      }
+  String  calledDate= "";
+      if ( map["CALLED_DATE"] != null) {
+        calledDate = map["CALLED_DATE"] ?? "-";
+      }
+      String  calledTime= "";
+      if ( map["CALLED_TIME"] != null) {
+        calledTime = map["CALLED_TIME"] ?? "-";
+      }
+
+
+      String subIssue = "";
+      if (map["SUB_ISSUE"] != null) {
+        subIssue = map["SUB_ISSUE"] ?? "-";
+      }
+      String subDetaiIssue = "";
+      if (map["SUB_DETAILS_ISSUE"] != null) {
+        subDetaiIssue = map["SUB_DETAILS_ISSUE"] ?? "-";
+      }
+
+      String phoneOrderStatus = (map["PHONE_ORDER_STATUS"]?.toString()) ?? "-";
+
+      String phoneOrderPaymentStatus = (map["PHONE_ORDER_PAYMENT_STATUS"]?.toString()) ?? "-";
+      String shiftedStatus = map["SHIFTED_STATUS"]?.toString() ?? "-";
+
+      String addedByRegion = map["ADDED_BY_REGION"]?.toString() ?? "-";
+      String addedByRoute = map["ADDED_BY_ROUTE_NUMBER"]?.toString() ?? "-";
+      String addedByCustomerType = map["ADDED_BY_CUSTOMER_CATEGORY"]?.toString() ?? "-";
+      String addedByCustomerName = map["ADDED_BY_CUSTOMER_NAME"]?.toString() ?? "-";
+      String addedByBuildingName = map["ADDED_BY_BUILDING_NAME"]?.toString() ?? "-";
+
+      String mainIssue = "";
+      if (map["MAIN_ISSUE"] != null) {
+        mainIssue = map["MAIN_ISSUE"] ?? "-";
+      }
+
+      // Handle CREATED_AT as DateTime
+      DateTime createdAtDateTime = DateTime.now(); // Default to current time if null
+      if (map["CREATED_AT"] != null && map["CREATED_AT"] is Timestamp) {
+        createdAtDateTime = (map["CREATED_AT"] as Timestamp).toDate();
+      }
+      // Safely handle CUSTOMER_PHONE_NUMBERS
+      List<dynamic> customerPhoneNumbers = [];
+      if (map.containsKey("CUSTOMER_PHONE_NUMBERS")) {
+        var phoneNumbers = map["CUSTOMER_PHONE_NUMBERS"];
+        if (phoneNumbers is List) {
+          customerPhoneNumbers = List<dynamic>.from(phoneNumbers);
+        } else {
+          print("Warning: CUSTOMER_PHONE_NUMBERS is not a List for document ${doc.id}");
+        }
+      } else {
+        print("Warning: CUSTOMER_PHONE_NUMBERS not found for document ${doc.id}");
+      }
+      double shiftLocLat =(map["SHIFTED_STREET_LAT"]) ??0;
+      double shiftLocLong =(map["SHIFTED_STREET_LONG"]) ??0;
+
+      pendingTaskList.add(ActivityModel(
+
+          startSerialNumber + i, // Correct serial number calculation
+          doc.id,
+          map["CALL_TYPE"]??"-",
+          map["COMPLAINT_BRIEF"]??"-",
+          createdAt,
+          map["CUSTOMER_ID"]??"-",
+          map["CUSTOMER_MESSAGE"]??"-",
+          map["CUSTOMER_NAME"]??"-",
+        customerPhoneNumbers,
+          map["REGION"]??"-",
+          map["ROUTE_NUMBER"]??"-",
+          formattedDate,
+          map["FORWARDED_BY_ID"]??"-",
+          map["ADDED_BY_NAME"]??"-",
+          map["ISSUE"]??"-",
+          map["ROLE"]??"-",
+          formattedTime,
+          map["BUILDING_NAME"]??"-",
+          map["CUSTOMER_CATEGORY"]??"-",
+          map["DELIVARY_DAY"]??"-",
+          map["FLOOR"]??"-",
+          map["ROOM_NUMBER"]??"-",
+          formattedVacationFromDate,
+          formattedVacationToDate,
+          map["ASSIGNED_TO"]??"-",
+          map["DELIVERY_DAY"]??"-",
+          map["DSR_IN_SHIFT"]??"-",
+          map["LAND_MARK"]??"-",
+          shiftedDate,
+          map["SHIFTED_BUILDING_NAME"]??"-",
+          map["SHIFTED_BUILDING_NUMBER"]??"-",
+          map["SHIFTED_FLOOR"]??"-",
+          map["SHIFTED_LAND_MARK"]??"-",
+          map["SHIFTED_ROOM_NUMBER"]??"-",
+          map["SHIFTED_STREET_NAME"]??"-",
+          map["SHIFTED_REGION"]??"-",
+          map["SHIFTED_ROUTE"]??"-",
+          map["WEEKLY_CONSUMPTION"]??"-",
+          map["LOCATION"]??"-",
+          map["STREET_NAME"]??"-",
+          map["MAIN_ROAD"]??"-",
+        fiveGallonCount.toString(),
+        miniDispenserCount.toString(),
+        bottleRack.toString(),
+        hotcoolDispenser.toString(),
+          deliveryDate,
+          map["COMPLAINT_STATUS"]??"-",
+          formattedNextDeliveryDate,
+        imageBytes,
+        map["PAYMENT_TYPE"]??"-",
+        map["REQUIRED_BOTTLES"]??0,
+        map["NEW_REGION"]??"-",
+        map["NEW_ROUTE"]??"-",
+        map["NEW_CUSTOMERCATEGORY"]??"-",
+        map["NEW_BUILDINGNAME"]??"-",
+        map["NEW_CUSTOMERNAME"]??"-",
+          selectedProductsForCC,
+          isUrgentOrder,
+          phoneOrderDeliveryDate,
+          calledStatus,
+          calledBy,
+          calledDate,
+          calledTime,
+          subIssue,
+          subDetaiIssue,
+          mainIssue,
+          createdAtDateTime,
+          phoneOrderStatus,
+          phoneOrderPaymentStatus,
+        map["CUSTOMER_PHONE"]??"",
+        map["SHIFTING_LOCATION"]?.toString()??"No Location selected",
+        map["CANCELLATION_REASON"]??"",
+        shiftLocLat,
+        shiftLocLong,
+          shiftedStatus,
+        addedByRegion,
+        addedByRoute,
+        addedByCustomerType,
+        addedByCustomerName,
+        addedByBuildingName,
+
+      ));
+
+      print("act=={$map}");
+      notifyListeners();
+    }
+    filterpendingTaskList = List.from(pendingTaskList);
+    notifyListeners();
+  }
+
+  int _pageIndex = 0;
+
+  int get pageIndex => _pageIndex; // Define the getter
+
+  void setPageIndex(int index) { // Define the method
+    _pageIndex = index;
+    notifyListeners(); // Notify listeners to update UI
+  }
+  Future<void> exportActivityReportToExcel(String callType) async {
+    // Define headers and field mappings for each call type
+    Map<String, dynamic> callTypeConfigurations = {
+      "PENDING": {
+        "headers": ["Sl. No", "Region", "Route", "Agent Name", "Customer Category", "Customer Name", "Customer ID",
+          "Mobile Number", "Service Day", "Date", "Time", "Customer Message"],
+        "fieldMapping": {
+          "Sl. No": "sl",
+          "Region": "region",
+          "Route": "route",
+          "Agent Name": "agentName",
+          "Customer Category": "customerCategory",
+          "Customer Name": "customerName",
+          "Customer ID": "customerId",
+          "Mobile Number": "customerPhoneNumber",
+          "Service Day": "customerDeliveryDay",
+          "Date": "date",
+          "Time": "time",
+          "Customer Message": "customerMessage",
+        }
+      },
+      "TICKET": {
+        "headers": [
+          "Sl. No", "Region", "Route", "Agent Name",
+          "Customer Category", "Customer Name", "Customer ID", "Mobile Number",
+          "Service Day", "Building Name", "Floor", "Room", "Ticket Raised Date", "Ticket Raised Time", "Complaint Category", "Complaint",
+          "Assigned To"
+        ],
+        "fieldMapping": {
+          "Sl. No": "sl",
+          "Region": "region",
+          "Route": "route",
+          "Agent Name": "agentName",
+          "Customer Category": "customerCategory",
+          "Customer Name": "customerName",
+          "Customer ID": "customerId",
+          "Mobile Number": "customerPhoneNumber",
+          "Service Day": "customerDeliveryDay",
+          "Building Name": "customerBuildingName",
+          "Floor": "customerFloorNo",
+          "Room": "customerRoomNo",
+          "Ticket Raised Date": "ticketRaisedDate",
+          "Ticket Raised Time": "ticketRaisedTime",
+          "Complaint Category": "issue",
+          "Complaint": "complaintBrief",
+          "Assigned To": "assignedTo"
+        }
+      },
+      "MARK VACATION": {
+        "headers": [
+          "Sl. No", "Region", "Route", "Agent Name",
+          "Customer Category", "Customer Name", "Customer ID", "Mobile Number",
+          "Service Day", "Date", "Time", "Vacation Start Date", "Vacation End Date", "Next Delivery Date",
+          "Assigned To", "Customer Message"
+        ],
+        "fieldMapping": {
+          "Sl. No": "sl",
+          "Region": "region",
+          "Route": "route",
+          "Agent Name": "agentName",
+          "Customer Category": "customerCategory",
+          "Customer Name": "customerName",
+          "Customer ID": "customerId",
+          "Mobile Number": "customerPhoneNumber",
+          "Service Day": "customerDeliveryDay",
+          "Date": "date",
+          "Time": "time",
+          "Vacation Start Date": "vacationFromDate",
+          "Vacation End Date": "vacationToDate",
+          "Next Delivery Date": "nextDeliveryDate",
+          "Assigned To": "assignedTo",
+          "Customer Message": "customerMessage"
+        }
+      },
+      "OTHERCALL": {
+        "headers": ["Sl. No", "Region", "Route", "Agent Name", "Customer Name", "Customer ID",
+          "Mobile Number", "Service Day", "Date", "Time", "Customer Message"],
+        "fieldMapping": {
+          "Sl. No": "sl",
+          "Region": "region",
+          "Route": "route",
+          "Agent Name": "agentName",
+          "Customer Name": "customerName",
+          "Customer ID": "customerId",
+          "Mobile Number": "customerPhoneNumber",
+          "Service Day": "customerDeliveryDay",
+          "Date": "date",
+          "Time": "time",
+          "Customer Message": "customerMessage"
+        }
+      },
+      "NEW CUSTOMER": {
+        "headers": [
+          "Sl. No",
+          "Agent Name",
+          "Region",
+          "Route",
+          "Customer Name",
+          "Customer ID",
+          "Mobile Number",
+          "Service Day",
+          "DSR Bottles",
+          "Address",
+          "Building Name",
+          "Floor",
+          "Room No",
+          "Date Of Enquiry",
+          "Follow Up Date",
+          "5 Gallon Water",
+          "Mini dispenser",
+          "Assigned To",
+          "Customer Status"
+        ],
+        "fieldMapping": {
+          "Sl. No": "sl",
+          "Agent Name": "agentName",
+          "Region": "region",
+          "Route": "route",
+          "Customer Name": "customerName",
+          "Customer ID": "customerId",
+          "Mobile Number": "customerPhoneNumber",
+          "Service Day": "customerDeliveryDay",
+          "DSR Bottles": "dsrBottles",
+          "Address": "address",
+          "Building Name": "customerBuildingName",
+          "Floor": "customerFloorNo",
+          "Room No": "customerRoomNo",
+          "Date of Enquiry": "createdAt",
+          "Follow Up Date": "followUpDate",
+          "5 Gallon Water": "fiveGallon",
+          "Mini dispenser": "minidispenser",
+          "Assigned To": "assignedTo",
+          "Customer Status": "customerStatus",
+        }
+      },
+      "EXISTING CUSTOMER": {
+        "headers": [
+          "Sl. No",
+          "Agent Name",
+          "Region",
+          "Route",
+          "Customer Name",
+          "Customer ID",
+          "Mobile Number",
+          "Service Day",
+          "DSR Bottles",
+          "5 Gallon Bottle",
+          "Mini dispenser",
+          "Address",
+          "Building Name",
+          "Floor",
+          "Room No",
+          "Customer Message",
+          "Assigned To",
+          "Date",
+          "Time",
+          "Customer Status"
+        ],
+        "fieldMapping": {
+          "Sl. No": "sl",
+          "Agent Name": "agentName",
+          "Region": "region",
+          "Route": "route",
+          "Customer Name": "customerName",
+          "Customer ID": "customerId",
+          "Mobile Number": "customerPhoneNumber",
+          "Service Day": "customerDeliveryDay",
+          "DSR Bottles": "dsrBottles",
+          "5 Gallon Bottle": "fiveGallon",
+          "Mini dispenser": "minidispenser",
+          "Address": "address",
+          "Building Name": "customerBuildingName",
+          "Floor": "customerFloorNo",
+          "Room No": "customerRoomNo",
+          "Customer Message": "customerMessage",
+          "Assigned To": "assignedTo",
+          "Date": "date",
+          "Time": "time",
+          "Customer Status": "customerStatus"
+        }
+      },
+      "SPLITACCOUNT": {
+        "headers": [
+          "Sl. No",
+          "Region",
+          "Route",
+          "Agent Name",
+          "Customer Category",
+          "Existing Customer Name",
+          "Customer ID",
+          "Mobile Number",
+          "Service Day",
+          "Building Name",
+          "Floor",
+          "Room No",
+          "New Customer Name",
+          "Customer Message",
+          "Assigned To",
+          "Customer Status"
+        ],
+        "fieldMapping": {
+          "Sl. No": "sl",
+          "Region": "region",
+          "Route": "route",
+          "Agent Name": "agentName",
+          "Customer Category": "customerCategory",
+          "Existing Customer Name": "customerName",
+          "Customer ID": "customerId",
+          "Mobile Number": "customerPhoneNumber",
+          "Service Day": "customerDeliveryDay",
+          "Building Name": "customerBuildingName",
+          "Floor": "customerFloorNo",
+          "Room No": "customerRoomNo",
+          "New Customer Name": "newCustomerName",
+          "Customer Message": "customerMessage",
+          "Assigned To": "assignedTo",
+          "Customer Status": "customerStatus"
+        }
+      },
+      "SHIFT_LOCATION": {
+        "headers": [
+          "Sl. No",
+          "Agent Name",
+          "Customer Category",
+          "Customer Name",
+          "Customer ID",
+          "Mobile Number",
+          "Service Day",
+          "DSR Bottles",
+          "Previous Region",
+          "Previous Route",
+          "Previous Building",
+          "Previous Floor",
+          "Date",
+          "Time",
+          "Shifted Region",
+          "Shifted Route",
+          "Address",
+          "Location",
+          "Shifted Building",
+          "Shifted Floor",
+          "Shifted Room",
+          "Assigned To",
+          "Customer Status"
+        ],
+        "fieldMapping": {
+          "Sl. No": "sl",
+          "Agent Name": "agentName",
+          "Customer Category": "customerCategory",
+          "Customer Name": "customerName",
+          "Customer ID": "customerId",
+          "Mobile Number": "customerPhoneNumber",
+          "Service Day": "customerDeliveryDay",
+          "DSR Bottles": "dsrShift",
+          "Previous Region": "region",
+          "Previous Route": "route",
+          "Previous Building": "customerBuildingName",
+          "Previous Floor": "customerFloorNo",
+          "Date": "date",
+          "Time": "time",
+          "Shifted Region": "shiftedRegion",
+          "Shifted Route": "shiftedRoute",
+          "Address": "address",
+          "Location": "location",
+          "Shifted Building": "shiftedBuildingName",
+          "Shifted Floor": "shiftedFloor",
+          "Shifted Room": "shiftedRoomNo",
+          "Assigned To": "assignedTo",
+          "Customer Status": "customerStatus"
+        }
+      },
+      "PHONEORDER": {
+        "headers": [
+          "Sl. No",
+          "Region",
+          "Route",
+          "Agent Name",
+          "Customer Type",
+          "Customer Name",
+          "Customer ID",
+          "Mobile Number",
+          "Service Day",
+          "Building Name",
+          "Floor Number",
+          "Room Number",
+          "Payment Type",
+          "Urgent Order",
+          "Date Of Order",
+          "Customer Message",
+          "Assigned To",
+          "Date Of Delivery",
+          "Delivery Status"
+        ],
+        "fieldMapping": {
+          "Sl. No": "sl",
+          "Region": "region",
+          "Route": "route",
+          "Agent Name": "agentName",
+          "Customer Type": "customerCategory",
+          "Customer Name": "customerName",
+          "Customer ID": "customerId",
+          "Mobile Number": "customerPhoneNumber",
+          "Service Day": "customerDeliveryDay",
+          "Building Name": "customerBuildingName",
+          "Floor Number": "customerFloorNo",
+          "Room Number": "customerRoomNo",
+          "Payment Type": "paymentType",
+          "Urgent Order": "urgentOrder",
+          "Date Of Order": "date",
+          "Customer Message": "customerMessage",
+          "Assigned To": "assignedTo",
+          "Date Of Delivery": "phoneOrderDeliveryDate",
+          "Delivery Status": "phoneOrderDeliveryStatus"
+        }
+      },
+      "SERVICE_REQUEST": {
+        "headers": [
+          "Sl. No",
+          "Region",
+          "Route",
+          "Agent Name",
+          "Customer Type",
+          "Customer Name",
+          "Customer ID",
+          "Mobile Number",
+          "Service Day",
+          "Building Name",
+          "Floor Number",
+          "Room Number",
+          "Requested Date",
+          "Requested Time",
+          "Complaint Category",
+          "Complaint",
+          "Assigned To",
+          "Status"
+        ],
+        "fieldMapping": {
+          "Sl. No": "sl",
+          "Region": "region",
+          "Route": "route",
+          "Agent Name": "agentName",
+          "Customer Type": "customerCategory",
+          "Customer Name": "customerName",
+          "Customer ID": "customerId",
+          "Mobile Number": "customerPhoneNumber",
+          "Service Day": "deliveryDay",
+          "Building Name": "customerBuildingName",
+          "Floor Number": "customerFloorNo",
+          "Room Number": "customerRoomNo",
+          "Requested Date": "date",
+          "Requested Time": "time",
+          "Complaint Category": "mainIssue",
+          "Complaint": "complaintBrief",
+          "Assigned To": "assignedTo",
+          "Status": "customerStatus"
+        }
+      }
+    };
+
+    // Get configuration for the specific call type
+    var config = callTypeConfigurations[callType];
+    if (config == null) {
+      print("Invalid call type: $callType");
+      return;
+    }
+
+    List<String> headers = List<String>.from(config["headers"]);
+    Map<String, String> fieldMapping = Map<String, String>.from(config["fieldMapping"]);
+
+    // Create a new Excel workbook and worksheet
+    final workbook = xlsio.Workbook();
+    final sheet = workbook.worksheets[0];
+    sheet.name = callType; // Name based on callType
+
+    // Main Heading (Merged and Centered)
+    sheet.getRangeByIndex(1, 1, 1, headers.length).merge();
+    final mainHeading = sheet.getRangeByIndex(1, 1);
+    mainHeading.setText('$callType Report');
+    mainHeading.cellStyle.fontSize = 20;
+    mainHeading.cellStyle.bold = true;
+    mainHeading.cellStyle.hAlign = xlsio.HAlignType.center;
+
+    // Header Row in Bold (Row 2)
+    final headerRow = sheet.getRangeByIndex(2, 1, 2, headers.length);
+    headerRow.cellStyle.bold = true;
+
+    // Set headers dynamically
+    for (int i = 0; i < headers.length; i++) {
+      sheet.getRangeByIndex(2, i + 1).setText(headers[i]);
+      sheet.setColumnWidthInPixels(i + 1, 150); // Set each column to 200 pixels wide
+
+    }
+
+    // Populate data rows dynamically
+    for (int i = 0; i < pendingTaskList.length; i++) {
+      final rowData = pendingTaskList[i];
+      final rowIndex = i + 3;
+
+      for (int j = 0; j < headers.length; j++) {
+        String headerName = headers[j];
+        String modelField = fieldMapping[headerName] ?? "";
+
+        // Use reflection to get the value dynamically
+        dynamic value = _getValueByFieldName(rowData, modelField);
+
+        if (value is num) {
+          sheet.getRangeByIndex(rowIndex, j + 1).setNumber(value.toDouble());
+        } else {
+          sheet.getRangeByIndex(rowIndex, j + 1).setText(value?.toString() ?? "");
+        }
+      }
+    }
+
+    // Save and download the Excel file
+    final List<int> bytes = workbook.saveAsStream();
+    workbook.dispose();
+
+    // final blob = html.Blob([bytes]);
+    // final url =   html.Url.createObjectUrlFromBlob(blob);
+    // final anchor = html.AnchorElement(href: url)
+    //   ..setAttribute('download', '${callType}_Report.xlsx')
+    //   ..click();
+    // html.Url.revokeObjectUrl(url);
+  }
+  dynamic _getValueByFieldName(ActivityModel model, String fieldName) {
+    switch (fieldName) {
+      case 'sl': return model.sl;
+      case 'id': return model.id;
+      case 'callType': return model.callType;
+      case 'complaintBrief': return model.complaintBrief;
+      case 'createdAt': return model.createdAt;
+      case 'customerId': return model.customerId;
+      case 'customerMessage': return model.customerMessage;
+      case 'customerName': return model.customerName;
+      case 'customerPhoneNumber': return model.customerPhoneNumber;
+      case 'region': return model.customerRegion;
+      case 'route': return model.customerRoute;
+      case 'date': return model.date;
+      case 'forwardedById': return model.forwardedById;
+      case 'agentName': return model.agentName;
+      case 'issue': return model.issue;
+      case 'role': return model.role;
+      case 'time': return model.time;
+      case 'customerBuildingName': return model.customerBuildingName;
+      case 'customerCategory': return model.customerCategory;
+      case 'customerDeliveryDay': return model.customerDeliveryDay;
+      case 'customerFloorNo': return model.customerFloorNo;
+      case 'customerRoomNo': return model.customerRoomNo;
+      case 'vacationFromDate': return model.vacationFromDate;
+      case 'vacationToDate': return model.vacationToDate;
+      case 'assignedTo': return model.assignedTo;
+      case 'deliveryDay': return model.deliveryDay;
+      case 'dsrShift': return model.dsrShift;
+      case 'dsrBottles': return model.dsrBottles;
+    // case 'address': return model.address;
+    // case 'followUpDate': return model.followUpDate;
+    // case 'fiveGallonBottle': return model.fiveGallonBottle;
+    // case 'minidispenser': return model.minidispenser;
+    // case 'customerStatus': return model.customerStatus;
+    // case 'newCustomerName': return model.newCustomerName;
+      case 'shiftedRegion': return model.shiftedRegion;
+      case 'shiftedRoute': return model.shiftedRoute;
+      case 'shiftedbuilding': return model.shiftedBuildingName;
+      case 'shiftedfloor': return model.shiftedFloor;
+      case 'shiftedfloor': return model.shiftedRoomNo;
+    // case 'location': return model.location;
+      default: return "";
+    }
+  }
+
+
+  int currentPage = 1;
+  int totalPages = 10;
+
+  void previousPage() {
+    if (currentPage > 1) {
+      currentPage--;
+      notifyListeners();
+    }
+  }
+
+  void nextPage() {
+    if (currentPage < totalPages) {
+      currentPage++;
+      notifyListeners();
+    }
+  }
+
+
+  Future<TicketResult> addCustomerMessageToFirestore({
+    required String customerId,
+    String? complaintBrief,
+    String? customerMessage,
+    required BuildContext context
+  }) async {
+    print("1111111");
+
+
+    String key = DateTime.now().microsecondsSinceEpoch.toString();
+
+    try {
+      // Fetch customer details from Firestore
+      DocumentSnapshot customerDoc =
+      await db.collection("CUSTOMERS").doc(customerId).get();
+
+      if (!customerDoc.exists) {
+        return TicketResult(
+            success: false, message: 'Customer not found in the database bbbbb');
+      }
+
+
+      CustomerCareWebMainProvider pro =
+      Provider.of<CustomerCareWebMainProvider>(context, listen: false);
+      String message = pro.messageController.text.trim();
+
+      Map<String, dynamic> customerData =
+      customerDoc.data() as Map<String, dynamic>;
+
+      // Retrieve forwarded user details from SharedPreferences
+      final prefs = await SharedPreferences.getInstance();
+      String forwardedById = prefs.getString('id') ?? 'Unknown';
+      String forwardedByName = prefs.getString('user_name') ?? 'Unknown';
+      String designationID = prefs.getString('Designation_id') ?? 'Unknown';
+print("asdasdasdasasdasd");
+      final ticketData = {
+        'CUSTOMER_ID': customerId,
+        'BUILDING_NAME': customerData['BUILDING_NAME'] ?? '',
+        'CUSTOMER_CATEGORY': customerData['CUSTOMER_CATEGORY'] ?? '',
+        'DELIVERY_DAY': customerData['DELIVERY_DAY'] ?? '',
+        'FLOOR': customerData['FLOOR'] ?? '',
+        'CUSTOMER_NAME': customerData['CUSTOMER_NAME'] ?? '',
+        'CUSTOMER_PHONE': customerData['CUSTOMER_PHONE'] ?? '',
+        'CUSTOMER_PHONE_NUMBERS': customerData['CUSTOMER_PHONE_NUMBERS'] ?? '',
+        'REGION': customerData['REGION'] ?? '',
+        'ROOM_NUMBER': customerData['ROOM_NUMBER'] ?? '',
+        'ROUTE': customerData['ROUTE'] ?? '',
+        'ADDED_BY_NAME': forwardedByName,
+        'SEARCHABLE_FIELD': [  customerData['CUSTOMER_NAME']?.toLowerCase(),customerData['CUSTOMER_PHONE'],customerId],
+
+
+        'DATE': DateTime.now().toLocal().toString().split(' ')[0],
+        'TIME': DateTime.now().toLocal().toString().split(' ')[1],
+        'FORWARDED_BY_ID': forwardedById,
+        'FORWARDED_BY_NAME': forwardedByName,
+        'CUSTOMER_MESSAGE': message,
+        // 'ISSUE': selectedComplaint,
+        // 'ROLE': selectedRole,
+        // 'ASSIGNED_TO': selectedRole,
+
+        'CREATED_AT': FieldValue.serverTimestamp(),
+          'CALL_TYPE': "CALL_BACK",
+          'CALLED_STATUS': "Pending",
+
+      };
+
+
+
+
+      print("asdasdadsasd");
+      print(key);
+
+      db.collection("CALL_BACK").doc(key).set(ticketData, SetOptions(merge: true));
+
+      // if(designationID==selectedJobRollID){
+      db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(key).set(ticketData, SetOptions(merge: true));
+
+      // }else{
+      db.collection("CUSTOMER_CARE_LOGS").doc(key).set(ticketData, SetOptions(merge: true));
+finish(context);
+      // }
+      return TicketResult(success: true, message: 'Ticket raised successfully');
+    } catch (e) {
+      return TicketResult(
+          success: false, message: 'Failed to raise ticket: $e');
+    }
+  }
+
+
+
+  Future<void> changeCallingStatus(String currentStatus, String docId) async {
+    // Retrieve forwarded user details from SharedPreferences
+    final prefs = await SharedPreferences.getInstance();
+    String calledByID = prefs.getString('id') ?? 'Unknown';
+    String calledBYName = prefs.getString('user_name') ?? 'Unknown';
+    String designationID = prefs.getString('Designation_id') ?? 'Unknown';
+
+    print("Doc ID: $docId");
+      final newStatus = currentStatus == "Pending" ? "Completed" : "Pending";
+
+    // Define date and time formatters
+    final dateFormatter = DateFormat('yyyy-MM-dd'); // e.g., 2025-04-14
+    final timeFormatter = DateFormat('HH:mm:ss'); // e.g., 14:30:45
+
+    // Prepare ticketData based on status
+    Map<String, dynamic> ticketData = {};
+    ticketData["CALLED_STATUS"] = newStatus;
+
+    String? tempCalledBy;
+    String? tempCalledDate;
+    String? tempCalledTime;
+
+    if (newStatus == "Completed") {
+      // Set fields when status is Completed
+      ticketData["CALLED_BY"] = calledBYName;
+      ticketData["CALLED_BY_ID"] = calledByID;
+      ticketData["CALLED_TIME"] = timeFormatter.format(DateTime.now().toLocal());
+      ticketData["CALLED_DATE"] = dateFormatter.format(DateTime.now().toLocal());
+      tempCalledBy = calledBYName;
+      tempCalledDate = dateFormatter.format(DateTime.now().toLocal());
+      tempCalledTime = timeFormatter.format(DateTime.now().toLocal());
+    } else {
+      // Clear fields when status is Pending
+      ticketData["CALLED_BY"] = null;
+      ticketData["CALLED_BY_ID"] = null;
+      ticketData["CALLED_TIME"] = null;
+      ticketData["CALLED_DATE"] = null;
+      tempCalledBy = "";
+      tempCalledDate = "";
+      tempCalledTime = "";
+    }
+
+    // Update local state first
+    final taskIndex = pendingTaskList.indexWhere((task) => task.id == docId);
+    if (taskIndex != -1) {
+      // Update the task's status in the local list
+      pendingTaskList[taskIndex].calledStatus = newStatus;
+      pendingTaskList[taskIndex].calledBy = tempCalledBy;
+      pendingTaskList[taskIndex].calledDate = tempCalledDate;
+      pendingTaskList[taskIndex].calledTime = tempCalledTime;
+      notifyListeners(); // Update UI immediately
+    } else {
+      print("Task with ID $docId not found in current pendingTaskList");
+      return; // Exit if task not found to avoid unnecessary Firestore calls
+    }
+
+    // Update Firestore in the background
+    try {
+       Future.wait([
+        db.collection("CALL_BACK").doc(docId).set(ticketData, SetOptions(merge: true)),
+        db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(docId).set(ticketData, SetOptions(merge: true)),
+        db.collection("CUSTOMER_CARE_LOGS").doc(docId).set(ticketData, SetOptions(merge: true)),
+      ]);
+    } catch (error) {
+      print("Failed to update status in Firestore: $error");
+      // Optionally revert local state or notify user
+      if (taskIndex != -1) {
+        pendingTaskList[taskIndex].calledStatus = currentStatus; // Revert to original status
+        pendingTaskList[taskIndex].calledBy = currentStatus == "Completed" ? calledBYName : "";
+        pendingTaskList[taskIndex].calledDate = currentStatus == "Completed" ? dateFormatter.format(DateTime.now().toLocal()) : "";
+        pendingTaskList[taskIndex].calledTime = currentStatus == "Completed" ? timeFormatter.format(DateTime.now().toLocal()) : "";
+        notifyListeners(); // Update UI to reflect reversion
+      }
+      // Optionally show an error to the user (e.g., via a SnackBar)
+      // ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("Failed to update status: $error")));
+    }
+  }
+  Future<void> changeCallingStatusCancelledOrder(String currentStatus, String docId) async {
+    // Retrieve forwarded user details from SharedPreferences
+    final prefs = await SharedPreferences.getInstance();
+    String calledByID = prefs.getString('id') ?? 'Unknown';
+    String calledBYName = prefs.getString('user_name') ?? 'Unknown';
+    String designationID = prefs.getString('Designation_id') ?? 'Unknown';
+
+    print("Doc ID: $docId");
+    final newStatus = currentStatus == "Pending" ? "Completed" : "Pending";
+
+    // Define date and time formatters
+    final dateFormatter = DateFormat('yyyy-MM-dd'); // e.g., 2025-04-14
+    final timeFormatter = DateFormat('HH:mm:ss'); // e.g., 14:30:45
+
+    // Prepare ticketData based on status
+    Map<String, dynamic> ticketData = {};
+    ticketData["CALLED_STATUS"] = newStatus;
+
+    String? tempCalledBy;
+    String? tempCalledDate;
+    String? tempCalledTime;
+    String? tempCalledComplaintBrief;
+
+    if (newStatus == "Completed") {
+      // Set fields when status is Completed
+      ticketData["CALLED_BY"] = calledBYName;
+      ticketData["CALLED_BY_ID"] = calledByID;
+      ticketData["CALLED_TIME"] = timeFormatter.format(DateTime.now().toLocal());
+      ticketData["CALLED_DATE"] = dateFormatter.format(DateTime.now().toLocal());
+      ticketData["COMPLAINT_BRIEF"] = cancelledAlertCT.text;
+      tempCalledBy = calledBYName;
+      tempCalledDate = dateFormatter.format(DateTime.now().toLocal());
+      tempCalledTime = timeFormatter.format(DateTime.now().toLocal());
+      tempCalledComplaintBrief =cancelledAlertCT.text;
+    } else {
+      // Clear fields when status is Pending
+      ticketData["CALLED_BY"] = null;
+      ticketData["CALLED_BY_ID"] = null;
+      ticketData["CALLED_TIME"] = null;
+      ticketData["CALLED_DATE"] = null;
+      tempCalledBy = "";
+      tempCalledDate = "";
+      tempCalledTime = "";
+      tempCalledComplaintBrief = "";
+    }
+
+    // Update local state first
+    final taskIndex = pendingTaskList.indexWhere((task) => task.id == docId);
+    if (taskIndex != -1) {
+      // Update the task's status in the local list
+      pendingTaskList[taskIndex].calledStatus = newStatus;
+      pendingTaskList[taskIndex].calledBy = tempCalledBy;
+      pendingTaskList[taskIndex].calledDate = tempCalledDate;
+      pendingTaskList[taskIndex].calledTime = tempCalledTime;
+      pendingTaskList[taskIndex].complaintBrief = tempCalledComplaintBrief;
+      notifyListeners(); // Update UI immediately
+    } else {
+      print("Task with ID $docId not found in current pendingTaskList");
+      return; // Exit if task not found to avoid unnecessary Firestore calls
+    }
+
+    // Update Firestore in the background
+    try {
+       Future.wait([
+        db.collection("CANCELLED_ORDER").doc(docId).set(ticketData, SetOptions(merge: true)),
+        db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(docId).set(ticketData, SetOptions(merge: true)),
+        db.collection("CUSTOMER_CARE_LOGS").doc(docId).set(ticketData, SetOptions(merge: true)),
+      ]);
+    } catch (error) {
+      print("Failed to update status in Firestore: $error");
+      // Optionally revert local state or notify user
+      if (taskIndex != -1) {
+        pendingTaskList[taskIndex].calledStatus = currentStatus; // Revert to original status
+        pendingTaskList[taskIndex].calledBy = currentStatus == "Completed" ? calledBYName : "";
+        pendingTaskList[taskIndex].calledDate = currentStatus == "Completed" ? dateFormatter.format(DateTime.now().toLocal()) : "";
+        pendingTaskList[taskIndex].calledTime = currentStatus == "Completed" ? timeFormatter.format(DateTime.now().toLocal()) : "";
+        pendingTaskList[taskIndex].complaintBrief = currentStatus == "Completed" ? cancelledAlertCT.text : "";
+        notifyListeners(); // Update UI to reflect reversion
+      }
+      // Optionally show an error to the user (e.g., via a SnackBar)
+      // ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("Failed to update status: $error")));
+    }
+  }
+
+  TextEditingController  cancelledAlertCT=TextEditingController();
+  void cancelledOrderAlert(BuildContext context, String currentStatus, String docId) {
+    cancelledAlertCT.clear();
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20),
+          ),
+          backgroundColor: Colors.blue.shade50, // Changed to blue theme
+          title: const Row(
+            children: [
+              Icon(Icons.edit, color: Colors.blue, size: 28),
+              SizedBox(width: 10),
+              Text(
+                'Complaint brief',
+                style: TextStyle(
+                  fontWeight: FontWeight.bold,
+                  color: Colors.blue,
+                  fontSize: 15,
+                ),
+              ),
+            ],
+          ),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextFormField(
+                controller: cancelledAlertCT,
+                decoration: InputDecoration(
+                  labelText: 'Your Input',
+                  labelStyle: const TextStyle(color: Colors.blue),
+                  filled: true,
+                  fillColor: Colors.white,
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(15),
+                    borderSide: const BorderSide(color: Colors.blue, width: 2),
+                  ),
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(15),
+                    borderSide: const BorderSide(color: Colors.blue, width: 2),
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(15),
+                    borderSide: const BorderSide(color: Colors.blueAccent, width: 2),
+                  ),
+                  prefixIcon: const Icon(Icons.text_fields, color: Colors.blue),
+                ),
+                style: const TextStyle(fontSize: 16, color: Colors.black87),
+              ),
+              const SizedBox(height: 20),
+              ElevatedButton(
+                onPressed: () {
+                  changeCallingStatusCancelledOrder(currentStatus, docId); // Assume id exists in task
+                  Navigator.of(context).pop();
+                },
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.blue,
+                  foregroundColor: Colors.white,
+                  padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 15),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(15),
+                  ),
+                  elevation: 5,
+                  shadowColor: Colors.blueAccent.withOpacity(0.5),
+                ),
+                child: const Text(
+                  'Save',
+                  style: TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+  void resetAndFetchPendingTaskProvider(String callType, BuildContext context) {
+    resetPendingFilters(context);
+    fetchInitalPendingTasks(callType,context);
+  }
+
+
+  void  resetPendingFilters(BuildContext context ) {
+    CustomerCareWebMainProvider pro =
+    Provider.of<CustomerCareWebMainProvider>(context, listen: false);
+    print("======= RESETTING FILTERS =======");
+    pro.selectedProductName.value= null; // Reset selected product name
+    pro.selectedComplaintType.value = null;
+
+    // Reset date filters
+    fromDate = null;
+    toDate = null;
+    selectedWeek = "Select Week";
+    selectedMonth = "Select Month";
+
+    // Reset region and route selections
+    if (selectedPendingTaskRegion != null) {
+      selectedPendingTaskRegion.value = null;
+    }
+    if (selectedPendingTaskRoute != null) {
+      selectedPendingTaskRoute.value = null;
+    }
+    routeList ??= []; // Initialize if null
+    routeList.clear();
+
+    // Clear search text
+    pendingSearchController ??= TextEditingController(); // Initialize if null
+    pendingSearchController.clear();
+
+    // Reset pagination
+    pendingTaskLastDocument = null;
+    pendingTaskPages ??= []; // Initialize if null
+    pendingTaskPages.clear();
+    pendingTaskCurrentPageIndex = -1;
+
+    // Reset counters
+    pendingTaskDocCount = 0;
+
+    // Clear lists
+    pendingTaskList ??= []; // Initialize if null
+    pendingTaskList.clear();
+    filterpendingTaskList ??= []; // Initialize if null
+    filterpendingTaskList.clear();
+
+    print("All activity filters have been reset");
+
+    // Notify listeners to update UI
+    notifyListeners();
+    print("======= RESET COMPLETE =======");
+  }
+
+
+  ValueNotifier<String?> selectedCallTypeNotifier = ValueNotifier<String?>( null);
+
+  void callTypeSelection(String category) {
+    // print(category);
+    print("categorycategorycategorycategory");
+    switch (category) {
+      case "Call Back":
+        selectedCallTypeNotifier.value = "CALL_BACK";
+        break;
+      case "Assigned to Call Center":
+        selectedCallTypeNotifier.value = "TICKET";
+        break;
+      case "Cancelled Orders":
+        selectedCallTypeNotifier.value = "CANCELLED_ORDER";
+        break;
+
+        case "Tickets Raised":
+        selectedCallTypeNotifier.value = "TICKET";
+        break;
+
+        case "Phone Orders":
+        selectedCallTypeNotifier.value = "PHONEORDER";
+        break;
+        case "Location Shifted":
+        selectedCallTypeNotifier.value = "SHIFT_LOCATION";
+        break;
+        case "On vacation":
+        selectedCallTypeNotifier.value = "MARK VACATION";
+        break;
+        case "Other":
+        selectedCallTypeNotifier.value = "OTHERCALL";
+        break;
+        case "New Customer":
+        selectedCallTypeNotifier.value = "NEW CUSTOMER";
+        break;
+        case "Existing Customer":
+        selectedCallTypeNotifier.value = "EXISTING CUSTOMER";
+        break;
+        case "Service Request":
+        selectedCallTypeNotifier.value = "SERVICE_REQUEST";
+        break;
+        case "New Connection":
+        selectedCallTypeNotifier.value = "NEW_CONNECTION";
+        break;
+
+      default:
+        selectedCallTypeNotifier.value = "UNKNOWN"; // Handle unexpected input
+        break;
+    }
+
+
+
+    notifyListeners();
+  }
+
+
+  void setCallBackAsselectedCallTypeNotifier() {
+    selectedCallTypeNotifier.value = "CALL_BACK";
+    notifyListeners();
+  }
+
+
+
+}

@@ -25,7 +25,7 @@ void showMarkVacationForSMDialog(
     builder: (BuildContext context) {
       return Consumer<SalesManProvider>(
         builder: (context, provider, child) => AlertDialog(
-          insetPadding: EdgeInsets.symmetric(horizontal: 15),
+          insetPadding: const EdgeInsets.symmetric(horizontal: 15),
           backgroundColor: whiteF7F7,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(20.0),
@@ -36,7 +36,7 @@ void showMarkVacationForSMDialog(
             fontSize: font14,
             fontweight: wt600,
           )),
-          content: Container(
+          content: SizedBox(
             width: double.infinity,
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -144,7 +144,7 @@ void showMarkVacationForSMDialog(
                           if (provider.vacationFromDate == null ||
                               provider.vacationToDate == null) {
                             ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
+                              const SnackBar(
                                 content: Text('Please select vacation dates'),
                                 backgroundColor: Colors.red,
                                 duration: Duration(seconds: 2),

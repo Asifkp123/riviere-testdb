@@ -1,807 +1,3106 @@
-import 'package:flutter/cupertino.dart';
+import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
 import '../../../../../Constants/SizedBox.dart';
-import '../../../../../Constants/fontSize.dart';
 import '../../../../../Constants/fontWeights.dart';
 import '../../../../../Constants/myColors.dart';
-import '../../../../../Providers/MainProvider.dart';
+import '../../../../../Constants/my_functions.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../../../Customer Care (Web)/Controllers/CustomerCareWebMainProvider.dart';
+import '../../../../Customer Care (Web)/Controllers/activityLogsProvider.dart';
+import '../../../../Customer Care (Web)/Controllers/pendingTasksProvider.dart';
+import '../../../../Customer Care (Web)/modalClass/activityModel.dart';
+import '../../../../Customer Care (Web)/modalClass/modals.dart';
+import '../../../../Customer Care (Web)/views/PendingTasksForCustomerCare/loadMoreForPendingTask.dart';
+import '../../../../Customer Care (Web)/views/PendingTasksForCustomerCare/pending_task_location_task_widget.dart';
+import '../../../../Customer Care (Web)/views/PhoneOrderCustomerCareWeb/PhoneOrderPageCustomerCareWeb.dart';
 import '../../../widgets/widget_for_customer_care_manager.dart';
 
-Widget phoneOrdersForAssignedToCallCenterTab(BuildContext context){
-  final size = MediaQuery.of(context);
-  double screenWidth = MediaQuery.of(context).size.width;
-  double screenHeight = MediaQuery.of(context).size.height;
-  double baseFontSize = (screenWidth / 1920) * 14;
-  double baseIconSize = (screenWidth / 1920) * 20;
-  double basePadding = (screenWidth / 1920) * 10;
+class PhoneordersForAssignedtabs extends StatefulWidget {
+  PhoneordersForAssignedtabs({super.key});
+
+  @override
+  State<PhoneordersForAssignedtabs> createState() => _PhoneordersForAssignedtabsState();
+}
+
+class _PhoneordersForAssignedtabsState extends State<PhoneordersForAssignedtabs> {
+  final selectedRouteNotifier = ValueNotifier<String?>(null);
+
+  ScrollController verticalScrollCT = ScrollController();
+
+  @override
 
 
-  return Column(
-    children: [
-      Row(
-        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-        children: [
-          // Search Container
-          Flexible(
-            flex: 5,
-            child: Container(
-              height: 45,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(30),
-                border: Border.all(color: grey9B9B),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withOpacity(0.1),
-                    blurRadius: 4,
-                    offset: const Offset(0, 2),
-                  ),
-                  BoxShadow(
-                    color: Colors.black.withOpacity(0.2),
-                    blurRadius: 6,
-                    spreadRadius: -0.25,
-                    offset: const Offset(0, 4),
-                  ),
-                ],
-              ),
-              child: TextField(
-                decoration: InputDecoration(
-                  prefixIcon: Icon(Icons.search, color: grey9B9B, size: baseIconSize),
-                  hintText: "Search Customer Name , Id",
-                  hintStyle: TextStyle(color: grey9B9B, fontSize: baseFontSize),
-                  filled: true,
-                  fillColor: Colors.white,
-                  contentPadding: const EdgeInsets.symmetric(vertical: 0, horizontal: 16),
-                  alignLabelWithHint: true,
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(30),
-                    borderSide: BorderSide.none,
-                  ),
-                ),
-              ),
-            ),
-          ),
-          sizedBoxWT5,
 
-          // Date Fields
-          Flexible(
-            flex: 3,
-            child: Consumer<MainProvider>(
-                builder: (context,value,child) {
-                  return InkWell(
-                    onTap: (){
-                      value.selectCusFromDate(context);
-                    },
-                    child: Container(
-                      height: 41,
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(30),
-                        color: whiteFFFF,
-                        border: Border.all(color: grey9B9B),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withOpacity(0.1),
-                            blurRadius: 4,
-                            offset: const Offset(0, 2),
-                          ),
-                          BoxShadow(
-                            color: Colors.black.withOpacity(0.2),
-                            blurRadius: 6,
-                            spreadRadius: -0.25,
-                            offset: const Offset(0, 4),
-                          ),
-                        ],
-                      ),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Icon(Icons.calendar_month_outlined, size: baseIconSize, color: grey5454),
-                          sizedBoxWT5,
-                          Flexible(
-                            child: Consumer<MainProvider>(
-                                builder: (context,value,child) {
-                                  return Text(
-                                    value.formattedCusFromDate,
-                                    style: TextStyle(fontSize: baseFontSize, color: grey5454),
-                                    overflow: TextOverflow.ellipsis,
-                                  );
-                                }
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  );
-                }
-            ),
-          ),
-          sizedBoxWT5,
+  @override
+  void initState() {
+    super.initState();
+    // Fetch pending tasks after the first frame
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      Provider.of<PendingTasksProvider>(context, listen: false)
+          .fetchInitalPendingTasks("PHONEORDER",context);
+    });
+  }
+  Widget build(BuildContext context) {
 
-          // Follow Up Date
-          Flexible(
-            flex: 3,
-            child: Consumer<MainProvider>(
-                builder: (context,val,child) {
-                  return InkWell(
-                    onTap: (){
-                      val.selectCusToDate(context);
-                    },
-                    child: Container(
-                      height: 41,
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(30),
-                        color: whiteFFFF,
-                        border: Border.all(color: grey9B9B),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withOpacity(0.1),
-                            blurRadius: 4,
-                            offset: const Offset(0, 2),
-                          ),
-                          BoxShadow(
-                            color: Colors.black.withOpacity(0.2),
-                            blurRadius: 6,
-                            spreadRadius: -0.25,
-                            offset: const Offset(0, 4),
-                          ),
-                        ],
-                      ),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Icon(Icons.calendar_month_outlined, size: baseIconSize, color: grey5454),
-                          sizedBoxWT5,
-                          Flexible(
-                            child: Text(
-                              val.formattedCusToDate,
-                              style: TextStyle(fontSize: baseFontSize, color: grey5454),
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  );
-                }
-            ),
-          ),
-          sizedBoxWT5,
-          Flexible(
-            flex: 3,
-            child: Consumer<MainProvider>(
-                builder: (context,value,child) {
-                  return InkWell(
-                    onTap: (){
-                      value.selectCusWeekDate(context);
-                    },
-                    child: Container(
-                      height: 41,
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(30),
-                        color: whiteFFFF,
-                        border: Border.all(color: grey9B9B),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withOpacity(0.1),
-                            blurRadius: 4,
-                            offset: const Offset(0, 2),
-                          ),
-                          BoxShadow(
-                            color: Colors.black.withOpacity(0.2),
-                            blurRadius: 6,
-                            spreadRadius: -0.25,
-                            offset: const Offset(0, 4),
-                          ),
-                        ],
-                      ),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Icon(Icons.calendar_month_outlined, size: baseIconSize, color: grey5454),
-                          sizedBoxWT5,
-                          Flexible(
-                            child: Consumer<MainProvider>(
-                                builder: (context,value,child) {
-                                  return Text(
-                                    value.formattedCusWeek,
-                                    style: TextStyle(fontSize: baseFontSize, color: grey5454),
-                                    overflow: TextOverflow.ellipsis,
-                                  );
-                                }
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  );
-                }
-            ),
-          ),
-          sizedBoxWT5,
-          Flexible(
-            flex: 3,
-            child: Consumer<MainProvider>(
-                builder: (context,value,child) {
-                  return InkWell(
-                    onTap: (){
-                      value.selectCusMonthDate(context);
-                    },
-                    child: Container(
-                      height: 41,
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(30),
-                        color: whiteFFFF,
-                        border: Border.all(color: grey9B9B),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withOpacity(0.1),
-                            blurRadius: 4,
-                            offset: const Offset(0, 2),
-                          ),
-                          BoxShadow(
-                            color: Colors.black.withOpacity(0.2),
-                            blurRadius: 6,
-                            spreadRadius: -0.25,
-                            offset: const Offset(0, 4),
-                          ),
-                        ],
-                      ),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Icon(Icons.calendar_month_outlined, size: baseIconSize, color: grey5454),
-                          sizedBoxWT5,
-                          Flexible(
-                            child: Consumer<MainProvider>(
-                                builder: (context,value,child) {
-                                  return Text(
-                                    value.formattedCusMonth,
-                                    style: TextStyle(fontSize: baseFontSize, color: grey5454),
-                                    overflow: TextOverflow.ellipsis,
-                                  );
-                                }
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  );
-                }
-            ),
-          ),
-          sizedBoxWT5,
-          // Dropdowns
-          Consumer<MainProvider>(
-              builder: (context,value1,child) {
-                return Flexible(
-                  flex: 2,
-                  child: buildDropdownField(
-                    'Select Region',
-                    ['Region 1', 'Region 2', 'Region 3'],
-                    value1.selectedRegionNotifier,
-                        (value) {},
-                    double.infinity,
-                    41,
-                    baseFontSize,
-                    baseIconSize,
-                  ),
-                );
-              }
-          ),
-          sizedBoxWT5,
 
-          Consumer<MainProvider>(
-              builder: (context,value2,child) {
-                return Flexible(
-                  flex: 2,
-                  child: buildDropdownField(
-                    'Select Route',
-                    ['Route 1', 'Route 2', 'Route 3'],
-                    value2.selectedRouteNotifier,
-                        (value) {},
-                    double.infinity,
-                    41,
-                    baseFontSize,
-                    baseIconSize,
-                  ),
-                );
-              }
-          ),
-          sizedBoxWT5,
-          Consumer<MainProvider>(
-              builder: (context,value2,child) {
-                return Flexible(
-                  flex: 2,
-                  child: buildDropdownField(
-                    'Select Product',
-                    ['Product 1', 'Product 2', 'Product 3'],
-                    value2.selectedProductNotifier,
-                        (value) {},
-                    double.infinity,
-                    41,
-                    baseFontSize,
-                    baseIconSize,
-                  ),
-                );
-              }
-          ),
-          sizedBoxWT5,
+    double screenWidth = MediaQuery.of(context).size.width;
+    double screenHeight = MediaQuery.of(context).size.height;
+    double baseFontSize = (screenWidth / 1920) * 14;
+    double baseIconSize = (screenWidth / 1920) * 20;
+    double basePadding = (screenWidth / 1920) * 10;
+    var height = MediaQuery.of(context).size.height;
+    var width = MediaQuery.of(context).size.width;
 
-          // Search Button
-          Container(
-            height: 41,
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            decoration: BoxDecoration(
-              color: blue3F9D,
-              borderRadius: BorderRadius.circular(28),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withOpacity(0.1),
-                  blurRadius: 4,
-                  offset: const Offset(0, 2),
-                ),
-                BoxShadow(
-                  color: Colors.black.withOpacity(0.2),
-                  blurRadius: 6,
-                  spreadRadius: -0.25,
-                  offset: const Offset(0, 4),
-                ),
-              ],
-            ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
+    return Consumer<PendingTasksProvider>(
+        builder: (context, provider, child) {
+          return Expanded(
+            child: Column(
               children: [
-                Icon(Icons.search, color: whiteFFFF, size: baseIconSize),
-                sizedBoxWT5,
-                Text_Widget(
-                  text: "Search",
-                  fontSize: baseFontSize,
-                  fontweight: FontWeight.w500,
-                  color: Colors.white,
-                ),
-              ],
-            ),
-          ),
-          sizedBoxWT5,
+                // Consumer<PendingTasksProvider>(
+                //   builder: (context, provider, child) {
+                //     return Row(
+                //       children: [
+                //         Container(
+                //           width: width / 6.5,
+                //           height: height / 17,
+                //           decoration: BoxDecoration(
+                //             borderRadius: BorderRadius.circular(30),
+                //             border: Border.all(color: Colors.grey),
+                //             boxShadow: [
+                //               BoxShadow(
+                //                   color: Colors.black.withOpacity(0.1),
+                //                   blurRadius: 4,
+                //                   offset: const Offset(0, 2)),
+                //               BoxShadow(
+                //                   color: Colors.black.withOpacity(0.2),
+                //                   blurRadius: 6,
+                //                   spreadRadius: -0.25,
+                //                   offset: const Offset(0, 4)),
+                //             ],
+                //           ),
+                //           child: TextFormField(
+                //             controller: provider.pendingSearchController,
+                //             decoration: InputDecoration(
+                //               prefixIcon: Icon(Icons.search,
+                //                   color: Colors.grey, size: width / 70),
+                //               hintText: "Search Customer Name, ID",
+                //               hintStyle: TextStyle(
+                //                   color: Colors.grey, fontSize: width / 125),
+                //               filled: true,
+                //               fillColor: Colors.white,
+                //               border: OutlineInputBorder(
+                //                   borderRadius: BorderRadius.circular(30),
+                //                   borderSide: BorderSide.none),
+                //             ),
+                //           ),
+                //         ),
+                //         const SizedBox(width: 5),
+                //         Consumer<PendingTasksProvider>(
+                //           builder: (context, value, child) {
+                //             return ElevatedButton(
+                //               style: ElevatedButton.styleFrom(
+                //                 elevation: 0,
+                //                 padding: EdgeInsets.zero,
+                //                 shape: RoundedRectangleBorder(
+                //                     borderRadius: BorderRadius.circular(30)),
+                //               ),
+                //               onPressed: () => value.selectCusFromDate(context),
+                //               child: Container(
+                //                 width: width / 9.3,
+                //                 height: height / 17,
+                //                 decoration: BoxDecoration(
+                //                   color: Colors.white,
+                //                   borderRadius: BorderRadius.circular(30),
+                //                   border: Border.all(color: Colors.grey),
+                //                   boxShadow: [
+                //                     BoxShadow(
+                //                         color: Colors.black.withOpacity(0.1),
+                //                         blurRadius: 4,
+                //                         offset: const Offset(0, 2)),
+                //                     BoxShadow(
+                //                         color: Colors.black.withOpacity(0.2),
+                //                         blurRadius: 6,
+                //                         spreadRadius: -0.25,
+                //                         offset: const Offset(0, 4)),
+                //                   ],
+                //                 ),
+                //                 child: Row(
+                //                   mainAxisAlignment: MainAxisAlignment.center,
+                //                   children: [
+                //                     Icon(Icons.calendar_month_outlined,
+                //                         color: Colors.black, size: width / 70),
+                //                     const SizedBox(width: 8),
+                //                     Text(formatDate(value.fromDate),
+                //                         style: TextStyle(
+                //                             fontSize: width / 118,
+                //                             fontWeight: FontWeight.w500)),
+                //                   ],
+                //                 ),
+                //               ),
+                //             );
+                //           },
+                //         ),
+                //         const SizedBox(width: 5),
+                //         Consumer<PendingTasksProvider>(
+                //           builder: (context, value, child) {
+                //             return ElevatedButton(
+                //               style: ElevatedButton.styleFrom(
+                //                 elevation: 0,
+                //                 padding: EdgeInsets.zero,
+                //                 shape: RoundedRectangleBorder(
+                //                     borderRadius: BorderRadius.circular(30)),
+                //               ),
+                //               onPressed: () => value.selectCusToDate(context),
+                //               child: Container(
+                //                 width: width / 9.3,
+                //                 height: height / 17,
+                //                 decoration: BoxDecoration(
+                //                   color: Colors.white,
+                //                   borderRadius: BorderRadius.circular(30),
+                //                   border: Border.all(color: Colors.grey),
+                //                   boxShadow: [
+                //                     BoxShadow(
+                //                         color: Colors.black.withOpacity(0.1),
+                //                         blurRadius: 4,
+                //                         offset: const Offset(0, 2)),
+                //                     BoxShadow(
+                //                         color: Colors.black.withOpacity(0.2),
+                //                         blurRadius: 6,
+                //                         spreadRadius: -0.25,
+                //                         offset: const Offset(0, 4)),
+                //                   ],
+                //                 ),
+                //                 child: Row(
+                //                   mainAxisAlignment: MainAxisAlignment.center,
+                //                   children: [
+                //                     Icon(Icons.calendar_month_outlined,
+                //                         color: Colors.black, size: width / 70),
+                //                     const SizedBox(width: 8),
+                //                     Text(formatDate(value.toDate),
+                //                         style: TextStyle(
+                //                             fontSize: width / 118,
+                //                             fontWeight: FontWeight.w500)),
+                //                   ],
+                //                 ),
+                //               ),
+                //             );
+                //           },
+                //         ),
+                //         const SizedBox(width: 5),
+                //         Consumer<PendingTasksProvider>(
+                //           builder: (context, cu, _) {
+                //             return Consumer<PendingTasksProvider>(
+                //               builder: (context, val, child) {
+                //                 return Container(
+                //                   width: width / 9.3,
+                //                   height: height / 17,
+                //                   decoration: BoxDecoration(
+                //                     color: Colors.white,
+                //                     borderRadius: BorderRadius.circular(30),
+                //                     border: Border.all(color: Colors.grey),
+                //                     boxShadow: [
+                //                       BoxShadow(
+                //                           color: Colors.black.withOpacity(0.1),
+                //                           blurRadius: 4,
+                //                           offset: const Offset(0, 2)),
+                //                       BoxShadow(
+                //                           color: Colors.black.withOpacity(0.2),
+                //                           blurRadius: 6,
+                //                           spreadRadius: -0.25,
+                //                           offset: const Offset(0, 4)),
+                //                     ],
+                //                   ),
+                //                   child: Padding(
+                //                     padding: const EdgeInsets.symmetric(
+                //                         horizontal: 10),
+                //                     child: Center(
+                //                       child: Consumer<PendingTasksProvider>(
+                //                         builder: (context, dropdownState, child) {
+                //                           if (dropdownState
+                //                                   .dateRanges.isNotEmpty &&
+                //                               !dropdownState.dateRanges.contains(
+                //                                   dropdownState.selectedWeek)) {
+                //                             dropdownState.selectCusWeekDate(
+                //                                 dropdownState.dateRanges.first);
+                //                           }
+                //                           return DropdownButtonHideUnderline(
+                //                             child: DropdownButton2<dynamic>(
+                //                               iconStyleData: IconStyleData(
+                //                                 icon: Icon(
+                //                                     Icons
+                //                                         .keyboard_arrow_down_outlined,
+                //                                     color: cl000000,
+                //                                     size: width / 123.42857),
+                //                               ),
+                //                               isExpanded: true,
+                //                               items: dropdownState.dateRanges
+                //                                   .map((item) {
+                //                                 return DropdownMenuItem(
+                //                                   value: item,
+                //                                   child: Column(
+                //                                     mainAxisAlignment:
+                //                                         MainAxisAlignment
+                //                                             .spaceBetween,
+                //                                     crossAxisAlignment:
+                //                                         CrossAxisAlignment.start,
+                //                                     children: [
+                //                                       Text(item,
+                //                                           style: TextStyle(
+                //                                               fontSize:
+                //                                                   width / 125,
+                //                                               color: cl000000)),
+                //                                       const Divider(
+                //                                           color: clF2F2F2,
+                //                                           thickness: 1),
+                //                                     ],
+                //                                   ),
+                //                                 );
+                //                               }).toList(),
+                //                               value: dropdownState.selectedWeek,
+                //                               onChanged: (value) {
+                //                                 dropdownState
+                //                                     .selectCusWeekDate(value);
+                //                                 dropdownState.weekClear();
+                //                               },
+                //                               buttonStyleData: ButtonStyleData(
+                //                                   width: width / 8),
+                //                               dropdownStyleData:
+                //                                   DropdownStyleData(
+                //                                       maxHeight: height / 3),
+                //                               menuItemStyleData:
+                //                                   MenuItemStyleData(
+                //                                       height: height / 12),
+                //                               selectedItemBuilder:
+                //                                   (BuildContext context) {
+                //                                 return dropdownState.dateRanges
+                //                                     .map((item) {
+                //                                   return Container(
+                //                                     alignment:
+                //                                         Alignment.centerLeft,
+                //                                     child: Text(
+                //                                       item,
+                //                                       style: GoogleFonts.poppins(
+                //                                         color: dropdownState
+                //                                                     .selectedWeek ==
+                //                                                 "Select Week"
+                //                                             ? clB4B4B4
+                //                                             : cl000000,
+                //                                         fontWeight:
+                //                                             FontWeight.w500,
+                //                                         fontSize: width / 125,
+                //                                       ),
+                //                                     ),
+                //                                   );
+                //                                 }).toList();
+                //                               },
+                //                               onMenuStateChange: (isOpen) {
+                //                                 if (!isOpen) {}
+                //                               },
+                //                             ),
+                //                           );
+                //                         },
+                //                       ),
+                //                     ),
+                //                   ),
+                //                 );
+                //               },
+                //             );
+                //           },
+                //         ),
+                //         const SizedBox(width: 5),
+                //         Consumer<PendingTasksProvider>(
+                //           builder: (context, cu, _) {
+                //             return Consumer<PendingTasksProvider>(
+                //               builder: (context, val, child) {
+                //                 return Container(
+                //                   width: width / 9.3,
+                //                   height: height / 17,
+                //                   decoration: BoxDecoration(
+                //                     color: Colors.white,
+                //                     borderRadius: BorderRadius.circular(30),
+                //                     border: Border.all(color: Colors.grey),
+                //                     boxShadow: [
+                //                       BoxShadow(
+                //                           color: Colors.black.withOpacity(0.1),
+                //                           blurRadius: 4,
+                //                           offset: const Offset(0, 2)),
+                //                       BoxShadow(
+                //                           color: Colors.black.withOpacity(0.2),
+                //                           blurRadius: 6,
+                //                           spreadRadius: -0.25,
+                //                           offset: const Offset(0, 4)),
+                //                     ],
+                //                   ),
+                //                   child: Padding(
+                //                     padding: const EdgeInsets.symmetric(
+                //                         horizontal: 10),
+                //                     child: Center(
+                //                       child: Consumer<PendingTasksProvider>(
+                //                         builder: (context, dropdownState, child) {
+                //                           List<String> months = [
+                //                             "Select Month",
+                //                             "January",
+                //                             "February",
+                //                             "March",
+                //                             "April",
+                //                             "May",
+                //                             "June",
+                //                             "July",
+                //                             "August",
+                //                             "September",
+                //                             "October",
+                //                             "November",
+                //                             "December"
+                //                           ];
+                //                           if (months.isNotEmpty &&
+                //                               !months.contains(
+                //                                   dropdownState.selectedMonth)) {
+                //                             dropdownState
+                //                                 .selectMonth(months.first);
+                //                           }
+                //                           return DropdownButtonHideUnderline(
+                //                             child: DropdownButton2<dynamic>(
+                //                               iconStyleData: IconStyleData(
+                //                                 icon: Icon(
+                //                                     Icons
+                //                                         .keyboard_arrow_down_outlined,
+                //                                     color: cl000000,
+                //                                     size: width / 120),
+                //                               ),
+                //                               isExpanded: true,
+                //                               items: months.map((item) {
+                //                                 return DropdownMenuItem(
+                //                                   value: item,
+                //                                   child: Column(
+                //                                     mainAxisAlignment:
+                //                                         MainAxisAlignment
+                //                                             .spaceBetween,
+                //                                     crossAxisAlignment:
+                //                                         CrossAxisAlignment.start,
+                //                                     children: [
+                //                                       Text(item,
+                //                                           style: TextStyle(
+                //                                               fontSize:
+                //                                                   width / 125,
+                //                                               color: cl000000)),
+                //                                       const Divider(
+                //                                           color: clF2F2F2,
+                //                                           thickness: 1),
+                //                                     ],
+                //                                   ),
+                //                                 );
+                //                               }).toList(),
+                //                               value: dropdownState.selectedMonth,
+                //                               onChanged: (value) {
+                //                                 dropdownState.selectMonth(value);
+                //                                 dropdownState.monthClear();
+                //                               },
+                //                               buttonStyleData: ButtonStyleData(
+                //                                   height: height / 5,
+                //                                   width: width / 8),
+                //                               dropdownStyleData:
+                //                                   DropdownStyleData(
+                //                                       maxHeight: height / 3),
+                //                               menuItemStyleData:
+                //                                   const MenuItemStyleData(),
+                //                               selectedItemBuilder:
+                //                                   (BuildContext context) {
+                //                                 return months.map((item) {
+                //                                   return Container(
+                //                                     height: height / 18,
+                //                                     alignment:
+                //                                         Alignment.centerLeft,
+                //                                     child: Text(
+                //                                       item,
+                //                                       style: GoogleFonts.poppins(
+                //                                         color: dropdownState
+                //                                                     .selectedMonth ==
+                //                                                 "Select Month"
+                //                                             ? clB4B4B4
+                //                                             : cl000000,
+                //                                         fontWeight:
+                //                                             FontWeight.w500,
+                //                                         fontSize: width / 125,
+                //                                       ),
+                //                                     ),
+                //                                   );
+                //                                 }).toList();
+                //                               },
+                //                               onMenuStateChange: (isOpen) {
+                //                                 if (!isOpen) {}
+                //                               },
+                //                             ),
+                //                           );
+                //                         },
+                //                       ),
+                //                     ),
+                //                   ),
+                //                 );
+                //               },
+                //             );
+                //           },
+                //         ),
+                //         sizedBoxWT5,
+                //         sizedBoxWT5,
+                //         Consumer<PendingTasksProvider>(
+                //           builder: (context, value100, child) {
+                //             return buildDropdownField(
+                //               'Select region',
+                //               value100.regionModelList
+                //                   .map((e) => e.regionName)
+                //                   .toList(),
+                //               value100.selectedPendingTaskRegion,
+                //               (value) {
+                //                 value100.selectedPendingTaskRegion.value = value;
+                //                 value100.fetchRoutesByRegion(value!);
+                //               },
+                //               width / 9.3,
+                //               height / 17,
+                //               baseIconSize,
+                //               baseFontSize,
+                //             );
+                //           },
+                //         ),
+                //         sizedBoxWT5,
+                //         Consumer<PendingTasksProvider>(
+                //           builder: (context, value123, child) {
+                //             return buildDropdownField(
+                //               'Select Route',
+                //               value123.routeList,
+                //               value123.selectedPendingTaskRoute,
+                //               (value) {
+                //                 value123.selectedPendingTaskRoute.value = value;
+                //               },
+                //               width / 9.3,
+                //               height / 17,
+                //               baseIconSize,
+                //               baseFontSize,
+                //             );
+                //           },
+                //         ),
+                //         sizedBoxWT5,
+                //         const SizedBox(width: 5),
+                //         Consumer<PendingTasksProvider>(
+                //           builder: (context, value100, child) {
+                //             return ElevatedButton(
+                //               style: ElevatedButton.styleFrom(
+                //                 elevation: 0,
+                //                 padding: EdgeInsets.zero,
+                //                 shape: RoundedRectangleBorder(
+                //                     borderRadius: BorderRadius.circular(30)),
+                //               ),
+                //               onPressed: () {
+                //                 value100.fetchInitalPendingTasks("PHONEORDER");
+                //               },
+                //               child: Container(
+                //                 width: width / 12.7,
+                //                 height: height / 17,
+                //                 decoration: BoxDecoration(
+                //                   color: Colors.blue,
+                //                   borderRadius: BorderRadius.circular(28),
+                //                   boxShadow: [
+                //                     BoxShadow(
+                //                         color: Colors.black.withOpacity(0.1),
+                //                         blurRadius: 4,
+                //                         offset: const Offset(0, 2)),
+                //                     BoxShadow(
+                //                         color: Colors.black.withOpacity(0.2),
+                //                         blurRadius: 6,
+                //                         spreadRadius: -0.25,
+                //                         offset: const Offset(0, 4)),
+                //                   ],
+                //                 ),
+                //                 child: Row(
+                //                   mainAxisAlignment: MainAxisAlignment.center,
+                //                   children: [
+                //                     Icon(Icons.search,
+                //                         color: Colors.white, size: width / 50),
+                //                     const SizedBox(width: 5),
+                //                     Text("Search",
+                //                         style: TextStyle(
+                //                             fontSize: width / 118,
+                //                             fontWeight: FontWeight.w500,
+                //                             color: Colors.white)),
+                //                   ],
+                //                 ),
+                //               ),
+                //             );
+                //           },
+                //         ),
+                //         const SizedBox(width: 5),
+                //         Consumer<PendingTasksProvider>(
+                //           builder: (context, value10, child) {
+                //             return ElevatedButton(
+                //               style: ElevatedButton.styleFrom(
+                //                 elevation: 0,
+                //                 padding: EdgeInsets.zero,
+                //                 shape: RoundedRectangleBorder(
+                //                     borderRadius: BorderRadius.circular(30)),
+                //               ),
+                //               onPressed: () {
+                //                 value10.resetAndFetchPendingTaskProvider(
+                //                     "PHONEORDER");
+                //               },
+                //               child: Container(
+                //                 width: width / 40,
+                //                 height: height / 17,
+                //                 decoration: BoxDecoration(
+                //                   shape: BoxShape.circle,
+                //                   color: Colors.blue,
+                //                   boxShadow: [
+                //                     BoxShadow(
+                //                         color: Colors.black.withOpacity(0.1),
+                //                         blurRadius: 4,
+                //                         offset: const Offset(0, 2)),
+                //                     BoxShadow(
+                //                         color: Colors.black.withOpacity(0.2),
+                //                         blurRadius: 6,
+                //                         spreadRadius: -0.25,
+                //                         offset: const Offset(0, 4)),
+                //                   ],
+                //                 ),
+                //                 child: Icon(Icons.replay,
+                //                     color: Colors.white, size: width / 50),
+                //               ),
+                //             );
+                //           },
+                //         ),
+                //       ],
+                //     );
+                //   },
+                // ),
+                sizedBoxHT16,
+                Consumer<PendingTasksProvider>(
+                  builder: (context, value, child) {
+                    // Calculate counts from pendingTaskList
+                    final deliveredCount = value.pendingTaskList
+                        .where((activity) =>
+                            activity.phoneOrderDeliveryStatus == "COMPLETED")
+                        .length
+                        .toString();
+                    final pendingCount = value.pendingTaskList
+                        .where((activity) =>
+                            activity.phoneOrderDeliveryStatus == "PENDING")
+                        .length
+                        .toString();
+                    final cancelledCount = value.pendingTaskList
+                        .where((activity) =>
+                            activity.phoneOrderDeliveryStatus == "CANCELLED")
+                        .length
+                        .toString();
 
-          // Replay Button
-          Consumer<MainProvider>(
-              builder: (context,value,child) {
-                return InkWell(
-                  onTap: (){
-                    value.rePlayPhone();
-                  },
-                  child: Container(
-                    width: 40,
-                    height: 40,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: blue3F9D,
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withOpacity(0.1),
-                          blurRadius: 4,
-                          offset: const Offset(0, 2),
+                    return Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Container(
+                          height: height / 12.5,
+                          width: width / 5.8,
+                          decoration: BoxDecoration(
+                              color: blueF3FF,
+                              borderRadius: BorderRadius.circular(8)),
+                          child: Padding(
+                            padding: const EdgeInsets.all(5),
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text_Widget(
+                                    text: "Total Orders",
+                                    fontSize: width / 138,
+                                    fontweight: FontWeight.w500),
+                                sizedBoxHT5,
+                                Text_Widget(
+                                  text: value.pendingTaskDocCount.toString(),
+                                  fontSize: width / 98,
+                                  fontweight: FontWeight.w700,
+                                  color: blue3F9D,
+                                ),
+                              ],
+                            ),
+                          ),
                         ),
-                        BoxShadow(
-                          color: Colors.black.withOpacity(0.2),
-                          blurRadius: 6,
-                          spreadRadius: -0.25,
-                          offset: const Offset(0, 4),
+                        sizedBoxWT5,
+                        Container(
+                          height: height / 12.5,
+                          width: width / 5.8,
+                          decoration: BoxDecoration(
+                              color: blueF3FF,
+                              borderRadius: BorderRadius.circular(8)),
+                          child: Padding(
+                            padding: const EdgeInsets.all(5),
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text_Widget(
+                                    text: "Delivered Orders",
+                                    fontSize: width / 138,
+                                    fontweight: FontWeight.w500),
+                                sizedBoxHT5,
+                                Text_Widget(
+                                  text: deliveredCount,
+                                  fontSize: width / 98,
+                                  fontweight: FontWeight.w700,
+                                  color: blue3F9D,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                        sizedBoxWT5,
+                        Container(
+                          height: height / 12.5,
+                          width: width / 4.8,
+                          decoration: BoxDecoration(
+                              color: blueF3FF,
+                              borderRadius: BorderRadius.circular(8)),
+                          child: Padding(
+                            padding: const EdgeInsets.all(5),
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text_Widget(
+                                    text: "Pending Orders",
+                                    fontSize: width / 138,
+                                    fontweight: FontWeight.w500),
+                                sizedBoxHT5,
+                                Text_Widget(
+                                  text: pendingCount,
+                                  fontSize: width / 98,
+                                  fontweight: FontWeight.w700,
+                                  color: blue3F9D,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                        sizedBoxWT5,
+                        Container(
+                          height: height / 12.5,
+                          width: width / 5.8,
+                          decoration: BoxDecoration(
+                              color: blueF3FF,
+                              borderRadius: BorderRadius.circular(8)),
+                          child: Padding(
+                            padding: const EdgeInsets.all(5),
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text_Widget(
+                                    text: "Cancelled Orders",
+                                    fontSize: width / 138,
+                                    fontweight: FontWeight.w500),
+                                sizedBoxHT5,
+                                Text_Widget(
+                                  text: cancelledCount,
+                                  fontSize: width / 98,
+                                  fontweight: FontWeight.w700,
+                                  color: blue3F9D,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                        sizedBoxWT5,
+                        InkWell(
+                          onTap: () {
+                            value.exportActivityReportToExcel("PHONEORDER");
+                          },
+                          child: Container(
+                            height: height / 12.5,
+                            width: width / 8.5,
+                            decoration: BoxDecoration(
+                              color: blue3F9D,
+                              borderRadius: BorderRadius.circular(28),
+                              boxShadow: [
+                                BoxShadow(
+                                    color: Colors.black.withOpacity(0.1),
+                                    blurRadius: 4,
+                                    offset: const Offset(0, 2)),
+                                BoxShadow(
+                                    color: Colors.black.withOpacity(0.2),
+                                    blurRadius: 6,
+                                    spreadRadius: -0.25,
+                                    offset: const Offset(0, 4)),
+                              ],
+                            ),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Image.asset("assets/images/excel icon.png",
+                                    scale: 4.5),
+                                sizedBoxWT5,
+                                Text_Widget(
+                                    text: "Download",
+                                    fontSize: width / 108,
+                                    fontweight: wt500,
+                                    color: Colors.white),
+                              ],
+                            ),
+                          ),
                         ),
                       ],
-                    ),
-                    child: Icon(Icons.replay, color: whiteFFFF, size: baseIconSize),
-                  ),
-                );
-              }
-          ),
-        ],
-      ),
-      sizedBoxHT20,
-      Flexible(
-        fit: FlexFit.tight,
-        child: SingleChildScrollView(
-          scrollDirection: Axis.horizontal, // Enable horizontal scrolling
-          child: Consumer<MainProvider>(
-            builder: (context, val, _) {
-              final headings = [
-                "SL.No", "Region", "Route", "Agent Name", "Customer Type","Customer Name",
-                "Customer ID", "Mobile Number", "Service Day", "DSR Bottles",
-                "Building Name", "Floor Number", "Room Number", "5 Gallon Bottle","Dispenser","Hot&Cool Dispenser",
-                "Manual Pump","Manual Rak","Other", "Payment Type","Urgent Order","Date of Order","Time of Order",
-                "Customer Message","Assigned To","Date of Delivery","Edit","Delivery Status","Call","CC Team Status","Agent","Date","Time"
-              ];
-
-              final rowData = [
-                [
-                  "1", "Dubai", "106", "Farhan", "Residence Customer",
-                  "Aflah Shadil", "10265", "+971 2-8765432", "Monday", "2",
-                  "Shadhiya STC", "12", "56", "1","1","------------","----------","-----------","------------",
-                  "Cash","Urgent Order", "12/11/2024","10.10 AM", "----------","Sales Manager","15/11/2024","Edit",
-                  "Delivered", "Call","Pending","Salman", "08/12/2024", "10.30 AM"
-                ],
-                [
-                  "1", "Dubai", "106", "Farhan", "Residence Customer",
-                  "Aflah Shadil", "10265", "+971 2-8765432", "Monday", "2",
-                  "Shadhiya STC", "12", "56", "1","1","------------","----------","-----------","------------",
-                  "Cash","Urgent Order", "12/11/2024","10.10 AM", "----------","Sales Manager","15/11/2024","Edit",
-                  "Cancelled", "Call","Pending","Salman", "08/12/2024", "10.30 AM"
-                ],
-                [
-                  "1", "Dubai", "106", "Farhan", "Residence Customer",
-                  "Aflah Shadil", "10265", "+971 2-8765432", "Monday", "2",
-                  "Shadhiya STC", "12", "56", "1","1","------------","----------","-----------","------------",
-                  "Cash","Urgent Order", "12/11/2024","10.10 AM", "----------","Sales Manager","15/11/2024","Edit",
-                  "Pending", "Call","Completed","Salman", "08/12/2024", "10.30 AM"
-                ],
-                [
-                  "1", "Dubai", "106", "Farhan", "Residence Customer",
-                  "Aflah Shadil", "10265", "+971 2-8765432", "Monday", "2",
-                  "Shadhiya STC", "12", "56", "1","1","------------","----------","-----------","------------",
-                  "Cash","Urgent Order", "12/11/2024","10.10 AM", "----------","Sales Manager","15/11/2024","Edit",
-                  "Delivered", "Call","Pending","Salman", "08/12/2024", "10.30 AM"
-                ],
-                [
-                  "1", "Dubai", "106", "Farhan", "Residence Customer",
-                  "Aflah Shadil", "10265", "+971 2-8765432", "Monday", "2",
-                  "Shadhiya STC", "12", "56", "1","1","------------","----------","-----------","------------",
-                  "Cash","Urgent Order", "12/11/2024","10.10 AM", "----------","Sales Manager","15/11/2024","Edit",
-                  "Delivered", "Call","Completed","Salman", "08/12/2024", "10.30 AM"
-                ],
-                [
-                  "1", "Dubai", "106", "Farhan", "Residence Customer",
-                  "Aflah Shadil", "10265", "+971 2-8765432", "Monday", "2",
-                  "Shadhiya STC", "12", "56", "1","1","------------","----------","-----------","------------",
-                  "Cash","Urgent Order", "12/11/2024","10.10 AM", "----------","Sales Manager","15/11/2024","Edit",
-                  "Delivered", "Call","Completed","Salman", "08/12/2024", "10.30 AM"
-                ],
-                [
-                  "1", "Dubai", "106", "Farhan", "Residence Customer",
-                  "Aflah Shadil", "10265", "+971 2-8765432", "Monday", "2",
-                  "Shadhiya STC", "12", "56", "1","1","------------","----------","-----------","------------",
-                  "Cash","Urgent Order", "12/11/2024","10.10 AM", "----------","Sales Manager","15/11/2024","Edit",
-                  "Delivered", "Call","Completed","Salman", "08/12/2024", "10.30 AM"
-                ],
-                [
-                  "1", "Dubai", "106", "Farhan", "Residence Customer",
-                  "Aflah Shadil", "10265", "+971 2-8765432", "Monday", "2",
-                  "Shadhiya STC", "12", "56", "1","1","------------","----------","-----------","------------",
-                  "Cash","Urgent Order", "12/11/2024","10.10 AM", "----------","Sales Manager","15/11/2024","Edit",
-                  "Delivered", "Call","Pending","Salman", "08/12/2024", "10.30 AM"
-                ],
-
-              ];
-
-              final List<TableRow> dataRows = [];
-              for (int index = 0; index < rowData.length; index++) {
-                dataRows.add(
-                  _buildTableRow(
-                    rowData[index],
-                    isHeading: false,
-                    isOddRow: index % 2 == 1,
-                  ),
-                );
-              }
-
-              return SingleChildScrollView(
-                scrollDirection: Axis.vertical,
-                child: Table(
-                  border: const TableBorder.symmetric(
-                    inside: BorderSide(color: Colors.transparent, width: 1),
-                  ),
-                  columnWidths: {
-                    for (int i = 0; i < headings.length; i++) i: const FixedColumnWidth(150),
+                    );
                   },
-                  children: [
-                    _buildTableRow(headings, isHeading: true),
-                    ...dataRows, // Data rows
-                  ],
                 ),
-              );
-            },
+                sizedBoxHT20,
+                Flexible(
+                  fit: FlexFit.tight,
+                  child: Container(
+                    height: height / 1.2,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(8),
+                      color: Colors.white,
+                    ),
+                    child: Column(
+                      children: [
+            //             Flexible(
+            //               fit: FlexFit.tight,
+            //               child: Consumer<CustomerCareWebMainProvider>(
+            //                 builder: (context, val, child) {
+            //                   return SingleChildScrollView(
+            //                     scrollDirection: Axis.horizontal,
+            //                     child: Column(
+            //                       crossAxisAlignment: CrossAxisAlignment.start,
+            //                       children: [
+            //                         Container(
+            //                           decoration: BoxDecoration(
+            //                             color: tableblue,
+            //                             borderRadius: BorderRadius.circular(8),
+            //                           ),
+            //                           height: 54,
+            //                           child: Row(
+            //                             mainAxisAlignment:
+            //                                 MainAxisAlignment.start,
+            //                             children: [
+            //                               SizedBox(
+            //                                 width: width / 19,
+            //                                 child: Text(
+            //                                   "SL.No",
+            //                                   style: GoogleFonts.poppins(
+            //                                     color: Colors.black,
+            //                                     fontWeight: FontWeight.w500,
+            //                                     fontSize: width / 120,
+            //                                   ),
+            //                                 ),
+            //                               ),
+            //                               SizedBox(
+            //                                 width: width / 8,
+            //                                 child: Text(
+            //                                   "Region",
+            //                                   style: GoogleFonts.poppins(
+            //                                     color: Colors.black,
+            //                                     fontWeight: FontWeight.w500,
+            //                                     fontSize: width / 120,
+            //                                   ),
+            //                                 ),
+            //                               ),
+            //                               SizedBox(
+            //                                 width: width / 9,
+            //                                 child: Text(
+            //                                   "Route",
+            //                                   style: GoogleFonts.poppins(
+            //                                     color: Colors.black,
+            //                                     fontWeight: FontWeight.w500,
+            //                                     fontSize: width / 120,
+            //                                   ),
+            //                                 ),
+            //                               ),
+            //                               SizedBox(
+            //                                 width: width / 9,
+            //                                 child: Text(
+            //                                   "Agent Name",
+            //                                   style: GoogleFonts.poppins(
+            //                                     color: Colors.black,
+            //                                     fontWeight: FontWeight.w500,
+            //                                     fontSize: width / 120,
+            //                                   ),
+            //                                 ),
+            //                               ),
+            //                               SizedBox(
+            //                                 width: width / 7,
+            //                                 child: Text(
+            //                                   "Customer type",
+            //                                   style: GoogleFonts.poppins(
+            //                                     color: Colors.black,
+            //                                     fontWeight: FontWeight.w500,
+            //                                     fontSize: width / 120,
+            //                                   ),
+            //                                 ),
+            //                               ),
+            //                               SizedBox(
+            //                                 width: width / 10,
+            //                                 child: Text(
+            //                                   "Customer Name",
+            //                                   style: GoogleFonts.poppins(
+            //                                     color: Colors.black,
+            //                                     fontWeight: FontWeight.w500,
+            //                                     fontSize: width / 120,
+            //                                   ),
+            //                                 ),
+            //                               ),
+            //                               SizedBox(
+            //                                 width: width / 9,
+            //                                 child: Text(
+            //                                   "Customer ID",
+            //                                   style: GoogleFonts.poppins(
+            //                                     color: Colors.black,
+            //                                     fontWeight: FontWeight.w500,
+            //                                     fontSize: width / 120,
+            //                                   ),
+            //                                 ),
+            //                               ),
+            //                               SizedBox(
+            //                                 width: width / 9,
+            //                                 child: Text(
+            //                                   "Mobile Number",
+            //                                   style: GoogleFonts.poppins(
+            //                                     color: Colors.black,
+            //                                     fontWeight: FontWeight.w500,
+            //                                     fontSize: width / 120,
+            //                                   ),
+            //                                 ),
+            //                               ),
+            //                               SizedBox(
+            //                                 width: width / 9.5,
+            //                                 child: Text(
+            //                                   "Service Day",
+            //                                   style: GoogleFonts.poppins(
+            //                                     color: Colors.black,
+            //                                     fontWeight: FontWeight.w500,
+            //                                     fontSize: width / 120,
+            //                                   ),
+            //                                 ),
+            //                               ),
+            //                               SizedBox(
+            //                                 width: width / 9,
+            //                                 child: Text(
+            //                                   "Building Name",
+            //                                   style: GoogleFonts.poppins(
+            //                                     color: Colors.black,
+            //                                     fontWeight: FontWeight.w500,
+            //                                     fontSize: width / 120,
+            //                                   ),
+            //                                 ),
+            //                               ),
+            //                               SizedBox(
+            //                                 width: width / 8,
+            //                                 child: Text(
+            //                                   "Floor Number",
+            //                                   style: GoogleFonts.poppins(
+            //                                     color: Colors.black,
+            //                                     fontWeight: FontWeight.w500,
+            //                                     fontSize: width / 120,
+            //                                   ),
+            //                                 ),
+            //                               ),
+            //                               SizedBox(
+            //                                 width: width / 9,
+            //                                 child: Text(
+            //                                   "Room Number",
+            //                                   style: GoogleFonts.poppins(
+            //                                     color: Colors.black,
+            //                                     fontWeight: FontWeight.w500,
+            //                                     fontSize: width / 120,
+            //                                   ),
+            //                                 ),
+            //                               ),
+            //
+            // // Accessories headers
+            //                               ...val.accessoriesListNew
+            //                                   .map((product) {
+            //                                 return SizedBox(
+            //                                   width: screenWidth / 9,
+            //                                   child: Text(
+            //                                     product.productName,
+            //                                     style: GoogleFonts.poppins(
+            //                                       color: Colors.black,
+            //                                       fontWeight: FontWeight.w500,
+            //                                       fontSize: screenWidth / 120,
+            //                                     ),
+            //                                     overflow: TextOverflow.ellipsis,
+            //                                   ),
+            //                                 );
+            //                               }).toList(),
+            // // Pet Bottles headers
+            //                               ...val.petBottlesListNew.map((product) {
+            //                                 return SizedBox(
+            //                                   width: screenWidth / 9,
+            //                                   child: Text(
+            //                                     product.productName,
+            //                                     style: GoogleFonts.poppins(
+            //                                       color: Colors.black,
+            //                                       fontWeight: FontWeight.w500,
+            //                                       fontSize: screenWidth / 120,
+            //                                     ),
+            //                                     overflow: TextOverflow.ellipsis,
+            //                                   ),
+            //                                 );
+            //                               }).toList(),
+            // // Five Gallon headers
+            //                               ...val.fiveGallonListNew.map((product) {
+            //                                 return SizedBox(
+            //                                   width: screenWidth / 9,
+            //                                   child: Text(
+            //                                     product.productName,
+            //                                     style: GoogleFonts.poppins(
+            //                                       color: Colors.black,
+            //                                       fontWeight: FontWeight.w500,
+            //                                       fontSize: screenWidth / 120,
+            //                                     ),
+            //                                     overflow: TextOverflow.ellipsis,
+            //                                   ),
+            //                                 );
+            //                               }).toList(),
+            // // Static headers
+            //                               SizedBox(
+            //                                 width: width / 10,
+            //                                 child: Text(
+            //                                   "Payment Type",
+            //                                   style: GoogleFonts.poppins(
+            //                                     color: Colors.black,
+            //                                     fontWeight: FontWeight.w500,
+            //                                     fontSize: width / 120,
+            //                                   ),
+            //                                 ),
+            //                               ),
+            //                               SizedBox(
+            //                                 width: width / 10,
+            //                                 child: Text(
+            //                                   "Urgent Order",
+            //                                   style: GoogleFonts.poppins(
+            //                                     color: Colors.black,
+            //                                     fontWeight: FontWeight.w500,
+            //                                     fontSize: width / 120,
+            //                                   ),
+            //                                 ),
+            //                               ),
+            //                               SizedBox(
+            //                                 width: width / 10,
+            //                                 child: Text(
+            //                                   "Date Of Order",
+            //                                   style: GoogleFonts.poppins(
+            //                                     color: Colors.black,
+            //                                     fontWeight: FontWeight.w500,
+            //                                     fontSize: width / 120,
+            //                                   ),
+            //                                 ),
+            //                               ),
+            //                               SizedBox(
+            //                                 width: width / 10,
+            //                                 child: Text(
+            //                                   "Customer Message",
+            //                                   style: GoogleFonts.poppins(
+            //                                     color: Colors.black,
+            //                                     fontWeight: FontWeight.w500,
+            //                                     fontSize: width / 120,
+            //                                   ),
+            //                                 ),
+            //                               ),
+            //                               SizedBox(
+            //                                 width: width / 10,
+            //                                 child: Text(
+            //                                   "Assigned To",
+            //                                   style: GoogleFonts.poppins(
+            //                                     color: Colors.black,
+            //                                     fontWeight: FontWeight.w500,
+            //                                     fontSize: width / 120,
+            //                                   ),
+            //                                 ),
+            //                               ),
+            //                               SizedBox(
+            //                                 width: width / 10,
+            //                                 child: Text(
+            //                                   "Date Of Delivery",
+            //                                   style: GoogleFonts.poppins(
+            //                                     color: Colors.black,
+            //                                     fontWeight: FontWeight.w500,
+            //                                     fontSize: width / 120,
+            //                                   ),
+            //                                 ),
+            //                               ),
+            //                               SizedBox(
+            //                                 width: width / 10,
+            //                                 child: Text(
+            //                                   "Edit",
+            //                                   style: GoogleFonts.poppins(
+            //                                     color: Colors.black,
+            //                                     fontWeight: FontWeight.w500,
+            //                                     fontSize: width / 120,
+            //                                   ),
+            //                                 ),
+            //                               ),
+            //                               SizedBox(
+            //                                 width: width / 9,
+            //                                 child: Row(
+            //                                   mainAxisAlignment:
+            //                                       MainAxisAlignment.start,
+            //                                   children: [
+            //                                     Text(
+            //                                       "Delivery Status",
+            //                                       style: GoogleFonts.poppins(
+            //                                         color: Colors.black,
+            //                                         fontWeight: FontWeight.w500,
+            //                                         fontSize: width / 120,
+            //                                       ),
+            //                                     ),
+            //                                     const SizedBox(width: 8),
+            //                                     Image.asset(
+            //                                       "assets/images/sort icon.png",
+            //                                       scale: height / 125,
+            //                                     ),
+            //                                   ],
+            //                                 ),
+            //                               ),
+            //                             ],
+            //                           ),
+            //                         ),
+            //                         Flexible(
+            //                           fit: FlexFit.tight,
+            //                           child: SingleChildScrollView(
+            //                             scrollDirection: Axis.vertical,
+            //                             child: Consumer<PendingTasksProvider>(
+            //                               builder: (context, tValue, _) {
+            //                                 return Table(
+            //                                   columnWidths: {
+            //                                     0: FixedColumnWidth(width / 19),
+            //                                     // SL.No
+            //                                     1: FixedColumnWidth(width / 8),
+            //                                     // Region
+            //                                     2: FixedColumnWidth(width / 9),
+            //                                     // Route
+            //                                     3: FixedColumnWidth(width / 9),
+            //                                     // Agent Name
+            //                                     4: FixedColumnWidth(width / 7),
+            //                                     // Customer type
+            //                                     5: FixedColumnWidth(width / 10),
+            //                                     // Customer Name
+            //                                     6: FixedColumnWidth(width / 9),
+            //                                     // Customer ID
+            //                                     7: FixedColumnWidth(width / 9),
+            //                                     // Mobile Number
+            //                                     8: FixedColumnWidth(width / 9.5),
+            //                                     // Service Day
+            //                                     10: FixedColumnWidth(width / 9),
+            //                                     // Building Name
+            //                                     11: FixedColumnWidth(width / 8),
+            //                                     // Floor Number
+            //                                     12: FixedColumnWidth(width / 9),
+            //                                     // Room Number
+            // // Dynamic widths for Accessories products (starting at index 13)
+            //                                     for (int i = 0;
+            //                                         i <
+            //                                             val.accessoriesListNew
+            //                                                 .length;
+            //                                         i++)
+            //                                       13 + i: FixedColumnWidth(
+            //                                           screenWidth / 9),
+            // // Dynamic widths for Pet Bottles products
+            //                                     for (int i = 0;
+            //                                         i <
+            //                                             val.petBottlesListNew
+            //                                                 .length;
+            //                                         i++)
+            //                                       13 +
+            //                                               val.accessoriesListNew
+            //                                                   .length +
+            //                                               i:
+            //                                           FixedColumnWidth(
+            //                                               screenWidth / 9),
+            // // Dynamic widths for Five Gallon products
+            //                                     for (int i = 0;
+            //                                         i <
+            //                                             val.fiveGallonListNew
+            //                                                 .length;
+            //                                         i++)
+            //                                       13 +
+            //                                               val.accessoriesListNew
+            //                                                   .length +
+            //                                               val.petBottlesListNew
+            //                                                   .length +
+            //                                               i:
+            //                                           FixedColumnWidth(
+            //                                               screenWidth / 9),
+            // // Static widths for remaining columns
+            //                                     13 +
+            //                                         val.accessoriesListNew
+            //                                             .length +
+            //                                         val.petBottlesListNew.length +
+            //                                         val.fiveGallonListNew
+            //                                             .length: FixedColumnWidth(
+            //                                         width / 10),
+            //                                     // Payment Type
+            //                                     14 +
+            //                                         val.accessoriesListNew
+            //                                             .length +
+            //                                         val.petBottlesListNew.length +
+            //                                         val.fiveGallonListNew
+            //                                             .length: FixedColumnWidth(
+            //                                         width / 10),
+            //                                     // Urgent Order
+            //                                     15 +
+            //                                         val.accessoriesListNew
+            //                                             .length +
+            //                                         val.petBottlesListNew.length +
+            //                                         val.fiveGallonListNew
+            //                                             .length: FixedColumnWidth(
+            //                                         width / 10),
+            //                                     // Date Of Order
+            //                                     16 +
+            //                                         val.accessoriesListNew
+            //                                             .length +
+            //                                         val.petBottlesListNew.length +
+            //                                         val.fiveGallonListNew
+            //                                             .length: FixedColumnWidth(
+            //                                         width / 10),
+            //                                     // Time Of Order
+            //                                     17 +
+            //                                         val.accessoriesListNew
+            //                                             .length +
+            //                                         val.petBottlesListNew.length +
+            //                                         val.fiveGallonListNew
+            //                                             .length: FixedColumnWidth(
+            //                                         width / 10),
+            //                                     // Customer Message
+            //                                     18 +
+            //                                         val.accessoriesListNew
+            //                                             .length +
+            //                                         val.petBottlesListNew.length +
+            //                                         val.fiveGallonListNew
+            //                                             .length: FixedColumnWidth(
+            //                                         width / 10),
+            //                                     // Assigned To
+            //                                     19 +
+            //                                         val.accessoriesListNew
+            //                                             .length +
+            //                                         val.petBottlesListNew.length +
+            //                                         val.fiveGallonListNew
+            //                                             .length: FixedColumnWidth(
+            //                                         width / 10),
+            //                                     // Date Of Delivery
+            //                                     20 +
+            //                                         val.accessoriesListNew
+            //                                             .length +
+            //                                         val.petBottlesListNew.length +
+            //                                         val.fiveGallonListNew
+            //                                             .length: FixedColumnWidth(
+            //                                         width / 10),
+            //                                     // Edit
+            //                                     21 +
+            //                                         val.accessoriesListNew
+            //                                             .length +
+            //                                         val.petBottlesListNew.length +
+            //                                         val.fiveGallonListNew
+            //                                             .length: FixedColumnWidth(
+            //                                         width / 9),
+            //                                     // Delivery Status
+            //                                     22 +
+            //                                         val.accessoriesListNew
+            //                                             .length +
+            //                                         val.petBottlesListNew.length +
+            //                                         val.fiveGallonListNew
+            //                                             .length: FixedColumnWidth(
+            //                                         width / 10),
+            //                                     // Call
+            //                                   },
+            //                                   children: List.generate(
+            //                                       tValue.pendingTaskList.length,
+            //                                       (index) {
+            //                                     print(val.fiveGallonListNew.length
+            //                                             .toString() +
+            //                                         "fiveGallonListNew");
+            //                                     var activity =
+            //                                         tValue.pendingTaskList[index];
+            //                                     Color colorRow = index.isEven
+            //                                         ? Colors.white
+            //                                         : whiteF4F4;
+            //                                     return TableRow(
+            //                                       decoration: BoxDecoration(
+            //                                           color: colorRow),
+            //                                       children: [
+            //                                         tableCellText(
+            //                                             (activity.sl).toString(),
+            //                                             width,
+            //                                             height,
+            //                                             customHeight:
+            //                                                 height / 20),
+            //                                         tableCellText(
+            //                                             activity.customerRegion,
+            //                                             width,
+            //                                             height),
+            //                                         tableCellText(
+            //                                             activity.customerRoute,
+            //                                             width,
+            //                                             height),
+            //                                         tableCellText(
+            //                                             activity.agentName,
+            //                                             width,
+            //                                             height),
+            //                                         tableCellText(
+            //                                             activity.customerCategory,
+            //                                             width,
+            //                                             height),
+            //                                         tableCellText(
+            //                                             activity.customerName,
+            //                                             width,
+            //                                             height),
+            //                                         tableCellText(
+            //                                             activity.customerId,
+            //                                             width,
+            //                                             height),
+            //                                         tableCellText(
+            //                                             "+ ${activity.customerPhoneNumber}",
+            //                                             width,
+            //                                             height),
+            //                                         tableCellText(
+            //                                             activity
+            //                                                 .customerDeliveryDay,
+            //                                             width,
+            //                                             height),
+            //                                         TableCell(
+            //                                           child: Container(
+            //                                             alignment:
+            //                                                 Alignment.centerLeft,
+            //                                             height: height / 15,
+            //                                             child: Text(
+            //                                               "2",
+            //                                               style:
+            //                                                   GoogleFonts.poppins(
+            //                                                 color: Colors.black,
+            //                                                 fontWeight:
+            //                                                     FontWeight.w500,
+            //                                                 fontSize: width / 135,
+            //                                               ),
+            //                                             ),
+            //                                           ),
+            //                                         ),
+            //                                         tableCellText(
+            //                                             activity
+            //                                                 .customerBuildingName,
+            //                                             width,
+            //                                             height),
+            //                                         tableCellText(
+            //                                             activity.customerFloorNo,
+            //                                             width,
+            //                                             height),
+            //                                         tableCellText(
+            //                                             activity.customerRoomNo,
+            //                                             width,
+            //                                             height),
+            // // Accessories quantities
+            //                                         for (var product
+            //                                             in val.accessoriesListNew)
+            //                                           tableCellText(
+            //                                             () {
+            //                                               var matchedProduct =
+            //                                                   activity
+            //                                                       .productModel
+            //                                                       .firstWhere(
+            //                                                 (p) =>
+            //                                                     p.productID ==
+            //                                                     product.productId,
+            //                                                 orElse: () =>
+            //                                                     SelectedProduct(
+            //                                                         productID: '',
+            //                                                         productName:
+            //                                                             '',
+            //                                                         productCategory:
+            //                                                             '',
+            //                                                         price: '',
+            //                                                         quantity: 0),
+            //                                               );
+            //                                               return matchedProduct
+            //                                                           .quantity ==
+            //                                                       0
+            //                                                   ? "-------"
+            //                                                   : matchedProduct
+            //                                                       .quantity
+            //                                                       .toString();
+            //                                             }(),
+            //                                             screenWidth,
+            //                                             screenHeight,
+            //                                           ),
+            // // Pet Bottles quantities
+            //                                         for (var product
+            //                                             in val.petBottlesListNew)
+            //                                           tableCellText(
+            //                                             () {
+            //                                               var matchedProduct =
+            //                                                   activity
+            //                                                       .productModel
+            //                                                       .firstWhere(
+            //                                                 (p) =>
+            //                                                     p.productID ==
+            //                                                     product.productId,
+            //                                                 orElse: () =>
+            //                                                     SelectedProduct(
+            //                                                         productID: '',
+            //                                                         productName:
+            //                                                             '',
+            //                                                         productCategory:
+            //                                                             '',
+            //                                                         price: '',
+            //                                                         quantity: 0),
+            //                                               );
+            //                                               return matchedProduct
+            //                                                           .quantity ==
+            //                                                       0
+            //                                                   ? "-------"
+            //                                                   : matchedProduct
+            //                                                       .quantity
+            //                                                       .toString();
+            //                                             }(),
+            //                                             screenWidth,
+            //                                             screenHeight,
+            //                                           ),
+            // // Five Gallon quantities
+            //                                         for (var product
+            //                                             in val.fiveGallonListNew)
+            //                                           tableCellText(
+            //                                             () {
+            //                                               var matchedProduct =
+            //                                                   activity
+            //                                                       .productModel
+            //                                                       .firstWhere(
+            //                                                 (p) =>
+            //                                                     p.productID ==
+            //                                                     product.productId,
+            //                                                 orElse: () =>
+            //                                                     SelectedProduct(
+            //                                                         productID: '',
+            //                                                         productName:
+            //                                                             '',
+            //                                                         productCategory:
+            //                                                             '',
+            //                                                         price: '',
+            //                                                         quantity: 0),
+            //                                               );
+            //                                               return matchedProduct
+            //                                                           .quantity ==
+            //                                                       0
+            //                                                   ? "-------"
+            //                                                   : matchedProduct
+            //                                                       .quantity
+            //                                                       .toString();
+            //                                             }(),
+            //                                             screenWidth,
+            //                                             screenHeight,
+            //                                           ),
+            //                                         TableCell(
+            //                                           child: Container(
+            //                                             alignment:
+            //                                                 Alignment.centerLeft,
+            //                                             height: height / 15,
+            //                                             child: Text(
+            //                                               activity.paymentType,
+            //                                               style:
+            //                                                   GoogleFonts.poppins(
+            //                                                 color: Colors.black,
+            //                                                 fontWeight:
+            //                                                     FontWeight.w500,
+            //                                                 fontSize: width / 135,
+            //                                               ),
+            //                                             ),
+            //                                           ),
+            //                                         ),
+            //                                         TableCell(
+            //                                           child: Container(
+            //                                             alignment:
+            //                                                 Alignment.centerLeft,
+            //                                             height: height / 15,
+            //                                             child: Text(
+            //                                               activity.urgentOrder ==
+            //                                                       true
+            //                                                   ? "Urgent Order"
+            //                                                   : "---",
+            //                                               style:
+            //                                                   GoogleFonts.poppins(
+            //                                                 color: Colors.black,
+            //                                                 fontWeight:
+            //                                                     FontWeight.w500,
+            //                                                 fontSize: width / 135,
+            //                                               ),
+            //                                             ),
+            //                                           ),
+            //                                         ),
+            //                                         TableCell(
+            //                                           child: Container(
+            //                                             alignment:
+            //                                                 Alignment.centerLeft,
+            //                                             height: height / 15,
+            //                                             child: Text(
+            //                                               activity.date,
+            //                                               style:
+            //                                                   GoogleFonts.poppins(
+            //                                                 color: Colors.black,
+            //                                                 fontWeight:
+            //                                                     FontWeight.w500,
+            //                                                 fontSize: width / 135,
+            //                                               ),
+            //                                             ),
+            //                                           ),
+            //                                         ),
+            //                                         TableCell(
+            //                                           child: Container(
+            //                                             alignment:
+            //                                                 Alignment.centerLeft,
+            //                                             height: height / 15,
+            //                                             child: Text(
+            //                                               activity.customerMessage
+            //                                                       .isEmpty
+            //                                                   ? "------"
+            //                                                   : activity
+            //                                                       .customerMessage,
+            //                                               style:
+            //                                                   GoogleFonts.poppins(
+            //                                                 color: Colors.black,
+            //                                                 fontWeight:
+            //                                                     FontWeight.w500,
+            //                                                 fontSize: width / 135,
+            //                                               ),
+            //                                             ),
+            //                                           ),
+            //                                         ),
+            //                                         TableCell(
+            //                                           child: Container(
+            //                                             alignment:
+            //                                                 Alignment.centerLeft,
+            //                                             height: height / 15,
+            //                                             child: Text(
+            //                                               activity.assignedTo,
+            //                                               style:
+            //                                                   GoogleFonts.poppins(
+            //                                                 color: Colors.black,
+            //                                                 fontWeight:
+            //                                                     FontWeight.w500,
+            //                                                 fontSize: width / 135,
+            //                                               ),
+            //                                             ),
+            //                                           ),
+            //                                         ),
+            //                                         TableCell(
+            //                                           child: Container(
+            //                                             alignment:
+            //                                                 Alignment.centerLeft,
+            //                                             height: height / 15,
+            //                                             child: Text(
+            //                                         activity.date,
+            //                                               // DateFormat('dd-MM-yyyy').format(
+            //                                               //   DateTime.parse(activity.date),
+            //                                               // ),
+            //                                               style:
+            //                                                   GoogleFonts.poppins(
+            //                                                 color: Colors.black,
+            //                                                 fontWeight:
+            //                                                     FontWeight.w500,
+            //                                                 fontSize: width / 135,
+            //                                               ),
+            //                                             ),
+            //                                           ),
+            //                                         ),
+            //                                         TableCell(
+            //                                           child: activity.phoneOrderDeliveryStatus == "DELIVERED"
+            //                                               ? Container(
+            //                                             alignment: Alignment.centerLeft,
+            //                                             height: height / 15,
+            //                                             child: Text(
+            //                                               "Delivered",
+            //                                               style: GoogleFonts.poppins(
+            //                                                 color: Colors.grey,
+            //                                                 fontWeight: FontWeight.w500,
+            //                                                 fontSize: width / 135,
+            //                                               ),
+            //                                             ),
+            //                                           )
+            //                                               : Consumer2<CustomerCareWebMainProvider, ActivityLogsProvider>(
+            //                                             builder: (context, value2, value3, child) {
+            //                                               return InkWell(
+            //                                                 onTap: () async {
+            //                                                   value2.updatePhoneOrder(activity);
+            //                                                   value3.selectedCustomerRegion = activity.customerRegion;
+            //                                                   value3.selectedCustomerID = activity.customerId;
+            //                                                   var customers = await value2.fetchCustomerDetails(activity.customerMainPhoneNumber);
+            //                                                   callNext(
+            //                                                     PhoneOrderPage_CustomerCareWeb(
+            //                                                       region: activity.customerRegion,
+            //                                                       cusID: activity.customerId,
+            //                                                       docID: activity.id,
+            //                                                       isEdit: true,
+            //                                                     ),
+            //                                                     context,
+            //                                                   );
+            //                                                 },
+            //                                                 child: Container(
+            //                                                   alignment: Alignment.centerLeft,
+            //                                                   height: height / 15,
+            //                                                   child: Container(
+            //                                                     width: width / 18,
+            //                                                     height: height / 26,
+            //                                                     decoration: BoxDecoration(
+            //                                                       color: Colors.blueAccent,
+            //                                                       borderRadius: BorderRadius.circular(8),
+            //                                                     ),
+            //                                                     child: Center(
+            //                                                       child: Text_Widget(
+            //                                                         text: "Edit",
+            //                                                         fontSize: width / 135,
+            //                                                         color: Colors.white,
+            //                                                       ),
+            //                                                     ),
+            //                                                   ),
+            //                                                 ),
+            //                                               );
+            //                                             },
+            //                                           ),
+            //                                         ),
+            //                                         TableCell(
+            //                                           child: Container(
+            //                                             alignment:
+            //                                                 Alignment.centerLeft,
+            //                                             height: height / 15,
+            //                                             child: Container(
+            //                                               width: width / 18,
+            //                                               height: height / 26,
+            //                                               decoration:
+            //                                                   BoxDecoration(
+            //                                                 color: activity
+            //                                                             .phoneOrderDeliveryStatus ==
+            //                                                         "PENDING"
+            //                                                     ? webBC8
+            //                                                     : activity.phoneOrderDeliveryStatus ==
+            //                                                             "CANCELLED"
+            //                                                         ? webBC8
+            //                                                         : webFC7,
+            // // webBC8 : webFC7,
+            //                                                 borderRadius:
+            //                                                     BorderRadius
+            //                                                         .circular(12),
+            //                                               ),
+            //                                               child: Center(
+            //                                                 child: Text_Widget(
+            //                                                   text: activity
+            //                                                               .phoneOrderDeliveryStatus ==
+            //                                                           "PENDING"
+            //                                                       ? "Pending"
+            //                                                       : activity.phoneOrderDeliveryStatus ==
+            //                                                               "CANCELLED"
+            //                                                           ? "Cancelled"
+            //                                                           : "Delivered",
+            //                                                   fontSize:
+            //                                                       width / 135,
+            //                                                   color: Colors.black,
+            //                                                   fontweight:
+            //                                                       FontWeight.w500,
+            //                                                 ),
+            //                                               ),
+            //                                             ),
+            //                                           ),
+            //                                         ),
+            //                                       ],
+            //                                     );
+            //                                   }),
+            //                                 );
+            //                               },
+            //                             ),
+            //                           ),
+            //                         )
+            //                       ],
+            //                     ),
+            //                   );
+            //                 },
+            //               ),
+            //             ),
+
+                        Flexible(
+                          fit: FlexFit.tight,
+                          child: Consumer3<PendingTasksProvider, CustomerCareWebMainProvider, ActivityLogsProvider>(
+                            builder: (context, val, val2, val3, child) {
+                              return Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  // Header Row
+                                  Container(
+                                    decoration: BoxDecoration(
+                                      color: tableblue,
+                                      borderRadius: BorderRadius.circular(8),
+                                    ),
+                                    height: 54,
+                                    child: Row(
+                                      children: [
+                                        // Scrollable Header Section
+                                        Expanded(
+                                          child: SingleChildScrollView(
+                                            scrollDirection: Axis.horizontal,
+                                            child: Row(
+                                              children: [
+                                                // All headers except Delivery Status
+                                                SizedBox(
+                                                  width: width / 19,
+                                                  child: Text(
+                                                    "SL.No",
+                                                    style: GoogleFonts.poppins(
+                                                      color: Colors.black,
+                                                      fontWeight: FontWeight.w500,
+                                                      fontSize: width / 120,
+                                                    ),
+                                                  ),
+                                                ),
+                                                SizedBox(
+                                                  width: width / 8,
+                                                  child: Text(
+                                                    "Region",
+                                                    style: GoogleFonts.poppins(
+                                                      color: Colors.black,
+                                                      fontWeight: FontWeight.w500,
+                                                      fontSize: width / 120,
+                                                    ),
+                                                  ),
+                                                ),
+                                                SizedBox(
+                                                  width: width / 9,
+                                                  child: Text(
+                                                    "Route",
+                                                    style: GoogleFonts.poppins(
+                                                      color: Colors.black,
+                                                      fontWeight: FontWeight.w500,
+                                                      fontSize: width / 120,
+                                                    ),
+                                                  ),
+                                                ),
+                                                SizedBox(
+                                                  width: width / 9,
+                                                  child: Text(
+                                                    "Agent Name",
+                                                    style: GoogleFonts.poppins(
+                                                      color: Colors.black,
+                                                      fontWeight: FontWeight.w500,
+                                                      fontSize: width / 120,
+                                                    ),
+                                                  ),
+                                                ),
+                                                SizedBox(
+                                                  width: width / 7,
+                                                  child: Text(
+                                                    "Customer type",
+                                                    style: GoogleFonts.poppins(
+                                                      color: Colors.black,
+                                                      fontWeight: FontWeight.w500,
+                                                      fontSize: width / 120,
+                                                    ),
+                                                  ),
+                                                ),
+                                                SizedBox(
+                                                  width: width / 10,
+                                                  child: Text(
+                                                    "Customer Name",
+                                                    style: GoogleFonts.poppins(
+                                                      color: Colors.black,
+                                                      fontWeight: FontWeight.w500,
+                                                      fontSize: width / 120,
+                                                    ),
+                                                  ),
+                                                ),
+                                                SizedBox(
+                                                  width: width / 9,
+                                                  child: Text(
+                                                    "Customer ID",
+                                                    style: GoogleFonts.poppins(
+                                                      color: Colors.black,
+                                                      fontWeight: FontWeight.w500,
+                                                      fontSize: width / 120,
+                                                    ),
+                                                  ),
+                                                ),
+                                                SizedBox(
+                                                  width: width / 9,
+                                                  child: Text(
+                                                    "Mobile Number",
+                                                    style: GoogleFonts.poppins(
+                                                      color: Colors.black,
+                                                      fontWeight: FontWeight.w500,
+                                                      fontSize: width / 120,
+                                                    ),
+                                                  ),
+                                                ),
+                                                SizedBox(
+                                                  width: width / 9.5,
+                                                  child: Text(
+                                                    "Service Day",
+                                                    style: GoogleFonts.poppins(
+                                                      color: Colors.black,
+                                                      fontWeight: FontWeight.w500,
+                                                      fontSize: width / 120,
+                                                    ),
+                                                  ),
+                                                ),
+                                                SizedBox(
+                                                  width: width / 9.5,
+                                                  child: Text(
+                                                    "DSR Bottles",
+                                                    style: GoogleFonts.poppins(
+                                                      color: Colors.black,
+                                                      fontWeight: FontWeight.w500,
+                                                      fontSize: width / 120,
+                                                    ),
+                                                  ),
+                                                ),
+                                                SizedBox(
+                                                  width: width / 9,
+                                                  child: Text(
+                                                    "Building Name",
+                                                    style: GoogleFonts.poppins(
+                                                      color: Colors.black,
+                                                      fontWeight: FontWeight.w500,
+                                                      fontSize: width / 120,
+                                                    ),
+                                                  ),
+                                                ),
+                                                SizedBox(
+                                                  width: width / 8,
+                                                  child: Text(
+                                                    "Floor Number",
+                                                    style: GoogleFonts.poppins(
+                                                      color: Colors.black,
+                                                      fontWeight: FontWeight.w500,
+                                                      fontSize: width / 120,
+                                                    ),
+                                                  ),
+                                                ),
+                                                SizedBox(
+                                                  width: width / 9,
+                                                  child: Text(
+                                                    "Room Number",
+                                                    style: GoogleFonts.poppins(
+                                                      color: Colors.black,
+                                                      fontWeight: FontWeight.w500,
+                                                      fontSize: width / 120,
+                                                    ),
+                                                  ),
+                                                ),
+                                                SizedBox(
+                                                  width: width / 6,
+                                                  child: Text(
+                                                    "Products",
+                                                    style: GoogleFonts.poppins(
+                                                      color: Colors.black,
+                                                      fontWeight: FontWeight.w500,
+                                                      fontSize: width / 120,
+                                                    ),
+                                                  ),
+                                                ),
+                                                SizedBox(
+                                                  width: width / 6,
+                                                  child: Text(
+                                                    "Quantity",
+                                                    style: GoogleFonts.poppins(
+                                                      color: Colors.black,
+                                                      fontWeight: FontWeight.w500,
+                                                      fontSize: width / 120,
+                                                    ),
+                                                  ),
+                                                ),
+                                                SizedBox(
+                                                  width: width / 10,
+                                                  child: Text(
+                                                    "Payment Type",
+                                                    style: GoogleFonts.poppins(
+                                                      color: Colors.black,
+                                                      fontWeight: FontWeight.w500,
+                                                      fontSize: width / 120,
+                                                    ),
+                                                  ),
+                                                ),
+                                                SizedBox(
+                                                  width: width / 10,
+                                                  child: Text(
+                                                    "Urgent Order",
+                                                    style: GoogleFonts.poppins(
+                                                      color: Colors.black,
+                                                      fontWeight: FontWeight.w500,
+                                                      fontSize: width / 120,
+                                                    ),
+                                                  ),
+                                                ),
+                                                SizedBox(
+                                                  width: width / 10,
+                                                  child: Text(
+                                                    "Date Of Order",
+                                                    style: GoogleFonts.poppins(
+                                                      color: Colors.black,
+                                                      fontWeight: FontWeight.w500,
+                                                      fontSize: width / 120,
+                                                    ),
+                                                  ),
+                                                ),
+                                                SizedBox(
+                                                  width: width / 10,
+                                                  child: Text(
+                                                    "Time Of Order",
+                                                    style: GoogleFonts.poppins(
+                                                      color: Colors.black,
+                                                      fontWeight: FontWeight.w500,
+                                                      fontSize: width / 120,
+                                                    ),
+                                                  ),
+                                                ),
+                                                SizedBox(
+                                                  width: width / 10,
+                                                  child: Text(
+                                                    "Customer Message",
+                                                    style: GoogleFonts.poppins(
+                                                      color: Colors.black,
+                                                      fontWeight: FontWeight.w500,
+                                                      fontSize: width / 120,
+                                                    ),
+                                                  ),
+                                                ),
+                                                SizedBox(
+                                                  width: width / 10,
+                                                  child: Text(
+                                                    "Assigned To",
+                                                    style: GoogleFonts.poppins(
+                                                      color: Colors.black,
+                                                      fontWeight: FontWeight.w500,
+                                                      fontSize: width / 120,
+                                                    ),
+                                                  ),
+                                                ),
+                                                SizedBox(
+                                                  width: width / 10,
+                                                  child: Text(
+                                                    "Date Of Delivery",
+                                                    style: GoogleFonts.poppins(
+                                                      color: Colors.black,
+                                                      fontWeight: FontWeight.w500,
+                                                      fontSize: width / 120,
+                                                    ),
+                                                  ),
+                                                ),
+                                                SizedBox(
+                                                  width: width / 10,
+                                                  child: Text(
+                                                    "Edit",
+                                                    style: GoogleFonts.poppins(
+                                                      color: Colors.black,
+                                                      fontWeight: FontWeight.w500,
+                                                      fontSize: width / 120,
+                                                    ),
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                        ),
+                                        // Fixed Status Header
+                                        Container(
+                                          width: width / 9,
+                                          padding: EdgeInsets.symmetric(horizontal: 8),
+                                          child: Row(
+                                            mainAxisAlignment: MainAxisAlignment.start,
+                                            children: [
+                                              Text(
+                                                "Delivery Status",
+                                                style: GoogleFonts.poppins(
+                                                  color: Colors.black,
+                                                  fontWeight: FontWeight.w500,
+                                                  fontSize: width / 120,
+                                                ),
+                                              ),
+                                              SizedBox(width: 8),
+                                              Image.asset(
+                                                "assets/images/sort icon.png",
+                                                scale: height / 125,
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  // Data Rows
+                                  Flexible(
+                                    fit: FlexFit.tight,
+                                    child: SingleChildScrollView(
+                                      scrollDirection: Axis.vertical,
+                                      child: Consumer<PendingTasksProvider>(
+                                        builder: (context, tValue, _) {
+                                          if (tValue.isLoadingFetchpendingTask) {
+                                            return Container(
+                                              height: height / 2,
+                                              width: width,
+                                              alignment: Alignment.center,
+                                              child: const Column(
+                                                mainAxisAlignment: MainAxisAlignment.center,
+                                                children: [
+                                                  Center(
+                                                    child: CircularProgressIndicator(color: Colors.blue),
+                                                  ),
+                                                ],
+                                              ),
+                                            );
+                                          } else if (tValue.pendingTaskList.isEmpty) {
+                                            return Container(
+                                              height: height / 2,
+                                              width: width,
+                                              alignment: Alignment.center,
+                                              child: Column(
+                                                mainAxisAlignment: MainAxisAlignment.center,
+                                                children: [
+                                                  Text(
+                                                    "No records found",
+                                                    style: GoogleFonts.poppins(
+                                                      color: Colors.black54,
+                                                      fontWeight: FontWeight.w500,
+                                                      fontSize: width / 80,
+                                                    ),
+                                                  ),
+                                                ],
+                                              ),
+                                            );
+                                          } else {
+                                            // return Column(
+                                            //   children: List.generate(tValue.pendingTaskList.length, (index) {
+                                            //     var activity = tValue.pendingTaskList[index];
+                                            //     Color colorRow = index.isEven ? Colors.white : whiteF4F4;
+                                            //
+                                            //     // Collect all products with non-zero quantities
+                                            //     List<Map<String, dynamic>> productsList = [];
+                                            //
+                                            //     // Accessories
+                                            //     for (var product in val2.accessoriesListNew) {
+                                            //       var matchedProduct = activity.productModel.firstWhere(
+                                            //             (p) => p.productID == product.productId,
+                                            //         orElse: () => SelectedProduct(
+                                            //             productID: '', productName: '', productCategory: '', price: '', quantity: 0),
+                                            //       );
+                                            //       if (matchedProduct.quantity > 0) {
+                                            //         productsList.add({
+                                            //           'name': product.productName,
+                                            //           'quantity': matchedProduct.quantity.toString(),
+                                            //         });
+                                            //       }
+                                            //     }
+                                            //
+                                            //     // Pet Bottles
+                                            //     for (var product in val2.petBottlesListNew) {
+                                            //       var matchedProduct = activity.productModel.firstWhere(
+                                            //             (p) => p.productID == product.productId,
+                                            //         orElse: () => SelectedProduct(
+                                            //             productID: '', productName: '', productCategory: '', price: '', quantity: 0),
+                                            //       );
+                                            //       if (matchedProduct.quantity > 0) {
+                                            //         productsList.add({
+                                            //           'name': product.productName,
+                                            //           'quantity': matchedProduct.quantity.toString(),
+                                            //         });
+                                            //       }
+                                            //     }
+                                            //
+                                            //     // Five Gallon
+                                            //     for (var product in val2.fiveGallonListNew) {
+                                            //       var matchedProduct = activity.productModel.firstWhere(
+                                            //             (p) => p.productID == product.productId,
+                                            //         orElse: () => SelectedProduct(
+                                            //             productID: '', productName: '', productCategory: '', price: '', quantity: 0),
+                                            //       );
+                                            //       if (matchedProduct.quantity > 0) {
+                                            //         productsList.add({
+                                            //           'name': product.productName,
+                                            //           'quantity': matchedProduct.quantity.toString(),
+                                            //         });
+                                            //       }
+                                            //     }
+                                            //
+                                            //     return Container(
+                                            //       decoration: BoxDecoration(color: colorRow),
+                                            //       child: Row(
+                                            //         children: [
+                                            //           // Scrollable Data Section
+                                            //           Expanded(
+                                            //             child: SingleChildScrollView(
+                                            //               scrollDirection: Axis.horizontal,
+                                            //               child: Row(
+                                            //                 children: [
+                                            //                   // All data cells except Status
+                                            //                   Container(
+                                            //                     width: width / 19,
+                                            //                     height: height / 15,
+                                            //                     alignment: Alignment.centerLeft,
+                                            //                     padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                            //                     child: Text(
+                                            //                       (activity.sl).toString(),
+                                            //                       style: GoogleFonts.poppins(
+                                            //                         color: Colors.black,
+                                            //                         fontWeight: FontWeight.w400,
+                                            //                         fontSize: width / 140,
+                                            //                       ),
+                                            //                     ),
+                                            //                   ),
+                                            //                   Container(
+                                            //                     width: width / 8,
+                                            //                     height: height / 15,
+                                            //                     alignment: Alignment.centerLeft,
+                                            //                     padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                            //                     child: Text(
+                                            //                       activity.customerRegion,
+                                            //                       style: GoogleFonts.poppins(
+                                            //                         color: Colors.black,
+                                            //                         fontWeight: FontWeight.w400,
+                                            //                         fontSize: width / 140,
+                                            //                       ),
+                                            //                     ),
+                                            //                   ),
+                                            //                   Container(
+                                            //                     width: width / 9,
+                                            //                     height: height / 15,
+                                            //                     alignment: Alignment.centerLeft,
+                                            //                     padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                            //                     child: Text(
+                                            //                       activity.customerRoute,
+                                            //                       style: GoogleFonts.poppins(
+                                            //                         color: Colors.black,
+                                            //                         fontWeight: FontWeight.w400,
+                                            //                         fontSize: width / 140,
+                                            //                       ),
+                                            //                     ),
+                                            //                   ),
+                                            //                   Container(
+                                            //                     width: width / 9,
+                                            //                     height: height / 15,
+                                            //                     alignment: Alignment.centerLeft,
+                                            //                     padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                            //                     child: Text(
+                                            //                       activity.agentName,
+                                            //                       style: GoogleFonts.poppins(
+                                            //                         color: Colors.black,
+                                            //                         fontWeight: FontWeight.w400,
+                                            //                         fontSize: width / 140,
+                                            //                       ),
+                                            //                     ),
+                                            //                   ),
+                                            //                   Container(
+                                            //                     width: width / 7,
+                                            //                     height: height / 15,
+                                            //                     alignment: Alignment.centerLeft,
+                                            //                     padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                            //                     child: Text(
+                                            //                       activity.customerCategory,
+                                            //                       style: GoogleFonts.poppins(
+                                            //                         color: Colors.black,
+                                            //                         fontWeight: FontWeight.w400,
+                                            //                         fontSize: width / 140,
+                                            //                       ),
+                                            //                     ),
+                                            //                   ),
+                                            //                   Container(
+                                            //                     width: width / 10,
+                                            //                     height: height / 15,
+                                            //                     alignment: Alignment.centerLeft,
+                                            //                     padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                            //                     child: Text(
+                                            //                       activity.customerName,
+                                            //                       style: GoogleFonts.poppins(
+                                            //                         color: Colors.black,
+                                            //                         fontWeight: FontWeight.w400,
+                                            //                         fontSize: width / 140,
+                                            //                       ),
+                                            //                     ),
+                                            //                   ),
+                                            //                   Container(
+                                            //                     width: width / 9,
+                                            //                     height: height / 15,
+                                            //                     alignment: Alignment.centerLeft,
+                                            //                     padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                            //                     child: Text(
+                                            //                       activity.customerId,
+                                            //                       style: GoogleFonts.poppins(
+                                            //                         color: Colors.black,
+                                            //                         fontWeight: FontWeight.w400,
+                                            //                         fontSize: width / 140,
+                                            //                       ),
+                                            //                     ),
+                                            //                   ),
+                                            //                   Container(
+                                            //                     width: width / 9,
+                                            //                     height: height / 15,
+                                            //                     alignment: Alignment.centerLeft,
+                                            //                     padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                            //                     child: Text(
+                                            //                       activity.customerPhoneNumber.isNotEmpty
+                                            //                           ? "${activity.customerPhoneNumber[0]}"
+                                            //                           : "N/A",
+                                            //                       style: GoogleFonts.poppins(
+                                            //                         color: Colors.black,
+                                            //                         fontWeight: FontWeight.w400,
+                                            //                         fontSize: width / 140,
+                                            //                       ),
+                                            //                     ),
+                                            //                   ),
+                                            //                   Container(
+                                            //                     width: width / 9.5,
+                                            //                     height: height / 15,
+                                            //                     alignment: Alignment.centerLeft,
+                                            //                     padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                            //                     child: Text(
+                                            //                       activity.deliveryDay,
+                                            //                       style: GoogleFonts.poppins(
+                                            //                         color: Colors.black,
+                                            //                         fontWeight: FontWeight.w400,
+                                            //                         fontSize: width / 140,
+                                            //                       ),
+                                            //                     ),
+                                            //                   ),
+                                            //                   Container(
+                                            //                     width: width / 9.5,
+                                            //                     height: height / 15,
+                                            //                     alignment: Alignment.centerLeft,
+                                            //                     padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                            //                     child: Text(
+                                            //                       activity.dsrBottles,
+                                            //                       style: GoogleFonts.poppins(
+                                            //                         color: Colors.black,
+                                            //                         fontWeight: FontWeight.w400,
+                                            //                         fontSize: width / 140,
+                                            //                       ),
+                                            //                     ),
+                                            //                   ),
+                                            //                   Container(
+                                            //                     width: width / 9,
+                                            //                     height: height / 15,
+                                            //                     alignment: Alignment.centerLeft,
+                                            //                     padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                            //                     child: Text(
+                                            //                       activity.customerBuildingName,
+                                            //                       style: GoogleFonts.poppins(
+                                            //                         color: Colors.black,
+                                            //                         fontWeight: FontWeight.w400,
+                                            //                         fontSize: width / 140,
+                                            //                       ),
+                                            //                     ),
+                                            //                   ),
+                                            //                   Container(
+                                            //                     width: width / 8,
+                                            //                     height: height / 15,
+                                            //                     alignment: Alignment.centerLeft,
+                                            //                     padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                            //                     child: Text(
+                                            //                       activity.customerFloorNo,
+                                            //                       style: GoogleFonts.poppins(
+                                            //                         color: Colors.black,
+                                            //                         fontWeight: FontWeight.w400,
+                                            //                         fontSize: width / 140,
+                                            //                       ),
+                                            //                     ),
+                                            //                   ),
+                                            //                   Container(
+                                            //                     width: width / 9,
+                                            //                     height: height / 15,
+                                            //                     alignment: Alignment.centerLeft,
+                                            //                     padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                            //                     child: Text(
+                                            //                       activity.customerRoomNo,
+                                            //                       style: GoogleFonts.poppins(
+                                            //                         color: Colors.black,
+                                            //                         fontWeight: FontWeight.w400,
+                                            //                         fontSize: width / 140,
+                                            //                       ),
+                                            //                     ),
+                                            //                   ),
+                                            //                   // Products Column
+                                            //                   Container(
+                                            //                     width: width / 6,
+                                            //                     alignment: Alignment.centerLeft,
+                                            //                     height: productsList.isNotEmpty ? null : height / 15,
+                                            //                     padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                            //                     child: productsList.isNotEmpty
+                                            //                         ? Column(
+                                            //                       crossAxisAlignment: CrossAxisAlignment.start,
+                                            //                       children: productsList.map((product) {
+                                            //                         return Padding(
+                                            //                           padding: EdgeInsets.symmetric(vertical: 2),
+                                            //                           child: Text(
+                                            //                             product['name'],
+                                            //                             style: GoogleFonts.poppins(
+                                            //                               color: Colors.black,
+                                            //                               fontWeight: FontWeight.w400,
+                                            //                               fontSize: width / 140,
+                                            //                             ),
+                                            //                             overflow: TextOverflow.ellipsis,
+                                            //                           ),
+                                            //                         );
+                                            //                       }).toList(),
+                                            //                     )
+                                            //                         : Text(
+                                            //                       "No Products",
+                                            //                       style: GoogleFonts.poppins(
+                                            //                         color: Colors.grey,
+                                            //                         fontWeight: FontWeight.w400,
+                                            //                         fontSize: width / 140,
+                                            //                       ),
+                                            //                     ),
+                                            //                   ),
+                                            //                   // Quantity Column
+                                            //                   Container(
+                                            //                     width: width / 6,
+                                            //                     alignment: Alignment.centerLeft,
+                                            //                     height: productsList.isNotEmpty ? null : height / 15,
+                                            //                     padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                            //                     child: productsList.isNotEmpty
+                                            //                         ? Column(
+                                            //                       crossAxisAlignment: CrossAxisAlignment.start,
+                                            //                       children: productsList.map((product) {
+                                            //                         return Padding(
+                                            //                           padding: EdgeInsets.symmetric(vertical: 2),
+                                            //                           child: Text(
+                                            //                             product['quantity'],
+                                            //                             style: GoogleFonts.poppins(
+                                            //                               color: Colors.black,
+                                            //                               fontWeight: FontWeight.w400,
+                                            //                               fontSize: width / 140,
+                                            //                             ),
+                                            //                             textAlign: TextAlign.center,
+                                            //                           ),
+                                            //                         );
+                                            //                       }).toList(),
+                                            //                     )
+                                            //                         : Text(
+                                            //                       "—",
+                                            //                       style: GoogleFonts.poppins(
+                                            //                         color: Colors.grey,
+                                            //                         fontWeight: FontWeight.w400,
+                                            //                         fontSize: width / 140,
+                                            //                       ),
+                                            //                     ),
+                                            //                   ),
+                                            //                   Container(
+                                            //                     width: width / 10,
+                                            //                     height: height / 15,
+                                            //                     alignment: Alignment.centerLeft,
+                                            //                     padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                            //                     child: Text(
+                                            //                       activity.paymentType,
+                                            //                       style: GoogleFonts.poppins(
+                                            //                         color: Colors.black,
+                                            //                         fontWeight: FontWeight.w400,
+                                            //                         fontSize: width / 140,
+                                            //                       ),
+                                            //                     ),
+                                            //                   ),
+                                            //                   Container(
+                                            //                     width: width / 10,
+                                            //                     height: height / 15,
+                                            //                     alignment: Alignment.centerLeft,
+                                            //                     padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                            //                     child: Text(
+                                            //                       activity.urgentOrder ? "Yes" : "No",
+                                            //                       style: GoogleFonts.poppins(
+                                            //                         color: Colors.black,
+                                            //                         fontWeight: FontWeight.w400,
+                                            //                         fontSize: width / 140,
+                                            //                       ),
+                                            //                     ),
+                                            //                   ),
+                                            //                   Container(
+                                            //                     width: width / 10,
+                                            //                     height: height / 15,
+                                            //                     alignment: Alignment.centerLeft,
+                                            //                     padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                            //                     child: Text(
+                                            //                       activity.date,
+                                            //                       style: GoogleFonts.poppins(
+                                            //                         color: Colors.black,
+                                            //                         fontWeight: FontWeight.w400,
+                                            //                         fontSize: width / 140,
+                                            //                       ),
+                                            //                     ),
+                                            //                   ),
+                                            //                   Container(
+                                            //                     width: width / 10,
+                                            //                     height: height / 15,
+                                            //                     alignment: Alignment.centerLeft,
+                                            //                     padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                            //                     child: Text(
+                                            //                       activity.time,
+                                            //                       style: GoogleFonts.poppins(
+                                            //                         color: Colors.black,
+                                            //                         fontWeight: FontWeight.w400,
+                                            //                         fontSize: width / 140,
+                                            //                       ),
+                                            //                     ),
+                                            //                   ),
+                                            //                   Container(
+                                            //                     width: width / 10,
+                                            //                     height: height / 15,
+                                            //                     alignment: Alignment.centerLeft,
+                                            //                     padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                            //                     child: Text(
+                                            //                       activity.customerMessage,
+                                            //                       style: GoogleFonts.poppins(
+                                            //                         color: Colors.black,
+                                            //                         fontWeight: FontWeight.w400,
+                                            //                         fontSize: width / 140,
+                                            //                       ),
+                                            //                     ),
+                                            //                   ),
+                                            //                   Container(
+                                            //                     width: width / 10,
+                                            //                     height: height / 15,
+                                            //                     alignment: Alignment.centerLeft,
+                                            //                     padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                            //                     child: Text(
+                                            //                       activity.assignedTo,
+                                            //                       style: GoogleFonts.poppins(
+                                            //                         color: Colors.black,
+                                            //                         fontWeight: FontWeight.w400,
+                                            //                         fontSize: width / 140,
+                                            //                       ),
+                                            //                     ),
+                                            //                   ),
+                                            //                   Container(
+                                            //                     width: width / 10,
+                                            //                     height: height / 15,
+                                            //                     alignment: Alignment.centerLeft,
+                                            //                     padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                            //                     child: Text(
+                                            //                           () {
+                                            //                         if (activity.phoneOrderDeliveryDate == null ||
+                                            //                             activity.phoneOrderDeliveryDate.isEmpty) {
+                                            //                           return "N/A";
+                                            //                         }
+                                            //                         try {
+                                            //                           final parsedDate = DateTime.parse(activity.phoneOrderDeliveryDate);
+                                            //                           return DateFormat('dd-MM-yyyy').format(parsedDate);
+                                            //                         } catch (e) {
+                                            //                           print(
+                                            //                               'Error parsing date: ${activity.phoneOrderDeliveryDate}, Error: $e');
+                                            //                           return "Invalid Date";
+                                            //                         }
+                                            //                       }(),
+                                            //                       style: GoogleFonts.poppins(
+                                            //                         color: Colors.black,
+                                            //                         fontWeight: FontWeight.w400,
+                                            //                         fontSize: width / 140,
+                                            //                       ),
+                                            //                     ),
+                                            //                   ),
+                                            //                   // Edit Button
+                                            //                   Container(
+                                            //                     width: width / 10,
+                                            //                     height: height / 15,
+                                            //                     alignment: Alignment.centerLeft,
+                                            //                     child: InkWell(
+                                            //                       onTap: () async {
+                                            //                         val2.updatePhoneOrder(activity);
+                                            //                         val3.selectedCustomerRegion = activity.customerRegion;
+                                            //                         val3.selectedCustomerID = activity.customerId;
+                                            //                         val3.selectedCustomerRouteId = activity.customerRoute;
+                                            //
+                                            //                         callNext(
+                                            //                           PhoneOrderPage_CustomerCareWeb(
+                                            //                             region: activity.customerRegion,
+                                            //                             cusID: activity.customerId,
+                                            //                             docID: activity.id,
+                                            //                             isEdit: true,
+                                            //                             routeId: activity.customerRoute,
+                                            //                           ),
+                                            //                           context,
+                                            //                         );
+                                            //                       },
+                                            //                       child: Container(
+                                            //                         width: width / 18,
+                                            //                         height: height / 26,
+                                            //                         decoration: BoxDecoration(
+                                            //                           color: Colors.blueAccent,
+                                            //                           borderRadius: BorderRadius.circular(8),
+                                            //                         ),
+                                            //                         child: Center(
+                                            //                           child: Text_Widget(
+                                            //                             text: "Edit",
+                                            //                             fontSize: width / 135,
+                                            //                             color: Colors.white,
+                                            //                           ),
+                                            //                         ),
+                                            //                       ),
+                                            //                     ),
+                                            //                   ),
+                                            //                 ],
+                                            //               ),
+                                            //             ),
+                                            //           ),
+                                            //           // Fixed Status Column
+                                            //           Container(
+                                            //             width: width / 9,
+                                            //             height: height / 15,
+                                            //             alignment: Alignment.centerLeft,
+                                            //             padding: EdgeInsets.symmetric(horizontal: 8),
+                                            //             child: Container(
+                                            //               width: width / 18,
+                                            //               height: height / 26,
+                                            //               decoration: BoxDecoration(
+                                            //                 color: activity.customerStatus.trim().toLowerCase() == "delivered"
+                                            //                     ? webFC7
+                                            //                     : webBC8,
+                                            //                 borderRadius: BorderRadius.circular(12),
+                                            //               ),
+                                            //               child: Center(
+                                            //                 child: Text_Widget(
+                                            //                   text: activity.customerStatus,
+                                            //                   fontSize: width / 135,
+                                            //                   color: Colors.black,
+                                            //                   fontweight: FontWeight.w500,
+                                            //                 ),
+                                            //               ),
+                                            //             ),
+                                            //           ),
+                                            //         ],
+                                            //       ),
+                                            //     );
+                                            //   }),
+                                            // );
+
+                                            // Main table structure with fixed status column
+                                            // Entire table container with fixed status column on right
+                                            return Row(
+                                              children: [
+                                                // Scrollable table section
+                                                Expanded(
+                                                  child: SingleChildScrollView(
+                                                    scrollDirection: Axis.horizontal,
+                                                    child: Column(
+                                                      children: List.generate(tValue.pendingTaskList.length, (index) {
+                                                        var activity = tValue.pendingTaskList[index];
+                                                        Color colorRow = index.isEven ? Colors.white : whiteF4F4;
+
+                                                        // Collect all products with non-zero quantities
+                                                        List<Map<String, dynamic>> productsList = [];
+
+                                                        // Accessories
+                                                        for (var product in val2.accessoriesListNew) {
+                                                          var matchedProduct = activity.productModel.firstWhere(
+                                                                (p) => p.productID == product.productId,
+                                                            orElse: () => SelectedProduct(
+                                                                productID: '', productName: '', productCategory: '', price: '', quantity: 0),
+                                                          );
+                                                          if (matchedProduct.quantity > 0) {
+                                                            productsList.add({
+                                                              'name': product.productName,
+                                                              'quantity': matchedProduct.quantity.toString(),
+                                                            });
+                                                          }
+                                                        }
+
+                                                        // Pet Bottles
+                                                        for (var product in val2.petBottlesListNew) {
+                                                          var matchedProduct = activity.productModel.firstWhere(
+                                                                (p) => p.productID == product.productId,
+                                                            orElse: () => SelectedProduct(
+                                                                productID: '', productName: '', productCategory: '', price: '', quantity: 0),
+                                                          );
+                                                          if (matchedProduct.quantity > 0) {
+                                                            productsList.add({
+                                                              'name': product.productName,
+                                                              'quantity': matchedProduct.quantity.toString(),
+                                                            });
+                                                          }
+                                                        }
+
+                                                        // Five Gallon
+                                                        for (var product in val2.fiveGallonListNew) {
+                                                          var matchedProduct = activity.productModel.firstWhere(
+                                                                (p) => p.productID == product.productId,
+                                                            orElse: () => SelectedProduct(
+                                                                productID: '', productName: '', productCategory: '', price: '', quantity: 0),
+                                                          );
+                                                          if (matchedProduct.quantity > 0) {
+                                                            productsList.add({
+                                                              'name': product.productName,
+                                                              'quantity': matchedProduct.quantity.toString(),
+                                                            });
+                                                          }
+                                                        }
+
+                                                        return Container(
+                                                          decoration: BoxDecoration(color: colorRow),
+                                                          child: Row(
+                                                            children: [
+                                                              // All data cells except Status
+                                                              Container(
+                                                                width: width / 19,
+                                                                height: height / 15,
+                                                                alignment: Alignment.centerLeft,
+                                                                padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                                                child: Text(
+                                                                  (activity.sl).toString(),
+                                                                  style: GoogleFonts.poppins(
+                                                                    color: Colors.black,
+                                                                    fontWeight: FontWeight.w400,
+                                                                    fontSize: width / 140,
+                                                                  ),
+                                                                ),
+                                                              ),
+                                                              Container(
+                                                                width: width / 8,
+                                                                height: height / 15,
+                                                                alignment: Alignment.centerLeft,
+                                                                padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                                                child: Text(
+                                                                  activity.customerRegion,
+                                                                  style: GoogleFonts.poppins(
+                                                                    color: Colors.black,
+                                                                    fontWeight: FontWeight.w400,
+                                                                    fontSize: width / 140,
+                                                                  ),
+                                                                ),
+                                                              ),
+                                                              Container(
+                                                                width: width / 9,
+                                                                height: height / 15,
+                                                                alignment: Alignment.centerLeft,
+                                                                padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                                                child: Text(
+                                                                  activity.customerRoute,
+                                                                  style: GoogleFonts.poppins(
+                                                                    color: Colors.black,
+                                                                    fontWeight: FontWeight.w400,
+                                                                    fontSize: width / 140,
+                                                                  ),
+                                                                ),
+                                                              ),
+                                                              Container(
+                                                                width: width / 9,
+                                                                height: height / 15,
+                                                                alignment: Alignment.centerLeft,
+                                                                padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                                                child: Text(
+                                                                  activity.agentName,
+                                                                  style: GoogleFonts.poppins(
+                                                                    color: Colors.black,
+                                                                    fontWeight: FontWeight.w400,
+                                                                    fontSize: width / 140,
+                                                                  ),
+                                                                ),
+                                                              ),
+                                                              Container(
+                                                                width: width / 7,
+                                                                height: height / 15,
+                                                                alignment: Alignment.centerLeft,
+                                                                padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                                                child: Text(
+                                                                  activity.customerCategory,
+                                                                  style: GoogleFonts.poppins(
+                                                                    color: Colors.black,
+                                                                    fontWeight: FontWeight.w400,
+                                                                    fontSize: width / 140,
+                                                                  ),
+                                                                ),
+                                                              ),
+                                                              Container(
+                                                                width: width / 10,
+                                                                height: height / 15,
+                                                                alignment: Alignment.centerLeft,
+                                                                padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                                                child: Text(
+                                                                  activity.customerName,
+                                                                  style: GoogleFonts.poppins(
+                                                                    color: Colors.black,
+                                                                    fontWeight: FontWeight.w400,
+                                                                    fontSize: width / 140,
+                                                                  ),
+                                                                ),
+                                                              ),
+                                                              Container(
+                                                                width: width / 9,
+                                                                height: height / 15,
+                                                                alignment: Alignment.centerLeft,
+                                                                padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                                                child: Text(
+                                                                  activity.customerId,
+                                                                  style: GoogleFonts.poppins(
+                                                                    color: Colors.black,
+                                                                    fontWeight: FontWeight.w400,
+                                                                    fontSize: width / 140,
+                                                                  ),
+                                                                ),
+                                                              ),
+                                                              Container(
+                                                                width: width / 9,
+                                                                height: height / 15,
+                                                                alignment: Alignment.centerLeft,
+                                                                padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                                                child: Text(
+                                                                  activity.customerPhoneNumber.isNotEmpty
+                                                                      ? "${activity.customerPhoneNumber[0]}"
+                                                                      : "N/A",
+                                                                  style: GoogleFonts.poppins(
+                                                                    color: Colors.black,
+                                                                    fontWeight: FontWeight.w400,
+                                                                    fontSize: width / 140,
+                                                                  ),
+                                                                ),
+                                                              ),
+                                                              Container(
+                                                                width: width / 9.5,
+                                                                height: height / 15,
+                                                                alignment: Alignment.centerLeft,
+                                                                padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                                                child: Text(
+                                                                  activity.deliveryDay,
+                                                                  style: GoogleFonts.poppins(
+                                                                    color: Colors.black,
+                                                                    fontWeight: FontWeight.w400,
+                                                                    fontSize: width / 140,
+                                                                  ),
+                                                                ),
+                                                              ),
+                                                              Container(
+                                                                width: width / 9.5,
+                                                                height: height / 15,
+                                                                alignment: Alignment.centerLeft,
+                                                                padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                                                child: Text(
+                                                                  activity.dsrBottles,
+                                                                  style: GoogleFonts.poppins(
+                                                                    color: Colors.black,
+                                                                    fontWeight: FontWeight.w400,
+                                                                    fontSize: width / 140,
+                                                                  ),
+                                                                ),
+                                                              ),
+                                                              Container(
+                                                                width: width / 9,
+                                                                height: height / 15,
+                                                                alignment: Alignment.centerLeft,
+                                                                padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                                                child: Text(
+                                                                  activity.customerBuildingName,
+                                                                  style: GoogleFonts.poppins(
+                                                                    color: Colors.black,
+                                                                    fontWeight: FontWeight.w400,
+                                                                    fontSize: width / 140,
+                                                                  ),
+                                                                ),
+                                                              ),
+                                                              Container(
+                                                                width: width / 8,
+                                                                height: height / 15,
+                                                                alignment: Alignment.centerLeft,
+                                                                padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                                                child: Text(
+                                                                  activity.customerFloorNo,
+                                                                  style: GoogleFonts.poppins(
+                                                                    color: Colors.black,
+                                                                    fontWeight: FontWeight.w400,
+                                                                    fontSize: width / 140,
+                                                                  ),
+                                                                ),
+                                                              ),
+                                                              Container(
+                                                                width: width / 9,
+                                                                height: height / 15,
+                                                                alignment: Alignment.centerLeft,
+                                                                padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                                                child: Text(
+                                                                  activity.customerRoomNo,
+                                                                  style: GoogleFonts.poppins(
+                                                                    color: Colors.black,
+                                                                    fontWeight: FontWeight.w400,
+                                                                    fontSize: width / 140,
+                                                                  ),
+                                                                ),
+                                                              ),
+                                                              // Products Column
+                                                              Container(
+                                                                width: width / 6,
+                                                                alignment: Alignment.centerLeft,
+                                                                height: productsList.isNotEmpty ? null : height / 15,
+                                                                padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                                                child: productsList.isNotEmpty
+                                                                    ? Column(
+                                                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                                                  children: productsList.map((product) {
+                                                                    return Padding(
+                                                                      padding: EdgeInsets.symmetric(vertical: 2),
+                                                                      child: Text(
+                                                                        product['name'],
+                                                                        style: GoogleFonts.poppins(
+                                                                          color: Colors.black,
+                                                                          fontWeight: FontWeight.w400,
+                                                                          fontSize: width / 140,
+                                                                        ),
+                                                                        overflow: TextOverflow.ellipsis,
+                                                                      ),
+                                                                    );
+                                                                  }).toList(),
+                                                                )
+                                                                    : Text(
+                                                                  "No Products",
+                                                                  style: GoogleFonts.poppins(
+                                                                    color: Colors.grey,
+                                                                    fontWeight: FontWeight.w400,
+                                                                    fontSize: width / 140,
+                                                                  ),
+                                                                ),
+                                                              ),
+                                                              // Quantity Column
+                                                              Container(
+                                                                width: width / 6,
+                                                                alignment: Alignment.centerLeft,
+                                                                height: productsList.isNotEmpty ? null : height / 15,
+                                                                padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                                                child: productsList.isNotEmpty
+                                                                    ? Column(
+                                                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                                                  children: productsList.map((product) {
+                                                                    return Padding(
+                                                                      padding: EdgeInsets.symmetric(vertical: 2),
+                                                                      child: Text(
+                                                                        product['quantity'],
+                                                                        style: GoogleFonts.poppins(
+                                                                          color: Colors.black,
+                                                                          fontWeight: FontWeight.w400,
+                                                                          fontSize: width / 140,
+                                                                        ),
+                                                                        textAlign: TextAlign.center,
+                                                                      ),
+                                                                    );
+                                                                  }).toList(),
+                                                                )
+                                                                    : Text(
+                                                                  "—",
+                                                                  style: GoogleFonts.poppins(
+                                                                    color: Colors.grey,
+                                                                    fontWeight: FontWeight.w400,
+                                                                    fontSize: width / 140,
+                                                                  ),
+                                                                ),
+                                                              ),
+                                                              Container(
+                                                                width: width / 10,
+                                                                height: height / 15,
+                                                                alignment: Alignment.centerLeft,
+                                                                padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                                                child: Text(
+                                                                  activity.paymentType,
+                                                                  style: GoogleFonts.poppins(
+                                                                    color: Colors.black,
+                                                                    fontWeight: FontWeight.w400,
+                                                                    fontSize: width / 140,
+                                                                  ),
+                                                                ),
+                                                              ),
+                                                              Container(
+                                                                width: width / 10,
+                                                                height: height / 15,
+                                                                alignment: Alignment.centerLeft,
+                                                                padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                                                child: Text(
+                                                                  activity.urgentOrder ? "Yes" : "No",
+                                                                  style: GoogleFonts.poppins(
+                                                                    color: Colors.black,
+                                                                    fontWeight: FontWeight.w400,
+                                                                    fontSize: width / 140,
+                                                                  ),
+                                                                ),
+                                                              ),
+                                                              Container(
+                                                                width: width / 10,
+                                                                height: height / 15,
+                                                                alignment: Alignment.centerLeft,
+                                                                padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                                                child: Text(
+                                                                  activity.date,
+                                                                  style: GoogleFonts.poppins(
+                                                                    color: Colors.black,
+                                                                    fontWeight: FontWeight.w400,
+                                                                    fontSize: width / 140,
+                                                                  ),
+                                                                ),
+                                                              ),
+                                                              Container(
+                                                                width: width / 10,
+                                                                height: height / 15,
+                                                                alignment: Alignment.centerLeft,
+                                                                padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                                                child: Text(
+                                                                  activity.time,
+                                                                  style: GoogleFonts.poppins(
+                                                                    color: Colors.black,
+                                                                    fontWeight: FontWeight.w400,
+                                                                    fontSize: width / 140,
+                                                                  ),
+                                                                ),
+                                                              ),
+                                                              Container(
+                                                                width: width / 10,
+                                                                height: height / 15,
+                                                                alignment: Alignment.centerLeft,
+                                                                padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                                                child: Text(
+                                                                  activity.customerMessage,
+                                                                  style: GoogleFonts.poppins(
+                                                                    color: Colors.black,
+                                                                    fontWeight: FontWeight.w400,
+                                                                    fontSize: width / 140,
+                                                                  ),
+                                                                ),
+                                                              ),
+                                                              Container(
+                                                                width: width / 10,
+                                                                height: height / 15,
+                                                                alignment: Alignment.centerLeft,
+                                                                padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                                                child: Text(
+                                                                  activity.assignedTo,
+                                                                  style: GoogleFonts.poppins(
+                                                                    color: Colors.black,
+                                                                    fontWeight: FontWeight.w400,
+                                                                    fontSize: width / 140,
+                                                                  ),
+                                                                ),
+                                                              ),
+                                                              Container(
+                                                                width: width / 10,
+                                                                height: height / 15,
+                                                                alignment: Alignment.centerLeft,
+                                                                padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                                                child: Text(
+                                                                      () {
+                                                                    if (activity.phoneOrderDeliveryDate == null ||
+                                                                        activity.phoneOrderDeliveryDate.isEmpty) {
+                                                                      return "N/A";
+                                                                    }
+                                                                    try {
+                                                                      final parsedDate = DateTime.parse(activity.phoneOrderDeliveryDate);
+                                                                      return DateFormat('dd-MM-yyyy').format(parsedDate);
+                                                                    } catch (e) {
+                                                                      print('Error parsing date: ${activity.phoneOrderDeliveryDate}, Error: $e');
+                                                                      return "Invalid Date";
+                                                                    }
+                                                                  }(),
+                                                                  style: GoogleFonts.poppins(
+                                                                    color: Colors.black,
+                                                                    fontWeight: FontWeight.w400,
+                                                                    fontSize: width / 140,
+                                                                  ),
+                                                                ),
+                                                              ),
+                                                              // Edit Button
+                                                              Container(
+                                                                width: width / 10,
+                                                                height: height / 15,
+                                                                alignment: Alignment.centerLeft,
+                                                                child: InkWell(
+                                                                  onTap: () async {
+                                                                    val2.updatePhoneOrder(activity);
+                                                                    val3.selectedCustomerRegion = activity.customerRegion;
+                                                                    val3.selectedCustomerID = activity.customerId;
+                                                                    val3.selectedCustomerRouteId = activity.customerRoute;
+
+                                                                    callNext(
+                                                                      PhoneOrderPage_CustomerCareWeb(
+                                                                        region: activity.customerRegion,
+                                                                        cusID: activity.customerId,
+                                                                        docID: activity.id,
+                                                                        isEdit: true,
+                                                                        routeId: activity.customerRoute,
+                                                                      ),
+                                                                      context,
+                                                                    );
+                                                                  },
+                                                                  child: Container(
+                                                                    width: width / 18,
+                                                                    height: height / 26,
+                                                                    decoration: BoxDecoration(
+                                                                      color: Colors.blueAccent,
+                                                                      borderRadius: BorderRadius.circular(8),
+                                                                    ),
+                                                                    child: Center(
+                                                                      child: Text_Widget(
+                                                                        text: "Edit",
+                                                                        fontSize: width / 135,
+                                                                        color: Colors.white,
+                                                                      ),
+                                                                    ),
+                                                                  ),
+                                                                ),
+                                                              ),
+                                                            ],
+                                                          ),
+                                                        );
+                                                      }),
+                                                    ),
+                                                  ),
+                                                ),
+                                                // Fixed Status Column on the right
+                                                Column(
+                                                  children: List.generate(tValue.pendingTaskList.length, (index) {
+                                                    var activity = tValue.pendingTaskList[index];
+                                                    Color colorRow = index.isEven ? Colors.white : whiteF4F4;
+
+                                                    return Container(
+                                                      decoration: BoxDecoration(color: colorRow),
+                                                      width: width / 9,
+                                                      height: height / 15,
+                                                      alignment: Alignment.centerLeft,
+                                                      padding: EdgeInsets.symmetric(horizontal: 8),
+                                                      child: Container(
+                                                        width: width / 18,
+                                                        height: height / 26,
+                                                        decoration: BoxDecoration(
+                                                          color: activity.customerStatus.trim().toLowerCase() == "delivered"
+                                                              ? webFC7
+                                                              : webBC8,
+                                                          borderRadius: BorderRadius.circular(12),
+                                                        ),
+                                                        child: Center(
+                                                          child: Text_Widget(
+                                                            text: activity.customerStatus,
+                                                            fontSize: width / 135,
+                                                            color: Colors.black,
+                                                            fontweight: FontWeight.w500,
+                                                          ),
+                                                        ),
+                                                      ),
+                                                    );
+                                                  }),
+                                                ),
+                                              ],
+                                            );
+                                          }
+                                        },
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              );
+                            },
+                          ),
+                        ),
+
+
+                        PaginationForPendingTaskWidget(callType: "PHONEORDER")
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          );
+        },
+
+    );
+  }
+
+
+  Widget tableCellText(String text, double width, double height,
+      {double? customHeight}) {
+    return TableCell(
+      child: Container(
+        alignment: Alignment.centerLeft,
+        height: customHeight ?? height / 15,
+        child: Text(
+          text,
+          style: GoogleFonts.poppins(
+            color: Colors.black,
+            fontWeight: FontWeight.w500,
+            fontSize: width / 135,
           ),
         ),
       ),
-    ],
-  );
-}
-TableRow _buildTableRow(
-    List<String> cells, {
-      required bool isHeading,
-      bool isOddRow = false,
-    }) {
-  return TableRow(
-    decoration: BoxDecoration(
-      color: isHeading ? blueDDF3 : (isOddRow ? whiteF4F4 : whiteFFFF),
-    ),
-    children: cells.map((cell) {
-      Widget content;
+    );
+  }
 
-      if (isHeading) {
-        if (cell == "Delivery Status" || cell == "CC Team Status") {
-          content = Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Text(
-                cell,
-                style: GoogleFonts.poppins(
-                  fontWeight: wt500,
-                  fontSize: font12,
-                  color: black1111,
-                ),
-              ),
-              const SizedBox(width: 8),
-              Image.asset(
-                'assets/icons/filtericon.png',
-                color: black1111,
-                height: 16,
-                width: 16,
-              ),
-            ],
-          );
-        } else {
-          content = Text(
-            cell,
-            textAlign: TextAlign.center,
-            style: GoogleFonts.poppins(
-              fontWeight: wt500,
-              fontSize: font12,
-              color: black1111,
-            ),
-          );
-        }
-      } else {
-        // Non-heading row
-        if (cell == "Delivery Status" || cell == "CC Team Status") {
-          content = Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Text(
-                cell,
-                style: GoogleFonts.poppins(
-                  fontWeight: wt500,
-                  fontSize: font12,
-                  color: black1111,
-                ),
-              ),
-              const SizedBox(width: 8),
-              Image.asset(
-                'assets/icons/filtericon.png',
-                color: Colors.red,
-                height: 16,
-                width: 16,
-              ),
-            ],
-          );
-        } else if (["Pending", "Delivered", "Completed", "Cancelled"]
-            .contains(cell)) {
-          // Handle status containers
-          Color backgroundColor;
-          if (cell == "Pending") {
-            backgroundColor = blueECFF;
-          } else if (cell == "Delivered" || cell == "Completed") {
-            backgroundColor = greenFFC7;
-          } else {
-            backgroundColor = redCBC8;
-          }
-          content = Container(
-            alignment: Alignment.center,
-            padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 12),
-            decoration: BoxDecoration(
-              color: backgroundColor,
-              borderRadius: BorderRadius.circular(18),
-            ),
-            child: Text(
-              cell,
-              style: GoogleFonts.poppins(
-                fontWeight: wt500,
-                fontSize: font12,
-                color: black1111,
-              ),
-            ),
-          );
-        } else if (cell == "Edit" || cell == "Call") {
-          // Action buttons
-          content = GestureDetector(
-            onTap: () {
-              if (cell == "Call") {
-                // Handle Call action
-              }
-            },
-            child: Container(
-              alignment: Alignment.center,
-              padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 12),
-              decoration: BoxDecoration(
-                color: Colors.blueAccent,
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: Text(
-                cell,
-                style: GoogleFonts.poppins(
-                  fontWeight: wt500,
-                  fontSize: font12,
-                  color: whiteFFFF,
-                ),
-              ),
-            ),
-          );
-        } else {
-          // Default text for other cells
-          content = Text(
-            cell,
-            textAlign: TextAlign.center,
-            style: GoogleFonts.poppins(
-              fontWeight: wt500,
-              fontSize: font12,
-              color: black1111,
-            ),
-          );
-        }
-      }
-
-      return Padding(
-        padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
-        child: content,
-      );
-    }).toList(),
-  );
+  List<String> _convertActivityModelToList(ActivityModel activity) {
+    return [
+      activity.sl.toString(),
+      activity.id,
+      activity.callType,
+      activity.complaintBrief,
+      activity.createdAt,
+      activity.customerId,
+      activity.customerMessage,
+      activity.customerName,
+      activity.customerMainPhoneNumber,
+      activity.customerRegion,
+      activity.customerRoute,
+      activity.date,
+      activity.forwardedById,
+      activity.agentName,
+      activity.issue,
+      activity.role,
+      activity.time,
+      activity.customerBuildingName,
+      activity.customerCategory,
+      activity.customerDeliveryDay,
+      activity.customerFloorNo,
+      activity.customerRoomNo,
+      activity.vacationFromDate,
+      activity.vacationToDate,
+      activity.assignedTo,
+      activity.deliveryDay,
+      activity.dsrShift,
+      activity.landMark,
+      activity.shiftedDate,
+      activity.shiftedBuildingName,
+      activity.shiftedBuildingNumber,
+      activity.shiftedFloor,
+      activity.shiftedLandmark,
+      activity.shiftedRoomNo,
+      activity.shiftedStreet,
+      activity.shiftedRegion,
+      activity.shiftedRoute,
+      activity.dsrBottles,
+      activity.location,
+      activity.streetName,
+      activity.mainRoad,
+      activity.fiveGallon,
+      activity.minidispenser
+    ];
+  }
 }
 
+class CustomerStatusBadge extends StatelessWidget {
+  final String status;
+  final double width;
+  final double height;
 
-// TableRow _buildTableRow(
-//     List<String> cells, {
-//       required bool isHeading,
-//       bool isOddRow = false,
-//     }) {
-//   return TableRow(
-//     decoration: BoxDecoration(
-//       color: isHeading
-//           ? blueDDF3
-//           : (isOddRow ? whiteF4F4 : whiteFFFF),
-//     ),
-//     children: cells.map((cell) {
-//       Widget content;
-//
-//       if (isHeading) {
-//         // Special case for Delivery Status and CC Team Status in headings
-//         if (cell == "Delivery Status" || cell == "CC Team Status") {
-//           content = _buildIconWithText(
-//             iconPath: 'assets/icons/filtericon.png',
-//             text: cell,
-//             iconColor: Colors.red,
-//             textColor: black1111,
-//           );
-//         } else {
-//           content = _buildDefaultText(cell, black1111, isHeading: true);
-//         }
-//       } else {
-//         // Non-heading row cells
-//         if (cell == "Delivery Status" || cell == "CC Team Status") {
-//           content = _buildIconWithText(
-//             iconPath: 'assets/icons/filtericon.png',
-//             text: cell,
-//             iconColor: Colors.red,
-//             textColor: black1111,
-//           );
-//         } else if (cell == "Pending") {
-//           content = _buildStatusContainer(cell, blueECFF, black1111);
-//         } else if (cell == "Delivered" || cell == "Completed") {
-//           content = _buildStatusContainer(cell, greenFFC7, black1111);
-//         } else if (cell == "Cancelled") {
-//           content = _buildStatusContainer(cell, redCBC8, black1111);
-//         } else if (cell == "Edit") {
-//           content = _buildActionButton(cell, Colors.blueAccent, whiteFFFF);
-//         } else if (cell == "Call") {
-//           content = _buildActionButton(
-//             "Call",
-//             Colors.blueAccent,
-//             whiteFFFF,
-//             onTap: () {
-//               // Handle Call action
-//             },
-//           );
-//         } else {
-//           content = _buildDefaultText(cell, black1111);
-//         }
-//       }
-//
-//       return _buildTableCell(content);
-//     }).toList(),
-//   );
-// }
-//
-// // Helper Methods (same as previous example)
-// Widget _buildTableCell(Widget content) {
-//   return Padding(
-//     padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
-//     child: content,
-//   );
-// }
-//
-// Widget _buildDefaultText(String text, Color textColor, {bool isHeading = false}) {
-//   return Text(
-//     text,
-//     textAlign: TextAlign.center,
-//     softWrap: false,
-//     overflow: TextOverflow.ellipsis,
-//     style: GoogleFonts.poppins(
-//       fontWeight: isHeading ? wt600 : wt500,
-//       fontSize: font12,
-//       color: textColor,
-//     ),
-//   );
-// }
-//
-// Widget _buildStatusContainer(String text, Color backgroundColor, Color textColor) {
-//   return Container(
-//     alignment: Alignment.center,
-//     padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 12),
-//     decoration: BoxDecoration(
-//       color: backgroundColor,
-//       borderRadius: BorderRadius.circular(18),
-//     ),
-//     child: Text(
-//       text,
-//       style: GoogleFonts.poppins(
-//         fontWeight: wt500,
-//         fontSize: font12,
-//         color: textColor,
-//       ),
-//     ),
-//   );
-// }
-//
-// Widget _buildIconWithText({
-//   required String iconPath,
-//   required String text,
-//   required Color iconColor,
-//   required Color textColor,
-// }) {
-//   return Row(
-//     mainAxisAlignment: MainAxisAlignment.center,
-//     children: [
-//       Image.asset(
-//         iconPath,
-//         color: iconColor,
-//         height: 16, // Adjust icon size if needed
-//         width: 16,
-//       ),
-//       const SizedBox(width: 8),
-//       Text(
-//         text,
-//         style: GoogleFonts.poppins(
-//           fontWeight: wt500,
-//           fontSize: font12,
-//           color: textColor,
-//         ),
-//       ),
-//     ],
-//   );
-// }
-//
-// Widget _buildActionButton(String label, Color backgroundColor, Color textColor,
-//     {Function()? onTap}) {
-//   return GestureDetector(
-//     onTap: onTap,
-//     child: Container(
-//       alignment: Alignment.center,
-//       padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 12),
-//       decoration: BoxDecoration(
-//         color: backgroundColor,
-//         borderRadius: BorderRadius.circular(8),
-//       ),
-//       child: Text(
-//         label,
-//         style: GoogleFonts.poppins(
-//           fontWeight: wt500,
-//           fontSize: font12,
-//           color: textColor,
-//         ),
-//       ),
-//     ),
-//   );
-// }
+  const CustomerStatusBadge({
+    super.key,
+    required this.status,
+    required this.width,
+    required this.height,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final isDelivered = status.trim().toLowerCase() == "delivered";
+
+    return Container(
+      alignment: Alignment.centerLeft,
+      height: height / 15,
+      child: Container(
+        width: width / 18,
+        height: height / 26,
+        decoration: BoxDecoration(
+          color: isDelivered ? webFC7 : webBC8,
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Center(
+          child: Text_Widget(
+            text: status,
+            fontSize: width / 135,
+            color: Colors.black,
+            fontweight: FontWeight.w500,
+          ),
+        ),
+      ),
+    );
+  }
+}
+

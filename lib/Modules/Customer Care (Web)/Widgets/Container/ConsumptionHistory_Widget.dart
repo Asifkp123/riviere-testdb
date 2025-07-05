@@ -1,9 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
+
+import '../../Controllers/CustomerCareWebMainProvider.dart';
 
 class ConsumptionHistory_Widget extends StatelessWidget {
   const ConsumptionHistory_Widget({super.key});
@@ -55,510 +59,158 @@ class ConsumptionHistory_Widget extends StatelessWidget {
                 ),
               ),
               sizedBoxHT5,
-              Container(
-                padding: EdgeInsets.symmetric(horizontal: 15, vertical: 10),
-                height: height / 8,
-                width: width / 2.6,
-                decoration: BoxDecoration(
-                  color: whiteFFFF,
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: greyE9E9),
-                  boxShadow: [
-                    BoxShadow(
-                      color: black0000.withOpacity(0.1),
-                      spreadRadius: -5,
-                      blurRadius: 8,
-                      offset: Offset(0, 2),
-                    ),
-                  ],
-                ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            Text_Widget(
-                              text: "Sale  : ",
-                              fontSize: font12,
-                              fontweight: wt500,
-                              color: grey5454,
-                            ),
-                            Text_Widget(
-                              text: "04",
-                              fontSize: font12,
-                              fontweight: wt500,
-                              color: black1111,
-                            ),
-                          ],
-                        ),
-                        sizedBoxHT5,
-                        Row(
-                          children: [
-                            Text_Widget(
-                              text: "Type : ",
-                              fontSize: font12,
-                              fontweight: wt500,
-                              color: grey5454,
-                            ),
-                            Text_Widget(
-                              text: "Coupon",
-                              fontSize: font12,
-                              fontweight: wt500,
-                              color: black1111,
-                            ),
-                          ],
-                        ),
-                        sizedBoxHT5,
-                        Row(
-                          children: [
-                            Text_Widget(
-                              text: "Monday",
-                              fontSize: font12,
-                              fontweight: wt500,
-                              color: grey5454,
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                    sizedBoxWT40,
-                    //next
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            Text_Widget(
-                              text: "FOC    : ",
-                              fontSize: font12,
-                              fontweight: wt500,
-                              color: grey5454,
-                            ),
-                            Text_Widget(
-                              text: "01",
-                              fontSize: font12,
-                              fontweight: wt500,
-                              color: black1111,
-                            ),
-                          ],
-                        ),
-                        sizedBoxHT5,
-                        Row(
-                          children: [
-                            Text_Widget(
-                              text: "Credit : ",
-                              fontSize: font12,
-                              fontweight: wt500,
-                              color: grey5454,
-                            ),
-                            Text_Widget(
-                              text: "0 AED",
-                              fontSize: font12,
-                              fontweight: wt500,
-                              color: black1111,
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
+              Consumer<CustomerCareWebMainProvider>(
+                  builder: (context24,ccMainPro,child) {
 
-                    //next
-                    sizedBoxWT40,
-                    //next
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            Text_Widget(
-                              text: "Total    : ",
-                              fontSize: font12,
-                              fontweight: wt500,
-                              color: grey5454,
-                            ),
-                            Text_Widget(
-                              text: "05",
-                              fontSize: font12,
-                              fontweight: wt500,
-                              color: black1111,
-                            ),
-                          ],
-                        ),
-                        sizedBoxHT5,
-                        Row(
-                          children: [
-                            Text_Widget(
-                              text: "Total Amount : ",
-                              fontSize: font12,
-                              fontweight: wt500,
-                              color: grey5454,
-                            ),
-                            Text_Widget(
-                              text: "0 AED",
-                              fontSize: font12,
-                              fontweight: wt500,
-                              color: black1111,
+                    if(ccMainPro.consumption3List.isEmpty) {
+                      return _buildEmptyState();
+                    }
+                  return ListView.builder(
+                    itemCount: ccMainPro.consumption3List.length,
+                  shrinkWrap: true,
+                    itemBuilder: (context32,int index) {
+                      var item=ccMainPro.consumption3List[index];
+
+
+
+                      return Container(
+                        margin: const EdgeInsets.only(left: 10, right: 10,bottom: 12),
+                        padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 15),
+                        width: width / 2.6,
+                        decoration: BoxDecoration(
+                          color: whiteFFFF,
+                          borderRadius: BorderRadius.circular(20),
+                          border: Border.all(color: greyE9E9),
+                          boxShadow: [
+                            BoxShadow(
+                              color: black0000.withOpacity(0.1),
+                              spreadRadius: -5,
+                              blurRadius: 8,
+                              offset: Offset(0, 2),
                             ),
                           ],
                         ),
-                        sizedBoxHT5,
-                        Row(
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Text_Widget(
-                              text: "16/12/2024  04:37 PM",
-                              fontSize: font10,
-                              fontweight: wt400,
-                              color: grey5454,
-                            )
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  children: [
+                                    Text_Widget(
+                                      text: "Sale  : ",
+                                      fontSize: font12,
+                                      fontweight: wt500,
+                                      color: grey5454,
+                                    ),
+                                    Text_Widget(
+                                      text: item.dsrCount,
+                                      fontSize: font12,
+                                      fontweight: wt500,
+                                      color: black1111,
+                                    ),
+                                  ],
+                                ),
+                                sizedBoxHT5,
+                                Row(
+                                  children: [
+                                    Text_Widget(
+                                      text: "Type : ",
+                                      fontSize: font12,
+                                      fontweight: wt500,
+                                      color: grey5454,
+                                    ),
+                                    Text_Widget(
+                                      text: item.paymentType,
+                                      fontSize: font12,
+                                      fontweight: wt500,
+                                      color: black1111,
+                                    ),
+                                  ],
+                                ),
+                                sizedBoxHT5,
+                              ],
+                            ),
+                            sizedBoxWT40,
+                            //next
+                            sizedBoxWT40,
+                            //next
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+
+                                Row(
+                                  children: [
+                                    Text_Widget(
+                                      text: "Total Amount : ",
+                                      fontSize: font12,
+                                      fontweight: wt500,
+                                      color: grey5454,
+                                    ),
+                                    Text_Widget(
+                                      text: "${item.totalAmount}AED",
+                                      fontSize: font12,
+                                      fontweight: wt500,
+                                      color: black1111,
+                                    ),
+                                  ],
+                                ),
+                                sizedBoxHT5,
+                                Row(
+                                  children: [
+                                    Text_Widget(
+                                      text:outputDateTimeFormat.format(item.date),
+                                      fontSize: font10,
+                                      fontweight: wt400,
+                                      color: grey5454,
+                                    )
+                                  ],
+                                ),
+                              ],
+                            ),
                           ],
                         ),
-                      ],
-                    ),
-                  ],
-                ),
+                      );
+                    }
+                  );
+                }
               ),
 
-              //next
-              sizedBoxHT10,
-              Container(
-                padding: EdgeInsets.symmetric(horizontal: 15, vertical: 10),
-                height: height / 8,
-                width: width / 2.6,
-                decoration: BoxDecoration(
-                  color: whiteFFFF,
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: greyE9E9),
-                  boxShadow: [
-                    BoxShadow(
-                      color: black0000.withOpacity(0.1),
-                      spreadRadius: -5,
-                      blurRadius: 8,
-                      offset: Offset(0, 2),
-                    ),
-                  ],
-                ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            Text_Widget(
-                              text: "Sale  : ",
-                              fontSize: font12,
-                              fontweight: wt500,
-                              color: grey5454,
-                            ),
-                            Text_Widget(
-                              text: "04",
-                              fontSize: font12,
-                              fontweight: wt500,
-                              color: black1111,
-                            ),
-                          ],
-                        ),
-                        sizedBoxHT5,
-                        Row(
-                          children: [
-                            Text_Widget(
-                              text: "Type : ",
-                              fontSize: font12,
-                              fontweight: wt500,
-                              color: grey5454,
-                            ),
-                            Text_Widget(
-                              text: "Coupon",
-                              fontSize: font12,
-                              fontweight: wt500,
-                              color: black1111,
-                            ),
-                          ],
-                        ),
-                        sizedBoxHT5,
-                        Row(
-                          children: [
-                            Text_Widget(
-                              text: "Monday",
-                              fontSize: font12,
-                              fontweight: wt500,
-                              color: grey5454,
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                    sizedBoxWT40,
-                    //next
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            Text_Widget(
-                              text: "FOC    : ",
-                              fontSize: font12,
-                              fontweight: wt500,
-                              color: grey5454,
-                            ),
-                            Text_Widget(
-                              text: "01",
-                              fontSize: font12,
-                              fontweight: wt500,
-                              color: black1111,
-                            ),
-                          ],
-                        ),
-                        sizedBoxHT5,
-                        Row(
-                          children: [
-                            Text_Widget(
-                              text: "Credit : ",
-                              fontSize: font12,
-                              fontweight: wt500,
-                              color: grey5454,
-                            ),
-                            Text_Widget(
-                              text: "0 AED",
-                              fontSize: font12,
-                              fontweight: wt500,
-                              color: black1111,
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-
-                    //next
-                    sizedBoxWT40,
-                    //next
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            Text_Widget(
-                              text: "Total    : ",
-                              fontSize: font12,
-                              fontweight: wt500,
-                              color: grey5454,
-                            ),
-                            Text_Widget(
-                              text: "05",
-                              fontSize: font12,
-                              fontweight: wt500,
-                              color: black1111,
-                            ),
-                          ],
-                        ),
-                        sizedBoxHT5,
-                        Row(
-                          children: [
-                            Text_Widget(
-                              text: "Total Amount : ",
-                              fontSize: font12,
-                              fontweight: wt500,
-                              color: grey5454,
-                            ),
-                            Text_Widget(
-                              text: "0 AED",
-                              fontSize: font12,
-                              fontweight: wt500,
-                              color: black1111,
-                            ),
-                          ],
-                        ),
-                        sizedBoxHT5,
-                        Row(
-                          children: [
-                            Text_Widget(
-                              text: "16/12/2024  04:37 PM",
-                              fontSize: font10,
-                              fontweight: wt400,
-                              color: grey5454,
-                            )
-                          ],
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-              //next
-              sizedBoxHT10,
-              Container(
-                padding: EdgeInsets.symmetric(horizontal: 15, vertical: 10),
-                height: height / 8,
-                width: width / 2.6,
-                decoration: BoxDecoration(
-                  color: whiteFFFF,
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: greyE9E9),
-                  boxShadow: [
-                    BoxShadow(
-                      color: black0000.withOpacity(0.1),
-                      spreadRadius: -5,
-                      blurRadius: 8,
-                      offset: Offset(0, 2),
-                    ),
-                  ],
-                ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            Text_Widget(
-                              text: "Sale  : ",
-                              fontSize: font12,
-                              fontweight: wt500,
-                              color: grey5454,
-                            ),
-                            Text_Widget(
-                              text: "04",
-                              fontSize: font12,
-                              fontweight: wt500,
-                              color: black1111,
-                            ),
-                          ],
-                        ),
-                        sizedBoxHT5,
-                        Row(
-                          children: [
-                            Text_Widget(
-                              text: "Type : ",
-                              fontSize: font12,
-                              fontweight: wt500,
-                              color: grey5454,
-                            ),
-                            Text_Widget(
-                              text: "Coupon",
-                              fontSize: font12,
-                              fontweight: wt500,
-                              color: black1111,
-                            ),
-                          ],
-                        ),
-                        sizedBoxHT5,
-                        Row(
-                          children: [
-                            Text_Widget(
-                              text: "Monday",
-                              fontSize: font12,
-                              fontweight: wt500,
-                              color: grey5454,
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                    sizedBoxWT40,
-                    //next
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            Text_Widget(
-                              text: "FOC    : ",
-                              fontSize: font12,
-                              fontweight: wt500,
-                              color: grey5454,
-                            ),
-                            Text_Widget(
-                              text: "01",
-                              fontSize: font12,
-                              fontweight: wt500,
-                              color: black1111,
-                            ),
-                          ],
-                        ),
-                        sizedBoxHT5,
-                        Row(
-                          children: [
-                            Text_Widget(
-                              text: "Credit : ",
-                              fontSize: font12,
-                              fontweight: wt500,
-                              color: grey5454,
-                            ),
-                            Text_Widget(
-                              text: "0 AED",
-                              fontSize: font12,
-                              fontweight: wt500,
-                              color: black1111,
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-
-                    //next
-                    sizedBoxWT40,
-                    //next
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            Text_Widget(
-                              text: "Total    : ",
-                              fontSize: font12,
-                              fontweight: wt500,
-                              color: grey5454,
-                            ),
-                            Text_Widget(
-                              text: "05",
-                              fontSize: font12,
-                              fontweight: wt500,
-                              color: black1111,
-                            ),
-                          ],
-                        ),
-                        sizedBoxHT5,
-                        Row(
-                          children: [
-                            Text_Widget(
-                              text: "Total Amount : ",
-                              fontSize: font12,
-                              fontweight: wt500,
-                              color: grey5454,
-                            ),
-                            Text_Widget(
-                              text: "0 AED",
-                              fontSize: font12,
-                              fontweight: wt500,
-                              color: black1111,
-                            ),
-                          ],
-                        ),
-                        sizedBoxHT5,
-                        Row(
-                          children: [
-                            Text_Widget(
-                              text: "16/12/2024  04:37 PM",
-                              fontSize: font10,
-                              fontweight: wt400,
-                              color: grey5454,
-                            )
-                          ],
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
             ],
           ),
         ),
       ],
     );
   }
+}
+Widget _buildEmptyState() {
+  return Center(
+    child: Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+
+      children: [
+
+        SizedBox(
+          height: 50,
+        ),
+        Icon(Icons.assignment_outlined,
+            size: 40, color: grey5454.withOpacity(0.5)),
+        sizedBoxHT10,
+        Text_Widget(
+          text: "No Consumption history found",
+          fontSize: font14,
+          fontweight: wt500,
+          color: grey5454,
+        ),
+        sizedBoxHT5,
+        Text_Widget(
+          text: "This customer has no consumption history yet",
+          fontSize: font12,
+          fontweight: wt400,
+          color: grey5454.withOpacity(0.7),
+        ),
+      ],
+    ),
+  );
 }

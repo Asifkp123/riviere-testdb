@@ -123,7 +123,7 @@ class CustomerReferral_Screen extends StatelessWidget {
                           onTap: () {
                             mainPro.toggleDismiss();
                             salesExPro.clearPickUpControllers();
-                            salesExPro.getCustomerDetails(item.enquiryId).then((customerDetailsModel) {
+                            salesExPro.getCustomerDetails(item.customerId).then((customerDetailsModel) {
                               if (customerDetailsModel != null) {
                                 callNext(CustomerDetailsScreen(data: customerDetailsModel), context);
                               } else {

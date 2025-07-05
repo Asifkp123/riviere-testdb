@@ -3,6 +3,8 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import '../../../Constants/myColors.dart';
 import '../../../Providers/MainProvider.dart';
+import '../../Customer Care (Web)/Controllers/CustomerCareWebMainProvider.dart';
+import '../../Customer Care (Web)/Controllers/pendingTasksProvider.dart';
 
 class CustomPendingTaskTabs extends StatelessWidget {
   bool pendingTasksFrom;
@@ -20,8 +22,8 @@ class CustomPendingTaskTabs extends StatelessWidget {
     double tabWidth = (screenWidth - 32 - 20) / 3;
     tabWidth = tabWidth.clamp(150.0, 288.0);
 
-    return Consumer<MainProvider>(
-      builder: (context, provider, child) {
+    return Consumer2<MainProvider,PendingTasksProvider>(
+      builder: (context,provider, pendingPro,child) {
         String selectedCategory = provider.selectedPTCategory;
 
         return Row(
@@ -35,7 +37,7 @@ class CustomPendingTaskTabs extends StatelessWidget {
               selectedCategory,
               tabWidth,
               onCategorySelected,
-              provider,
+              provider,'${pendingPro.totalCallBackCount}'
             ),
             const SizedBox(width: 10),
             _buildTab(
@@ -44,7 +46,7 @@ class CustomPendingTaskTabs extends StatelessWidget {
               selectedCategory,
               tabWidth,
               onCategorySelected,
-              provider,
+              provider,'${pendingPro.totalAssignToCallCenterCount}'
             ),
             const SizedBox(width: 10),
             _buildTab(
@@ -53,7 +55,7 @@ class CustomPendingTaskTabs extends StatelessWidget {
               selectedCategory,
               tabWidth,
               onCategorySelected,
-              provider,
+              provider,'${pendingPro.totalCancelledOrdersCount}'
             ),
           ],
         );
@@ -66,7 +68,9 @@ class CustomPendingTaskTabs extends StatelessWidget {
       String selectedCategory,
       double width,
       Function(String) onCategorySelected,
-      MainProvider provider,) {
+      MainProvider provider,
+      String dataCount,
+      ) {
     return GestureDetector(
       onTap: () {
         onCategorySelected(category);
@@ -122,7 +126,13 @@ class CustomPendingTaskTabs extends StatelessWidget {
                     borderRadius: BorderRadius.circular(18),
                     color: selectedCategory == category ? whiteFFFF : whiteEBEB,
                   ),
-                  child: Center(child: const Text("10")),
+                  child: Center(child:Text(dataCount,
+                    style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: wt600,
+                    fontFamily: "Poppins",
+                    color: Colors.black,
+                  ),)),
                 ),
             ],
           ),

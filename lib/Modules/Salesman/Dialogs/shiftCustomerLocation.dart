@@ -77,8 +77,8 @@ void showShiftLocationForSMDialog(BuildContext context,) {
                               return GestureDetector(
                                 onTap: () async {
                                   context.read<CustomerCareWebMainProvider>().selectRegion(index);
-                                  List<String> regionRoutes = await context.read<CustomerCareWebMainProvider>()
-                                      .getRoutesByRegionCC(context, region.regionName);
+                                  // List<String> regionRoutes = await context.read<CustomerCareWebMainProvider>()
+                                  //     .getRoutesByRegionCC(context, region.regionName);
 
                                 },
                                 child: Container(
@@ -527,33 +527,33 @@ String addedByType;
                   ],
                 ),
 
-                Consumer<CustomerdetailscreenProvider>(
+                Consumer<CustomerDetailsProvider>(
                   builder: (context,value,child) {
                     return TextFormField_Widget(
                       title: "Building Name",
                       titleColor: grey5454,
                       controller: value.buildingNameCt,
                       validator: (value) {
-                        // if (value == null || value.isEmpty) {
-                        //   return 'Please enter your Building Name';
-                        // }
-                        // return null;
+                        if (value == null || value.isEmpty) {
+                          return 'Please enter your Building Name';
+                        }
+                        return null;
                       },
                     );
                   }
                 ),
 
-                Consumer<CustomerdetailscreenProvider>(
+                Consumer<CustomerDetailsProvider>(
                     builder: (context,value,child) {
                       return TextFormField_Widget(
                         title: "Building Number",
                         titleColor: grey5454,
                         controller:  value.buildingNumberCt,
                         validator: (value) {
-                          // if (value == null || value.isEmpty) {
-                          //   return 'Please enter Building Number';
-                          // }
-                          // return null;
+                          if (value == null || value.isEmpty) {
+                            return 'Please enter Building Number';
+                          }
+                          return null;
                         },
                       );
                     }
@@ -563,17 +563,17 @@ String addedByType;
                   mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                   children: [
                     Expanded(
-                      child: Consumer<CustomerdetailscreenProvider>(
+                      child: Consumer<CustomerDetailsProvider>(
                           builder: (context,value,child) {
                             return TextFormField2_Widget(
                               title: "Floor",
                               controller: value.floorCt,
                               titleColor: grey5454,
                               validator: (value) {
-                                // if (value == null || value.isEmpty) {
-                                //   return 'Please enter Delivery Day';
-                                // }
-                                // return null;
+                                if (value == null || value.isEmpty) {
+                                  return 'Please enter Floor';
+                                }
+                                return null;
                               },
                             );
                           }
@@ -581,7 +581,7 @@ String addedByType;
                     ),
                     sizedBoxWT5,
                     Expanded(
-                      child: Consumer<CustomerdetailscreenProvider>(
+                      child: Consumer<CustomerDetailsProvider>(
                           builder: (context,value,child) {
                             return TextFormField2_Widget(
                               title: "Room Number",
@@ -600,39 +600,39 @@ String addedByType;
                   ],
                 ),
 
-                Consumer<CustomerdetailscreenProvider>(
+                Consumer<CustomerDetailsProvider>(
                   builder: (context,value,child) {
                     return TextFormField_Widget(
                       title: "Street Name",
                       controller: value.streetNameCt,
                       titleColor: grey5454,
                       validator: (value) {
-                        // if (value == null || value.isEmpty) {
-                        //   return 'Please enter your Landmark';
-                        // }
-                        // return null;
+                        if (value == null || value.isEmpty) {
+                          return 'Please enter your Street Name';
+                        }
+                        return null;
                       },
                     );
                   }
                 ),
-                Consumer<CustomerdetailscreenProvider>(
+                Consumer<CustomerDetailsProvider>(
                   builder: (context,value,child) {
                     return TextFormField_Widget(
                       title: "Road Name",
                       titleColor: grey5454,
                       controller: value.roadNameCt,
                       validator: (value) {
-                        // if (value == null || value.isEmpty) {
-                        //   return 'Please enter your Landmark';
-                        // }
-                        // return null;
+                        if (value == null || value.isEmpty) {
+                          return 'Please enter your Road Name';
+                        }
+                        return null;
                       },
                     );
                   }
                 ),
 
 
-                Consumer<CustomerdetailscreenProvider>(
+                Consumer<CustomerDetailsProvider>(
                   builder: (context,value,child) {
                     return TextFormField_Widget(
                       title: "Remarks",
@@ -664,14 +664,14 @@ String addedByType;
                       width: 10,
                     ),
                     Expanded(
-                      child: Consumer<CustomerdetailscreenProvider>(
+                      child: Consumer<CustomerDetailsProvider>(
                         builder: (context,customerProvider,child) {
                           return PrimaryButton_Widget(
                             text: 'Submit',
                             onPressed: () {
                               if (_formKey.currentState!.validate()) {
                                 String requestId = DateTime.now().millisecondsSinceEpoch.toString();
-                                print('customerId'+customerId);
+                                print('customerId$customerId');
                                 customerProvider.submitShiftLocation(context, requestId,customerId,regionId,addedById,addedByPhone,addedByType,addedByName);
                                 back(context);
                               }
@@ -683,7 +683,8 @@ String addedByType;
                       ),
                     )
                   ],
-                )
+                ),
+                sizedBoxHT10,
               ],
             ),
           ),

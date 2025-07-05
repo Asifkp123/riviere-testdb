@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:riviere/Modules/store%20manager%20(Web)/views/NotificationsScreen/NotificationsScreen.dart';
 
 class SidebarItem extends StatelessWidget {
   final String selectedicon;
@@ -6,6 +7,8 @@ class SidebarItem extends StatelessWidget {
   final String label;
   final bool selected;
   final VoidCallback onTap;
+  final double? iconSize;
+  bool showTrailsIcon ;
 
   SidebarItem({
     required this.label,
@@ -13,6 +16,8 @@ class SidebarItem extends StatelessWidget {
     required this.onTap,
     required this.selectedicon,
     required this.unselectedicon,
+     this. iconSize,
+     this. showTrailsIcon=false
   });
 
   @override
@@ -33,11 +38,19 @@ class SidebarItem extends StatelessWidget {
           //         bottomRight: Radius.circular(30))
           //     : BorderRadius.zero,
         ),
-        child: ListTile(
-          leading: Image.asset(
-            selected ? selectedicon : unselectedicon,
-            scale: 3.5,
-          ),
+
+    child: ListTile(
+      trailing:showTrailsIcon? NotificationBadgeStoreManager():SizedBox(),
+    leading: iconSize != null
+    ? Image.asset(
+    selected ? selectedicon : unselectedicon,
+    height: iconSize,
+    width: iconSize,
+    )
+        : Image.asset(
+    selected ? selectedicon : unselectedicon,
+    scale: 3.5, // fallback scale
+    ),
           title: Text(
             label,
             style: TextStyle(
