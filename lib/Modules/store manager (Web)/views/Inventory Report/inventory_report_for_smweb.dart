@@ -26,7 +26,7 @@ class InventoryReportForSMWeb extends StatelessWidget {
     'Date',
     'Time',
     'Particulars',
-    'Products',
+    // 'Products',
     'Inventory In',
     'Inventory Out',
     'Balance'
@@ -926,7 +926,9 @@ class InventoryReportForSMWeb extends StatelessWidget {
                                   onTap: () {
                                     final value = Provider.of<StoreManagerWebProvider>(context, listen: false);
                                     value.clearDateFiltersCurrentReportInventoryIn();
+                                    value.clearDateFiltersCurrentReportInventoryOut();
                                     value.clearDropdownSelection();
+
 
                                     switch (index) {
                                       case 0: // All
@@ -1025,7 +1027,7 @@ class InventoryReportForSMWeb extends StatelessWidget {
                         children: [
                           Row(
                             children: [
-                              if (filterProvider.selectedFilter == 'Route' || filterProvider.selectedFilter == 'SalesExecutive') ...[
+                              if (filterProvider.selectedFilter == 'Route') ...[
                                 SizedBox(
                                   width: 164,
                                   child: RouteSelectionWidget(width: 800),
@@ -1058,13 +1060,33 @@ class InventoryReportForSMWeb extends StatelessWidget {
                                 ),
                               sizedBoxWT10,
 
-                              // Reset button - always show
                               InkWell(
                                 onTap: () {
-                                  // Your existing reset logic here
                                   final productProvider = Provider.of<StoreManagerWebProvider>(context, listen: false);
                                   final dateProvider = Provider.of<StoreManagerWebProvider>(context, listen: false);
-                                  // ... rest of your reset code
+                                  dateProvider.clearDateFiltersCurrentReportInventoryIn();
+                                  dateProvider.clearDateFiltersCurrentReportInventoryOut();
+                                  dateProvider.clearDateFiltersCurrentReportRoute();
+                                  dateProvider.clearDateFiltersCurrentReportWareHouse();
+                                  dateProvider.clearAllTransferDateFilters();
+                                  dateProvider.clearDateFiltersExecutiveReport();
+                                  productProvider.clearDropdownSelection();
+
+                                  productProvider.selectType('');
+                                  productProvider.routeController?.clear();
+
+                                  productProvider.setSelectedFilter('All');
+                                  productProvider.getInventoryInOutReports("Inventory In");
+                                  productProvider.getInventoryInOutReports("Out");
+                                  productProvider.getRouteTransferReports();
+                                  productProvider.getExecutiveTransferReports();
+                                  productProvider.getWareHouseTransferReports();
+                                  productProvider. allStoreTransferList.clear();
+                                  productProvider. allRows.clear();
+                                  productProvider. calculateTotalPages();
+                                  productProvider.fetchAllStoreTransferReport();
+                                  productProvider.applyAllFilters();
+
                                 },
                                 child: Container(
                                   width: 50,
@@ -1161,7 +1183,7 @@ class InventoryReportForSMWeb extends StatelessWidget {
         DateTime initialDate;
         DateTime finalDate;
         DateTime firstDate = DateTime(2000);
-        DateTime lastDate = DateTime.now(); // Restrict to today or earlier
+        DateTime lastDate = DateTime.now();
 
         print(productProvider.selectedFilter+' KFJERFERKF ');
         // Handle initialDate based on the currently selected filter
@@ -1203,8 +1225,6 @@ class InventoryReportForSMWeb extends StatelessWidget {
         else {
           initialDate = DateTime.now();
         }
-
-        // Adjust firstDate for "To Date" to be at least the "From Date"
         if (!isFromDate) {
           DateTime? fromDate;
           if (productProvider.selectedFilter == "SalesExecutive") {
@@ -1220,11 +1240,11 @@ class InventoryReportForSMWeb extends StatelessWidget {
           }
 
           if (fromDate != null) {
-            firstDate = fromDate; // "To Date" cannot be earlier than "From Date"
+            firstDate = fromDate;
           }
         }
 
-        // Ensure initialDate is within the valid range
+
         if (initialDate.isAfter(lastDate)) {
           initialDate = lastDate;
         }
@@ -1240,13 +1260,11 @@ class InventoryReportForSMWeb extends StatelessWidget {
         );
 
         if (selectedDate != null) {
-          // Update the appropriate date based on the selected filter
           if (productProvider.selectedFilter == "SalesExecutive") {
             if (isFromDate) {
               dateProvider.setFromDateExecutiveReport(selectedDate);
             } else {
               dateProvider.setToDateExecutiveReport(selectedDate);
-
               if (dateProvider.fromDateExecutiveReport != null &&
                   dateProvider.toDateExecutiveReport != null) {
                 await dateProvider.getExecutiveTransferReports(
@@ -1256,7 +1274,7 @@ class InventoryReportForSMWeb extends StatelessWidget {
                 );
               }
             }
-          } else if (productProvider.selectedFilter == "Warehouse") {
+        } else if (productProvider.selectedFilter == "Warehouse") {
             if (isFromDate) {
               dateProvider.setFromDateCurrentReportWareHouse(selectedDate);
             } else {
@@ -1313,6 +1331,15 @@ class InventoryReportForSMWeb extends StatelessWidget {
               }
             } else {
               dateProvider.setToDateCurrentReportInventoryOut(selectedDate);
+              if (dateProvider.fromDateCurrentReportInventoryOut != null &&
+                  dateProvider.toDateCurrentReportInventoryOut != null) {
+                await dateProvider.getInventoryInOutReports(
+                  'OUT',
+                  productId: dateProvider.selectedProductInventoryOut,
+                  fromDate: dateProvider.fromDateCurrentReportInventoryOut,
+                  toDate: dateProvider.toDateCurrentReportInventoryOut,
+                );
+              }
             }
           } else if (productProvider.selectedFilter == "All") {
             if (isFromDate) {
@@ -1411,6 +1438,273 @@ class InventoryReportForSMWeb extends StatelessWidget {
     );
   }
 
+
+  // Widget _buildDateFieldCurrentReport(String label, bool isFromDate, BuildContext context) {
+  //   return GestureDetector(
+  //     onTap: () async {
+  //       final dateProvider = Provider.of<StoreManagerWebProvider>(context, listen: false);
+  //       final productProvider = Provider.of<StoreManagerWebProvider>(context, listen: false);
+  //
+  //       DateTime initialDate;
+  //       DateTime finalDate;
+  //       DateTime firstDate = DateTime(2000);
+  //       DateTime lastDate = DateTime.now();
+  //
+  //       print(productProvider.selectedFilter+' KFJERFERKF ');
+  //
+  //       // Handle initialDate based on the currently selected filter
+  //       if (productProvider.selectedFilter == "SalesExecutive") {
+  //         if (isFromDate) {
+  //           initialDate = dateProvider.fromDateExecutiveReport ?? DateTime.now();
+  //         } else {
+  //           initialDate = dateProvider.toDateExecutiveReport ?? DateTime.now();
+  //         }
+  //       }
+  //       else if (productProvider.selectedFilter == "Warehouse") {
+  //         if (isFromDate) {
+  //           initialDate = dateProvider.fromDateCurrentReportWareHouse ?? DateTime.now();
+  //         } else {
+  //           initialDate = dateProvider.toDateCurrentReportWareHouse ?? DateTime.now();
+  //         }
+  //       }
+  //       else if (productProvider.selectedFilter == "Route") {
+  //         if (isFromDate) {
+  //           initialDate = dateProvider.fromDateCurrentReportRoute ?? DateTime.now();
+  //         } else {
+  //           initialDate = dateProvider.toDateCurrentReportRoute ?? DateTime.now();
+  //         }
+  //       }
+  //       else if (productProvider.selectedFilter == "Inventory In") {
+  //         if (isFromDate) {
+  //           initialDate = dateProvider.fromDateCurrentReportInventoryIn ?? DateTime.now();
+  //         } else {
+  //           initialDate = dateProvider.toDateCurrentReportInventoryIn ?? DateTime.now();
+  //         }
+  //       }
+  //       else if (productProvider.selectedFilter == "Inventory Out") {
+  //         if (isFromDate) {
+  //           initialDate = dateProvider.fromDateCurrentReportInventoryOut ?? DateTime.now();
+  //         } else {
+  //           initialDate = dateProvider.toDateCurrentReportInventoryOut ?? DateTime.now();
+  //         }
+  //       }
+  //       else {
+  //         initialDate = DateTime.now();
+  //       }
+  //
+  //       if (!isFromDate) {
+  //         DateTime? fromDate;
+  //         if (productProvider.selectedFilter == "SalesExecutive") {
+  //           fromDate = dateProvider.fromDateExecutiveReport;
+  //         } else if (productProvider.selectedFilter == "Warehouse") {
+  //           fromDate = dateProvider.fromDateCurrentReportWareHouse;
+  //         } else if (productProvider.selectedFilter == "Route") {
+  //           fromDate = dateProvider.fromDateCurrentReportRoute;
+  //         } else if (productProvider.selectedFilter == "Inventory In") {
+  //           fromDate = dateProvider.fromDateCurrentReportInventoryIn;
+  //         } else if (productProvider.selectedFilter == "Inventory Out") {
+  //           fromDate = dateProvider.fromDateCurrentReportInventoryOut;
+  //         }
+  //
+  //         if (fromDate != null) {
+  //           firstDate = fromDate;
+  //         }
+  //       }
+  //
+  //       if (initialDate.isAfter(lastDate)) {
+  //         initialDate = lastDate;
+  //       }
+  //       if (initialDate.isBefore(firstDate)) {
+  //         initialDate = firstDate;
+  //       }
+  //
+  //       DateTime? selectedDate = await showDatePicker(
+  //         context: context,
+  //         initialDate: initialDate,
+  //         firstDate: firstDate,
+  //         lastDate: lastDate,
+  //       );
+  //
+  //       if (selectedDate != null) {
+  //         if (productProvider.selectedFilter == "SalesExecutive") {
+  //           if (isFromDate) {
+  //             dateProvider.setFromDateExecutiveReport(selectedDate);
+  //           } else {
+  //             dateProvider.setToDateExecutiveReport(selectedDate);
+  //           }
+  //
+  //           // API call for Executive - ഇവിടെയാണ് fix
+  //           if (dateProvider.fromDateExecutiveReport != null &&
+  //               dateProvider.toDateExecutiveReport != null) {
+  //             print('Calling Executive API with dates: ${dateProvider.fromDateExecutiveReport} to ${dateProvider.toDateExecutiveReport}');
+  //             await dateProvider.getExecutiveTransferReports(
+  //               productId: dateProvider.selectedSalesExecutiveProduct,
+  //               fromDate: dateProvider.fromDateExecutiveReport,
+  //               toDate: dateProvider.toDateExecutiveReport,
+  //             );
+  //           }
+  //         } else if (productProvider.selectedFilter == "Warehouse") {
+  //           if (isFromDate) {
+  //             dateProvider.setFromDateCurrentReportWareHouse(selectedDate);
+  //           } else {
+  //             dateProvider.setToDateCurrentReportWareHouse(selectedDate);
+  //           }
+  //
+  //           // API call for Warehouse - both dates selected ആയാൽ
+  //           if (dateProvider.fromDateCurrentReportWareHouse != null &&
+  //               dateProvider.toDateCurrentReportWareHouse != null) {
+  //             await dateProvider.getWareHouseTransferReports(
+  //               productId: dateProvider.selectedWarehouseProduct,
+  //               fromDate: dateProvider.fromDateCurrentReportWareHouse,
+  //               toDate: dateProvider.toDateCurrentReportWareHouse,
+  //             );
+  //           }
+  //         } else if (productProvider.selectedFilter == "Route") {
+  //           if (isFromDate) {
+  //             dateProvider.setFromDateCurrentReportRoute(selectedDate);
+  //           } else {
+  //             dateProvider.setToDateCurrentReportRoute(selectedDate);
+  //           }
+  //
+  //           // API call for Route - both dates selected ആയാൽ
+  //           if (dateProvider.fromDateCurrentReportRoute != null &&
+  //               dateProvider.toDateCurrentReportRoute != null) {
+  //             await dateProvider.getRouteTransferReports(
+  //               productId: dateProvider.selectedRouteProduct,
+  //               fromDate: dateProvider.fromDateCurrentReportRoute,
+  //               toDate: dateProvider.toDateCurrentReportRoute,
+  //             );
+  //           }
+  //         } else if (productProvider.selectedFilter == "Inventory In") {
+  //           if (isFromDate) {
+  //             dateProvider.setFromDateCurrentReport(selectedDate);
+  //           } else {
+  //             dateProvider.setToDateCurrentReportInventoryIn(selectedDate);
+  //           }
+  //
+  //           // API call for Inventory In - both dates selected ആയാൽ
+  //           if (dateProvider.fromDateCurrentReportInventoryIn != null &&
+  //               dateProvider.toDateCurrentReportInventoryIn != null) {
+  //             await dateProvider.getInventoryInOutReports(
+  //               'Inventory In',
+  //               productId: dateProvider.selectedProductInventoryIn,
+  //               fromDate: dateProvider.fromDateCurrentReportInventoryIn,
+  //               toDate: dateProvider.toDateCurrentReportInventoryIn,
+  //             );
+  //           }
+  //         } else if (productProvider.selectedFilter == "Inventory Out") {
+  //           if (isFromDate) {
+  //             dateProvider.setFromDateCurrentReportInventoryOut(selectedDate);
+  //           } else {
+  //             dateProvider.setToDateCurrentReportInventoryOut(selectedDate);
+  //           }
+  //
+  //           // API call for Inventory Out - both dates selected ആയാൽ
+  //           if (dateProvider.fromDateCurrentReportInventoryOut != null &&
+  //               dateProvider.toDateCurrentReportInventoryOut != null) {
+  //             await dateProvider.getInventoryInOutReports(
+  //               'OUT',
+  //               productId: dateProvider.selectedProductInventoryOut,
+  //               fromDate: dateProvider.fromDateCurrentReportInventoryOut,
+  //               toDate: dateProvider.toDateCurrentReportInventoryOut,
+  //             );
+  //           }
+  //         } else if (productProvider.selectedFilter == "All") {
+  //           if (isFromDate) {
+  //             dateProvider.setAllTransferFromDate(selectedDate);
+  //           } else {
+  //             dateProvider.setAllTransferToDate(selectedDate);
+  //           }
+  //         }
+  //
+  //         // Apply filters
+  //         if (productProvider.selectedFilter == "SalesExecutive") {
+  //           if (dateProvider.fromDateExecutiveReport != null && dateProvider.toDateExecutiveReport != null) {
+  //             dateProvider.applyExecutiveReportFilters();
+  //           }
+  //         } else if (productProvider.selectedFilter == "Route") {
+  //           if (dateProvider.fromDateCurrentReportRoute != null && dateProvider.toDateCurrentReportRoute != null) {
+  //             dateProvider.applyRouteReportFilters();
+  //           }
+  //         } else {
+  //           dateProvider.applyAllFilters();
+  //         }
+  //       }
+  //     },
+  //     child: Consumer<StoreManagerWebProvider>(
+  //       builder: (context, dateProvider, child) {
+  //         String displayText = label;
+  //         final dateFormatter = DateFormat('dd/MM/yyyy');
+  //         final productProvider = Provider.of<StoreManagerWebProvider>(context, listen: false);
+  //
+  //         // Display the appropriate date based on the selected filter
+  //         if (productProvider.selectedFilter == "SalesExecutive") {
+  //           if (isFromDate && dateProvider.fromDateExecutiveReport != null) {
+  //             displayText = dateFormatter.format(dateProvider.fromDateExecutiveReport!);
+  //           } else if (!isFromDate && dateProvider.toDateExecutiveReport != null) {
+  //             displayText = dateFormatter.format(dateProvider.toDateExecutiveReport!);
+  //           }
+  //         } else if (productProvider.selectedFilter == "Warehouse") {
+  //           if (isFromDate && dateProvider.fromDateCurrentReportWareHouse != null) {
+  //             displayText = dateFormatter.format(dateProvider.fromDateCurrentReportWareHouse!);
+  //           } else if (!isFromDate && dateProvider.toDateCurrentReportWareHouse != null) {
+  //             displayText = dateFormatter.format(dateProvider.toDateCurrentReportWareHouse!);
+  //           }
+  //         } else if (productProvider.selectedFilter == "Route") {
+  //           if (isFromDate && dateProvider.fromDateCurrentReportRoute != null) {
+  //             displayText = dateFormatter.format(dateProvider.fromDateCurrentReportRoute!);
+  //           } else if (!isFromDate && dateProvider.toDateCurrentReportRoute != null) {
+  //             displayText = dateFormatter.format(dateProvider.toDateCurrentReportRoute!);
+  //           }
+  //         } else if (productProvider.selectedFilter == "Inventory In") {
+  //           if (isFromDate && dateProvider.fromDateCurrentReportInventoryIn != null) {
+  //             displayText = dateFormatter.format(dateProvider.fromDateCurrentReportInventoryIn!);
+  //           } else if (!isFromDate && dateProvider.toDateCurrentReportInventoryIn != null) {
+  //             displayText = dateFormatter.format(dateProvider.toDateCurrentReportInventoryIn!);
+  //           }
+  //         } else if (productProvider.selectedFilter == "Inventory Out") {
+  //           if (isFromDate && dateProvider.fromDateCurrentReportInventoryOut != null) {
+  //             displayText = dateFormatter.format(dateProvider.fromDateCurrentReportInventoryOut!);
+  //           } else if (!isFromDate && dateProvider.toDateCurrentReportInventoryOut != null) {
+  //             displayText = dateFormatter.format(dateProvider.toDateCurrentReportInventoryOut!);
+  //           }
+  //         } else if (productProvider.selectedFilter == "All") {
+  //           if (isFromDate && dateProvider.transferAlReporFromDate != null) {
+  //             displayText = dateFormatter.format(dateProvider.transferAlReporFromDate!);
+  //           } else if (!isFromDate && dateProvider.transferAlReporToDate != null) {
+  //             displayText = dateFormatter.format(dateProvider.transferAlReporToDate!);
+  //           }
+  //         }
+  //
+  //         return Container(
+  //           decoration: BoxDecoration(
+  //             border: Border.all(color: Colors.grey.shade300),
+  //             borderRadius: BorderRadius.circular(8),
+  //           ),
+  //           child: Stack(
+  //             children: [
+  //               Padding(
+  //                 padding: const EdgeInsets.fromLTRB(40, 12, 12, 12),
+  //                 child: Text(
+  //                   displayText,
+  //                   style: TextStyle(
+  //                     color: Colors.grey.shade600,
+  //                     fontSize: 14,
+  //                   ),
+  //                 ),
+  //               ),
+  //               const Positioned(
+  //                 left: 12,
+  //                 top: 12,
+  //                 child: Icon(Icons.calendar_month_outlined, size: 20, color: Colors.black),
+  //               ),
+  //             ],
+  //           ),
+  //         );
+  //       },
+  //     ),
+  //   );
+  // }
 
 
 
