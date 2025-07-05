@@ -104,7 +104,6 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Providers/MainProvider.dart';
 
 import '../Modules/Salesman/controllers/salesManProvider.dart';
-
 class CustomerUnavailableWidget extends StatelessWidget {
   const CustomerUnavailableWidget({super.key});
 
@@ -159,27 +158,37 @@ class CustomerUnavailableWidget extends StatelessWidget {
   }
 
   Widget _buildRadioRow(BuildContext context, String text, String value, double height, double width) {
-    return Consumer<SalesManProvider>(
-      builder: (context, provider, child) {
-        return Row(
-          children: [
-            Transform.scale(
-              scale: 1.1,
-              child: Radio<String>(
-                value: value,
-                groupValue: provider.unAvailableReason,
-                onChanged: (selected) {
-                  provider.selectedUnavailableReason(selected!);
-                },
-              ),
-            ),
-            Text(
-              text,
-              style: TextStyle(color: Colors.black, fontSize: 12, fontWeight: FontWeight.w400),
-            ),
-          ],
-        );
+    return InkWell(
+      onTap: () {
+        context.read<SalesManProvider>().selectedUnavailableReason(value); // Update provider on tap
       },
+      child: Selector<SalesManProvider, String?>(
+        selector: (_, provider) => provider.unAvailableReason,
+        builder: (context, unAvailableReason, child) {
+          return Row(
+            children: [
+              Transform.scale(
+                scale: 1.1,
+                child: Radio<String>(
+                  value: value,
+                  groupValue: unAvailableReason,
+                  onChanged: (selected) {
+                    context.read<SalesManProvider>().selectedUnavailableReason(selected!); // Update provider
+                  },
+                ),
+              ),
+              Text(
+                text,
+                style: const TextStyle(
+                  color: Colors.black,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w400,
+                ),
+              ),
+            ],
+          );
+        },
+      ),
     );
   }
 

@@ -769,7 +769,9 @@ class ExistingCustomer_Details extends StatelessWidget {
                                   onTap: () {
                                     value.setSelectedIndex();
                                     value.cleardata();
-
+                                    value.fetchRoutes(context,value.regionList.first.regionName);
+                                    value. fetchFiveGallonBottlePrice(value.regionList.first.regionName);
+                                    value. fetchBottlePriceCalculation("0");
                                     callNext(
                                         const NewConnectionScreen(), context);
                                   },

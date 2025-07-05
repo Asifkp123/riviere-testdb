@@ -169,23 +169,26 @@ class CustomerCardWidget extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.end,
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text_Widget(
-                                  text: enquiry.customerPhone,
-                                  fontSize: font13,
-                                  color: grey5A5A,
-                                ),
-                                enquiry.enquiryStatus=="SALE"
-                                    ? Text_Widget(
-                                        // text: 'dummy',
-                                        text: enquiry.customerId,
-                                        fontSize: font13,
-                                        color: grey5A5A,
-                                      )
-                                    : const SizedBox(),
-                              ],
+                            Flexible(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text_Widget(
+                                    text: enquiry.customerPhone,
+                                    fontSize: font13,
+                                    color: grey5A5A,
+                                    textOverflow: TextOverflow.ellipsis, // Truncate with ellipsis if too long
+                                  ),
+                                  enquiry.enquiryStatus == "SALE"
+                                      ? Text_Widget(
+                                    text: enquiry.customerId,
+                                    fontSize: font13,
+                                    color: grey5A5A,
+                                    textOverflow: TextOverflow.ellipsis, // Truncate with ellipsis
+                                  )
+                                      : const SizedBox(),
+                                ],
+                              ),
                             ),
                             Column(
                               children: [

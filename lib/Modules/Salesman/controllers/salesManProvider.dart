@@ -75,34 +75,48 @@ class SalesManProvider extends ChangeNotifier{
     buildingNameSearchCt.clear();
     notifyListeners();
   }
-  searchCustomerOrBuildings(String searchQuery){
-    filterSalesBuildingsData = salesBuildingsData?.searchEnquiries(searchQuery);
-    if(filterSalesBuildingsData!.buildings.isNotEmpty){
-      if (filterSalesBuildingsData == null || filterSalesBuildingsData!.buildings.isEmpty) return;
-      final updatedBuildings = filterSalesBuildingsData!.buildings.map((key, building) {
-        final updatedFloors = building.floors.map((floorKey, floor) {
-          return MapEntry(floorKey, floor.copyWith(floorExpanded: true));
-        });
-        return MapEntry(key, building.copyWith(
-            isExpanded: true,
-            floors: updatedFloors
-        ));
-      });
-      filterSalesBuildingsData = filterSalesBuildingsData!.copyWith(buildings: updatedBuildings);
-    }else{
-      final updatedBuildings = filterSalesBuildingsData!.buildings.map((key, building) {
-        final updatedFloors = building.floors.map((floorKey, floor) {
-          return MapEntry(floorKey, floor.copyWith(floorExpanded: false));
-        });
-        return MapEntry(key, building.copyWith(
-            isExpanded: false,
-            floors: updatedFloors
-        ));
-      });
-      filterSalesBuildingsData = filterSalesBuildingsData!.copyWith(buildings: updatedBuildings);
-    }
-    notifyListeners();
-  }
+   final TextEditingController _searchController = TextEditingController();
+   TextEditingController get searchController => _searchController;
+   Timer? _debounce;
+   String? searchQuery;
+
+
+   void searchCustomerOrBuildings(String searchQuery) {
+     _debounce?.cancel();
+     _debounce = Timer(const Duration(milliseconds: 200), () {
+       final newQuery = searchQuery.toLowerCase().trim();
+       if (this.searchQuery == newQuery) return; // Skip redundant updates
+       this.searchQuery = newQuery;
+
+       filterSalesBuildingsData = salesBuildingsData?.searchEnquiries(newQuery);
+       if (filterSalesBuildingsData == null || filterSalesBuildingsData!.buildings.isEmpty) {
+         filterSalesBuildingsData = salesBuildingsData?.copyWith(buildings: {});
+         notifyListeners();
+         return;
+       }
+
+       // Only update expanded states if query is non-empty
+       final updatedBuildings = filterSalesBuildingsData!.buildings.map((key, building) {
+         final updatedFloors = building.floors.map((floorKey, floor) {
+           return MapEntry(floorKey, floor.copyWith(floorExpanded: newQuery.isNotEmpty));
+         });
+         return MapEntry(key, building.copyWith(
+           isExpanded: newQuery.isNotEmpty,
+           floors: updatedFloors,
+         ));
+       });
+       filterSalesBuildingsData = filterSalesBuildingsData!.copyWith(buildings: updatedBuildings);
+
+       notifyListeners();
+     });
+   }
+
+   @override
+   void dispose() {
+     _debounce?.cancel();
+     _searchController.dispose();
+     super.dispose();
+   }
 
    bool isBuildingExpanded(String buildingName) {
     return filterSalesBuildingsData?.buildings[buildingName]?.isExpanded ?? false;
@@ -347,19 +361,38 @@ notifyListeners();
      final difference = currentDate.difference(lastServiceDate).inDays;
      return difference > 42; // More than 4 weeks
    }
+   String? _cachedSection;
+
+   String? get section => _cachedSection;
 
    Future<String?> salesmanSection() async {
-  SharedPreferences prefs = await SharedPreferences.getInstance();
-  String? section = prefs.getString('section');
-  String? result = section?.replaceFirst('Section ', '');
-return result;
-}
-setSalesmanSection(String value) async {
-  SharedPreferences prefs = await SharedPreferences.getInstance();
-  prefs.setString('section', value);
-  notifyListeners();
-}
+     SharedPreferences prefs = await SharedPreferences.getInstance();
+     String? section = prefs.getString('section');
+     String? result = section?.replaceFirst('Section ', '');
+     _cachedSection = result; // Cache the result
+     notifyListeners(); // Notify listeners to update UI if needed
+     return result;
+   }
 
+   Future<void> setSalesmanSection(String value) async {
+     SharedPreferences prefs = await SharedPreferences.getInstance();
+     await prefs.setString('section', value);
+     _cachedSection = value.replaceFirst('Section ', ''); // Update cache
+     notifyListeners(); // Notify listeners to update UI
+   }
+
+   // Optional: Method to initialize or refresh the section
+   Future<void> initializeSection() async {
+     if (_cachedSection == null) {
+       await salesmanSection();
+     }
+   }
+
+   // Clear cache if needed
+   void clearCachedSection() {
+     _cachedSection = null;
+     notifyListeners();
+   }
    bool isBuildingLoad = false;
   int buildingCustomersCount=0;
   Future<void> fetchPendingSaleBuildings (var startDate,var endDate,String routeNumber,String section) async {
@@ -618,7 +651,7 @@ updateHomeDate(String formattedDate,DateTime dateTime){
   notifyListeners();
 }
 
-  TextEditingController searchController = TextEditingController();
+
   // Future<CustomerDetailsModel?> searchPhoneOrCustomerIdForDetails(String route,String regionId,String query) async {
   //   print("jnfjffnfnjfnfjfnfjn : "+route);
   //   print("regionId : "+regionId);
@@ -1844,7 +1877,7 @@ notifyAgreementPdf(bool value){
      if(dsrSaleCount>0){
        salesMap.addAll({
          "DSR_BOTTLES": showDSRSaleCount+extraFiveGallonFacilityQty+extraFiveGallonDepositQty,
-         "FILLED_FIVE_GALLON_BOTTLE": showDSRSaleCount+extraFiveGallonFacilityQty+extraFiveGallonDepositQty,
+         "FILLED_FIVE_GALLON_BOTTLE": dsrSaleCount+extraFiveGallonFacilityQty+extraFiveGallonDepositQty,
        });
 
      }else{
@@ -2202,6 +2235,7 @@ notifyAgreementPdf(bool value){
        "BUILDING_ID": customerData.buildingId,
        "LANDMARK": customerData.landMark,
        "REGION": customerData.region,
+       "REGION_ID": customerData.regionId,
        "ROUTE_NUMBER": customerData.route,
        "FLOOR": customerData.floor,
        "ROOM_NUMBER": customerData.roomNumber,
@@ -3236,54 +3270,115 @@ List<InformationModelForSalesman>informationListForSaleMan=[];
      return true;
    }
 
-   Future<void> decrementInStocks(String routeId) async {
+   Future<void> decrementInStocks(String routeId,String regionId,String routeNumber) async {
      print("routeNumber 2222  : $routeId");
+     final now = DateTime.now();
+     final startOfToday = DateTime(now.year, now.month, now.day);
+     final startOfTomorrow = startOfToday.add(const Duration(days: 1));
      try {
        var selectedProducts = petBottlesWithTissueList
            .where((e) => e.isSelected && e.salesCount > 0)
            .toList();
 
        if (dsrSaleCount > 0) {
+         var fiveGallonQuery  = await db.collection('BILLS').where('REGION_ID',isEqualTo: regionId)
+             .where('ROUTE_NUMBER',isEqualTo: routeNumber).
+         where('ADDED_BY_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+         .where('ADDED_BY_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow)).
+       aggregate(sum('FILLED_FIVE_GALLON_BOTTLE'))
+            .get();
+         var fiveGallonInstockQuery = await FirebaseFirestore.instance
+             .collection('STOCKS')
+             .doc(routeId)
+             .get();
 
-         await db
+         int filledStock = fiveGallonInstockQuery.data()?['TOTAL_FILLED_STOCK'] ?? 0;
+        int   fiveGallonBottleCount = fiveGallonQuery.getSum('FILLED_FIVE_GALLON_BOTTLE')?.toInt() ?? 0;
+         int updatefivegallonbottlestock=0;
+         updatefivegallonbottlestock =filledStock-fiveGallonBottleCount;
+
+
+        print("Five gallon count: $updatefivegallonbottlestock");
+        print("Five gallon instock: $filledStock");
+        print("Five gallon filllcount: $fiveGallonBottleCount");
+        print("Route id: $routeId");
+
+        notifyListeners();
+
+        await db
              .collection("STOCKS")
              .doc(routeId)
              .collection("PRODUCTS")
              .doc('1747818474929')
              .set({
-           "STOCK": FieldValue.increment(-dsrSaleCount),
+           "STOCK": updatefivegallonbottlestock,
          }, SetOptions(merge: true));
          await db
              .collection("STOCKS")
              .doc(routeId).set({
-           "FILLED_FIVE_GALLON_BOTTLE_STOCK": FieldValue.increment(-dsrSaleCount),
+           "FILLED_FIVE_GALLON_BOTTLE_STOCK":updatefivegallonbottlestock,
          }, SetOptions(merge: true));
        }
 
        if (dsrReturnCount > 0) {
+         var returnBottlequery  =  await db.collection('BILLS')
+             .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+             .where('ADDED_BY_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow)).
+         where('REGION_ID',isEqualTo: regionId).where('ROUTE_NUMBER',isEqualTo: routeNumber) .aggregate(sum('RETURN_BOTTLES'))
+             .get();
+
+         int   returnBottleCount = returnBottlequery.getSum('RETURN_BOTTLES')?.toInt() ?? 0;
+         // int returnStock = returnBottlestockQuery.data()?['EMPTY_FIVE_GALLON_BOTTLE_STOCK'] ?? 0;
+         // int updatereturnstock=returnStock-returnBottleCount;
+         print("Return bottle count: $returnBottleCount");
+         notifyListeners();
          await db
              .collection("STOCKS")
              .doc(routeId)
              .collection("PRODUCTS")
              .doc('1747818651623')
              .set({
-           "STOCK": FieldValue.increment(dsrReturnCount),
+           "STOCK": returnBottleCount,
          }, SetOptions(merge: true));
          await db
              .collection("STOCKS")
              .doc(routeId).set({
-           "EMPTY_FIVE_GALLON_BOTTLE_STOCK": FieldValue.increment(dsrReturnCount),
+           "EMPTY_FIVE_GALLON_BOTTLE_STOCK": returnBottleCount,
          }, SetOptions(merge: true));
        }
 
        for (var product in selectedProducts) {
+         int totalQuantity = 0;
+
+         final querySnapshot = await db
+             .collection('BILLS')
+             .where('REGION_ID', isEqualTo: regionId)
+             .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+             .where('ADDED_BY_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow))
+             .where('ROUTE_NUMBER', isEqualTo: routeNumber)
+             .get();
+
+         for (var doc in querySnapshot.docs) {
+           final products = doc.data()['PRODUCTS'] as Map<String, dynamic>?;
+
+           if (products != null) {
+             for (var entry in products.entries) {
+               final productData = entry.value as Map<String, dynamic>;
+               if (productData['PRODUCT_ID'] == product.productId) {
+                 totalQuantity += (productData['QUANTITY'] ?? 0) as int;
+               }
+             }
+           }
+         }
+
+         print('Total quantity for ${product.productId}: $totalQuantity');
          await db
              .collection("STOCKS")
              .doc(routeId)
              .collection("PRODUCTS")
              .doc(product.productId)
              .set({
-           "STOCK": FieldValue.increment(-product.salesCount),
+           "STOCK": totalQuantity,
          }, SetOptions(merge: true));
        }
      } catch (e) {
@@ -3294,7 +3389,7 @@ List<InformationModelForSalesman>informationListForSaleMan=[];
 
 
    loopBuildingSection() async {
-     print("eneterd to collection");
+     print("entered to collection");
      final query = await db.collection("CUSTOMERS").get();
 
      if (query.docs.isNotEmpty) {
@@ -3302,7 +3397,7 @@ List<InformationModelForSalesman>informationListForSaleMan=[];
        for (var element in query.docs) {
 Map<dynamic,dynamic>map=element.data();
 
-newMap["BUILDING_ID"]= map["BUILDING_ID"]??"";
+     newMap["BUILDING_ID"]= map["BUILDING_ID"]??"";
      newMap["REGION"]= map["REGION"]??"";
      newMap["REGION_ID"]= map["REGION_ID"]??"";
      newMap["ROUTE"]= map["ROUTE_NUMBER"]??"";

@@ -132,106 +132,47 @@ class CustomerCanceledWidget extends StatelessWidget {
       padding: const EdgeInsets.only(left: 16, right: 16),
       child: Column(
         children: [
-          Row(
-            children: [
-              Transform.scale(
-                scale: 1.1,
-                child: Consumer<SalesManProvider>(
-                  builder: (context, provider, child) {
-                    return Radio<String>(
-                      value: 'Financial Constraints',
-                      groupValue: provider.selectedCancelReason,
-                      onChanged: (value) {
-                        provider.setSelectedReason(value!); // Update provider's state
-                      },
-                    );
-                  },
-                ),
-              ),
-              Text_Widget(
-                text: "Financial Constraints",
-                color: black0000,
-                fontSize: font12,
-                fontweight: wt400,
-              ),
-            ],
-          ),
+          _buildRadioRow(context, 'Financial Constraints', height),
           Divider(height: height / 1000, color: grey9B9B),
-          Row(
-            children: [
-              Transform.scale(
-                scale: 1.1,
-                child: Consumer<SalesManProvider>(
-                  builder: (context, provider, child) {
-                    return Radio<String>(
-                      value: 'Dissatisfied with delivery time',
-                      groupValue: provider.selectedCancelReason,
-                      onChanged: (value) {
-                        provider.setSelectedReason(value!); // Update provider's state
-                      },
-                    );
-                  },
-                ),
-              ),
-              Text_Widget(
-                text: "Dissatisfied with delivery time",
-                color: black0000,
-                fontSize: font12,
-                fontweight: wt400,
-              ),
-            ],
-          ),
+          _buildRadioRow(context, 'Dissatisfied with delivery time', height),
           Divider(height: height / 1000, color: grey9B9B),
-          Row(
-            children: [
-              Transform.scale(
-                scale: 1.1,
-                child: Consumer<SalesManProvider>(
-                  builder: (context, provider, child) {
-                    return Radio<String>(
-                      value: 'Customer On Vacation',
-                      groupValue: provider.selectedCancelReason,
-                      onChanged: (value) {
-                        provider.setSelectedReason(value!); // Update provider's state
-                      },
-                    );
-                  },
-                ),
-              ),
-              Text_Widget(
-                text: "Customer On Vacation",
-                color: black0000,
-                fontSize: font12,
-                fontweight: wt400,
-              ),
-            ],
-          ),
+          _buildRadioRow(context, 'Customer On Vacation', height),
           Divider(height: height / 1000, color: grey9B9B),
-          Row(
-            children: [
-              Transform.scale(
-                scale: 1.1,
-                child: Consumer<SalesManProvider>(
-                  builder: (context, provider, child) {
-                    return Radio<String>(
-                      value: 'Other Reason',
-                      groupValue: provider.selectedCancelReason,
-                      onChanged: (value) {
-                        provider.setSelectedReason(value!); // Update provider's state
-                      },
-                    );
-                  },
-                ),
-              ),
-              Text_Widget(
-                text: "Other Reason",
-                color: black0000,
-                fontSize: font12,
-                fontweight: wt400,
-              ),
-            ],
-          ),
+          _buildRadioRow(context, 'Other Reason', height),
           Divider(height: height / 1000, color: grey9B9B),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildRadioRow(BuildContext context, String value, double height) {
+    return InkWell(
+      onTap: () {
+        context.read<SalesManProvider>().setSelectedReason(value); // Update provider on tap
+      },
+      child: Row(
+        children: [
+          Transform.scale(
+            scale: 1.1,
+            child: Selector<SalesManProvider, String?>(
+              selector: (_, provider) => provider.selectedCancelReason,
+              builder: (context, selectedCancelReason, child) {
+                return Radio<String>(
+                  value: value,
+                  groupValue: selectedCancelReason,
+                  onChanged: (newValue) {
+                    context.read<SalesManProvider>().setSelectedReason(newValue!); // Update provider
+                  },
+                );
+              },
+            ),
+          ),
+          Text_Widget(
+            text: value,
+            color: black0000,
+            fontSize: font12,
+            fontweight: wt400,
+          ),
         ],
       ),
     );

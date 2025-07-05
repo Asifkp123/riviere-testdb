@@ -1162,6 +1162,7 @@ class _KeyboardAutocompleteTextFieldNewState extends State<KeyboardAutocompleteT
     _controller.addListener(_filterOptions);
     _focusNode.addListener(_handleFocusChange);
     _filteredOptions = List.from(widget.options);
+    print(widget.options.toString()+"sdasdasdassssssssssss");
   }
 
   void _handleFocusChange() {

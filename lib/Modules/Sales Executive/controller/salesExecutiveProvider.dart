@@ -104,7 +104,6 @@ requestSendForFocWatchMan(BuildContext context,String addedId,String addedName,S
   final query =await  db.collection("FOC_REQUESTS").where("CUSTOMER_ID",isEqualTo: customerId).get();
   if(query.docs.isNotEmpty){
     db.collection("FOC_REQUESTS").doc(query.docs.first.id).set({"NUMBER_OF_BOTTLES":int.parse(enquiryCustomerFOCBottleCt.text)},SetOptions(merge: true));
-
   }else{
     String key = "FR${DateTime.now().millisecondsSinceEpoch}";
     HashMap<String, Object> focMap = HashMap();
@@ -2065,11 +2064,16 @@ if(fromWhere == "NEW"){
     HashMap<String, Object> enquiryMap = HashMap();
     final prefs = await SharedPreferences.getInstance();
     String? loginUserId = prefs.getString('userId');
+    String? loginRegionId = prefs.getString('regionId');
     String? loginUserJobRole = prefs.getString('job_role');
     List<String>? staffRouteId = prefs.getStringList('routeId');
+    print("sssssssregionId "+loginRegionId!);
      Map<String, dynamic> productsMap = {};
      Map<String, dynamic> couponMap = {};
     String newCode = key.replaceFirst("EN", "");
+    final now = DateTime.now();
+    final startOfToday = DateTime(now.year, now.month, now.day);
+    final startOfTomorrow = startOfToday.add(const Duration(days: 1));
     customerId= "CT$newCode";
       enquiryMap["SALE_DATE"]=DateTime.now();
       enquiryMap["SALE_DATE_MILLI"]=DateTime.now().millisecondsSinceEpoch;
@@ -2149,22 +2153,7 @@ if(fromWhere == "NEW"){
       enquiryMap["LAST_SERVICE_DATE"]=DateTime.now();
       enquiryMap["LAST_SERVICE_QUANTITY"]=depositQuantity + facilityQuantity;
 
-    if(loginUserJobRole=="Sales Executive"){
-      await db.collection("STOCKS").doc(loginUserId).collection("PRODUCTS").doc("1747818474929").set({'STOCK':FieldValue.increment(-(facilityQuantity+depositQuantity))},SetOptions(merge: true));
-      await db
-          .collection("STOCKS")
-          .doc(loginUserId).set({
-        "FILLED_FIVE_GALLON_BOTTLE_STOCK": FieldValue.increment(-(facilityQuantity+depositQuantity)),
-      }, SetOptions(merge: true));
 
-    }else{
-      await db.collection("STOCKS").doc(staffRouteId!.first).collection("PRODUCTS").doc("1747818474929").set({'STOCK':FieldValue.increment(-(facilityQuantity+depositQuantity))},SetOptions(merge: true));
-      await db
-          .collection("STOCKS")
-          .doc(staffRouteId!.first).set({
-        "FILLED_FIVE_GALLON_BOTTLE_STOCK": FieldValue.increment(-(facilityQuantity+depositQuantity)),
-      }, SetOptions(merge: true));
-    }
     await db.collection("ENQUIRIES").doc(key).set(enquiryMap,SetOptions(merge: true));
     // await db.collection("CUSTOMERS").doc(customerId).set(enquiryMap,SetOptions(merge: true));
     await db.collection("CUSTOMERS").doc(customerId).set(enquiryMap,SetOptions(merge: true));
@@ -2246,9 +2235,12 @@ if(fromWhere == "NEW"){
     // String? route =  prefs.getString('route');
     // String? routeId =  prefs.getString('routeId');
     // String? region =   prefs.getString('region');
-    // String? regionId = prefs.getString('regionId');
+    String? regionId = prefs.getString('regionId');
     String? loginJobRole = prefs.getString('job_role');
-
+    List<String>? staffRouteId = prefs.getStringList('routeId');
+    final now = DateTime.now();
+    final startOfToday = DateTime(now.year, now.month, now.day);
+    final startOfTomorrow = startOfToday.add(const Duration(days: 1));
 
     Map<String, dynamic> salesMap = {};
     Map<String, dynamic> productsMap = {};
@@ -2406,6 +2398,64 @@ if(fromWhere == "NEW"){
 
     isContinueEnquiry = false;
     notifyListeners();
+  }
+
+
+  Future<void> updateFiveGallonStock({
+    required String regionId,
+    required String loginUserId,
+  }) async {
+    final now = DateTime.now();
+    final startOfToday = DateTime(now.year, now.month, now.day);
+    final startOfTomorrow = startOfToday.add(const Duration(days: 1));
+    final prefs = await SharedPreferences.getInstance();
+    List<String>? staffRouteId = prefs.getStringList('routeId');
+    String? route = prefs.getString('route');
+    String? loginJobRole = prefs.getString('job_role');
+    String? regionId = prefs.getString('regionId');
+
+    String docId;
+    String billField = 'ADDED_BY_ID';
+    String billValue = loginUserId;
+
+    if (loginJobRole != "Sales Executive") {
+      if (staffRouteId == null || staffRouteId.isEmpty) {
+        print("No route ID available for this staff.");
+        return;
+      }
+      docId = staffRouteId.first;
+      billField = 'ROUTE_NUMBER';
+      billValue = route!;
+    } else {
+      docId = loginUserId;
+    }
+
+    // Fetch bottle count for today
+    var fiveGallonQuery = await db
+        .collection('BILLS')
+        .where('REGION_ID', isEqualTo: regionId)
+        .where(billField, isEqualTo: billValue)
+        .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+        .where('ADDED_BY_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow))
+        .aggregate(sum('FILLED_FIVE_GALLON_BOTTLE'))
+        .get();
+
+    int fiveGallonBottleCount = fiveGallonQuery.getSum('FILLED_FIVE_GALLON_BOTTLE')?.toInt() ?? 0;
+
+    // Fetch in-stock count
+    var fiveGallonInstockQuery = await db.collection('STOCKS').doc(docId).get();
+    int filledStock = fiveGallonInstockQuery.data()?['TOTAL_FILLED_STOCK'] ?? 0;
+
+    int updatedStock = filledStock - fiveGallonBottleCount;
+
+    // Update stock
+    await db.collection("STOCKS").doc(docId).collection("PRODUCTS").doc('1747818474929').set({
+      "STOCK": updatedStock,
+    }, SetOptions(merge: true));
+
+    await db.collection("STOCKS").doc(docId).set({
+      "FILLED_FIVE_GALLON_BOTTLE_STOCK": updatedStock,
+    }, SetOptions(merge: true));
   }
 
 
@@ -7217,7 +7267,7 @@ notifyListeners();
 
   Future<void> checkStockAvailable(String routeId) async {
     productStockListForSe.clear();
-    print("entered to checkStockAvailable    .. "+routeId);
+    print("entered to checkStockAvailable    .. $routeId");
     try {
       final subCollectionQuery = await db
           .collection("STOCKS")

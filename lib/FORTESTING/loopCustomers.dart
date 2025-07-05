@@ -797,9 +797,43 @@ Future<void> importCustomerData(BuildContext context) async {
         }
 
         String? location = data['LOCAT.'] ?? '';
-        String buildingName = i % 2 == 0 ? "ABC" : "XYZ";
-        String buildingId = i % 2 == 0 ? "BgqoM5nnHoPTjP1d3B6rP" : "Bif8KdzxZB3QjIfk28Rtj";
+        String? salesman = data['SUPR'] ?? '';
+        String buildingName ="";
+        String buildingId ="";
+        String section ="";
         double totalFiveGallonPrice = depositBottle * 20 + facilityBottle * 6.5;
+
+
+        if (salesman == "MUHAMMED NASEEM C") {
+          List<Map<String, String>> naseemBuildings = [
+            {"name": "ABC", "id": "BgqoM5nnHoPTjP1d3B6rP", },
+            {"name": "DEF", "id": "BdqoP2nnHoPTjP1d3B6rY", },
+            {"name": "GHI", "id": "BfqoX7nnHoPTjP1d3B6rZ", },
+            {"name": "JKL", "id": "BzqoM4nnHoPTjP1d3B6rT", },
+            {"name": "MNO", "id": "BxqoQ8nnHoPTjP1d3B6rW", },
+          ];
+
+          var selected = naseemBuildings[i % 5];
+          buildingName = selected["name"]!;
+          buildingId = selected["id"]!;
+          section = "Section A";
+        } else {
+          List<Map<String, String>> buildingOptions = [
+            {"name": "Sunset Residency", "id": "B001"},
+            {"name": "Moonlight Towers", "id": "B002"},
+            {"name": "Palm Heights", "id": "B003"},
+            {"name": "Ocean View", "id": "B004"},
+            {"name": "Golden Sands", "id": "B005"},
+          ];
+
+          var selected = buildingOptions[i % 5];
+          buildingName = selected["name"]!;
+          buildingId = selected["id"]!;
+          section = "Section B";
+        }
+
+
+
 
         excelData = {
           "CUSTOMER_ID": "CT$timestamp",
@@ -807,7 +841,7 @@ Future<void> importCustomerData(BuildContext context) async {
           "CUSTOMER_PHONE": customerPhone,
           "EMAIL": "user$i@example.com",
           "BACHELOR": i % 2 == 0 ? "YES" : "NO",
-          "SECTION": i % 2 == 0 ? "Section A" : "Section B",
+          "SECTION":section,
           "EXISTING_CUSTOMER": "NO",
           "SAME_AS_MOBILE": i % 2 == 0 ? "YES" : "NO",
           "DND_STATUS": i % 2 == 0 ? "YES" : "NO",
@@ -828,7 +862,8 @@ Future<void> importCustomerData(BuildContext context) async {
           "CUSTOMER_STATUS": 'ACTIVE',
           "CUSTOMER_PRICE": 6.5,
           "REMARKS": i % 3 == 0 ? "Existing customer" : "New customer",
-          "DELIVERY_DAY": ["Monday", "Tuesday", "Wednesday", "Friday", "Thursday", "Saturday", "Sunday"][i % 5],
+          // "DELIVERY_DAY": ["Monday", "Tuesday", "Wednesday", "Friday", "Thursday", "Saturday", "Sunday"][i % 5],
+          "DELIVERY_DAY": 'Thursday',
           "CUSTOMER_CATEGORY": ["Residence Customer", "Watchman", "Corporate Customer", "Shop"][i % 4],
           "FIVE_GALLON_BOTTLE": {
             "DEPOSIT": depositBottle,
@@ -840,7 +875,7 @@ Future<void> importCustomerData(BuildContext context) async {
           },
           "PRODUCTS": productsMap,
           "LOOP_TYPE": "EXCEL",
-          "LOOP_NUMBER": 2,
+          "LOOP_NUMBER": 3,
         };
 
         await db.collection("CUSTOMERS").doc("CT$timestamp").set(excelData);

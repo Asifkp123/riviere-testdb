@@ -45,19 +45,9 @@ class InventoryReportForSMWeb extends StatelessWidget {
     'Date',
     'Time',
     'Particulars',
+    'Products',
     'Count',
     'Balance'
-  ];
-  List<List<String>> inventoryInRows = [
-    ['30/09/2024', '10:30 AM', 'Production Unit DXB', '100', '1485'],
-    ['30/09/2024', '10:30 AM', 'Production Unit AUH', '80', '1385'],
-    ['30/09/2024', '10:30 AM', 'Production Unit AUH', '', '1385'],
-    ['30/09/2024', '10:30 AM', 'Production Unit DXB', '100', '1485'],
-    ['30/09/2024', '10:30 AM', 'Production Unit DXB', '100', '1485'],
-    ['30/09/2024', '10:30 AM', 'Production Unit DXB', '100', '1485'],
-    ['30/09/2024', '10:30 AM', 'Production Unit DXB', '100', '1485'],
-    ['30/09/2024', '10:30 AM', 'Production Unit DXB', '100', '1485'],
-    ['30/09/2024', '10:30 AM', 'Production Unit DXB', '100', '1485'],
   ];
   List<String> inventoryOutColumns = [
     'Date',
@@ -66,23 +56,11 @@ class InventoryReportForSMWeb extends StatelessWidget {
     'Count',
     'Balance'
   ];
-  List<List<String>> inventoryOutRows = [
-    ['30/09/2024', '10:30 AM', 'Production Unit DXB', '50', '753'],
-    ['30/09/2024', '10:30 AM', 'Production Unit AUH', '80', '1385'],
-    ['30/09/2024', '10:30 AM', 'Production Unit AUH', '', '1385'],
-    ['30/09/2024', '10:30 AM', 'Production Unit DXB', '100', '1485'],
-    ['30/09/2024', '10:30 AM', 'Production Unit DXB', '100', '1485'],
-    ['30/09/2024', '10:30 AM', 'Production Unit DXB', '100', '1485'],
-    ['30/09/2024', '10:30 AM', 'Production Unit DXB', '100', '1485'],
-    ['30/09/2024', '10:30 AM', 'Production Unit DXB', '100', '1485'],
-    ['30/09/2024', '10:30 AM', 'Production Unit DXB', '100', '1485'],
-    ['30/09/2024', '10:30 AM', 'Production Unit DXB', '100', '1485'],
-    ['30/09/2024', '10:30 AM', 'Production Unit DXB', '100', '1485'],
-  ];
   List<String> routeColumns = [
     'Date',
     'Time',
     'Routes',
+    'Products',
     'Loaded',
     'Unloaded',
     'Balance'
@@ -96,17 +74,6 @@ class InventoryReportForSMWeb extends StatelessWidget {
     'Unloaded',
     'Balance'
   ];
-  List<List<String>> routeRows = [
-    ['30/09/2024', '08:00 AM', 'Route-121', '200', '', '2420'],
-    ['30/09/2024', '10:30 AM', 'Production Unit AUH', '80', '40', '1385'],
-    ['30/09/2024', '10:30 AM', 'Production Unit AUH', '', '20', '1385'],
-    ['30/09/2024', '10:30 AM', 'Production Unit DXB', '100', '40', '1485'],
-    ['30/09/2024', '10:30 AM', 'Production Unit DXB', '100', '40', '1485'],
-    ['30/09/2024', '10:30 AM', 'Production Unit DXB', '100', '40', '1485'],
-    ['30/09/2024', '10:30 AM', 'Production Unit DXB', '100', '40', '1485'],
-    ['30/09/2024', '10:30 AM', 'Production Unit DXB', '100', '40', '1485'],
-    ['30/09/2024', '10:30 AM', 'Production Unit DXB', '100', '40', '1485'],
-  ];
 
   List<String> wareHouseColumns = [
     'Date',
@@ -116,20 +83,118 @@ class InventoryReportForSMWeb extends StatelessWidget {
     'Unloaded',
     'Balance'
   ];
-  List<List<String>> wareHouseRows = [
-    ['30/09/2024', '08:00 AM', 'Dubai', '200', '', '2420'],
-    ['30/09/2024', '10:30 AM', 'Sharjah', '80', '40', '1385'],
-    ['30/09/2024', '10:30 AM', 'Al Ain', '', '20', '1385'],
-    ['30/09/2024', '10:30 AM', 'Al Ain', '', '20', '1385'],
-    ['30/09/2024', '10:30 AM', 'Al Ain', '', '20', '1385'],
-    ['30/09/2024', '10:30 AM', 'Al Ain', '', '20', '1385'],
-    ['30/09/2024', '10:30 AM', 'Al Ain', '', '20', '1385'],
-    ['30/09/2024', '10:30 AM', 'Al Ain', '', '20', '1385'],
-    ['30/09/2024', '10:30 AM', 'Al Ain', '100', '40', '1485'],
-  ];
 
-  Widget _buildDataTable(
-      List<String> columns, List<List<String>> rows, BuildContext context) {
+  // Widget _buildDataTable(List<String> columns, List<List<String>> rows, BuildContext context) {
+  //   var height = MediaQuery.of(context).size.height;
+  //   var width = MediaQuery.of(context).size.width;
+  //   final double tableWidth = MediaQuery.of(context).size.width - 32;
+  //
+  //   // Create a copy of the rows to avoid modifying the original list
+  //   List<List<String>> sortedRows = List.from(rows);
+  //
+  //   // Sort rows by date and time in descending order (most recent first)
+  //   sortedRows.sort((a, b) {
+  //     try {
+  //       // Combine date (index 0) and time (index 1) into DateTime objects
+  //       final dateFormatter = DateFormat('yyyy/MM/dd HH:mm');
+  //       final dateTimeA = dateFormatter.parse('${a[0]} ${a[1]}');
+  //       final dateTimeB = dateFormatter.parse('${b[0]} ${b[1]}');
+  //
+  //       // Sort in descending order (most recent first)
+  //       return dateTimeB.compareTo(dateTimeA);
+  //     } catch (e) {
+  //       print('Error parsing date/time for sorting: $e');
+  //       return 0; // If parsing fails, maintain original order for that row
+  //     }
+  //   });
+  //
+  //   return SizedBox(
+  //     height: height*0.55, // Fixed height for the entire table widget
+  //     child: SingleChildScrollView(
+  //       scrollDirection: Axis.vertical, // Vertical scrolling
+  //       child: SingleChildScrollView(
+  //         scrollDirection: Axis.horizontal, // Horizontal scrolling
+  //         child: ConstrainedBox(
+  //           constraints: BoxConstraints(
+  //             minWidth: tableWidth,
+  //             minHeight: height*0.55, // Ensure minimum height for vertical scrolling
+  //           ),
+  //           child: Theme(
+  //             data: Theme.of(context).copyWith(
+  //               dataTableTheme: DataTableThemeData(
+  //                 headingTextStyle: const TextStyle(
+  //                   fontSize: 14,
+  //                   fontWeight: FontWeight.w500,
+  //                   color: Colors.white,
+  //                 ),
+  //                 dataTextStyle: const TextStyle(fontSize: 14),
+  //                 horizontalMargin: 12,
+  //                 columnSpacing: 20,
+  //                 dividerThickness: 0.5,
+  //                 headingRowColor: MaterialStateProperty.all(blueF3FF),
+  //               ),
+  //             ),
+  //             child: DataTable(
+  //               border: TableBorder.all(
+  //                 color: Colors.white,
+  //                 width: 1.5,
+  //               ),
+  //               decoration: const BoxDecoration(
+  //                 color: Colors.white,
+  //               ),
+  //               columns: [
+  //                 const DataColumn(
+  //                   label: Text(
+  //                     'SL',
+  //                     style: TextStyle(
+  //                         color: black1111,
+  //                         fontSize: 14,
+  //                         fontWeight: FontWeight.w600),
+  //                   ),
+  //                 ),
+  //                 ...columns.map((column) => DataColumn(
+  //                   label: Text(
+  //                     column,
+  //                     style: const TextStyle(
+  //                         color: black1111,
+  //                         fontSize: 14,
+  //                         fontWeight: FontWeight.w600),
+  //                   ),
+  //                 )),
+  //               ],
+  //               rows: List.generate(
+  //                 sortedRows.length,
+  //                     (index) => DataRow(
+  //                   color: MaterialStateProperty.all(
+  //                     index.isEven ? Colors.white : whiteF5F5,
+  //                   ),
+  //                   cells: [
+  //                     DataCell(Text(
+  //                       '${index + 1}',
+  //                       style: const TextStyle(
+  //                           color: Color(0xFF545454),
+  //                           fontSize: 14,
+  //                           fontWeight: FontWeight.w600),
+  //                     )),
+  //                     ...sortedRows[index].map((cell) => DataCell(Text(
+  //                       cell,
+  //                       style: const TextStyle(
+  //                           color: Color(0xFF545454),
+  //                           fontSize: 14,
+  //                           fontWeight: FontWeight.w600),
+  //                     ))),
+  //                   ],
+  //                 ),
+  //               ),
+  //             ),
+  //           ),
+  //         ),
+  //       ),
+  //     ),
+  //   );
+  // }
+
+  Widget _buildDataTable(List<String> columns, List<List<String>> rows, BuildContext context) {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     final double tableWidth = MediaQuery.of(context).size.width - 32;
@@ -137,9 +202,21 @@ class InventoryReportForSMWeb extends StatelessWidget {
     // Create a copy of the rows to avoid modifying the original list
     List<List<String>> sortedRows = List.from(rows);
 
+    // Debug: Print row data to console
+    print('=== TABLE DEBUG INFO ===');
+    print('Total rows: ${sortedRows.length}');
+    print('Columns: $columns');
+    for (int i = 0; i < sortedRows.length && i < 3; i++) {
+      print('Row $i: ${sortedRows[i]}');
+      print('Row $i length: ${sortedRows[i].length}');
+    }
+
     // Sort rows by date and time in descending order (most recent first)
     sortedRows.sort((a, b) {
       try {
+        // Make sure both rows have at least 2 elements (date and time)
+        if (a.length < 2 || b.length < 2) return 0;
+
         // Combine date (index 0) and time (index 1) into DateTime objects
         final dateFormatter = DateFormat('yyyy/MM/dd HH:mm');
         final dateTimeA = dateFormatter.parse('${a[0]} ${a[1]}');
@@ -154,15 +231,15 @@ class InventoryReportForSMWeb extends StatelessWidget {
     });
 
     return SizedBox(
-      height: height*0.55, // Fixed height for the entire table widget
+      height: height * 0.55,
       child: SingleChildScrollView(
-        scrollDirection: Axis.vertical, // Vertical scrolling
+        scrollDirection: Axis.vertical,
         child: SingleChildScrollView(
-          scrollDirection: Axis.horizontal, // Horizontal scrolling
+          scrollDirection: Axis.horizontal,
           child: ConstrainedBox(
             constraints: BoxConstraints(
               minWidth: tableWidth,
-              minHeight: height*0.55, // Ensure minimum height for vertical scrolling
+              minHeight: height * 0.55,
             ),
             child: Theme(
               data: Theme.of(context).copyWith(
@@ -209,27 +286,74 @@ class InventoryReportForSMWeb extends StatelessWidget {
                 ],
                 rows: List.generate(
                   sortedRows.length,
-                      (index) => DataRow(
-                    color: MaterialStateProperty.all(
-                      index.isEven ? Colors.white : whiteF5F5,
-                    ),
-                    cells: [
-                      DataCell(Text(
-                        '${index + 1}',
-                        style: const TextStyle(
-                            color: Color(0xFF545454),
-                            fontSize: 14,
-                            fontWeight: FontWeight.w600),
-                      )),
-                      ...sortedRows[index].map((cell) => DataCell(Text(
-                        cell,
-                        style: const TextStyle(
-                            color: Color(0xFF545454),
-                            fontSize: 14,
-                            fontWeight: FontWeight.w600),
-                      ))),
-                    ],
-                  ),
+                      (index) {
+                    // Safe check for row length
+                    final currentRow = sortedRows[index];
+                    final rowLength = currentRow.length;
+
+                    // Get document index if available (should be last element)
+                    String docIndex = '';
+                    if (rowLength > 7) {
+                      docIndex = currentRow[7]; // Document index at position 7
+                    } else if (rowLength > 6) {
+                      docIndex = currentRow[6]; // Document index at position 6
+                    }
+
+                    // Check if this is the first row of a new group
+                    bool isFirstRowOfGroup = index == 0;
+                    if (index > 0 && docIndex.isNotEmpty) {
+                      final previousRow = sortedRows[index - 1];
+                      String previousDocIndex = '';
+                      if (previousRow.length > 7) {
+                        previousDocIndex = previousRow[7];
+                      } else if (previousRow.length > 6) {
+                        previousDocIndex = previousRow[6];
+                      }
+                      isFirstRowOfGroup = docIndex != previousDocIndex;
+                    }
+
+                    return DataRow(
+                      color: MaterialStateProperty.all(
+                        // Color based on document index (odd/even)
+                        docIndex.isNotEmpty && int.tryParse(docIndex) != null
+                            ? (int.parse(docIndex).isOdd ? Colors.white : whiteF5F5)
+                            : (index.isEven ? Colors.white : whiteF5F5),
+                      ),
+                      cells: [
+                        // SL Number - show only for first row of each group
+                        DataCell(Text(
+                          isFirstRowOfGroup ? docIndex : '',
+                          style: const TextStyle(
+                              color: Color(0xFF545454),
+                              fontSize: 14,
+                              fontWeight: FontWeight.w600),
+                        )),
+                        // Generate cells for each column
+                        ...List.generate(columns.length, (colIndex) {
+                          String cellValue = '';
+
+                          if (colIndex == 0) {
+                            // Date column - show only for first row of group
+                            cellValue = isFirstRowOfGroup && rowLength > 0 ? currentRow[0] : '';
+                          } else if (colIndex == 1) {
+                            // Time column - show only for first row of group
+                            cellValue = isFirstRowOfGroup && rowLength > 1 ? currentRow[1] : '';
+                          } else if (colIndex < rowLength) {
+                            // Other columns - always show
+                            cellValue = currentRow[colIndex];
+                          }
+
+                          return DataCell(Text(
+                            cellValue,
+                            style: const TextStyle(
+                                color: Color(0xFF545454),
+                                fontSize: 14,
+                                fontWeight: FontWeight.w600),
+                          ));
+                        }),
+                      ],
+                    );
+                  },
                 ),
               ),
             ),
@@ -252,7 +376,7 @@ class InventoryReportForSMWeb extends StatelessWidget {
       case 'Inventory Out':
         return _buildDataTable(inventoryOutColumns, value.inventoryOutRows, context);
       case 'Route':
-        return _buildDataTable(routeColumns, value.filteredRouteRows, context);
+        return _buildDataTable(routeColumns, value.routeRows, context);
       case 'SalesExecutive':
         return _buildDataTable(executiveColumns, value.filteredExecutiveRows , context);
       case 'Warehouse':
@@ -1111,6 +1235,15 @@ class InventoryReportForSMWeb extends StatelessWidget {
               dateProvider.setFromDateExecutiveReport(selectedDate);
             } else {
               dateProvider.setToDateExecutiveReport(selectedDate);
+
+              if (dateProvider.fromDateExecutiveReport != null &&
+                  dateProvider.toDateExecutiveReport != null) {
+                await dateProvider.getExecutiveTransferReports(
+                  productId: dateProvider.selectedSalesExecutiveProduct,
+                  fromDate: dateProvider.fromDateExecutiveReport,
+                  toDate: dateProvider.toDateExecutiveReport,
+                );
+              }
             }
           } else if (productProvider.selectedFilter == "Warehouse") {
             if (isFromDate) {
@@ -1131,16 +1264,42 @@ class InventoryReportForSMWeb extends StatelessWidget {
               dateProvider.setFromDateCurrentReportRoute(selectedDate);
             } else {
               dateProvider.setToDateCurrentReportRoute(selectedDate);
+              if (dateProvider.fromDateCurrentReportRoute != null &&
+                  dateProvider.toDateCurrentReportRoute != null) {
+                await dateProvider.getRouteTransferReports(
+                  productId: dateProvider.selectedRouteProduct,
+                  fromDate: dateProvider.fromDateCurrentReportRoute,
+                  toDate: dateProvider.toDateCurrentReportRoute,
+                );
+              }
             }
           } else if (productProvider.selectedFilter == "Inventory In") {
             if (isFromDate) {
               dateProvider.setFromDateCurrentReport(selectedDate);
+              if (dateProvider.fromDateCurrentReportInventoryIn != null &&
+                  dateProvider.toDateCurrentReportInventoryIn != null) {
+                await dateProvider.getInventoryInOutReports(
+                  'Inventory In',
+                  productId: dateProvider.selectedProductInventoryIn,
+                  fromDate: dateProvider.fromDateCurrentReportInventoryIn,
+                  toDate: dateProvider.toDateCurrentReportInventoryIn,
+                );
+              }
             } else {
               dateProvider.setToDateCurrentReportInventoryIn(selectedDate);
             }
           } else if (productProvider.selectedFilter == "Inventory Out") {
             if (isFromDate) {
               dateProvider.setFromDateCurrentReportInventoryOut(selectedDate);
+              if (dateProvider.fromDateCurrentReportInventoryOut != null &&
+                  dateProvider.toDateCurrentReportInventoryOut != null) {
+                await dateProvider.getInventoryInOutReports(
+                  'OUT',
+                  productId: dateProvider.selectedProductInventoryOut,
+                  fromDate: dateProvider.fromDateCurrentReportInventoryOut,
+                  toDate: dateProvider.toDateCurrentReportInventoryOut,
+                );
+              }
             } else {
               dateProvider.setToDateCurrentReportInventoryOut(selectedDate);
             }
@@ -1152,7 +1311,7 @@ class InventoryReportForSMWeb extends StatelessWidget {
             }
           }
 
-          // Apply filters based on the selected category
+
           if (productProvider.selectedFilter == "SalesExecutive") {
             if (dateProvider.fromDateExecutiveReport != null && dateProvider.toDateExecutiveReport != null) {
               dateProvider.applyExecutiveReportFilters();
