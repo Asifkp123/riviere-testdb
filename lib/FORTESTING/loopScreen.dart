@@ -731,9 +731,10 @@ class _LoopScreenState extends State<LoopScreen> {
               ),
               onPressed: (){
                 // importCustomerData(context);
+                addTotalStockFieldsToAll();
                 // loopProductImage();
                 // loopToChangeDeliveryDay();
-                deleteExcelCustomers();
+                // deleteExcelCustomers();
               },
               child: const Text('Import customer Data',style: TextStyle(
                   color: Colors.white,fontWeight: FontWeight.w600,fontSize: 15
@@ -998,14 +999,44 @@ print("2333333333333333 : ${depositQuantity+facilityQuantity}");
   }
 }
 
+Future<void> addTotalStockFieldsToAll() async {
+  try {
+    final FirebaseFirestore firestore = FirebaseFirestore.instance;
+    QuerySnapshot stockDocs = await firestore.collection('STOCKS').get();
+
+    for (QueryDocumentSnapshot doc in stockDocs.docs) {
+      final docRef = firestore.collection('STOCKS').doc(doc.id);
+
+      await docRef.update({
+        'TOTAL_FILLED_STOCK': 0,
+      });
+
+      CollectionReference productsRef = docRef.collection('PRODUCTS');
+      QuerySnapshot productsSnap = await productsRef.get();
+
+      for (QueryDocumentSnapshot productDoc in productsSnap.docs) {
+        await productDoc.reference.update({
+          'TOTAL_STOCK': 0,
+        });
+      }
+    }
+
+  } catch (e) {
+    print("Errorrrrrrrrrrrrrrr: $e");
+  }
+}
+
+
+
+
 deleteExcelCustomers(){
   final firestore = FirebaseFirestore.instance;
   // firestore.collection("CUSTOMERS").where('LOOP_NUMBER',isEqualTo: 3).get().then((value) async {
-  firestore.collection("CUSTOMERS").where('DELIVERY_DAY',isEqualTo: "Thursday").where("ROUTE_NUMBER",isEqualTo: "8181").get().then((value) async {
+  firestore.collection("CUSTOMERS").where('DELIVERY_DAY',isEqualTo: "Saturday").where("ROUTE_NUMBER",isEqualTo: "8181").get().then((value) async {
     if(value.docs.isNotEmpty){
       for(var element in value.docs){
         print("element: ");
-        // await firestore.collection("CUSTOMERS").doc(element.id).delete();
+        await firestore.collection("CUSTOMERS").doc(element.id).delete();
       }
     }
   });

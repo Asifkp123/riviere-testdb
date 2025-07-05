@@ -26,7 +26,6 @@ class InventoryReportForSMWeb extends StatelessWidget {
     'Date',
     'Time',
     'Particulars',
-    // 'Products',
     'Inventory In',
     'Inventory Out',
     'Balance'
@@ -935,6 +934,9 @@ class InventoryReportForSMWeb extends StatelessWidget {
                                         value.currentPage=1;
                                         value.allStoreTransferList.clear();
                                         value.allRows.clear();
+                                        value.hasMore = true;
+                                        value.loaderBool = false;
+                                        value.lastDocument = null;
                                       value.fetchAllStoreTransferReport();
                                       value.calculateTotalPages();
                                         // value.getInventoryInOutReports("Inventory In");
