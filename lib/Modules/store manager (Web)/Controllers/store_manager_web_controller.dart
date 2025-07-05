@@ -8075,7 +8075,6 @@ class StoreManagerWebProvider with ChangeNotifier {
           .where("TRANSFER_ID", isEqualTo: transferId)
           .get();
 
-      // Create parallel operations list
       List<Future<void>> parallelOperations = [];
 
       for (var doc in transferDocs.docs) {
@@ -8083,7 +8082,6 @@ class StoreManagerWebProvider with ChangeNotifier {
         String transferType = data["TRANSFER_TYPE"] ?? "";
 
         if (transferType == "LOADED") {
-          // Add parallel operations instead of await
           parallelOperations.add(updateStoreManagerStock(data, isDecrement: true));
           parallelOperations.add(updateDriverStock(data, isDecrement: false));
         } else if (transferType == "UNLOADED") {
@@ -8092,10 +8090,8 @@ class StoreManagerWebProvider with ChangeNotifier {
         }
       }
 
-      // Execute all operations in parallel
       await Future.wait(parallelOperations);
 
-      // Only after all stock updates, refresh driver data
       final driverProvider = Provider.of<DriverProvider>(context, listen: false);
       await driverProvider.getStockTransferPending();
 
@@ -8298,9 +8294,8 @@ class StoreManagerWebProvider with ChangeNotifier {
 
           await productQuery.docs.first.reference.update(updateData);
           String operation = increment < 0 ? "Reduced" : "Added";
-          print("$operation ${increment.abs()} $productName ${increment < 0 ? 'from' : 'to'} $stockType");
         } else {
-          print("$productName not found in $stockType stock - needs to be created");
+          // print("$productName not found in $stockType stock - needs to be created");
         }
       } else {
         print("$productName product ID not found");

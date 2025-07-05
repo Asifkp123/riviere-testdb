@@ -1476,7 +1476,6 @@ class DriverProvider with ChangeNotifier {
           .where("TRANSFER_ID", isEqualTo: transferId)
           .get();
 
-      // Create parallel operations list
       List<Future<void>> parallelOperations = [];
 
       for (var doc in transferDocs.docs) {
@@ -1536,7 +1535,6 @@ class DriverProvider with ChangeNotifier {
         int filledBottles = transferData["FILLED_FIVE_GALLON_BOTTLE"] ?? 0;
         int emptyBottles = transferData["EMPTY_FIVE_GALLON_BOTTLE"] ?? 0;
 
-        // Create batch operations list for parallel execution
         List<Future<void>> batchOperations = [];
         List<dynamic> otherProducts = transferData["OTHER_PRODUCTS"] ?? [];
 
@@ -1671,8 +1669,6 @@ class DriverProvider with ChangeNotifier {
             batchOperations.add(_updateReceiverOtherProductStock(stockDocId, productId, quantity));
           }
         }
-
-        // Execute all operations in parallel
         await Future.wait(batchOperations);
 
       } else {
@@ -1683,7 +1679,6 @@ class DriverProvider with ChangeNotifier {
     }
   }
 
-//  sender product stock updates (DECREMENT)
   Future<void> _updateSenderProductStock(String stockDocId, String productName, String productCategory, int increment, String productType) async {
     try {
       String? productId = await getProductId(stockDocId, productName, productCategory);
