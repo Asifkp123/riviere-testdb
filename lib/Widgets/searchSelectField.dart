@@ -105,12 +105,14 @@ String userId;
                                       },
                                       onChanged: (value) {
                                         if(cashierPro.selectedSearchFilter.isNotEmpty){
+                                          cashierPro.dialyClosingStatus='';
                                           if (value.isNotEmpty) {
                                             cashierPro.searchSalesExecutiveOrRouteNumber(value, regionId);
                                           } else {
                                             cashierPro.salesExecutiveAndRouteList.clear();
                                             cashierPro.notifyListeners();
                                           }
+                                          cashierPro.notifyListeners();
                                         }
                                       },
                                        readOnly: cashierPro.selectedSearchFilter.isEmpty?true:false,

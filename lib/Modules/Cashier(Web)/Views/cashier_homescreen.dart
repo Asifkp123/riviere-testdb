@@ -147,18 +147,42 @@ class CashierHomeScreen extends StatelessWidget {
                       Row(
                         children: [
 
+                          // Consumer<CashierProvider>(
+                          //     builder: (context25,cashierPro,child) {
+                          //       return cashierPro.dialyClosingStatus.isNotEmpty?
+                          //         Text(' STATUS : ${cashierPro.dialyClosingStatus}',
+                          //         style: const TextStyle(
+                          //           fontSize: 15,
+                          //           color: Colors.white,
+                          //           fontWeight: FontWeight.w600,
+                          //         ),
+                          //       ):SizedBox.shrink();
+                          //     }
+                          // ),
                           Consumer<CashierProvider>(
-                              builder: (context25,cashierPro,child) {
-                                return cashierPro.dialyClosingStatus.isNotEmpty?
-                                  Text(' STATUS : ${cashierPro.dialyClosingStatus}',
-                                  style: const TextStyle(
-                                    fontSize: 15,
-                                    color: Colors.white,
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                ):SizedBox.shrink();
-                              }
+                            builder: (context25, cashierPro, child) {
+
+
+                              return cashierPro.dialyClosingStatus.isNotEmpty
+                                  ? Text(
+                                'STATUS : ${cashierPro.dialyClosingStatus}',
+                                style: const TextStyle(
+                                  fontSize: 15,
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ):const Text(
+                                'STATUS : Not Closed Yet',
+                                style: TextStyle(
+                                  fontSize: 15,
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              );
+                            },
                           ),
+
+
                           SizedBox(width: 10,),
                           SizedBox(
                             // color: Colors.red,
