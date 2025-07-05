@@ -666,7 +666,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
   Future<void> returnedServiceRequest(String requestId) async {
     await db.collection('SERVICE_REQUEST').doc(requestId).update({
       'REQUEST_STATUS': 'RETURN_PRODUCT_STANDBY',
-      'RETURN_PRODUCT_TIMESTAMP': FieldValue.serverTimestamp(), // optional
+      'RETURN_PRODUCT_STANDBY_TIMESTAMP': FieldValue.serverTimestamp(), // optional
     });
 
 
