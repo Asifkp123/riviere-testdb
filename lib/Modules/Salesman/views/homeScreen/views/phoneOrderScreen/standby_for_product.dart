@@ -306,7 +306,7 @@ class Standby2Screen extends StatelessWidget {
                 color: grey5454,
               ),
               Text_Widget(
-                text: "RD987456321359",
+                text: "",
                 fontSize: 16,
                 fontweight: FontWeight.w500,
                 color: black1111,
@@ -341,7 +341,7 @@ class Standby2Screen extends StatelessWidget {
                   InkWell(
                     onTap: () {
                       Navigator.of(context).pop();
-                      alertStandBy2ScanQr(context,addedById,addedByName,addedByPhone);
+                      alertStandBy2ScanQr(context,addedById,addedByName,addedByPhone,requestId);
                     },
                     child: Container(
                       width: width / 2.55,
@@ -369,7 +369,7 @@ class Standby2Screen extends StatelessWidget {
     );
   }
 
-  void alertStandBy2ScanQr(BuildContext context,String addedById,String addedByName,String addedByPhone) {
+  void alertStandBy2ScanQr(BuildContext context,String addedById,String addedByName,String addedByPhone,String id) {
     showDialog(
       context: context,
       builder: (context) {
@@ -404,7 +404,7 @@ class Standby2Screen extends StatelessWidget {
                   ),
 
                   Text_Widget(
-                    text: "RD987456321254",
+                    text: id,
                     fontSize: 16,
                     fontweight: FontWeight.w500,
                     color: black1111,
@@ -428,7 +428,7 @@ class Standby2Screen extends StatelessWidget {
                   ),
 
                   Text_Widget(
-                    text: "RD987456321254",
+                    text: 'replaceProductid',
                     fontSize: 16,
                     fontweight: FontWeight.w500,
                     color: black1111,

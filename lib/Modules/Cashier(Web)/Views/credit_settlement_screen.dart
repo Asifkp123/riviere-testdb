@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Cashier(Web)/Controllers/casher_controller.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
+import 'package:syncfusion_flutter_datepicker/datepicker.dart';
 
 import '../../../Constants/SizedBox.dart';
 import '../../../Constants/fontWeights.dart';
@@ -946,10 +947,17 @@ import '../widgets/PaginationForSettlementWidget.dart';
 //   }
 // }
 
-
 class CreditSettlementScreen extends StatelessWidget {
-  CreditSettlementScreen({super.key, this.regionid,this.staffId,this.route,this.staffName,this.routeList,required this.fromWhere,
-    this.isSelectedStaff = false,});
+  CreditSettlementScreen({
+    super.key,
+    this.regionid,
+    this.staffId,
+    this.route,
+    this.staffName,
+    this.routeList,
+    required this.fromWhere,
+    this.isSelectedStaff = false,
+  });
   final selectedRouteNotifier = ValueNotifier<String?>(null);
   ScrollController verticalScrollCT = ScrollController();
   String? staffId;
@@ -978,7 +986,9 @@ class CreditSettlementScreen extends StatelessWidget {
         if (isSelectedStaff && staffId != null) {
           context
               .read<CashierProvider>()
-              .getSelectedStaffCreditSettlementReport(staffId?? '',);
+              .getSelectedStaffCreditSettlementReport(
+                staffId ?? '',
+              );
         } else {
           context
               .read<CashierProvider>()
@@ -1026,7 +1036,8 @@ class CreditSettlementScreen extends StatelessWidget {
               // },
               onPressed: () async {
                 if (isSelectedStaff && staffId != null) {
-                  final provider = Provider.of<CashierProvider>(context, listen: false);
+                  final provider =
+                      Provider.of<CashierProvider>(context, listen: false);
 
                   showDialog(
                     context: context,
@@ -1039,18 +1050,18 @@ class CreditSettlementScreen extends StatelessWidget {
                   );
 
                   await provider.loadStaffCreditInfo(staffId ?? '');
-                  await provider.calculateSalesmanCreditsForSelectedStaff(staffId ?? '');
+                  await provider
+                      .calculateSalesmanCreditsForSelectedStaff(staffId ?? '');
 
                   Navigator.pop(context);
                   if (context.mounted) {
-                    showStaffCreditSettlementDialog(context, staffId!,staffName!);
+                    showStaffCreditSettlementDialog(
+                        context, staffId!, staffName!);
                   }
                 } else {
                   searchStaffCreditSettleDialog(context, regionid!);
                 }
               },
-
-
             ),
           )
         ],
@@ -1071,38 +1082,44 @@ class CreditSettlementScreen extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       // Search TextField
-                      fromWhere=="HOME"?
-                      Container(
-                        height: 40,
-                        width: width / 6,
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(30),
-                          border: Border.all(color: grey9B9B),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withOpacity(0.1),
-                              blurRadius: 4,
-                              offset: const Offset(0, 2),
+                      fromWhere == "HOME"
+                          ? Container(
+                              height: 40,
+                              width: width / 6,
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(30),
+                                border: Border.all(color: grey9B9B),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: Colors.black.withOpacity(0.1),
+                                    blurRadius: 4,
+                                    offset: const Offset(0, 2),
+                                  ),
+                                ],
+                              ),
+                              child: TextField(
+                                controller: provider.creditSearchController,
+                                onChanged: (_) => provider.filterSettlements(),
+                                decoration: InputDecoration(
+                                  hintText: "Search by Name, Route or ID",
+                                  hintStyle:
+                                      TextStyle(color: grey9B9B, fontSize: 14),
+                                  filled: true,
+                                  fillColor: Colors.white,
+                                  border: OutlineInputBorder(
+                                    borderRadius: BorderRadius.circular(30),
+                                    borderSide: BorderSide.none,
+                                  ),
+                                  prefixIcon:
+                                      Icon(Icons.search, color: grey9B9B),
+                                ),
+                              ),
+                            )
+                          : Text_Widget(
+                              text: staffName!,
+                              fontSize: 16,
+                              fontweight: FontWeight.w600,
                             ),
-                          ],
-                        ),
-                        child: TextField(
-                          controller: provider.creditSearchController,
-                          onChanged: (_) => provider.filterSettlements(),
-                          decoration: InputDecoration(
-                            hintText: "Search by Name, Route or ID",
-                            hintStyle: TextStyle(color: grey9B9B, fontSize: 14),
-                            filled: true,
-                            fillColor: Colors.white,
-                            border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(30),
-                              borderSide: BorderSide.none,
-                            ),
-                            prefixIcon: Icon(Icons.search, color: grey9B9B),
-                          ),
-                        ),
-                      ):
-                      Text_Widget(text: staffName!, fontSize: 16,fontweight: FontWeight.w600,),
                       // Date Range Picker
                       Row(
                         children: [
@@ -1116,50 +1133,185 @@ class CreditSettlementScreen extends StatelessWidget {
                               ),
                             ),
                             onPressed: () async {
-                              // Show a custom dialog with constrained size
-                              DateTimeRange? dateRange = await showDialog<DateTimeRange>(
-                                context: context,
-                                builder: (BuildContext context) {
-                                  return Dialog(
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(15),
-                                    ),
-                                    child: Container(
-                                      width: 600, // Set desired width
-                                      height: 600, // Set desired height
-                                      child: Column(
-                                        children: [
-                                          Expanded(
-                                            child: DateRangePickerDialog(
-                                              firstDate: DateTime(2020),
-                                              lastDate: DateTime.now(),
-                                              initialDateRange:
-                                              provider.filterStartDate != null &&
-                                                  provider.filterEndDate != null
-                                                  ? DateTimeRange(
-                                                start: provider.filterStartDate!,
-                                                end: provider.filterEndDate!,
-                                              )
-                                                  : null,
-                                            ),
-                                          ),
 
+
+                              PickerDateRange? pickedRange;
+
+                              await showDialog(
+                                barrierDismissible: false,
+                                context: context,
+                                builder: (context) {
+                                  return StatefulBuilder(
+                                    builder: (context, setState) {
+                                      return AlertDialog(
+                                        title: const Text("Select Date Range"),
+                                        content: SizedBox(
+                                          width: 300,
+                                          height: 350,
+                                          child: SfDateRangePicker(
+                                            headerStyle: DateRangePickerHeaderStyle(
+                                              textStyle: GoogleFonts.poppins(
+
+                                                  fontWeight: FontWeight.w500
+                                              ),
+
+                                            ),
+                                           monthCellStyle: DateRangePickerMonthCellStyle(
+                                             blackoutDateTextStyle: GoogleFonts.poppins(
+
+                                                 fontWeight: FontWeight.w500
+                                             ),
+                                             disabledDatesTextStyle: GoogleFonts.poppins(
+
+                                                 fontWeight: FontWeight.w500
+                                             ),
+                                             leadingDatesTextStyle: GoogleFonts.poppins(
+
+                                                 fontWeight: FontWeight.w500
+                                             ),
+
+                                             textStyle: GoogleFonts.poppins(
+
+                                                 fontWeight: FontWeight.w500
+                                             ),
+                                             weekendTextStyle: GoogleFonts.poppins(
+
+                                                 fontWeight: FontWeight.w500
+                                             ),
+                                             todayTextStyle: GoogleFonts.poppins(
+
+                                                 fontWeight: FontWeight.w500
+                                             ),
+
+                                             trailingDatesTextStyle: GoogleFonts.poppins(
+
+                                                 fontWeight: FontWeight.w500
+                                             ),
+                                             specialDatesTextStyle: GoogleFonts.poppins(
+
+                                                 fontWeight: FontWeight.w500
+                                             ),
+
+                                           ),
+
+
+                                            rangeSelectionColor:  blue3F9D.withOpacity(0.1),
+                                            todayHighlightColor:blue3F9D ,
+                                            selectionColor: blue3F9D,
+                                            startRangeSelectionColor: blue3F9D,
+                                            endRangeSelectionColor:blue3F9D ,
+                                            rangeTextStyle: GoogleFonts.poppins(
+                                              // color: Colors.white,
+                                              fontWeight: FontWeight.w500
+                                            ),
+                                            // backgroundColor: blue3F9D.withOpacity(0.1),
+                                            selectionMode:
+                                                DateRangePickerSelectionMode
+                                                    .range,
+                                            initialSelectedRange:
+                                            provider
+                                                .filterStartDate !=
+                                                null &&
+                                                provider.filterEndDate !=
+                                                    null
+                                                ?   PickerDateRange( provider
+                                                .filterStartDate !, provider
+                                                .filterEndDate!,)
+                                                : null,
+                                            minDate: DateTime(2020),
+                                            maxDate: DateTime.now(),
+                                            onSelectionChanged:
+                                                (DateRangePickerSelectionChangedArgs
+                                                    args) {
+                                              setState(() {
+                                                pickedRange = args.value;
+                                              });
+                                            },
+                                          ),
+                                        ),
+                                        actions: [
+                                          TextButton(
+                                            onPressed: () =>
+                                                Navigator.pop(context),
+                                            child:  Text("Cancel",style: GoogleFonts.poppins(
+                                              color: blue3F9D
+                                            ),),
+                                          ),
+                                          ElevatedButton(
+                                            onPressed: (pickedRange != null &&
+                                                    pickedRange!.startDate !=
+                                                        null &&
+                                                    pickedRange!.endDate !=
+                                                        null)
+                                                ? () {
+                                              if (pickedRange != null) {
+                                                provider.setDateFilter(
+                                                    pickedRange!.startDate!, pickedRange!.endDate);
+                                              }
+
+                                              provider.notifyListeners();
+                                                    Navigator.pop(context);
+                                                  }
+                                                : null, // Disable button
+                                            child:  Text("OK",style: GoogleFonts.poppins(
+                                                color: blue3F9D
+                                            ),),
+                                          ),
                                         ],
-                                      ),
-                                    ),
+                                      );
+                                    },
                                   );
                                 },
                               );
 
-                              if (dateRange != null) {
-                                provider.setDateFilter(dateRange.start, dateRange.end);
-                              }
+                              // // Show a custom dialog with constrained size
+                              // DateTimeRange? dateRange =
+                              //     await showDialog<DateTimeRange>(
+                              //   context: context,
+                              //   builder: (BuildContext context) {
+                              //     return Dialog(
+                              //       shape: RoundedRectangleBorder(
+                              //         borderRadius: BorderRadius.circular(15),
+                              //       ),
+                              //       child: Container(
+                              //         width: 600, // Set desired width
+                              //         height: 600, // Set desired height
+                              //         child: Column(
+                              //           children: [
+                              //             Expanded(
+                              //               child: DateRangePickerDialog(
+                              //                 firstDate: DateTime(2020),
+                              //                 lastDate: DateTime.now(),
+                              //                 initialDateRange: provider
+                              //                                 .filterStartDate !=
+                              //                             null &&
+                              //                         provider.filterEndDate !=
+                              //                             null
+                              //                     ? DateTimeRange(
+                              //                         start: provider
+                              //                             .filterStartDate!,
+                              //                         end: provider
+                              //                             .filterEndDate!,
+                              //                       )
+                              //                     : null,
+                              //               ),
+                              //             ),
+                              //           ],
+                              //         ),
+                              //       ),
+                              //     );
+                              //   },
+                              // );
+
+
                             },
                             child: Container(
-                              padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                              padding: EdgeInsets.symmetric(
+                                  horizontal: 16, vertical: 8),
                               child: Row(
                                 children: [
-                                  Icon(Icons.calendar_today, color: grey5454, size: 18),
+                                  Icon(Icons.calendar_today,
+                                      color: grey5454, size: 18),
                                   SizedBox(width: 8),
                                   Text(
                                     provider.filterStartDate != null
@@ -1205,9 +1357,9 @@ class CreditSettlementScreen extends StatelessWidget {
                             ),
                             child: Center(
                                 child: Image.asset(
-                                  "assets/images/vscode-icons_file-type-pdf2.png",
-                                  scale: 4,
-                                )),
+                              "assets/images/vscode-icons_file-type-pdf2.png",
+                              scale: 4,
+                            )),
                           ),
                         ),
                       ),
@@ -1233,9 +1385,9 @@ class CreditSettlementScreen extends StatelessWidget {
                             ),
                             child: Center(
                                 child: Image.asset(
-                                  "assets/images/vscode-icons_file-type-excel.png",
-                                  scale: 4,
-                                )),
+                              "assets/images/vscode-icons_file-type-excel.png",
+                              scale: 4,
+                            )),
                           ),
                         ),
                       ),
@@ -1336,7 +1488,7 @@ class CreditSettlementScreen extends StatelessWidget {
                   Flexible(
                     fit: FlexFit.tight,
                     child:
-                    Consumer<MainProvider>(builder: (context, val, child) {
+                        Consumer<MainProvider>(builder: (context, val, child) {
                       return SingleChildScrollView(
                         scrollDirection: Axis.horizontal,
                         child: Column(
@@ -1454,7 +1606,7 @@ class CreditSettlementScreen extends StatelessWidget {
                                   Scrollbar(
                                     controller: verticalScrollCT,
                                     scrollbarOrientation:
-                                    ScrollbarOrientation.right,
+                                        ScrollbarOrientation.right,
                                     thumbVisibility: true,
                                     thickness: 8,
                                     child: SingleChildScrollView(
@@ -1477,8 +1629,8 @@ class CreditSettlementScreen extends StatelessWidget {
                                       if (provider.isLoadingSettlements) {
                                         return Center(
                                             child: CircularProgressIndicator(
-                                              color: blue3F9D,
-                                            ));
+                                          color: blue3F9D,
+                                        ));
                                       }
 
                                       if (provider
@@ -1509,194 +1661,209 @@ class CreditSettlementScreen extends StatelessWidget {
                                         children: provider.paginatedSettlements
                                             .asMap()
                                             .map((index, settlement) {
-                                          final actualIndex = ((provider.currentPage - 1) * provider.itemsPerPage) + index + 1;
-                                          bool isEven = index.isEven;
-                                          return MapEntry(
-                                            index,
-                                            TableRow(
-                                              decoration: BoxDecoration(
-                                                color: isEven
-                                                    ? Colors.white
-                                                    : whiteF4F4,
-                                              ),
-                                              children: [
-                                                TableCell(
-                                                  child: Container(
-                                                    alignment: Alignment.center,
-                                                    height: height / 15,
-                                                    child: Text(
-                                                      "$actualIndex",
-                                                      style: GoogleFonts.poppins(
-                                                        color: Colors.black,
-                                                        fontWeight:
-                                                        FontWeight.w500,
-                                                        fontSize: 12,
+                                              final actualIndex =
+                                                  ((provider.currentPage - 1) *
+                                                          provider
+                                                              .itemsPerPage) +
+                                                      index +
+                                                      1;
+                                              bool isEven = index.isEven;
+                                              return MapEntry(
+                                                index,
+                                                TableRow(
+                                                  decoration: BoxDecoration(
+                                                    color: isEven
+                                                        ? Colors.white
+                                                        : whiteF4F4,
+                                                  ),
+                                                  children: [
+                                                    TableCell(
+                                                      child: Container(
+                                                        alignment:
+                                                            Alignment.center,
+                                                        height: height / 15,
+                                                        child: Text(
+                                                          "$actualIndex",
+                                                          style: GoogleFonts
+                                                              .poppins(
+                                                            color: Colors.black,
+                                                            fontWeight:
+                                                                FontWeight.w500,
+                                                            fontSize: 12,
+                                                          ),
+                                                        ),
                                                       ),
                                                     ),
-                                                  ),
-                                                ),
-                                                TableCell(
-                                                  child: Container(
-                                                    alignment:
-                                                    Alignment.centerLeft,
-                                                    height: height / 15,
-                                                    padding:
-                                                    const EdgeInsets.only(
-                                                        left: 18),
-                                                    child: Text(
-                                                      DateFormat('dd/MM/yyyy')
-                                                          .format(settlement
-                                                          .settlementDate),
-                                                      style: GoogleFonts.poppins(
-                                                        color: Colors.black,
-                                                        fontWeight:
-                                                        FontWeight.w500,
-                                                        fontSize: 12,
+                                                    TableCell(
+                                                      child: Container(
+                                                        alignment: Alignment
+                                                            .centerLeft,
+                                                        height: height / 15,
+                                                        padding:
+                                                            const EdgeInsets
+                                                                .only(left: 18),
+                                                        child: Text(
+                                                          DateFormat(
+                                                                  'dd/MM/yyyy')
+                                                              .format(settlement
+                                                                  .settlementDate),
+                                                          style: GoogleFonts
+                                                              .poppins(
+                                                            color: Colors.black,
+                                                            fontWeight:
+                                                                FontWeight.w500,
+                                                            fontSize: 12,
+                                                          ),
+                                                        ),
                                                       ),
                                                     ),
-                                                  ),
-                                                ),
-                                                TableCell(
-                                                  child: Container(
-                                                    alignment:
-                                                    Alignment.centerLeft,
-                                                    height: height / 15,
-                                                    child: Text(
-                                                      DateFormat('hh:mm a')
-                                                          .format(settlement
-                                                          .settlementDate),
-                                                      style: GoogleFonts.poppins(
-                                                        color: Colors.black,
-                                                        fontWeight:
-                                                        FontWeight.w500,
-                                                        fontSize: 12,
+                                                    TableCell(
+                                                      child: Container(
+                                                        alignment: Alignment
+                                                            .centerLeft,
+                                                        height: height / 15,
+                                                        child: Text(
+                                                          DateFormat('hh:mm a')
+                                                              .format(settlement
+                                                                  .settlementDate),
+                                                          style: GoogleFonts
+                                                              .poppins(
+                                                            color: Colors.black,
+                                                            fontWeight:
+                                                                FontWeight.w500,
+                                                            fontSize: 12,
+                                                          ),
+                                                        ),
                                                       ),
                                                     ),
-                                                  ),
-                                                ),
-                                                TableCell(
-                                                  child: Container(
-                                                    alignment:
-                                                    Alignment.centerLeft,
-                                                    height: height / 15,
-                                                    child: Text(
-                                                      settlement.addedByName,
-                                                      style: GoogleFonts.poppins(
-                                                        color: Colors.black,
-                                                        fontWeight:
-                                                        FontWeight.w500,
-                                                        fontSize: 12,
+                                                    TableCell(
+                                                      child: Container(
+                                                        alignment: Alignment
+                                                            .centerLeft,
+                                                        height: height / 15,
+                                                        child: Text(
+                                                          settlement
+                                                              .addedByName,
+                                                          style: GoogleFonts
+                                                              .poppins(
+                                                            color: Colors.black,
+                                                            fontWeight:
+                                                                FontWeight.w500,
+                                                            fontSize: 12,
+                                                          ),
+                                                        ),
                                                       ),
                                                     ),
-                                                  ),
-                                                ),
-                                                TableCell(
-                                                  child: Container(
-                                                    alignment:
-                                                    Alignment.centerLeft,
-                                                    height: height / 15,
-                                                    child: Text(
-                                                      settlement.salesmanRoute,
-                                                      style: GoogleFonts.poppins(
-                                                        color: Colors.black,
-                                                        fontWeight:
-                                                        FontWeight.w500,
-                                                        fontSize: 12,
+                                                    TableCell(
+                                                      child: Container(
+                                                        alignment: Alignment
+                                                            .centerLeft,
+                                                        height: height / 15,
+                                                        child: Text(
+                                                          settlement
+                                                              .salesmanRoute,
+                                                          style: GoogleFonts
+                                                              .poppins(
+                                                            color: Colors.black,
+                                                            fontWeight:
+                                                                FontWeight.w500,
+                                                            fontSize: 12,
+                                                          ),
+                                                        ),
                                                       ),
                                                     ),
-                                                  ),
-                                                ),
-                                                TableCell(
-                                                  child: Container(
-                                                    alignment:
-                                                    Alignment.centerLeft,
-                                                    height: height / 15,
-                                                    child: Text(
-                                                      settlement.salesmanName,
-                                                      style: GoogleFonts.poppins(
-                                                        color: Colors.black,
-                                                        fontWeight:
-                                                        FontWeight.w500,
-                                                        fontSize: 12,
+                                                    TableCell(
+                                                      child: Container(
+                                                        alignment: Alignment
+                                                            .centerLeft,
+                                                        height: height / 15,
+                                                        child: Text(
+                                                          settlement
+                                                              .salesmanName,
+                                                          style: GoogleFonts
+                                                              .poppins(
+                                                            color: Colors.black,
+                                                            fontWeight:
+                                                                FontWeight.w500,
+                                                            fontSize: 12,
+                                                          ),
+                                                        ),
                                                       ),
                                                     ),
-                                                  ),
-                                                ),
-                                                TableCell(
-                                                  child: Container(
-                                                    alignment:
-                                                    Alignment.centerLeft,
-                                                    height: height / 15,
-                                                    child: Text(
-                                                      "${settlement.totalCredit.toStringAsFixed(2)} AED",
-                                                      style: GoogleFonts.poppins(
-                                                        color: Colors.black,
-                                                        fontWeight:
-                                                        FontWeight.w500,
-                                                        fontSize: 12,
+                                                    TableCell(
+                                                      child: Container(
+                                                        alignment: Alignment
+                                                            .centerLeft,
+                                                        height: height / 15,
+                                                        child: Text(
+                                                          "${settlement.totalCredit.toStringAsFixed(2)} AED",
+                                                          style: GoogleFonts
+                                                              .poppins(
+                                                            color: Colors.black,
+                                                            fontWeight:
+                                                                FontWeight.w500,
+                                                            fontSize: 12,
+                                                          ),
+                                                        ),
                                                       ),
                                                     ),
-                                                  ),
-                                                ),
-                                                TableCell(
-                                                  child: Container(
-                                                    alignment:
-                                                    Alignment.centerLeft,
-                                                    height: height / 15,
-                                                    child: Text(
-                                                      "${settlement.receivedAmount.toStringAsFixed(2)} AED",
-                                                      style: GoogleFonts.poppins(
-                                                        color: Colors.black,
-                                                        fontWeight:
-                                                        FontWeight.w500,
-                                                        fontSize: 12,
+                                                    TableCell(
+                                                      child: Container(
+                                                        alignment: Alignment
+                                                            .centerLeft,
+                                                        height: height / 15,
+                                                        child: Text(
+                                                          "${settlement.receivedAmount.toStringAsFixed(2)} AED",
+                                                          style: GoogleFonts
+                                                              .poppins(
+                                                            color: Colors.black,
+                                                            fontWeight:
+                                                                FontWeight.w500,
+                                                            fontSize: 12,
+                                                          ),
+                                                        ),
                                                       ),
                                                     ),
-                                                  ),
-                                                ),
-                                                TableCell(
-                                                  child: Container(
-                                                    alignment:
-                                                    Alignment.centerLeft,
-                                                    height: height / 15,
-                                                    child: Text(
-                                                      "${settlement.pendingAmount.toStringAsFixed(2)} AED",
-                                                      style: GoogleFonts.poppins(
-                                                        color: Colors.black,
-                                                        fontWeight:
-                                                        FontWeight.w500,
-                                                        fontSize: 12,
+                                                    TableCell(
+                                                      child: Container(
+                                                        alignment: Alignment
+                                                            .centerLeft,
+                                                        height: height / 15,
+                                                        child: Text(
+                                                          "${settlement.pendingAmount.toStringAsFixed(2)} AED",
+                                                          style: GoogleFonts
+                                                              .poppins(
+                                                            color: Colors.black,
+                                                            fontWeight:
+                                                                FontWeight.w500,
+                                                            fontSize: 12,
+                                                          ),
+                                                        ),
                                                       ),
                                                     ),
-                                                  ),
+                                                  ],
                                                 ),
-                                              ],
-                                            ),
-                                          );
-                                        }
-                                        ).values
+                                              );
+                                            })
+                                            .values
                                             .toList(),
                                       );
-
                                     },
-                                  )
-                              ),
+                                  )),
                             ),
                             Consumer<CashierProvider>(
-                              builder: (context,provider,child) {
-                                return PaginationWidget(
-                                  currentPage: provider.currentPage,
-                                  totalPages: provider.totalPages,
-                                  onPageChanged: (page) => provider.setPage(page),
-                                );
-                              }
-                            ),
+                                builder: (context, provider, child) {
+                              return PaginationWidget(
+                                currentPage: provider.currentPage,
+                                totalPages: provider.totalPages,
+                                onPageChanged: (page) => provider.setPage(page),
+                              );
+                            }),
                           ],
                         ),
                       );
                     }),
                   ),
-
                 ],
               ),
             ),
@@ -1705,7 +1872,6 @@ class CreditSettlementScreen extends StatelessWidget {
       ),
     );
   }
-
 
   // void showShiftLocationDialog(BuildContext context, String regionId) {
   //   var height = MediaQuery.of(context).size.height;
@@ -2079,25 +2245,25 @@ class CreditSettlementScreen extends StatelessWidget {
                                   children: [
                                     Expanded(
                                       child: Autocomplete<Map<String, dynamic>>(
-                                        optionsBuilder:
-                                            (TextEditingValue textEditingValue) {
+                                        optionsBuilder: (TextEditingValue
+                                            textEditingValue) {
                                           if (textEditingValue.text.isEmpty) {
                                             return provider.salesmanList;
                                           }
                                           return provider.salesmanList.where(
-                                                (salesman) => salesman['name']
+                                            (salesman) => salesman['name']
                                                 .toString()
                                                 .toLowerCase()
                                                 .contains(textEditingValue.text
-                                                .toLowerCase()),
+                                                    .toLowerCase()),
                                           );
                                         },
                                         displayStringForOption:
                                             (Map<String, dynamic> option) =>
-                                        option['name'],
+                                                option['name'],
                                         fieldViewBuilder: (BuildContext context,
                                             TextEditingController
-                                            textEditingController,
+                                                textEditingController,
                                             FocusNode focusNode,
                                             VoidCallback onFieldSubmitted) {
                                           provider.searchController =
@@ -2112,7 +2278,7 @@ class CreditSettlementScreen extends StatelessWidget {
                                             decoration: InputDecoration(
                                               border: InputBorder.none,
                                               hintText:
-                                              "Search by Name, ID, or Phone",
+                                                  "Search by Name, ID, or Phone",
                                               hintStyle: GoogleFonts.poppins(
                                                 fontWeight: FontWeight.w400,
                                                 fontSize: 12,
@@ -2120,11 +2286,13 @@ class CreditSettlementScreen extends StatelessWidget {
                                             ),
                                           );
                                         },
-                                        optionsViewBuilder: (BuildContext context,
-                                            AutocompleteOnSelected<
-                                                Map<String, dynamic>>
-                                            onSelected,
-                                            Iterable<Map<String, dynamic>> options) {
+                                        optionsViewBuilder:
+                                            (BuildContext context,
+                                                AutocompleteOnSelected<
+                                                        Map<String, dynamic>>
+                                                    onSelected,
+                                                Iterable<Map<String, dynamic>>
+                                                    options) {
                                           return Align(
                                             alignment: Alignment.topLeft,
                                             child: Material(
@@ -2137,23 +2305,24 @@ class CreditSettlementScreen extends StatelessWidget {
                                                   padding: EdgeInsets.zero,
                                                   shrinkWrap: true,
                                                   itemCount: options.length,
-                                                  itemBuilder: (context, index) {
-                                                    final option =
-                                                    options.elementAt(index);
+                                                  itemBuilder:
+                                                      (context, index) {
+                                                    final option = options
+                                                        .elementAt(index);
                                                     return ListTile(
                                                       title: Text(
                                                         option['name'],
                                                         style:
-                                                        GoogleFonts.poppins(
+                                                            GoogleFonts.poppins(
                                                           fontSize: 14,
                                                           fontWeight:
-                                                          FontWeight.w400,
+                                                              FontWeight.w400,
                                                         ),
                                                       ),
                                                       subtitle: Text(
                                                         'ID: ${option['id']} | Route: ${option['route']}',
                                                         style:
-                                                        GoogleFonts.poppins(
+                                                            GoogleFonts.poppins(
                                                           fontSize: 12,
                                                           color: grey5454,
                                                         ),
@@ -2161,8 +2330,9 @@ class CreditSettlementScreen extends StatelessWidget {
                                                       onTap: () {
                                                         onSelected(option);
                                                         provider.selectedSalesmanId =
-                                                        option['id'];
-                                                        provider.calculateSalesmanCredits();
+                                                            option['id'];
+                                                        provider
+                                                            .calculateSalesmanCredits();
                                                       },
                                                     );
                                                   },
@@ -2175,7 +2345,7 @@ class CreditSettlementScreen extends StatelessWidget {
                                             (Map<String, dynamic> selection) {
                                           // Update selected salesman
                                           provider.selectedSalesmanId =
-                                          selection['id'];
+                                              selection['id'];
                                           provider.calculateSalesmanCredits();
                                         },
                                       ),
@@ -2195,17 +2365,18 @@ class CreditSettlementScreen extends StatelessWidget {
                                         decoration: BoxDecoration(
                                           color: blue3F9D,
                                           borderRadius:
-                                          BorderRadius.circular(28),
+                                              BorderRadius.circular(28),
                                         ),
                                         child: Row(
                                           mainAxisAlignment:
-                                          MainAxisAlignment.center,
+                                              MainAxisAlignment.center,
                                           children: [
                                             if (provider.isLoadingSalesmen)
                                               SizedBox(
                                                 width: 20,
                                                 height: 20,
-                                                child: CircularProgressIndicator(
+                                                child:
+                                                    CircularProgressIndicator(
                                                   color: Colors.white,
                                                   strokeWidth: 2,
                                                 ),
@@ -2258,7 +2429,7 @@ class CreditSettlementScreen extends StatelessWidget {
                           ),
                           Text_Widget(
                             text:
-                            "${NumberFormat('#,##0.00').format(provider.selectedSalesmanCredit)} AED",
+                                "${NumberFormat('#,##0.00').format(provider.selectedSalesmanCredit)} AED",
                             fontSize: 20,
                             fontweight: wt600,
                             color: Colors.white,
@@ -2279,109 +2450,109 @@ class CreditSettlementScreen extends StatelessWidget {
                     children: [
                       Consumer<CashierProvider>(
                           builder: (context, provider, _) {
-                            return Container(
-                              padding: EdgeInsets.symmetric(
-                                  horizontal: 13, vertical: 10),
-                              height: 100,
-                              width: width / 6.2,
-                              decoration: BoxDecoration(
-                                color: whiteF4F4,
-                                borderRadius: BorderRadius.circular(10),
+                        return Container(
+                          padding: EdgeInsets.symmetric(
+                              horizontal: 13, vertical: 8),
+                          // height: 74,
+                          width: width / 6.2,
+                          decoration: BoxDecoration(
+                            color: whiteF4F4,
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Text_Widget(
+                                text: "Received Amount",
+                                fontSize: 14,
+                                fontweight: wt500,
+                                color: grey5454,
                               ),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Text_Widget(
-                                    text: "Received Amount",
-                                    fontSize: 14,
-                                    fontweight: wt500,
+                              TextField(
+                                controller: provider.recivedAmountController,
+                                style: GoogleFonts.poppins(
+                                  color: Colors.black,
+                                  fontSize: 20,
+                                  fontWeight: wt600,
+                                ),
+                                // onChanged: (value) {
+                                //   provider.calculatePendingAmount();
+                                // },
+                                onChanged: (value) {
+                                  if (value.trim().isEmpty) {
+                                    provider.pendingAmount = 0.0;
+                                    provider.notifyListeners();
+                                  } else {
+                                    provider.calculatePendingAmount();
+                                  }
+                                },
+                                decoration: InputDecoration(
+                                  border: InputBorder.none,
+                                  hintText: "Enter amount",
+                                  hintStyle: GoogleFonts.poppins(
                                     color: grey5454,
+                                    fontSize: 13,
+                                    fontWeight: wt600,
                                   ),
-                                  TextField(
-                                    controller: provider.recivedAmountController,
-                                    style: GoogleFonts.poppins(
-                                      color: Colors.black,
-                                      fontSize: 20,
-                                      fontWeight: wt600,
-                                    ),
-                                    // onChanged: (value) {
-                                    //   provider.calculatePendingAmount();
-                                    // },
-                                    onChanged: (value) {
-                                      if (value.trim().isEmpty) {
-                                        provider.pendingAmount = 0.0;
-                                        provider.notifyListeners();
-                                      } else {
-                                        provider.calculatePendingAmount();
-                                      }
-                                    },
-                                    decoration: InputDecoration(
-                                      border: InputBorder.none,
-                                      hintText: "Enter amount",
-                                      hintStyle: GoogleFonts.poppins(
-                                        color: grey5454,
-                                        fontSize: 13,
-                                        fontWeight: wt600,
-                                      ),
-                                      suffixText: "AED",
-                                      suffixStyle: GoogleFonts.poppins(
-                                        color: grey5454,
-                                        fontSize: 13,
-                                        fontWeight: wt600,
-                                      ),
-                                    ),
-                                    keyboardType: TextInputType.number,
+                                  suffixText: "AED",
+                                  suffixStyle: GoogleFonts.poppins(
+                                    color: grey5454,
+                                    fontSize: 13,
+                                    fontWeight: wt600,
                                   ),
-                                ],
+                                ),
+                                keyboardType: TextInputType.number,
                               ),
-                            );
-                          }),
+                            ],
+                          ),
+                        );
+                      }),
                       Consumer<CashierProvider>(
                           builder: (context, provider, _) {
-                            return Container(
-                              padding: EdgeInsets.symmetric(
-                                  horizontal: 13, vertical: 10),
-                              height: 74,
-                              width: width / 6.2,
-                              decoration: BoxDecoration(
-                                color: whiteF4F4,
-                                borderRadius: BorderRadius.circular(10),
+                        return Container(
+                          padding: EdgeInsets.symmetric(
+                              horizontal: 13, vertical: 10),
+                          height: 74,
+                          width: width / 6.2,
+                          decoration: BoxDecoration(
+                            color: whiteF4F4,
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Text_Widget(
+                                text: "Pending Amount",
+                                fontSize: 14,
+                                fontweight: wt500,
+                                color: grey5454,
                               ),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Text_Widget(
-                                    text: "Pending Amount",
-                                    fontSize: 14,
-                                    fontweight: wt500,
-                                    color: grey5454,
+                              RichText(
+                                text: TextSpan(
+                                  text: "${provider.pendingAmount}",
+                                  style: GoogleFonts.poppins(
+                                    color: Colors.black,
+                                    fontSize: 20,
+                                    fontWeight: wt600,
                                   ),
-                                  RichText(
-                                    text: TextSpan(
-                                      text: "${provider.pendingAmount}",
+                                  children: <TextSpan>[
+                                    TextSpan(
+                                      text: " AED",
                                       style: GoogleFonts.poppins(
-                                        color: Colors.black,
-                                        fontSize: 20,
+                                        color: grey5454,
+                                        fontSize: 13,
                                         fontWeight: wt600,
                                       ),
-                                      children: <TextSpan>[
-                                        TextSpan(
-                                          text: " AED",
-                                          style: GoogleFonts.poppins(
-                                            color: grey5454,
-                                            fontSize: 13,
-                                            fontWeight: wt600,
-                                          ),
-                                        ),
-                                      ],
                                     ),
-                                  ),
-                                ],
+                                  ],
+                                ),
                               ),
-                            );
-                          }),
+                            ],
+                          ),
+                        );
+                      }),
                     ],
                   ),
                   sizedBoxHT20,
@@ -2396,7 +2567,7 @@ class CreditSettlementScreen extends StatelessWidget {
                               provider.searchController.clear();
                               provider.recivedAmountController.clear();
                               provider.selectedSalesmanCredit = 0.0;
-                              provider.pendingAmount=0;
+                              provider.pendingAmount = 0;
                               // provider.selectedSalesmanId = null;
                               Navigator.pop(context);
                             },
@@ -2409,7 +2580,9 @@ class CreditSettlementScreen extends StatelessWidget {
                           child: PrimaryButton_Widget(
                             text: 'Submit',
                             onPressed: () {
-                              if (provider.searchController.text.trim().isEmpty) {
+                              if (provider.searchController.text
+                                  .trim()
+                                  .isEmpty) {
                                 ScaffoldMessenger.of(context).showSnackBar(
                                   SnackBar(
                                     content: Text('Search field is required'),
@@ -2420,10 +2593,13 @@ class CreditSettlementScreen extends StatelessWidget {
                                 return;
                               }
 
-                              if (provider.recivedAmountController.text.trim().isEmpty) {
+                              if (provider.recivedAmountController.text
+                                  .trim()
+                                  .isEmpty) {
                                 ScaffoldMessenger.of(context).showSnackBar(
                                   SnackBar(
-                                    content: Text('Received amount is required'),
+                                    content:
+                                        Text('Received amount is required'),
                                     backgroundColor: Colors.red,
                                     duration: Duration(seconds: 3),
                                   ),
@@ -2432,8 +2608,8 @@ class CreditSettlementScreen extends StatelessWidget {
                               }
 
                               double receivedAmount = double.tryParse(provider
-                                  .recivedAmountController.text
-                                  .trim()) ??
+                                      .recivedAmountController.text
+                                      .trim()) ??
                                   0.0;
                               if (receivedAmount >
                                   provider.selectedSalesmanCredit) {
@@ -2468,8 +2644,6 @@ class CreditSettlementScreen extends StatelessWidget {
       },
     );
   }
-
-
 
   // void showStaffCreditSettlementDialog(BuildContext context, String staffId) {
   //   var height = MediaQuery.of(context).size.height;
@@ -2710,10 +2884,10 @@ class CreditSettlementScreen extends StatelessWidget {
   //     },
   //   );
   // }
-  void showStaffCreditSettlementDialog(BuildContext context, String staffId,String staffName) {
+  void showStaffCreditSettlementDialog(
+      BuildContext context, String staffId, String staffName) {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
-
 
     final provider = Provider.of<CashierProvider>(context, listen: false);
     provider.selectedSalesmanId = staffId;
@@ -2741,8 +2915,6 @@ class CreditSettlementScreen extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.start,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  
-                  
                   Container(
                     padding: const EdgeInsets.symmetric(
                         horizontal: 16, vertical: 10),
@@ -2754,12 +2926,14 @@ class CreditSettlementScreen extends StatelessWidget {
                       borderRadius: BorderRadius.circular(18),
                       color: greyEBEB,
                     ),
-                    child: Text(staffName,
+                    child: Text(
+                      staffName,
                       style: GoogleFonts.poppins(
-                      color: Colors.black,
-                      fontSize: 18,
-                      fontWeight: wt600,
-                    ),),
+                        color: Colors.black,
+                        fontSize: 18,
+                        fontWeight: wt600,
+                      ),
+                    ),
                   ),
                   // Credit amount display
                   Consumer<CashierProvider>(builder: (context, provider, _) {
@@ -2781,7 +2955,8 @@ class CreditSettlementScreen extends StatelessWidget {
                             color: Colors.white,
                           ),
                           Text_Widget(
-                            text: "${NumberFormat('#,##0.00').format(provider.selectedSalesmanCredit)} AED",
+                            text:
+                                "${NumberFormat('#,##0.00').format(provider.selectedSalesmanCredit)} AED",
                             fontSize: 20,
                             fontweight: wt600,
                             color: Colors.white,
@@ -2802,221 +2977,231 @@ class CreditSettlementScreen extends StatelessWidget {
                     children: [
                       Consumer<CashierProvider>(
                           builder: (context, provider, _) {
-                            return Container(
-                              padding: EdgeInsets.symmetric(horizontal: 13, vertical: 10),
-                              height: 100,
-                              width: width / 6.2,
-                              decoration: BoxDecoration(
-                                color: whiteF4F4,
-                                borderRadius: BorderRadius.circular(10),
+                        return Container(
+                          padding: EdgeInsets.symmetric(
+                              horizontal: 13, vertical: 8),
+                          // height: 100,
+                          width: width / 6.2,
+                          decoration: BoxDecoration(
+                            color: whiteF4F4,
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Text_Widget(
+                                text: "Received Amount",
+                                fontSize: 14,
+                                fontweight: wt500,
+                                color: grey5454,
                               ),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Text_Widget(
-                                    text: "Received Amount",
-                                    fontSize: 14,
-                                    fontweight: wt500,
+                              TextField(
+                                controller: provider.recivedAmountController,
+                                style: GoogleFonts.poppins(
+                                  color: Colors.black,
+                                  fontSize: 20,
+                                  fontWeight: wt600,
+                                ),
+                                onChanged: (value) {
+                                  if (value.trim().isEmpty) {
+                                    provider.pendingAmount =
+                                        0.0; // Set pendingAmount to 0.0 if empty
+                                    provider
+                                        .notifyListeners(); // Notify UI to update
+                                  } else {
+                                    provider
+                                        .calculatePendingAmount(); // Call existing method for non-empty input
+                                  }
+                                },
+                                decoration: InputDecoration(
+                                  border: InputBorder.none,
+                                  hintText: "Enter amount",
+                                  hintStyle: GoogleFonts.poppins(
                                     color: grey5454,
+                                    fontSize: 13,
+                                    fontWeight: wt600,
                                   ),
-                                  TextField(
-                                    controller: provider.recivedAmountController,
-                                    style: GoogleFonts.poppins(
-                                      color: Colors.black,
-                                      fontSize: 20,
-                                      fontWeight: wt600,
-                                    ),
-                                    onChanged: (value) {
-                                      if (value.trim().isEmpty) {
-                                        provider.pendingAmount = 0.0; // Set pendingAmount to 0.0 if empty
-                                        provider.notifyListeners(); // Notify UI to update
-                                      } else {
-                                        provider.calculatePendingAmount(); // Call existing method for non-empty input
-                                      }
-                                    },
-                                    decoration: InputDecoration(
-                                      border: InputBorder.none,
-                                      hintText: "Enter amount",
-                                      hintStyle: GoogleFonts.poppins(
-                                        color: grey5454,
-                                        fontSize: 13,
-                                        fontWeight: wt600,
-                                      ),
-                                      suffixText: "AED",
-                                      suffixStyle: GoogleFonts.poppins(
-                                        color: grey5454,
-                                        fontSize: 13,
-                                        fontWeight: wt600,
-                                      ),
-                                    ),
-                                    keyboardType: TextInputType.number,
+                                  suffixText: "AED",
+                                  suffixStyle: GoogleFonts.poppins(
+                                    color: grey5454,
+                                    fontSize: 13,
+                                    fontWeight: wt600,
                                   ),
-                                ],
+                                ),
+                                keyboardType: TextInputType.number,
                               ),
-                            );
-                          }
-                      ),
+                            ],
+                          ),
+                        );
+                      }),
                       Consumer<CashierProvider>(
                           builder: (context, provider, _) {
-                            return Container(
-                              padding: EdgeInsets.symmetric(horizontal: 13, vertical: 10),
-                              height: 74,
-                              width: width / 6.2,
-                              decoration: BoxDecoration(
-                                color: whiteF4F4,
-                                borderRadius: BorderRadius.circular(10),
+                        return Container(
+                          padding: EdgeInsets.symmetric(
+                              horizontal: 13, vertical: 10),
+                          height: 74,
+                          width: width / 6.2,
+                          decoration: BoxDecoration(
+                            color: whiteF4F4,
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Text_Widget(
+                                text: "Pending Amount",
+                                fontSize: 14,
+                                fontweight: wt500,
+                                color: grey5454,
                               ),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Text_Widget(
-                                    text: "Pending Amount",
-                                    fontSize: 14,
-                                    fontweight: wt500,
-                                    color: grey5454,
+                              RichText(
+                                text: TextSpan(
+                                  text: "${provider.pendingAmount}",
+                                  style: GoogleFonts.poppins(
+                                    color: Colors.black,
+                                    fontSize: 20,
+                                    fontWeight: wt600,
                                   ),
-                                  RichText(
-                                    text: TextSpan(
-                                      text: "${provider.pendingAmount}",
+                                  children: <TextSpan>[
+                                    TextSpan(
+                                      text: " AED",
                                       style: GoogleFonts.poppins(
-                                        color: Colors.black,
-                                        fontSize: 20,
+                                        color: grey5454,
+                                        fontSize: 13,
                                         fontWeight: wt600,
                                       ),
-                                      children: <TextSpan>[
-                                        TextSpan(
-                                          text: " AED",
-                                          style: GoogleFonts.poppins(
-                                            color: grey5454,
-                                            fontSize: 13,
-                                            fontWeight: wt600,
-                                          ),
-                                        ),
-                                      ],
                                     ),
-                                  ),
-                                ],
+                                  ],
+                                ),
                               ),
-                            );
-                          }
-                      ),
+                            ],
+                          ),
+                        );
+                      }),
                     ],
                   ),
                   sizedBoxHT20,
-                  Consumer<CashierProvider>(
-                      builder: (context, provider, _) {
-                        return Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                          children: [
-                            Expanded(
-                              child: SecondaryButton_Widget(
-                                text: 'Cancel',
-                                onPressed: () {
-                                  provider.recivedAmountController.clear();
-                                  provider.selectedSalesmanCredit = 0.0;
-                                  provider.pendingAmount = 0;
-                                  Navigator.pop(context);
-                                },
-                                height: 45,
-                                width: width / 3.1,
-                              ),
-                            ),
-                            SizedBox(width: 10),
-                            Expanded(
-                              child: PrimaryButton_Widget(
-                                text: 'Submit',
-                                onPressed: () async {
-                                  if (provider.recivedAmountController.text.trim().isEmpty) {
-                                    ScaffoldMessenger.of(context).showSnackBar(
-                                      SnackBar(
-                                        content: Text('Received amount is required'),
-                                        backgroundColor: Colors.red,
-                                        duration: Duration(seconds: 3),
-                                      ),
-                                    );
-                                    return;
-                                  }
+                  Consumer<CashierProvider>(builder: (context, provider, _) {
+                    return Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                      children: [
+                        Expanded(
+                          child: SecondaryButton_Widget(
+                            text: 'Cancel',
+                            onPressed: () {
+                              provider.recivedAmountController.clear();
+                              provider.selectedSalesmanCredit = 0.0;
+                              provider.pendingAmount = 0;
+                              Navigator.pop(context);
+                            },
+                            height: 45,
+                            width: width / 3.1,
+                          ),
+                        ),
+                        SizedBox(width: 10),
+                        Expanded(
+                          child: PrimaryButton_Widget(
+                            text: 'Submit',
+                            onPressed: () async {
+                              if (provider.recivedAmountController.text
+                                  .trim()
+                                  .isEmpty) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    content:
+                                        Text('Received amount is required'),
+                                    backgroundColor: Colors.red,
+                                    duration: Duration(seconds: 3),
+                                  ),
+                                );
+                                return;
+                              }
 
-                                  double receivedAmount = double.tryParse(
-                                      provider.recivedAmountController.text.trim()
-                                  ) ?? 0.0;
+                              double receivedAmount = double.tryParse(provider
+                                      .recivedAmountController.text
+                                      .trim()) ??
+                                  0.0;
 
-                                  if (receivedAmount > provider.selectedSalesmanCredit) {
-                                    ScaffoldMessenger.of(context).showSnackBar(
-                                      SnackBar(
-                                        content: Text('Received amount cannot exceed the credit amount'),
-                                        backgroundColor: Colors.red,
-                                        duration: Duration(seconds: 3),
-                                      ),
-                                    );
-                                    return;
-                                  }
+                              if (receivedAmount >
+                                  provider.selectedSalesmanCredit) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    content: Text(
+                                        'Received amount cannot exceed the credit amount'),
+                                    backgroundColor: Colors.red,
+                                    duration: Duration(seconds: 3),
+                                  ),
+                                );
+                                return;
+                              }
 
-                                  // Show loading indicator
-                                  showDialog(
-                                    context: context,
-                                    barrierDismissible: false,
-                                    builder: (BuildContext ctx) {
-                                      return Center(
-                                        child: CircularProgressIndicator(),
-                                      );
-                                    },
+                              // Show loading indicator
+                              showDialog(
+                                context: context,
+                                barrierDismissible: false,
+                                builder: (BuildContext ctx) {
+                                  return Center(
+                                    child: CircularProgressIndicator(),
                                   );
-
-                                  try {
-                                    // First add the settlement report
-                                    await provider.addCreditsettlementReportForSe(
-                                        routeList ?? 'no route',
-                                        staffName ?? 'no name'
-                                    );
-
-                                    // Then fetch the updated data to refresh the UI
-                                    await provider.getSelectedStaffCreditSettlementReport(staffId ?? '');
-
-                                    // Close loading dialog
-                                    Navigator.of(context).pop();
-
-                                    // Close the settlement dialog
-                                    Navigator.of(context).pop();
-
-                                    // Show success message
-                                    ScaffoldMessenger.of(context).showSnackBar(
-                                      SnackBar(
-                                        content: Text('Credit Settlement added successfully'),
-                                        backgroundColor: Colors.green,
-                                        duration: Duration(seconds: 3),
-                                      ),
-                                    );
-
-                                    // Force refresh the parent screen
-                                    if (context.mounted) {
-                                      Provider.of<CashierProvider>(context, listen: false)
-                                          .notifyListeners();
-                                    }
-                                  } catch (e) {
-                                    // Close loading dialog
-                                    Navigator.of(context).pop();
-
-                                    // Show error message
-                                    ScaffoldMessenger.of(context).showSnackBar(
-                                      SnackBar(
-                                        content: Text('Error: ${e.toString()}'),
-                                        backgroundColor: Colors.red,
-                                        duration: Duration(seconds: 3),
-                                      ),
-                                    );
-                                  }
                                 },
-                                height: 45,
-                                width: width / 3.1,
-                              ),
-                            ),
-                          ],
-                        );
-                      }
-                  ),
+                              );
+
+                              try {
+                                // First add the settlement report
+                                await provider.addCreditsettlementReportForSe(
+                                    routeList ?? 'no route',
+                                    staffName ?? 'no name');
+
+                                // Then fetch the updated data to refresh the UI
+                                await provider
+                                    .getSelectedStaffCreditSettlementReport(
+                                        staffId ?? '');
+
+                                // Close loading dialog
+                                Navigator.of(context).pop();
+
+                                // Close the settlement dialog
+                                Navigator.of(context).pop();
+
+                                // Show success message
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    content: Text(
+                                        'Credit Settlement added successfully'),
+                                    backgroundColor: Colors.green,
+                                    duration: Duration(seconds: 3),
+                                  ),
+                                );
+
+                                // Force refresh the parent screen
+                                if (context.mounted) {
+                                  Provider.of<CashierProvider>(context,
+                                          listen: false)
+                                      .notifyListeners();
+                                }
+                              } catch (e) {
+                                // Close loading dialog
+                                Navigator.of(context).pop();
+
+                                // Show error message
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    content: Text('Error: ${e.toString()}'),
+                                    backgroundColor: Colors.red,
+                                    duration: Duration(seconds: 3),
+                                  ),
+                                );
+                              }
+                            },
+                            height: 45,
+                            width: width / 3.1,
+                          ),
+                        ),
+                      ],
+                    );
+                  }),
                 ],
               ),
             ),
@@ -3045,7 +3230,6 @@ class PaginationWidget extends StatelessWidget {
       return SizedBox();
     }
 
-
     List<int> pageNumbers = [];
     pageNumbers.add(1);
 
@@ -3054,7 +3238,6 @@ class PaginationWidget extends StatelessWidget {
         pageNumbers.add(i);
       }
     }
-
 
     if (totalPages > 1) {
       pageNumbers.add(totalPages);
@@ -3066,13 +3249,11 @@ class PaginationWidget extends StatelessWidget {
     paginationItems.add(
       IconButton(
         icon: Icon(Icons.chevron_left),
-        onPressed: currentPage > 1
-            ? () => onPageChanged(currentPage - 1)
-            : null,
+        onPressed:
+            currentPage > 1 ? () => onPageChanged(currentPage - 1) : null,
         color: currentPage > 1 ? blue3F9D : grey9B9B,
       ),
     );
-
 
     int? lastPage;
     for (int pageNum in pageNumbers) {
@@ -3084,7 +3265,6 @@ class PaginationWidget extends StatelessWidget {
           ),
         );
       }
-
 
       paginationItems.add(
         InkWell(
@@ -3114,7 +3294,10 @@ class PaginationWidget extends StatelessWidget {
     // Next button
     paginationItems.add(
       IconButton(
-        icon: Icon(Icons.chevron_right,color: Colors.black.withOpacity(0.23),),
+        icon: Icon(
+          Icons.chevron_right,
+          color: Colors.black.withOpacity(0.23),
+        ),
         onPressed: currentPage < totalPages
             ? () => onPageChanged(currentPage + 1)
             : null,

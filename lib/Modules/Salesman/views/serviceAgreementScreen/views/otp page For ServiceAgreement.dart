@@ -8,15 +8,20 @@ import '../../../../../Constants/fontWeights.dart';
 import '../../../../../Constants/myColors.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../controllers/ServiceRequestControllers.dart';
+import '../../../models/serviceRequestSalesman.dart';
+import '../../homeScreen/views/phoneOrderScreen/scanqrforreplace.dart';
 import '../../serviceRequestScreen/serviceRequestListScreen.dart';
 import 'invoiceServiseAgreement.dart';
+
 
 class OtpPageServiceAgreement extends StatelessWidget {
   String addedById;
   String addedByName;
   String addedByPhone;
   String requestId;
-  OtpPageServiceAgreement({super.key,required this.addedById,required this.addedByName,required this.addedByPhone,required this.requestId});
+  String from;
+ final ServiceRequestSalesMan request;
+  OtpPageServiceAgreement({super.key,required this.addedById,required this.addedByName,required this.addedByPhone,required this.requestId,required this.from,required this.request});
 
   final TextEditingController otpController = TextEditingController();
 
@@ -138,7 +143,7 @@ class OtpPageServiceAgreement extends StatelessWidget {
           height: 52,
           child: ElevatedButton(
             onPressed: () {
-              _showCustomBottomSheetAndNavigate(context,addedById,addedByName,addedByPhone,requestId);
+              _showCustomBottomSheetAndNavigate(context,addedById,addedByName,addedByPhone,requestId,from,request);
             },
             style: ElevatedButton.styleFrom(
               elevation: 0,
@@ -157,9 +162,11 @@ class OtpPageServiceAgreement extends StatelessWidget {
     );
   }
 }
-void _showCustomBottomSheetAndNavigate(BuildContext context,String addedById,String addedByName,String addedByPhone,String requestId) {
+void _showCustomBottomSheetAndNavigate(BuildContext context,String addedById,String addedByName,String addedByPhone,String requestId,String from,
+    ServiceRequestSalesMan request ) {
   String gifImage = getGifForCategory();
-  final salesManRequestProvider = Provider.of<Servicerequestcontrollers>(context, listen: false);
+  final salesManRequestProvider = Provider.of<Servicerequestcontrollers>(
+      context, listen: false);
   showDialog(
     context: context,
     barrierDismissible: false,
@@ -168,7 +175,30 @@ void _showCustomBottomSheetAndNavigate(BuildContext context,String addedById,Str
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16),
         ),
-        child: Padding(
+        child: from=="returnProduct"?    Padding(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ClipOval(
+                child: Image.asset(
+                  gifImage,
+                  width: 56,
+                  height: 56,
+                  fit: BoxFit.cover,
+                ),
+              ),
+              const SizedBox(height: 20),
+              Text_Widget(
+                text: "Product Successfully Replaced",
+                fontSize: 13,
+                fontweight: wt500,
+                color: black0000,
+              ),
+            ],
+          ),
+        ):
+        Padding(
           padding: const EdgeInsets.all(20),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -196,9 +226,47 @@ void _showCustomBottomSheetAndNavigate(BuildContext context,String addedById,Str
   );
 
   Future.delayed(const Duration(seconds: 3), () {
+    print(from + "Fffffffffffff");
 
-    salesManRequestProvider.pickUpServiceRequest(requestId);
-    callNextReplacement(Servicerequestlistscreen(addedbyPhone: addedByPhone,addedById: addedById,addedbyName: addedByName, addedRoute: '', ), context);
+    if (from == 'Standby') {
+      salesManRequestProvider.standByServiceRequest(requestId);
+      callNextReplacement(
+        ScanQrScreenForProductReplace(
+          userPhone: addedByPhone,
+          userId: addedById,
+          userName: addedByName,
+          request: request,
+          userDesignation: '',
+          userRegionId: '',
+          userPhoto: ' ',
+          from: '',
+          userRouteNumber: '',
+          userRegion: '',
+        ),
+        context,
+      );
+    }
+    else if(from=="returnProduct"){
+      salesManRequestProvider.returnedServiceRequest(requestId);
+      callNextReplacement(
+          Servicerequestlistscreen(
+            addedbyPhone: addedByPhone,
+            addedById: addedById,
+            addedbyName: addedByName,
+            addedRoute: '',
+          ),context);
+    }else {
+      salesManRequestProvider.pickUpServiceRequest(requestId);
+      callNextReplacement(
+        Servicerequestlistscreen(
+          addedbyPhone: addedByPhone,
+          addedById: addedById,
+          addedbyName: addedByName,
+          addedRoute: '',
+        ),
+        context,
+      );
+    }
   });
 }
 

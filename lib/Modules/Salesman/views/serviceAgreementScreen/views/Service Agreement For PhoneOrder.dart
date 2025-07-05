@@ -12,6 +12,7 @@ import '../../../../../Constants/fontWeights.dart';
 import '../../../../../Providers/MainProvider.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../controllers/salesmanHomeScreenController.dart';
+import '../../../models/serviceRequestSalesman.dart';
 import 'otp page For ServiceAgreement.dart'; // Import the provider
 
 class ServiceAgreementForPhoneOrder extends StatelessWidget {
@@ -19,7 +20,9 @@ class ServiceAgreementForPhoneOrder extends StatelessWidget {
   String addedByName;
   String addedByPhone;
   String requestId;
-   ServiceAgreementForPhoneOrder({super.key,required this.addedById,required this.addedByName,required this.addedByPhone,required this.requestId});
+  String from;
+  final ServiceRequestSalesMan request;
+   ServiceAgreementForPhoneOrder({super.key,required this.addedById,required this.addedByName,required this.addedByPhone,required this.requestId,required this.from,required this.request});
 
   @override
   Widget build(BuildContext context) {
@@ -329,7 +332,8 @@ class ServiceAgreementForPhoneOrder extends StatelessWidget {
                         text: "Submit",
                         onPressed: () {
                           callNextReplacement(
-                              OtpPageServiceAgreement(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,requestId:requestId), context);
+                              OtpPageServiceAgreement(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,requestId:requestId,from:from,
+                              request: request,), context);
                         },
                       ),
                     ),
