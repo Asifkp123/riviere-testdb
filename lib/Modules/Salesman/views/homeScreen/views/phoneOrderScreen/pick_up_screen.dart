@@ -9,6 +9,7 @@ import '../../../../../../Constants/fontWeights.dart';
 import '../../../../../../Constants/my_functions.dart';
 import '../../../../../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../../../models/serviceRequestSalesman.dart';
 
 
 class PickUpScreen extends StatelessWidget {
@@ -16,12 +17,13 @@ class PickUpScreen extends StatelessWidget {
   String addedByName;
   String addedByPhone;
   String requestId;
-   PickUpScreen({super.key,required this.addedById,required this.addedByName,required this.addedByPhone,required this.requestId});
+  final ServiceRequestSalesMan request;
+   PickUpScreen({super.key,required this.addedById,required this.addedByName,required this.addedByPhone,required this.requestId,required this.request});
 
   @override
   Widget build(BuildContext context) {
     Future.delayed(const Duration(seconds: 2), () {
-      alertPickUpScanQr(context,addedById,addedByName,addedByPhone,requestId);
+      alertPickUpScanQr(context,addedById,addedByName,addedByPhone,requestId,request);
     });
 
     return Scaffold(
@@ -99,7 +101,8 @@ class PickUpScreen extends StatelessWidget {
     );
   }
 
-  void alertPickUpScanQr(BuildContext context,String addedById,String addedByName,String addedByPhone,String reqID) {
+  void alertPickUpScanQr(BuildContext context,String addedById,String addedByName,String addedByPhone,String reqID,
+      ServiceRequestSalesMan request) {
     showDialog(
       context: context,
       builder: (context) {
@@ -160,7 +163,8 @@ class PickUpScreen extends StatelessWidget {
                     onTap: () {
                       Navigator.of(context).pop();
                       // pickupSuccessAlertDialog(context,addedById,addedByName,addedByPhone);
-                      callNextReplacement(ServiceAgreementForPhoneOrder(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,requestId:requestId), context);
+                      callNextReplacement(ServiceAgreementForPhoneOrder(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,requestId:requestId,from:"pickup",
+                      request: request,), context);
                     },
                     child: Container(
                       width: width / 2.55,

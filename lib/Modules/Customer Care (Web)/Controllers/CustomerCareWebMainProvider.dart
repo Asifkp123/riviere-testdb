@@ -28,6 +28,7 @@ import '../../Admin(web)/models/adminModels.dart';
 import '../../Sales Executive/models/buildingModel.dart' hide ProductClass;
 import '../../SalesManager/modalClass/coupenModel.dart';
 import '../../Store Operator/modals/staffDetails.dart';
+import '../Widgets/Container/resultContainer.dart';
 import '../Widgets/showDialogs/MarkVacation_showDialog.dart';
 import '../modalClass/Ticket.dart';
 import '../modalClass/activityModel.dart';
@@ -58,6 +59,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     getRegionsForAddNewCustomer();
     getAllProducts("");
     fetchPhoneOrderJobRoles();
+    fetchComplaintCategories();
     // fetchTicketImage();
     initRecentSearches();
 
@@ -2944,8 +2946,18 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         map["CUSTOMER_CATEGORY_LOWERCASE"] ?? '',
         id,
       ];
-      map["SEARCHABLE_FIELD"] = _generateTrigrams(map["CUSTOMER_NAME_LOWERCASE"], map["CUSTOMER_PHONE"]);
+      map["SEARCHABLE_FIELD"] = _generateTrigrams(map["CUSTOMER_NAME_LOWERCASE"], map["CUSTOMER_PHONE"], map["BUILDING_NAME"].toLowerCase(),
+
+          map["MAIN_ROAD"].toLowerCase(),whatsappNumbers[0], map["STREET_NAME_LOWERCASE"],map["REGION"],map["LOCATION"],
+        map["EMAIL_ID_LOWERCASE"],
+
+
+
+
+
+          );
       Map<String, Map<String, dynamic>> productsMap = {};
+      print("reached hereeeeeeeeeeeeeeeeeee");
       if (selectedIndex == 0) {
         map["CALL_TYPE"] = "NEW CUSTOMER";
         map["CURRENT_SUPPLIER"] = currentSupplierController.text;
@@ -3177,7 +3189,14 @@ if(selectedCustomerType =="Watchman"){
         customerDataForNewStructireHome = newCustomer.isNotEmpty ? newCustomer : customerDataForNewStructireHome;
       }
 
+      //saving the customer details to a customer variable for displaying alert
+      Customer cust = Customer.fromMap(map);
 
+      print("jkhkhjshdaasdspiopoipucvcv");
+      if(context.mounted) {
+        print("44444444444444444444444");
+        await showAutoCloseAlert(context, cust);
+      }
 
       // Save to database (moved outside the if-else for consistency)
       if (selectedIndex == 0) {
@@ -3202,6 +3221,8 @@ if(selectedCustomerType =="Watchman"){
         await db.collection("CUSTOMER_CARE_LOGS").doc(id).set(map, SetOptions(merge: true));
       }
 
+
+
       debugPrint("Added customer with ID: $id");
       showGreenSnackbar(context, "Successfully added customer.");
       _resetFormValues();
@@ -3214,6 +3235,30 @@ if(selectedCustomerType =="Watchman"){
       notifyListeners();
     }
   }
+
+  Future<void> showAutoCloseAlert(BuildContext context, Customer customer) async {
+    // Show the dialog and wait for it to build
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) => AlertDialog(
+        backgroundColor: Colors.white,
+
+        content: SizedBox(
+          height: MediaQuery.of(context).size.height/1.5,
+            child: resultContainerWidget(customer: customer)),
+      ),
+    );
+
+    // Wait for 30 seconds
+    await Future.delayed(Duration(seconds: 3));
+
+    // Then dismiss if still visible
+    if (context.mounted && Navigator.of(context).canPop()) {
+      Navigator.of(context).pop();
+    }
+  }
+
 
   StreamSubscription? _fiveGallonSubscription;
 
@@ -3257,17 +3302,47 @@ if(selectedCustomerType =="Watchman"){
 //     }
 //     return trigrams;
 //   }
-  List<String> _generateTrigrams(String name, String phone,) {
+  List<String> _generateTrigrams(String name, String phone,String buildingName,String mainRoad,String whatsappNumber,
+     String StreetName,String region,String locationName,String email) {
     List<String> keywords = [];
 
     String lowerCaseName = name.toLowerCase();
     for (int i = 1; i <= lowerCaseName.length; i++) {
       keywords.add(lowerCaseName.substring(0, i));
     }
+    String email1 = email.toLowerCase();
+    for (int i = 1; i <= email1.length; i++) {
+      keywords.add(email1.substring(0, i));
+    }
+    String buildingName1 = buildingName.toLowerCase();
+    for (int i = 1; i <= lowerCaseName.length; i++) {
+      keywords.add(buildingName1.substring(0, i));
+    }
+    String mainRoad1 = mainRoad.toLowerCase();
+    for (int i = 1; i <= mainRoad1.length; i++) {
+      keywords.add(mainRoad1.substring(0, i));
+    }
 
-    // for (int i = 1; i <= phone.length; i++) {
-    //   keywords.add(phone.substring(0, i));
-    // }
+
+    String StreetName1 = StreetName.toLowerCase();
+    for (int i = 1; i <= StreetName1.length; i++) {
+      keywords.add(StreetName1.substring(0, i));
+    }
+    String region1 = region.toLowerCase();
+    for (int i = 1; i <= region1.length; i++) {
+      keywords.add(region1.substring(0, i));
+    }
+    String locationName1 = locationName.toLowerCase();
+    for (int i = 1; i <= locationName1.length; i++) {
+      keywords.add(locationName1.substring(0, i));
+    }
+
+    for (int i = 1; i <= phone.length; i++) {
+      keywords.add(phone.substring(0, i));
+    }
+    for (int i = 1; i <= whatsappNumber.length; i++) {
+      keywords.add(whatsappNumber.substring(0, i));
+    }
 
     return keywords;
   }
@@ -8815,7 +8890,9 @@ print("pro.selectedCustomerID");
         'CREATED_AT': FieldValue.serverTimestamp(),
         'CALL_TYPE': "SERVICE_REQUEST",
         "CUSTOMER_STATUS": "PENDING",
+        "REQUEST_STATUS": "PENDING",
         'ADDED_ADMIN_TYPE': type,
+        'SERVICE_REQUEST_ID':key,
 
         'SEARCHABLE_FIELD': [
           customerData['CUSTOMER_NAME']?.toLowerCase(),
