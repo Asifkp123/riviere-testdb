@@ -2197,10 +2197,297 @@ class StoreManagerWebProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  // Future<void> getDeliveryOrder(DateTime selectedDate) async {
+  //   try {
+  //     print("Fetching data for region: ${currentStaffDetails!
+  //         .staffRegionId}, date: $selectedDate");
+  //
+  //     // Clear previous data
+  //     deliveryOrderList.clear();
+  //     assignedRoutes.clear();
+  //     totalRow = null;
+  //
+  //     if (currentStaffDetails?.staffRegionId == null) {
+  //       print("No staff region found. Aborting fetch.");
+  //       return;
+  //     }
+  //
+  //     // Normalize selected date to start of day
+  //     DateTime firstDate = DateTime(
+  //         selectedDate.year, selectedDate.month, selectedDate.day);
+  //     DateTime endDate = firstDate.add(
+  //         const Duration(hours: 23, minutes: 59, seconds: 59));
+  //     print("Querying date range: $firstDate to $endDate");
+  //
+  //     // Fetch Firestore data
+  //     QuerySnapshot snapshot = await FirebaseFirestore.instance
+  //         .collection('SERVICE_AGREEMENTS')
+  //         .where("REGION_ID", isEqualTo: currentStaffDetails!.staffRegionId)
+  //         .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: firstDate)
+  //         .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
+  //         .get();
+  //     QuerySnapshot snapshot2 = await FirebaseFirestore.instance
+  //         .collection('STOCK_TRANSFER')
+  //         .where("REGION_ID", isEqualTo: currentStaffDetails!.staffRegionId)
+  //         .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+  //         .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+  //         .get();
+  //     QuerySnapshot snapshot3 = await FirebaseFirestore.instance
+  //         .collection('MARK_DAMAGE')
+  //         .where("REGION_ID", isEqualTo: currentStaffDetails!.staffRegionId)
+  //         .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+  //         .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+  //         .get();
+  //
+  //     print("Fetched ${snapshot.docs.length} SERVICE_AGREEMENTS, ${snapshot2.docs
+  //             .length} STOCK_TRANSFER, ${snapshot3.docs.length} MARK_DAMAGE");
+  //
+  //     // Log sample document data for debugging
+  //     if (snapshot.docs.isNotEmpty) {
+  //       print("Sample SERVICE_AGREEMENTS doc: ${snapshot.docs.first.data()}");
+  //     }
+  //     if (snapshot2.docs.isNotEmpty) {
+  //       print("Sample STOCK_TRANSFER doc: ${snapshot2.docs.first.data()}");
+  //     }
+  //     if (snapshot3.docs.isNotEmpty) {
+  //       print("Sample MARK_DAMAGE doc: ${snapshot3.docs.first.data()}");
+  //     }
+  //
+  //
+  //     int damagedCount = snapshot3.docs.length;
+  //     Map<String, Map<String, int>> routeCounts = {};
+  //     Set<String> uniqueRoutes = {};
+  //
+  //     // Process SERVICE_AGREEMENTS snapshot
+  //     for (var doc in snapshot.docs) {
+  //       try {
+  //         Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+  //         String route = data['ROUTE_NUMBER']?.toString() ?? '';
+  //         if (route.isEmpty) {
+  //           print("Skipping SERVICE_AGREEMENTS doc ${doc
+  //               .id}: Empty ROUTE_NUMBER");
+  //           continue;
+  //         }
+  //
+  //         uniqueRoutes.add(route);
+  //         routeCounts.putIfAbsent(route, () =>
+  //         {
+  //           'totalLoad': 0,
+  //           'balance': 0,
+  //           'damage': 0,
+  //           'totalSales': 0,
+  //           'empty': 0,
+  //           'newAgreements': 0,
+  //           'extraAgreements': 0,
+  //           'deposit': 0,
+  //           'returnAgreements': 0,
+  //           'cancelAgreements': 0,
+  //           'lostAgreements': 0,
+  //           'missing': 0,
+  //           'excess': 0,
+  //           'loadedCount': 0,
+  //         });
+  //
+  //         String agreementType = data['AGREEMENT_TYPE']?.toString() ?? '';
+  //         Map<String, dynamic> fiveGallonBottle = data['FIVE_GALLON_BOTTLE'] ??
+  //             {};
+  //         int totalCount = (fiveGallonBottle['TOTAL_COUNT'] as num?)?.toInt() ??
+  //             0;
+  //         int deposit = (fiveGallonBottle['DEPOSIT'] as num?)?.toInt() ?? 0;
+  //
+  //         routeCounts[route]!['totalSales'] =
+  //             routeCounts[route]!['totalSales']! + totalCount;
+  //         routeCounts[route]!['deposit'] =
+  //             routeCounts[route]!['deposit']! + deposit;
+  //         routeCounts[route]!['damage'] =
+  //             routeCounts[route]!['damage']! + damagedCount;
+  //
+  //         if (agreementType == 'DAMAGED') {
+  //           routeCounts[route]!['damage'] = routeCounts[route]!['damage']! + 1;
+  //         } else if (agreementType == 'EMPTY') {
+  //           routeCounts[route]!['empty'] = routeCounts[route]!['empty']! + 1;
+  //         } else if (agreementType == 'NEW') {
+  //           routeCounts[route]!['newAgreements'] =
+  //               routeCounts[route]!['newAgreements']! + 1;
+  //         } else if (agreementType == 'EXTRA') {
+  //           routeCounts[route]!['extraAgreements'] =
+  //               routeCounts[route]!['extraAgreements']! + 1;
+  //         } else if (agreementType == 'RETURN') {
+  //           routeCounts[route]!['returnAgreements'] =
+  //               routeCounts[route]!['returnAgreements']! + 1;
+  //         } else if (agreementType == 'CANCEL') {
+  //           routeCounts[route]!['cancelAgreements'] =
+  //               routeCounts[route]!['cancelAgreements']! + 1;
+  //         } else if (agreementType == 'LOST') {
+  //           routeCounts[route]!['lostAgreements'] =
+  //               routeCounts[route]!['lostAgreements']! + 1;
+  //         } else if (agreementType == 'MISSING') {
+  //           routeCounts[route]!['missing'] =
+  //               routeCounts[route]!['missing']! + 1;
+  //         } else if (agreementType == 'EXCESS') {
+  //           routeCounts[route]!['excess'] = routeCounts[route]!['excess']! + 1;
+  //         }
+  //       } catch (e) {
+  //         print("Error processing SERVICE_AGREEMENTS doc ${doc.id}: $e");
+  //       }
+  //     }
+  //
+  //     // Process STOCK_TRANSFER snapshot
+  //     for (var doc in snapshot2.docs) {
+  //       try {
+  //         Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+  //         String route = data['ROUTE_NUMBER']?.toString() ?? '';
+  //         String transferType = data['TRANSFER_TYPE']?.toString() ?? '';
+  //         int filledFiveGallonBottle = (data['FILLED_FIVE_GALLON_BOTTLE'] as num?)
+  //             ?.toInt() ?? 0;
+  //         int emptyFiveGallonBottle = (data['EMPTY_FIVE_GALLON_BOTTLE'] as num?)
+  //             ?.toInt() ?? 0;
+  //
+  //         if (route.isEmpty || transferType != 'LOADED') {
+  //           print("Skipping STOCK_TRANSFER doc ${doc
+  //               .id}: Empty ROUTE_NUMBER or invalid TRANSFER_TYPE ($transferType)");
+  //           continue;
+  //         }
+  //
+  //         uniqueRoutes.add(route);
+  //         routeCounts.putIfAbsent(route, () =>
+  //         {
+  //           'totalLoad': 0,
+  //           'balance': 0,
+  //           'damage': 0,
+  //           'totalSales': 0,
+  //           'empty': 0,
+  //           'newAgreements': 0,
+  //           'extraAgreements': 0,
+  //           'deposit': 0,
+  //           'returnAgreements': 0,
+  //           'cancelAgreements': 0,
+  //           'lostAgreements': 0,
+  //           'missing': 0,
+  //           'excess': 0,
+  //           'loadedCount': 0,
+  //         });
+  //
+  //         routeCounts[route]!['loadedCount'] =
+  //             routeCounts[route]!['loadedCount']! + filledFiveGallonBottle;
+  //         routeCounts[route]!['empty'] =
+  //             routeCounts[route]!['empty']! + emptyFiveGallonBottle;
+  //       } catch (e) {
+  //         print("Error processing STOCK_TRANSFER doc ${doc.id}: $e");
+  //       }
+  //     }
+  //
+  //     // Convert route counts to DeliveryOrder objects
+  //     deliveryOrderList = routeCounts.entries.map((entry) {
+  //       String route = entry.key;
+  //       Map<String, int> counts = entry.value;
+  //       return DeliveryOrder(
+  //         route: route,
+  //         totalLoad: counts['loadedCount'] ?? 0,
+  //         balance: counts['balance'] ?? 0,
+  //         damage: counts['damage'] ?? 0,
+  //         totalSales: counts['totalSales'] ?? 0,
+  //         empty: counts['empty'] ?? 0,
+  //         newAgreements: counts['newAgreements'] ?? 0,
+  //         extraAgreements: counts['extraAgreements'] ?? 0,
+  //         deposit: counts['deposit'] ?? 0,
+  //         returnAgreements: counts['returnAgreements'] ?? 0,
+  //         cancelAgreements: counts['cancelAgreements'] ?? 0,
+  //         lostAgreements: counts['lostAgreements'] ?? 0,
+  //         missing: counts['missing'] ?? 0,
+  //         excess: counts['excess'] ?? 0,
+  //         issuedHCDispenser: 0,
+  //         issuedMiniDispenser: 0,
+  //         issuedPump: 0,
+  //         issuedCupHolder: 0,
+  //         issuedTissue: 0,
+  //         returnHCDispenser: 0,
+  //         returnMiniDispenser: 0,
+  //         returnPump: 0,
+  //         returnCupHolder: 0,
+  //         returnTissue: 0,
+  //         date: firstDate,
+  //       );
+  //     }).toList();
+  //
+  //     // Compute totalRow
+  //     if (deliveryOrderList.isNotEmpty) {
+  //       int totalLoadSum = 0,
+  //           balanceSum = 0,
+  //           damageSum = 0,
+  //           totalSalesSum = 0,
+  //           emptySum = 0;
+  //       int newAgreementsSum = 0,
+  //           extraAgreementsSum = 0,
+  //           depositSum = 0,
+  //           returnAgreementsSum = 0;
+  //       int cancelAgreementsSum = 0,
+  //           lostAgreementsSum = 0,
+  //           missingSum = 0,
+  //           excessSum = 0;
+  //
+  //       for (var order in deliveryOrderList) {
+  //         totalLoadSum += order.totalLoad;
+  //         balanceSum += order.balance;
+  //         damageSum += order.damage;
+  //         totalSalesSum += order.totalSales;
+  //         emptySum += order.empty;
+  //         newAgreementsSum += order.newAgreements;
+  //         extraAgreementsSum += order.extraAgreements;
+  //         depositSum += order.deposit;
+  //         returnAgreementsSum += order.returnAgreements;
+  //         cancelAgreementsSum += order.cancelAgreements;
+  //         lostAgreementsSum += order.lostAgreements;
+  //         missingSum += order.missing;
+  //         excessSum += order.excess;
+  //       }
+  //
+  //       totalRow = DeliveryOrder(
+  //         route: 'Total',
+  //         totalLoad: totalLoadSum,
+  //         balance: balanceSum,
+  //         damage: damageSum,
+  //         totalSales: totalSalesSum,
+  //         empty: emptySum,
+  //         newAgreements: newAgreementsSum,
+  //         extraAgreements: extraAgreementsSum,
+  //         deposit: depositSum,
+  //         returnAgreements: returnAgreementsSum,
+  //         cancelAgreements: cancelAgreementsSum,
+  //         lostAgreements: lostAgreementsSum,
+  //         missing: missingSum,
+  //         excess: excessSum,
+  //         issuedHCDispenser: 0,
+  //         issuedMiniDispenser: 0,
+  //         issuedPump: 0,
+  //         issuedCupHolder: 0,
+  //         issuedTissue: 0,
+  //         returnHCDispenser: 0,
+  //         returnMiniDispenser: 0,
+  //         returnPump: 0,
+  //         returnCupHolder: 0,
+  //         returnTissue: 0,
+  //         date: firstDate,
+  //       );
+  //     }
+  //
+  //     assignedRoutes.addAll(uniqueRoutes.toList());
+  //     print("Delivery orders: ${deliveryOrderList
+  //         .length}, Routes: ${assignedRoutes.length}");
+  //
+  //     // Apply filters after fetching
+  //     applyDateReportFilters();
+  //     notifyListeners();
+  //   } catch (e) {
+  //     print("Error in getDeliveryOrder: $e");
+  //   }
+  // }
+
+
+
   Future<void> getDeliveryOrder(DateTime selectedDate) async {
     try {
-      print("Fetching data for region: ${currentStaffDetails!
-          .staffRegionId}, date: $selectedDate");
+      print("Fetching data for region: ${currentStaffDetails!.staffRegionId}, date: $selectedDate");
 
       // Clear previous data
       deliveryOrderList.clear();
@@ -2213,35 +2500,55 @@ class StoreManagerWebProvider with ChangeNotifier {
       }
 
       // Normalize selected date to start of day
-      DateTime firstDate = DateTime(
-          selectedDate.year, selectedDate.month, selectedDate.day);
-      DateTime endDate = firstDate.add(
-          const Duration(hours: 23, minutes: 59, seconds: 59));
+      DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
+      DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
       print("Querying date range: $firstDate to $endDate");
 
       // Fetch Firestore data
+      // SERVICE_AGREEMENTS for agreements and deposit
       QuerySnapshot snapshot = await FirebaseFirestore.instance
           .collection('SERVICE_AGREEMENTS')
           .where("REGION_ID", isEqualTo: currentStaffDetails!.staffRegionId)
           .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: firstDate)
           .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
           .get();
+
+      // STOCK_TRANSFER for totalLoad and empty
       QuerySnapshot snapshot2 = await FirebaseFirestore.instance
           .collection('STOCK_TRANSFER')
           .where("REGION_ID", isEqualTo: currentStaffDetails!.staffRegionId)
+          .where('TRANSFER_TYPE', isEqualTo: 'LOADED')
+          .where('TRANSFER_STATUS', isEqualTo: "Approved")
           .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
           .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
           .get();
+
+      // MARK_DAMAGE for damage
       QuerySnapshot snapshot3 = await FirebaseFirestore.instance
           .collection('MARK_DAMAGE')
+          .where('REGION_ID', isEqualTo: currentStaffDetails!.staffRegionId)
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+          .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+          .get();
+
+      // BILLS for totalSales
+      QuerySnapshot snapshot4 = await FirebaseFirestore.instance
+          .collection('BILLS')
+          .where('REGION_ID', isEqualTo: currentStaffDetails!.staffRegionId)
+          .where('STATUS', isEqualTo: 'COMPLETED')
+          .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: firstDate)
+          .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
+          .get();
+
+      // SHORTAGE_OR_EXCESS for missing and excess
+      QuerySnapshot snapshot6 = await FirebaseFirestore.instance
+          .collection('SHORTAGE_OR_EXCESS')
           .where("REGION_ID", isEqualTo: currentStaffDetails!.staffRegionId)
           .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
           .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
           .get();
 
-      print(
-          "Fetched ${snapshot.docs.length} SERVICE_AGREEMENTS, ${snapshot2.docs
-              .length} STOCK_TRANSFER, ${snapshot3.docs.length} MARK_DAMAGE");
+      print("Fetched ${snapshot.docs.length} SERVICE_AGREEMENTS, ${snapshot2.docs.length} STOCK_TRANSFER, ${snapshot3.docs.length} MARK_DAMAGE, ${snapshot4.docs.length} BILLS, ${snapshot6.docs.length} SHORTAGE_OR_EXCESS");
 
       // Log sample document data for debugging
       if (snapshot.docs.isNotEmpty) {
@@ -2253,26 +2560,28 @@ class StoreManagerWebProvider with ChangeNotifier {
       if (snapshot3.docs.isNotEmpty) {
         print("Sample MARK_DAMAGE doc: ${snapshot3.docs.first.data()}");
       }
+      if (snapshot4.docs.isNotEmpty) {
+        print("Sample BILLS doc: ${snapshot4.docs.first.data()}");
+      }
+      if (snapshot6.docs.isNotEmpty) {
+        print("Sample SHORTAGE_OR_EXCESS doc: ${snapshot6.docs.first.data()}");
+      }
 
-
-      int damagedCount = snapshot3.docs.length;
       Map<String, Map<String, int>> routeCounts = {};
       Set<String> uniqueRoutes = {};
 
-      // Process SERVICE_AGREEMENTS snapshot
+      // Process SERVICE_AGREEMENTS snapshot for agreements and deposit
       for (var doc in snapshot.docs) {
         try {
           Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
           String route = data['ROUTE_NUMBER']?.toString() ?? '';
           if (route.isEmpty) {
-            print("Skipping SERVICE_AGREEMENTS doc ${doc
-                .id}: Empty ROUTE_NUMBER");
+            print("Skipping SERVICE_AGREEMENTS doc ${doc.id}: Empty ROUTE_NUMBER");
             continue;
           }
 
           uniqueRoutes.add(route);
-          routeCounts.putIfAbsent(route, () =>
-          {
+          routeCounts.putIfAbsent(route, () => {
             'totalLoad': 0,
             'balance': 0,
             'damage': 0,
@@ -2286,73 +2595,50 @@ class StoreManagerWebProvider with ChangeNotifier {
             'lostAgreements': 0,
             'missing': 0,
             'excess': 0,
-            'loadedCount': 0,
           });
 
           String agreementType = data['AGREEMENT_TYPE']?.toString() ?? '';
-          Map<String, dynamic> fiveGallonBottle = data['FIVE_GALLON_BOTTLE'] ??
-              {};
-          int totalCount = (fiveGallonBottle['TOTAL_COUNT'] as num?)?.toInt() ??
-              0;
+          Map<String, dynamic> fiveGallonBottle = data['FIVE_GALLON_BOTTLE'] ?? {};
           int deposit = (fiveGallonBottle['DEPOSIT'] as num?)?.toInt() ?? 0;
+          int filledFiveGallonBottle = (data['FILLED_FIVE_GALLON_BOTTLE'] as num?)?.toInt() ?? 0;
 
-          routeCounts[route]!['totalSales'] =
-              routeCounts[route]!['totalSales']! + totalCount;
-          routeCounts[route]!['deposit'] =
-              routeCounts[route]!['deposit']! + deposit;
-          routeCounts[route]!['damage'] =
-              routeCounts[route]!['damage']! + damagedCount;
+          routeCounts[route]!['deposit'] = routeCounts[route]!['deposit']! + deposit;
 
-          if (agreementType == 'DAMAGED') {
-            routeCounts[route]!['damage'] = routeCounts[route]!['damage']! + 1;
-          } else if (agreementType == 'EMPTY') {
-            routeCounts[route]!['empty'] = routeCounts[route]!['empty']! + 1;
-          } else if (agreementType == 'NEW') {
-            routeCounts[route]!['newAgreements'] =
-                routeCounts[route]!['newAgreements']! + 1;
+          if (agreementType == 'NEW') {
+            routeCounts[route]!['newAgreements'] = routeCounts[route]!['newAgreements']! + filledFiveGallonBottle;
           } else if (agreementType == 'EXTRA') {
-            routeCounts[route]!['extraAgreements'] =
-                routeCounts[route]!['extraAgreements']! + 1;
+            routeCounts[route]!['extraAgreements'] = routeCounts[route]!['extraAgreements']! + filledFiveGallonBottle;
           } else if (agreementType == 'RETURN') {
-            routeCounts[route]!['returnAgreements'] =
-                routeCounts[route]!['returnAgreements']! + 1;
+            routeCounts[route]!['returnAgreements'] = routeCounts[route]!['returnAgreements']! + filledFiveGallonBottle;
           } else if (agreementType == 'CANCEL') {
-            routeCounts[route]!['cancelAgreements'] =
-                routeCounts[route]!['cancelAgreements']! + 1;
+            routeCounts[route]!['cancelAgreements'] = routeCounts[route]!['cancelAgreements']! + filledFiveGallonBottle;
           } else if (agreementType == 'LOST') {
-            routeCounts[route]!['lostAgreements'] =
-                routeCounts[route]!['lostAgreements']! + 1;
+            routeCounts[route]!['lostAgreements'] = routeCounts[route]!['lostAgreements']! + filledFiveGallonBottle;
           } else if (agreementType == 'MISSING') {
-            routeCounts[route]!['missing'] =
-                routeCounts[route]!['missing']! + 1;
+            routeCounts[route]!['missing'] = routeCounts[route]!['missing']! + filledFiveGallonBottle;
           } else if (agreementType == 'EXCESS') {
-            routeCounts[route]!['excess'] = routeCounts[route]!['excess']! + 1;
+            routeCounts[route]!['excess'] = routeCounts[route]!['excess']! + filledFiveGallonBottle;
           }
         } catch (e) {
           print("Error processing SERVICE_AGREEMENTS doc ${doc.id}: $e");
         }
       }
 
-      // Process STOCK_TRANSFER snapshot
+      // Process STOCK_TRANSFER snapshot for totalLoad and empty
       for (var doc in snapshot2.docs) {
         try {
           Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
           String route = data['ROUTE_NUMBER']?.toString() ?? '';
-          String transferType = data['TRANSFER_TYPE']?.toString() ?? '';
-          int filledFiveGallonBottle = (data['FILLED_FIVE_GALLON_BOTTLE'] as num?)
-              ?.toInt() ?? 0;
-          int emptyFiveGallonBottle = (data['EMPTY_FIVE_GALLON_BOTTLE'] as num?)
-              ?.toInt() ?? 0;
+          int filledFiveGallonBottle = (data['FILLED_FIVE_GALLON_BOTTLE'] as num?)?.toInt() ?? 0;
+          int emptyFiveGallonBottle = (data['EMPTY_FIVE_GALLON_BOTTLE'] as num?)?.toInt() ?? 0;
 
-          if (route.isEmpty || transferType != 'LOADED') {
-            print("Skipping STOCK_TRANSFER doc ${doc
-                .id}: Empty ROUTE_NUMBER or invalid TRANSFER_TYPE ($transferType)");
+          if (route.isEmpty) {
+            print("Skipping STOCK_TRANSFER doc ${doc.id}: Empty ROUTE_NUMBER");
             continue;
           }
 
           uniqueRoutes.add(route);
-          routeCounts.putIfAbsent(route, () =>
-          {
+          routeCounts.putIfAbsent(route, () => {
             'totalLoad': 0,
             'balance': 0,
             'damage': 0,
@@ -2366,15 +2652,172 @@ class StoreManagerWebProvider with ChangeNotifier {
             'lostAgreements': 0,
             'missing': 0,
             'excess': 0,
-            'loadedCount': 0,
           });
 
-          routeCounts[route]!['loadedCount'] =
-              routeCounts[route]!['loadedCount']! + filledFiveGallonBottle;
-          routeCounts[route]!['empty'] =
-              routeCounts[route]!['empty']! + emptyFiveGallonBottle;
+          routeCounts[route]!['totalLoad'] = routeCounts[route]!['totalLoad']! + filledFiveGallonBottle;
+          routeCounts[route]!['empty'] = routeCounts[route]!['empty']! + emptyFiveGallonBottle;
         } catch (e) {
           print("Error processing STOCK_TRANSFER doc ${doc.id}: $e");
+        }
+      }
+
+      // Process MARK_DAMAGE snapshot for damage
+      for (var doc in snapshot3.docs) {
+        try {
+          Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+          var routeNumber = data['ROUTE_NUMBER'];
+          String route = routeNumber is String
+              ? routeNumber
+              : routeNumber is List
+              ? routeNumber.isNotEmpty
+              ? routeNumber[0].toString()
+              : ''
+              : '';
+          int filledFiveGallonBottle = (data['FILLED_FIVE_GALLON_BOTTLE'] as num?)?.toInt() ?? 0;
+
+          if (route.isEmpty) {
+            print("Skipping MARK_DAMAGE doc ${doc.id}: Empty or invalid ROUTE_NUMBER");
+            continue;
+          }
+
+          uniqueRoutes.add(route);
+          routeCounts.putIfAbsent(route, () => {
+            'totalLoad': 0,
+            'balance': 0,
+            'damage': 0,
+            'totalSales': 0,
+            'empty': 0,
+            'newAgreements': 0,
+            'extraAgreements': 0,
+            'deposit': 0,
+            'returnAgreements': 0,
+            'cancelAgreements': 0,
+            'lostAgreements': 0,
+            'missing': 0,
+            'excess': 0,
+          });
+
+          routeCounts[route]!['damage'] = routeCounts[route]!['damage']! + filledFiveGallonBottle;
+        } catch (e) {
+          print("Error processing MARK_DAMAGE doc ${doc.id}: $e");
+        }
+      }
+
+      // Process BILLS snapshot for totalSales
+      for (var doc in snapshot4.docs) {
+        try {
+          Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+          String route = data['ROUTE_NUMBER']?.toString() ?? '';
+          int filledFiveGallonBottle = (data['FILLED_FIVE_GALLON_BOTTLE'] as num?)?.toInt() ?? 0;
+
+          if (route.isEmpty) {
+            print("Skipping BILLS doc ${doc.id}: Empty ROUTE_NUMBER");
+            continue;
+          }
+
+          uniqueRoutes.add(route);
+          routeCounts.putIfAbsent(route, () => {
+            'totalLoad': 0,
+            'balance': 0,
+            'damage': 0,
+            'totalSales': 0,
+            'empty': 0,
+            'newAgreements': 0,
+            'extraAgreements': 0,
+            'deposit': 0,
+            'returnAgreements': 0,
+            'cancelAgreements': 0,
+            'lostAgreements': 0,
+            'missing': 0,
+            'excess': 0,
+          });
+
+          routeCounts[route]!['totalSales'] = routeCounts[route]!['totalSales']! + filledFiveGallonBottle;
+        } catch (e) {
+          print("Error processing BILLS doc ${doc.id}: $e");
+        }
+      }
+
+      // Fetch STOCKS for balance and empty
+      QuerySnapshot snapshot5 = await FirebaseFirestore.instance
+          .collection('STOCKS')
+          .where('REGION_ID', isEqualTo: currentStaffDetails!.staffRegionId)
+          .where('TYPE', isEqualTo: 'Route')
+          .get();
+
+      for (var doc in snapshot5.docs) {
+        try {
+          Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+          String route = data['TYPE_NAME']?.toString() ?? '';
+          int filledFiveGallonBottleStock = (data['FILLED_FIVE_GALLON_BOTTLE_STOCK'] as num?)?.toInt() ?? 0;
+          int emptyFiveGallonBottleStock = (data['EMPTY_FIVE_GALLON_BOTTLE_STOCK'] as num?)?.toInt() ?? 0;
+
+          if (route.isEmpty || !uniqueRoutes.contains(route)) {
+            print("Skipping STOCKS doc ${doc.id}: Empty TYPE_NAME or not in uniqueRoutes");
+            continue;
+          }
+
+          routeCounts.putIfAbsent(route, () => {
+            'totalLoad': 0,
+            'balance': 0,
+            'damage': 0,
+            'totalSales': 0,
+            'empty': 0,
+            'newAgreements': 0,
+            'extraAgreements': 0,
+            'deposit': 0,
+            'returnAgreements': 0,
+            'cancelAgreements': 0,
+            'lostAgreements': 0,
+            'missing': 0,
+            'excess': 0,
+          });
+
+          routeCounts[route]!['balance'] = filledFiveGallonBottleStock;
+          routeCounts[route]!['empty'] = emptyFiveGallonBottleStock;
+        } catch (e) {
+          print("Error processing STOCKS doc ${doc.id}: $e");
+        }
+      }
+
+      // Process SHORTAGE_OR_EXCESS snapshot for missing and excess
+      for (var doc in snapshot6.docs) {
+        try {
+          Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+          var routeNumber = data['ROUTE_NUMBER'];
+          String route = routeNumber is List && routeNumber.isNotEmpty ? routeNumber[0].toString() : '';
+          if (route.isEmpty) {
+            print("Skipping SHORTAGE_OR_EXCESS doc ${doc.id}: Empty ROUTE_NUMBER");
+            continue;
+          }
+
+          uniqueRoutes.add(route);
+          routeCounts.putIfAbsent(route, () => {
+            'totalLoad': 0,
+            'balance': 0,
+            'damage': 0,
+            'totalSales': 0,
+            'empty': 0,
+            'newAgreements': 0,
+            'extraAgreements': 0,
+            'deposit': 0,
+            'returnAgreements': 0,
+            'cancelAgreements': 0,
+            'lostAgreements': 0,
+            'missing': 0,
+            'excess': 0,
+          });
+
+          String type = data['TYPE']?.toString() ?? '';
+          int filledFiveGallonBottle = (data['FILLED_FIVE_GALLON_BOTTLE'] as num?)?.toInt() ?? 0;
+
+          if (type == 'Shortage') {
+            routeCounts[route]!['missing'] = routeCounts[route]!['missing']! + filledFiveGallonBottle;
+          } else if (type == 'Excess') {
+            routeCounts[route]!['excess'] = routeCounts[route]!['excess']! + filledFiveGallonBottle;
+          }
+        } catch (e) {
+          print("Error processing SHORTAGE_OR_EXCESS doc ${doc.id}: $e");
         }
       }
 
@@ -2384,7 +2827,7 @@ class StoreManagerWebProvider with ChangeNotifier {
         Map<String, int> counts = entry.value;
         return DeliveryOrder(
           route: route,
-          totalLoad: counts['loadedCount'] ?? 0,
+          totalLoad: counts['totalLoad'] ?? 0,
           balance: counts['balance'] ?? 0,
           damage: counts['damage'] ?? 0,
           totalSales: counts['totalSales'] ?? 0,
@@ -2473,8 +2916,7 @@ class StoreManagerWebProvider with ChangeNotifier {
       }
 
       assignedRoutes.addAll(uniqueRoutes.toList());
-      print("Delivery orders: ${deliveryOrderList
-          .length}, Routes: ${assignedRoutes.length}");
+      print("Delivery orders: ${deliveryOrderList.length}, Routes: ${assignedRoutes.length}");
 
       // Apply filters after fetching
       applyDateReportFilters();
@@ -2483,6 +2925,7 @@ class StoreManagerWebProvider with ChangeNotifier {
       print("Error in getDeliveryOrder: $e");
     }
   }
+
 
   String formatDate(dynamic timestamp) {
     if (timestamp is Timestamp) {
@@ -4216,14 +4659,7 @@ class StoreManagerWebProvider with ChangeNotifier {
 
   // int perPageLimit = 10; // or 20, whatever you use
   int pageSizeRoute = 10;
-  Future<List<List<String>>> getRouteTransferReports({
-    String? productId,
-    DateTime? fromDate,
-    DateTime? toDate,
-    bool isNextPage = false,
-    bool isJump = false,
-    bool isPreviousPage = false,
-  }) async {
+  Future<List<List<String>>> getRouteTransferReports({String? productId, DateTime? fromDate, DateTime? toDate, bool isNextPage = false, bool isJump = false, bool isPreviousPage = false,}) async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
     String? staffRegionId = prefs.getString('staffRegionId');
 
@@ -4249,6 +4685,13 @@ class StoreManagerWebProvider with ChangeNotifier {
         return [];
       }
 
+      // DEBUG: Print query parameters
+      print('=== QUERY DEBUG ===');
+      print('ProductId: $productId');
+      print('FromDate: $queryFromDate');
+      print('ToDate: $queryToDate');
+      print('StaffRegionId: $staffRegionId');
+
       Query query = FirebaseFirestore.instance
           .collection('STOCK_TRANSFER')
           .where('TRANSFER_TO', isEqualTo: "Route")
@@ -4271,6 +4714,9 @@ class StoreManagerWebProvider with ChangeNotifier {
       QuerySnapshot snapshot = await query.get();
       final docs = snapshot.docs;
 
+      print('=== FIREBASE DEBUG ===');
+      print('Total docs fetched: ${docs.length}');
+
       if (docs.isNotEmpty) {
         lastRouteDoc = docs.last;
 
@@ -4284,24 +4730,38 @@ class StoreManagerWebProvider with ChangeNotifier {
       }
 
       List<List<String>> rows = [];
-      int docIndex = 0; // ഇത് ചേർക്കുക - SL number ട്രാക്ക് ചെയ്യാൻ
+      int docIndex = 0;
 
       for (var doc in docs) {
         Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
         DateTime addedDate = (data['ADDED_DATE'] as Timestamp).toDate();
 
+        print('=== DOCUMENT DEBUG ===');
+        print('Doc ID: ${doc.id}');
+        print('Added Date: $addedDate');
+        print('Route Number: ${data['ROUTE_NUMBER']}');
+        print('Filled Bottles: ${data['FILLED_FIVE_GALLON_BOTTLE']}');
+        print('Empty Bottles: ${data['EMPTY_FIVE_GALLON_BOTTLE']}');
+        print('Other Products: ${data['OTHER_PRODUCTS']}');
+        print('Transfer Type: ${data['TRANSFER_TYPE']}');
+
         // Date filter
         if (fromDate != null &&
             addedDate.isBefore(
-                DateTime(fromDate.year, fromDate.month, fromDate.day)))
+                DateTime(fromDate.year, fromDate.month, fromDate.day))) {
+          print('❌ Filtered out by fromDate');
           continue;
+        }
 
         if (toDate != null &&
             addedDate.isAfter(
-                DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59)))
+                DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59))) {
+          print('❌ Filtered out by toDate');
           continue;
+        }
 
-        docIndex++; // ഇത് ചേർക്കുക - Document index increment ചെയ്യുക
+        docIndex++;
+        print('✅ Document passed date filter - DocIndex: $docIndex');
 
         String formattedDate = DateFormat('yyyy/MM/dd').format(addedDate);
         String formattedTime = DateFormat('hh:mm a').format(addedDate);
@@ -4321,118 +4781,153 @@ class StoreManagerWebProvider with ChangeNotifier {
         int empty = data['EMPTY_FIVE_GALLON_BOTTLE'] ?? 0;
         String transferType = data['TRANSFER_TYPE'] ?? 'LOADED';
         String transferStatus = data['TRANSFER_STATUS'] ?? 'Pending';
-
         bool isFiveGallon = false;
 
+        print('=== PROCESSING DATA ===');
+        print('ProductId filter: $productId');
+        print('Filled: $filled, Empty: $empty');
+        print('Transfer Type: $transferType');
+
         if (productId != null) {
+          print('🔍 Product-specific filtering...');
+
           // Product-specific filtering
           for (var product in allProducts) {
             if (product.productId == productId) {
               isFiveGallon =
                   product.productName.toLowerCase().contains("5 gallon") ||
                       product.productName.toLowerCase().contains("five gallon");
+              print('Product found: ${product.productName}, isFiveGallon: $isFiveGallon');
               break;
             }
           }
 
           if (isFiveGallon) {
+            print('Processing Five Gallon products...');
             // Handle Five Gallon products
             for (var product in allProducts) {
               if (product.productId == productId) {
                 if (product.productName.toLowerCase().contains("filled") && filled > 0) {
+                  print('➕ Adding filled bottle row');
                   rows.add([
                     formattedDate,
                     formattedTime,
                     routeNumber,
+                    product.productName,
                     transferType == 'LOADED' ? filled.toString() : '0',
                     transferType == 'UNLOADED' ? filled.toString() : '0',
                     "0",
-                    docIndex.toString() // ഇത് ചേർക്കുക - SL number ആയി
+                    docIndex.toString()
                   ]);
                 } else if (product.productName.toLowerCase().contains("empty") && empty > 0) {
+                  print('➕ Adding empty bottle row');
                   rows.add([
                     formattedDate,
                     formattedTime,
                     routeNumber,
+                    product.productName,
                     transferType == 'LOADED' ? empty.toString() : '0',
                     transferType == 'UNLOADED' ? empty.toString() : '0',
                     "0",
-                    docIndex.toString() // ഇത് ചേർക്കുക - SL number ആയി
+                    docIndex.toString()
                   ]);
                 }
                 break;
               }
             }
           } else {
+            print('Processing Other products...');
             // Handle other products
             List<dynamic> otherProducts = data['OTHER_PRODUCTS'] ?? [];
+            print('Other products count: ${otherProducts.length}');
+
             for (var product in otherProducts) {
+              print('Checking product: ${product['productId']} vs $productId');
               if (product['productId'] == productId) {
                 int quantity = product['quantity'] ?? 0;
                 String productTransferType = product['transferType'] ?? transferType;
-                if (quantity > 0) { // Only add if quantity > 0
+                if (quantity > 0) {
+                  print('➕ Adding other product row');
                   rows.add([
                     formattedDate,
                     formattedTime,
                     routeNumber,
+                    product['productName'] ?? 'Unknown Product',
                     productTransferType == 'LOADED' ? quantity.toString() : '0',
                     productTransferType == 'UNLOADED' ? quantity.toString() : '0',
                     "0",
-                    docIndex.toString() // ഇത് ചേർക്കുക - SL number ആയി
+                    docIndex.toString()
                   ]);
                 }
               }
             }
           }
         } else {
-          // Show all products when no specific product is selected
+          print('🔍 Showing all products...');
 
+          // Show all products when no specific product is selected
           // Add Five Gallon bottles
           if (filled > 0) {
+            print('➕ Adding all filled bottles');
             rows.add([
               formattedDate,
               formattedTime,
               routeNumber,
+              "Filled 5 Gallon Bottle",
               transferType == 'LOADED' ? filled.toString() : '0',
               transferType == 'UNLOADED' ? filled.toString() : '0',
               "0",
-              docIndex.toString() // ഇത് ചേർക്കുക - SL number ആയി
+              docIndex.toString()
             ]);
           }
 
           if (empty > 0) {
+            print('➕ Adding all empty bottles');
             rows.add([
               formattedDate,
               formattedTime,
               routeNumber,
+              "Empty 5 Gallon Bottle",
               transferType == 'LOADED' ? empty.toString() : '0',
               transferType == 'UNLOADED' ? empty.toString() : '0',
               "0",
-              docIndex.toString() // ഇത് ചേർക്കുക - SL number ആയി
+              docIndex.toString()
             ]);
           }
 
-          // Add other products - Fixed logic
+          // Add other products
           List<dynamic> otherProducts = data['OTHER_PRODUCTS'] ?? [];
+          print('Processing ${otherProducts.length} other products');
+
           for (var product in otherProducts) {
             int quantity = product['quantity'] ?? 0;
             String productTransferType = product['transferType'] ?? transferType;
-            if (quantity > 0) { // Only add if quantity > 0
+            if (quantity > 0) {
+              print('➕ Adding other product: ${product['productName']}');
               rows.add([
                 formattedDate,
                 formattedTime,
                 routeNumber,
+                product['productName'] ?? 'Unknown Product',
                 productTransferType == 'LOADED' ? quantity.toString() : '0',
                 productTransferType == 'UNLOADED' ? quantity.toString() : '0',
                 "0",
-                docIndex.toString() // ഇത് ചേർക്കുക - SL number ആയി
+                docIndex.toString()
               ]);
             }
           }
         }
       }
 
+      print('=== FINAL RESULT ===');
+      print('Total rows created: ${rows.length}');
+      for (int i = 0; i < rows.length && i < 5; i++) {
+        print('Row $i: ${rows[i]}');
+      }
+
       routeRows.addAll(rows);
+      filteredRouteRows.clear();
+      filteredRouteRows.addAll(rows);
       notifyListeners();
       return rows;
     } catch (e) {

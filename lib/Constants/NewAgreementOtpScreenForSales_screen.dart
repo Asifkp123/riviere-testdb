@@ -333,6 +333,12 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
                             ),
                             context,
                           );
+
+                          await provider.updateFiveGallonStock(
+                            regionId: regionId,
+                            loginUserId: userId,);
+
+
                         } else {
                           ScaffoldMessenger.of(context).showSnackBar(
                             const SnackBar(

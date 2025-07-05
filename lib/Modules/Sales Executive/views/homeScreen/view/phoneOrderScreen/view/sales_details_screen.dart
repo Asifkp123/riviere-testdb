@@ -1540,10 +1540,10 @@ class SalesDetailsScreen extends StatelessWidget {
           final prefs = await SharedPreferences.getInstance();
           List<String>? staffRouteId = prefs.getStringList('routeId');
           String? route = prefs.getString('route');
-          salesManProvider.decrementInStocks(staffRouteId!.first,customerData.regionId,customerData.route);
-          String key = DateTime.now().microsecondsSinceEpoch.toString();
-          salesManProvider.addDailySales(customerData,key,fromWhere,phoneOrderId);
 
+          String key = DateTime.now().microsecondsSinceEpoch.toString();
+           salesManProvider.addDailySales(customerData,key,fromWhere,phoneOrderId);
+          salesManProvider.decrementInStocks(staffRouteId!.first,customerData.regionId,customerData.route);
           if(salesExPro.localSerialNumbers.isNotEmpty){
             await salesExPro.allSerialNumbersAdd(
               customerId: customerData.customerId,
@@ -1571,10 +1571,10 @@ class SalesDetailsScreen extends StatelessWidget {
       final prefs = await SharedPreferences.getInstance();
       List<String>? staffRouteId = prefs.getStringList('routeId');
       String? route = prefs.getString('route');
-      salesManProvider.decrementInStocks(staffRouteId!.first,customerData.regionId,customerData.route);
+
       String key = DateTime.now().microsecondsSinceEpoch.toString();
       salesManProvider.addDailySales(customerData,key,fromWhere,phoneOrderId);
-
+      salesManProvider.decrementInStocks(staffRouteId!.first,customerData.regionId,customerData.route);
       if(salesExPro.localSerialNumbers.isNotEmpty){
         await salesExPro.allSerialNumbersAdd(
           customerId: customerData.customerId,
