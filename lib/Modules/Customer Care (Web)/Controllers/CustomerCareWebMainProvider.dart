@@ -3251,7 +3251,7 @@ if(selectedCustomerType =="Watchman"){
     );
 
     // Wait for 30 seconds
-    await Future.delayed(Duration(seconds: 30));
+    await Future.delayed(Duration(seconds: 3));
 
     // Then dismiss if still visible
     if (context.mounted && Navigator.of(context).canPop()) {
