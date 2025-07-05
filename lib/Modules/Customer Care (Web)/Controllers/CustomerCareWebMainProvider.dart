@@ -58,6 +58,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     getRegionsForAddNewCustomer();
     getAllProducts("");
     fetchPhoneOrderJobRoles();
+    fetchComplaintCategories();
     // fetchTicketImage();
     initRecentSearches();
 
@@ -8854,7 +8855,9 @@ print("pro.selectedCustomerID");
         'CREATED_AT': FieldValue.serverTimestamp(),
         'CALL_TYPE': "SERVICE_REQUEST",
         "CUSTOMER_STATUS": "PENDING",
+        "REQUEST_STATUS": "PENDING",
         'ADDED_ADMIN_TYPE': type,
+        'SERVICE_REQUEST_ID':key,
 
         'SEARCHABLE_FIELD': [
           customerData['CUSTOMER_NAME']?.toLowerCase(),
