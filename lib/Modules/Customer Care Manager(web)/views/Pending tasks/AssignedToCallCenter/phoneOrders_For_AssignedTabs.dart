@@ -1630,6 +1630,7 @@ class _PhoneordersForAssignedtabsState extends State<PhoneordersForAssignedtabs>
                               return SingleChildScrollView(
                                 scrollDirection: Axis.vertical,
                                 child: Row(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Expanded(
                                       child: SingleChildScrollView(
@@ -3009,10 +3010,57 @@ class _PhoneordersForAssignedtabsState extends State<PhoneordersForAssignedtabs>
                                                       children: List.generate(tValue.pendingTaskList.length, (index) {
                                                         var activity = tValue.pendingTaskList[index];
                                                         Color colorRow = index.isEven ? Colors.white : whiteF4F4;
+                                                        // Collect all products with non-zero quantities
+                                                        List<Map<String, dynamic>> productsList = [];
 
+                                                        // Accessories
+                                                        for (var product in val2.accessoriesListNew) {
+                                                          var matchedProduct = activity.productModel.firstWhere(
+                                                                (p) => p.productID == product.productId,
+                                                            orElse: () => SelectedProduct(
+                                                                productID: '', productName: '', productCategory: '', price: '', quantity: 0),
+                                                          );
+                                                          if (matchedProduct.quantity > 0) {
+                                                            productsList.add({
+                                                              'name': product.productName,
+                                                              'quantity': matchedProduct.quantity.toString(),
+                                                            });
+                                                          }
+                                                        }
+
+                                                        // Pet Bottles
+                                                        for (var product in val2.petBottlesListNew) {
+                                                          var matchedProduct = activity.productModel.firstWhere(
+                                                                (p) => p.productID == product.productId,
+                                                            orElse: () => SelectedProduct(
+                                                                productID: '', productName: '', productCategory: '', price: '', quantity: 0),
+                                                          );
+                                                          if (matchedProduct.quantity > 0) {
+                                                            productsList.add({
+                                                              'name': product.productName,
+                                                              'quantity': matchedProduct.quantity.toString(),
+                                                            });
+                                                          }
+                                                        }
+
+                                                        // Five Gallon
+                                                        for (var product in val2.fiveGallonListNew) {
+                                                          var matchedProduct = activity.productModel.firstWhere(
+                                                                (p) => p.productID == product.productId,
+                                                            orElse: () => SelectedProduct(
+                                                                productID: '', productName: '', productCategory: '', price: '', quantity: 0),
+                                                          );
+                                                          if (matchedProduct.quantity > 0) {
+                                                            productsList.add({
+                                                              'name': product.productName,
+                                                              'quantity': matchedProduct.quantity.toString(),
+                                                            });
+                                                          }
+                                                        }
                                                         return Container(
                                                           decoration: BoxDecoration(color: colorRow),
                                                           width: width / 9,
+                                                          // height: productsList.isNotEmpty ? null : height / 15,
                                                           height: height / 15,
                                                           alignment: Alignment.centerLeft,
                                                           padding: EdgeInsets.symmetric(horizontal: 8),
@@ -3020,14 +3068,14 @@ class _PhoneordersForAssignedtabsState extends State<PhoneordersForAssignedtabs>
                                                             width: width / 18,
                                                             height: height / 26,
                                                             decoration: BoxDecoration(
-                                                              color: activity.customerStatus.trim().toLowerCase() == "delivered"
+                                                              color: activity.phoneOrderDeliveryStatus.trim().toLowerCase() == "completed"
                                                                   ? webFC7
                                                                   : webBC8,
                                                               borderRadius: BorderRadius.circular(12),
                                                             ),
                                                             child: Center(
                                                               child: Text_Widget(
-                                                                text: activity.customerStatus,
+                                                                text: activity.phoneOrderDeliveryStatus,
                                                                 fontSize: width / 135,
                                                                 color: Colors.black,
                                                                 fontweight: FontWeight.w500,

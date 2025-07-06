@@ -389,7 +389,7 @@ class PendingTasksProvider with ChangeNotifier {
 
   Future<void> fetchInitalPendingTasks(String type, BuildContext context) async {
     // Set some initial filter values
-print("hrer reachedddddd");
+print("hrer reachedddddd calltype= $type");
 
     // Apply the filter and fetch data
     await   applyInitialPendingFilter(type,context);
@@ -565,6 +565,8 @@ print("hrer reachedddddd");
   //   }
   // }
   Future<void> applyInitialPendingFilter(String callType, BuildContext context) async {
+
+    print("started applyInitialPendingFilter calltype= $callType");
     isLoadingFetchpendingTask = true;
     notifyListeners();
 
@@ -1157,8 +1159,10 @@ print("hrer reachedddddd");
     pendingTaskList.clear();
     filterpendingTaskList.clear();
 
+    print("pendingTaskCurrentPageIndex=$pendingTaskCurrentPageIndex    pendingTaskPageSize=$pendingTaskPageSize");
     // Correctly calculate the start serial number
-    int startSerialNumber = (pendingTaskCurrentPageIndex - 1) * pendingTaskPageSize + 1;
+    // int startSerialNumber = (pendingTaskCurrentPageIndex - 1) * pendingTaskPageSize + 1;
+    int startSerialNumber = (pendingTaskCurrentPageIndex) * pendingTaskPageSize + 1;
 
     for(int i=0;i<docs.length;i++){
       print(i.toString()+"sdcsdfsdcsdc");
