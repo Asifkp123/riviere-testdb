@@ -2600,8 +2600,8 @@ class StoreManagerWebProvider with ChangeNotifier {
           String agreementType = data['AGREEMENT_TYPE']?.toString() ?? '';
           Map<String, dynamic> fiveGallonBottle = data['FIVE_GALLON_BOTTLE'] ?? {};
           int deposit = (fiveGallonBottle['DEPOSIT'] as num?)?.toInt() ?? 0;
-          int filledFiveGallonBottle = (data['FILLED_FIVE_GALLON_BOTTLE'] as num?)?.toInt() ?? 0;
-
+          int filledFiveGallonBottle = (data['DSR_BOTTLES'] as num?)?.toInt() ?? 0;
+          print("Fetched SERVICE_AGREEMENTS: ${snapshot.docs.length}");
           routeCounts[route]!['deposit'] = routeCounts[route]!['deposit']! + deposit;
 
           if (agreementType == 'NEW') {
@@ -4462,21 +4462,12 @@ class StoreManagerWebProvider with ChangeNotifier {
 
   Future<List<List<String>>> getInventoryInOutReports(
       String status, {String? productId, DateTime? fromDate, DateTime? toDate, bool isNextPage = false, bool isJump = false,}) async {
-    print(isLoadingInventoryReports.toString() + ' FELJRFERJF ' +
-        hasMoreInventoryReports.toString());
-
     try {
       isLoadingInventoryReports = true;
 
-      print('Fetching $status reports from database...');
-      if (productId != null) print('Filtering by productId: $productId');
-      if (fromDate != null) print(
-          'Filtering from date: ${fromDate.toString().split(' ')[0]}');
-      if (toDate != null) print(
-          'Filtering to date: ${toDate.toString().split(' ')[0]}');
-
       SharedPreferences prefs = await SharedPreferences.getInstance();
       String? staffRegionId = prefs.getString('staffRegionId');
+
       DateTime day = DateTime.now();
       DateTime queryFromDate;
       DateTime queryToDate;
@@ -4495,6 +4486,7 @@ class StoreManagerWebProvider with ChangeNotifier {
         return [];
       }
 
+
       Query query = db
           .collection('STOCK_TRANSFER')
           .where('INVENTORY_STATUS', isEqualTo: status)
@@ -4504,15 +4496,13 @@ class StoreManagerWebProvider with ChangeNotifier {
           .orderBy('ADDED_DATE', descending: true)
           .limit(perPageLimit);
 
-      List<DocumentSnapshot> pageSnapshotList =
-      status == 'Inventory In'
+      List<DocumentSnapshot> pageSnapshotList = status == 'Inventory In'
           ? inventoryInPageSnapshots
           : inventoryOutPageSnapshots;
 
       if ((isNextPage || isJump) && lastInventoryReportDoc != null) {
         query = query.startAfterDocument(lastInventoryReportDoc!);
-      }
-      else if (!isNextPage && isJump && pageSnapshotList.length >= 2) {
+      } else if (!isNextPage && isJump && pageSnapshotList.length >= 2) {
         final prevDoc = pageSnapshotList[pageSnapshotList.length - 2];
         query = query.startAtDocument(prevDoc);
       }
@@ -4520,6 +4510,11 @@ class StoreManagerWebProvider with ChangeNotifier {
       QuerySnapshot querySnapshot = await query.get();
       final docs = querySnapshot.docs;
 
+      if (docs.isEmpty) {
+        return [];
+      }
+
+      // Update pagination
       if (docs.isNotEmpty) {
         lastInventoryReportDoc = docs.last;
         if (isNextPage || (!isNextPage && !isJump)) {
@@ -4530,7 +4525,6 @@ class StoreManagerWebProvider with ChangeNotifier {
       } else {
         hasMoreInventoryReports = false;
       }
-
       if (status == 'Inventory In') {
         inventoryInRows.clear();
       } else {
@@ -4543,21 +4537,25 @@ class StoreManagerWebProvider with ChangeNotifier {
       for (var doc in docs) {
         Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
         DateTime documentDate = (data['ADDED_DATE'] as Timestamp).toDate();
-
         bool passesDateFilter = true;
         if (fromDate != null) {
-          DateTime fromDateStart = DateTime(
-              fromDate.year, fromDate.month, fromDate.day);
-          if (documentDate.isBefore(fromDateStart)) passesDateFilter = false;
+          DateTime fromDateStart = DateTime(fromDate.year, fromDate.month, fromDate.day);
+          if (documentDate.isBefore(fromDateStart)) {
+            passesDateFilter = false;
+          }
         }
         if (toDate != null && passesDateFilter) {
-          DateTime toDateEnd = DateTime(
-              toDate.year, toDate.month, toDate.day, 23, 59, 59);
-          if (documentDate.isAfter(toDateEnd)) passesDateFilter = false;
+          DateTime toDateEnd = DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59);
+          if (documentDate.isAfter(toDateEnd)) {
+            passesDateFilter = false;
+          }
         }
-        if (!passesDateFilter) continue;
 
-        docIndex++; // Increment document index
+        if (!passesDateFilter) {
+          continue;
+        }
+
+        docIndex++;
         final timeFormatter = DateFormat('hh:mm a');
         String dateStr = DateFormat('yyyy/MM/dd').format(documentDate);
         String timeStr = timeFormatter.format(documentDate);
@@ -4566,23 +4564,26 @@ class StoreManagerWebProvider with ChangeNotifier {
         int filledBottles = data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0;
 
         String? originalProductId = productId;
-
-        // Add Empty Bottles as separate row with same SL
+        int rowsAddedForThisDoc = 0;
         if (emptyBottles > 0) {
           if (originalProductId == null || originalProductId == 'empty_bottles') {
             rows.add([dateStr, timeStr, unitName, 'Empty 5 Gallon Bottle', emptyBottles.toString(), '0', docIndex.toString()]);
+            rowsAddedForThisDoc++;
+          } else {
           }
         }
 
-        // Add Filled Bottles as separate row with same SL
+        // Add Filled Bottles as separate row
         if (originalProductId == null || originalProductId == 'filled_bottles' ||
             originalProductId == data['FILLED_BOTTLE_PRODUCT_ID']) {
           if (filledBottles > 0) {
             rows.add([dateStr, timeStr, unitName, 'Filled 5 Gallon Bottle', filledBottles.toString(), '0', docIndex.toString()]);
+            rowsAddedForThisDoc++;
           }
+        } else {
         }
 
-        // Add Other Products as separate rows with same SL
+        // Add Other Products as separate rows
         if (data['OTHER_PRODUCTS'] != null) {
           List<dynamic> products = data['OTHER_PRODUCTS'];
           for (var product in products) {
@@ -4598,24 +4599,28 @@ class StoreManagerWebProvider with ChangeNotifier {
                 '0',
                 docIndex.toString()
               ]);
+              rowsAddedForThisDoc++;
+            } else {
             }
           }
         }
-      }
 
+      }
       if (status == 'Inventory In') {
         inventoryInRows.addAll(rows);
       } else if (status == 'Inventory Out' || status == 'OUT') {
         inventoryOutRows.addAll(rows);
       }
-
       notifyListeners();
       return rows;
+
     } catch (e) {
-      print('Error fetching $status reports: $e');
+      print('ERROR in getInventoryInOutReports: $e');
+      print('Stack trace: ${StackTrace.current}');
       return [];
     } finally {
       isLoadingInventoryReports = false;
+      print("🔄 Set isLoadingInventoryReports = false");
     }
   }
 
@@ -4659,7 +4664,14 @@ class StoreManagerWebProvider with ChangeNotifier {
 
   // int perPageLimit = 10; // or 20, whatever you use
   int pageSizeRoute = 10;
-  Future<List<List<String>>> getRouteTransferReports({String? productId, DateTime? fromDate, DateTime? toDate, bool isNextPage = false, bool isJump = false, bool isPreviousPage = false,}) async {
+  Future<List<List<String>>> getRouteTransferReports({
+    String? productId,
+    DateTime? fromDate,
+    DateTime? toDate,
+    bool isNextPage = false,
+    bool isJump = false,
+    bool isPreviousPage = false,
+  }) async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
     String? staffRegionId = prefs.getString('staffRegionId');
 
@@ -4685,12 +4697,6 @@ class StoreManagerWebProvider with ChangeNotifier {
         return [];
       }
 
-      // DEBUG: Print query parameters
-      print('=== QUERY DEBUG ===');
-      print('ProductId: $productId');
-      print('FromDate: $queryFromDate');
-      print('ToDate: $queryToDate');
-      print('StaffRegionId: $staffRegionId');
 
       Query query = FirebaseFirestore.instance
           .collection('STOCK_TRANSFER')
@@ -4714,8 +4720,6 @@ class StoreManagerWebProvider with ChangeNotifier {
       QuerySnapshot snapshot = await query.get();
       final docs = snapshot.docs;
 
-      print('=== FIREBASE DEBUG ===');
-      print('Total docs fetched: ${docs.length}');
 
       if (docs.isNotEmpty) {
         lastRouteDoc = docs.last;
@@ -4736,32 +4740,22 @@ class StoreManagerWebProvider with ChangeNotifier {
         Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
         DateTime addedDate = (data['ADDED_DATE'] as Timestamp).toDate();
 
-        print('=== DOCUMENT DEBUG ===');
-        print('Doc ID: ${doc.id}');
-        print('Added Date: $addedDate');
-        print('Route Number: ${data['ROUTE_NUMBER']}');
-        print('Filled Bottles: ${data['FILLED_FIVE_GALLON_BOTTLE']}');
-        print('Empty Bottles: ${data['EMPTY_FIVE_GALLON_BOTTLE']}');
-        print('Other Products: ${data['OTHER_PRODUCTS']}');
-        print('Transfer Type: ${data['TRANSFER_TYPE']}');
-
         // Date filter
         if (fromDate != null &&
             addedDate.isBefore(
                 DateTime(fromDate.year, fromDate.month, fromDate.day))) {
-          print('❌ Filtered out by fromDate');
           continue;
         }
 
         if (toDate != null &&
             addedDate.isAfter(
                 DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59))) {
-          print('❌ Filtered out by toDate');
+
           continue;
         }
 
         docIndex++;
-        print('✅ Document passed date filter - DocIndex: $docIndex');
+
 
         String formattedDate = DateFormat('yyyy/MM/dd').format(addedDate);
         String formattedTime = DateFormat('hh:mm a').format(addedDate);
@@ -4783,13 +4777,9 @@ class StoreManagerWebProvider with ChangeNotifier {
         String transferStatus = data['TRANSFER_STATUS'] ?? 'Pending';
         bool isFiveGallon = false;
 
-        print('=== PROCESSING DATA ===');
-        print('ProductId filter: $productId');
-        print('Filled: $filled, Empty: $empty');
-        print('Transfer Type: $transferType');
 
         if (productId != null) {
-          print('🔍 Product-specific filtering...');
+
 
           // Product-specific filtering
           for (var product in allProducts) {
@@ -4803,12 +4793,11 @@ class StoreManagerWebProvider with ChangeNotifier {
           }
 
           if (isFiveGallon) {
-            print('Processing Five Gallon products...');
+
             // Handle Five Gallon products
             for (var product in allProducts) {
               if (product.productId == productId) {
                 if (product.productName.toLowerCase().contains("filled") && filled > 0) {
-                  print('➕ Adding filled bottle row');
                   rows.add([
                     formattedDate,
                     formattedTime,
@@ -4820,7 +4809,7 @@ class StoreManagerWebProvider with ChangeNotifier {
                     docIndex.toString()
                   ]);
                 } else if (product.productName.toLowerCase().contains("empty") && empty > 0) {
-                  print('➕ Adding empty bottle row');
+
                   rows.add([
                     formattedDate,
                     formattedTime,
@@ -4847,7 +4836,7 @@ class StoreManagerWebProvider with ChangeNotifier {
                 int quantity = product['quantity'] ?? 0;
                 String productTransferType = product['transferType'] ?? transferType;
                 if (quantity > 0) {
-                  print('➕ Adding other product row');
+
                   rows.add([
                     formattedDate,
                     formattedTime,
@@ -4863,12 +4852,12 @@ class StoreManagerWebProvider with ChangeNotifier {
             }
           }
         } else {
-          print('🔍 Showing all products...');
+
 
           // Show all products when no specific product is selected
           // Add Five Gallon bottles
           if (filled > 0) {
-            print('➕ Adding all filled bottles');
+
             rows.add([
               formattedDate,
               formattedTime,
@@ -4882,7 +4871,7 @@ class StoreManagerWebProvider with ChangeNotifier {
           }
 
           if (empty > 0) {
-            print('➕ Adding all empty bottles');
+
             rows.add([
               formattedDate,
               formattedTime,
@@ -4903,7 +4892,7 @@ class StoreManagerWebProvider with ChangeNotifier {
             int quantity = product['quantity'] ?? 0;
             String productTransferType = product['transferType'] ?? transferType;
             if (quantity > 0) {
-              print('➕ Adding other product: ${product['productName']}');
+
               rows.add([
                 formattedDate,
                 formattedTime,
@@ -4919,8 +4908,7 @@ class StoreManagerWebProvider with ChangeNotifier {
         }
       }
 
-      print('=== FINAL RESULT ===');
-      print('Total rows created: ${rows.length}');
+
       for (int i = 0; i < rows.length && i < 5; i++) {
         print('Row $i: ${rows[i]}');
       }
@@ -5258,12 +5246,15 @@ class StoreManagerWebProvider with ChangeNotifier {
       if (toDate != null) {
         queryToDate = DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59);
       } else if (fromDate == null) {
-
         queryToDate = DateTime(day.year, day.month, day.day, 23, 59, 59);
       } else {
-
         return [];
       }
+
+      // Debug prints
+      print("DEBUG: Query date range - From: $queryFromDate, To: $queryToDate");
+      print("DEBUG: Input date range - From: $fromDate, To: $toDate");
+
       Query query = FirebaseFirestore.instance
           .collection('STOCK_TRANSFER')
           .where('TRANSFER_TO', isEqualTo: "Sales Executive")
@@ -5285,6 +5276,8 @@ class StoreManagerWebProvider with ChangeNotifier {
       QuerySnapshot snapshot = await query.get();
       final docs = snapshot.docs;
 
+      print("DEBUG: Firebase query returned ${docs.length} documents");
+
       if (docs.isNotEmpty) {
         lastExecutiveDoc = docs.last;
 
@@ -5298,24 +5291,40 @@ class StoreManagerWebProvider with ChangeNotifier {
       }
 
       List<List<String>> rows = [];
+      int documentIndex = 0;
+      int passedDocuments = 0;
 
       for (var doc in docs) {
+        documentIndex++;
         Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
 
         DateTime addedDate = data['ADDED_DATE'] is Timestamp
             ? (data['ADDED_DATE'] as Timestamp).toDate()
-            : DateTime.tryParse(data['ADDED_DATE']?.toString() ?? '') ??
-            DateTime.now();
+            : DateTime.tryParse(data['ADDED_DATE']?.toString() ?? '') ?? DateTime.now();
 
-        if (fromDate != null &&
-            addedDate.isBefore(DateTime(fromDate.year, fromDate.month, fromDate.day))) {
-          continue;
+        print("DEBUG: Document $documentIndex - ADDED_DATE: $addedDate");
+        print("DEBUG: Document $documentIndex - TRANSFER_STATUS: ${data['TRANSFER_STATUS']}");
+        print("DEBUG: Document $documentIndex - SALES_EXECUTIVE_NAME: ${data['SALES_EXECUTIVE_NAME']}");
+
+        // Enhanced date filtering with debug
+        if (fromDate != null) {
+          DateTime fromDateStart = DateTime(fromDate.year, fromDate.month, fromDate.day);
+          if (addedDate.isBefore(fromDateStart)) {
+            print("DEBUG: Document $documentIndex SKIPPED - Date $addedDate is before fromDate $fromDateStart");
+            continue;
+          }
         }
 
-        if (toDate != null &&
-            addedDate.isAfter(DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59))) {
-          continue;
+        if (toDate != null) {
+          DateTime toDateEnd = DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59);
+          if (addedDate.isAfter(toDateEnd)) {
+            print("DEBUG: Document $documentIndex SKIPPED - Date $addedDate is after toDate $toDateEnd");
+            continue;
+          }
         }
+
+        passedDocuments++;
+        print("DEBUG: Document $documentIndex PASSED date filtering");
 
         String formattedDate = DateFormat('yyyy/MM/dd').format(addedDate);
         String formattedTime = DateFormat('hh:mm a').format(addedDate);
@@ -5324,6 +5333,8 @@ class StoreManagerWebProvider with ChangeNotifier {
         int empty = data['EMPTY_FIVE_GALLON_BOTTLE'] ?? 0;
         String transferType = data['TRANSFER_TYPE'] ?? 'LOADED';
         String transferStatus = data['TRANSFER_STATUS'] ?? 'Pending';
+
+        print("DEBUG: Document $documentIndex - Filled: $filled, Empty: $empty, TransferType: $transferType");
 
         bool isFiveGallon = false;
 
@@ -5334,6 +5345,7 @@ class StoreManagerWebProvider with ChangeNotifier {
               isFiveGallon = product.productName.toLowerCase().contains("five gallon") ||
                   product.productName.toLowerCase().contains("5 gallon") ||
                   product.productName.toLowerCase().contains("5-gallon");
+              print("DEBUG: Product filtering - ProductId: $productId, IsFiveGallon: $isFiveGallon");
               break;
             }
           }
@@ -5347,19 +5359,23 @@ class StoreManagerWebProvider with ChangeNotifier {
                     formattedDate,
                     formattedTime,
                     executiveName,
+                    product.productName,
                     transferType == 'LOADED' ? filled.toString() : '0',
                     transferType == 'UNLOADED' ? filled.toString() : '0',
                     "0"
                   ]);
+                  print("DEBUG: Added filled five gallon row");
                 } else if (product.productName.toLowerCase().contains("empty") && empty > 0) {
                   rows.add([
                     formattedDate,
                     formattedTime,
                     executiveName,
+                    product.productName,
                     transferType == 'LOADED' ? empty.toString() : '0',
                     transferType == 'UNLOADED' ? empty.toString() : '0',
                     "0"
                   ]);
+                  print("DEBUG: Added empty five gallon row");
                 }
                 break;
               }
@@ -5367,6 +5383,8 @@ class StoreManagerWebProvider with ChangeNotifier {
           } else {
             // Handle other products
             List<dynamic> otherProducts = data['OTHER_PRODUCTS'] ?? [];
+            print("DEBUG: Other products count: ${otherProducts.length}");
+
             for (var product in otherProducts) {
               if (product['productId'] == productId) {
                 int quantity = product['quantity'] ?? 0;
@@ -5376,25 +5394,31 @@ class StoreManagerWebProvider with ChangeNotifier {
                     formattedDate,
                     formattedTime,
                     executiveName,
+                    product['productName'] ?? 'Unknown Product',
                     productTransferType == 'LOADED' ? quantity.toString() : '0',
                     productTransferType == 'UNLOADED' ? quantity.toString() : '0',
-                    transferStatus,
+                    "0"
                   ]);
+                  print("DEBUG: Added other product row - ${product['productName']}, Quantity: $quantity");
                 }
               }
             }
           }
         } else {
+          // Show all products when no specific product is selected
+          print("DEBUG: No product filter - showing all products");
 
           if (filled > 0) {
             rows.add([
               formattedDate,
               formattedTime,
               executiveName,
+              "Filled 5 Gallon Bottle",
               transferType == 'LOADED' ? filled.toString() : '0',
               transferType == 'UNLOADED' ? filled.toString() : '0',
               "0"
             ]);
+            print("DEBUG: Added filled bottle row - Quantity: $filled");
           }
 
           if (empty > 0) {
@@ -5402,13 +5426,17 @@ class StoreManagerWebProvider with ChangeNotifier {
               formattedDate,
               formattedTime,
               executiveName,
+              "Empty 5 Gallon Bottle",
               transferType == 'LOADED' ? empty.toString() : '0',
               transferType == 'UNLOADED' ? empty.toString() : '0',
               "0"
             ]);
+            print("DEBUG: Added empty bottle row - Quantity: $empty");
           }
 
           List<dynamic> otherProducts = data['OTHER_PRODUCTS'] ?? [];
+          print("DEBUG: Processing ${otherProducts.length} other products");
+
           for (var product in otherProducts) {
             int quantity = product['quantity'] ?? 0;
             String productTransferType = product['transferType'] ?? transferType;
@@ -5417,14 +5445,18 @@ class StoreManagerWebProvider with ChangeNotifier {
                 formattedDate,
                 formattedTime,
                 executiveName,
+                product['productName'] ?? 'Unknown Product',
                 productTransferType == 'LOADED' ? quantity.toString() : '0',
                 productTransferType == 'UNLOADED' ? quantity.toString() : '0',
                 "0"
               ]);
+              print("DEBUG: Added other product row - ${product['productName']}, Quantity: $quantity, TransferType: $productTransferType");
             }
           }
         }
       }
+
+      print("DEBUG: Final results - Total documents: ${docs.length}, Passed date filter: $passedDocuments, Final rows: ${rows.length}");
 
       executiveRow.addAll(rows);
       this.filteredExecutiveRows = List.from(rows);
@@ -5448,22 +5480,6 @@ class StoreManagerWebProvider with ChangeNotifier {
     List<List<String>> filteredRows = List.from(executiveRow);
     int originalCount = filteredRows.length;
 
-    if (selectedExecutiveForCurrentReport != null &&
-        selectedExecutiveForCurrentReport!.isNotEmpty) {
-      print("Filtering by executive: $selectedExecutiveForCurrentReport");
-
-      filteredRows = filteredRows.where((row) {
-        if (row.length > 2) {
-          bool matches = row[2].toLowerCase().contains(
-              selectedExecutiveForCurrentReport!.toLowerCase());
-          return matches;
-        }
-        return false;
-      }).toList();
-
-      print("After executive filtering: ${filteredRows.length} rows");
-    }
-
     if (fromDateExecutiveReport != null && toDateExecutiveReport != null) {
       print("Applying date filter from ${fromDateExecutiveReport!.toString()} to ${toDateExecutiveReport!.toString()}");
 
@@ -5475,7 +5491,7 @@ class StoreManagerWebProvider with ChangeNotifier {
       final toDate = DateTime(
           toDateExecutiveReport!.year,
           toDateExecutiveReport!.month,
-          toDateExecutiveReport!.day).add(Duration(days: 1));
+          toDateExecutiveReport!.day, 23, 59, 59);
 
       print("Using date range: $fromDate to $toDate");
 
@@ -5483,7 +5499,8 @@ class StoreManagerWebProvider with ChangeNotifier {
         if (row.isEmpty || row[0].isEmpty) return false;
 
         try {
-          final dateParts = row[0].split('-');
+
+          final dateParts = row[0].split('/');
           if (dateParts.length == 3) {
             final year = int.tryParse(dateParts[0]);
             final month = int.tryParse(dateParts[1]);
@@ -5494,14 +5511,15 @@ class StoreManagerWebProvider with ChangeNotifier {
 
               bool isInRange = (rowDate.isAtSameMomentAs(fromDate) ||
                   rowDate.isAfter(fromDate)) &&
-                  (rowDate.isAtSameMomentAs(toDate.subtract(Duration(days: 1))) ||
+                  (rowDate.isAtSameMomentAs(toDate) ||
                       rowDate.isBefore(toDate));
 
+              print("DEBUG: Row date: $rowDate, FromDate: $fromDate, ToDate: $toDate, InRange: $isInRange");
               return isInRange;
             }
           }
         } catch (e) {
-          print("Error parsing date: $e for row: $row");
+          print("Error parsing date: $e for row: ${row[0]}");
         }
         return false;
       }).toList();
@@ -5775,10 +5793,8 @@ class StoreManagerWebProvider with ChangeNotifier {
     if (toDate != null) {
       queryToDate = DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59);
     } else if (fromDate == null) {
-
       queryToDate = DateTime(day.year, day.month, day.day, 23, 59, 59);
     } else {
-
       return [];
     }
     Query query = FirebaseFirestore.instance
@@ -5827,6 +5843,7 @@ class StoreManagerWebProvider with ChangeNotifier {
               formattedDate,
               formattedTime,
               transferTo,
+              "Filled 5 Gallon Bottle",
               loadedFiveGallonBottle.toString(),
               '0',
               '0'
@@ -5840,6 +5857,7 @@ class StoreManagerWebProvider with ChangeNotifier {
               formattedDate,
               formattedTime,
               transferTo,
+              "Empty 5 Gallon Bottle",
               emptyFiveGallonBottle.toString(),
               '0',
               '0'
@@ -5867,6 +5885,7 @@ class StoreManagerWebProvider with ChangeNotifier {
               formattedDate,
               formattedTime,
               transferTo,
+              productName,
               transferType == 'LOADED' ? quantity.toString() : '0',
               transferType == 'UNLOADED' ? quantity.toString() : '0',
               "0"
@@ -6328,6 +6347,7 @@ class StoreManagerWebProvider with ChangeNotifier {
                   .doc(existingDocId)
                   .update({
                 "STOCK": FieldValue.increment(quantityToAdd),
+                "TOTAL_STOCK": FieldValue.increment(quantityToAdd),
                 "LAST_UPDATE": Timestamp.now()
               });
 
@@ -6363,8 +6383,8 @@ class StoreManagerWebProvider with ChangeNotifier {
           await FirebaseFirestore.instance.collection("STOCKS")
               .doc(warehouseId)
               .update({
-            "FILLED_FIVE_GALLON_BOTTLE_STOCK": FieldValue.increment(
-                filledFiveGallonCount),
+            "FILLED_FIVE_GALLON_BOTTLE_STOCK": FieldValue.increment(filledFiveGallonCount),
+            "TOTAL_FILLED_STOCK": FieldValue.increment(filledFiveGallonCount),
             "LAST_UPDATED": Timestamp.now()
           });
           String? filledBottleProductId = findProductIdByName(
@@ -6389,6 +6409,7 @@ class StoreManagerWebProvider with ChangeNotifier {
                   .doc(existingDocId)
                   .update({
                 "STOCK": FieldValue.increment(filledFiveGallonCount),
+                "TOTAL_STOCK": FieldValue.increment(filledFiveGallonCount),
                 "LAST_UPDATE": Timestamp.now()
               });
               print("Filled Five Gallon bottle stocks updated successfully");
@@ -6411,8 +6432,8 @@ class StoreManagerWebProvider with ChangeNotifier {
           await FirebaseFirestore.instance.collection("STOCKS")
               .doc(warehouseId)
               .update({
-            "EMPTY_FIVE_GALLON_BOTTLE_STOCK": FieldValue.increment(
-                emptyFiveGallonCount),
+            "EMPTY_FIVE_GALLON_BOTTLE_STOCK": FieldValue.increment(emptyFiveGallonCount),
+
             "LAST_UPDATED": Timestamp.now()
           });
 
@@ -6438,6 +6459,7 @@ class StoreManagerWebProvider with ChangeNotifier {
                   .doc(existingDocId)
                   .update({
                 "STOCK": FieldValue.increment(emptyFiveGallonCount),
+                // "TOTAL_STOCK": FieldValue.increment(emptyFiveGallonCount),
                 "LAST_UPDATE": Timestamp.now()
               });
               print("Empty Five Gallon bottle stocks updated successfully");
@@ -6735,7 +6757,7 @@ class StoreManagerWebProvider with ChangeNotifier {
                 .doc(existingDocId)
                 .update({
               "STOCK": FieldValue.increment(-quantityToReduce),
-              // NEGATIVE for decrement
+              "TOTAL_STOCK": FieldValue.increment(-quantityToReduce),
               "LAST_UPDATE": Timestamp.now()
             });
 
@@ -6753,8 +6775,8 @@ class StoreManagerWebProvider with ChangeNotifier {
         await FirebaseFirestore.instance.collection("STOCKS")
             .doc(warehouseId)
             .update({
-          "FILLED_FIVE_GALLON_BOTTLE_STOCK": FieldValue.increment(
-              -filledFiveGallonCount),
+          "FILLED_FIVE_GALLON_BOTTLE_STOCK": FieldValue.increment(-filledFiveGallonCount),
+          "TOTAL_FILLED_STOCK": FieldValue.increment(-filledFiveGallonCount),
           "LAST_UPDATED": Timestamp.now()
         });
 
@@ -6777,7 +6799,8 @@ class StoreManagerWebProvider with ChangeNotifier {
                 .collection("PRODUCTS")
                 .doc(existingDocId)
                 .update({
-              "STOCK": FieldValue.increment(-filledFiveGallonCount), // NEGATIVE
+              "STOCK": FieldValue.increment(-filledFiveGallonCount),
+              "TOTAL_STOCK": FieldValue.increment(-filledFiveGallonCount),
               "LAST_UPDATE": Timestamp.now()
             });
             print("Filled Five Gallon bottle stocks DECREMENTED successfully");
@@ -6785,13 +6808,11 @@ class StoreManagerWebProvider with ChangeNotifier {
         }
       }
 
-      // Step 11: Update empty five gallon bottles (DECREMENT)
       if (emptyFiveGallonCount > 0) {
         await FirebaseFirestore.instance.collection("STOCKS")
             .doc(warehouseId)
             .update({
-          "EMPTY_FIVE_GALLON_BOTTLE_STOCK": FieldValue.increment(
-              -emptyFiveGallonCount), // NEGATIVE
+          "EMPTY_FIVE_GALLON_BOTTLE_STOCK": FieldValue.increment(-emptyFiveGallonCount),
           "LAST_UPDATED": Timestamp.now()
         });
 
@@ -8054,7 +8075,6 @@ class StoreManagerWebProvider with ChangeNotifier {
           .where("TRANSFER_ID", isEqualTo: transferId)
           .get();
 
-      // Create parallel operations list
       List<Future<void>> parallelOperations = [];
 
       for (var doc in transferDocs.docs) {
@@ -8062,7 +8082,6 @@ class StoreManagerWebProvider with ChangeNotifier {
         String transferType = data["TRANSFER_TYPE"] ?? "";
 
         if (transferType == "LOADED") {
-          // Add parallel operations instead of await
           parallelOperations.add(updateStoreManagerStock(data, isDecrement: true));
           parallelOperations.add(updateDriverStock(data, isDecrement: false));
         } else if (transferType == "UNLOADED") {
@@ -8071,10 +8090,8 @@ class StoreManagerWebProvider with ChangeNotifier {
         }
       }
 
-      // Execute all operations in parallel
       await Future.wait(parallelOperations);
 
-      // Only after all stock updates, refresh driver data
       final driverProvider = Provider.of<DriverProvider>(context, listen: false);
       await driverProvider.getStockTransferPending();
 
@@ -8116,6 +8133,7 @@ class StoreManagerWebProvider with ChangeNotifier {
               db.collection("STOCKS").doc(stockId).update({
                 "FILLED_FIVE_GALLON_BOTTLE_STOCK": FieldValue.increment(filledIncrement),
                 "EMPTY_FIVE_GALLON_BOTTLE_STOCK": FieldValue.increment(emptyIncrement),
+                "TOTAL_FILLED_STOCK": FieldValue.increment(filledIncrement),
                 "LAST_UPDATED": Timestamp.now()
               })
           );
@@ -8126,7 +8144,8 @@ class StoreManagerWebProvider with ChangeNotifier {
                 ProductConstants.FILLED_FIVE_GALLON_NAME,
                 ProductConstants.FIVE_GALLON_CATEGORY,
                 filledIncrement,
-                "Store Manager"
+                "Store Manager",
+                transferData["TRANSFER_TYPE"] ?? ""
             ));
           }
 
@@ -8136,7 +8155,8 @@ class StoreManagerWebProvider with ChangeNotifier {
                 ProductConstants.EMPTY_FIVE_GALLON_NAME,
                 ProductConstants.FIVE_GALLON_CATEGORY,
                 emptyIncrement,
-                "Store Manager"
+                "Store Manager",
+                transferData["TRANSFER_TYPE"] ?? ""
             ));
           }
         }
@@ -8148,7 +8168,7 @@ class StoreManagerWebProvider with ChangeNotifier {
           int quantity = product["quantity"];
           int quantityIncrement = isDecrement ? -quantity : quantity;
 
-          batchOperations.add(_updateOtherProductStock(stockId, productId, quantityIncrement));
+          batchOperations.add(_updateOtherProductStock(stockId, productId, quantityIncrement,'LOADED',"Driver"));
         }
 
         // Execute all operations in parallel
@@ -8168,13 +8188,14 @@ class StoreManagerWebProvider with ChangeNotifier {
       String routeNumber = transferData['ROUTE_NUMBER'] is List
           ? (transferData['ROUTE_NUMBER'] as List).first.toString()
           : transferData['ROUTE_NUMBER'].toString();
-
+      String transferType = transferData["TRANSFER_TYPE"] ?? "";
       QuerySnapshot routeStock = await db
           .collection("STOCKS")
           .where("TYPE", isEqualTo: "Route")
           .where("REGION_ID", isEqualTo: regionId)
           .where("TYPE_NAME", isEqualTo: routeNumber)
           .get();
+
 
       if (routeStock.docs.isNotEmpty) {
         String stockId = routeStock.docs.first.id;
@@ -8190,13 +8211,21 @@ class StoreManagerWebProvider with ChangeNotifier {
           int filledIncrement = isDecrement ? -filledBottles : filledBottles;
           int emptyIncrement = isDecrement ? -emptyBottles : emptyBottles;
 
+
+          Map<String, dynamic> stockUpdateData = {
+            "FILLED_FIVE_GALLON_BOTTLE_STOCK": FieldValue.increment(filledIncrement),
+            "EMPTY_FIVE_GALLON_BOTTLE_STOCK": FieldValue.increment(emptyIncrement),
+            "LAST_UPDATED": Timestamp.now()
+          };
+
+          if (transferType == "LOADED" && filledIncrement > 0) {
+            stockUpdateData["TOTAL_FILLED_STOCK"] = FieldValue.increment(filledIncrement);
+          }
+
+
           // Main stock update
           batchOperations.add(
-              db.collection("STOCKS").doc(stockId).update({
-                "FILLED_FIVE_GALLON_BOTTLE_STOCK": FieldValue.increment(filledIncrement),
-                "EMPTY_FIVE_GALLON_BOTTLE_STOCK": FieldValue.increment(emptyIncrement),
-                "LAST_UPDATED": Timestamp.now()
-              })
+              db.collection("STOCKS").doc(stockId).update(stockUpdateData)
           );
 
           if (filledBottles > 0) {
@@ -8205,7 +8234,8 @@ class StoreManagerWebProvider with ChangeNotifier {
                 ProductConstants.FILLED_FIVE_GALLON_NAME,
                 ProductConstants.FIVE_GALLON_CATEGORY,
                 filledIncrement,
-                "Driver"
+                "Driver",
+              transferType,
             ));
           }
 
@@ -8215,7 +8245,8 @@ class StoreManagerWebProvider with ChangeNotifier {
                 ProductConstants.EMPTY_FIVE_GALLON_NAME,
                 ProductConstants.FIVE_GALLON_CATEGORY,
                 emptyIncrement,
-                "Driver"
+                "Driver",
+              transferType,
             ));
           }
         }
@@ -8226,7 +8257,7 @@ class StoreManagerWebProvider with ChangeNotifier {
           int quantity = product["quantity"];
           int quantityIncrement = isDecrement ? -quantity : quantity;
 
-          batchOperations.add(_updateOtherProductStock(stockId, productId, quantityIncrement));
+          batchOperations.add(_updateOtherProductStock(stockId, productId, quantityIncrement,transferType,"Driver"));
         }
 
         await Future.wait(batchOperations);
@@ -8239,7 +8270,7 @@ class StoreManagerWebProvider with ChangeNotifier {
     }
   }
 
-  Future<void> _updateProductStock(String stockId, String productName, String productCategory, int increment, String stockType) async {
+  Future<void> _updateProductStock(String stockId, String productName, String productCategory, int increment, String stockType, String transferType) async {
     try {
       String? productId = await getProductId(stockId, productName, productCategory);
 
@@ -8252,14 +8283,19 @@ class StoreManagerWebProvider with ChangeNotifier {
             .get();
 
         if (productQuery.docs.isNotEmpty) {
-          await productQuery.docs.first.reference.update({
+          Map<String, dynamic> updateData = {
             "STOCK": FieldValue.increment(increment),
             "LAST_UPDATE": Timestamp.now()
-          });
+          };
+
+          if (!(transferType == "UNLOADED" && stockType == "Driver")) {
+            updateData["TOTAL_STOCK"] = FieldValue.increment(increment);
+          }
+
+          await productQuery.docs.first.reference.update(updateData);
           String operation = increment < 0 ? "Reduced" : "Added";
-          print("$operation ${increment.abs()} $productName ${increment < 0 ? 'from' : 'to'} $stockType");
         } else {
-          print("$productName not found in $stockType stock - needs to be created");
+          // print("$productName not found in $stockType stock - needs to be created");
         }
       } else {
         print("$productName product ID not found");
@@ -8269,7 +8305,7 @@ class StoreManagerWebProvider with ChangeNotifier {
     }
   }
 
-  Future<void> _updateOtherProductStock(String stockId, String productId, int quantityIncrement) async {
+  Future<void> _updateOtherProductStock(String stockId, String productId, int quantityIncrement, String transferType,String stockType) async {
     try {
       QuerySnapshot productQuery = await db
           .collection("STOCKS")
@@ -8279,10 +8315,18 @@ class StoreManagerWebProvider with ChangeNotifier {
           .get();
 
       if (productQuery.docs.isNotEmpty) {
-        await productQuery.docs.first.reference.update({
+        Map<String, dynamic> updateData = {
           "STOCK": FieldValue.increment(quantityIncrement),
           "LAST_UPDATE": Timestamp.now()
-        });
+        };
+
+
+        if (!(transferType == "UNLOADED" && stockType == "Driver")) {
+          updateData["TOTAL_STOCK"] = FieldValue.increment(quantityIncrement);
+        }
+
+
+        await productQuery.docs.first.reference.update(updateData);
       } else {
         print("Product $productId not found in stock - needs to be created");
       }
@@ -8290,6 +8334,39 @@ class StoreManagerWebProvider with ChangeNotifier {
       print("Other product stock update error: $e");
     }
   }
+  // Future<void> _updateOtherProductStock(String stockId, String productId, int quantityIncrement,String transferType) async {
+  //   try {
+  //     QuerySnapshot productQuery = await db
+  //         .collection("STOCKS")
+  //         .doc(stockId)
+  //         .collection("PRODUCTS")
+  //         .where("PRODUCT_ID", isEqualTo: productId)
+  //         .get();
+  //
+  //     if (productQuery.docs.isNotEmpty) {
+  //
+  //
+  //       Map<String, dynamic> updateData = {
+  //         "STOCK": FieldValue.increment(quantityIncrement),
+  //         "LAST_UPDATE": Timestamp.now()
+  //       };
+  //       if (transferType == "LOADED") {
+  //         updateData["TOTAL_STOCK"] = FieldValue.increment(quantityIncrement);
+  //       }
+  //
+  //
+  //       await productQuery.docs.first.reference.update({
+  //         "STOCK": FieldValue.increment(quantityIncrement),
+  //         "TOTAL_STOCK": FieldValue.increment(quantityIncrement),
+  //         "LAST_UPDATE": Timestamp.now()
+  //       });
+  //     } else {
+  //       print("Product $productId not found in stock - needs to be created");
+  //     }
+  //   } catch (e) {
+  //     print("Other product stock update error: $e");
+  //   }
+  // }
 
   Future<void> cancelRouteTransfer(String transferId) async {
     try {
@@ -8701,6 +8778,7 @@ class StoreManagerWebProvider with ChangeNotifier {
     try {
       String regionId = transferData["REGION_ID"];
       String executiveId = transferData["APPROVED_BY"];
+      String transferType = transferData["TRANSFER_TYPE"] ?? "";
 
       QuerySnapshot executiveStock = await FirebaseFirestore.instance
           .collection("STOCKS")
@@ -8726,11 +8804,19 @@ class StoreManagerWebProvider with ChangeNotifier {
               .collection("STOCKS")
               .doc(stockId);
 
-          batch.update(mainStockRef, {
+          // Main stock update with new fields
+          Map<String, dynamic> stockUpdateData = {
             "FILLED_FIVE_GALLON_BOTTLE_STOCK": FieldValue.increment(filledIncrement),
             "EMPTY_FIVE_GALLON_BOTTLE_STOCK": FieldValue.increment(emptyIncrement),
             "LAST_UPDATED": Timestamp.now()
-          });
+          };
+
+
+          if (transferType == "LOADED" && filledIncrement > 0) {
+            stockUpdateData["TOTAL_FILLED_STOCK"] = FieldValue.increment(filledIncrement);
+          }
+
+          batch.update(mainStockRef, stockUpdateData);
 
           QuerySnapshot allProducts = await FirebaseFirestore.instance
               .collection("STOCKS")
@@ -8755,10 +8841,18 @@ class StoreManagerWebProvider with ChangeNotifier {
             );
 
             if (filledProductId != null && productMap.containsKey(filledProductId)) {
-              batch.update(productMap[filledProductId]!.reference, {
+              // Product stock update with TOTAL_STOCK logic
+              Map<String, dynamic> productUpdateData = {
                 "STOCK": FieldValue.increment(filledIncrement),
                 "LAST_UPDATE": Timestamp.now()
-              });
+              };
+
+
+              if (!(transferType == "UNLOADED" && isDecrement)) {
+                productUpdateData["TOTAL_STOCK"] = FieldValue.increment(filledIncrement);
+              }
+
+              batch.update(productMap[filledProductId]!.reference, productUpdateData);
               String operation = isDecrement ? "Reduced" : "Added";
               print("$operation $filledBottles filled bottles ${isDecrement ? 'from' : 'to'} Executive stock");
             } else {
@@ -8774,10 +8868,16 @@ class StoreManagerWebProvider with ChangeNotifier {
             );
 
             if (emptyProductId != null && productMap.containsKey(emptyProductId)) {
-              batch.update(productMap[emptyProductId]!.reference, {
+              Map<String, dynamic> productUpdateData = {
                 "STOCK": FieldValue.increment(emptyIncrement),
                 "LAST_UPDATE": Timestamp.now()
-              });
+              };
+
+              if (!(transferType == "UNLOADED" && isDecrement)) {
+                productUpdateData["TOTAL_STOCK"] = FieldValue.increment(emptyIncrement);
+              }
+
+              batch.update(productMap[emptyProductId]!.reference, productUpdateData);
               String operation = isDecrement ? "Reduced" : "Added";
               print("$operation $emptyBottles empty bottles ${isDecrement ? 'from' : 'to'} Executive stock");
             } else {
@@ -8785,17 +8885,24 @@ class StoreManagerWebProvider with ChangeNotifier {
             }
           }
 
-          List<dynamic> otherProducts = transferData["OTHER_PRODUCTS"] ?? [];
+          // Other products with TOTAL_STOCK logic
           for (var product in otherProducts) {
             String productId = product["productId"];
             int quantity = product["quantity"];
             int quantityIncrement = isDecrement ? -quantity : quantity;
 
             if (productMap.containsKey(productId)) {
-              batch.update(productMap[productId]!.reference, {
+              Map<String, dynamic> productUpdateData = {
                 "STOCK": FieldValue.increment(quantityIncrement),
                 "LAST_UPDATE": Timestamp.now()
-              });
+              };
+
+
+              if (!(transferType == "UNLOADED" && isDecrement)) {
+                productUpdateData["TOTAL_STOCK"] = FieldValue.increment(quantityIncrement);
+              }
+
+              batch.update(productMap[productId]!.reference, productUpdateData);
               String operation = isDecrement ? "Reduced" : "Added";
               print("$operation $quantity of ${product["productName"]} ${isDecrement ? 'from' : 'to'} Executive stock");
             } else {
@@ -9463,6 +9570,8 @@ class StoreManagerWebProvider with ChangeNotifier {
   //     loaderBool = false;
   //   }
   // }
+
+
   Future<void> fetchAllStoreTransferReport({
     bool isNextPage = false,
     bool isJump = false,
@@ -9472,6 +9581,7 @@ class StoreManagerWebProvider with ChangeNotifier {
     if (loaderBool || !hasMore) return;
 
     loaderBool = true;
+    int serialNumber = 1; // Serial number counter added here
 
     SharedPreferences prefs = await SharedPreferences.getInstance();
     String? staffRegionId = prefs.getString('staffRegionId');
@@ -9488,12 +9598,11 @@ class StoreManagerWebProvider with ChangeNotifier {
     if (toDate != null) {
       queryToDate = DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59);
     } else if (fromDate == null) {
-
       queryToDate = DateTime(day.year, day.month, day.day, 23, 59, 59);
     } else {
-
       return;
     }
+
     Query query = db
         .collection('STOCK_TRANSFER')
         .where('REGION_ID', isEqualTo: staffRegionId)
@@ -9508,10 +9617,11 @@ class StoreManagerWebProvider with ChangeNotifier {
       query = query.startAfterDocument(lastDocument!);
     }
 
-    // Second query for inventory data
     Query inventoryQuery = db
         .collection('STOCK_TRANSFER')
         .where('REGION_ID', isEqualTo: staffRegionId)
+        .where('ADDED_DATE', isGreaterThanOrEqualTo: queryFromDate)
+        .where('ADDED_DATE', isLessThanOrEqualTo: queryToDate)
         .where('INVENTORY_STATUS', whereIn: ["Inventory In", 'Inventory Out'])
         .orderBy('ADDED_DATE', descending: true)
         .limit(1);
@@ -9574,9 +9684,9 @@ class StoreManagerWebProvider with ChangeNotifier {
             '${addedByType} - EMPTY BOTTLES',
             modelEmpty.inventryIn,
             modelEmpty.inventryOut,
-            '0'
-            // modelEmpty.balance,
+            "0"
           ]);
+          serialNumber++; // Increment serial number
         }
 
         if (filledBottles > 0) {
@@ -9595,10 +9705,12 @@ class StoreManagerWebProvider with ChangeNotifier {
             outputTimeFormate.format(date),
             '${addedByType} - FILLED BOTTLES',
             modelFilled.inventryIn,
-            modelFilled.inventryOut,'0'
-            // modelFilled.balance,
+            modelFilled.inventryOut,
+            "0"
           ]);
+          serialNumber++; // Increment serial number
         }
+
         if (dataMap.containsKey('OTHER_PRODUCTS') &&
             dataMap['OTHER_PRODUCTS'] is List) {
           List<dynamic> otherProducts = dataMap['OTHER_PRODUCTS'];
@@ -9624,9 +9736,10 @@ class StoreManagerWebProvider with ChangeNotifier {
                 outputTimeFormate.format(date),
                 '${addedByType} - $productName',
                 modelOther.inventryIn,
-                modelOther.inventryOut,'0'
-                // modelOther.balance,
+                modelOther.inventryOut,
+                "0"
               ]);
+              serialNumber++; // Increment serial number
             }
           }
         }
@@ -9663,9 +9776,9 @@ class StoreManagerWebProvider with ChangeNotifier {
             '${addedByType} - EMPTY BOTTLES',
             modelEmpty.inventryIn,
             modelEmpty.inventryOut,
-            '0'
-            // modelEmpty.balance,
+            "0"
           ]);
+          serialNumber++; // Increment serial number
         }
 
         if (filledBottles > 0) {
@@ -9684,10 +9797,12 @@ class StoreManagerWebProvider with ChangeNotifier {
             outputTimeFormate.format(date),
             '${addedByType} - FILLED BOTTLES',
             modelFilled.inventryIn,
-            modelFilled.inventryOut,'0'
-            // modelFilled.balance,
+            modelFilled.inventryOut,
+            "0"
           ]);
+          serialNumber++; // Increment serial number
         }
+
         if (dataMap.containsKey('OTHER_PRODUCTS') &&
             dataMap['OTHER_PRODUCTS'] is List) {
           List<dynamic> otherProducts = dataMap['OTHER_PRODUCTS'];
@@ -9713,9 +9828,10 @@ class StoreManagerWebProvider with ChangeNotifier {
                 outputTimeFormate.format(date),
                 '${addedByType} - $productName',
                 modelOther.inventryIn,
-                modelOther.inventryOut,'0'
-                // modelOther.balance,
+                modelOther.inventryOut,
+               "0"
               ]);
+              serialNumber++; // Increment serial number
             }
           }
         }
@@ -9728,6 +9844,8 @@ class StoreManagerWebProvider with ChangeNotifier {
       loaderBool = false;
     }
   }
+
+
   Future<void> goToNextPage() async {
     print('$selectedFilter KFJERKFERF');
 
@@ -9736,7 +9854,7 @@ class StoreManagerWebProvider with ChangeNotifier {
 
       switch (selectedFilter) {
         case 'All':
-          await fetchAllStoreTransferReport(isNextPage: true); // ✅ make sure this supports pageSnapshots internally
+          await fetchAllStoreTransferReport(isNextPage: true);
           break;
         case 'Inventory In':
           await getInventoryInOutReports(

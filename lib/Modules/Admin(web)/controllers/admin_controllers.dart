@@ -456,6 +456,7 @@ class AdminProvider with ChangeNotifier {
         "TYPE_ID": id,
         "FILLED_FIVE_GALLON_BOTTLE_STOCK": 0,
         "EMPTY_FIVE_GALLON_BOTTLE_STOCK": 0,
+        "TOTAL_FILLED_STOCK": 0,
       };
 
       print("Stock data being saved: $stockData");
@@ -483,6 +484,7 @@ class AdminProvider with ChangeNotifier {
             "PRODUCT_CATEGORY_NAME": productMap["PRODUCT_CATEGORY_NAME"],
             "STOCK": 0,
             "MINIMUM_STOCK": 0,
+            "TOTAL_STOCK": 0,
           }, SetOptions(merge: true));
         }
       }
@@ -1926,6 +1928,7 @@ class AdminProvider with ChangeNotifier {
         "TYPE_ID": staffId,
         "FILLED_FIVE_GALLON_BOTTLE_STOCK": 0,
         "EMPTY_FIVE_GALLON_BOTTLE_STOCK": 0,
+        "TOTAL_FILLED_STOCK": 0,
       };
 
       print(staffId + ' FKJERFMKERJF ');
@@ -1954,6 +1957,7 @@ class AdminProvider with ChangeNotifier {
             "PRODUCT_IMAGE_BASE64": productMap["PRODUCT_IMAGE_BASE64"],
             "STOCK": 0,
             "MINIMUM_STOCK": 0,
+            "TOTAL_STOCK": 0,
           }, SetOptions(merge: true));
         }
       }
@@ -6300,6 +6304,7 @@ class AdminProvider with ChangeNotifier {
       "TYPE_ID": routeId,
       "FILLED_FIVE_GALLON_BOTTLE_STOCK": 0,
       "EMPTY_FIVE_GALLON_BOTTLE_STOCK": 0,
+      "TOTAL_FILLED_STOCK": 0,
     };
 
     db.collection("STOCKS").doc(routeId).set(stockData);
@@ -6324,6 +6329,7 @@ class AdminProvider with ChangeNotifier {
             "PRODUCT_IMAGE": productMap["PRODUCT_IMAGE"],
             "STOCK": 0,
             "MINIMUM_STOCK": 0,
+            "TOTAL_STOCK": 0,
           }, SetOptions(merge: true));
         }
       }
