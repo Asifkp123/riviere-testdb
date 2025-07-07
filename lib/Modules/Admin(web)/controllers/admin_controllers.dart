@@ -448,6 +448,23 @@ class AdminProvider with ChangeNotifier {
         .doc(id)
         .set(addRegion, SetOptions(merge: true))
         .then((value) async {
+
+      String filledBottleId = "";
+      String emptyBottleId = "";
+      final QuerySnapshot<Map<String, dynamic>> productsSnapshot =
+      await db.collection("PRODUCTS").get();
+
+      for (var doc in productsSnapshot.docs) {
+        final productMap = doc.data();
+        if (productMap["PRODUCT_NAME"] == "Filled Five Gallon Bottle") {
+          filledBottleId = productMap["PRODUCT_ID"];
+        }
+        if (productMap["PRODUCT_NAME"] == "Empty Five Gallon Bottle") {
+          emptyBottleId = productMap["PRODUCT_ID"];
+        }
+      }
+
+
       Map<String, dynamic> stockData = {
         "TYPE": "WAREHOUSE",
         "REGION_NAME": regionName,
@@ -456,6 +473,8 @@ class AdminProvider with ChangeNotifier {
         "TYPE_ID": id,
         "FILLED_FIVE_GALLON_BOTTLE_STOCK": 0,
         "EMPTY_FIVE_GALLON_BOTTLE_STOCK": 0,
+        "FILLED_FIVE_GALLON_BOTTLE_ID": filledBottleId,
+        "EMPTY_FIVE_GALLON_BOTTLE_ID": emptyBottleId,
         "TOTAL_FILLED_STOCK": 0,
       };
 
@@ -1917,7 +1936,20 @@ class AdminProvider with ChangeNotifier {
       if (_selectedJobRole == "Salesman") {
         staffDetails["SECTION"] = selectedSection;
       }
+      String filledBottleId = "";
+      String emptyBottleId = "";
+      final QuerySnapshot<Map<String, dynamic>> productsSnapshot =
+      await db.collection("PRODUCTS").get();
 
+      for (var doc in productsSnapshot.docs) {
+        final productMap = doc.data();
+        if (productMap["PRODUCT_NAME"] == "Filled Five Gallon Bottle") {
+          filledBottleId = productMap["PRODUCT_ID"];
+        }
+        if (productMap["PRODUCT_NAME"] == "Empty Five Gallon Bottle") {
+          emptyBottleId = productMap["PRODUCT_ID"];
+        }
+      }
       Map<String, dynamic> stockData = {
         "TYPE": _selectedJobRole,
         "REGION_NAME": _selectedRegion,
@@ -1928,6 +1960,8 @@ class AdminProvider with ChangeNotifier {
         "TYPE_ID": staffId,
         "FILLED_FIVE_GALLON_BOTTLE_STOCK": 0,
         "EMPTY_FIVE_GALLON_BOTTLE_STOCK": 0,
+        "FILLED_FIVE_GALLON_BOTTLE_ID": filledBottleId,
+        "EMPTY_FIVE_GALLON_BOTTLE_ID": emptyBottleId,
         "TOTAL_FILLED_STOCK": 0,
       };
 
@@ -6296,6 +6330,22 @@ class AdminProvider with ChangeNotifier {
       //"Region_Name": _selectedRegionForAddCustomer,
     };
 
+
+    String filledBottleId = "";
+    String emptyBottleId = "";
+    final QuerySnapshot<Map<String, dynamic>> productsSnapshot =
+    await db.collection("PRODUCTS").get();
+
+    for (var doc in productsSnapshot.docs) {
+      final productMap = doc.data();
+      if (productMap["PRODUCT_NAME"] == "Filled Five Gallon Bottle") {
+        filledBottleId = productMap["PRODUCT_ID"];
+      }
+      if (productMap["PRODUCT_NAME"] == "Empty Five Gallon Bottle") {
+        emptyBottleId = productMap["PRODUCT_ID"];
+      }
+    }
+
     Map<String, dynamic> stockData = {
       "TYPE": "Route",
       "REGION_NAME": _selectedRegionForAddRoute,
@@ -6304,6 +6354,8 @@ class AdminProvider with ChangeNotifier {
       "TYPE_ID": routeId,
       "FILLED_FIVE_GALLON_BOTTLE_STOCK": 0,
       "EMPTY_FIVE_GALLON_BOTTLE_STOCK": 0,
+      "FILLED_FIVE_GALLON_BOTTLE_ID": filledBottleId,
+      "EMPTY_FIVE_GALLON_BOTTLE_ID": emptyBottleId,
       "TOTAL_FILLED_STOCK": 0,
     };
 

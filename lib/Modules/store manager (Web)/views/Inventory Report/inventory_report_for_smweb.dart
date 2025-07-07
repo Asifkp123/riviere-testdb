@@ -201,17 +201,10 @@ class InventoryReportForSMWeb extends StatelessWidget {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     final double tableWidth = MediaQuery.of(context).size.width - 32;
-
-    // Create a copy of the rows to avoid modifying the original list
     List<List<String>> sortedRows = List.from(rows);
-
-    // Sort rows by date and time in descending order (most recent first)
     sortedRows.sort((a, b) {
       try {
-        // Make sure both rows have at least 2 elements (date and time)
         if (a.length < 2 || b.length < 2) return 0;
-
-        // Combine date (index 0) and time (index 1) into DateTime objects
         final dateFormatter = DateFormat('yyyy/MM/dd');
         final timeFormatter = DateFormat('hh:mm a');
 
@@ -222,16 +215,13 @@ class InventoryReportForSMWeb extends StatelessWidget {
         final dateB = dateFormatter.parse(b[0]);
         final timeB = timeFormatter.parse(b[1]);
         final dateTimeB = DateTime(dateB.year, dateB.month, dateB.day, timeB.hour, timeB.minute);
-
-        // Sort in descending order (most recent first)
         return dateTimeB.compareTo(dateTimeA);
       } catch (e) {
         print('Error parsing date/time for sorting: $e');
-        return 0; // If parsing fails, maintain original order for that row
+        return 0;
       }
     });
 
-    // Create a map to group rows by docIndex and assign proper serial numbers
     Map<String, List<int>> docIndexGroups = {};
     for (int i = 0; i < sortedRows.length; i++) {
       String docIndex = '';
@@ -249,7 +239,6 @@ class InventoryReportForSMWeb extends StatelessWidget {
       }
     }
 
-    // Sort docIndexes by the first occurrence in sortedRows to maintain proper order
     List<String> uniqueDocIndexes = docIndexGroups.keys.toList();
     uniqueDocIndexes.sort((a, b) {
       int firstIndexA = docIndexGroups[a]!.first;
@@ -257,7 +246,6 @@ class InventoryReportForSMWeb extends StatelessWidget {
       return firstIndexA.compareTo(firstIndexB);
     });
 
-    // Assign serial numbers to groups (starting from 1)
     Map<String, int> docIndexToSerialNumber = {};
     for (int i = 0; i < uniqueDocIndexes.length; i++) {
       docIndexToSerialNumber[uniqueDocIndexes[i]] = i + 1;
@@ -320,19 +308,16 @@ class InventoryReportForSMWeb extends StatelessWidget {
                 rows: List.generate(
                   sortedRows.length,
                       (index) {
-                    // Safe check for row length
                     final currentRow = sortedRows[index];
                     final rowLength = currentRow.length;
 
-                    // Get document index if available (should be last element)
                     String docIndex = '';
                     if (rowLength > 7) {
-                      docIndex = currentRow[7]; // Document index at position 7
+                      docIndex = currentRow[7];
                     } else if (rowLength > 6) {
-                      docIndex = currentRow[6]; // Document index at position 6
+                      docIndex = currentRow[6];
                     }
 
-                    // Check if this is the first row of a new group
                     bool isFirstRowOfGroup = index == 0;
                     if (index > 0 && docIndex.isNotEmpty) {
                       final previousRow = sortedRows[index - 1];
@@ -344,19 +329,15 @@ class InventoryReportForSMWeb extends StatelessWidget {
                       }
                       isFirstRowOfGroup = docIndex != previousDocIndex;
                     }
-
-                    // Get the proper serial number for this group (will be 1, 2, 3, 4...)
                     int serialNumber = docIndexToSerialNumber[docIndex] ?? 1;
 
                     return DataRow(
                       color: MaterialStateProperty.all(
-                        // Color based on serial number (odd/even)
                         serialNumber > 0
                             ? (serialNumber.isOdd ? Colors.white : whiteF5F5)
                             : (index.isEven ? Colors.white : whiteF5F5),
                       ),
                       cells: [
-                        // SL Number - For 'All' section show for each row, for others show only for first row of group
                         DataCell(Text(
                           isAllSection ? (index + 1).toString() : (isFirstRowOfGroup ? serialNumber.toString() : ''),
                           style: const TextStyle(
@@ -364,18 +345,17 @@ class InventoryReportForSMWeb extends StatelessWidget {
                               fontSize: 14,
                               fontWeight: FontWeight.w600),
                         )),
-                        // Generate cells for each column
                         ...List.generate(columns.length, (colIndex) {
                           String cellValue = '';
 
                           if (colIndex == 0) {
-                            // Date column - For 'All' section show for each row, for others show only for first row of group
+
                             cellValue = (isAllSection || isFirstRowOfGroup) && rowLength > 0 ? currentRow[0] : '';
                           } else if (colIndex == 1) {
-                            // Time column - For 'All' section show for each row, for others show only for first row of group
+
                             cellValue = (isAllSection || isFirstRowOfGroup) && rowLength > 1 ? currentRow[1] : '';
                           } else if (colIndex < rowLength) {
-                            // Other columns - always show
+
                             cellValue = currentRow[colIndex];
                           }
 
@@ -429,9 +409,8 @@ class InventoryReportForSMWeb extends StatelessWidget {
         int totalPageStoremanager = storeProvider.totalPageStoremanager;
         print(storeProvider.totalPageStoremanager.toString()+' FKERJ FERJF ');
         if (totalPageStoremanager == 0) {
-          return const SizedBox(); // or show a loading indicator
+          return const SizedBox();
         }
-        // Determine the start and end page numbers to show
         int startPage = (currentPage - 2).clamp(1, totalPageStoremanager);
         int endPage = (currentPage + 2).clamp(1, totalPageStoremanager);
 
@@ -1049,9 +1028,8 @@ class InventoryReportForSMWeb extends StatelessWidget {
                               ),
                               sizedBoxWT30,
 
-                              // Product dropdown - always show
                               Expanded(
-                                  child: _buildDropdown("Select Product")
+                                  child: productDropDown("Select Product")
                               ),
                               sizedBoxWT10,
 
@@ -1762,7 +1740,7 @@ class InventoryReportForSMWeb extends StatelessWidget {
 
 
 
-  Widget _buildDropdown(String hint) {
+  Widget productDropDown(String hint) {
     return Consumer<StoreManagerWebProvider>(
       builder: (context, productProvider, child) {
         // Determine selected value based on the selected filter

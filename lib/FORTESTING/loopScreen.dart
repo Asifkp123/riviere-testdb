@@ -735,6 +735,7 @@ class _LoopScreenState extends State<LoopScreen> {
                 // loopToChangeDeliveryDay();
                 // deleteExcelCustomers();
                 resetAllStockValues();
+                updateStocksWithBottleIds();
               },
               child: const Text('Import customer Data',style: TextStyle(
                   color: Colors.white,fontWeight: FontWeight.w600,fontSize: 15
@@ -777,6 +778,30 @@ Future<void> resetAllStockValues() async {
   } catch (e) {
     print('Error: $e');
     throw e;
+  }
+}
+
+Future<void> updateStocksWithBottleIds() async {
+  try {
+    final db = FirebaseFirestore.instance;
+    WriteBatch batch = db.batch();
+    final QuerySnapshot<Map<String, dynamic>> stocksSnapshot =
+    await db.collection("STOCKS").get();
+
+    for (var doc in stocksSnapshot.docs) {
+      batch.set(
+        db.collection("STOCKS").doc(doc.id),
+        {
+          'FILLED_FIVE_GALLON_BOTTLE_ID': '1747818474929',
+          'EMPTY_FIVE_GALLON_BOTTLE_ID': '1747818651623',
+        },
+        SetOptions(merge: true),
+      );
+    }
+    await batch.commit();
+    print("All STOCKS documents updated successfully with bottle IDs");
+  } catch (e) {
+    print("Error updating STOCKS documents: $e");
   }
 }
 
