@@ -37,6 +37,8 @@ class _PendingTaskExistingCustomerState extends State<PendingTaskNewCustomer> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       Provider.of<PendingTasksProvider>(context, listen: false)
           .fetchInitalPendingTasks("NEW CUSTOMER",context);
+      Provider.of<PendingTasksProvider>(context, listen: false)
+          .fetchAllPendingTaskNewCustomerCount();
     });
   }
 
@@ -564,11 +566,11 @@ class _PendingTaskExistingCustomerState extends State<PendingTaskNewCustomer> {
                             ),
                             child: Padding(
                               padding: const EdgeInsets.all(5),
-                              child: Column(mainAxisAlignment: MainAxisAlignment.center,
-                                crossAxisAlignment: CrossAxisAlignment.start,
+                              child: Row(mainAxisAlignment: MainAxisAlignment.start,
+                                crossAxisAlignment: CrossAxisAlignment.center,
                                 children: [
                                   Text_Widget(text: "Total Enquiries", fontSize: width/138,fontweight: FontWeight.w500,),
-                                  sizedBoxHT5,
+                                  sizedBoxWT30,
                                   Text_Widget(text: value.pendingTaskDocCount.toString(), fontSize: width/98,fontweight: FontWeight.w700,color: blue3F9D,),
                                 ],
                               ),
@@ -584,12 +586,12 @@ class _PendingTaskExistingCustomerState extends State<PendingTaskNewCustomer> {
                             ),
                             child: Padding(
                               padding: const EdgeInsets.all(5),
-                              child: Column(mainAxisAlignment: MainAxisAlignment.center,
-                                crossAxisAlignment: CrossAxisAlignment.start,
+                              child: Row(mainAxisAlignment: MainAxisAlignment.start,
+                                crossAxisAlignment: CrossAxisAlignment.center,
                                 children: [
                                   Text_Widget(text: "Active", fontSize: width/138,fontweight: FontWeight.w500,),
-                                  sizedBoxHT5,
-                                  Text_Widget(text: activeCount.toString(), fontSize: width/98,fontweight: FontWeight.w700,color: blue3F9D,),
+                                  sizedBoxWT30,
+                                  Text_Widget(text: value.newCustomer_ActiveCount.toString(), fontSize: width/98,fontweight: FontWeight.w700,color: blue3F9D,),
                                 ],
                               ),
                             ),
@@ -604,12 +606,12 @@ class _PendingTaskExistingCustomerState extends State<PendingTaskNewCustomer> {
                             ),
                             child: Padding(
                               padding: const EdgeInsets.all(5),
-                              child: Column(mainAxisAlignment: MainAxisAlignment.center,
-                                crossAxisAlignment: CrossAxisAlignment.start,
+                              child: Row(mainAxisAlignment: MainAxisAlignment.start,
+                                crossAxisAlignment: CrossAxisAlignment.center,
                                 children: [
                                   Text_Widget(text: "Pending", fontSize: width/138,fontweight: FontWeight.w500,),
-                                  sizedBoxHT5,
-                                  Text_Widget(text:pendingCount.toString(), fontSize: width/98,fontweight: FontWeight.w700,color: blue3F9D,),
+                                  sizedBoxWT30,
+                                  Text_Widget(text:value.newCustomer_PendingCount.toString(), fontSize: width/98,fontweight: FontWeight.w700,color: blue3F9D,),
                                 ],
                               ),
                             ),
@@ -1191,8 +1193,8 @@ class _PendingTaskExistingCustomerState extends State<PendingTaskNewCustomer> {
                                                                 ),
                                                                 child: Center(
                                                                   child: Text_Widget(
-                                                                    text: activity
-                                                                        .customerStatus,
+                                                                    text: activity.customerStatus,
+
                                                                     fontSize:
                                                                     width / 135,
                                                                     color: Colors.black,

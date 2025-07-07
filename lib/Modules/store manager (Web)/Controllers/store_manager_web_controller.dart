@@ -4565,6 +4565,8 @@ class StoreManagerWebProvider with ChangeNotifier {
 
         String? originalProductId = productId;
         int rowsAddedForThisDoc = 0;
+
+
         if (emptyBottles > 0) {
           if (originalProductId == null || originalProductId == 'empty_bottles') {
             rows.add([dateStr, timeStr, unitName, 'Empty 5 Gallon Bottle', emptyBottles.toString(), '0', docIndex.toString()]);
@@ -4620,7 +4622,7 @@ class StoreManagerWebProvider with ChangeNotifier {
       return [];
     } finally {
       isLoadingInventoryReports = false;
-      print("🔄 Set isLoadingInventoryReports = false");
+      print("Set isLoadingInventoryReports = false");
     }
   }
 
@@ -9690,14 +9692,25 @@ class StoreManagerWebProvider with ChangeNotifier {
         }
 
         if (filledBottles > 0) {
+          String inventoryStatus = dataMap['INVENTORY_STATUS'] ?? '';
+
+          String inventryIn = '0';
+          String inventryOut = '0';
+
+          if (inventoryStatus == 'Inventory In') {
+            inventryIn = filledBottles.toString();
+          } else if (inventoryStatus == 'Inventory Out') {
+            inventryOut = filledBottles.toString();
+          }
+
           final modelFilled = AllStoreDetailModel(
             element.id,
             date,
             addedByType,
             transferType,
-            '0',
-            filledBottles.toString(),
-            (-filledBottles).toString(),
+            inventryIn,
+            inventryOut,
+            inventoryStatus == 'Inventory In' ? filledBottles.toString() : (-filledBottles).toString(),
           );
           allStoreTransferList.add(modelFilled);
           allRows.add([

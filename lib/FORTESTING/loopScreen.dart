@@ -731,10 +731,11 @@ class _LoopScreenState extends State<LoopScreen> {
               ),
               onPressed: (){
                 // importCustomerData(context);
-                // addTotalStockFieldsToAll();
                 // loopProductImage();
                 loopToChangeDeliveryDay();
                 // deleteExcelCustomers();
+                resetAllStockValues();
+                updateStocksWithBottleIds();
               },
               child: const Text('Import customer Data',style: TextStyle(
                   color: Colors.white,fontWeight: FontWeight.w600,fontSize: 15
@@ -747,6 +748,85 @@ class _LoopScreenState extends State<LoopScreen> {
     );
   }
 }
+
+
+Future<void> resetAllStockValues() async {
+  try {
+
+    print("reseting...................... 0");
+    final db = FirebaseFirestore.instance;
+    QuerySnapshot stocksSnapshot = await db
+        .collection('STOCKS')
+        .get();
+    WriteBatch batch =db.batch();
+
+    for (QueryDocumentSnapshot doc in stocksSnapshot.docs) {
+      Map<String, dynamic> resetData = {
+        'TOTAL_FILLED_STOCK': 0,
+        'EMPTY_FIVE_GALLON_BOTTLE_STOCK': 0,
+        'FILLED_FIVE_GALLON_BOTTLE_STOCK': 0,
+      };
+
+      batch.update(doc.reference, resetData);
+
+      await handleSubCollectionProducts(doc.reference, batch);
+    }
+    await batch.commit();
+
+    print('stock values 0 reset!');
+
+  } catch (e) {
+    print('Error: $e');
+    throw e;
+  }
+}
+
+Future<void> updateStocksWithBottleIds() async {
+  try {
+    final db = FirebaseFirestore.instance;
+    WriteBatch batch = db.batch();
+    final QuerySnapshot<Map<String, dynamic>> stocksSnapshot =
+    await db.collection("STOCKS").get();
+
+    for (var doc in stocksSnapshot.docs) {
+      batch.set(
+        db.collection("STOCKS").doc(doc.id),
+        {
+          'FILLED_FIVE_GALLON_BOTTLE_ID': '1747818474929',
+          'EMPTY_FIVE_GALLON_BOTTLE_ID': '1747818651623',
+        },
+        SetOptions(merge: true),
+      );
+    }
+    await batch.commit();
+    print("All STOCKS documents updated successfully with bottle IDs");
+  } catch (e) {
+    print("Error updating STOCKS documents: $e");
+  }
+}
+
+Future<void> handleSubCollectionProducts(DocumentReference parentDoc, WriteBatch batch) async {
+  try {
+    QuerySnapshot productsSnapshot = await parentDoc
+        .collection('PRODUCTS')
+        .get();
+
+    for (QueryDocumentSnapshot productDoc in productsSnapshot.docs) {
+      Map<String, dynamic> productResetData = {
+        'STOCK': 0,
+        'TOTAL_STOCK': 0,
+      };
+
+      batch.update(productDoc.reference, productResetData);
+    }
+  } catch (e) {
+    print('Sub collection error: $e');
+  }
+}
+
+
+
+
 
 
 addCouponsToDb(){
@@ -999,32 +1079,6 @@ print("2333333333333333 : ${depositQuantity+facilityQuantity}");
   }
 }
 
-Future<void> addTotalStockFieldsToAll() async {
-  try {
-    final FirebaseFirestore firestore = FirebaseFirestore.instance;
-    QuerySnapshot stockDocs = await firestore.collection('STOCKS').get();
-
-    for (QueryDocumentSnapshot doc in stockDocs.docs) {
-      final docRef = firestore.collection('STOCKS').doc(doc.id);
-
-      await docRef.update({
-        'TOTAL_FILLED_STOCK': 0,
-      });
-
-      CollectionReference productsRef = docRef.collection('PRODUCTS');
-      QuerySnapshot productsSnap = await productsRef.get();
-
-      for (QueryDocumentSnapshot productDoc in productsSnap.docs) {
-        await productDoc.reference.update({
-          'TOTAL_STOCK': 0,
-        });
-      }
-    }
-
-  } catch (e) {
-    print("Errorrrrrrrrrrrrrrr: $e");
-  }
-}
 
 
 
@@ -1061,6 +1115,6 @@ loopProductImage(){
       }
     }
   });
-  
+
   
 }
