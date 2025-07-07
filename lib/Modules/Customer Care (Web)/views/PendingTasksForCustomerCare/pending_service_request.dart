@@ -619,7 +619,7 @@ class _PendingServiceRequestState extends State<PendingServiceRequest> {
                                                       SizedBox(
                                                         width: width / 19,
                                                         child: Text(
-                                                          "SL.No",
+                                                          "  SL.No",
                                                           style: GoogleFonts.poppins(
                                                             color:Colors.black,
                                                             fontWeight: FontWeight.w500,
@@ -961,8 +961,7 @@ class _PendingServiceRequestState extends State<PendingServiceRequest> {
                                                               children: [
                                                                 // SizedBox(width: 25,),
                                                                 tableCellText(
-                                                                    (activity.sl)
-                                                                        .toString(),
+                                                            '       ${activity.sl}',
                                                                     width, height,
                                                                     customHeight: height /
                                                                         20),
@@ -1137,7 +1136,7 @@ class _PendingServiceRequestState extends State<PendingServiceRequest> {
                                                 color: tableblue,
                                                 padding: EdgeInsets.symmetric(horizontal: 8),
                                                 child: Row(
-                                                  mainAxisAlignment: MainAxisAlignment.start,
+                                                  mainAxisAlignment: MainAxisAlignment.center,
                                                   children: [
                                                     Text(
                                                       "Status",
