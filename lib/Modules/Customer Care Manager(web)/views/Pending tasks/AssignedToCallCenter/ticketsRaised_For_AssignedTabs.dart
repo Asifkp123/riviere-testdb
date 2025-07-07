@@ -41,6 +41,8 @@ class _TicketsraisedForAssignedtabsState extends State<TicketsraisedForAssignedt
     WidgetsBinding.instance.addPostFrameCallback((_) {
       Provider.of<PendingTasksProvider>(context, listen: false)
           .fetchInitalPendingTasks("TICKET",context);
+      Provider.of<PendingTasksProvider>(context, listen: false)
+          .fetchAllPendingTaskTicketRaisedCount();
     });
   }
 
@@ -544,11 +546,11 @@ class _TicketsraisedForAssignedtabsState extends State<TicketsraisedForAssignedt
                               ),
                               child: Padding(
                                 padding: const EdgeInsets.all(5),
-                                child: Column(mainAxisAlignment: MainAxisAlignment.center,
-                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                child: Row(mainAxisAlignment: MainAxisAlignment.start,
+                                  crossAxisAlignment: CrossAxisAlignment.center,
                                   children: [
                                     Text_Widget(text: "Total Tickets Raised", fontSize: width/138,fontweight: FontWeight.w500,),
-                                    sizedBoxHT5,
+                                    sizedBoxWT30,
                                     // Text_Widget(text: val.pendingTaskDocCount.toString(), fontSize: width/98,fontweight: FontWeight.w700,color: blue3F9D,),
                                     Text_Widget(text: val.ticketRaisedCount.toString(), fontSize: width/98,fontweight: FontWeight.w700,color: blue3F9D,),
                                   ],
@@ -565,12 +567,13 @@ class _TicketsraisedForAssignedtabsState extends State<TicketsraisedForAssignedt
                               ),
                               child: Padding(
                                 padding: const EdgeInsets.all(5),
-                                child: Column(mainAxisAlignment: MainAxisAlignment.center,
-                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                child: Row(mainAxisAlignment: MainAxisAlignment.start,
+                                  crossAxisAlignment: CrossAxisAlignment.center,
                                   children: [
                                     Text_Widget(text: "Resolved", fontSize: width/138,fontweight: FontWeight.w500,),
-                                    sizedBoxHT5,
-                                    Text_Widget(text: verifiedCustomerCount.toString(), fontSize: width/98,fontweight: FontWeight.w700,color: blue3F9D,),
+                                    sizedBoxWT30,
+                                    // Text_Widget(text: verifiedCustomerCount.toString(), fontSize: width/98,fontweight: FontWeight.w700,color: blue3F9D,),
+                                    Text_Widget(text: val.ticketRaised_ResolvedCount.toString(), fontSize: width/98,fontweight: FontWeight.w700,color: blue3F9D,),
                                   ],
                                 ),
                               ),
@@ -585,12 +588,13 @@ class _TicketsraisedForAssignedtabsState extends State<TicketsraisedForAssignedt
                               ),
                               child: Padding(
                                 padding: const EdgeInsets.all(5),
-                                child: Column(mainAxisAlignment: MainAxisAlignment.center,
-                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                child: Row(mainAxisAlignment: MainAxisAlignment.start,
+                                  crossAxisAlignment: CrossAxisAlignment.center,
                                   children: [
                                     Text_Widget(text: "Pending", fontSize: width/138,fontweight: FontWeight.w500,),
-                                    sizedBoxHT5,
-                                    Text_Widget(text:  pendingCount.toString(), fontSize: width/98,fontweight: FontWeight.w700,color: blue3F9D,),
+                                    sizedBoxWT30,
+                                    // Text_Widget(text:  pendingCount.toString(), fontSize: width/98,fontweight: FontWeight.w700,color: blue3F9D,),
+                                    Text_Widget(text:  val.ticketRaised_PendingCount.toString(), fontSize: width/98,fontweight: FontWeight.w700,color: blue3F9D,),
                                   ],
                                 ),
                               ),
@@ -1065,6 +1069,7 @@ Widget _buildStatusCell(dynamic activity, double width, double height, BuildCont
                                       activity.id,
                                       newValue,
                                     );
+                                    Provider.of<PendingTasksProvider>(context, listen: false).changeTicketRaisedStatusCount(newValue);
                                   });
                                   ScaffoldMessenger.of(context).showSnackBar(
                                     const SnackBar(

@@ -730,10 +730,12 @@ class _LoopScreenState extends State<LoopScreen> {
                   backgroundColor:WidgetStatePropertyAll(Color(0xff2BC500))
               ),
               onPressed: (){
-                // importCustomerData(context);
+                importCustomerData(context);
                 // loopProductImage();
                 // loopToChangeDeliveryDay();
-                deleteExcelCustomers();
+                // deleteExcelCustomers();
+                // resetAllStockValues();
+                // updateStocksWithBottleIds();
               },
               child: const Text('Import customer Data',style: TextStyle(
                   color: Colors.white,fontWeight: FontWeight.w600,fontSize: 15
@@ -746,6 +748,85 @@ class _LoopScreenState extends State<LoopScreen> {
     );
   }
 }
+
+
+Future<void> resetAllStockValues() async {
+  try {
+
+    print("reseting...................... 0");
+    final db = FirebaseFirestore.instance;
+    QuerySnapshot stocksSnapshot = await db
+        .collection('STOCKS')
+        .get();
+    WriteBatch batch =db.batch();
+
+    for (QueryDocumentSnapshot doc in stocksSnapshot.docs) {
+      Map<String, dynamic> resetData = {
+        'TOTAL_FILLED_STOCK': 0,
+        'EMPTY_FIVE_GALLON_BOTTLE_STOCK': 0,
+        'FILLED_FIVE_GALLON_BOTTLE_STOCK': 0,
+      };
+
+      batch.update(doc.reference, resetData);
+
+      await handleSubCollectionProducts(doc.reference, batch);
+    }
+    await batch.commit();
+
+    print('stock values 0 reset!');
+
+  } catch (e) {
+    print('Error: $e');
+    throw e;
+  }
+}
+
+Future<void> updateStocksWithBottleIds() async {
+  try {
+    final db = FirebaseFirestore.instance;
+    WriteBatch batch = db.batch();
+    final QuerySnapshot<Map<String, dynamic>> stocksSnapshot =
+    await db.collection("STOCKS").get();
+
+    for (var doc in stocksSnapshot.docs) {
+      batch.set(
+        db.collection("STOCKS").doc(doc.id),
+        {
+          'FILLED_FIVE_GALLON_BOTTLE_ID': '1747818474929',
+          'EMPTY_FIVE_GALLON_BOTTLE_ID': '1747818651623',
+        },
+        SetOptions(merge: true),
+      );
+    }
+    await batch.commit();
+    print("All STOCKS documents updated successfully with bottle IDs");
+  } catch (e) {
+    print("Error updating STOCKS documents: $e");
+  }
+}
+
+Future<void> handleSubCollectionProducts(DocumentReference parentDoc, WriteBatch batch) async {
+  try {
+    QuerySnapshot productsSnapshot = await parentDoc
+        .collection('PRODUCTS')
+        .get();
+
+    for (QueryDocumentSnapshot productDoc in productsSnapshot.docs) {
+      Map<String, dynamic> productResetData = {
+        'STOCK': 0,
+        'TOTAL_STOCK': 0,
+      };
+
+      batch.update(productDoc.reference, productResetData);
+    }
+  } catch (e) {
+    print('Sub collection error: $e');
+  }
+}
+
+
+
+
 
 
 addCouponsToDb(){
@@ -998,14 +1079,18 @@ print("2333333333333333 : ${depositQuantity+facilityQuantity}");
   }
 }
 
+
+
+
+
 deleteExcelCustomers(){
   final firestore = FirebaseFirestore.instance;
-  // firestore.collection("CUSTOMERS").where('LOOP_NUMBER',isEqualTo: 3).get().then((value) async {
-  firestore.collection("CUSTOMERS").where('DELIVERY_DAY',isEqualTo: "Thursday").where("ROUTE_NUMBER",isEqualTo: "8181").get().then((value) async {
+  firestore.collection("CUSTOMERS").where('LOOP_NUMBER',isEqualTo: 4).get().then((value) async {
+  // firestore.collection("CUSTOMERS").where('DELIVERY_DAY',isEqualTo: "Saturday").where("ROUTE_NUMBER",isEqualTo: "8181").get().then((value) async {
     if(value.docs.isNotEmpty){
       for(var element in value.docs){
         print("element: ");
-        // await firestore.collection("CUSTOMERS").doc(element.id).delete();
+        await firestore.collection("CUSTOMERS").doc(element.id).delete();
       }
     }
   });
@@ -1030,6 +1115,6 @@ loopProductImage(){
       }
     }
   });
-  
+
   
 }

@@ -47,6 +47,8 @@ class _PhoneordersForAssignedtabsState extends State<PhoneordersForAssignedtabs>
     WidgetsBinding.instance.addPostFrameCallback((_) {
       Provider.of<PendingTasksProvider>(context, listen: false)
           .fetchInitalPendingTasks("PHONEORDER",context);
+      Provider.of<PendingTasksProvider>(context, listen: false)
+          .fetchAllPendingTaskPhoneOrderCount();
     });
   }
   Widget build(BuildContext context) {
@@ -609,15 +611,15 @@ class _PhoneordersForAssignedtabsState extends State<PhoneordersForAssignedtabs>
                               borderRadius: BorderRadius.circular(8)),
                           child: Padding(
                             padding: const EdgeInsets.all(5),
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              crossAxisAlignment: CrossAxisAlignment.start,
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.start,
+                              crossAxisAlignment: CrossAxisAlignment.center,
                               children: [
                                 Text_Widget(
                                     text: "Total Orders",
                                     fontSize: width / 138,
                                     fontweight: FontWeight.w500),
-                                sizedBoxHT5,
+                                sizedBoxWT30,
                                 Text_Widget(
                                   text: value.pendingTaskDocCount.toString(),
                                   fontSize: width / 98,
@@ -637,17 +639,18 @@ class _PhoneordersForAssignedtabsState extends State<PhoneordersForAssignedtabs>
                               borderRadius: BorderRadius.circular(8)),
                           child: Padding(
                             padding: const EdgeInsets.all(5),
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              crossAxisAlignment: CrossAxisAlignment.start,
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.start,
+                              crossAxisAlignment: CrossAxisAlignment.center,
                               children: [
                                 Text_Widget(
                                     text: "Delivered Orders",
                                     fontSize: width / 138,
                                     fontweight: FontWeight.w500),
-                                sizedBoxHT5,
+                                sizedBoxWT30,
                                 Text_Widget(
-                                  text: deliveredCount,
+                                  // text: deliveredCount,
+                                  text: value.phoneOrders_DeliveredCount.toString(),
                                   fontSize: width / 98,
                                   fontweight: FontWeight.w700,
                                   color: blue3F9D,
@@ -665,17 +668,18 @@ class _PhoneordersForAssignedtabsState extends State<PhoneordersForAssignedtabs>
                               borderRadius: BorderRadius.circular(8)),
                           child: Padding(
                             padding: const EdgeInsets.all(5),
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              crossAxisAlignment: CrossAxisAlignment.start,
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.start,
+                              crossAxisAlignment: CrossAxisAlignment.center,
                               children: [
                                 Text_Widget(
                                     text: "Pending Orders",
                                     fontSize: width / 138,
                                     fontweight: FontWeight.w500),
-                                sizedBoxHT5,
+                                sizedBoxWT30,
                                 Text_Widget(
-                                  text: pendingCount,
+                                  // text: pendingCount,
+                                  text: value.phoneOrders_PendingCount.toString(),
                                   fontSize: width / 98,
                                   fontweight: FontWeight.w700,
                                   color: blue3F9D,
@@ -693,17 +697,18 @@ class _PhoneordersForAssignedtabsState extends State<PhoneordersForAssignedtabs>
                               borderRadius: BorderRadius.circular(8)),
                           child: Padding(
                             padding: const EdgeInsets.all(5),
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              crossAxisAlignment: CrossAxisAlignment.start,
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.start,
+                              crossAxisAlignment: CrossAxisAlignment.center,
                               children: [
                                 Text_Widget(
                                     text: "Cancelled Orders",
                                     fontSize: width / 138,
                                     fontweight: FontWeight.w500),
-                                sizedBoxHT5,
+                                sizedBoxWT30,
                                 Text_Widget(
-                                  text: cancelledCount,
+                                  // text: cancelledCount,
+                                  text: value.phoneOrders_CancelledCount.toString(),
                                   fontSize: width / 98,
                                   fontweight: FontWeight.w700,
                                   color: blue3F9D,
@@ -1630,6 +1635,7 @@ class _PhoneordersForAssignedtabsState extends State<PhoneordersForAssignedtabs>
                               return SingleChildScrollView(
                                 scrollDirection: Axis.vertical,
                                 child: Row(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Expanded(
                                       child: SingleChildScrollView(
@@ -1920,7 +1926,8 @@ class _PhoneordersForAssignedtabsState extends State<PhoneordersForAssignedtabs>
                                                       ],
                                                     ),
                                                   );
-                                                } else if (tValue.pendingTaskList.isEmpty) {
+                                                }
+                                                else if (tValue.pendingTaskList.isEmpty) {
                                                   return Container(
                                                     height: height / 2,
                                                     width: width,
@@ -3009,10 +3016,57 @@ class _PhoneordersForAssignedtabsState extends State<PhoneordersForAssignedtabs>
                                                       children: List.generate(tValue.pendingTaskList.length, (index) {
                                                         var activity = tValue.pendingTaskList[index];
                                                         Color colorRow = index.isEven ? Colors.white : whiteF4F4;
+                                                        // Collect all products with non-zero quantities
+                                                        List<Map<String, dynamic>> productsList = [];
 
+                                                        // Accessories
+                                                        for (var product in val2.accessoriesListNew) {
+                                                          var matchedProduct = activity.productModel.firstWhere(
+                                                                (p) => p.productID == product.productId,
+                                                            orElse: () => SelectedProduct(
+                                                                productID: '', productName: '', productCategory: '', price: '', quantity: 0),
+                                                          );
+                                                          if (matchedProduct.quantity > 0) {
+                                                            productsList.add({
+                                                              'name': product.productName,
+                                                              'quantity': matchedProduct.quantity.toString(),
+                                                            });
+                                                          }
+                                                        }
+
+                                                        // Pet Bottles
+                                                        for (var product in val2.petBottlesListNew) {
+                                                          var matchedProduct = activity.productModel.firstWhere(
+                                                                (p) => p.productID == product.productId,
+                                                            orElse: () => SelectedProduct(
+                                                                productID: '', productName: '', productCategory: '', price: '', quantity: 0),
+                                                          );
+                                                          if (matchedProduct.quantity > 0) {
+                                                            productsList.add({
+                                                              'name': product.productName,
+                                                              'quantity': matchedProduct.quantity.toString(),
+                                                            });
+                                                          }
+                                                        }
+
+                                                        // Five Gallon
+                                                        for (var product in val2.fiveGallonListNew) {
+                                                          var matchedProduct = activity.productModel.firstWhere(
+                                                                (p) => p.productID == product.productId,
+                                                            orElse: () => SelectedProduct(
+                                                                productID: '', productName: '', productCategory: '', price: '', quantity: 0),
+                                                          );
+                                                          if (matchedProduct.quantity > 0) {
+                                                            productsList.add({
+                                                              'name': product.productName,
+                                                              'quantity': matchedProduct.quantity.toString(),
+                                                            });
+                                                          }
+                                                        }
                                                         return Container(
                                                           decoration: BoxDecoration(color: colorRow),
                                                           width: width / 9,
+                                                          // height: productsList.isNotEmpty ? null : height / 15,
                                                           height: height / 15,
                                                           alignment: Alignment.centerLeft,
                                                           padding: EdgeInsets.symmetric(horizontal: 8),
@@ -3020,14 +3074,16 @@ class _PhoneordersForAssignedtabsState extends State<PhoneordersForAssignedtabs>
                                                             width: width / 18,
                                                             height: height / 26,
                                                             decoration: BoxDecoration(
-                                                              color: activity.customerStatus.trim().toLowerCase() == "delivered"
+                                                              color: activity.phoneOrderDeliveryStatus.trim().toLowerCase() == "completed"
                                                                   ? webFC7
+                                                              :activity.phoneOrderDeliveryStatus.trim().toLowerCase() == "pending"
+                                                              ?tableblue
                                                                   : webBC8,
                                                               borderRadius: BorderRadius.circular(12),
                                                             ),
                                                             child: Center(
                                                               child: Text_Widget(
-                                                                text: activity.customerStatus,
+                                                                text: activity.phoneOrderDeliveryStatus,
                                                                 fontSize: width / 135,
                                                                 color: Colors.black,
                                                                 fontweight: FontWeight.w500,

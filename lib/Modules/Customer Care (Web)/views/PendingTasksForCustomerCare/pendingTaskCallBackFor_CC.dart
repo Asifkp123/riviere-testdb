@@ -59,6 +59,7 @@ class _PendingTaskCallBackForCCState extends State<PendingTaskCallBackForCC> {
     return Flexible(
       fit: FlexFit.tight,
       child: Column(
+mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Flexible(
             fit: FlexFit.tight,
@@ -81,239 +82,243 @@ class _PendingTaskCallBackForCCState extends State<PendingTaskCallBackForCC> {
                     "Forwarded By", "Remarks", "Called By", "Date", "Time"
                   ];
 
-                  return Row(
-                    children: [
-                      // Main scrollable content
-                      Expanded(
-                        child: SingleChildScrollView(
-                          scrollDirection: Axis.horizontal,
+                  return SingleChildScrollView(
+                    scrollDirection: Axis.vertical,
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        // Main scrollable content
+                        Expanded(
                           child: SingleChildScrollView(
-                            controller: verticalScrollController,
-                            scrollDirection: Axis.vertical,
-                            child: DataTable(
-                              border: TableBorder.symmetric(
-                                inside: BorderSide(color: Colors.transparent),
-                              ),
-                              columnSpacing: 0,
-                              horizontalMargin: 0,
-                              headingRowColor: MaterialStateProperty.all(blueDDF3),
-                              dataRowColor: MaterialStateProperty.resolveWith<Color?>((Set<MaterialState> states) {
-                                return null; // Use default color
-                              }),
-                              columns: headings.map((heading) => DataColumn(
-                                label: Container(
-                                  width: 150,
-                                  child: Text(
-                                    heading,
-                                    textAlign: TextAlign.center,
-                                    style: GoogleFonts.poppins(
-                                      fontWeight: wt500,
-                                      fontSize: font12,
-                                      color: black1111,
-                                    ),
-                                  ),
+                            scrollDirection: Axis.horizontal,
+                            child: SingleChildScrollView(
+                              // controller: verticalScrollController,
+                              scrollDirection: Axis.vertical,
+                              child: DataTable(
+                                border: TableBorder.symmetric(
+                                  inside: BorderSide(color: Colors.transparent),
                                 ),
-                              )).toList(),
-                              rows: val.pendingTaskList.asMap().entries.map((entry) {
-                                final i = entry.key;
-                                final task = entry.value;
-
-                                return DataRow(
-                                  color: MaterialStateProperty.all(
-                                    i % 2 == 1 ? whiteF4F4 : whiteFFFF,
-                                  ),
-                                  cells: [
-                                    "${i + 1}",
-                                    task.customerRegion,
-                                    task.customerRoute,
-                                    task.customerName,
-                                    task.customerId,
-                                    task.customerMainPhoneNumber,
-                                    task.customerMessage.isEmpty ? "----------" : task.customerMessage,
-                                    task.date,
-                                    task.time,
-                                    task.agentName,
-                                    task.complaintBrief.isEmpty ? "----------" : task.complaintBrief,
-                                    task.calledBy,
-                                    task.calledDate,
-                                    task.calledTime,
-                                  ].map((cellData) => DataCell(
-                                    InkWell(
-                                      onTap: () async {
-                                        // await carePro.fetchCustomerDetailsNewStructure(task.customerId,context);                                        carePro.fetchCustomerDetailsNewStructure(task.customerPhoneNumber[0],context);
-                                        await carePro.  fetchCustomerDetailsForExistingCus(task.customerId);                                      carePro.fetchCustomerDetailsNewStructure(task.customerPhoneNumber[0],context);
-                                        callNext(
-                                          ExistingCustomer_Details(
-                                            customer:task.customerId,
-                                            region: task.customerRegion,
-                                            customers:[] ,
-
-                                          ),
-                                          context,
-                                        );
-
-print("hvkjdnvkjsdnkj");
-                                      },
-                                      child: Container(
-                                        width: 150,
-                                        child: Text(
-                                          cellData,
-                                          textAlign: TextAlign.center,
-                                          style: GoogleFonts.poppins(
-                                            fontWeight: wt500,
-                                            fontSize: font12,
-                                            color: black1111,
-                                          ),
-                                        ),
+                                columnSpacing: 0,
+                                horizontalMargin: 0,
+                                headingRowColor: MaterialStateProperty.all(blueDDF3),
+                                dataRowColor: MaterialStateProperty.resolveWith<Color?>((Set<MaterialState> states) {
+                                  return null; // Use default color
+                                }),
+                                columns: headings.map((heading) => DataColumn(
+                                  label: Container(
+                                    width: 150,
+                                    child: Text(
+                                      heading,
+                                      textAlign: TextAlign.center,
+                                      style: GoogleFonts.poppins(
+                                        fontWeight: wt500,
+                                        fontSize: font12,
+                                        color: black1111,
                                       ),
                                     ),
-                                  )).toList(),
-                                );
-                              }).toList(),
-                            ),
-                          ),
-                        ),
-                      ),
+                                  ),
+                                )).toList(),
+                                rows: val.pendingTaskList.asMap().entries.map((entry) {
+                                  final i = entry.key;
+                                  final task = entry.value;
 
-                      // Fixed Status column
-                      Container(
-                        width: 130,
-                        decoration: BoxDecoration(
-                          border: Border(left: BorderSide(color: Colors.grey.shade300, width: 1)),
-                        ),
-                        child: SingleChildScrollView(
-                          controller: verticalScrollController,
-                          physics: const NeverScrollableScrollPhysics(),
-                          child: Column(
-                            children: [
-                              // Header
-                              Container(
-                                height: 56, // DataTable header height
-                                width: double.infinity,
-                                decoration: BoxDecoration(color: blueDDF3),
-                                child: Center(
-                                  child: Text(
-                                    "Status",
-                                    style: GoogleFonts.poppins(
-                                      fontWeight: wt500,
-                                      fontSize: font12,
-                                      color: black1111,
+                                  return DataRow(
+                                    color: MaterialStateProperty.all(
+                                      i % 2 == 1 ? whiteF4F4 : whiteFFFF,
                                     ),
-                                  ),
-                                ),
-                              ),
-                              // Status cells
-                              for (int i = 0; i < val.pendingTaskList.length; i++)
-                                Container(
-                                  height: 48, // DataTable row height
-                                  width: double.infinity,
-                                  decoration: BoxDecoration(
-                                    color: i % 2 == 1 ? whiteF4F4 : whiteFFFF,
-                                  ),
-                                  child: Center(
-                                    child: Consumer<PendingTasksProvider>(
-                                      builder: (context, value1, child) {
-                                        final task = val.pendingTaskList[i];
-                                        final cell = task.calledStatus;
+                                    cells: [
+                                      "${i + 1}",
+                                      task.customerRegion,
+                                      task.customerRoute,
+                                      task.customerName,
+                                      task.customerId,
+                                      task.customerMainPhoneNumber,
+                                      task.customerMessage.isEmpty ? "----------" : task.customerMessage,
+                                      task.date,
+                                      task.time,
+                                      task.agentName,
+                                      task.complaintBrief.isEmpty ? "----------" : task.complaintBrief,
+                                      task.calledBy,
+                                      task.calledDate,
+                                      task.calledTime,
+                                    ].map((cellData) => DataCell(
+                                      InkWell(
+                                        onTap: () async {
+                                          // await carePro.fetchCustomerDetailsNewStructure(task.customerId,context);                                        carePro.fetchCustomerDetailsNewStructure(task.customerPhoneNumber[0],context);
+                                          await carePro.  fetchCustomerDetailsForExistingCus(task.customerId);                                      carePro.fetchCustomerDetailsNewStructure(task.customerPhoneNumber[0],context);
+                                          callNext(
+                                            ExistingCustomer_Details(
+                                              customer:task.customerId,
+                                              region: task.customerRegion,
+                                              customers:[] ,
 
-                                        if (cell == "Pending" || cell == "Completed") {
-                                          return InkWell(
-                                            onTap: () {
-                                              String currentStatus = task.calledStatus;
-                                              String newStatus = currentStatus == "Pending" ? "Completed" : "Pending";
-
-                                              showDialog(
-                                                context: context,
-                                                builder: (context) => AlertDialog(
-                                                  title: const Text("Confirm Status Change"),
-                                                  content: Text("Change status to \"$newStatus\"?"),
-                                                  actions: [
-                                                    TextButton(
-                                                      onPressed: () => Navigator.pop(context),
-                                                      child: const Text("Cancel"),
-                                                    ),
-                                                    TextButton(
-                                                      onPressed: () async {
-                                                        Navigator.pop(context);
-
-                                                        await value1.changeCallingStatus(currentStatus, task.id);
-
-                                                        ScaffoldMessenger.of(context).showSnackBar(
-                                                          SnackBar(
-                                                            content: const Text("Status changed successfully"),
-                                                            backgroundColor: Colors.green,
-                                                            behavior: SnackBarBehavior.floating,
-                                                            duration: const Duration(seconds: 2),
-                                                          ),
-                                                        );
-                                                      },
-                                                      child: const Text("Confirm"),
-                                                    ),
-                                                  ],
-                                                ),
-                                              );
-                                            },
-                                            child: Container(
-                                              alignment: Alignment.center,
-                                              margin: const EdgeInsets.symmetric(vertical: 2, horizontal: 3),
-                                              padding: const EdgeInsets.symmetric(vertical: 2, horizontal: 3),
-                                              decoration: BoxDecoration(
-                                                color: cell == "Pending"
-                                                    ? const Color(0xff008ED0)
-                                                    : const Color(0xFFC7FFC7),
-                                                borderRadius: BorderRadius.circular(5),
-                                              ),
-                                              child: Text(
-                                                cell,
-                                                style: GoogleFonts.poppins(
-                                                  fontWeight: wt500,
-                                                  fontSize: font12,
-                                                  color: cell == "Pending" ? clF2F2F2 : black1111,
-                                                ),
-                                              ),
                                             ),
+                                            context,
                                           );
-                                        } else if (cell == "Called") {
-                                          return Container(
-                                            alignment: Alignment.center,
-                                            padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 12),
-                                            decoration: BoxDecoration(
-                                              color: const Color(0xFFADD8E6),
-                                              borderRadius: BorderRadius.circular(18),
-                                            ),
-                                            child: Text(
-                                              cell,
-                                              style: GoogleFonts.poppins(
-                                                fontWeight: wt500,
-                                                fontSize: font12,
-                                                color: black1111,
-                                              ),
-                                            ),
-                                          );
-                                        } else {
-                                          return Text(
-                                            cell,
+
+                    print("hvkjdnvkjsdnkj");
+                                        },
+                                        child: Container(
+                                          width: 150,
+                                          child: Text(
+                                            cellData,
                                             textAlign: TextAlign.center,
                                             style: GoogleFonts.poppins(
                                               fontWeight: wt500,
                                               fontSize: font12,
                                               color: black1111,
                                             ),
-                                          );
-                                        }
-                                      },
+                                          ),
+                                        ),
+                                      ),
+                                    )).toList(),
+                                  );
+                                }).toList(),
+                              ),
+                            ),
+                          ),
+                        ),
+
+                        // Fixed Status column
+                        Container(
+                          width: 130,
+                          decoration: BoxDecoration(
+                            border: Border(left: BorderSide(color: Colors.grey.shade300, width: 1)),
+                          ),
+                          child: SingleChildScrollView(
+                            controller: verticalScrollController,
+                            physics: const NeverScrollableScrollPhysics(),
+                            child: Column(
+                              children: [
+                                // Header
+                                Container(
+                                  height: 56, // DataTable header height
+                                  width: double.infinity,
+                                  decoration: BoxDecoration(color: blueDDF3),
+                                  child: Center(
+                                    child: Text(
+                                      "Status",
+                                      style: GoogleFonts.poppins(
+                                        fontWeight: wt500,
+                                        fontSize: font12,
+                                        color: black1111,
+                                      ),
                                     ),
                                   ),
                                 ),
-                  // 🤷🏻‍♀️
+                                // Status cells
+                                for (int i = 0; i < val.pendingTaskList.length; i++)
+                                  Container(
+                                    height: 48, // DataTable row height
+                                    width: double.infinity,
+                                    decoration: BoxDecoration(
+                                      color: i % 2 == 1 ? whiteF4F4 : whiteFFFF,
+                                    ),
+                                    child: Center(
+                                      child: Consumer<PendingTasksProvider>(
+                                        builder: (context, value1, child) {
+                                          final task = val.pendingTaskList[i];
+                                          final cell = task.calledStatus;
 
-                            ],
+                                          if (cell == "Pending" || cell == "Completed") {
+                                            return InkWell(
+                                              onTap: () {
+                                                String currentStatus = task.calledStatus;
+                                                String newStatus = currentStatus == "Pending" ? "Completed" : "Pending";
+
+                                                showDialog(
+                                                  context: context,
+                                                  builder: (context) => AlertDialog(
+                                                    title: const Text("Confirm Status Change"),
+                                                    content: Text("Change status to \"$newStatus\"?"),
+                                                    actions: [
+                                                      TextButton(
+                                                        onPressed: () => Navigator.pop(context),
+                                                        child: const Text("Cancel"),
+                                                      ),
+                                                      TextButton(
+                                                        onPressed: () async {
+                                                          Navigator.pop(context);
+
+                                                          await value1.changeCallingStatus(currentStatus, task.id);
+
+                                                          ScaffoldMessenger.of(context).showSnackBar(
+                                                            SnackBar(
+                                                              content: const Text("Status changed successfully"),
+                                                              backgroundColor: Colors.green,
+                                                              behavior: SnackBarBehavior.floating,
+                                                              duration: const Duration(seconds: 2),
+                                                            ),
+                                                          );
+                                                        },
+                                                        child: const Text("Confirm"),
+                                                      ),
+                                                    ],
+                                                  ),
+                                                );
+                                              },
+                                              child: Container(
+                                                alignment: Alignment.center,
+                                                margin: const EdgeInsets.symmetric(vertical: 2, horizontal: 3),
+                                                padding: const EdgeInsets.symmetric(vertical: 2, horizontal: 3),
+                                                decoration: BoxDecoration(
+                                                  color: cell == "Pending"
+                                                      ? const Color(0xff008ED0)
+                                                      : const Color(0xFFC7FFC7),
+                                                  borderRadius: BorderRadius.circular(5),
+                                                ),
+                                                child: Text(
+                                                  cell,
+                                                  style: GoogleFonts.poppins(
+                                                    fontWeight: wt500,
+                                                    fontSize: font12,
+                                                    color: cell == "Pending" ? clF2F2F2 : black1111,
+                                                  ),
+                                                ),
+                                              ),
+                                            );
+                                          } else if (cell == "Called") {
+                                            return Container(
+                                              alignment: Alignment.center,
+                                              padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 12),
+                                              decoration: BoxDecoration(
+                                                color: const Color(0xFFADD8E6),
+                                                borderRadius: BorderRadius.circular(18),
+                                              ),
+                                              child: Text(
+                                                cell,
+                                                style: GoogleFonts.poppins(
+                                                  fontWeight: wt500,
+                                                  fontSize: font12,
+                                                  color: black1111,
+                                                ),
+                                              ),
+                                            );
+                                          } else {
+                                            return Text(
+                                              cell,
+                                              textAlign: TextAlign.center,
+                                              style: GoogleFonts.poppins(
+                                                fontWeight: wt500,
+                                                fontSize: font12,
+                                                color: black1111,
+                                              ),
+                                            );
+                                          }
+                                        },
+                                      ),
+                                    ),
+                                  ),
+                    // 🤷🏻‍♀️
+
+                              ],
+                            ),
+
                           ),
-
                         ),
-                      ),
 
-                    ],
+                      ],
+                    ),
                   );
                 },
               ),
