@@ -52,17 +52,17 @@ final String regionId;
               sidebarProvider.setSelectedIndex(1);
             }
           ),
-          SidebarItem(
-            icon: "assets/finantialManager/routs.png",
-            label: 'Routes',
-            selected: sidebarProvider.selectedIndex == 2,
-            onTap: () {
-              sidebarProvider.clearDate();
-              sidebarProvider.fetchHeadCashierRoutesByRegion(
-              );
-              sidebarProvider.setSelectedIndex(2);
-            },
-          ),
+          // SidebarItem(
+          //   icon: "assets/finantialManager/routs.png",
+          //   label: 'Routes',
+          //   selected: sidebarProvider.selectedIndex == 2,
+          //   onTap: () {
+          //     sidebarProvider.clearDate();
+          //     sidebarProvider.fetchHeadCashierRoutesByRegion(
+          //     );
+          //     sidebarProvider.setSelectedIndex(2);
+          //   },
+          // ),
 
           SidebarItem(
             icon: "assets/finantialManager/settlementreport.png",

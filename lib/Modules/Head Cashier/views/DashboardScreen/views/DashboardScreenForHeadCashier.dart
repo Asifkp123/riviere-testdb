@@ -51,7 +51,7 @@ class _DashboardScreenForHeadCashierState extends State<DashboardScreenForHeadCa
                   children: [
                     Expanded(child: StatusCard(title: 'Total Routes', count: cashierMainPro.totalRouteCount)),
                     sizedBoxWT15,
-                    Expanded(child: StatusCard(title: 'Completed', count: cashierMainPro.completedSettlementCount)),
+                    Expanded(child: StatusCard(title: 'Closed', count: cashierMainPro.completedSettlementCount)),
                     sizedBoxWT15,
                    Expanded(child: StatusCard(title: 'Pending Routes', count: cashierMainPro.pendingSettlementCount)),
                 ],);
