@@ -477,11 +477,11 @@ class _PendingTaskOtherCallsState extends State<PendingTaskOtherCalls> {
                         ),
                         child: Padding(
                           padding: const EdgeInsets.all(5),
-                          child: Column(mainAxisAlignment: MainAxisAlignment.center,
-                            crossAxisAlignment: CrossAxisAlignment.start,
+                          child: Row(mainAxisAlignment: MainAxisAlignment.start,
+                            crossAxisAlignment: CrossAxisAlignment.center,
                             children: [
                               Text_Widget(text: "Total", fontSize: width/138,fontweight: FontWeight.w500,),
-                              sizedBoxHT5,
+                              sizedBoxWT30,
                               Text_Widget(text: val.pendingTaskDocCount.toString(), fontSize: width/98,fontweight: FontWeight.w700,color: blue3F9D,),
                             ],
                           ),
