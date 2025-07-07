@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/pendingTasksProvider.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/views/PendingTasksForCustomerCare/pending_task_location_task_widget.dart';
+import 'package:riviere/Modules/Salesman/controllers/salesManProvider.dart';
 
 import '../../../../Constants/SizedBox.dart';
 import '../../../../Constants/fontWeights.dart';
@@ -14,6 +15,7 @@ import '../../../../Providers/MainProvider.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../Admin(web)/views/customersScreen/addCustomerScreen.dart';
 import '../../../Customer Care Manager(web)/widgets/widget_for_customer_care_manager.dart';
+import '../../../Sales Executive/controller/salesExecutiveProvider.dart';
 import '../../Controllers/CustomerCareWebMainProvider.dart';
 import '../../Widgets/showDialogs/ExistingCustomer_showDialog.dart';
 import '../../Widgets/showDialogs/NewCustomer_showDialog.dart';
@@ -710,8 +712,8 @@ class _PendingTaskExistingCustomerState extends State<PendingTaskExistingCustome
                         children: [
                           Flexible(
                             fit: FlexFit.tight,
-                            child: Consumer2<MainProvider,CustomerCareWebMainProvider>(
-                                builder: (context, val,value, child) {
+                            child: Consumer3<MainProvider,CustomerCareWebMainProvider,SalesExecutiveProvider>(
+                                builder: (context, val,value,salesPro, child) {
                                   return SingleChildScrollView(
                                     scrollDirection: Axis.horizontal,
                                     child: Column(
@@ -1157,10 +1159,24 @@ class _PendingTaskExistingCustomerState extends State<PendingTaskExistingCustome
                                                             alignment: Alignment.centerLeft,
                                                             height: height / 15,
                                                             child: InkWell(
-                                                              onTap: (){
+                                                              onTap: () async {
                                                                 value.fetchDataForEdit(context,activity.id);
                                                                 value.getRegionsForAddNewCustomer();
                                                                 value.fetchBottlePriceCalculation(value.bottlePriceController.text);
+
+
+                                                                await value.getRegionsForAddNewCustomer();
+                                                                if(value.regionList.isNotEmpty) {
+                                                                  print(value.regionList[0].regionName);
+                                                                  print("carePro.regionList[0].regionName");
+                                                                  salesPro.fetchPetBottlesAndAccessories(value.regionList[0].regionName);
+                                                                  value. setSelectedRegion(value.regionList[0].regionName);
+
+                                                                }
+                                                                value.fetchAllProducts();
+                                                                value.fetchRoutes(context,value.regionList.first.regionName);
+                                                                value. fetchFiveGallonBottlePrice(value.regionList.first.regionName);
+                                                                value. fetchBottlePriceCalculation("0");
 
 
                                                                   Navigator.push(

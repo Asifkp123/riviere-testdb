@@ -626,6 +626,7 @@ class HomeScreen_CustomerCare extends StatelessWidget {
                                             onTap: () async {
                                               await carePro.getRegionsForAddNewCustomer();
                                               if(carePro.regionList.isNotEmpty) {
+
                                                 salesProvider.fetchPetBottlesAndAccessories(carePro.regionList[0].regionName);
                                               }
                                               carePro.fetchAllProducts();

@@ -1615,137 +1615,249 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
   List<SelectedProduct> selectedProductsForCC = [];
 
-  void addProductForCC(String productID, String productName, String category,
-      String region, AdminProvider adminProvider) {
+  // void addProductForCC(String productID, String productName, String category,
+  //     String region, AdminProvider adminProvider) {
+  //   // Find the selected product from the appropriate list
+  //   NewProduct? selectedProduct;
+  //   switch (category.toLowerCase()) {
+  //     case 'coupons':
+  //       selectedProduct = couponsListNew.firstWhere(
+  //             (product) => product.productName == productName,
+  //         orElse: () =>
+  //             NewProduct(
+  //               productId: '',
+  //               productName: '',
+  //               productCategoryName: '',
+  //               productCategoryId: '',
+  //               productImage: '',
+  //               productDescription: '',
+  //               addedBy: '',
+  //               addedByName: '',
+  //               addedTime: DateTime.now(),
+  //               productPrices: {},
+  //             ),
+  //       );
+  //       break;
+  //     case 'accessories':
+  //       selectedProduct = accessoriesListNew.firstWhere(
+  //             (product) => product.productName == productName,
+  //         orElse: () =>
+  //             NewProduct(
+  //               productId: '',
+  //               productName: '',
+  //               productCategoryName: '',
+  //               productCategoryId: '',
+  //               productImage: '',
+  //               productDescription: '',
+  //               addedBy: '',
+  //               addedByName: '',
+  //               addedTime: DateTime.now(),
+  //               productPrices: {},
+  //             ),
+  //       );
+  //       break;
+  //     case 'pet bottles':
+  //       selectedProduct = petBottlesListNew.firstWhere(
+  //             (product) => product.productName == productName,
+  //         orElse: () =>
+  //             NewProduct(
+  //               productId: '',
+  //               productName: '',
+  //               productCategoryName: '',
+  //               productCategoryId: '',
+  //               productImage: '',
+  //               productDescription: '',
+  //               addedBy: '',
+  //               addedByName: '',
+  //               addedTime: DateTime.now(),
+  //               productPrices: {},
+  //             ),
+  //       );
+  //       break;
+  //     case 'five gallon bottle':
+  //       selectedProduct = fiveGallonListNew.firstWhere(
+  //               (product) => product.productName == productName,
+  //           orElse: () =>
+  //               NewProduct(
+  //                   productId: "",
+  //                   productName: productName,
+  //                   productCategoryName: "",
+  //                   productCategoryId: "",
+  //                   productImage: "",
+  //                   productDescription: "",
+  //                   addedBy: "",
+  //                   addedByName: "",
+  //                   addedTime: DateTime.now(),
+  //                   productPrices: {}
+  //               )
+  //       );
+  //   }
+  //
+  //   if (selectedProduct!.productId.isNotEmpty) {
+  //     // Check if productId already exists in selectedProductsForCC
+  //     bool productExists = selectedProductsForCC
+  //         .any((item) => item.productID == selectedProduct!.productId);
+  //     if (productExists) {
+  //       print(
+  //           'Product $productName (ID: ${selectedProduct
+  //               .productId}) already in selectedProductsForCC');
+  //       return;
+  //     }
+  //
+  //     // Get price from productPrices (default to Dubai region for simplicity)
+  //     final priceData = selectedProduct!.productPrices[region] ??
+  //         ProductPrice(offPrice: 0.0, price: 0.0, offerPrice: 0.0);
+  //     print(priceData.price);
+  //     print(priceData.offerPrice);
+  //     print("priceData.offerPrice");
+  //     selectedProduct!.productPrices.forEach((region, priceData) {
+  //       print('Region: $region, Price: ${priceData
+  //           .price}, Offer Price: ${priceData
+  //           .offerPrice}, Off Price: ${priceData.offPrice}');
+  //     });
+  //     final price = priceData.offerPrice > 0 ? priceData.offerPrice : priceData
+  //         .price;
+  //
+  //     // Create a SelectedProduct instance
+  //     final selected = SelectedProduct(
+  //       productID: selectedProduct.productId,
+  //       productName: selectedProduct.productName,
+  //       productCategory: category,
+  //       price: "${price.toStringAsFixed(2)} AED",
+  //       quantity: 1.0,
+  //       offerPrice: priceData.offerPrice > 0
+  //           ? "${priceData.offerPrice.toStringAsFixed(2)} AED"
+  //           : null,
+  //       offerPercentage: priceData.offerPrice > 0 && priceData.price > 0
+  //           ? "${(((priceData.price - priceData.offerPrice) / priceData.price) *
+  //           100).toStringAsFixed(0)}%"
+  //           : null,
+  //     );
+  //
+  //     // Add to selectedProductsForCC list
+  //     selectedProductsForCC.add(selected);
+  //     notifyListeners();
+  //     print(
+  //         'Added $productName to selectedProductsForCC: ${selectedProductsForCC
+  //             .length} items');
+  //   } else {
+  //     print('Product $productName not found in $category');
+  //   }
+  // }
+
+
+  void addProductForCC(String productId, String productName, String category, String region, AdminProvider adminProvider) {
     // Find the selected product from the appropriate list
     NewProduct? selectedProduct;
     switch (category.toLowerCase()) {
-      case 'coupons':
-        selectedProduct = couponsListNew.firstWhere(
-              (product) => product.productName == productName,
-          orElse: () =>
-              NewProduct(
-                productId: '',
-                productName: '',
-                productCategoryName: '',
-                productCategoryId: '',
-                productImage: '',
-                productDescription: '',
-                addedBy: '',
-                addedByName: '',
-                addedTime: DateTime.now(),
-                productPrices: {},
-              ),
-        );
-        break;
       case 'accessories':
         selectedProduct = accessoriesListNew.firstWhere(
-              (product) => product.productName == productName,
-          orElse: () =>
-              NewProduct(
-                productId: '',
-                productName: '',
-                productCategoryName: '',
-                productCategoryId: '',
-                productImage: '',
-                productDescription: '',
-                addedBy: '',
-                addedByName: '',
-                addedTime: DateTime.now(),
-                productPrices: {},
-              ),
+              (product) => product.productId == productId, // Match by productId
+          orElse: () => NewProduct(
+            productId: '',
+            productName: '',
+            productCategoryName: '',
+            productCategoryId: '',
+            productImage: '',
+            productDescription: '',
+            addedBy: '',
+            addedByName: '',
+            addedTime: DateTime.now(),
+            productPrices: {},
+          ),
         );
         break;
       case 'pet bottles':
         selectedProduct = petBottlesListNew.firstWhere(
-              (product) => product.productName == productName,
-          orElse: () =>
-              NewProduct(
-                productId: '',
-                productName: '',
-                productCategoryName: '',
-                productCategoryId: '',
-                productImage: '',
-                productDescription: '',
-                addedBy: '',
-                addedByName: '',
-                addedTime: DateTime.now(),
-                productPrices: {},
-              ),
+              (product) => product.productId == productId,
+          orElse: () => NewProduct(
+            productId: '',
+            productName: '',
+            productCategoryName: '',
+            productCategoryId: '',
+            productImage: '',
+            productDescription: '',
+            addedBy: '',
+            addedByName: '',
+            addedTime: DateTime.now(),
+            productPrices: {},
+          ),
         );
         break;
       case 'five gallon bottle':
         selectedProduct = fiveGallonListNew.firstWhere(
-                (product) => product.productName == productName,
-            orElse: () =>
-                NewProduct(
-                    productId: "",
-                    productName: productName,
-                    productCategoryName: "",
-                    productCategoryId: "",
-                    productImage: "",
-                    productDescription: "",
-                    addedBy: "",
-                    addedByName: "",
-                    addedTime: DateTime.now(),
-                    productPrices: {}
-                )
+              (product) => product.productId == productId,
+          orElse: () => NewProduct(
+            productId: '',
+            productName: productName,
+            productCategoryName: '',
+            productCategoryId: '',
+            productImage: '',
+            productDescription: '',
+            addedBy: '',
+            addedByName: '',
+            addedTime: DateTime.now(),
+            productPrices: {},
+          ),
         );
+        break;
+      case 'coupons':
+        selectedProduct = couponsListNew.firstWhere(
+              (product) => product.productId == productId,
+          orElse: () => NewProduct(
+            productId: '',
+            productName: '',
+            productCategoryName: '',
+            productCategoryId: '',
+            productImage: '',
+            productDescription: '',
+            addedBy: '',
+            addedByName: '',
+            addedTime: DateTime.now(),
+            productPrices: {},
+          ),
+        );
+        break;
     }
 
     if (selectedProduct!.productId.isNotEmpty) {
-      // Check if productId already exists in selectedProductsForCC
-      bool productExists = selectedProductsForCC
-          .any((item) => item.productID == selectedProduct!.productId);
+      // Toggle selection
+      bool productExists = selectedProductsForCC.any((item) => item.productID == selectedProduct!.productId);
       if (productExists) {
-        print(
-            'Product $productName (ID: ${selectedProduct
-                .productId}) already in selectedProductsForCC');
-        return;
+        selectedProductsForCC.removeWhere((item) => item.productID == selectedProduct!.productId);
+        print('Removed $productName (ID: ${selectedProduct.productId}) from selectedProductsForCC');
+      } else {
+        // Get price from productPrices
+        final priceData = selectedProduct.productPrices[region] ?? ProductPrice(price: 0.0, offerPrice: 0.0, offPrice: 0.0);
+        final price = priceData.offerPrice > 0 ? priceData.offerPrice : priceData.price;
+
+        final selected = SelectedProduct(
+          productID: selectedProduct.productId,
+          productName: selectedProduct.productName,
+          productCategory: category,
+          price: "${price.toStringAsFixed(2)} AED",
+          quantity: 1.0,
+          offerPrice: priceData.offerPrice > 0 ? "${priceData.offerPrice.toStringAsFixed(2)} AED" : null,
+          offerPercentage: priceData.offerPrice > 0 && priceData.price > 0
+              ? "${(((priceData.price - priceData.offerPrice) / priceData.price) * 100).toStringAsFixed(0)}%"
+              : null,
+        );
+
+        selectedProductsForCC.add(selected);
+        print('Added $productName (ID: ${selectedProduct.productId}) to selectedProductsForCC');
       }
-
-      // Get price from productPrices (default to Dubai region for simplicity)
-      final priceData = selectedProduct!.productPrices[region] ??
-          ProductPrice(offPrice: 0.0, price: 0.0, offerPrice: 0.0);
-      print(priceData.price);
-      print(priceData.offerPrice);
-      print("priceData.offerPrice");
-      selectedProduct!.productPrices.forEach((region, priceData) {
-        print('Region: $region, Price: ${priceData
-            .price}, Offer Price: ${priceData
-            .offerPrice}, Off Price: ${priceData.offPrice}');
-      });
-      final price = priceData.offerPrice > 0 ? priceData.offerPrice : priceData
-          .price;
-
-      // Create a SelectedProduct instance
-      final selected = SelectedProduct(
-        productID: selectedProduct.productId,
-        productName: selectedProduct.productName,
-        productCategory: category,
-        price: "${price.toStringAsFixed(2)} AED",
-        quantity: 1.0,
-        offerPrice: priceData.offerPrice > 0
-            ? "${priceData.offerPrice.toStringAsFixed(2)} AED"
-            : null,
-        offerPercentage: priceData.offerPrice > 0 && priceData.price > 0
-            ? "${(((priceData.price - priceData.offerPrice) / priceData.price) *
-            100).toStringAsFixed(0)}%"
-            : null,
-      );
-
-      // Add to selectedProductsForCC list
-      selectedProductsForCC.add(selected);
       notifyListeners();
-      print(
-          'Added $productName to selectedProductsForCC: ${selectedProductsForCC
-              .length} items');
     } else {
       print('Product $productName not found in $category');
     }
   }
 
   bool isProductSelected(String productId) {
+    print(productId);
+    print("productIdproductId");
+    print(selectedProductsForCC.map((item) => item.productID).toList());
+    print("productIdproductIddddddddddd");
+
     return selectedProductsForCC.any((item) => item.productID == productId);
   }
   void updateProductPricesForRegion(String newRegion,
@@ -2949,10 +3061,6 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           map["MAIN_ROAD"].toLowerCase(),whatsappNumbers[0], map["STREET_NAME_LOWERCASE"],map["REGION"],map["LOCATION"],
         map["EMAIL_ID_LOWERCASE"],
 
-
-
-
-
           );
       Map<String, Map<String, dynamic>> productsMap = {};
       if (selectedIndex == 0) {
@@ -3010,31 +3118,31 @@ if(selectedCustomerType =="Watchman"){
 
 
 
-        if (miniDispenserSaleController.text.isNotEmpty) {
-          final qty = int.tryParse(miniDispenserSaleController.text) ?? 0;
-          saleProductsMap['Mini Water Dispenser'] = {
-            'NAME': 'Mini Water Dispenser',
-            'PRICE': 0.0,
-            'TOTAL_PRICE': 0.0,
-            'PLAN': 'Sale',
-            'CATEGORY': 'Accessories',
-            'QUANTITY': qty,
-          };
-          plan = 'Sale';
-        }
-
-        if (miniDispenserFacilityController.text.isNotEmpty) {
-          final qty = int.tryParse(miniDispenserFacilityController.text) ?? 0;
-          facilityProductsMap['Mini Water Dispenser'] = {
-            'NAME': 'Mini Water Dispenser',
-            'PRICE': 0.0,
-            'TOTAL_PRICE': 0.0,
-            'PLAN': 'Facility',
-            'CATEGORY': 'Accessories',
-            'QUANTITY': qty,
-          };
-          plan = 'Facility';
-        }
+        // if (miniDispenserSaleController.text.isNotEmpty) {
+        //   final qty = int.tryParse(miniDispenserSaleController.text) ?? 0;
+        //   saleProductsMap['Mini Water Dispenser'] = {
+        //     'NAME': 'Mini Water Dispenser',
+        //     'PRICE': 0.0,
+        //     'TOTAL_PRICE': 0.0,
+        //     'PLAN': 'Sale',
+        //     'CATEGORY': 'Accessories',
+        //     'QUANTITY': qty,
+        //   };
+        //   plan = 'Sale';
+        // }
+        //
+        // if (miniDispenserFacilityController.text.isNotEmpty) {
+        //   final qty = int.tryParse(miniDispenserFacilityController.text) ?? 0;
+        //   facilityProductsMap['Mini Water Dispenser'] = {
+        //     'NAME': 'Mini Water Dispenser',
+        //     'PRICE': 0.0,
+        //     'TOTAL_PRICE': 0.0,
+        //     'PLAN': 'Facility',
+        //     'CATEGORY': 'Accessories',
+        //     'QUANTITY': qty,
+        //   };
+        //   plan = 'Facility';
+        // }
 
         // map["PRODUCTS"] = selectedIndex == 0
         //     ? productsMap
@@ -3087,7 +3195,7 @@ if(selectedCustomerType =="Watchman"){
         }
 
         map["PRODUCTS"] = productsMap;
-
+print("hrere reached1");
         // map["FIVE_GALLON_BOTTLE"] = {
         //   "DEPOSIT": _bottleCountNewForm,
         //   "DEPOSIT_PRICE": (double.tryParse(bottlePriceController.text) ?? 0.0) * (_bottleCountNewForm.toDouble()),
@@ -3100,9 +3208,17 @@ if(selectedCustomerType =="Watchman"){
         // };
         //
         map["DND_STATUS"]="YES";
+        print("hrere reached222222222222223");
+        print(_bottleCountNewForm);
+        print(fiveGallonFacilityController.text);
+        print(_bottleCountNewForm);
+        print(fiveGallonBottlePrice);
+        print(waterPrice);
 
         map["DSR_BOTTLES"]=_bottleCountNewForm+int.tryParse(fiveGallonFacilityController.text)!;
         double totalFiveGallonPrice=_bottleCountNewForm*fiveGallonBottlePrice+int.tryParse(fiveGallonFacilityController.text)!*waterPrice;
+        print("hrere reached233333333333333");
+
         map["FIVE_GALLON_BOTTLE"]={
           "DEPOSIT":_bottleCountNewForm,
           "FACILITY":int.tryParse(fiveGallonFacilityController.text) ?? 0,
@@ -3216,9 +3332,13 @@ if(selectedCustomerType =="Watchman"){
       _resetFormValues();
       back(context);
       notifyListeners();
-    } catch (e) {
+    }
+
+    catch (e) {
       print("Failed to add the customer: $e");
-    } finally {
+    }
+
+    finally {
       addNewCustomerForCCloader = false;
       notifyListeners();
     }
@@ -3307,7 +3427,8 @@ if(selectedCustomerType =="Watchman"){
     for (int i = 1; i <= whatsappNumber.length; i++) {
       keywords.add(whatsappNumber.substring(0, i));
     }
-
+print(keywords);
+print("keywords");
     return keywords;
   }
 
@@ -7888,6 +8009,7 @@ void setEditTicketLoading(bool value) {
   // Set selected region
   void setSelectedRegion(String? region) {
     _selectedRegion = region;
+    _regionName = region!;
     notifyListeners();
   }
 
@@ -11895,125 +12017,248 @@ String paymentType='';
   List<String> fetchedMobileNumbers = [];
   List<String> fetchedWhatsAppNumbers = [];
    bool isSameAsMobileNumber=false;
+  // Future<void> fetchDataForEdit(BuildContext context, String documentId) async {
+  //   print("fjhbkjdnkjdnkj");
+  //   fetchedMobileNumbers.clear();
+  //   fetchedWhatsAppNumbers.clear();
+  //   try {
+  //     DocumentSnapshot doc = await db
+  //         .collection("CUSTOMER_CARE_PENDING_TASKS")
+  //         .doc(documentId)
+  //         .get();
+  //     if (doc.exists) {
+  //       Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+  //
+  //       // Fetch mobile numbers
+  //       // if (data["CUSTOMER_PHONE_NUMBERS"] != null) {
+  //       //   fetchedMobileNumbers = List<String>.from(data["CUSTOMER_PHONE_NUMBERS"]);
+  //       // } else if (data["CUSTOMER_PHONE"] != null) {
+  //       //   fetchedMobileNumbers = [data["CUSTOMER_PHONE"]];
+  //       // }
+  //       // if (data["CUSTOMER_WHATSAPP_NUMBERS"] != null) {
+  //       //   fetchedWhatsAppNumbers = List<String>.from(data["CUSTOMER_WHATSAPP_NUMBERS"]);
+  //       // } else if (data["CUSTOMER_WHATSAP"] != null) {
+  //       //   fetchedWhatsAppNumbers = [data["CUSTOMER_WHATSAP"]];
+  //       // }
+  //       // selectedWhatsAppIndexes.clear();
+  //       // for (int i = 0; i < fetchedMobileNumbers.length; i++) {
+  //       //   if (fetchedWhatsAppNumbers.contains(fetchedMobileNumbers[i])) {
+  //       //     selectedWhatsAppIndexes.add(i);
+  //       //   }
+  //       // }
+  //
+  //
+  //       // bool areAllWhatsAppNumbersInMobileNumbers(
+  //       //     List<String> mobileNumbers, List<String> whatsappNumbers) {
+  //       //   List<String> normalize(List<String> list) =>
+  //       //       list.map((e) => e.trim()).toList(); // Add +91 stripping if needed
+  //       //   final normalizedMobile = normalize(mobileNumbers);
+  //       //   final normalizedWhatsApp = normalize(whatsappNumbers);
+  //       //
+  //       //   return normalizedWhatsApp.every(
+  //       //           (whatsAppNum) => normalizedMobile.contains(whatsAppNum));
+  //       // }
+  //       //
+  //       // isSameAsMobileNumber = areAllWhatsAppNumbersInMobileNumbers(
+  //       //   fetchedMobileNumbers,
+  //       //   fetchedWhatsAppNumbers,
+  //       // );
+  //
+  //       print("87583y4thi34");
+  //
+  //
+  //       // Set controller values from fetched data
+  //       weeklyConsumptionController.text = data["WEEKLY_CONSUMPTION"] ?? "";
+  //       bottlePriceController.text = data["CUSTOMER_PRICE"] ?? "";
+  //       customerNameController.text = data["CUSTOMER_NAME"] ?? "";
+  //       remarkController.text = data["REMARKS"] ?? "";
+  //       customerBuildingLocation.text = data["BUILDING_LOCATION"] ?? "";
+  //       streetNameController.text = data["STREET_NAME"] ?? "";
+  //       mainRoadController.text = data["MAIN_ROAD"] ?? "";
+  //       landMarkController.text = data["LAND_MARK"] ?? "";
+  //       buildingNumberController.text = data["BUILDING_NUMBER"] ?? "";
+  //       floorController.text = data["FLOOR"] ?? "";
+  //       roomController.text = data["ROOM_NUMBER"] ?? "";
+  //       mobileNumberController.text = data["CUSTOMER_PHONE"] ?? "";
+  //       whatsAppNumberController.text = data["CUSTOMER_WHATSAP"] ?? "";
+  //       emailController.text = data["EMAIL_ID"] ?? "";
+  //       final route = data["ROUTE_NUMBER"];
+  //       if (route != null && route is String) {
+  //         setRouteSelection(route);
+  //       }
+  //       final location = data["LOCATION"];
+  //       if (location != null && location is String) {
+  //         setLocationSelection(location);
+  //       }
+  //       final buildingName = data["BUILDING_NAME"];
+  //       if (buildingName != null && buildingName is String) {
+  //         setBuildingNameSelection(buildingName);
+  //         final buildingId = buildingIdMap[buildingName] ?? "";
+  //         setBuildingId(buildingId);
+  //       }
+  //       final bottleMap = data["FIVE_GALLON_BOTTLE"] as Map<String, dynamic>?;
+  //       if (bottleMap != null) {
+  //         _bottleCountNewForm = bottleMap["DEPOSIT"] ?? 0;
+  //
+  //         bottlePriceController.text =
+  //         (bottleMap["DEPOSIT_PRICE"] != null && _bottleCountNewForm != 0)
+  //             ? (double.parse(bottleMap["DEPOSIT_PRICE"].toString()) / _bottleCountNewForm).toStringAsFixed(2)
+  //             : "";
+  //
+  //         fiveGallonFacilityController.text =
+  //             (bottleMap["FACILITY"] ?? "").toString();
+  //
+  //         fiveGallonDepositController.text =
+  //             ((bottleMap["TOTAL_COUNT"] ?? 0) -
+  //                 (_bottleCountNewForm.toDouble()) -
+  //                 (double.tryParse(fiveGallonFacilityController.text) ?? 0))
+  //                 .toString();
+  //       }
+  //       final facilityProducts = data["PRODUCTS"] as Map<String, dynamic>?;
+  //       if (facilityProducts != null && facilityProducts.containsKey("Mini Water Dispenser")) {
+  //         final miniDispenser = facilityProducts["Mini Water Dispenser"] as Map<String, dynamic>;
+  //         final quantity = miniDispenser["QUANTITY"] ?? 0;
+  //         miniDispenserFacilityController.text = quantity.toString();
+  //       }
+  //       final dnd = data["DND_STATUS"];
+  //       if (dnd != null && (dnd == "yes" || dnd == "no")) {
+  //         toggleDND(dnd);
+  //       }
+  //       // Populate selectedProductsForCC from ORDERED_PRODUCTS
+  //       final orderedProducts = data["ORDERED_PRODUCTS"] as Map<String, dynamic>?;
+  //       if (orderedProducts != null) {
+  //         selectedProductsForCC = orderedProducts.entries.map((entry) {
+  //           return SelectedProduct.fromMap(entry.key, entry.value);
+  //         }).toList();
+  //       }
+  //       print(selectedProductsForCC.map((e) => e.productName,));
+  //       notifyListeners();
+  //       print("✅ Data fetched successfully for edit");
+  //       print("Mobile Numbers: $fetchedMobileNumbers");
+  //       print("WhatsApp Numbers: $fetchedWhatsAppNumbers");
+  //       print("Selected WhatsApp Indexes: $selectedWhatsAppIndexes");
+  //       print("Same as Mobile: $isSameAsMobileNumber");
+  //     } else {
+  //       print("⚠️ Document does not exist");
+  //     }
+  //   } catch (e) {
+  //     print("❌ Error fetching data: $e");
+  //   }
+  // }
   Future<void> fetchDataForEdit(BuildContext context, String documentId) async {
-    print("fjhbkjdnkjdnkj");
-    fetchedMobileNumbers.clear();
-    fetchedWhatsAppNumbers.clear();
+    print("Fetching data for edit: $documentId");
+    final provider = Provider.of<CustomerCareWebMainProvider>(context, listen: false);
+    provider.fetchedMobileNumbers.clear();
+    provider.fetchedWhatsAppNumbers.clear();
+    provider.selectedProductsForCC.clear(); // Clear existing products
     try {
-      DocumentSnapshot doc = await db
+      DocumentSnapshot doc = await FirebaseFirestore.instance
           .collection("CUSTOMER_CARE_PENDING_TASKS")
           .doc(documentId)
           .get();
       if (doc.exists) {
         Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
 
-        // Fetch mobile numbers
-        // if (data["CUSTOMER_PHONE_NUMBERS"] != null) {
-        //   fetchedMobileNumbers = List<String>.from(data["CUSTOMER_PHONE_NUMBERS"]);
-        // } else if (data["CUSTOMER_PHONE"] != null) {
-        //   fetchedMobileNumbers = [data["CUSTOMER_PHONE"]];
-        // }
-        // if (data["CUSTOMER_WHATSAPP_NUMBERS"] != null) {
-        //   fetchedWhatsAppNumbers = List<String>.from(data["CUSTOMER_WHATSAPP_NUMBERS"]);
-        // } else if (data["CUSTOMER_WHATSAP"] != null) {
-        //   fetchedWhatsAppNumbers = [data["CUSTOMER_WHATSAP"]];
-        // }
-        // selectedWhatsAppIndexes.clear();
-        // for (int i = 0; i < fetchedMobileNumbers.length; i++) {
-        //   if (fetchedWhatsAppNumbers.contains(fetchedMobileNumbers[i])) {
-        //     selectedWhatsAppIndexes.add(i);
-        //   }
-        // }
-
-
-        // bool areAllWhatsAppNumbersInMobileNumbers(
-        //     List<String> mobileNumbers, List<String> whatsappNumbers) {
-        //   List<String> normalize(List<String> list) =>
-        //       list.map((e) => e.trim()).toList(); // Add +91 stripping if needed
-        //   final normalizedMobile = normalize(mobileNumbers);
-        //   final normalizedWhatsApp = normalize(whatsappNumbers);
-        //
-        //   return normalizedWhatsApp.every(
-        //           (whatsAppNum) => normalizedMobile.contains(whatsAppNum));
-        // }
-        //
-        // isSameAsMobileNumber = areAllWhatsAppNumbersInMobileNumbers(
-        //   fetchedMobileNumbers,
-        //   fetchedWhatsAppNumbers,
-        // );
-
-        print("87583y4thi34");
-
-
-        // Set controller values from fetched data
-        weeklyConsumptionController.text = data["WEEKLY_CONSUMPTION"] ?? "";
-        bottlePriceController.text = data["CUSTOMER_PRICE"] ?? "";
-        customerNameController.text = data["CUSTOMER_NAME"] ?? "";
-        remarkController.text = data["REMARKS"] ?? "";
-        customerBuildingLocation.text = data["BUILDING_LOCATION"] ?? "";
-        streetNameController.text = data["STREET_NAME"] ?? "";
-        mainRoadController.text = data["MAIN_ROAD"] ?? "";
-        landMarkController.text = data["LAND_MARK"] ?? "";
-        buildingNumberController.text = data["BUILDING_NUMBER"] ?? "";
-        floorController.text = data["FLOOR"] ?? "";
-        roomController.text = data["ROOM_NUMBER"] ?? "";
-        mobileNumberController.text = data["CUSTOMER_PHONE"] ?? "";
-        whatsAppNumberController.text = data["CUSTOMER_WHATSAP"] ?? "";
-        emailController.text = data["EMAIL_ID"] ?? "";
-        final route = data["ROUTE_NUMBER"];
-        if (route != null && route is String) {
-          setRouteSelection(route);
+        if (data["CUSTOMER_PHONE_NUMBERS"] != null) {
+          provider.fetchedMobileNumbers = List<String>.from(data["CUSTOMER_PHONE_NUMBERS"]);
+        } else if (data["CUSTOMER_PHONE"] != null) {
+          provider.fetchedMobileNumbers = [data["CUSTOMER_PHONE"]];
         }
-        final location = data["LOCATION"];
-        if (location != null && location is String) {
-          setLocationSelection(location);
+        if (data["CUSTOMER_WHATSAPP_NUMBERS"] != null) {
+          provider.fetchedWhatsAppNumbers = List<String>.from(data["CUSTOMER_WHATSAPP_NUMBERS"]);
+        } else if (data["CUSTOMER_WHATSAP"] != null) {
+          provider.fetchedWhatsAppNumbers = [data["CUSTOMER_WHATSAP"]];
         }
-        final buildingName = data["BUILDING_NAME"];
-        if (buildingName != null && buildingName is String) {
-          setBuildingNameSelection(buildingName);
-          final buildingId = buildingIdMap[buildingName] ?? "";
-          setBuildingId(buildingId);
+        provider.selectedWhatsAppIndexes.clear();
+        for (int i = 0; i < provider.fetchedMobileNumbers.length; i++) {
+          if (provider.fetchedWhatsAppNumbers.contains(provider.fetchedMobileNumbers[i])) {
+            provider.selectedWhatsAppIndexes.add(i);
+          }
+        }
+
+        provider.isSameAsMobileNumber = provider.areAllWhatsAppNumbersInMobileNumbers(
+          provider.fetchedMobileNumbers,
+          provider.fetchedWhatsAppNumbers,
+        );
+
+        // Populate form fields (existing logic)
+        provider.weeklyConsumptionController.text = data["WEEKLY_CONSUMPTION"] ?? "";
+        provider.bottlePriceController.text = data["CUSTOMER_PRICE"] ?? "";
+        provider.customerNameController.text = data["CUSTOMER_NAME"] ?? "";
+        provider.remarkController.text = data["REMARKS"] ?? "";
+        provider.customerBuildingLocation.text = data["BUILDING_LOCATION"] ?? "";
+        provider.streetNameController.text = data["STREET_NAME"] ?? "";
+        provider.mainRoadController.text = data["MAIN_ROAD"] ?? "";
+        provider.landMarkController.text = data["LAND_MARK"] ?? "";
+        provider.buildingNumberController.text = data["BUILDING_NUMBER"] ?? "";
+        provider.floorController.text = data["FLOOR"] ?? "";
+        provider.roomController.text = data["ROOM_NUMBER"] ?? "";
+        provider.mobileNumberController.text = data["CUSTOMER_PHONE"] ?? "";
+        provider.whatsAppNumberController.text = data["CUSTOMER_WHATSAP"] ?? "";
+        provider.emailController.text = data["EMAIL_ID"] ?? "";
+        if (data["ROUTE_NUMBER"] != null && data["ROUTE_NUMBER"] is String) {
+          provider.setRouteSelection(data["ROUTE_NUMBER"]);
+        }
+        if (data["LOCATION"] != null && data["LOCATION"] is String) {
+          provider.setLocationSelection(data["LOCATION"]);
+        }
+        if (data["BUILDING_NAME"] != null && data["BUILDING_NAME"] is String) {
+          provider.setBuildingNameSelection(data["BUILDING_NAME"]);
+          final buildingId = provider.buildingIdMap[data["BUILDING_NAME"]] ?? "";
+          provider.setBuildingId(buildingId);
         }
         final bottleMap = data["FIVE_GALLON_BOTTLE"] as Map<String, dynamic>?;
         if (bottleMap != null) {
-          _bottleCountNewForm = bottleMap["DEPOSIT"] ?? 0;
-
-          bottlePriceController.text =
-          (bottleMap["DEPOSIT_PRICE"] != null && _bottleCountNewForm != 0)
-              ? (double.parse(bottleMap["DEPOSIT_PRICE"].toString()) / _bottleCountNewForm).toStringAsFixed(2)
+          provider._bottleCountNewForm = bottleMap["DEPOSIT"] ?? 0;
+          provider.bottlePriceController.text = (bottleMap["DEPOSIT_PRICE"] != null && provider._bottleCountNewForm != 0)
+              ? (double.parse(bottleMap["DEPOSIT_PRICE"].toString()) / provider._bottleCountNewForm).toStringAsFixed(2)
               : "";
-
-          fiveGallonFacilityController.text =
-              (bottleMap["FACILITY"] ?? "").toString();
-
-          fiveGallonDepositController.text =
-              ((bottleMap["TOTAL_COUNT"] ?? 0) -
-                  (_bottleCountNewForm.toDouble()) -
-                  (double.tryParse(fiveGallonFacilityController.text) ?? 0))
-                  .toString();
+          provider.fiveGallonFacilityController.text = (bottleMap["FACILITY"] ?? "").toString();
+          provider.fiveGallonDepositController.text = ((bottleMap["TOTAL_COUNT"] ?? 0) -
+              (provider._bottleCountNewForm.toDouble()) -
+              (double.tryParse(provider.fiveGallonFacilityController.text) ?? 0))
+              .toString();
         }
         final facilityProducts = data["PRODUCTS"] as Map<String, dynamic>?;
         if (facilityProducts != null && facilityProducts.containsKey("Mini Water Dispenser")) {
           final miniDispenser = facilityProducts["Mini Water Dispenser"] as Map<String, dynamic>;
           final quantity = miniDispenser["QUANTITY"] ?? 0;
-          miniDispenserFacilityController.text = quantity.toString();
+          provider.miniDispenserFacilityController.text = quantity.toString();
         }
         final dnd = data["DND_STATUS"];
         if (dnd != null && (dnd == "yes" || dnd == "no")) {
-          toggleDND(dnd);
+          provider.toggleDND(dnd);
         }
-        notifyListeners();
+
+        // Populate selectedProductsForCC from ORDERED_PRODUCTS
+        final orderedProducts = data["ORDERED_PRODUCTS"] as Map<String, dynamic>?;
+        if (orderedProducts != null) {
+          provider.selectedProductsForCC = orderedProducts.entries.map((entry) {
+            return SelectedProduct.fromMap(entry.key, entry.value);
+          }).toList();
+        }
+
+        provider.notifyListeners();
         print("✅ Data fetched successfully for edit");
-        print("Mobile Numbers: $fetchedMobileNumbers");
-        print("WhatsApp Numbers: $fetchedWhatsAppNumbers");
-        print("Selected WhatsApp Indexes: $selectedWhatsAppIndexes");
-        print("Same as Mobile: $isSameAsMobileNumber");
+        print("Mobile Numbers: ${provider.fetchedMobileNumbers}");
+        print("WhatsApp Numbers: ${provider.fetchedWhatsAppNumbers}");
+        print("Selected WhatsApp Indexes: ${provider.selectedWhatsAppIndexes}");
+        print("Same as Mobile: ${provider.isSameAsMobileNumber}");
+        print("Selected Products: ${provider.selectedProductsForCC.map((p) => p.productName).toList()}");
       } else {
         print("⚠️ Document does not exist");
       }
     } catch (e) {
       print("❌ Error fetching data: $e");
     }
+  }
+
+// Helper method in CustomerCareWebMainProvider
+  bool areAllWhatsAppNumbersInMobileNumbers(List<String> mobileNumbers, List<String> whatsappNumbers) {
+    List<String> normalize(List<String> list) => list.map((e) => e.trim()).toList();
+    final normalizedMobile = normalize(mobileNumbers);
+    final normalizedWhatsApp = normalize(whatsappNumbers);
+    return normalizedWhatsApp.every((whatsAppNum) => normalizedMobile.contains(whatsAppNum));
   }
   bool isSubmitting = false;
 
