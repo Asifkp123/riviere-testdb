@@ -1100,7 +1100,7 @@ class _PendingTaskExistingCustomerState extends State<PendingTaskExistingCustome
                                                       17:FixedColumnWidth(width/10),
                                                       18:FixedColumnWidth(width/10),
                                                       19:FixedColumnWidth(width/10),
-                                                      20:FixedColumnWidth(width/10),
+                                                      // 20:FixedColumnWidth(width/10),
                                                     },
                                                     children:List.generate(tValue.pendingTaskList.length, (index) {
                                                       var activity=tValue.pendingTaskList[index];
@@ -1240,18 +1240,14 @@ class _PendingTaskExistingCustomerState extends State<PendingTaskExistingCustome
                                                 height: 54,
                                                 color: tableblue,
                                                 padding: EdgeInsets.symmetric(horizontal: 8),
-                                                child: Row(
-                                                  mainAxisAlignment: MainAxisAlignment.start,
-                                                  children: [
-                                                    Text(
-                                                      "Status",
-                                                      style: GoogleFonts.poppins(
-                                                        color: Colors.black,
-                                                        fontWeight: FontWeight.w500,
-                                                        fontSize: width/ 120,
-                                                      ),
-                                                    ),
-                                                  ],
+                                                alignment: Alignment.center,
+                                                child: Text(
+                                                  "Status",
+                                                  style: GoogleFonts.poppins(
+                                                    color: Colors.black,
+                                                    fontWeight: FontWeight.w500,
+                                                    fontSize: width/ 120,
+                                                  ),
                                                 ),
                                               ),
                                               // Status Data
