@@ -9,6 +9,7 @@ import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Cashier(Web)/Views/cashier_homescreen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter/foundation.dart';
+import 'package:syncfusion_flutter_datepicker/datepicker.dart';
 import 'package:universal_html/html.dart' as html;
 import 'package:excel/excel.dart';
 import 'package:pdf/pdf.dart';
@@ -2194,7 +2195,6 @@ clearSearchTabInHome(String queryId,String userId) async {
       print(e.toString() + ' IJFEERF ');
     }
   }
-
 
 
 

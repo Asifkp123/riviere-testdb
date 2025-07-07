@@ -597,6 +597,7 @@ class ActivityModel {
       bottleRack.toString(),
       hotcoolDispenser.toString(),
       deliveryDate,
+
       map["CUSTOMER_STATUS"]?.toString() ?? "-",
       formattedNextDeliveryDate,
       imageBytes,

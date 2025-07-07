@@ -863,7 +863,7 @@ Future<void> importCustomerData(BuildContext context) async {
           "CUSTOMER_PRICE": 6.5,
           "REMARKS": i % 3 == 0 ? "Existing customer" : "New customer",
           // "DELIVERY_DAY": ["Monday", "Tuesday", "Wednesday", "Friday", "Thursday", "Saturday", "Sunday"][i % 5],
-          "DELIVERY_DAY": 'Thursday',
+          "DELIVERY_DAY": 'Saturday',
           "CUSTOMER_CATEGORY": ["Residence Customer", "Watchman", "Corporate Customer", "Shop"][i % 4],
           "FIVE_GALLON_BOTTLE": {
             "DEPOSIT": depositBottle,

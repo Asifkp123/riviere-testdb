@@ -23,6 +23,7 @@ import '../../../../../../Constants/myColors.dart';
 import '../../../../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
 import '../../../../../../Widgets/buttonWidgets/secondaryButton_Widget.dart';
 import '../../../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../../../../Service Technician/views/homeScreen/scanQr_Screen.dart';
 import '../../../../models/serviceRequestSalesman.dart';
 import '../sales_details_screen.dart';
 
@@ -407,13 +408,15 @@ class IssueCard extends StatelessWidget {
                     index == 0
                         ? showServicedDialog(context,addedById,addedByName,addedByPhone,request.serviceRequestId)
                         : index == 1
-                            ? callNextReplacement( PickUpScreen(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,requestId: request.serviceRequestId,), context)
+                            ? callNextReplacement( PickUpScreen(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,requestId: request.serviceRequestId,request: request,), context)
                             : index == 2
-                                ? callNextReplacement(
-                                     ReplaceScreen(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,requestId:request.serviceRequestId,), context)
+                                ? callNextReplacement( ScanQrScreen(request:request,userPhone:addedByPhone,userName:addedByName,userId:addedById,userRouteNumber: request.routeno,userRegion: '',
+                    from: 'Standby',userPhoto:'' ,userRegionId: '',userDesignation: '',), context)
+
                                 : index == 3
                                     ? callNextReplacement(
-                                         StandbyForProduct(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,requestId: request.serviceRequestId,), context)
+                                   ReplaceScreen(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,requestId:request.serviceRequestId,), context)
+
                                     : null;
                   },
                   child: Container(

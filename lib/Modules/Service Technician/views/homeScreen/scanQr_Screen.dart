@@ -80,6 +80,7 @@ class _ScanQrScreenState extends State<ScanQrScreen> {
                       if (rawValue != null && rawValue != scannedBarcode) {
                         setState(() {
                           scannedBarcode = rawValue;
+                          // value2.productnumberController.text=scannedBarcode;
                         });
 
 

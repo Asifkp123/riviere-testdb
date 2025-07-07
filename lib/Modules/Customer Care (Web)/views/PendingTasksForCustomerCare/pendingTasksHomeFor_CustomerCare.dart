@@ -1839,6 +1839,7 @@ class _IconDropDownState extends State<IconDropDown> {
                 mProvider.selectedTabIndex = newIndex; // Update provider
                 mProvider.setSecondFilter(tabOptions[newIndex]['label'], newIndex);
                 carepro.callTypeSelection(tabOptions[newIndex]['label']);
+                carepro.getPendingTasksHeaderCount();
                 // mainPro.setSecondFilter("Tickets Raised",0);
 
               });

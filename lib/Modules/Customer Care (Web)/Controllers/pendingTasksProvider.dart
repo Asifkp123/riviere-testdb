@@ -86,6 +86,8 @@ class PendingTasksProvider with ChangeNotifier {
   final FirebaseFirestore db = FirebaseFirestore.instance;
 
 
+
+
   // Filter variables
   DateTime? fromDate;
   DateTime? toDate;
@@ -387,7 +389,7 @@ class PendingTasksProvider with ChangeNotifier {
 
   Future<void> fetchInitalPendingTasks(String type, BuildContext context) async {
     // Set some initial filter values
-print("hrer reachedddddd");
+print("hrer reachedddddd calltype= $type");
 
     // Apply the filter and fetch data
     await   applyInitialPendingFilter(type,context);
@@ -562,7 +564,163 @@ print("hrer reachedddddd");
   //     notifyListeners();
   //   }
   // }
-  Future<void> applyInitialPendingFilter(String callType,BuildContext context) async {
+  Future<void> applyInitialPendingFilter(String callType, BuildContext context) async {
+
+    print("started applyInitialPendingFilter calltype= $callType");
+    isLoadingFetchpendingTask = true;
+    notifyListeners();
+
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      String userID = prefs.getString('id') ?? 'Unknown';
+
+      // Base query
+      var baseQuery = db
+          .collection("CUSTOMER_CARE_PENDING_TASKS")
+          .where("CALL_TYPE", isEqualTo: callType);
+
+      if (callType == "CALL_BACK") {
+        baseQuery = baseQuery.where("SPECIFIED_ASSIGNED_ID", isEqualTo: userID);
+      }
+
+      // Filters
+      if (pendingSearchController.text.isNotEmpty) {
+        baseQuery = baseQuery.where("SEARCHABLE_FIELD", arrayContainsAny: [pendingSearchController.text]);
+      }
+      if (fromDate != null) {
+        baseQuery = baseQuery.where("CREATED_AT", isGreaterThanOrEqualTo: fromDate);
+      }
+      if (toDate != null) {
+        DateTime endOfDay = DateTime(toDate!.year, toDate!.month, toDate!.day, 23, 59, 59);
+        baseQuery = baseQuery.where("CREATED_AT", isLessThanOrEqualTo: endOfDay);
+      }
+      if (selectedPendingTaskRegion.value != null &&
+          selectedPendingTaskRegion.value != "Select Region") {
+        baseQuery = baseQuery.where("REGION", isEqualTo: selectedPendingTaskRegion.value);
+      }
+      if (selectedPendingTaskRoute.value != null &&
+          selectedPendingTaskRoute.value != "Select Route") {
+        baseQuery = baseQuery.where("ROUTE", isEqualTo: selectedPendingTaskRoute.value);
+      }
+
+      // Count
+      final countSnap = await baseQuery.count().get();
+      pendingTaskDocCount = countSnap.count ?? 0;
+
+      // First page
+      var  firstPageQuery = baseQuery
+          .orderBy("CREATED_AT", descending: true)
+          .limit(pendingTaskPageSize);
+
+      final snapshot = await firstPageQuery.get();
+
+      if (snapshot.docs.isNotEmpty) {
+        pendingTaskPages = [snapshot.docs];
+        pendingTaskCurrentPageIndex = 0;
+        pendingTaskLastDocument = snapshot.docs.last;
+        processFetchedActivities(snapshot.docs);
+      } else {
+        pendingTaskPages.clear();
+        pendingTaskList.clear();
+        filterpendingTaskList.clear();
+        pendingTaskCurrentPageIndex = -1;
+      }
+    } catch (e) {
+      print("Error fetching initial pending tasks: $e");
+    } finally {
+      isLoadingFetchpendingTask = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> fetchNextActivity(String callType) async {
+    if (pendingTaskLastDocument == null || pendingTaskCurrentPageIndex + 1 >= (pendingTaskDocCount / pendingTaskPageSize).ceil()) {
+      return;
+    }
+
+    isLoadingFetchpendingTask = true;
+    notifyListeners();
+
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      String userID = prefs.getString('id') ?? 'Unknown';
+
+      var baseQuery = db
+          .collection("CUSTOMER_CARE_PENDING_TASKS")
+          .where("CALL_TYPE", isEqualTo: callType);
+
+      if (callType == "CALL_BACK") {
+        baseQuery = baseQuery.where("SPECIFIED_ASSIGNED_ID", isEqualTo: userID);
+      }
+
+      if (pendingSearchController.text.isNotEmpty) {
+        baseQuery = baseQuery.where("SEARCHABLE_FIELD", arrayContainsAny: [pendingSearchController.text]);
+      }
+      if (fromDate != null) {
+        baseQuery = baseQuery.where("CREATED_AT", isGreaterThanOrEqualTo: fromDate);
+      }
+      if (toDate != null) {
+        DateTime endOfDay = DateTime(toDate!.year, toDate!.month, toDate!.day, 23, 59, 59);
+        baseQuery = baseQuery.where("CREATED_AT", isLessThanOrEqualTo: endOfDay);
+      }
+      if (selectedPendingTaskRegion.value != null &&
+          selectedPendingTaskRegion.value != "Select Region") {
+        baseQuery = baseQuery.where("REGION", isEqualTo: selectedPendingTaskRegion.value);
+      }
+      if (selectedPendingTaskRoute.value != null &&
+          selectedPendingTaskRoute.value != "Select Route") {
+        baseQuery = baseQuery.where("ROUTE", isEqualTo: selectedPendingTaskRoute.value);
+      }
+
+      var query = baseQuery
+          .orderBy("CREATED_AT", descending: true)
+          .startAfterDocument(pendingTaskLastDocument!)
+          .limit(pendingTaskPageSize);
+
+      final snapshot = await query.get();
+
+      if (snapshot.docs.isNotEmpty) {
+        pendingTaskPages.add(snapshot.docs);
+        pendingTaskLastDocument = snapshot.docs.last;
+      }
+    } catch (e) {
+      print("Error fetching next pending task page: $e");
+    } finally {
+      isLoadingFetchpendingTask = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> fetchActivityAtPage(int pageIndex, String callType) async {
+    if (pageIndex < 0 || pageIndex >= (pendingTaskDocCount / pendingTaskPageSize).ceil()) return;
+
+    isLoadingFetchpendingTask = true;
+    notifyListeners();
+
+    if (pageIndex < pendingTaskPages.length) {
+      pendingTaskCurrentPageIndex = pageIndex;
+      processFetchedActivities(pendingTaskPages[pageIndex]);
+      isLoadingFetchpendingTask = false;
+      notifyListeners();
+      return;
+    }
+
+    for (int i = pendingTaskPages.length; i <= pageIndex; i++) {
+      await fetchNextActivity(callType);
+    }
+
+    if (pageIndex < pendingTaskPages.length) {
+      pendingTaskCurrentPageIndex = pageIndex;
+      processFetchedActivities(pendingTaskPages[pageIndex]);
+    }
+
+    isLoadingFetchpendingTask = false;
+    notifyListeners();
+  }
+
+
+  ///********************************* old pending fetch changed for pagination
+  Future<void> applyInitialPendingFilterOld(String callType,BuildContext context) async {
 
 
     CustomerCareWebMainProvider pro =
@@ -748,7 +906,7 @@ print("hrer reachedddddd");
     }
   }
 
-  Future<void> fetchActivityAtPage(int pageIndex,String callType) async {
+  Future<void> fetchActivityAtPageOld(int pageIndex,String callType) async {
     if (pageIndex < 0 ||
         pageIndex >=
             (pendingTaskDocCount / pendingTaskPageSize).ceil()) {
@@ -831,7 +989,7 @@ print("hrer reachedddddd");
   //     notifyListeners();
   //   }
   // }
-  Future<void> fetchNextActivity(String callType) async {
+  Future<void> fetchNextActivityOld(String callType) async {
     print("Next activity fetch started");
     print("pendingTaskDocCount: $pendingTaskDocCount");
     print("pendingTaskPageSize: $pendingTaskPageSize");
@@ -952,9 +1110,10 @@ print("hrer reachedddddd");
 
       if (allDocs.isNotEmpty) {
         // Limit to page size and append as new page
-        int startIdx = (currentPage - 1) * pendingTaskPageSize;
-        int endIdx = startIdx + pendingTaskPageSize.clamp(0, allDocs.length - startIdx);
-        List<QueryDocumentSnapshot> pageDocs = allDocs.sublist(startIdx, endIdx);
+        // int startIdx = (currentPage - 1) * pendingTaskPageSize;
+        // int endIdx = startIdx + pendingTaskPageSize.clamp(0, allDocs.length - startIdx);
+        // List<QueryDocumentSnapshot> pageDocs = allDocs.sublist(startIdx, endIdx);
+        List<QueryDocumentSnapshot> pageDocs = allDocs;
         pendingTaskPages.add(pageDocs);
         pendingTaskLastDocument = pageDocs.last;
         pendingTaskCurrentPageIndex++;
@@ -1000,8 +1159,10 @@ print("hrer reachedddddd");
     pendingTaskList.clear();
     filterpendingTaskList.clear();
 
+    print("pendingTaskCurrentPageIndex=$pendingTaskCurrentPageIndex    pendingTaskPageSize=$pendingTaskPageSize");
     // Correctly calculate the start serial number
-    int startSerialNumber = (pendingTaskCurrentPageIndex - 1) * pendingTaskPageSize + 1;
+    // int startSerialNumber = (pendingTaskCurrentPageIndex - 1) * pendingTaskPageSize + 1;
+    int startSerialNumber = (pendingTaskCurrentPageIndex) * pendingTaskPageSize + 1;
 
     for(int i=0;i<docs.length;i++){
       print(i.toString()+"sdcsdfsdcsdc");
@@ -1360,7 +1521,7 @@ print("hrer reachedddddd");
         bottleRack.toString(),
         hotcoolDispenser.toString(),
           deliveryDate,
-          map["COMPLAINT_STATUS"]??"-",
+          map["COMPLAINT_STATUS"]??map['CUSTOMER_STATUS']??'-',
           formattedNextDeliveryDate,
         imageBytes,
         map["PAYMENT_TYPE"]??"-",
@@ -2350,6 +2511,180 @@ finish(context);
     notifyListeners();
   }
 
+  changeTicketRaisedStatusCount(String newStatus){
+    if (newStatus == "COMPLETED"){
+      ticketRaised_ResolvedCount++;
+      ticketRaised_PendingCount--;
+    }
+    else{
+      ticketRaised_ResolvedCount--;
+      ticketRaised_PendingCount++;
+    }
+    notifyListeners();
+  }
+
+  ///Pending task ticket raised counts
+  int ticketRaised_ResolvedCount = 0;
+  int ticketRaised_PendingCount = 0;
+
+  ///Pending task phone orders counts
+  int phoneOrders_DeliveredCount = 0;
+  int phoneOrders_PendingCount = 0;
+  int phoneOrders_CancelledCount = 0;
+
+  ///Pending task location shifted counts
+  int locationShifted_VerifiedCount = 0;
+  int locationShifted_PendingCount = 0;
+
+  ///Pending task new customer counts
+  int newCustomer_ActiveCount = 0;
+  int newCustomer_PendingCount = 0;
+
+  ///Pending task service request counts
+  int serviceRequest_ResolvedCount = 0;
+  int serviceRequest_PendingCount = 0;
+
+
+  final assignTypes = [
+    'MARK VACATION',       // → onVacationCount
+    'TICKET',              // → ticketRaisedCount
+    'OTHERCALL',           // → otherCallCount
+    'SHIFT_LOCATION',      // → locationShiftedCount
+    'PHONEORDER',          // → phoneOrdersCount
+    'EXISTING CUSTOMER',   // → existingCustomerCount
+    'SERVICE_REQUEST',     // → serviceRequestCount
+  ];
+
+  Future<void> fetchAllPendingTaskTicketRaisedCount() async {
+     ticketRaised_ResolvedCount = 0;
+     ticketRaised_PendingCount = 0;
+
+    final collection = FirebaseFirestore.instance.collection("CUSTOMER_CARE_PENDING_TASKS");
+
+    final completedCountFuture = collection
+        .where("CALL_TYPE", isEqualTo: 'TICKET')
+        .where("COMPLAINT_STATUS", isEqualTo: 'COMPLETED')
+        .count()
+        .get();
+
+    final pendingCountFuture = collection
+        .where("CALL_TYPE", isEqualTo: 'TICKET')
+        .where("COMPLAINT_STATUS", isEqualTo: 'PENDING')
+        .count()
+        .get();
+
+    final results = await Future.wait([completedCountFuture, pendingCountFuture]);
+
+    ticketRaised_ResolvedCount = results[0].count??0;
+    ticketRaised_PendingCount = results[1].count??0;
+    notifyListeners();
+  }
+
+  Future<void> fetchAllPendingTaskPhoneOrderCount() async {
+     phoneOrders_DeliveredCount = 0;
+     phoneOrders_PendingCount = 0;
+     phoneOrders_CancelledCount = 0;
+
+    final collection = FirebaseFirestore.instance.collection("CUSTOMER_CARE_PENDING_TASKS");
+
+     final results = await Future.wait([
+       collection
+           .where("CALL_TYPE", isEqualTo: 'PHONEORDER')
+           .where("PHONE_ORDER_STATUS", isEqualTo: 'COMPLETED')
+           .count()
+           .get(),
+       collection
+           .where("CALL_TYPE", isEqualTo: 'PHONEORDER')
+           .where("PHONE_ORDER_STATUS", isEqualTo: 'PENDING')
+           .count()
+           .get(),
+       collection
+           .where("CALL_TYPE", isEqualTo: 'PHONEORDER')
+           .where("PHONE_ORDER_STATUS", isEqualTo: 'CANCELLED')
+           .count()
+           .get(),
+     ]);
+
+     phoneOrders_DeliveredCount = results[0].count??0;
+     phoneOrders_PendingCount = results[1].count??0;
+     phoneOrders_CancelledCount = results[2].count??0;
+     notifyListeners();
+  }
+
+  Future<void> fetchAllPendingTaskLocationShiftedCount() async {
+     locationShifted_VerifiedCount = 0;
+     locationShifted_PendingCount = 0;
+
+    final collection = FirebaseFirestore.instance.collection("CUSTOMER_CARE_PENDING_TASKS");
+
+    final results = await Future.wait([
+      collection
+          .where("CALL_TYPE", isEqualTo: 'SHIFT_LOCATION')
+          .where("SHIFTED_STATUS", isEqualTo: 'VERIFIED')
+          .count()
+          .get(),
+      collection
+          .where("CALL_TYPE", isEqualTo: 'SHIFT_LOCATION')
+          .where("SHIFTED_STATUS", isEqualTo: 'PENDING')
+          .count()
+          .get(),
+    ]);
+
+     locationShifted_VerifiedCount = results[0].count??0;
+     locationShifted_PendingCount = results[1].count??0;
+
+    notifyListeners();
+  }
+
+  Future<void> fetchAllPendingTaskNewCustomerCount() async {
+     newCustomer_ActiveCount = 0;
+     newCustomer_PendingCount = 0;
+
+    final collection = FirebaseFirestore.instance.collection("CUSTOMER_CARE_PENDING_TASKS");
+
+    final results = await Future.wait([
+      collection
+          .where("CALL_TYPE", isEqualTo: 'NEW CUSTOMER')
+          .where("CUSTOMER_STATUS", isEqualTo: 'ACTIVE')
+          .count()
+          .get(),
+      collection
+          .where("CALL_TYPE", isEqualTo: 'NEW CUSTOMER')
+          .where("CUSTOMER_STATUS", isEqualTo: 'PENDING')
+          .count()
+          .get(),
+    ]);
+
+     newCustomer_ActiveCount = results[0].count??0;
+     newCustomer_PendingCount = results[1].count??0;
+
+    notifyListeners();
+  }
+
+  Future<void> fetchAllPendingServiceRequestCount() async {
+     serviceRequest_ResolvedCount = 0;
+     serviceRequest_PendingCount = 0;
+
+    final collection = FirebaseFirestore.instance.collection("CUSTOMER_CARE_PENDING_TASKS");
+
+    final results = await Future.wait([
+      collection
+          .where("CALL_TYPE", isEqualTo: 'SERVICE_REQUEST')
+          .where("CUSTOMER_STATUS", isEqualTo: 'COMPLETED')
+          .count()
+          .get(),
+      collection
+          .where("CALL_TYPE", isEqualTo: 'SERVICE_REQUEST')
+          .where("CUSTOMER_STATUS", isEqualTo: 'PENDING')
+          .count()
+          .get(),
+    ]);
+
+     serviceRequest_ResolvedCount = results[0].count??0;
+     serviceRequest_PendingCount = results[1].count??0;
+
+    notifyListeners();
+  }
 
 
 }

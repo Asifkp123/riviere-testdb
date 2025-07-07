@@ -2725,7 +2725,9 @@ class MainProvider with ChangeNotifier {
 
     setLoading(false);
   }
+
   List<ServiceRequestSalesMan> listServiceRequestSalesMan = [];
+  TextEditingController productnumberController = TextEditingController();
   void onBarcodeScanned(
       String barcode, BuildContext context, String shopID, String userRoute) async {
     print("Scanning barcode...");

@@ -16,6 +16,10 @@ import '../../../Constants/fontWeights.dart';
 import '../../../Widgets/textWidget/texts_Widget.dart';
 import '../../Salesman/controllers/ServiceRequestControllers.dart';
 import '../../Salesman/models/serviceRequestSalesman.dart';
+import '../../Salesman/views/homeScreen/views/phoneOrderScreen/scanqrforreplace.dart';
+import '../../Salesman/views/homeScreen/views/phoneOrderScreen/service_screen_for_phone_orders.dart';
+import '../../Salesman/views/homeScreen/views/phoneOrderScreen/standby_for_product.dart';
+import '../../Salesman/views/serviceAgreementScreen/views/Service Agreement For PhoneOrder.dart';
 import '../views/homeScreen/facilityPickedUpServiceDetails_Screen.dart';
 import '../views/homeScreen/salesPending_ServiceDetailsInvoice_Screen.dart';
 
@@ -612,9 +616,13 @@ String userPhoto, ServiceRequestSalesMan request,String from
                         Consumer2<MainProvider,Servicerequestcontrollers>(
                             builder: (context,mainPro,serReq,_) {
                             return InkWell(
-                              onTap:(){
-                                Navigator.of(context).pop();
 
+                              onTap:(){
+                                print(from+"dsssssssssssss");
+                                Navigator.of(context).pop();
+                                from=='Standby'?
+
+                                callNextReplacement(ServiceScreenForPhoneOrders(addedByPhone: userPhone,addedById: userId,addedByName:userName,request: request,), context):
                                callNextReplacement(ServiceTechnicianHomeScreen(
                                  selectedServiceCategory: 'Postponed',
                                  userId: userId,
@@ -649,7 +657,11 @@ String userPhoto, ServiceRequestSalesMan request,String from
 
                         InkWell(
                           onTap: (){
+                            print(from+"dsssssssssssss");
                             Navigator.of(context).pop();
+                            from=='Standby'?
+                            callNextReplacement(ServiceAgreementForPhoneOrder(addedByPhone: userPhone,addedById: userId,addedByName: userName,requestId:request.serviceRequestId,from: 'Standby',request: request,), context):
+
                             callNextReplacement(ServiceDetailsScreen2(userId: userId,
                               userName: userName,
                               userPhone: userPhone,

@@ -651,7 +651,30 @@ class Servicerequestcontrollers extends ChangeNotifier {
 
     notifyListeners();
   }
+  Future<void> standByServiceRequest(String requestId) async {
+    await db.collection('SERVICE_REQUEST').doc(requestId).update({
+      'REQUEST_STATUS': 'STAND_BY',
+      'STAND_BY_TIMESTAMP': FieldValue.serverTimestamp(), // optional
+    });
 
+
+    _pendingserviceRequests.removeWhere((r) => r.serviceRequestId == requestId);
+    _pendingServiceRequestsCount = _pendingserviceRequests.length;
+
+    notifyListeners();
+  }
+  Future<void> returnedServiceRequest(String requestId) async {
+    await db.collection('SERVICE_REQUEST').doc(requestId).update({
+      'REQUEST_STATUS': 'RETURN_PRODUCT_STANDBY',
+      'RETURN_PRODUCT_STANDBY_TIMESTAMP': FieldValue.serverTimestamp(), // optional
+    });
+
+
+    _pendingserviceRequests.removeWhere((r) => r.serviceRequestId == requestId);
+    _pendingServiceRequestsCount = _pendingserviceRequests.length;
+
+    notifyListeners();
+  }
   Future<void> pendingServicedRequest(String requestId) async {
     await db.collection('SERVICE_REQUEST').doc(requestId).update({
       'REQUEST_STATUS': 'SERVICE_PENDING',
