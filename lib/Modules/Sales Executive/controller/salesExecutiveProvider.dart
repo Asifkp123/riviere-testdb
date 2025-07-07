@@ -5704,7 +5704,9 @@ print("approveFilterStockTransferList : ${approveFilterStockTransferList.length}
           'quantity': quantity,
         });
       }
+
     }
+
     for (var petBottle in loadingList.where((item) => item.productCategory == "Accessories" || item.productCategory == "Others")
         .toList()) {
       num quantity = num.tryParse(petBottle.controller.text) ?? 0;

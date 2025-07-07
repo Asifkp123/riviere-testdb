@@ -3277,75 +3277,97 @@ List<InformationModelForSalesman>informationListForSaleMan=[];
      final startOfTomorrow = startOfToday.add(const Duration(days: 1));
      try {
        var selectedProducts = petBottlesWithTissueList
-           .where((e) => e.isSelected && e.salesCount > 0)
-           .toList();
+           .where((e) => e.isSelected && e.salesCount > 0).toList();
+
+       print("dsr sales count: $dsrSaleCount");
 
        if (dsrSaleCount > 0) {
-         var fiveGallonQuery  = await db.collection('BILLS').where('REGION_ID',isEqualTo: regionId)
-             .where('ROUTE_NUMBER',isEqualTo: routeNumber).
-         where('ADDED_BY_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
-         .where('ADDED_BY_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow)).
-       aggregate(sum('FILLED_FIVE_GALLON_BOTTLE'))
-            .get();
-         var fiveGallonInstockQuery = await FirebaseFirestore.instance
-             .collection('STOCKS')
-             .doc(routeId)
-             .get();
+         try {
+           print("dsr sales count in if: $dsrSaleCount");
 
-         int filledStock = fiveGallonInstockQuery.data()?['TOTAL_FILLED_STOCK'] ?? 0;
-        int   fiveGallonBottleCount = fiveGallonQuery.getSum('FILLED_FIVE_GALLON_BOTTLE')?.toInt() ?? 0;
-         int updatefivegallonbottlestock=0;
-         updatefivegallonbottlestock =filledStock-fiveGallonBottleCount;
+           var fiveGallonQuery = await db
+               .collection('BILLS')
+               .where('REGION_ID', isEqualTo: regionId)
+               .where('ROUTE_NUMBER', isEqualTo: routeNumber)
+               .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+               .where('ADDED_BY_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow))
+               .aggregate(sum('FILLED_FIVE_GALLON_BOTTLE'))
+               .get();
 
+           // Get filled stock from STOCKS/{routeId}
+           var stockSnapshot = await db.collection('STOCKS').doc(routeId).get();
+           int filledStock = stockSnapshot.data()?['TOTAL_FILLED_STOCK'] ?? 0;
+           String  filledFiveGallonId = stockSnapshot.data()?['FILLED_FIVE_GALLON_BOTTLE_ID'] ?? "";
 
-        print("Five gallon count: $updatefivegallonbottlestock");
-        print("Five gallon instock: $filledStock");
-        print("Five gallon filllcount: $fiveGallonBottleCount");
-        print("Route id: $routeId");
+           // Sum of bottles sold today
+           int filledSoldCount = fiveGallonQuery.getSum('FILLED_FIVE_GALLON_BOTTLE')?.toInt() ?? 0;
 
-        notifyListeners();
+           // Update stock
+           int updatedFilledStock = filledStock - filledSoldCount;
 
-        await db
-             .collection("STOCKS")
-             .doc(routeId)
-             .collection("PRODUCTS")
-             .doc('1747818474929')
-             .set({
-           "STOCK": updatefivegallonbottlestock,
-         }, SetOptions(merge: true));
-         await db
-             .collection("STOCKS")
-             .doc(routeId).set({
-           "FILLED_FIVE_GALLON_BOTTLE_STOCK":updatefivegallonbottlestock,
-         }, SetOptions(merge: true));
+           print("Filled stock: $filledStock");
+           print("Sold today: $filledSoldCount");
+           print("Updated filled stock: $updatedFilledStock");
+
+           // Update PRODUCTS subcollection
+           await db
+               .collection("STOCKS")
+               .doc(routeId)
+               .collection("PRODUCTS")
+               .doc(filledFiveGallonId)
+               .set({
+             "STOCK": updatedFilledStock,
+           }, SetOptions(merge: true));
+
+           // Update filled stock in main STOCKS doc
+           await db.collection("STOCKS").doc(routeId).set({
+             "FILLED_FIVE_GALLON_BOTTLE_STOCK": updatedFilledStock,
+           }, SetOptions(merge: true));
+
+         } catch (e) {
+           print("Error updating filled bottle stock: $e");
+         }
        }
 
        if (dsrReturnCount > 0) {
-         var returnBottlequery  =  await db.collection('BILLS')
-             .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
-             .where('ADDED_BY_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow)).
-         where('REGION_ID',isEqualTo: regionId).where('ROUTE_NUMBER',isEqualTo: routeNumber) .aggregate(sum('RETURN_BOTTLES'))
-             .get();
+         try {
+           // Query total return bottles
+           var returnQuery = await db
+               .collection('BILLS')
+               .where('REGION_ID', isEqualTo: regionId)
+               .where('ROUTE_NUMBER', isEqualTo: routeNumber)
+               .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+               .where('ADDED_BY_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow))
+               .aggregate(sum('RETURN_BOTTLES'))
+               .get();
 
-         int   returnBottleCount = returnBottlequery.getSum('RETURN_BOTTLES')?.toInt() ?? 0;
-         // int returnStock = returnBottlestockQuery.data()?['EMPTY_FIVE_GALLON_BOTTLE_STOCK'] ?? 0;
-         // int updatereturnstock=returnStock-returnBottleCount;
-         print("Return bottle count: $returnBottleCount");
-         notifyListeners();
-         await db
-             .collection("STOCKS")
-             .doc(routeId)
-             .collection("PRODUCTS")
-             .doc('1747818651623')
-             .set({
-           "STOCK": returnBottleCount,
-         }, SetOptions(merge: true));
-         await db
-             .collection("STOCKS")
-             .doc(routeId).set({
-           "EMPTY_FIVE_GALLON_BOTTLE_STOCK": returnBottleCount,
-         }, SetOptions(merge: true));
+           int returnBottleCount = returnQuery.getSum('RETURN_BOTTLES')?.toInt() ?? 0;
+           // String emptyFiveGallonId = returnQuery.getSum('EMPTY_FIVE_GALLON_BOTTLE_ID')?.toString() ?? '';
+
+           print("Return bottle count: $returnBottleCount");
+
+           // Update PRODUCTS subcollection
+           await db
+               .collection("STOCKS")
+               .doc(routeId)
+               .collection("PRODUCTS")
+               .doc('1747818651623')
+               .set({
+             "STOCK": returnBottleCount,
+           }, SetOptions(merge: true));
+
+           // Update empty stock in main STOCKS doc
+           await db.collection("STOCKS").doc(routeId).set({
+             "EMPTY_FIVE_GALLON_BOTTLE_STOCK": returnBottleCount,
+           }, SetOptions(merge: true));
+
+           notifyListeners(); // Optional: only needed if UI listens
+
+         } catch (e) {
+           print("Error updating return bottle stock: $e");
+         }
        }
+
 
        for (var product in selectedProducts) {
          int totalQuantity = 0;

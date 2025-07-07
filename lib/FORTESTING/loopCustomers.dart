@@ -914,3 +914,27 @@ loopToChangeDeliveryDay(){
   });
   
 }
+
+
+loopToChangeCorporateCustomerStatus(){
+  final db = FirebaseFirestore.instance;
+  db.collection("CUSTOMERS").where("CUSTOMER_CATEGORY", isEqualTo: 'Corporate Customer').get().then((value) {
+    for (var doc in value.docs) {
+      Map<String, dynamic> data = doc.data();
+      String? deliveryDay = data["DELIVERY_DAY"];
+      if (deliveryDay != null && deliveryDay.isNotEmpty) {
+        // Update the delivery day to a new value
+        db.collection("CUSTOMERS").doc(doc.id).update({
+          "CREDIT_CUSTOMER": "YES" // Change to your desired day
+        }).then((_) {
+          print("Updated delivery day for ${data['CUSTOMER_NAME']} to Wednesday");
+        }).catchError((error) {
+          print("Failed to update delivery day: $error");
+        });
+      }
+    }
+  }).catchError((error) {
+    print("Failed to fetch customers: $error");
+  });
+
+}
