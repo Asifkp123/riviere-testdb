@@ -227,7 +227,7 @@ void alertStandBy2ScanQr(BuildContext context,String addedById,String addedByNam
                     callNextReplacement(ServiceAgreementForPhoneOrder(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,requestId:request.serviceRequestId,from:"returnProduct",
                       request: request,), context);
 
-
+                    // Navigator.of(context).pop();
                   },
                   child: Container(
                     width: width / 2.55,

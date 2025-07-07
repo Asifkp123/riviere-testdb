@@ -34,7 +34,13 @@ class ServiceRequestSalesMan {
   final String mainroad;
   final String salesmanName;
   final String salesexeutiveName;
+  final String region;
+  final double customerPrice;
+  final String deliveryDay;
   final List<Map<String, dynamic>> charges;
+  final FiveGallonBottleModelServiceRequest? fiveGallonBottle; // Made nullable
+  final Map<String, ProductsModelServiceRequest>? products;
+  final List<String>? customerPhoneNumbers;// Made nullable and typed
 
 
   ServiceRequestSalesMan({
@@ -71,7 +77,13 @@ class ServiceRequestSalesMan {
     required this. mainroad,
     required this.salesmanName,
     required this.salesexeutiveName,
+    required this.region,
+    required this.customerPrice,
+    required this.deliveryDay,
     required this.charges,
+    this.fiveGallonBottle, // Optional
+    this.products,
+    this.customerPhoneNumbers// Optional
   });
 
   // Factory method to create a ServiceRequest from Firestore document
@@ -80,6 +92,12 @@ class ServiceRequestSalesMan {
     if (data['CHARGES'] != null && data['CHARGES'] is List) {
       chargesList = (data['CHARGES'] as List)
           .map((item) => Map<String, dynamic>.from(item))
+          .toList();
+    }
+    List<String>? customerPhoneNumbersList = [];
+    if (data['CUSTOMER_PHONE_NUMBERS'] != null && data['CUSTOMER_PHONE_NUMBERS'] is List) {
+      customerPhoneNumbersList = (data['CUSTOMER_PHONE_NUMBERS'] as List)
+          .map((item) => item.toString()) // Convert each item to String
           .toList();
     }
     return ServiceRequestSalesMan(
@@ -97,8 +115,8 @@ class ServiceRequestSalesMan {
       serviceDateTime: data['SERVICE_TIME'] ?? Timestamp.now(),
       servicePendingDate: data['SERVICEPENDING_TIME'] ?? Timestamp.now(),
       createdDateMillis: data['CREATED_DATE_MILLIS'] ?? 0,
-      complaintTitle: data['COMPLAINT_TITLE'] ?? '',
-      complaintDetails: data['COMPLAINT_DETAILS'] ?? '',
+      complaintTitle: data['COMPLAINT_TITLE'] ?? data['MAIN_ISSUE'] ?? '',
+      complaintDetails: data['COMPLAINT_DETAILS'] ?? data['COMPLAINT_BRIEF'] ??'',
       servicePhoto: data['SERVICE_PHOTO'] ?? '',
       customerName: data['CUSTOMER_NAME'] ?? '',
       customerPhone: data['CUSTOMER_PHONE'] ?? '',
@@ -116,8 +134,18 @@ class ServiceRequestSalesMan {
         mainroad:data['MAIN_ROAD'] ?? '',
         salesmanName:data['ADDED_BY_NAME'] ?? '',
         salesexeutiveName:data['ADDED_BY_NAME'] ?? '',
+        region:data['REGION'] ?? '',
+      customerPrice: (data['CUSTOMER_PRICE'] as double?) ?? 0.0,
+      deliveryDay: data['DELIVERY_DAY'] ?? '',
       charges: chargesList, //
-
+      fiveGallonBottle: data['FIVE_GALLON_BOTTLE'] != null
+          ? FiveGallonBottleModelServiceRequest.fromMap(data['FIVE_GALLON_BOTTLE'] as Map<String, dynamic>)
+          : null,
+      products: data['PRODUCTS'] != null
+          ? (data['PRODUCTS'] as Map<String, dynamic>).map((key, value) =>
+          MapEntry(key, ProductsModelServiceRequest.fromMap(value as Map<String, dynamic>)))
+          : null,
+        customerPhoneNumbers: customerPhoneNumbersList.isNotEmpty ? customerPhoneNumbersList : null,
 
 
 
@@ -163,6 +191,8 @@ class ServiceRequestSalesMan {
      'ADDED_BY_NAME': salesmanName,
      'ADDED_BY_NAME':salesexeutiveName,
       'charges': charges,
+      'CUSTOMER_PHONE_NUMBERS': customerPhoneNumbers ?? [],
+      'DELIVERY_DAY':deliveryDay
     };
   }
 }
@@ -249,3 +279,150 @@ class ServiceTechNotificationModel {
   }
 }
 
+// FiveGallonBottleModel Class
+class FiveGallonBottleModelServiceRequest {
+  final int deposit;
+  final int facility;
+  final double totalPrice;
+  final double totalCount;
+  final double depositPrice;
+  final double facilityPrice;
+
+  FiveGallonBottleModelServiceRequest({
+    required this.deposit,
+    required this.facility,
+    required this.totalPrice,
+    required this.totalCount,
+    required this.depositPrice,
+    required this.facilityPrice,
+  });
+
+  factory FiveGallonBottleModelServiceRequest.fromMap(Map<String, dynamic> map) {
+    return FiveGallonBottleModelServiceRequest(
+      deposit: (map['DEPOSIT'] as num? ?? 0).toInt(),
+      facility: (map['FACILITY'] as num? ?? 0).toInt(),
+      totalPrice: (map['TOTAL_PRICE'] as num? ?? 0).toDouble(),
+      totalCount: (map['TOTAL_COUNT'] as num? ?? 0).toDouble(),
+      depositPrice: (map['DEPOSIT_PRICE'] as num? ?? 0).toDouble(),
+      facilityPrice: (map['FACILITY_PRICE'] as num? ?? 0).toDouble(),
+    );
+  }
+
+  Map<String, dynamic> toMap() {
+    return {
+      'DEPOSIT': deposit,
+      'FACILITY': facility,
+      'TOTAL_PRICE': totalPrice,
+      'TOTAL_COUNT': totalCount,
+      'DEPOSIT_PRICE': depositPrice,
+      'FACILITY_PRICE': facilityPrice,
+    };
+  }
+}
+
+// ProductsModelServiceRequest Class
+class ProductsModelServiceRequest {
+  final String productId;
+  final String productName;
+  final double price;
+  int quantity;
+  String plans;
+  String productCategory;
+  int salesCount;
+
+  ProductsModelServiceRequest({
+    required this.productId,
+    required this.productName,
+    required this.price,
+    this.quantity = 0,
+    this.plans = '',
+    this.productCategory = '',
+    this.salesCount = 0,
+  });
+
+  factory ProductsModelServiceRequest.fromMap(Map<String, dynamic> map) {
+    return ProductsModelServiceRequest(
+      productId: map['PRODUCT_ID'] as String? ?? '',
+      productName: map['NAME'] as String? ?? '',
+      price: (map['PRICE'] as num? ?? 0).toDouble(),
+      quantity: (map['QUANTITY'] as num? ?? 1).toInt(),
+      plans: map['PLAN'] as String? ?? '',
+      productCategory: map['CATEGORY'] as String? ?? '',
+      salesCount: 0,
+    );
+  }
+
+  Map<String, dynamic> toMap() {
+    return {
+      'PRODUCT_ID': productId,
+      'NAME': productName,
+      'PRICE': price,
+      'QUANTITY': quantity,
+      'PLAN': plans,
+      'CATEGORY': productCategory,
+      'SALE_COUNT': salesCount,
+    };
+  }
+
+  ProductsModelServiceRequest copyWith({
+    String? productId,
+    String? productName,
+    double? price,
+    int? quantity,
+    String? plans,
+    String? category,
+    int? saleCount,
+  }) {
+    return ProductsModelServiceRequest(
+      productId: productId ?? this.productId,
+      productName: productName ?? this.productName,
+      price: price ?? this.price,
+      quantity: quantity ?? this.quantity,
+      plans: plans ?? this.plans,
+      productCategory: category ?? this.productCategory,
+      salesCount: saleCount ?? this.salesCount,
+    );
+  }
+
+}
+class ReturnAgreementItem {
+  final String productName;
+  final int salesCount;
+
+  ReturnAgreementItem({
+    required this.productName,
+    required this.salesCount,
+  });
+}
+class SalesReturnTableItem {
+  final String itemName;
+  final String serialno;
+  final String saleType;
+  final int quantity;
+
+
+
+  SalesReturnTableItem({
+    required this.itemName,
+    required this.serialno,
+    required this.saleType,
+    required this.quantity,
+
+  });
+}
+class SalesExtraTableItem {
+  final String itemName;
+  final String serialno;
+  final String saleType;
+  final int quantity;
+
+
+
+  SalesExtraTableItem({
+    required this.itemName,
+    required this.serialno,
+    required this.saleType,
+    required this.quantity,
+
+  });
+}
