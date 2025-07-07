@@ -47,6 +47,8 @@ class _PhoneordersForAssignedtabsState extends State<PhoneordersForAssignedtabs>
     WidgetsBinding.instance.addPostFrameCallback((_) {
       Provider.of<PendingTasksProvider>(context, listen: false)
           .fetchInitalPendingTasks("PHONEORDER",context);
+      Provider.of<PendingTasksProvider>(context, listen: false)
+          .fetchAllPendingTaskPhoneOrderCount();
     });
   }
   Widget build(BuildContext context) {
@@ -609,15 +611,15 @@ class _PhoneordersForAssignedtabsState extends State<PhoneordersForAssignedtabs>
                               borderRadius: BorderRadius.circular(8)),
                           child: Padding(
                             padding: const EdgeInsets.all(5),
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              crossAxisAlignment: CrossAxisAlignment.start,
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.start,
+                              crossAxisAlignment: CrossAxisAlignment.center,
                               children: [
                                 Text_Widget(
                                     text: "Total Orders",
                                     fontSize: width / 138,
                                     fontweight: FontWeight.w500),
-                                sizedBoxHT5,
+                                sizedBoxWT30,
                                 Text_Widget(
                                   text: value.pendingTaskDocCount.toString(),
                                   fontSize: width / 98,
@@ -637,17 +639,18 @@ class _PhoneordersForAssignedtabsState extends State<PhoneordersForAssignedtabs>
                               borderRadius: BorderRadius.circular(8)),
                           child: Padding(
                             padding: const EdgeInsets.all(5),
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              crossAxisAlignment: CrossAxisAlignment.start,
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.start,
+                              crossAxisAlignment: CrossAxisAlignment.center,
                               children: [
                                 Text_Widget(
                                     text: "Delivered Orders",
                                     fontSize: width / 138,
                                     fontweight: FontWeight.w500),
-                                sizedBoxHT5,
+                                sizedBoxWT30,
                                 Text_Widget(
-                                  text: deliveredCount,
+                                  // text: deliveredCount,
+                                  text: value.phoneOrders_DeliveredCount.toString(),
                                   fontSize: width / 98,
                                   fontweight: FontWeight.w700,
                                   color: blue3F9D,
@@ -665,17 +668,18 @@ class _PhoneordersForAssignedtabsState extends State<PhoneordersForAssignedtabs>
                               borderRadius: BorderRadius.circular(8)),
                           child: Padding(
                             padding: const EdgeInsets.all(5),
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              crossAxisAlignment: CrossAxisAlignment.start,
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.start,
+                              crossAxisAlignment: CrossAxisAlignment.center,
                               children: [
                                 Text_Widget(
                                     text: "Pending Orders",
                                     fontSize: width / 138,
                                     fontweight: FontWeight.w500),
-                                sizedBoxHT5,
+                                sizedBoxWT30,
                                 Text_Widget(
-                                  text: pendingCount,
+                                  // text: pendingCount,
+                                  text: value.phoneOrders_PendingCount.toString(),
                                   fontSize: width / 98,
                                   fontweight: FontWeight.w700,
                                   color: blue3F9D,
@@ -693,17 +697,18 @@ class _PhoneordersForAssignedtabsState extends State<PhoneordersForAssignedtabs>
                               borderRadius: BorderRadius.circular(8)),
                           child: Padding(
                             padding: const EdgeInsets.all(5),
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              crossAxisAlignment: CrossAxisAlignment.start,
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.start,
+                              crossAxisAlignment: CrossAxisAlignment.center,
                               children: [
                                 Text_Widget(
                                     text: "Cancelled Orders",
                                     fontSize: width / 138,
                                     fontweight: FontWeight.w500),
-                                sizedBoxHT5,
+                                sizedBoxWT30,
                                 Text_Widget(
-                                  text: cancelledCount,
+                                  // text: cancelledCount,
+                                  text: value.phoneOrders_CancelledCount.toString(),
                                   fontSize: width / 98,
                                   fontweight: FontWeight.w700,
                                   color: blue3F9D,
@@ -3070,6 +3075,8 @@ class _PhoneordersForAssignedtabsState extends State<PhoneordersForAssignedtabs>
                                                             decoration: BoxDecoration(
                                                               color: activity.phoneOrderDeliveryStatus.trim().toLowerCase() == "completed"
                                                                   ? webFC7
+                                                              :activity.phoneOrderDeliveryStatus.trim().toLowerCase() == "pending"
+                                                              ?tableblue
                                                                   : webBC8,
                                                               borderRadius: BorderRadius.circular(12),
                                                             ),
