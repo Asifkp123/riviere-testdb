@@ -1160,12 +1160,11 @@ class _PendingTaskExistingCustomerState extends State<PendingTaskExistingCustome
                                                             height: height / 15,
                                                             child: InkWell(
                                                               onTap: () async {
-                                                                value.fetchDataForEdit(context,activity.id);
-                                                                value.getRegionsForAddNewCustomer();
+                                                                await value.fetchDataForEdit(context, activity.id);
+                                                                await value.getRegionsForAddNewCustomer();
                                                                 value.fetchBottlePriceCalculation(value.bottlePriceController.text);
 
 
-                                                                await value.getRegionsForAddNewCustomer();
                                                                 if(value.regionList.isNotEmpty) {
                                                                   print(value.regionList[0].regionName);
                                                                   print("carePro.regionList[0].regionName");

@@ -892,6 +892,39 @@ Future<void> importCustomerData(BuildContext context) async {
   }
 }
 
+
+Future<void> updateCustomerPhoneNumbersWithMerge() async {
+  final firestore = FirebaseFirestore.instance;
+
+  try {
+    // Fetch all customer documents
+    final snapshot = await firestore.collection('CUSTOMERS').get();
+
+    for (var doc in snapshot.docs) {
+      final docRef = doc.reference;
+
+      final customerPhone = doc.data().toString().contains('CUSTOMER_PHONE')
+          ? doc.get('CUSTOMER_PHONE')
+          : null;
+
+      if (customerPhone != null && customerPhone.toString().isNotEmpty) {
+        // Set the CUSTOMER_PHONE_NUMBERS array using merge to avoid overwriting other fields
+        await docRef.set({
+          'CUSTOMER_PHONE_NUMBERS': [customerPhone.toString()],
+        }, SetOptions(merge: true));
+
+        print('✅ Updatedddddddddddd ${doc.id}');
+      } else {
+        print('⏭️ Skipped ${doc.id} - CUSTOMER_PHONE missing');
+      }
+    }
+
+    print('🎉 All customer documents updated with merge.');
+  } catch (e) {
+    print('❌ Error: $e');
+  }
+}
+
 loopToChangeDeliveryDay(){
   final db = FirebaseFirestore.instance;
   db.collection("CUSTOMERS").where("LOOP_NUMBER", isEqualTo: 2).get().then((value) {

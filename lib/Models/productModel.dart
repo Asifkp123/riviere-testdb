@@ -72,6 +72,7 @@ class ExistingProductModel {
   String region;
   TextEditingController productSaleQuantity;
   TextEditingController productFacilityQuantity;
+
   ExistingProductModel(
       this.productId,
       this.productImage,
@@ -87,6 +88,26 @@ class ExistingProductModel {
       this.productSaleQuantity,
       this.productFacilityQuantity,
       );
+
+  @override
+  String toString() {
+    return '''
+ExistingProductModel(
+  productId: $productId,
+  productImage: $productImage,
+  productName: $productName,
+  price: $price,
+  salesCount: $salesCount,
+  isSelected: $isSelected,
+  plans: $plans,
+  productCategory: $productCategory,
+  offerPrice: $offerPrice,
+  offPrice: $offPrice,
+  region: $region,
+  productSaleQuantity: ${productSaleQuantity.text},
+  productFacilityQuantity: ${productFacilityQuantity.text}
+)''';
+  }
 }
 
 
