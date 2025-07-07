@@ -9721,7 +9721,7 @@ class StoreManagerWebProvider with ChangeNotifier {
             modelFilled.inventryOut,
             "0"
           ]);
-          serialNumber++; // Increment serial number
+          serialNumber++;
         }
 
         if (dataMap.containsKey('OTHER_PRODUCTS') &&
@@ -9773,14 +9773,25 @@ class StoreManagerWebProvider with ChangeNotifier {
         int filledBottles = dataMap['FILLED_FIVE_GALLON_BOTTLE'] ?? 0;
 
         if (emptyBottles > 0) {
+          String inventoryStatus = dataMap['INVENTORY_STATUS'] ?? '';
+
+          String inventryIn = '0';
+          String inventryOut = '0';
+
+          if (inventoryStatus == 'Inventory In') {
+            inventryIn = emptyBottles.toString();
+          } else if (inventoryStatus == 'Inventory Out') {
+            inventryOut = emptyBottles.toString();
+          }
+
           final modelEmpty = AllStoreDetailModel(
             element.id,
             date,
             addedByType,
             transferType,
-            emptyBottles.toString(),
-            '0',
-            emptyBottles.toString(),
+            inventryIn,
+            inventryOut,
+            inventoryStatus == 'Inventory In' ? emptyBottles.toString() : (-emptyBottles).toString(),
           );
           allStoreTransferList.add(modelEmpty);
           allRows.add([
@@ -9795,14 +9806,25 @@ class StoreManagerWebProvider with ChangeNotifier {
         }
 
         if (filledBottles > 0) {
+          String inventoryStatus = dataMap['INVENTORY_STATUS'] ?? '';
+
+          String inventryIn = '0';
+          String inventryOut = '0';
+
+          if (inventoryStatus == 'Inventory In') {
+            inventryIn = filledBottles.toString();
+          } else if (inventoryStatus == 'Inventory Out') {
+            inventryOut = filledBottles.toString();
+          }
+
           final modelFilled = AllStoreDetailModel(
             element.id,
             date,
             addedByType,
             transferType,
-            '0',
-            filledBottles.toString(),
-            (-filledBottles).toString(),
+            inventryIn,
+            inventryOut,
+            inventoryStatus == 'Inventory In' ? filledBottles.toString() : (-filledBottles).toString(),
           );
           allStoreTransferList.add(modelFilled);
           allRows.add([
