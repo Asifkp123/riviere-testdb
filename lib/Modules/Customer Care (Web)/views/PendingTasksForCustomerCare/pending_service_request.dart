@@ -467,11 +467,6 @@ class _PendingServiceRequestState extends State<PendingServiceRequest> {
                   //   },
                   // ),
                   sizedBoxHT16,
-                  Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                    ],
-                  ),
-                  sizedBoxHT16,
                   Consumer<PendingTasksProvider>(
                       builder: (context1,val,child) {
                         int verifiedCustomerCount = val.pendingTaskList.where((activity) => activity.customerStatus.trim().toLowerCase() == "resolved").length;
@@ -615,6 +610,7 @@ class _PendingServiceRequestState extends State<PendingServiceRequest> {
                                                       color: tableblue,
                                                       borderRadius: BorderRadius.circular(8)
                                                   ),
+                                                  // padding: EdgeInsets.only(left: 25),
                                                   height: 54,
                                                   // width: width,
                                                   child: Row(
@@ -623,7 +619,7 @@ class _PendingServiceRequestState extends State<PendingServiceRequest> {
                                                       SizedBox(
                                                         width: width / 19,
                                                         child: Text(
-                                                          "SL.No",
+                                                          "  SL.No",
                                                           style: GoogleFonts.poppins(
                                                             color:Colors.black,
                                                             fontWeight: FontWeight.w500,
@@ -811,25 +807,25 @@ class _PendingServiceRequestState extends State<PendingServiceRequest> {
                                                         ),
                                                       ),
 
-                                                      SizedBox(
-                                                        width: width / 9,
-                                                        child: Row(mainAxisAlignment: MainAxisAlignment.start,
-                                                          children: [
-                                                            Text(
-                                                              "Status",
-                                                              style: GoogleFonts.poppins(
-                                                                color: Colors.black,
-                                                                fontWeight: FontWeight.w500,
-                                                                fontSize:  width/ 120,
-                                                              ),
-                                                            ),
-                                                            SizedBox(
-                                                              width:8,
-                                                            ),
-                                                            Image.asset("assets/images/sort icon.png",scale: height/125,)
-                                                          ],
-                                                        ),
-                                                      ),
+                                                      // SizedBox(
+                                                      //   width: width / 9,
+                                                      //   child: Row(mainAxisAlignment: MainAxisAlignment.start,
+                                                      //     children: [
+                                                      //       Text(
+                                                      //         "Status",
+                                                      //         style: GoogleFonts.poppins(
+                                                      //           color: Colors.black,
+                                                      //           fontWeight: FontWeight.w500,
+                                                      //           fontSize:  width/ 120,
+                                                      //         ),
+                                                      //       ),
+                                                      //       SizedBox(
+                                                      //         width:8,
+                                                      //       ),
+                                                      //       Image.asset("assets/images/sort icon.png",scale: height/125,)
+                                                      //     ],
+                                                      //   ),
+                                                      // ),
                                                       SizedBox(
                                                         width: width / 9,
                                                         child: Row(mainAxisAlignment: MainAxisAlignment.start,
@@ -868,6 +864,7 @@ class _PendingServiceRequestState extends State<PendingServiceRequest> {
                                                     ],
                                                   ),
                                                 ),
+                                                //data row
                                                 Consumer<PendingTasksProvider>(
                                                     builder: (context, tValue, _) {
 
@@ -905,7 +902,8 @@ class _PendingServiceRequestState extends State<PendingServiceRequest> {
                                                             ],
                                                           ),
                                                         );
-                                                      } else {
+                                                      }
+                                                      else {
                                                         return Table(
                                                           columnWidths: {
                                                             0: FixedColumnWidth(
@@ -945,27 +943,25 @@ class _PendingServiceRequestState extends State<PendingServiceRequest> {
                                                                 width / 10),
                                                             17: FixedColumnWidth(
                                                                 width / 10),
-                                                            18: FixedColumnWidth(
-                                                                width / 9),
-                                                            19: FixedColumnWidth(
-                                                                width / 9),
+                                                            // 18: FixedColumnWidth(
+                                                            //     width / 9),
+                                                            // 19: FixedColumnWidth(
+                                                            //     width / 9),
                                                           },
                                                           children: List.generate(
                                                               tValue.pendingTaskList
                                                                   .length, (index) {
-                                                            var activity = tValue
-                                                                .pendingTaskList[index];
-                                                            Color colorRow = index
-                                                                .isEven ? Colors
-                                                                .white : whiteF4F4;
+                                                            var activity = tValue.pendingTaskList[index];
+                                                            Color colorRow = index.isEven ? Colors.white : whiteF4F4;
                                                             return TableRow(
                                                               decoration: BoxDecoration(
                                                                 color: colorRow,
                                                               ),
+
                                                               children: [
+                                                                // SizedBox(width: 25,),
                                                                 tableCellText(
-                                                                    (activity.sl)
-                                                                        .toString(),
+                                                            '       ${activity.sl}',
                                                                     width, height,
                                                                     customHeight: height /
                                                                         20),
@@ -1034,43 +1030,43 @@ class _PendingServiceRequestState extends State<PendingServiceRequest> {
                                                                     width, height),
 
                                                                 ///status
-                                                                TableCell(
-                                                                  child: Container(
-                                                                    alignment: Alignment
-                                                                        .centerLeft,
-                                                                    height: height /
-                                                                        15,
-                                                                    child: Container(
-                                                                      width: width /
-                                                                          18,
-                                                                      height: height /
-                                                                          26,
-                                                                      decoration: BoxDecoration(
-                                                                        color: activity
-                                                                            .customerStatus
-                                                                            .trim()
-                                                                            .toLowerCase() ==
-                                                                            "resolved"
-                                                                            ? webFC7
-                                                                            : webBC8,
-                                                                        borderRadius: BorderRadius
-                                                                            .circular(
-                                                                            12),
-                                                                      ),
-                                                                      child: Center(
-                                                                          child: Text_Widget(
-                                                                            text: activity
-                                                                                .customerStatus,
-                                                                            fontSize: width /
-                                                                                135,
-                                                                            color: Colors
-                                                                                .black,
-                                                                            fontweight: FontWeight
-                                                                                .w500,)
-                                                                      ),
-                                                                    ),
-                                                                  ),
-                                                                ),
+                                                                // TableCell(
+                                                                //   child: Container(
+                                                                //     alignment: Alignment
+                                                                //         .centerLeft,
+                                                                //     height: height /
+                                                                //         15,
+                                                                //     child: Container(
+                                                                //       width: width /
+                                                                //           18,
+                                                                //       height: height /
+                                                                //           26,
+                                                                //       decoration: BoxDecoration(
+                                                                //         color: activity
+                                                                //             .customerStatus
+                                                                //             .trim()
+                                                                //             .toLowerCase() ==
+                                                                //             "resolved"
+                                                                //             ? webFC7
+                                                                //             : webBC8,
+                                                                //         borderRadius: BorderRadius
+                                                                //             .circular(
+                                                                //             12),
+                                                                //       ),
+                                                                //       child: Center(
+                                                                //           child: Text_Widget(
+                                                                //             text: activity
+                                                                //                 .customerStatus,
+                                                                //             fontSize: width /
+                                                                //                 135,
+                                                                //             color: Colors
+                                                                //                 .black,
+                                                                //             fontweight: FontWeight
+                                                                //                 .w500,)
+                                                                //       ),
+                                                                //     ),
+                                                                //   ),
+                                                                // ),
                                                                 TableCell(
                                                                   child: InkWell(
                                                                     onTap: (){
@@ -1120,6 +1116,125 @@ class _PendingServiceRequestState extends State<PendingServiceRequest> {
                                                     } ),
                                               ],
                                             ),
+                                          ),
+                                        ),
+                                        Container(
+                                          width: width / 9,
+                                          // height: height/1.9,
+                                          decoration: BoxDecoration(
+                                            // color: tableblue,
+                                            border: Border(
+                                              left: BorderSide(color: Colors.grey.shade300, width: 1),
+                                            ),
+                                          ),
+                                          child: Column(
+                                            children: [
+                                              // Status Header
+                                              Container(
+                                                width: width / 9,
+                                                height: 54,
+                                                color: tableblue,
+                                                padding: EdgeInsets.symmetric(horizontal: 8),
+                                                child: Row(
+                                                  mainAxisAlignment: MainAxisAlignment.center,
+                                                  children: [
+                                                    Text(
+                                                      "Status",
+                                                      style: GoogleFonts.poppins(
+                                                        color: Colors.black,
+                                                        fontWeight: FontWeight.w500,
+                                                        fontSize: width / 120,
+                                                      ),
+                                                    ),
+                                                    SizedBox(width: 8),
+                                                    Image.asset(
+                                                      "assets/images/sort icon.png",
+                                                      scale: height / 125,
+                                                    ),
+                                                  ],
+                                                ),
+                                              ),
+                                              // Status Data
+                                              Consumer<PendingTasksProvider>(
+                                                  builder: (context, tValue, _) {
+                                                    if (tValue.isLoadingFetchpendingTask) {
+                                                      return Container(
+                                                        height: height / 2,
+                                                        width: width,
+                                                        alignment: Alignment.center,
+                                                        child: const Column(
+                                                          mainAxisAlignment: MainAxisAlignment.center,
+                                                          children: [
+                                                            Center(
+                                                              child: CircularProgressIndicator(color: Colors.blue,),
+                                                            ),
+                                                          ],
+                                                        ),
+                                                      );
+                                                    }
+                                                    else if (tValue.pendingTaskList.isEmpty) {
+                                                      return Container(
+                                                        height: height / 2,
+                                                        width: width,
+                                                        alignment: Alignment.center,
+                                                        child: Column(
+                                                          mainAxisAlignment: MainAxisAlignment.center,
+                                                          children: [
+                                                            Text(
+                                                              "No records found",
+                                                              style: GoogleFonts.poppins(
+                                                                color: Colors.black54,
+                                                                fontWeight: FontWeight.w500,
+                                                                fontSize: width / 80,
+                                                              ),
+                                                            ),
+                                                          ],
+                                                        ),
+                                                      );
+                                                    }
+                                                    else {
+                                                      return SizedBox(
+                                                        // height: height/2,
+                                                        child: Column(
+                                                          children: List.generate(tValue.pendingTaskList.length, (index) {
+                                                            var activity = tValue.pendingTaskList[index];
+                                                            Color colorRow = index.isEven ? Colors.white : whiteF4F4;
+
+                                                            return Container(
+                                                              decoration: BoxDecoration(color: colorRow),
+                                                              width: width / 9,
+                                                              // height: productsList.isNotEmpty ? null : height / 15,
+                                                              height: height / 15,
+                                                              alignment: Alignment.center,
+                                                              padding: EdgeInsets.symmetric(horizontal: 8),
+                                                              child: Container(
+                                                                width: width / 18,
+                                                                height: height / 26,
+                                                                decoration: BoxDecoration(
+                                                                  color: activity.customerStatus.trim().toLowerCase() == "completed"
+                                                                      ? webFC7
+                                                                      :activity.customerStatus.trim().toLowerCase() == "pending"
+                                                                      ?tableblue
+                                                                      : webBC8,
+                                                                  borderRadius: BorderRadius.circular(12),
+                                                                ),
+                                                                child: Center(
+                                                                  child: Text_Widget(
+                                                                    text: activity.customerStatus,
+                                                                    fontSize: width / 135,
+                                                                    color: Colors.black,
+                                                                    fontweight: FontWeight.w500,
+                                                                  ),
+                                                                ),
+                                                              ),
+                                                            );
+                                                          }),
+                                                        ),
+                                                      );
+                                                    }
+                                                  }
+                                              ),
+                                            ],
                                           ),
                                         ),
                                       ],

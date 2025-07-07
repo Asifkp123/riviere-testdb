@@ -24,7 +24,7 @@ class ProductWiseSalesReportScreenForSalesManager extends StatelessWidget {
     return Scaffold(
       backgroundColor: whiteF7F7,
       appBar: Appbar_Widget(
-        title: "Product wise sales Report",
+        title: "Product wise sales Report ",
         fontSize: 16,
         fontWeight: wt500,
         onBackPressed: () {

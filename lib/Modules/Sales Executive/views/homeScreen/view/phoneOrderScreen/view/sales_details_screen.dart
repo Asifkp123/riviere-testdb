@@ -1543,7 +1543,7 @@ class SalesDetailsScreen extends StatelessWidget {
 
           String key = DateTime.now().microsecondsSinceEpoch.toString();
            salesManProvider.addDailySales(customerData,key,fromWhere,phoneOrderId);
-          salesManProvider.decrementInStocks(staffRouteId!.first,customerData.regionId,customerData.route);
+
           if(salesExPro.localSerialNumbers.isNotEmpty){
             await salesExPro.allSerialNumbersAdd(
               customerId: customerData.customerId,
@@ -1563,6 +1563,7 @@ class SalesDetailsScreen extends StatelessWidget {
             callNextReplacement(InvoiceScreenForSalesMan(customerData: customerData, billId:key, totalAmount: salesManProvider.salesDetailsGrandTotal,userPhone:addedByPhone, fromWhere: fromWhere, userDesignation: userDesignation,), context);
           });
 
+          salesManProvider.decrementInStocks(staffRouteId!.first,customerData.regionId,customerData.route);
         },
       );
 
@@ -1574,7 +1575,7 @@ class SalesDetailsScreen extends StatelessWidget {
 
       String key = DateTime.now().microsecondsSinceEpoch.toString();
       salesManProvider.addDailySales(customerData,key,fromWhere,phoneOrderId);
-      salesManProvider.decrementInStocks(staffRouteId!.first,customerData.regionId,customerData.route);
+
       if(salesExPro.localSerialNumbers.isNotEmpty){
         await salesExPro.allSerialNumbersAdd(
           customerId: customerData.customerId,
@@ -1595,7 +1596,7 @@ class SalesDetailsScreen extends StatelessWidget {
         back(context);
         callNextReplacement(InvoiceScreenForSalesMan(customerData: customerData, billId:key, totalAmount: salesManProvider.salesDetailsGrandTotal,userPhone:addedByPhone, fromWhere: fromWhere, userDesignation: userDesignation,), context);
       });
-
+      salesManProvider.decrementInStocks(staffRouteId!.first,customerData.regionId,customerData.route);
     }
                                 }else{
                                   salesExPro.showSnackbar(context, "Please select payment type");

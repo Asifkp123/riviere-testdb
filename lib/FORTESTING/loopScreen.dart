@@ -730,7 +730,6 @@ class _LoopScreenState extends State<LoopScreen> {
                   backgroundColor:WidgetStatePropertyAll(Color(0xff2BC500))
               ),
               onPressed: (){
-                updateCustomerPhoneNumbersWithMerge();
                 // importCustomerData(context);
                 // loopProductImage();
                 // loopToChangeDeliveryDay();
@@ -1086,8 +1085,8 @@ print("2333333333333333 : ${depositQuantity+facilityQuantity}");
 
 deleteExcelCustomers(){
   final firestore = FirebaseFirestore.instance;
-  // firestore.collection("CUSTOMERS").where('LOOP_NUMBER',isEqualTo: 3).get().then((value) async {
-  firestore.collection("CUSTOMERS").where('DELIVERY_DAY',isEqualTo: "Saturday").where("ROUTE_NUMBER",isEqualTo: "8181").get().then((value) async {
+  firestore.collection("CUSTOMERS").where('LOOP_NUMBER',isEqualTo: 4).get().then((value) async {
+  // firestore.collection("CUSTOMERS").where('DELIVERY_DAY',isEqualTo: "Saturday").where("ROUTE_NUMBER",isEqualTo: "8181").get().then((value) async {
     if(value.docs.isNotEmpty){
       for(var element in value.docs){
         print("element: ");
