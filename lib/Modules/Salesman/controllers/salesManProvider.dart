@@ -3280,7 +3280,10 @@ List<InformationModelForSalesman>informationListForSaleMan=[];
            .where((e) => e.isSelected && e.salesCount > 0).toList();
 
        print("dsr sales count: $dsrSaleCount");
-
+       var stockSnapshot = await db.collection('STOCKS').doc(routeId).get();
+       int filledStock = stockSnapshot.data()?['TOTAL_FILLED_STOCK'] ?? 0;
+       String  filledFiveGallonId = stockSnapshot.data()?['FILLED_FIVE_GALLON_BOTTLE_ID'] ?? "";
+       String  emptyFiveGallonId = stockSnapshot.data()?['EMPTY_FIVE_GALLON_BOTTLE_ID'] ?? "";
        if (dsrSaleCount > 0) {
          try {
            print("dsr sales count in if: $dsrSaleCount");
@@ -3295,9 +3298,6 @@ List<InformationModelForSalesman>informationListForSaleMan=[];
                .get();
 
            // Get filled stock from STOCKS/{routeId}
-           var stockSnapshot = await db.collection('STOCKS').doc(routeId).get();
-           int filledStock = stockSnapshot.data()?['TOTAL_FILLED_STOCK'] ?? 0;
-           String  filledFiveGallonId = stockSnapshot.data()?['FILLED_FIVE_GALLON_BOTTLE_ID'] ?? "";
 
            // Sum of bottles sold today
            int filledSoldCount = fiveGallonQuery.getSum('FILLED_FIVE_GALLON_BOTTLE')?.toInt() ?? 0;
@@ -3342,7 +3342,6 @@ List<InformationModelForSalesman>informationListForSaleMan=[];
                .get();
 
            int returnBottleCount = returnQuery.getSum('RETURN_BOTTLES')?.toInt() ?? 0;
-           // String emptyFiveGallonId = returnQuery.getSum('EMPTY_FIVE_GALLON_BOTTLE_ID')?.toString() ?? '';
 
            print("Return bottle count: $returnBottleCount");
 
@@ -3351,7 +3350,7 @@ List<InformationModelForSalesman>informationListForSaleMan=[];
                .collection("STOCKS")
                .doc(routeId)
                .collection("PRODUCTS")
-               .doc('1747818651623')
+               .doc(emptyFiveGallonId)
                .set({
              "STOCK": returnBottleCount,
            }, SetOptions(merge: true));
@@ -3368,7 +3367,6 @@ List<InformationModelForSalesman>informationListForSaleMan=[];
          }
        }
 
-
        for (var product in selectedProducts) {
          int totalQuantity = 0;
 
@@ -3380,29 +3378,53 @@ List<InformationModelForSalesman>informationListForSaleMan=[];
              .where('ROUTE_NUMBER', isEqualTo: routeNumber)
              .get();
 
+         // Loop through each bill and sum the quantity of the matching product
          for (var doc in querySnapshot.docs) {
-           final products = doc.data()['PRODUCTS'] as Map<String, dynamic>?;
+           final productsMap = doc.data()['PRODUCTS'] as Map<String, dynamic>?;
 
-           if (products != null) {
-             for (var entry in products.entries) {
+           if (productsMap != null) {
+             for (var entry in productsMap.entries) {
                final productData = entry.value as Map<String, dynamic>;
+
                if (productData['PRODUCT_ID'] == product.productId) {
-                 totalQuantity += (productData['QUANTITY'] ?? 0) as int;
+                 final quantity = productData['QUANTITY'];
+                 if (quantity is int) {
+                   totalQuantity += quantity;
+                 }
                }
              }
            }
          }
 
          print('Total quantity for ${product.productId}: $totalQuantity');
+
+         final productSnapshot = await db
+             .collection("STOCKS")
+             .doc(routeId)
+             .collection("PRODUCTS")
+             .doc(product.productId)
+             .get();
+
+         final data = productSnapshot.data();
+         int filledStock = 0;
+
+         if (data != null && data['TOTAL_STOCK'] is int) {
+           filledStock = data['TOTAL_STOCK'];
+         }
+
+         int remainingStock = filledStock - totalQuantity;
+         // Update stock in Firestore
          await db
              .collection("STOCKS")
              .doc(routeId)
              .collection("PRODUCTS")
              .doc(product.productId)
              .set({
-           "STOCK": totalQuantity,
+           "STOCK": remainingStock,
          }, SetOptions(merge: true));
        }
+
+
      } catch (e) {
        print("Error while decrementing stock: $e");
      }

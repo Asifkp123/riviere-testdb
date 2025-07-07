@@ -863,7 +863,7 @@ Future<void> importCustomerData(BuildContext context) async {
           "CUSTOMER_PRICE": 6.5,
           "REMARKS": i % 3 == 0 ? "Existing customer" : "New customer",
           // "DELIVERY_DAY": ["Monday", "Tuesday", "Wednesday", "Friday", "Thursday", "Saturday", "Sunday"][i % 5],
-          "DELIVERY_DAY": 'Saturday',
+          "DELIVERY_DAY": 'Monday',
           "CUSTOMER_CATEGORY": ["Residence Customer", "Watchman", "Corporate Customer", "Shop"][i % 4],
           "FIVE_GALLON_BOTTLE": {
             "DEPOSIT": depositBottle,
@@ -875,7 +875,7 @@ Future<void> importCustomerData(BuildContext context) async {
           },
           "PRODUCTS": productsMap,
           "LOOP_TYPE": "EXCEL",
-          "LOOP_NUMBER": 3,
+          "LOOP_NUMBER": 4,
         };
 
         await db.collection("CUSTOMERS").doc("CT$timestamp").set(excelData);

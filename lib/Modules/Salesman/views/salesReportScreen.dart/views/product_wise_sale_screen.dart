@@ -25,7 +25,7 @@ class ProductWiseSaleScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: whiteF7F7,
       appBar: Appbar_Widget(
-        title: "Product wise sales",
+        title: "Product wise sales ",
         onBackPressed: () {
           Navigator.pop(context);
         },
