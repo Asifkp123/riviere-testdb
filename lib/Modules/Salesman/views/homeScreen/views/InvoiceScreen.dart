@@ -43,7 +43,7 @@ class InvoiceScreenForSalesMan extends StatelessWidget {
       child: Scaffold(
         backgroundColor: whiteF7F7,
         appBar: Appbar_Widget(
-          title: provider.selectedIndexforinvoice==1?"Invoice":'Service Agreement',
+          title: provider.selectedIndexforinvoice==1?"Tax Invoice":'Service Agreement',
           fontSize: 16,
           fontWeight: wt500,
           onBackPressed: () {
@@ -89,7 +89,7 @@ class InvoiceScreenForSalesMan extends StatelessWidget {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    "Invoice",
+                                    "Tax Invoice",
                                     style: GoogleFonts.inter(
                                       fontSize: 14,
                                       color: Colors.black,
@@ -648,7 +648,7 @@ class InvoiceScreenForSalesMan extends StatelessWidget {
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Text(
-                                      "Invoice",
+                                      "Tax Invoice",
                                       style: GoogleFonts.inter(
                                         fontSize: 14,
                                         color: Colors.black,
@@ -1201,7 +1201,7 @@ class InvoiceScreenForSalesMan extends StatelessWidget {
                 child: Consumer2<SalesManProvider,ServiceAgreementProviderForSE>(
                   builder: (context32,salesmanPro,agreementPro,child) {
                     return SecondaryButton_Widget(
-                      text: "Share Invoice",
+                      text: "Share Tax Invoice",
                       onPressed: () async {
                         if(agreementPro.selectedIndexforinvoice == 1){
                           InvoicePdfExport.generateAndSharePdf(

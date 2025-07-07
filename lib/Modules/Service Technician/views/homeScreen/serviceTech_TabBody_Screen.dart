@@ -184,6 +184,8 @@ class IssueListScreen extends StatelessWidget {
     'SERVICED': 'assets/images/power-service.png',
     'RETURNED FROM STORE': 'assets/images/truck-return.png',
     'COMPLETED': 'assets/images/tick.png',
+    'STAND_BY': 'assets/images/avg_pace.png',
+    'RETURN_PRODUCT_STANDBY': 'assets/images/truck-return.png',
   };
 
    IssueListScreen({
@@ -391,7 +393,9 @@ class IssueCard extends StatelessWidget {
                         request.requestStatus =="SERVICE_PENDING"?orange9501.withOpacity(0.06):
                         request.requestStatus =="PICKED_UP"?yellowFFCC00.withOpacity(0.06):
                         request.requestStatus =="IN_PROGRESS"?orange9501.withOpacity(0.06):
-                        request.requestStatus =="POSTPONED"?orange9501.withOpacity(0.06)
+                        request.requestStatus =="POSTPONED"?orange9501.withOpacity(0.06):
+                        request.requestStatus =="STAND_BY"?orange9501.withOpacity(0.06):
+                        request.requestStatus =="RETURN_PRODUCT_STANDBY"?orange9501.withOpacity(0.06)
                             :greenFCE6,
                         borderRadius: BorderRadius.circular(18),
                       ),
@@ -405,6 +409,10 @@ class IssueCard extends StatelessWidget {
                               request.requestStatus == 'IN_PROGRESS'
                                   ? orange9501:
                               request.requestStatus == 'POSTPONED'
+                                  ? orange9501:
+                              request.requestStatus == 'STAND_BY'
+                                  ? orange9501:
+                              request.requestStatus == 'RETURN_PRODUCT_STANDBY'
                                   ? orange9501:
                               greenA140),
                           sizedBoxWT3,
@@ -796,6 +804,8 @@ class SalesIssueListScreen extends StatelessWidget {
     'SERVICED': 'assets/images/power-service.png',
     'RETURNED FROM STORE': 'assets/images/truck-return.png',
     'COMPLETED': 'assets/images/tick.png',
+    'STAND_BY': 'assets/images/avg_pace.png',
+    'RETURN_PRODUCT_STANDBY': 'assets/images/truck-return.png',
   };
   Widget _getDestinationScreen(int index,ServiceRequestSalesMan request) {
     switch (request.requestStatus) {
@@ -959,9 +969,10 @@ class SalesIssueCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    print(request.requestStatus+"requesssttt");
     String formattedDate = '';
     String formattedTime = '';
-    if (request.requestStatus == "PENDING") {
+    if (request.requestStatus == "PENDING" || request.requestStatus=="RETURN_PRODUCT_STANDBY" || request.requestStatus=="STAND_BY") {
       return const SizedBox.shrink();
     }
     if (request.serviceDate is Timestamp) {
@@ -1010,7 +1021,9 @@ class SalesIssueCard extends StatelessWidget {
                         request.requestStatus =="SERVICE_PENDING"?orange9501.withOpacity(0.06):
                         request.requestStatus =="PICKED_UP"?yellowFFCC00.withOpacity(0.06):
                         request.requestStatus =="IN_PROGRESS"?orange9501.withOpacity(0.06):
-                        request.requestStatus =="POSTPONED"?orange9501.withOpacity(0.06)
+                        request.requestStatus =="POSTPONED"?orange9501.withOpacity(0.06):
+                        request.requestStatus =="STAND_BY"?orange9501.withOpacity(0.06):
+                        request.requestStatus =="RETURN_PRODUCT_STANDBY"?orange9501.withOpacity(0.06)
                             :greenFCE6,
                         borderRadius: BorderRadius.circular(18),
                       ),
@@ -1026,6 +1039,10 @@ class SalesIssueCard extends StatelessWidget {
                               request.requestStatus == 'IN_PROGRESS'
                                   ? orange9501:
                               request.requestStatus == 'POSTPONED'
+                                  ? orange9501:
+                              request.requestStatus == 'STAND_BY'
+                                  ? orange9501:
+                              request.requestStatus == 'RETURN_PRODUCT_STANDBY'
                                   ? orange9501:
                               greenA140),
                           sizedBoxWT3,

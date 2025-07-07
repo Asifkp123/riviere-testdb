@@ -58,6 +58,7 @@ Widget accessoryProductListWidget(
     List<ExistingProductModel> existingAccessoriesList,
     CustomerFormData customerFormData,
     ) {
+  print(existingAccessoriesList.length.toString()+"adczlxclkmzxckmlzcx");
   customerFormData.initializeAccessoryFocusNodes(existingAccessoriesList.length);
   return Column(
     children: List.generate(existingAccessoriesList.length, (index) {

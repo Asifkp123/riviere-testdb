@@ -863,7 +863,7 @@ Future<void> importCustomerData(BuildContext context) async {
           "CUSTOMER_PRICE": 6.5,
           "REMARKS": i % 3 == 0 ? "Existing customer" : "New customer",
           // "DELIVERY_DAY": ["Monday", "Tuesday", "Wednesday", "Friday", "Thursday", "Saturday", "Sunday"][i % 5],
-          "DELIVERY_DAY": 'Saturday',
+          "DELIVERY_DAY": 'Monday',
           "CUSTOMER_CATEGORY": ["Residence Customer", "Watchman", "Corporate Customer", "Shop"][i % 4],
           "FIVE_GALLON_BOTTLE": {
             "DEPOSIT": depositBottle,
@@ -875,7 +875,7 @@ Future<void> importCustomerData(BuildContext context) async {
           },
           "PRODUCTS": productsMap,
           "LOOP_TYPE": "EXCEL",
-          "LOOP_NUMBER": 3,
+          "LOOP_NUMBER": 4,
         };
 
         await db.collection("CUSTOMERS").doc("CT$timestamp").set(excelData);
@@ -913,4 +913,28 @@ loopToChangeDeliveryDay(){
     print("Failed to fetch customers: $error");
   });
   
+}
+
+
+loopToChangeCorporateCustomerStatus(){
+  final db = FirebaseFirestore.instance;
+  db.collection("CUSTOMERS").where("CUSTOMER_CATEGORY", isEqualTo: 'Corporate Customer').get().then((value) {
+    for (var doc in value.docs) {
+      Map<String, dynamic> data = doc.data();
+      String? deliveryDay = data["DELIVERY_DAY"];
+      if (deliveryDay != null && deliveryDay.isNotEmpty) {
+        // Update the delivery day to a new value
+        db.collection("CUSTOMERS").doc(doc.id).update({
+          "CREDIT_CUSTOMER": "YES" // Change to your desired day
+        }).then((_) {
+          print("Updated delivery day for ${data['CUSTOMER_NAME']} to Wednesday");
+        }).catchError((error) {
+          print("Failed to update delivery day: $error");
+        });
+      }
+    }
+  }).catchError((error) {
+    print("Failed to fetch customers: $error");
+  });
+
 }

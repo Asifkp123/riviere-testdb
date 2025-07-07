@@ -2445,11 +2445,12 @@ if(fromWhere == "NEW"){
     // Fetch in-stock count
     var fiveGallonInstockQuery = await db.collection('STOCKS').doc(docId).get();
     int filledStock = fiveGallonInstockQuery.data()?['TOTAL_FILLED_STOCK'] ?? 0;
+    String  filledFiveGallonId = fiveGallonInstockQuery.data()?['FILLED_FIVE_GALLON_BOTTLE_ID'] ?? "";
 
     int updatedStock = filledStock - fiveGallonBottleCount;
 
     // Update stock
-    await db.collection("STOCKS").doc(docId).collection("PRODUCTS").doc('1747818474929').set({
+    await db.collection("STOCKS").doc(docId).collection("PRODUCTS").doc(filledFiveGallonId).set({
       "STOCK": updatedStock,
     }, SetOptions(merge: true));
 
@@ -5704,7 +5705,9 @@ print("approveFilterStockTransferList : ${approveFilterStockTransferList.length}
           'quantity': quantity,
         });
       }
+
     }
+
     for (var petBottle in loadingList.where((item) => item.productCategory == "Accessories" || item.productCategory == "Others")
         .toList()) {
       num quantity = num.tryParse(petBottle.controller.text) ?? 0;
