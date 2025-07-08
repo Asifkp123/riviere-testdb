@@ -8983,7 +8983,7 @@ print("pro.selectedCustomerID");
       String? type = prefs.getString('Designation');
 
       final ticketData = {
-        'CUSTOMER_ID': customerId,
+        'CUSTOMER_ID': customerData['CUSTOMER_ID']??"",
         'BUILDING_NAME': customerData['BUILDING_NAME'] ?? '',
         'CUSTOMER_CATEGORY': customerData['CUSTOMER_CATEGORY'] ?? '',
         'DELIVERY_DAY': customerData['DELIVERY_DAY'] ?? '',

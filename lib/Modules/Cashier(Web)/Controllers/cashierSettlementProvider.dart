@@ -7,8 +7,7 @@ import 'dart:async';
 import '../models/cashSettleMentModel.dart';
 
 class CashierSettlementProvider with ChangeNotifier {
-  final CollectionReference _settlementReports =
-  FirebaseFirestore.instance.collection('CASHIER_SETTLEMENT');
+  final CollectionReference _settlementReports = FirebaseFirestore.instance.collection('CASHIER_SETTLEMENT');
   var outputDateFormat = DateFormat('dd-MM-yyyy');
 
   String loadingArrowDirection = '';
@@ -17,7 +16,7 @@ class CashierSettlementProvider with ChangeNotifier {
   bool _isLoading = false;
   bool _hasMoreData = true;
   DocumentSnapshot? _lastDocument;
-  final int _pageSize = 10;
+  final int _pageSize = 6;
   int _currentPageIndex = 1;
   int _totalDocs = 0;
   String _searchQuery = '';
@@ -59,6 +58,9 @@ class CashierSettlementProvider with ChangeNotifier {
       query = query
           .where('CASHIER', isGreaterThanOrEqualTo: _searchQuery)
           .where('CASHIER', isLessThanOrEqualTo: '$_searchQuery\uf8ff');
+    }
+    if (_selectedRouteNo != null && _selectedRouteNo!.isNotEmpty) {
+      query = query.where('ROUTE_NUMBER', arrayContains: _selectedRouteNo);
     }
 
     AggregateQuerySnapshot snapshot = await query.count().get();
@@ -133,7 +135,9 @@ class CashierSettlementProvider with ChangeNotifier {
       } else if (_filterDate == null || _filterDate!.isEmpty) {
         query = query.orderBy(FieldPath.documentId, descending: true);
       }
-
+      if (_selectedRouteNo != null && _selectedRouteNo!.isNotEmpty) {
+        query = query.where('ROUTE_NUMBER', arrayContains: _selectedRouteNo);
+      }
       query = query.limit(_pageSize);
       if (_lastDocument != null && pageNumber == null) {
         query = query.startAfterDocument(_lastDocument!);
@@ -419,4 +423,53 @@ class CashierSettlementProvider with ChangeNotifier {
     _settlementPages.clear();
     notifyListeners();
   }
+
+  String? _selectedRouteNo;
+  List<Map<String, dynamic>> _routes = [];
+
+  String? get selectedRouteNo => _selectedRouteNo;
+  List<Map<String, dynamic>> get routes => _routes;
+
+  void setSelectedRouteNo(String? routeNo) {
+    _selectedRouteNo = routeNo;
+    notifyListeners();
+  }
+
+  Future<void> fetchRoutes(String regionId) async {
+    try {
+      QuerySnapshot snapshot = await FirebaseFirestore.instance
+          .collection('ROUTES')
+          .where('REGION_ID', isEqualTo: regionId)
+          .get();
+
+      Map<String, Map<String, dynamic>> uniqueRoutes = {};
+
+      for (var doc in snapshot.docs) {
+        String routeNo = doc['ROUTE_NO'] as String;
+        print("Fetched ROUTE_NO: $routeNo");
+
+        uniqueRoutes[routeNo] = {
+          'ROUTE_NO': routeNo,
+        };
+      }
+
+      _routes = uniqueRoutes.values.toList();
+
+      if (_selectedRouteNo != null && !uniqueRoutes.containsKey(_selectedRouteNo)) {
+        _selectedRouteNo = null;
+      }
+
+      notifyListeners();
+    } catch (e) {
+      print("Error fetching routes: $e");
+      _routes = [];
+      _selectedRouteNo = null;
+      notifyListeners();
+    }
+  }
+
+
+
+
+
 }

@@ -1,3 +1,4 @@
+import 'dart:core';
 import 'dart:io';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_database/firebase_database.dart';
@@ -9,7 +10,9 @@ import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:riviere/Modules/Salesman/models/serviceRequestSalesman.dart';
 
+import '../../../Models/productModel.dart';
 import '../../../Providers/MainProvider.dart';
+import '../../Sales Executive/models/customerDetailsModel.dart';
 
 class Servicerequestcontrollers extends ChangeNotifier {
   final FirebaseFirestore db = FirebaseFirestore.instance;
@@ -651,6 +654,177 @@ class Servicerequestcontrollers extends ChangeNotifier {
 
     notifyListeners();
   }
+  addExtraAgreementFromServiceRequest(
+      BuildContext context,
+      String customerId,String userID,String userName,String  userPhone,String serviceRequestId
+      ) async {
+    // Fetch customer details from CUSTOMERS collection
+    DocumentSnapshot customerDoc = await db.collection("CUSTOMERS").doc(customerId).get();
+
+    if (!customerDoc.exists) {
+      print("Customer with ID $customerId not found.");
+      return; // Exit if customer does not exist
+    }
+
+    // Extract customer data
+    Map<String, dynamic> customerData = customerDoc.data() as Map<String, dynamic>;
+
+    // Create a new map for SERVICE_AGREEMENTS
+    Map<String, dynamic> serviceAgreementMap = {};
+
+    // Add new location to SERVICE_AGREEMENTS
+
+
+    serviceAgreementMap["CUSTOMER_STATUS"] = "ACTIVE";
+    serviceAgreementMap["CUSTOMER_ID"] = customerId;
+    serviceAgreementMap["ADDED_DATE"] = DateTime.now();
+    serviceAgreementMap["ADDED_BY_ID"] = userID; // Not shown in referrals
+    serviceAgreementMap["ADDED_BY_NAME"] = userName;
+    serviceAgreementMap["ADDED_BY_PHONE"] = userPhone;
+    serviceAgreementMap["ADDED_BY_DATE"] = FieldValue.serverTimestamp();
+    serviceAgreementMap["ADDED_BY_DATE_MILLIS"] = DateTime.now().millisecondsSinceEpoch;
+    serviceAgreementMap["CUSTOMER_NAME"] = customerData["CUSTOMER_NAME"] ?? '';
+    serviceAgreementMap["CUSTOMER_PHONE"] = customerData["CUSTOMER_PHONE"] ?? '';
+    serviceAgreementMap["CUSTOMER_PHONE_NUMBERS"] = customerData["CUSTOMER_PHONE_NUMBERS"] ?? '';
+    serviceAgreementMap["EMAIL_ID"] = customerData["EMAIL_ID"] ?? '';
+    serviceAgreementMap["BACHELOR"] = customerData["BACHELOR"] ?? '';
+    serviceAgreementMap["WHATSAPP_NUMBER"] = customerData["WHATSAPP_NUMBER"] ?? '';
+    serviceAgreementMap["REGION"] = customerData["REGION"] ?? '';
+    serviceAgreementMap["REGION_ID"] = customerData["REGION_ID"] ?? '';
+    serviceAgreementMap["ROUTE_NUMBER"] = customerData["ROUTE_NUMBER"] ?? '';
+    serviceAgreementMap["STREET_NAME"] = customerData["STREET_NAME"] ?? '';
+    serviceAgreementMap["MAIN_ROAD"] = customerData["MAIN_ROAD"] ?? '';
+    serviceAgreementMap["LAND_MARK"] = customerData["LAND_MARK"] ?? '';
+    serviceAgreementMap["BUILDING_NAME"] = customerData["BUILDING_NAME"] ?? '';
+    serviceAgreementMap["BUILDING_NUMBER"] = customerData["BUILDING_NUMBER"] ?? '';
+    serviceAgreementMap["BUILDING_ID"] = customerData["BUILDING_ID"] ?? '';
+    serviceAgreementMap["SECTION"] = customerData["SECTION"] ?? '';
+    serviceAgreementMap["REQUIRED_BOTTLES"] = customerData["REQUIRED_BOTTLES"] ??'';
+    serviceAgreementMap["FLOOR"] = customerData["FLOOR"] ?? '';
+    serviceAgreementMap["ROOM_NUMBER"] = customerData["ROOM_NUMBER"] ?? '';
+    serviceAgreementMap["REMARKS"] = customerData["REMARKS"] ?? '';
+    serviceAgreementMap["DELIVERY_DAY"] = customerData["DELIVERY_DAY"] ?? '';
+    serviceAgreementMap["LOCATION"] = customerData["LOCATION"] ?? '';
+    serviceAgreementMap["CUSTOMER_PRICE"] = customerData["CUSTOMER_PRICE"] ?? '';
+    serviceAgreementMap["LATITUDE"] = customerData["LATITUDE"] ?? '';
+    serviceAgreementMap["LONGITUDE"] = customerData["LONGITUDE"] ?? '';
+    serviceAgreementMap["BUILDING_LOCATION"] = customerData["BUILDING_LOCATION"] ?? '';
+    serviceAgreementMap["CUSTOMER_CATEGORY"] = customerData["CUSTOMER_CATEGORY"] ?? '';
+    serviceAgreementMap["SERVICE_REQUESTID"] =serviceRequestId ;
+    serviceAgreementMap["AGREEMENT_TYPE"] ='EXTRA' ;
+    serviceAgreementMap["AGREEMENT_ID"] =('EX$customerId') ;
+    if (customerData.containsKey("ORDERED_PRODUCTS")) {
+      serviceAgreementMap["ORDERED_PRODUCTS"] = customerData["ORDERED_PRODUCTS"] ?? {};
+    }
+    if (customerData.containsKey("FIVE_GALLON_BOTTLE")) {
+      serviceAgreementMap["FIVE_GALLON_BOTTLE"] = customerData["FIVE_GALLON_BOTTLE"] ?? {};
+    }
+    if (customerData.containsKey("PRODUCTS")) {
+      serviceAgreementMap["PRODUCTS"] = customerData["PRODUCTS"] ?? {};
+    }
+    print('customerId is snackbar $customerId');
+    await db.collection("SERVICE_AGREEMENTS").doc('EX$customerId').set(serviceAgreementMap, SetOptions(merge: true));
+
+    notifyListeners();
+  }
+  addReturnAgreementFromServiceRequest(
+      BuildContext context,
+      String customerId,
+      String userID,
+      String userName,
+      String userPhone,
+      String serviceRequestId) async {
+    // Validate customerId
+    if (customerId == null || customerId.isEmpty) {
+      print("Invalid customerId: $customerId");
+      // ScaffoldMessenger.of(context).showSnackBar(
+      //   SnackBar(content: Text("Invalid customer ID. Please try again.")),
+      // );
+      return; // Exit if customerId is invalid
+    }
+
+    // Fetch customer details from CUSTOMERS collection
+    DocumentSnapshot customerDoc = await db.collection("CUSTOMERS").doc(customerId).get();
+
+    if (!customerDoc.exists) {
+      print("Customer with ID $customerId not found.");
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text("Customer with ID $customerId not found.")),
+      );
+      return; // Exit if customer does not exist
+    }
+
+    // Extract customer data
+    Map<String, dynamic> customerData = customerDoc.data() as Map<String, dynamic>;
+
+    // Create a new map for SERVICE_AGREEMENTS
+    Map<String, dynamic> serviceAgreementMap = {};
+
+    // Add new location to SERVICE_AGREEMENTS
+    serviceAgreementMap["CUSTOMER_STATUS"] = "ACTIVE";
+    serviceAgreementMap["CUSTOMER_ID"] = customerId;
+    serviceAgreementMap["ADDED_DATE"] = DateTime.now();
+    serviceAgreementMap["ADDED_BY_ID"] = userID;
+    serviceAgreementMap["ADDED_BY_NAME"] = userName;
+    serviceAgreementMap["ADDED_BY_PHONE"] = userPhone;
+    serviceAgreementMap["ADDED_BY_DATE"] = FieldValue.serverTimestamp();
+    serviceAgreementMap["ADDED_BY_DATE_MILLIS"] = DateTime.now().millisecondsSinceEpoch;
+    serviceAgreementMap["CUSTOMER_NAME"] = customerData["CUSTOMER_NAME"] ?? '';
+    serviceAgreementMap["CUSTOMER_PHONE"] = customerData["CUSTOMER_PHONE"] ?? '';
+    serviceAgreementMap["CUSTOMER_PHONE_NUMBERS"] = customerData["CUSTOMER_PHONE_NUMBERS"] ?? '';
+    serviceAgreementMap["EMAIL_ID"] = customerData["EMAIL_ID"] ?? '';
+    serviceAgreementMap["BACHELOR"] = customerData["BACHELOR"] ?? '';
+    serviceAgreementMap["WHATSAPP_NUMBER"] = customerData["WHATSAPP_NUMBER"] ?? '';
+    serviceAgreementMap["REGION"] = customerData["REGION"] ?? '';
+    serviceAgreementMap["REGION_ID"] = customerData["REGION_ID"] ?? '';
+    serviceAgreementMap["ROUTE_NUMBER"] = customerData["ROUTE_NUMBER"] ?? '';
+    serviceAgreementMap["STREET_NAME"] = customerData["STREET_NAME"] ?? '';
+    serviceAgreementMap["MAIN_ROAD"] = customerData["MAIN_ROAD"] ?? '';
+    serviceAgreementMap["LAND_MARK"] = customerData["LAND_MARK"] ?? '';
+    serviceAgreementMap["BUILDING_NAME"] = customerData["BUILDING_NAME"] ?? '';
+    serviceAgreementMap["BUILDING_NUMBER"] = customerData["BUILDING_NUMBER"] ?? '';
+    serviceAgreementMap["BUILDING_ID"] = customerData["BUILDING_ID"] ?? '';
+    serviceAgreementMap["SECTION"] = customerData["SECTION"] ?? '';
+    serviceAgreementMap["REQUIRED_BOTTLES"] = customerData["REQUIRED_BOTTLES"] ?? '';
+    serviceAgreementMap["FLOOR"] = customerData["FLOOR"] ?? '';
+    serviceAgreementMap["ROOM_NUMBER"] = customerData["ROOM_NUMBER"] ?? '';
+    serviceAgreementMap["REMARKS"] = customerData["REMARKS"] ?? '';
+    serviceAgreementMap["DELIVERY_DAY"] = customerData["DELIVERY_DAY"] ?? '';
+    serviceAgreementMap["LOCATION"] = customerData["LOCATION"] ?? '';
+    serviceAgreementMap["CUSTOMER_PRICE"] = customerData["CUSTOMER_PRICE"] ?? '';
+    serviceAgreementMap["LATITUDE"] = customerData["LATITUDE"] ?? '';
+    serviceAgreementMap["LONGITUDE"] = customerData["LONGITUDE"] ?? '';
+    serviceAgreementMap["BUILDING_LOCATION"] = customerData["BUILDING_LOCATION"] ?? '';
+    serviceAgreementMap["CUSTOMER_CATEGORY"] = customerData["CUSTOMER_CATEGORY"] ?? '';
+    serviceAgreementMap["SERVICE_REQUESTID"] = serviceRequestId;
+    serviceAgreementMap["AGREEMENT_TYPE"] = 'RETURN';
+    serviceAgreementMap["AGREEMENT_ID"] = 'Rt$customerId';
+
+    if (customerData.containsKey("ORDERED_PRODUCTS")) {
+      serviceAgreementMap["ORDERED_PRODUCTS"] = customerData["ORDERED_PRODUCTS"] ?? {};
+    }
+    if (customerData.containsKey("FIVE_GALLON_BOTTLE")) {
+      serviceAgreementMap["FIVE_GALLON_BOTTLE"] = customerData["FIVE_GALLON_BOTTLE"] ?? {};
+    }
+    if (customerData.containsKey("PRODUCTS")) {
+      serviceAgreementMap["PRODUCTS"] = customerData["PRODUCTS"] ?? {};
+    }
+
+    print('customerId is snackbar $customerId');
+    try {
+      await db.collection("SERVICE_AGREEMENTS").doc('Rt$customerId').set(serviceAgreementMap, SetOptions(merge: true));
+      // ScaffoldMessenger.of(context).showSnackBar(
+      //   SnackBar(content: Text("Return agreement added successfully for customer ID: $customerId")),
+      // );
+    } catch (e) {
+      print("Error adding return agreement: $e");
+      // ScaffoldMessenger.of(context).showSnackBar(
+      //   SnackBar(content: Text("Failed to add return agreement. Please try again.")),
+      // );
+    }
+
+
+  }
   Future<void> standByServiceRequest(String requestId) async {
     await db.collection('SERVICE_REQUEST').doc(requestId).update({
       'REQUEST_STATUS': 'STAND_BY',
@@ -774,6 +948,32 @@ class Servicerequestcontrollers extends ChangeNotifier {
     _completedRequests.removeWhere((r) => r.serviceRequestId == requestId);
     _completedRequestsCount = _completedRequests.length;
 
+    notifyListeners();
+  }
+  bool isAccessoryGeneratedServiceRequest = false;
+
+  void notifyAgreementPdfServiceRequest(bool value) {
+    isAccessoryGeneratedServiceRequest = value;
+    notifyListeners();
+  }
+  void updateAgreementGeneratedStatusSR(List<ProductModel> accessoriesList) {
+    bool hasSelectedAccessory = accessoriesList.any((product) => product.isSelected);
+    notifyAgreementPdfServiceRequest(hasSelectedAccessory);
+  }
+  int _selectedIndexforinvoiceSR =
+  1; // Initialize with -1 to indicate no selection
+
+  int get selectedIndexforinvoiceSR => _selectedIndexforinvoiceSR;
+
+  void updateIndexforinvoiceSR(int index) {
+    _selectedIndexforinvoiceSR = index;
+    notifyListeners();
+  }
+  bool _isGeneratePdf = false;
+
+  bool get isGeneratePdf => _isGeneratePdf;
+  void isLoadingPdf(bool val) {
+    _isGeneratePdf = val;
     notifyListeners();
   }
 
@@ -2839,6 +3039,47 @@ class Servicerequestcontrollers extends ChangeNotifier {
     _isLoading = false;
     notifyListeners();
   }
+  int saleCount = 0;
+  int facilityCount = 0;
+  Future<void> getFiveGallonCounts(String customerId) async {
+    print("fivegalloncounts");
+    if (customerId.trim().isEmpty) {
+      print("Error: customerId is empty");
+
+      saleCount = 0;
+      facilityCount = 0;
+      notifyListeners(); // <-- notify UI of changes
+      return;
+    }
+
+    try {
+      DocumentSnapshot snapshot = await FirebaseFirestore.instance
+          .collection('CUSTOMERS')
+          .doc(customerId)
+          .get();
+
+      if (!snapshot.exists) {
+        throw Exception("Customer not found");
+      }
+
+      Map<String, dynamic> data = snapshot.data() as Map<String, dynamic>;
+      Map<String, dynamic> bottleData = data['FIVE_GALLON_BOTTLE'] ?? {};
+
+      saleCount = bottleData['DEPOSIT'] ?? 0;
+      facilityCount = bottleData['FACILITY'] ?? 0;
+
+      print("Sale Count: $saleCount");
+      print("Facility Count: $facilityCount");
+
+      notifyListeners(); // ✅ THIS IS REQUIRED
+
+    } catch (e) {
+      print("Error: $e");
+      saleCount = 0;
+      facilityCount = 0;
+      notifyListeners(); // ✅ Also notify on error
+    }
+  }
 
 
   void searchServiceReports() {
@@ -3079,6 +3320,9 @@ class Servicerequestcontrollers extends ChangeNotifier {
       return sum + amount;
     });
   }
+
+
+
 
 
 }

@@ -1926,7 +1926,8 @@ class _PhoneordersForAssignedtabsState extends State<PhoneordersForAssignedtabs>
                                                       ],
                                                     ),
                                                   );
-                                                } else if (tValue.pendingTaskList.isEmpty) {
+                                                }
+                                                else if (tValue.pendingTaskList.isEmpty) {
                                                   return Container(
                                                     height: height / 2,
                                                     width: width,
