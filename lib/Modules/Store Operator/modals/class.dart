@@ -90,6 +90,7 @@ class StockTransferClass {
   String? approvedUserType;
   int? unloadedFiveGallonBottle;
   int? unloadedEmptyFiveGallonBottle;
+  int? saleProductQuantity;
 
   StockTransferClass({
     this.transferToRouteNumber,
@@ -116,6 +117,7 @@ class StockTransferClass {
     this.approvedUserType,
     this.unloadedFiveGallonBottle,
     this.unloadedEmptyFiveGallonBottle,
+     this.saleProductQuantity,
   });
 }
 

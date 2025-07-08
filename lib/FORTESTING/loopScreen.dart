@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/FORTESTING/ProviderForTest/TestProvider.dart';
 
 import '../Modules/Admin(web)/controllers/admin_controllers.dart';
 import 'loopCustomers.dart';
@@ -724,23 +725,27 @@ class _LoopScreenState extends State<LoopScreen> {
             ),
           ),
           SizedBox(height: 20,),
-          Center(
-            child: ElevatedButton(
-              style: const ButtonStyle(
-                  backgroundColor:WidgetStatePropertyAll(Color(0xff2BC500))
-              ),
-              onPressed: (){
-                // importCustomerData(context);
-                // loopProductImage();
-                // loopToChangeDeliveryDay();
-                // deleteExcelCustomers();
-                resetAllStockValues();
-                // updateStocksWithBottleIds();
-              },
-              child: const Text('Import customer Data',style: TextStyle(
-                  color: Colors.white,fontWeight: FontWeight.w600,fontSize: 15
-              ),),
-            ),
+          Consumer<ForTestProvider>(
+            builder: (context15,testPro,child) {
+              return Center(
+                child: ElevatedButton(
+                  style: const ButtonStyle(
+                      backgroundColor:WidgetStatePropertyAll(Color(0xff2BC500))
+                  ),
+                  onPressed: (){
+                    testPro.importCustomerData(context);
+                    // loopProductImage();
+                    // loopToChangeDeliveryDay();
+                    // deleteExcelCustomers();
+                    // resetAllStockValues();
+                    // updateStocksWithBottleIds();
+                  },
+                  child: const Text('Import customer Data',style: TextStyle(
+                      color: Colors.white,fontWeight: FontWeight.w600,fontSize: 15
+                  ),),
+                ),
+              );
+            }
           ),
 
         ],

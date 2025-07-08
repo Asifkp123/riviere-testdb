@@ -3066,7 +3066,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         map["CUSTOMER_CATEGORY_LOWERCASE"] ?? '',
         id,
       ];
-      map["SEARCHABLE_FIELD"] = _generateTrigrams(map["CUSTOMER_NAME_LOWERCASE"], map["CUSTOMER_PHONE"], map["BUILDING_NAME"].toLowerCase(),
+      map["SEARCHABLE_FIELD"] = generateTrigrams(map["CUSTOMER_NAME_LOWERCASE"], map["CUSTOMER_PHONE"], map["BUILDING_NAME"].toLowerCase(),
 
           map["MAIN_ROAD"].toLowerCase(),whatsappNumbers[0], map["STREET_NAME_LOWERCASE"],map["REGION"],map["LOCATION"],
         map["EMAIL_ID_LOWERCASE"],
@@ -3430,7 +3430,7 @@ print("hrere reached1");
 //     }
 //     return trigrams;
 //   }
-  List<String> _generateTrigrams(String name, String phone,String buildingName,String mainRoad,String whatsappNumber,
+  List<String> generateTrigrams(String name, String phone,String buildingName,String mainRoad,String whatsappNumber,
      String StreetName,String region,String locationName,String email) {
     List<String> keywords = [];
 
