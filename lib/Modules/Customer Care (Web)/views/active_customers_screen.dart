@@ -1071,7 +1071,8 @@ class ActiveCustomersScreen extends StatelessWidget {
                         : "";
 
                     final List<String> rowData = [
-                      (index + 1).toString(),
+                      // (index + 1).toString(),
+                      customer.slNO.toString(),
                       customer.region,
                       customer.routeNumber,
                       customer.customerName,

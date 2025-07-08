@@ -6617,6 +6617,7 @@ class AdminProvider with ChangeNotifier {
           final data = doc.data() as Map<String, dynamic>;
 
           _customersList.add(CustomerDetails(
+              slNO:0,
               customerId: doc.id,
               customerName: data['CUSTOMER_NAME']?.toString() ?? '',
               region: data['REGION']?.toString() ?? '',
@@ -6926,6 +6927,8 @@ class AdminProvider with ChangeNotifier {
       if (index != -1) {
         final oldCustomer = _customersList[index];
         _customersList[index] = CustomerDetails(
+            slNO:0,
+
             customerId: customerId,
             customerName: customerName,
             region: oldCustomer.region,
