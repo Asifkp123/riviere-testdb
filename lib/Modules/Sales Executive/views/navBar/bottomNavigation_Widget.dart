@@ -297,6 +297,7 @@ class BottomNavigation extends StatelessWidget {
 
                           break;
                           case 1:
+                            saleExHomePro.fetchCreditAmount();
                             saleExHomePro.notifyDateCt();
                             saleExHomePro.toggleDashBoardContainerVisibility(false);
                             mainPro.updateString("Dashboard");

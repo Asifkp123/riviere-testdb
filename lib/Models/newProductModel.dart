@@ -63,6 +63,10 @@ class NewProduct {
       'PRODUCT_PRICE': productPrices.map((key, value) => MapEntry(key, value.toMap())),
     };
   }
+  @override
+  String toString() {
+    return 'NewProduct{productId: $productId, productName: $productName, productCategoryName: $productCategoryName, productCategoryId: $productCategoryId, productImage: $productImage, productDescription: $productDescription, addedBy: $addedBy, addedByName: $addedByName, addedTime: $addedTime, productPrices: $productPrices}';
+  }
 }
 
 // Model class for region-based product pricing

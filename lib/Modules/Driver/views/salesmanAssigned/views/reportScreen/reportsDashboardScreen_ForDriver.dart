@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
+import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Modules/Driver/views/salesmanAssigned/views/reportScreen/widgets/companyAdjustment.dart';
 import 'package:riviere/Modules/Driver/views/salesmanAssigned/views/reportScreen/widgets/penaltyScreen.dart';
 import 'package:riviere/Modules/Driver/views/salesmanAssigned/views/reportScreen/widgets/saleByOfflineCouponScreen.dart';
@@ -24,6 +25,7 @@ import '../../../../../Salesman/controllers/saleReportScreenController.dart';
 import '../../../../../Salesman/views/salesReportScreen.dart/corporateCustomersScreen.dart';
 import '../../../../../Salesman/views/salesReportScreen.dart/penaltyScreen.dart';
 import '../../../../../Salesman/views/salesReportScreen.dart/salesByCardScreen.dart';
+import '../../../../Provider/Driver_provider.dart';
 import '../../../../Provider/saleReportScreenController_Driver.dart';
 
 class ReportDashboardScreenForDriver extends StatelessWidget {
@@ -36,6 +38,39 @@ class ReportDashboardScreenForDriver extends StatelessWidget {
     var width = MediaQuery.of(context).size.width;
     return Column(
       children: [
+        Container(
+          height: height / 18.3,
+          width: width / 1.1,
+          color: Colors.red.withOpacity(0.18),
+          alignment: Alignment.center,
+          child: Consumer<DriverProvider>(
+            builder: (context22, reportPro, child) {
+              return RichText(
+                text: TextSpan(
+                  children: [
+                    TextSpan(
+                      text: 'Total Credit Payable: ',
+                      style: TextStyle(
+                        fontSize: font15,
+                        fontWeight: wt400,
+                        color: Colors.black,
+                      ),
+                    ),
+                    TextSpan(
+                      text: '${amountFormat(reportPro.totalCreditAmount)} AED',
+                      style: TextStyle(
+                          fontSize: font16,
+                          fontWeight: wt700,
+                          color: Colors.red
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            },
+          ),
+        ),
+        sizedBoxHT10,
         Consumer<SaleReportScreenProvider>(
             builder: (context22,reportPro,child) {
             return Row(

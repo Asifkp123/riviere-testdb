@@ -104,7 +104,6 @@ class DailyfinalclosingscreenForRoute extends StatelessWidget {
 
                             try {
                               List<String> allTransferIds = value.getAllTransferIdsForRoute().cast<String>();
-                              // Call the function to update status
                               print("Transfer IDs to update: ${allTransferIds.length}");
                               for (String id in allTransferIds) {
                                 print("ID: $id");

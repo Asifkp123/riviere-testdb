@@ -2,6 +2,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
+import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Salesman/views/salesReportScreen.dart/penaltyScreen.dart';
 import 'package:riviere/Modules/Salesman/views/salesReportScreen.dart/saleByOfflineCouponScreen.dart';
@@ -36,6 +37,39 @@ class salesReport_dashboardScreen extends StatelessWidget {
 
     return Column(
       children: [
+        Container(
+          height: height / 18.3,
+          width: width / 1.1,
+          color: Colors.red.withOpacity(0.18),
+          alignment: Alignment.center,
+          child: Consumer<SalesManProvider>(
+            builder: (context22, reportPro, child) {
+              return RichText(
+                text: TextSpan(
+                  children: [
+                    TextSpan(
+                      text: 'Total Credit Payable: ',
+                      style: TextStyle(
+                        fontSize: font15,
+                        fontWeight: wt400,
+                        color: Colors.black,
+                      ),
+                    ),
+                    TextSpan(
+                      text: '${amountFormat(reportPro.totalCreditAmount)} AED',
+                      style: TextStyle(
+                          fontSize: font16,
+                          fontWeight: wt700,
+                          color: Colors.red
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            },
+          ),
+        ),
+        sizedBoxHT10,
         fromWhere != "SALES_MANAGER" ?
         Padding(
           padding: const EdgeInsets.symmetric(horizontal:15),

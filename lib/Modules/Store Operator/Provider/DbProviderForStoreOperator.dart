@@ -4507,6 +4507,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
   int lostAgreementCount = 0;
   int balance = 0;
   bool isLoadingDailyClosingRoute = false;
+  List<ProductSummary> dailyProductSummaryList = [];
 
   Future<void> fetchDailyFinalClosingCounts({required String routeNumber,}) async {
     isLoadingDailyClosingRoute = true;
@@ -4531,21 +4532,21 @@ class DbProviderForStoreOperator with ChangeNotifier {
     int cancelAgreement = 0;
     int lostAgreement = 0;
 
-    print('===== DEBUG VALUES =====');
-    print('loaded = $loaded');
-    print('empty = $empty');
-    print('emptybottle = $emptybottle');
-    print('damaged = $damaged');
-    print('shortage = $shortage');
-    print('excess = $excess');
-    print('sales = $sales');
-    print('newAgreement = $newAgreement');
-    print('extraAgreement = $extraAgreement');
-    print('returnAgreement = $returnAgreement');
-    print('cancelAgreement = $cancelAgreement');
-    print('lostAgreement = $lostAgreement');
-    print('balance = $balance');
-    print('=========================');
+    // print('===== DEBUG VALUES =====');
+    // print('loaded = $loaded');
+    // print('empty = $empty');
+    // print('emptybottle = $emptybottle');
+    // print('damaged = $damaged');
+    // print('shortage = $shortage');
+    // print('excess = $excess');
+    // print('sales = $sales');
+    // print('newAgreement = $newAgreement');
+    // print('extraAgreement = $extraAgreement');
+    // print('returnAgreement = $returnAgreement');
+    // print('cancelAgreement = $cancelAgreement');
+    // print('lostAgreement = $lostAgreement');
+    // print('balance = $balance');
+    // print('=========================');
 
 
     /// for storeOperator manager add time ......
@@ -4610,12 +4611,23 @@ class DbProviderForStoreOperator with ChangeNotifier {
       final filled = int.tryParse(data['FILLED_FIVE_GALLON_BOTTLE'].toString()) ?? 0;
       final status = data['TYPE']?.toString() ?? '';
 
+      int otherProductsCount = 0;
+      if (data['OTHER_PRODUCTS'] != null) {
+        final otherProducts = data['OTHER_PRODUCTS'] as List<dynamic>;
+        for (var product in otherProducts) {
+          final quantity = int.tryParse(product['quantity'].toString()) ?? 0;
+          otherProductsCount += quantity;
+        }
+      }
+
+      final totalCount = filled + otherProductsCount;
+
       if (status == 'Shortage') {
-        shortage += filled;
+        shortage += totalCount;
       }
 
       if (status == 'Excess') {
-        excess += filled;
+        excess += totalCount;
       }
     }
 
@@ -4701,6 +4713,70 @@ class DbProviderForStoreOperator with ChangeNotifier {
     isLoadingDailyClosingRoute = false;
     notifyListeners();
   }
+  Future<void> fetchDailyFinalProductsDetails({required String routeNumber, required String regionId,}) async {
+
+    print("Regeionid for closing report"+regionId);
+    print("route"+routeNumber);
+    dailyProductSummaryList.clear();
+
+    final now = DateTime.now();
+    final startOfDay = DateTime(now.year, now.month, now.day);
+    final endOfDay = DateTime(now.year, now.month, now.day, 23, 59, 59);
+
+    Map<String, int> productLoadedCountMap = {};
+    Map<String, int> productUnloadedCountMap = {};
+
+    final snapshot = await FirebaseFirestore.instance
+        .collection('STOCK_TRANSFER')
+        .where('ROUTE_NUMBER', isEqualTo: routeNumber)
+        .where('REGION_ID', isEqualTo: regionId)
+        .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+        .where('ADDED_DATE', isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
+        .get();
+
+    for (var doc in snapshot.docs) {
+      final data = doc.data();
+
+      if (data.containsKey('OTHER_PRODUCTS')) {
+        final List<dynamic> products = data['OTHER_PRODUCTS'];
+
+        for (var item in products) {
+          final productName = item['productName']?.toString().trim().toUpperCase() ?? 'UNKNOWN';
+          final transferType = item['transferType']?.toString().trim().toUpperCase() ?? '';
+          final quantityStr = item['quantity']?.toString() ?? '0';
+          final quantity = int.tryParse(quantityStr) ?? 0;
+
+          if (quantity == 0) {
+            debugPrint("Invalid or zero quantity: $quantityStr for product $productName");
+          }
+
+          if (transferType == 'LOADED') {
+            productLoadedCountMap[productName] =
+                (productLoadedCountMap[productName] ?? 0) + quantity;
+          } else if (transferType == 'UNLOADED') {
+            productUnloadedCountMap[productName] =
+                (productUnloadedCountMap[productName] ?? 0) + quantity;
+          }
+        }
+      }
+    }
+
+    final allProductNames = {
+      ...productLoadedCountMap.keys,
+      ...productUnloadedCountMap.keys,
+    };
+
+    for (var name in allProductNames) {
+      final loaded = productLoadedCountMap[name] ?? 0;
+      final unloaded = productUnloadedCountMap[name] ?? 0;
+      dailyProductSummaryList.add(
+        ProductSummary(name: name, loaded: loaded, unloaded: unloaded),
+      );
+    }
+
+    notifyListeners();
+  }
+
 
   Future<void> fetchDailyFinalClosingCountsExecutive({required String executive,required String routeNumber,}) async {
     isLoadingDailyClosingRoute = true;
@@ -4835,7 +4911,6 @@ class DbProviderForStoreOperator with ChangeNotifier {
     isLoadingDailyClosingRoute = false;
     notifyListeners();
   }
-
   Future<void> fetchDailyFinalProductsDetailsExecutive({required String executive, required String regionId,}) async {
     dailyProductSummaryList.clear();
 
@@ -4898,71 +4973,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
   }
 
 
-  List<ProductSummary> dailyProductSummaryList = [];
 
-  Future<void> fetchDailyFinalProductsDetails({required String routeNumber, required String regionId,}) async {
-
-    print("Regeionid"+regionId);
-    print("route"+routeNumber);
-    dailyProductSummaryList.clear();
-
-    final now = DateTime.now();
-    final startOfDay = DateTime(now.year, now.month, now.day);
-    final endOfDay = DateTime(now.year, now.month, now.day, 23, 59, 59);
-
-    Map<String, int> productLoadedCountMap = {};
-    Map<String, int> productUnloadedCountMap = {};
-
-    final snapshot = await FirebaseFirestore.instance
-        .collection('STOCK_TRANSFER')
-        .where('ROUTE_NUMBER', isEqualTo: routeNumber)
-        .where('REGION_ID', isEqualTo: regionId)
-        .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
-        .where('ADDED_DATE', isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
-        .get();
-
-    for (var doc in snapshot.docs) {
-      final data = doc.data();
-
-      if (data.containsKey('OTHER_PRODUCTS')) {
-        final List<dynamic> products = data['OTHER_PRODUCTS'];
-
-        for (var item in products) {
-          final productName = item['productName']?.toString().trim().toUpperCase() ?? 'UNKNOWN';
-          final transferType = item['transferType']?.toString().trim().toUpperCase() ?? '';
-          final quantityStr = item['quantity']?.toString() ?? '0';
-          final quantity = int.tryParse(quantityStr) ?? 0;
-
-          if (quantity == 0) {
-            debugPrint("Invalid or zero quantity: $quantityStr for product $productName");
-          }
-
-          if (transferType == 'LOADED') {
-            productLoadedCountMap[productName] =
-                (productLoadedCountMap[productName] ?? 0) + quantity;
-          } else if (transferType == 'UNLOADED') {
-            productUnloadedCountMap[productName] =
-                (productUnloadedCountMap[productName] ?? 0) + quantity;
-          }
-        }
-      }
-    }
-
-    final allProductNames = {
-      ...productLoadedCountMap.keys,
-      ...productUnloadedCountMap.keys,
-    };
-
-    for (var name in allProductNames) {
-      final loaded = productLoadedCountMap[name] ?? 0;
-      final unloaded = productUnloadedCountMap[name] ?? 0;
-      dailyProductSummaryList.add(
-        ProductSummary(name: name, loaded: loaded, unloaded: unloaded),
-      );
-    }
-
-    notifyListeners();
-  }
 
 
   DriverStock? _currentDriverStock;
@@ -5214,12 +5225,12 @@ class DbProviderForStoreOperator with ChangeNotifier {
         String existingDocId = existingEntries.docs.first.id;
 
         await db.collection("DAILY_CLOSING").doc(existingDocId).update({
-          "APPROVED_BY_REGION_ID": operatorRegionId,
-          "APPROVED_BY_REGION": operatorRegion,
-          "APPROVED_BY_ID": operatorId,
-          "APPROVED_BY_NAME": operatorName,
-          "APPROVED_BY_PHONE": operatorPhone,
-          "APPROVED_BY_DATE": Timestamp.now(),
+          "CLOSED_BY_REGION_ID": operatorRegionId,
+          "CLOSED_BY_REGION": operatorRegion,
+          "CLOSED_BY_ID": operatorId,
+          "CLOSED_BY_NAME": operatorName,
+          "CLOSED_BY_PHONE": operatorPhone,
+          "CLOSED_BY_DATE": Timestamp.now(),
           "STATUS": "Closed",
         });
 
@@ -5309,12 +5320,12 @@ class DbProviderForStoreOperator with ChangeNotifier {
         String existingDocId = existingEntries.docs.first.id;
 
         await db.collection("DAILY_CLOSING").doc(existingDocId).update({
-          "APPROVED_BY_REGION_ID": operatorRegionId,
-          "APPROVED_BY_REGION": operatorRegion,
-          "APPROVED_BY_ID": operatorId,
-          "APPROVED_BY_PHONE": operatorPhone,
-          "APPROVED_BY_NAME": operatorName,
-          "APPROVED_DATE": Timestamp.now(),
+          "CLOSED_REGION_ID": operatorRegionId,
+          "CLOSED_REGION": operatorRegion,
+          "CLOSED_ID": operatorId,
+          "CLOSED_PHONE": operatorPhone,
+          "CLOSED_BY_NAME": operatorName,
+          "CLOSED_DATE": Timestamp.now(),
           "STATUS": "Closed",
         });
 

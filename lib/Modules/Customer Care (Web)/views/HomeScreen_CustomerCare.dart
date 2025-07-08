@@ -274,6 +274,7 @@ class HomeScreen_CustomerCare extends StatelessWidget {
                                           carePro.fetchActivityRegions();
                                           carePro.fetchInitalActivities("TICKET");
                                           carePro.fetchTicketCounts();
+                                          carePro.fetchAllActivitiesTicketRaisedCount();
                                           callNext(const ActivitiesCustomTabCareWeb(), context);
                                         },
                                         child: Container(

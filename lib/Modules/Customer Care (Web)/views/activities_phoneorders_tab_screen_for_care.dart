@@ -89,7 +89,7 @@ class ActivitiesPhoneordersTabScreenForCare extends StatelessWidget {
                               children: [
                                 Text_Widget(text: "Delivered Orders", fontSize: width / 138, fontweight: FontWeight.w500),
                                 sizedBoxHT5,
-                                Text_Widget(text: deliveredCount.toString(), fontSize: width / 98, fontweight: FontWeight.w700, color: blue3F9D),
+                                Text_Widget(text: value.phoneOrders_DeliveredCount.toString(), fontSize: width / 98, fontweight: FontWeight.w700, color: blue3F9D),
                               ],
                             ),
                           ),
@@ -107,7 +107,7 @@ class ActivitiesPhoneordersTabScreenForCare extends StatelessWidget {
                               children: [
                                 Text_Widget(text: "Pending Orders", fontSize: width / 138, fontweight: FontWeight.w500),
                                 sizedBoxHT5,
-                                  Text_Widget(text: pendingCount.toString(), fontSize: width / 98, fontweight: FontWeight.w700, color: blue3F9D),
+                                  Text_Widget(text: value.phoneOrders_PendingCount.toString(), fontSize: width / 98, fontweight: FontWeight.w700, color: blue3F9D),
                               ],
                             ),
                           ),
@@ -125,7 +125,7 @@ class ActivitiesPhoneordersTabScreenForCare extends StatelessWidget {
                               children: [
                                 Text_Widget(text: "Cancelled Orders", fontSize: width / 138, fontweight: FontWeight.w500),
                                 sizedBoxHT5,
-                                Text_Widget(text: cancelledCount.toString(), fontSize: width / 98, fontweight: FontWeight.w700, color: blue3F9D),
+                                Text_Widget(text: value.phoneOrders_CancelledCount.toString(), fontSize: width / 98, fontweight: FontWeight.w700, color: blue3F9D),
                               ],
                             ),
                           ),

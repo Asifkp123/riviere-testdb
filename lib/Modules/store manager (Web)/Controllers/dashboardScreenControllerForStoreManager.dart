@@ -480,9 +480,11 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
   int returnAgreementCount = 0;
   int lostAgreementCount = 0;
   int balance = 0;
-
+  bool isLoadingDailyClosingRoute = false;
 
   Future<void> fetchDailyFinalClosingCountsStoreManager({required String routeNumber,}) async {
+    isLoadingDailyClosingRoute = true;
+    notifyListeners();
     SharedPreferences prefs = await SharedPreferences.getInstance();
     String? StoreManagerRegionId = prefs.getString('staffRegionId');
     print("Starting update for route: $routeNumber, region: $StoreManagerRegionId");
@@ -580,13 +582,23 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
       final data = doc.data();
       final filled = int.tryParse(data['FILLED_FIVE_GALLON_BOTTLE'].toString()) ?? 0;
       final status = data['TYPE']?.toString() ?? '';
+      int otherProductsCount = 0;
+      if (data['OTHER_PRODUCTS'] != null) {
+        final otherProducts = data['OTHER_PRODUCTS'] as List<dynamic>;
+        for (var product in otherProducts) {
+          final quantity = int.tryParse(product['quantity'].toString()) ?? 0;
+          otherProductsCount += quantity;
+        }
+      }
+
+      final totalCount = filled + otherProductsCount;
 
       if (status == 'Shortage') {
-        shortage += filled;
+        shortage += totalCount;
       }
 
       if (status == 'Excess') {
-        excess += filled;
+        excess += totalCount;
       }
     }
 
@@ -669,6 +681,8 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
     print("Total add: $excessCount");
     print("Total sales: $totalSalesCount");
 
+
+    isLoadingDailyClosingRoute = false;
     notifyListeners();
   }
 

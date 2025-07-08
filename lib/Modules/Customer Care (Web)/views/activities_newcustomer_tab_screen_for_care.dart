@@ -90,7 +90,7 @@ class ActivitiesNewcustomerTabScreenForCare extends StatelessWidget {
                                   fontweight: FontWeight.w500),
                               sizedBoxHT5,
                               Text_Widget(
-                                  text: activeCustomerCount.toString(),
+                                  text: value.newCustomer_ActiveCount.toString(),
                                   fontSize: width / 98,
                                   fontweight: FontWeight.w700,
                                   color: blue3F9D),
@@ -117,7 +117,7 @@ class ActivitiesNewcustomerTabScreenForCare extends StatelessWidget {
                                   fontweight: FontWeight.w500),
                               sizedBoxHT5,
                               Text_Widget(
-                                  text: pendingCount.toString(),
+                                  text: value.newCustomer_PendingCount.toString(),
                                   fontSize: width / 98,
                                   fontweight: FontWeight.w700,
                                   color: blue3F9D),
