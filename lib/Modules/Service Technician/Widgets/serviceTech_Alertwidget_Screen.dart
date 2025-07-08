@@ -655,36 +655,42 @@ String userPhoto, ServiceRequestSalesMan request,String from
                         ),
                         sizedBoxWT8,
 
-                        InkWell(
-                          onTap: (){
-                            print(from+"dsssssssssssss");
-                            Navigator.of(context).pop();
-                            from=='Standby'?
-                            callNextReplacement(ServiceAgreementForPhoneOrder(addedByPhone: userPhone,addedById: userId,addedByName: userName,requestId:request.serviceRequestId,from: 'Standby',request: request,), context):
+                        Consumer<Servicerequestcontrollers>(
+                            builder: (context,val,child) {
+                            return InkWell(
+                              onTap: (){
+                                print(from+"dsssssssssssss");
+                                val.getFiveGallonCounts(request.customerId);
+                                Navigator.of(context).pop();
+                                from=='Standby'?
 
-                            callNextReplacement(ServiceDetailsScreen2(userId: userId,
-                              userName: userName,
-                              userPhone: userPhone,
-                              userRouteNumber: userRouteNumber,
-                              userRegionId: userRegionId,
-                              userRegion: userRegion,
-                              userDesignation: userDesignation,userPhoto: userPhoto,request:request,from:from), context);
-                          },
-                          child: Container(
-                            width: width/2.55,
-                            padding: const EdgeInsets.symmetric(vertical: 10),
-                            decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(50),
-                                color: blue2C3F
-                            ),
-                            child: Center(
-                              child: Text_Widget(
-                                text: 'Confirm',
-                                fontSize: font14,
-                                color: whiteFFFF,
-                                fontweight: wt600,),
-                            ),
-                          ),
+                                callNextReplacement(ServiceAgreementForPhoneOrder(addedByPhone: userPhone,addedById: userId,addedByName: userName,requestId:request.serviceRequestId,from: 'Standby',request: request,), context):
+
+                                callNextReplacement(ServiceDetailsScreen2(userId: userId,
+                                  userName: userName,
+                                  userPhone: userPhone,
+                                  userRouteNumber: userRouteNumber,
+                                  userRegionId: userRegionId,
+                                  userRegion: userRegion,
+                                  userDesignation: userDesignation,userPhoto: userPhoto,request:request,from:from), context);
+                              },
+                              child: Container(
+                                width: width/2.55,
+                                padding: const EdgeInsets.symmetric(vertical: 10),
+                                decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(50),
+                                    color: blue2C3F
+                                ),
+                                child: Center(
+                                  child: Text_Widget(
+                                    text: 'Confirm',
+                                    fontSize: font14,
+                                    color: whiteFFFF,
+                                    fontweight: wt600,),
+                                ),
+                              ),
+                            );
+                          }
                         ),
                       ],
                     ),

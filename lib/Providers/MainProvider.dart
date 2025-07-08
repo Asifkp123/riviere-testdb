@@ -2788,7 +2788,11 @@ class MainProvider with ChangeNotifier {
           mainroad:productData['MAIN_ROAD'] ?? '',
           salesmanName:productData['ADDED_BY_NAME'] ?? '',
           salesexeutiveName:productData['ADDED_BY_NAME'] ?? '',
+          region:productData['REGION'] ?? '' ,
+          customerPrice: (productData['CUSTOMER_PRICE'] as double?) ?? 0.0,
+          deliveryDay: productData['DELIVERY_DAY'] ?? "",
           charges: chargesList,
+
 
         );
 
