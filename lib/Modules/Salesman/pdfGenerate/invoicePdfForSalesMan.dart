@@ -2459,13 +2459,13 @@ class ServiceAgreementsPdfExportInDb {
     // Add table headers
     tableData.add(["ITEM", "SALE TYPE", "PRICE", "QTY", "TOTAL"]);
     // Add sales items
-    if (summaryData.dsrBottles > 0) {
+    if (summaryData.filledfivegallonbottle > 0) {
       tableData.add([
         'Water',
         'Sale',
         customerData.customerPrice.toStringAsFixed(2),
-        summaryData.dsrBottles.toString(),
-        (customerData.customerPrice *summaryData.dsrBottles).toStringAsFixed(2)
+        summaryData.filledfivegallonbottle.toString(),
+        (customerData.customerPrice *summaryData.filledfivegallonbottle).toStringAsFixed(2)
       ]);
     }
     // Add five gallon deposit items

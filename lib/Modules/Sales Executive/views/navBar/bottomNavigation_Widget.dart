@@ -29,7 +29,7 @@ class BottomNavigation extends StatelessWidget {
     SalesExecutiveHomeScreenProvider salesExHomePro = Provider.of<SalesExecutiveHomeScreenProvider>(context);
     final List<Widget> pages = [
       HomeScreenForSalesExecutive(userId:userId,userName: userName,userPhone: userPhone,region: region,regionId: regionId,),
-      ReportScreen(userId:userId, fromWhere: 'SALES_EXECUTIVE',),
+      ReportScreen(userId:userId, fromWhere: 'SALES_EXECUTIVE', regionId: regionId,),
       CustomersScreen(userId:userId,userName: userName,userPhone: userPhone,region: region,regionId: regionId),
       StockTransferScreen(addedByName: userName,addedById: userId,addedByPhone: userPhone,region: region,regionId: regionId),
       VehicleStatusScreen(userId:userId,region: region,regionId: regionId),
@@ -297,12 +297,15 @@ class BottomNavigation extends StatelessWidget {
 
                           break;
                           case 1:
+                            saleExHomePro.fetchCreditAmount();
                             saleExHomePro.notifyDateCt();
                             saleExHomePro.toggleDashBoardContainerVisibility(false);
                             mainPro.updateString("Dashboard");
                             DateTime day=DateTime.now();
                             DateTime firstDate = DateTime(day.year, day.month, day.day);
                             DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                            saleExPro.checkAccountStatus(userId,firstDate,endDate);
+                            saleExPro.fetchDailyClosingStatus(regionID: regionId, id: userId, startOfDay: firstDate, endOfDay: endDate,);
                             salesExHomePro.datePickerDashBoardController.text=DateFormat('dd-MM-yyyy').format(day);
                             saleExPro.fetchSalesReportForSalesExecutive(userId,firstDate,endDate);
                           break;
@@ -316,7 +319,11 @@ class BottomNavigation extends StatelessWidget {
                           break;
                           case 4:
                           saleExPro.getDamageData();
-                          saleExPro. fetchVehicleStatus(userId);
+                          DateTime day=DateTime.now();
+                          DateTime firstDate = DateTime(day.year, day.month, day.day);
+                          DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                          saleExPro.fetchDailyClosingStatus(regionID: regionId, id: userId, startOfDay: firstDate, endOfDay: endDate,);
+                          saleExPro.fetchVehicleStatus(userId);
                           saleExPro.fetchUnderExecutives();
                           break;
                         default:

@@ -69,8 +69,6 @@ class TransferForSalesExecutives extends StatelessWidget {
                 child: Column(children: [
                   sizedBoxHT5,
 
-
-
                   //Route DropDown
                   sizedBoxHT8,
                RouteSelectionWidget(width: width),
