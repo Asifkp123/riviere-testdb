@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/widgets.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:intl/intl.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class SalesExecutiveHomeScreenProvider with ChangeNotifier {
   final FirebaseFirestore db = FirebaseFirestore.instance;
@@ -842,7 +843,43 @@ notifyDateCt(){
 
 
 
+  /// fetch credit Amount..........
+  double totalCreditAmount = 0.0;
+  bool isLoadingCreditAmount = false;
 
+
+  Future<void> fetchCreditAmount() async {
+    isLoadingCreditAmount = true;
+    notifyListeners();
+
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    String? regionId = prefs.getString('regionId');
+    String? staffId = prefs.getString('userId');
+
+    totalCreditAmount = 0.0;
+
+    try {
+      final creditSnapshot = await db
+          .collection('CASHIER_SETTLEMENT')
+          .where('REGION_ID', isEqualTo: regionId)
+          .where('STAFF_ID', isEqualTo: staffId)
+          .get();
+
+      for (var doc in creditSnapshot.docs) {
+        final data = doc.data();
+        final pendingAmount = double.tryParse(data['PENDING_AMOUNT'].toString()) ?? 0.0;
+        totalCreditAmount += pendingAmount;
+      }
+
+      print("Total Credit Amount: $totalCreditAmount");
+
+    } catch (e) {
+      print("Error fetching credit amount: $e");
+    }
+
+    isLoadingCreditAmount = false;
+    notifyListeners();
+  }
 
 
 }

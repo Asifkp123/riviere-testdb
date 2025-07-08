@@ -35,6 +35,40 @@ class ReportDashboard_Screen extends StatelessWidget {
 
     return Column(
       children: [
+        Container(
+          height: height / 18.3,
+          width: width / 1.1,
+          color: Colors.red.withOpacity(0.18),
+          alignment: Alignment.center,
+          child: Consumer<SalesExecutiveHomeScreenProvider>(
+            builder: (context22, reportPro, child) {
+              return RichText(
+                text: TextSpan(
+                  children: [
+                    TextSpan(
+                      text: 'Total Credit Payable: ',
+                      style: TextStyle(
+                        fontSize: font15,
+                        fontWeight: wt400,
+                        color: Colors.black,
+                      ),
+                    ),
+                    TextSpan(
+                      text: '${amountFormat(reportPro.totalCreditAmount)} AED',
+                      style: TextStyle(
+                        fontSize: font16,
+                        fontWeight: wt700,
+                        color: Colors.red
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            },
+          ),
+        ),
+
+        sizedBoxHT10,
         Consumer<SalesExecutiveHomeScreenProvider>(
             builder: (context45, saleExHomePro, child) {
           return Padding(
