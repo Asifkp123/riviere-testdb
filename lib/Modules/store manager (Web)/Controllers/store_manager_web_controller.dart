@@ -9120,7 +9120,7 @@ class StoreManagerWebProvider with ChangeNotifier {
           'CLOSED_BY_REGION': currentStaffDetails!.staffRegion,
           'CLOSED_BY_REGION_ID': currentStaffDetails!.staffRegionId,
           'CLOSED_BY_DATE': FieldValue.serverTimestamp(),
-          'STATUS': 'CLOSED',
+          'STATUS': 'Closed',
         };
 
         await docRef.update(updateData);
@@ -9195,7 +9195,7 @@ class StoreManagerWebProvider with ChangeNotifier {
           'CLOSED_BY_REGION': currentStaffDetails!.staffRegion,
           'CLOSED_BY_REGION_ID': currentStaffDetails!.staffRegionId,
           'CLOSED_BY_DATE': FieldValue.serverTimestamp(),
-          'STATUS': 'CLOSED',
+          'STATUS': 'Closed',
         });
         print("Executive Daily Closing updated successfully for document ID: ${docSnapshot.id}");
       }
