@@ -7,7 +7,7 @@ class CashierSettlement {
   String region;
   String regionId;
   String searchType;
-  DateTime addedDate; // Changed from String to DateTime
+  DateTime addedDate;
   String addedTime;
   String cashier;
   String cashierId;

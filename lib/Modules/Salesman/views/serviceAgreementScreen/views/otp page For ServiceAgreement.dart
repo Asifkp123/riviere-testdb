@@ -8,9 +8,12 @@ import '../../../../../Constants/fontWeights.dart';
 import '../../../../../Constants/myColors.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../controllers/ServiceRequestControllers.dart';
+import '../../../controllers/serviceAgreementController.dart';
 import '../../../models/serviceRequestSalesman.dart';
+import '../../../pdfGenerate/invoicePdfForSalesMan.dart';
 import '../../homeScreen/views/phoneOrderScreen/scanqrforreplace.dart';
 import '../../serviceRequestScreen/serviceRequestListScreen.dart';
+import 'ServiceAgreementInvoiceScreen.dart';
 import 'invoiceServiseAgreement.dart';
 
 
@@ -167,6 +170,8 @@ void _showCustomBottomSheetAndNavigate(BuildContext context,String addedById,Str
   String gifImage = getGifForCategory();
   final salesManRequestProvider = Provider.of<Servicerequestcontrollers>(
       context, listen: false);
+  final   serviceProvider =Provider.of<ServiceAgreementProviderForSalesMan>(
+      context, listen: false);
   showDialog(
     context: context,
     barrierDismissible: false,
@@ -230,6 +235,7 @@ void _showCustomBottomSheetAndNavigate(BuildContext context,String addedById,Str
 
     if (from == 'Standby') {
       salesManRequestProvider.standByServiceRequest(requestId);
+      salesManRequestProvider.addExtraAgreementFromServiceRequest(context,request.customerId,addedById,addedByName,addedByPhone,request.serviceRequestId);
       callNextReplacement(
         ScanQrScreenForProductReplace(
           userPhone: addedByPhone,
@@ -247,14 +253,19 @@ void _showCustomBottomSheetAndNavigate(BuildContext context,String addedById,Str
       );
     }
     else if(from=="returnProduct"){
+      salesManRequestProvider.addReturnAgreementFromServiceRequest(context,request.customerId,addedById,addedByName,addedByPhone,request.serviceRequestId);
       salesManRequestProvider.returnedServiceRequest(requestId);
-      callNextReplacement(
-          Servicerequestlistscreen(
-            addedbyPhone: addedByPhone,
-            addedById: addedById,
-            addedbyName: addedByName,
-            addedRoute: '',
-          ),context);
+
+      salesManRequestProvider.notifyAgreementPdfServiceRequest(true);
+      callNextReplacement(Serviceagreementinvoicescreen(customerData: request, billId:'', totalAmount:0,userPhone:addedByPhone, fromWhere: '', userDesignation: 'Salesman',), context);
+      // ServiceAgreementsPdfExportInDb.shareServiceAgreementPdfServiceRequest(
+      //     agreementType:'Return',
+      //     customerData: request,
+      //     serviceProvider: serviceProvider,
+      //     totalAmount: 0.0,
+      //     userPhone: request.customerPhone,
+      //     context: context
+      // );
     }else {
       salesManRequestProvider.pickUpServiceRequest(requestId);
       callNextReplacement(
