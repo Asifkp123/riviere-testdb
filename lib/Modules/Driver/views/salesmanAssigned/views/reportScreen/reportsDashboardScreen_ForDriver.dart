@@ -45,12 +45,21 @@ class ReportDashboardScreenForDriver extends StatelessWidget {
           alignment: Alignment.center,
           child: Consumer<DriverProvider>(
             builder: (context22, reportPro, child) {
-              return RichText(
+              return  reportPro.isLoadingCreditAmount
+                  ? const Text(
+                'Credit amount loading...',
+                style: TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w400,
+                  color: Colors.black,
+                ),
+              )
+                  :RichText(
                 text: TextSpan(
                   children: [
                     TextSpan(
                       text: 'Total Credit Payable: ',
-                      style: TextStyle(
+                      style:GoogleFonts.poppins(
                         fontSize: font15,
                         fontWeight: wt400,
                         color: Colors.black,
@@ -58,7 +67,7 @@ class ReportDashboardScreenForDriver extends StatelessWidget {
                     ),
                     TextSpan(
                       text: '${amountFormat(reportPro.totalCreditAmount)} AED',
-                      style: TextStyle(
+                      style:GoogleFonts.poppins(
                           fontSize: font16,
                           fontWeight: wt700,
                           color: Colors.red
