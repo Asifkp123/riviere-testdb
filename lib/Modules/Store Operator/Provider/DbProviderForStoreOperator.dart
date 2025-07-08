@@ -5320,12 +5320,12 @@ class DbProviderForStoreOperator with ChangeNotifier {
         String existingDocId = existingEntries.docs.first.id;
 
         await db.collection("DAILY_CLOSING").doc(existingDocId).update({
-          "APPROVED_BY_REGION_ID": operatorRegionId,
-          "APPROVED_BY_REGION": operatorRegion,
-          "APPROVED_BY_ID": operatorId,
-          "APPROVED_BY_PHONE": operatorPhone,
-          "APPROVED_BY_NAME": operatorName,
-          "APPROVED_DATE": Timestamp.now(),
+          "CLOSED_REGION_ID": operatorRegionId,
+          "CLOSED_REGION": operatorRegion,
+          "CLOSED_ID": operatorId,
+          "CLOSED_PHONE": operatorPhone,
+          "CLOSED_BY_NAME": operatorName,
+          "CLOSED_DATE": Timestamp.now(),
           "STATUS": "Closed",
         });
 
