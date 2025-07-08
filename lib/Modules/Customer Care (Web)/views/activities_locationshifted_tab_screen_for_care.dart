@@ -488,7 +488,7 @@ class ActivitiesLocationshiftedTabScreenForCare extends StatelessWidget {
                             children: [
                               Text_Widget(text: "Verified", fontSize: width / 138, fontweight: FontWeight.w500),
                               sizedBoxHT5,
-                              Text_Widget(text: verifiedCustomerCount.toString(), fontSize: width / 98, fontweight: FontWeight.w700, color: blue3F9D),
+                              Text_Widget(text: val.locationShifted_VerifiedCount.toString(), fontSize: width / 98, fontweight: FontWeight.w700, color: blue3F9D),
                             ],
                           ),
                         ),
@@ -506,7 +506,7 @@ class ActivitiesLocationshiftedTabScreenForCare extends StatelessWidget {
                             children: [
                               Text_Widget(text: "Pending", fontSize: width / 138, fontweight: FontWeight.w500),
                               sizedBoxHT5,
-                              Text_Widget(text: pendingCount.toString(), fontSize: width / 98, fontweight: FontWeight.w700, color: blue3F9D),
+                              Text_Widget(text: val.locationShifted_PendingCount.toString(), fontSize: width / 98, fontweight: FontWeight.w700, color: blue3F9D),
                             ],
                           ),
                         ),

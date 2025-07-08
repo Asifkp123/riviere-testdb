@@ -34,6 +34,8 @@ class ProductModel {
   double offerPrice;
   double offPrice;
   String region;
+  TextEditingController productSaleQuantity;
+  TextEditingController productFacilityQuantity;
 
   ProductModel(
       this.productId,
@@ -47,6 +49,8 @@ class ProductModel {
       this.offerPrice,
       this.offPrice,
       this.region,
+      this.productSaleQuantity,
+      this.productFacilityQuantity,
       );
 
   @override
@@ -72,6 +76,7 @@ class ExistingProductModel {
   String region;
   TextEditingController productSaleQuantity;
   TextEditingController productFacilityQuantity;
+
   ExistingProductModel(
       this.productId,
       this.productImage,
@@ -87,6 +92,26 @@ class ExistingProductModel {
       this.productSaleQuantity,
       this.productFacilityQuantity,
       );
+
+  @override
+  String toString() {
+    return '''
+ExistingProductModel(
+  productId: $productId,
+  productImage: $productImage,
+  productName: $productName,
+  price: $price,
+  salesCount: $salesCount,
+  isSelected: $isSelected,
+  plans: $plans,
+  productCategory: $productCategory,
+  offerPrice: $offerPrice,
+  offPrice: $offPrice,
+  region: $region,
+  productSaleQuantity: ${productSaleQuantity.text},
+  productFacilityQuantity: ${productFacilityQuantity.text}
+)''';
+  }
 }
 
 

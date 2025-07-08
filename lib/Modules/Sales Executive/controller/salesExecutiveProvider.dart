@@ -583,6 +583,12 @@ List<ProductModel>extraAgreementAccessoriesList=[];
 List<ExistingProductModel>existingAccessoriesList=[];
 List<ProductModel>productsList=[];
 
+
+  void setExistingAccessoriesList(List<ExistingProductModel> accessories) {
+    existingAccessoriesList = accessories;
+    notifyListeners();
+    print("Assigned existingAccessoriesList: ${existingAccessoriesList.map((p) => '${p.productName}: Sale=${p.productSaleQuantity.text}, Facility=${p.productFacilityQuantity.text}, SalesCount=${p.salesCount}, Plans=${p.plans}, IsSelected=${p.isSelected}').toList()}");
+  }
 clearExtraAgreements(){
   for(var element in extraAgreementAccessoriesList){
     element.isSelected=false;
@@ -631,7 +637,9 @@ clearExtraAgreements(){
                     productCategory,
                     offerPrice,
                     offPrice,
-                    region
+                    region,
+                    TextEditingController(), // or preload a value if needed
+                    TextEditingController(), // or preload a value if needed
                 )
             );
 
