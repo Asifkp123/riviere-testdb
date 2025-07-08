@@ -14,8 +14,8 @@ import '../../../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
 
 class ReportScreen extends StatelessWidget {
-  String userId,fromWhere;
-   ReportScreen({super.key,required this.userId,required this.fromWhere});
+  String userId,regionId,fromWhere;
+   ReportScreen({super.key,required this.userId,required this.regionId,required this.fromWhere});
 
   @override
   Widget build(BuildContext context) {
@@ -34,7 +34,7 @@ class ReportScreen extends StatelessWidget {
           children: [
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 16),
-              child: Consumer<MainProvider>(builder: (context, value, child) {
+              child: Consumer<MainProvider>(builder: (context81, value, child) {
                 return Row(
                   mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                   children: [
@@ -85,7 +85,7 @@ class ReportScreen extends StatelessWidget {
             ),
             Consumer<MainProvider>(builder: (context55, value, child) {
               return value.currentItem == 'Dashboard'
-                  ?  ReportDashboard_Screen(userId: userId,)
+                  ?  ReportDashboard_Screen(userId: userId, regionId: regionId,)
                   :  ReportSalesReport_Screen(userId: userId,);
             }),
           ],
