@@ -425,5 +425,21 @@ bool isGeneratePdf=false;
     isGeneratePdf=value;
     notifyListeners();
   }
+  bool _isDNDEnabled = false;
 
+  bool get isDNDEnabled => _isDNDEnabled;
+
+  // Toggle method with DND_STATUS update
+  Future<void> toggleDND(bool value, String customerId) async {
+    _isDNDEnabled = value;
+    notifyListeners();
+
+    // Update DND_STATUS in backend
+    final dndStatus = value ? 'YES' : 'NO';
+
+    await FirebaseFirestore.instance
+        .collection('CUSTOMERS')
+        .doc(customerId)
+        .update({'DND_STATUS': dndStatus});
+  }
 }
