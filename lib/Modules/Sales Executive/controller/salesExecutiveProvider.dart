@@ -5141,6 +5141,8 @@ print("approveFilterStockTransferList : ${approveFilterStockTransferList.length}
         notifyListeners();
         print('Status: $status');
       } else {
+        dailyClosingStatus='N/A';
+        notifyListeners();
         print('No matching daily closing record found');
       }
     } catch (e) {

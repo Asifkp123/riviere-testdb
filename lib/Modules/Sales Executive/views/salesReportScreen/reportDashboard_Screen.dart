@@ -172,7 +172,7 @@ class ReportDashboard_Screen extends StatelessWidget {
     children: [
     Flexible(
     child: Container(
-    padding: const EdgeInsets.symmetric(horizontal: 5),
+    padding: const EdgeInsets.symmetric(horizontal: 7),
     height: 30,
     decoration: BoxDecoration(
     borderRadius: BorderRadius.circular(14),
@@ -204,7 +204,7 @@ class ReportDashboard_Screen extends StatelessWidget {
     const SizedBox(width: 7),
     Flexible(
     child: Container(
-    padding: const EdgeInsets.symmetric(horizontal: 4),
+    padding: const EdgeInsets.symmetric(horizontal: 6),
     height: 30,
     decoration: BoxDecoration(
     borderRadius: BorderRadius.circular(14),
