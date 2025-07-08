@@ -112,6 +112,9 @@ class ActivityLogs_Widget extends StatelessWidget {
                             return _buildLogCard(context, log, "Mark Vacation", height, width);
                           case "OTHERCALL":
                             return _buildLogCard(context, log, "Other Call", height, width);
+
+                            case "CALL_BACK":
+                            return _buildLogCard(context, log, "Call Back", height, width);
                           case "NEW CONNECTION":
                             return _buildLogCard(context, log, "New Connection", height, width);
                           case "SERVICE_REQUEST":

@@ -144,6 +144,7 @@ mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                     ].map((cellData) => DataCell(
                                       InkWell(
                                         onTap: () async {
+                                          print(task.id+"asdasdasddddddddddddddd");
                                           // await carePro.fetchCustomerDetailsNewStructure(task.customerId,context);                                        carePro.fetchCustomerDetailsNewStructure(task.customerPhoneNumber[0],context);
                                           await carePro.  fetchCustomerDetailsForExistingCus(task.customerId);                                      carePro.fetchCustomerDetailsNewStructure(task.customerPhoneNumber[0],context);
                                           callNext(
