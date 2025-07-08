@@ -779,6 +779,7 @@ class SalesDetailsScreen extends StatelessWidget {
 
                   Consumer<SalesManProvider>(
                     builder: (context56, salesmanPro, child) {
+                      print(customerData.isCreditCustomer+"fddddddddddd");
                       return
                         // customerData.classification!="Corporate Customer"?
                         customerData.isCreditCustomer!="YES"?
