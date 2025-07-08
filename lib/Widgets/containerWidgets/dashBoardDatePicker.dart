@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Modules/Sales%20Executive/controller/salesExecutiveProvider.dart';
 
+import '../../Constants/myColors.dart';
 import '../../Modules/Sales Executive/controller/salesExecutiveHomeScreenProvider.dart';
 
 class DashBoardContainerDatePicker extends StatelessWidget {
@@ -126,6 +127,14 @@ class DashBoardContainerDatePicker extends StatelessWidget {
                       initialDate: DateTime.now(),
                       firstDate: DateTime(2000),
                       lastDate: DateTime.now(),
+                      builder: (context, child) {
+                        return Theme(
+                          data: Theme.of(context).copyWith(
+                            colorScheme: ColorScheme.light(primary: blue3F9D)
+                          ),
+                          child: child!,
+                        );
+                      },
                     );
                     if (pickedDate != null) {
                       salesEXHomePro.updateDate(pickedDate);

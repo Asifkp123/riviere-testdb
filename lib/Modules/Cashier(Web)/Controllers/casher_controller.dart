@@ -1658,6 +1658,7 @@ bool isLoadingDailySettlement=false;
         'SALES_BY_CARD_COUNT': salesByCardCount,
         'TOTAL_SALES_AMOUNT': totalSalesAmount,
         'CREATED_AT': now,
+        'STATUS': 'Closed',
       };
       await db.collection('CASHIER_SETTLEMENT').doc(millisEpoch).set(baseData);
 

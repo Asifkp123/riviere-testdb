@@ -1923,7 +1923,7 @@ if(fromWhere == "NEW"){
   clearAddEnquiryControllers(){
     isEnquiryLoading = false;
     isExistingCustomer = false;
-    isCreditCustomer = true;
+    isCreditCustomer = false;
     isBachelor = false;
     customerPhoneControllers.clear();
     for (final controller in customerPhoneControllers) {
@@ -5104,13 +5104,63 @@ print("approveFilterStockTransferList : ${approveFilterStockTransferList.length}
   bool isLoadingStock = false;
 
 
-
-
-
-
-
-
   String dailyClosingStatus = "No Status";
+
+  Future<void> fetchDailyClosingStatus({
+    required String regionID,
+    required String id,
+    required DateTime startOfDay,
+    required DateTime endOfDay,
+  }) async {
+
+
+    try {
+      Query query = db
+          .collection('DAILY_CLOSING')
+          .where('CLOSED_BY_REGION_ID', isEqualTo: regionID)
+          .where('ADDED_EXECUTIVE_ID', isEqualTo: id)
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+          .where('ADDED_DATE', isLessThanOrEqualTo: Timestamp.fromDate(endOfDay));
+
+      final querySnapshot = await query.get();
+
+      print("Documents found: ${querySnapshot.docs.length}");
+
+      if (querySnapshot.docs.isNotEmpty) {
+        final doc = querySnapshot.docs.first;
+        final status = doc['STATUS'];
+        dailyClosingStatus = status;
+        notifyListeners();
+        print('Status: $status');
+      } else {
+        print('No matching daily closing record found');
+      }
+    } catch (e) {
+      print('Error fetching daily closing status: $e');
+    }
+  }
+
+  Future<String> cashSettledOrNot(String staffId, DateTime startDate, DateTime endDate) async {
+    final snapshot = await db
+        .collection('CASHIER_SETTLEMENT')
+        .where('STAFF_ID', isEqualTo: staffId)
+        .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
+        .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+        .get();
+
+    final isClosed = snapshot.docs.any(
+          (doc) => doc.data().containsKey('STATUS') && doc['STATUS'] == 'Closed',
+    );
+    return isClosed ? "Closed" : "Not Closed";
+  }
+
+String accountStatus="";
+  void checkAccountStatus(String staffId, DateTime startDate, DateTime endDate) async {
+    accountStatus= await cashSettledOrNot(staffId, startDate, endDate);
+notifyListeners();
+  }
+
+
   Future<Map<String, List<StockTransferClass>>> getVehicleStatusExecutive() async {
     List<StockTransferClass> loadedOnlyList = [];
     List<StockTransferClass> unloadedOnlyList = [];
@@ -7095,6 +7145,7 @@ notifyListeners();
     notifyListeners();
   }
   Future<DriverStock?> getExecutiveStock(String executiveId) async {
+    print("user id .... "+executiveId);
 
     try {
       QuerySnapshot stockSnapshot = await db
@@ -7112,7 +7163,7 @@ notifyListeners();
 
       var driverDoc = stockSnapshot.docs.first;
       Map<String, dynamic> driverData = driverDoc.data() as Map<String, dynamic>;
-      print(" driver stock found for staffId: ${driverDoc.id}");
+
       String driverId = driverData["TYPE_ID"] ?? "";
       String driverName = driverData["TYPE_NAME"] ?? "";
       String regionId = driverData["REGION_ID"] ?? "";

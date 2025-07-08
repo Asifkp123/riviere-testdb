@@ -161,8 +161,6 @@ class CashierHomeScreen extends StatelessWidget {
                           // ),
                           Consumer<CashierProvider>(
                             builder: (context25, cashierPro, child) {
-
-
                               return cashierPro.dialyClosingStatus.isNotEmpty
                                   ? Text(
                                 'STATUS : ${cashierPro.dialyClosingStatus}',
@@ -1612,7 +1610,7 @@ class CashierHomeScreen extends StatelessWidget {
                                                   if (cashierPro.totalSalesByCashAmount == 0) {
                                                     showSnackbar(context, "Your receivable amount is empty");
                                                   } else if (cashierPro.receiveAmountCt.text.isNotEmpty) {
-                                                    if(cashierPro.dialyClosingStatus=='CLOSED'){
+                                                    if(cashierPro.dialyClosingStatus=='Closed'){
                                                       showSalesSubmitDialog(context,cashierPro.receiveAmountCt.text.toString(),
                                                           cashierPro.salesPendingAmount.toString());
                                                     }else{

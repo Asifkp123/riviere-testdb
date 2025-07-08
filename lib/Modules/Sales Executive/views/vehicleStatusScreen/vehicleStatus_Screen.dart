@@ -106,7 +106,7 @@ class VehicleStatusScreen extends StatelessWidget {
                           sizedBoxWT8,
                         ],
                       ),
-                      SizedBox(
+                      const SizedBox(
                         height: 13,
                       ),
 

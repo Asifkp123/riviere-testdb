@@ -25,8 +25,8 @@ import '../../controller/salesExecutiveHomeScreenProvider.dart';
 import '../../coupon_book_for_executive.dart';
 
 class ReportDashboard_Screen extends StatelessWidget {
-  String userId;
-  ReportDashboard_Screen({super.key, required this.userId});
+  String userId,regionId;
+  ReportDashboard_Screen({super.key,required this.userId,required this.regionId});
 
   @override
   Widget build(BuildContext context) {
@@ -72,97 +72,140 @@ class ReportDashboard_Screen extends StatelessWidget {
                   ),
                 ),
                 sizedBoxWT10,
-                Container(
-                  height: 50,
-                  width: 50,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(14),
-                    color: whiteFFFF,
-                  ),
-                  child: IconButton(
-                    color: black0000,
-                    icon: const Icon(Icons.calendar_month_outlined,
-                        color: Colors.black),
-                    onPressed: () {
-                      saleExHomePro.toggleDashBoardContainerVisibility(true);
-                    },
-                  ),
+                Consumer2<SalesExecutiveHomeScreenProvider,SalesExecutiveProvider>(
+                    builder: (context58,salesEXHomePro,salesExPro,child) {
+                    return Container(
+                      height: 50,
+                      width: 50,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(14),
+                        color: whiteFFFF,
+                      ),
+                      child: IconButton(
+                        color: black0000,
+                        icon: const Icon(Icons.calendar_month_outlined,
+                            color: Colors.black),
+                        onPressed: () async {
+                          // saleExHomePro.toggleDashBoardContainerVisibility(true);
+                          DateTime? pickedDate = await showDatePicker(
+                            context: context,
+                            initialDate: DateTime.now(),
+                            firstDate: DateTime(2000),
+                            lastDate: DateTime.now(),
+                            builder: (context, child) {
+                              return Theme(
+                                data: Theme.of(context).copyWith(
+                                    colorScheme: ColorScheme.light(primary: blue3F9D)
+                                ),
+                                child: child!,
+                              );
+                            },
+                          );
+                          if (pickedDate != null) {
+                            salesEXHomePro.updateDate(pickedDate);
+                            salesEXHomePro.datePickerDashBoardController.text = DateFormat('dd-MM-yyyy').format(pickedDate);
+                            DateTime firstDate = DateTime(pickedDate.year, pickedDate.month, pickedDate.day);
+                            DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                            salesExPro.fetchSalesReportForSalesExecutive(userId,firstDate,endDate);
+                            salesExPro.checkAccountStatus(userId,firstDate,endDate);
+                            salesExPro.fetchDailyClosingStatus(regionID: regionId, id: userId, startOfDay: firstDate, endOfDay: endDate,);
+
+
+                          }
+                        },
+                      ),
+                    );
+                  }
                 ),
               ],
             ),
           );
         }),
+        // sizedBoxHT5,
+        // Consumer<SalesExecutiveHomeScreenProvider>(
+        //     builder: (context45, saleExHomePro, child) {
+        //   return saleExHomePro.isDashBoardContainerVisible
+        //       ? DashBoardContainerDatePicker(
+        //           userId: userId,
+        //         )
+        //       : const SizedBox.shrink();
+        // }),
         sizedBoxHT5,
-        Consumer<SalesExecutiveHomeScreenProvider>(
-            builder: (context45, saleExHomePro, child) {
-          return saleExHomePro.isDashBoardContainerVisible
-              ? DashBoardContainerDatePicker(
-                  userId: userId,
-                )
-              : const SizedBox.shrink();
-        }),
-        sizedBoxHT5,
-        // Padding(
-        //   padding: const EdgeInsets.symmetric(horizontal: 15.0),
-        //   child: Row(
-        //     mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-        //     children: [
-        //       Expanded(
-        //         child: Container(
-        //           padding: EdgeInsets.symmetric(horizontal: 7),
-        //           height: 30,
-        //           decoration: BoxDecoration(
-        //             borderRadius: BorderRadius.circular(14),
-        //             color: greenF1E9,
-        //           ),
-        //           child: Row(
-        //             mainAxisAlignment: MainAxisAlignment.center,
-        //             children: [
-        //               Text_Widget(
-        //                 text: 'Store Status : ',
-        //                 fontSize: width * 0.035,
-        //               ),
-        //               Text_Widget(
-        //                 text: 'Closed',
-        //                 color: greenB315,
-        //                 fontSize: width * 0.035,
-        //                 fontweight: wt600,
-        //               ),
-        //             ],
-        //           ),
-        //         ),
-        //       ),
-        //       sizedBoxWT10,
-        //       Expanded(
-        //         child: Container(
-        //           // padding: EdgeInsets.symmetric(horizontal: 7),
-        //           height: 30,
-        //           width: width,
-        //           decoration: BoxDecoration(
-        //             borderRadius: BorderRadius.circular(14),
-        //             color: greenF1E9,
-        //           ),
-        //           child: Row(
-        //             mainAxisAlignment: MainAxisAlignment.center,
-        //             children: [
-        //               Text_Widget(
-        //                 text: 'Account Status : ',
-        //                 fontSize: width * 0.035,
-        //               ),
-        //               Text_Widget(
-        //                 text: 'Closed',
-        //                 fontSize: width * 0.035,
-        //                 fontweight: wt600,
-        //                 color: greenB315,
-        //               ),
-        //             ],
-        //           ),
-        //         ),
-        //       ),
-        //     ],
-        //   ),
-        // ),
-        Container(
+    Padding(
+    padding: const EdgeInsets.symmetric(horizontal: 6),
+    child: Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+    children: [
+    Flexible(
+    child: Container(
+    padding: const EdgeInsets.symmetric(horizontal: 5),
+    height: 30,
+    decoration: BoxDecoration(
+    borderRadius: BorderRadius.circular(14),
+    color: greenF1E9,
+    ),
+    child: FittedBox(
+    fit: BoxFit.scaleDown,
+    child: Row(
+    children: [
+    const Text_Widget(
+    text: 'Store Status : ',
+    fontSize: 12,
+    ),
+    Consumer<SalesExecutiveProvider>(
+    builder: (context33, salesEx, child) {
+    return Text_Widget(
+    text: salesEx.dailyClosingStatus,
+    color: Colors.black,
+    fontSize: 13,
+    fontweight: wt600,
+    );
+    },
+    ),
+    ],
+    ),
+    ),
+    ),
+    ),
+    const SizedBox(width: 7),
+    Flexible(
+    child: Container(
+    padding: const EdgeInsets.symmetric(horizontal: 4),
+    height: 30,
+    decoration: BoxDecoration(
+    borderRadius: BorderRadius.circular(14),
+    color: greenF1E9,
+    ),
+    child: FittedBox(
+    fit: BoxFit.scaleDown,
+    child: Row(
+    children: [
+    const Text_Widget(
+    text: 'Account Status : ',
+    fontSize: 12,
+    ),
+    Consumer<SalesExecutiveProvider>(
+    builder: (context33, salesEx, child) {
+    return Text_Widget(
+    text: salesEx.accountStatus,
+    fontSize: 13,
+    fontweight: wt600,
+    color: salesEx.accountStatus == "Closed"
+    ? greenB315 : Colors.black,
+    );
+    },
+    ),
+    ],
+    ),
+    ),
+    ),
+    ),
+    ],
+    ),
+    ),
+
+
+    Container(
           // height: 100,
           width: width,
           margin: const EdgeInsets.only(top: 10, left: 15, right: 15),
