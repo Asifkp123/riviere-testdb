@@ -530,7 +530,7 @@ class ActivityServicerequestTabScreenForCare extends StatelessWidget {
                             children: [
                               Text_Widget(text: "Resolved", fontSize: width / 138, fontweight: FontWeight.w500),
                               sizedBoxHT5,
-                              Text_Widget(text: resolvedCount.toString(), fontSize: width / 98, fontweight: FontWeight.w700, color: blue3F9D),
+                              Text_Widget(text: val.serviceRequest_ResolvedCount.toString(), fontSize: width / 98, fontweight: FontWeight.w700, color: blue3F9D),
                             ],
                           ),
                         ),
@@ -548,7 +548,7 @@ class ActivityServicerequestTabScreenForCare extends StatelessWidget {
                             children: [
                               Text_Widget(text: "Pending", fontSize: width / 138, fontweight: FontWeight.w500),
                               sizedBoxHT5,
-                              Text_Widget(text: pendingCount.toString(), fontSize: width / 98, fontweight: FontWeight.w700, color: blue3F9D),
+                              Text_Widget(text: val.serviceRequest_PendingCount.toString(), fontSize: width / 98, fontweight: FontWeight.w700, color: blue3F9D),
                             ],
                           ),
                         ),

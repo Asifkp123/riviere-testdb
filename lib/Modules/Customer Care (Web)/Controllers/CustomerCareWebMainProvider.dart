@@ -302,6 +302,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   int selectedTabIndex = 0;
 
 
+
+
   final List<Map<String, dynamic>> tabOptions = [
     {
       'label': 'Tickets Raised',
@@ -311,6 +313,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         carePro.fetchActivityRegions();
         carePro.fetchTicketCounts();
         carePro.fetchInitalActivities("TICKET");
+        carePro.fetchAllActivitiesTicketRaisedCount();
       },// Replace with actual function
     },
     {
@@ -319,6 +322,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       'tab': 'PHONEORDER',
       'action': (CustomerCareWebMainProvider carePro) {
         carePro.fetchActivityRegions();
+        carePro.fetchAllActivitiesPhoneOrderCount();
         carePro.fetchInitalActivities("PHONEORDER");
       },
     },
@@ -328,6 +332,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       'tab': 'SHIFT_LOCATION',
       'action': (CustomerCareWebMainProvider carePro) {
         carePro.fetchActivityRegions();
+        carePro.fetchAllActivitiesLocationShiftedCount();
         carePro.fetchInitalActivities("SHIFT_LOCATION");
       },
     },
@@ -373,6 +378,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       'tab': 'SERVICE_REQUEST',
       'action': (CustomerCareWebMainProvider carePro) {
         carePro.fetchActivityRegions();
+        carePro.fetchAllActivitiesServiceRequestCount();
         carePro.fetchInitalActivities("SERVICE_REQUEST");
       },
     },
@@ -382,6 +388,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       'tab': 'NEW CUSTOMER',
       'action': (CustomerCareWebMainProvider carePro) {
         carePro.fetchActivityRegions();
+        carePro.fetchAllActivitiesNewCustomerCount();
         carePro.fetchInitalActivities("NEW CUSTOMER");
       },
     },
@@ -12512,4 +12519,159 @@ String paymentType='';
     customerDeliveryDayNameController.text = dayName;
     notifyListeners();
   }
+
+  ///activities counts
+  ///activities ticket raised counts
+  int ticketRaised_ResolvedCount = 0;
+  int ticketRaised_PendingCount = 0;
+
+  ///activities phone orders counts
+  int phoneOrders_DeliveredCount = 0;
+  int phoneOrders_PendingCount = 0;
+  int phoneOrders_CancelledCount = 0;
+
+  ///activities location shifted counts
+  int locationShifted_VerifiedCount = 0;
+  int locationShifted_PendingCount = 0;
+
+  ///activities new customer counts
+  int newCustomer_ActiveCount = 0;
+  int newCustomer_PendingCount = 0;
+
+  ///activities service request counts
+  int serviceRequest_ResolvedCount = 0;
+  int serviceRequest_PendingCount = 0;
+
+  Future<void> fetchAllActivitiesTicketRaisedCount() async {
+    ticketRaised_ResolvedCount = 0;
+    ticketRaised_PendingCount = 0;
+
+    final collection = FirebaseFirestore.instance.collection("CUSTOMER_CARE_LOGS");
+
+    final completedCountFuture = collection
+        .where("CALL_TYPE", isEqualTo: 'TICKET')
+        .where("COMPLAINT_STATUS", isEqualTo: 'COMPLETED')
+        .count()
+        .get();
+
+    final pendingCountFuture = collection
+        .where("CALL_TYPE", isEqualTo: 'TICKET')
+        .where("COMPLAINT_STATUS", isEqualTo: 'PENDING')
+        .count()
+        .get();
+
+    final results = await Future.wait([completedCountFuture, pendingCountFuture]);
+
+    ticketRaised_ResolvedCount = results[0].count??0;
+    ticketRaised_PendingCount = results[1].count??0;
+    notifyListeners();
+  }
+
+  Future<void> fetchAllActivitiesPhoneOrderCount() async {
+    phoneOrders_DeliveredCount = 0;
+    phoneOrders_PendingCount = 0;
+    phoneOrders_CancelledCount = 0;
+
+    final collection = FirebaseFirestore.instance.collection("CUSTOMER_CARE_LOGS");
+
+    final results = await Future.wait([
+      collection
+          .where("CALL_TYPE", isEqualTo: 'PHONEORDER')
+          .where("PHONE_ORDER_STATUS", isEqualTo: 'COMPLETED')
+          .count()
+          .get(),
+      collection
+          .where("CALL_TYPE", isEqualTo: 'PHONEORDER')
+          .where("PHONE_ORDER_STATUS", isEqualTo: 'PENDING')
+          .count()
+          .get(),
+      collection
+          .where("CALL_TYPE", isEqualTo: 'PHONEORDER')
+          .where("PHONE_ORDER_STATUS", isEqualTo: 'CANCELLED')
+          .count()
+          .get(),
+    ]);
+
+    phoneOrders_DeliveredCount = results[0].count??0;
+    phoneOrders_PendingCount = results[1].count??0;
+    phoneOrders_CancelledCount = results[2].count??0;
+    notifyListeners();
+  }
+
+  Future<void> fetchAllActivitiesLocationShiftedCount() async {
+    locationShifted_VerifiedCount = 0;
+    locationShifted_PendingCount = 0;
+
+    final collection = FirebaseFirestore.instance.collection("CUSTOMER_CARE_LOGS");
+
+    final results = await Future.wait([
+      collection
+          .where("CALL_TYPE", isEqualTo: 'SHIFT_LOCATION')
+          .where("SHIFTED_STATUS", isEqualTo: 'VERIFIED')
+          .count()
+          .get(),
+      collection
+          .where("CALL_TYPE", isEqualTo: 'SHIFT_LOCATION')
+          .where("SHIFTED_STATUS", isEqualTo: 'PENDING')
+          .count()
+          .get(),
+    ]);
+
+    locationShifted_VerifiedCount = results[0].count??0;
+    locationShifted_PendingCount = results[1].count??0;
+
+    notifyListeners();
+  }
+
+  Future<void> fetchAllActivitiesNewCustomerCount() async {
+    newCustomer_ActiveCount = 0;
+    newCustomer_PendingCount = 0;
+
+    final collection = FirebaseFirestore.instance.collection("CUSTOMER_CARE_LOGS");
+
+    final results = await Future.wait([
+      collection
+          .where("CALL_TYPE", isEqualTo: 'NEW CUSTOMER')
+          .where("CUSTOMER_STATUS", isEqualTo: 'ACTIVE')
+          .count()
+          .get(),
+      collection
+          .where("CALL_TYPE", isEqualTo: 'NEW CUSTOMER')
+          .where("CUSTOMER_STATUS", isEqualTo: 'PENDING')
+          .count()
+          .get(),
+    ]);
+
+    newCustomer_ActiveCount = results[0].count??0;
+    newCustomer_PendingCount = results[1].count??0;
+
+    notifyListeners();
+  }
+
+  Future<void> fetchAllActivitiesServiceRequestCount() async {
+    serviceRequest_ResolvedCount = 0;
+    serviceRequest_PendingCount = 0;
+
+    final collection = FirebaseFirestore.instance.collection("CUSTOMER_CARE_LOGS");
+
+    final results = await Future.wait([
+      collection
+          .where("CALL_TYPE", isEqualTo: 'SERVICE_REQUEST')
+          .where("CUSTOMER_STATUS", isEqualTo: 'COMPLETED')
+          .count()
+          .get(),
+      collection
+          .where("CALL_TYPE", isEqualTo: 'SERVICE_REQUEST')
+          .where("CUSTOMER_STATUS", isEqualTo: 'PENDING')
+          .count()
+          .get(),
+    ]);
+
+    serviceRequest_ResolvedCount = results[0].count??0;
+    serviceRequest_PendingCount = results[1].count??0;
+
+    notifyListeners();
+  }
+
+
 }

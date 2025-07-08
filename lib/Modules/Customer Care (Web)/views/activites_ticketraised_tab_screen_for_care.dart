@@ -505,6 +505,27 @@ class ActivitesTicketraisedTabScreenForCare extends StatelessWidget {
                 //   },
                 // ),
                 sizedBoxHT20,
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    CountCard(
+                      title: "Total Tickets Raised",
+                      // value: provider.activityList.length.toString(),
+                      value: provider.activityDocCount.toString(),
+
+                    ),
+                    CountCard(
+                      title: "Resolved",
+                      // value: provider.resolvedCount.toString(),
+                      value: provider.ticketRaised_ResolvedCount.toString(),
+                    ),
+                    CountCard(
+                      title: "Pending",
+                      value: provider.ticketRaised_PendingCount.toString(),
+                    ),
+                  ],
+                ),
+                sizedBoxHT20,
                 Flexible(
                   fit: FlexFit.tight,
                   child: Container(
@@ -521,7 +542,7 @@ class ActivitesTicketraisedTabScreenForCare extends StatelessWidget {
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    SizedBox(height: 10,),
+
                                     // Summary Cards (Total Enquiry, Active, Pending)
                                     // Row(
                                     //   mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -531,25 +552,8 @@ class ActivitesTicketraisedTabScreenForCare extends StatelessWidget {
                                     //     CountCard(title: "Pending",value: "40"),
                                     //   ],
                                     // ),
-                                    Row(
-                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                      children: [
-                                        CountCard(
-                                          title: "Total Tickets Raised",
-                                          value: provider.activityList.length.toString(),
 
-                                        ),
-                                        CountCard(
-                                          title: "Resolved",
-                                          value: provider.resolvedCount.toString(),
-                                        ),
-                                        CountCard(
-                                          title: "Pending",
-                                          value: provider.pendingCount.toString(),
-                                        ),
-                                      ],
-                                    ),
-                                    SizedBox(height: 10,),
+                                    
                                     Container(
                                       decoration: BoxDecoration(color: tableblue, borderRadius: BorderRadius.circular(8)),
                                       height: 54,
