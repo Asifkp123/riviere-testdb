@@ -1,5 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
@@ -37,6 +38,7 @@ class salesReport_dashboardScreen extends StatelessWidget {
 
     return Column(
       children: [
+
         Container(
           height: height / 18.3,
           width: width / 1.1,
@@ -44,12 +46,21 @@ class salesReport_dashboardScreen extends StatelessWidget {
           alignment: Alignment.center,
           child: Consumer<SalesManProvider>(
             builder: (context22, reportPro, child) {
-              return RichText(
+              return  reportPro.isLoadingCreditAmount
+                  ? const Text(
+                'Credit amount loading...',
+                style: TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w400,
+                  color: Colors.black,
+                ),
+              )
+                  :RichText(
                 text: TextSpan(
                   children: [
                     TextSpan(
                       text: 'Total Credit Payable: ',
-                      style: TextStyle(
+                      style: GoogleFonts.poppins(
                         fontSize: font15,
                         fontWeight: wt400,
                         color: Colors.black,
@@ -57,7 +68,7 @@ class salesReport_dashboardScreen extends StatelessWidget {
                     ),
                     TextSpan(
                       text: '${amountFormat(reportPro.totalCreditAmount)} AED',
-                      style: TextStyle(
+                      style:GoogleFonts.poppins(
                           fontSize: font16,
                           fontWeight: wt700,
                           color: Colors.red

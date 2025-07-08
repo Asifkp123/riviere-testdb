@@ -250,16 +250,14 @@ class SubserviceAgreementLost extends StatelessWidget {
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                children: [
-                                  Text_Widget(
-                                    text: item.productName,
-                                    fontSize: font15,
-                                    fontweight: wt500,
-                                    color: blue3F9D,
-                                  ),
-                                ],
+                              Expanded(
+                                child: Text_Widget(
+                                  text: item.productName,
+                                  fontSize: font15,
+                                  fontweight: wt500,
+                                  color: blue3F9D,
+                                  textOverflow: TextOverflow.ellipsis,
+                                ),
                               ),
                               Row(
                                 children: [
