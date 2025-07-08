@@ -176,7 +176,9 @@ class StockTransferPending_Screen extends StatelessWidget {
                                         fontweight: wt500,
                                       ),
                                       Text_Widget(
-                                        text:item.routeNumber.first,
+                                        text: item.transferTo == "Sales Executive"
+                                            ? item.transferToExecutiveName ?? "Executive"
+                                            : item.transferRoute,
                                         fontSize: font16,
                                         fontweight: wt500,
                                       ),
@@ -359,6 +361,8 @@ void showDeactivationDialog(BuildContext context, StockTransferModel item,String
                 bool isOkLoading = exeProv.isItemLoading(item.docId ?? '') ||
                     (item.addedByType == "Driver"
                         ? exeProv.isApprovingDriverToExecutive
+                        : item.addedByType == "Sales Executive"
+                        ? exeProv.isApprovingExecutiveToExecutive
                         : (storeManagerProv.isApproving || storeManagerProv.isApprovingExecutiveStoreManager));
 
                 bool isCancelLoading = item.addedByType == "Driver"
@@ -413,9 +417,19 @@ void showDeactivationDialog(BuildContext context, StockTransferModel item,String
                         onPressed: () async {
                           // print("cliked......................");
 
+                          // if (item.addedByType == "Driver") {
+                          //   exeProv.stockTransferApprove(item.docId);
+                          //   await exeProv.updateDriverToExecutiveApproval(item.transferId ?? '');
+                          // } else if (item.addedByType == "Store Operator" || item.addedByType == "Store Manager") {
+                          //   exeProv.stockTransferApprove(item.docId);
+                          //   await storeManagerProv.updateExecutiveApproval(item.transferId ?? '',context);
+                          // }
                           if (item.addedByType == "Driver") {
                             exeProv.stockTransferApprove(item.docId);
                             await exeProv.updateDriverToExecutiveApproval(item.transferId ?? '');
+                          } else if (item.addedByType == "Sales Executive") {
+                            exeProv.stockTransferApprove(item.docId);
+                            await exeProv.updateExecutiveToExecutiveApproval(item.transferId ?? '');
                           } else if (item.addedByType == "Store Operator" || item.addedByType == "Store Manager") {
                             exeProv.stockTransferApprove(item.docId);
                             await storeManagerProv.updateExecutiveApproval(item.transferId ?? '',context);
