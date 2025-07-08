@@ -12302,7 +12302,7 @@ String paymentType='';
   //   }
   // }
   Future<void> fetchDataForEdit(BuildContext context, String documentId) async {
-    print("Fetching data for edit: $documentId");
+    print("Fetching data for edit111111111111111111111111111111111: $documentId");
     final provider = Provider.of<CustomerCareWebMainProvider>(context, listen: false);
     final salesProvider = Provider.of<SalesExecutiveProvider>(context, listen: false);
     provider.fetchedMobileNumbers.clear();
@@ -12399,6 +12399,8 @@ String paymentType='';
 
         // Populate accessory products (PRODUCTS)
         final productsMap = data["PRODUCTS"] as Map<String, dynamic>?;
+        convertProductsMapToListAndSetQuantity(productsMap,salesProvider.existingAccessoriesList);
+
         print("productsMap: $productsMap");
         if (productsMap != null && accessoriesListNew.isNotEmpty) {
           // Initialize existingAccessoriesList based on accessoriesListNew
@@ -12531,6 +12533,116 @@ String paymentType='';
       print("❌ Error fetching data: $e");
     }
   }
+
+
+  List<Object> convertProductsMapToListAndSetQuantity(
+      Map<String, dynamic>? productsMap,
+      List<ExistingProductModel> accessoriesListNew,
+      ) {
+    List<NewProduct> productList = [];
+
+    if (productsMap == null) return [];
+
+    print("productsMap:");
+    print(productsMap);
+
+    print("accessoriesListNew:");
+    print(accessoriesListNew);
+
+    productsMap.forEach((key, value) {
+      if (value is Map<String, dynamic>) {
+        final keyNameTrimmed = key.toString().trim().toLowerCase();
+
+        for (final accessory in accessoriesListNew) {
+          print("Comparing: key = ${key.toString()}, accessory.productName = ${accessory.productName}");
+        }
+
+        final match = accessoriesListNew.firstWhere(
+              (accessory) =>
+          accessory.productName.trim().toLowerCase() == keyNameTrimmed,
+          orElse: () => ExistingProductModel(
+            '', '', '', 0.0, 0, false, '', '', 0.0, 0.0, '',
+            TextEditingController(text: '0'),
+            TextEditingController(text: '0'),
+          ),
+        );
+
+        if (match.productName.isNotEmpty) {
+          print("✅ Match found for key = $key");
+
+          // Set custom quantity fields
+          value['${key.toString().trim()}_sale'] = match.productSaleQuantity.text;
+          value['${key.toString().trim()}_fecility'] = match.productFacilityQuantity.text;
+        }
+
+        final newProduct = NewProduct.fromFirestore(value, key);
+        productList.add(newProduct);
+      }
+    });
+
+    return productList;
+  }
+
+
+
+
+// Function to assign fixed values to existingAccessoriesList
+void assignFixedAccessories(BuildContext context, String region) {
+  final salesProvider = Provider.of<SalesExecutiveProvider>(context, listen: false);
+
+  // Define fixed accessories list
+  final fixedAccessories = [
+    ExistingProductModel(
+      'prod1',
+      'https://example.com/hot_cool.jpg',
+      'Fresh Hot & Cool Dispenser',
+      100.0,
+      1, // salesCount = saleQty (1) + facilityQty (0)
+      true, // isSelected = true if salesCount > 0
+      'Sale', // plans
+      'Accessories',
+      90.0, // offerPrice
+      0.0, // offPrice
+      region,
+      TextEditingController(text: '1'), // Sale quantity
+      TextEditingController(text: '0'), // Facility quantity
+    ),
+    ExistingProductModel(
+      'prod2',
+      'https://example.com/fresh_hot_cool.jpg',
+      'Fresh Hot & Cool Dispenser_Sale',
+      120.0,
+      1, // salesCount = saleQty (1) + facilityQty (0)
+      true,
+      'Sale',
+      'Accessories',
+      110.0,
+      0.0,
+      region,
+      TextEditingController(text: '1'),
+      TextEditingController(text: '0'),
+    ),
+    ExistingProductModel(
+      'prod3',
+      'https://example.com/manual_pump.jpg',
+      'Fresh Hot & Cool Dispenser_Sale',
+      50.0,
+      2, // salesCount = saleQty (2) + facilityQty (0)
+      true,
+      'Sale',
+      'Accessories',
+      45.0,
+      0.0,
+      region,
+      TextEditingController(text: '2'),
+      TextEditingController(text: '0'),
+    ),
+  ];
+
+  // Assign the fixed list to the provider
+  salesProvider.setExistingAccessoriesList(fixedAccessories);
+}
+
   bool areAllWhatsAppNumbersInMobileNumbers(List<String> mobileNumbers, List<String> whatsappNumbers) {
     List<String> normalize(List<String> list) => list.map((e) => e.trim()).toList();
     final normalizedMobile = normalize(mobileNumbers);

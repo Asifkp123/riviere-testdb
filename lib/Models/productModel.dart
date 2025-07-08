@@ -34,6 +34,8 @@ class ProductModel {
   double offerPrice;
   double offPrice;
   String region;
+  TextEditingController productSaleQuantity;
+  TextEditingController productFacilityQuantity;
 
   ProductModel(
       this.productId,
@@ -47,6 +49,8 @@ class ProductModel {
       this.offerPrice,
       this.offPrice,
       this.region,
+      this.productSaleQuantity,
+      this.productFacilityQuantity,
       );
 
   @override

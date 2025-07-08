@@ -1166,7 +1166,6 @@ class _PendingTaskExistingCustomerState extends State<PendingTaskExistingCustome
                                                               height: height / 15,
                                                               child: InkWell(
                                                                 onTap: () async {
-                                                                  await value.fetchDataForEdit(context, activity.id);
                                                                 await value.getRegionsForAddNewCustomer();
                                                                 value.fetchBottlePriceCalculation(value.bottlePriceController.text);
 
@@ -1182,9 +1181,11 @@ class _PendingTaskExistingCustomerState extends State<PendingTaskExistingCustome
                                                                   value.fetchRoutes(context,value.regionList.first.regionName);
                                                                   value. fetchFiveGallonBottlePrice(value.regionList.first.regionName);
                                                                   value. fetchBottlePriceCalculation("0");
+                                                                  // value.assignFixedAccessories(context, value.regionList.first.regionName);
+                                                                await value.fetchDataForEdit(context, activity.id);
+                                                                print("Fetching data for edit33333333333333333: ");
 
-
-                                                                    Navigator.push(
+                                                                  Navigator.push(
                                                                       context,
                                                                       MaterialPageRoute(
                                                                         builder: (context) =>  CustomerFormScreen(id: activity.id,from: "Existing",isEditing: true,

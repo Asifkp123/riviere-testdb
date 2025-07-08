@@ -692,8 +692,8 @@ class _CustomerFormScreenState extends State<CustomerFormScreen> {
 
 
 
-                      print(salesPro.existingAccessoriesList);
-                      print("existingAccessoriesList");
+                      print(salesPro.existingAccessoriesList.length.toString() +"aa");
+                      print("existingAccessoriesListexistingAccessoriesList");
 
                       print("Selected Index: ${tabProvider.selectedIndex}");
                       return  widget.from == "Existing" ?
