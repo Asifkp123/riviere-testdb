@@ -3161,16 +3161,16 @@ if(selectedCustomerType =="Watchman"){
         //     ? saleProductsMap
         //     : facilityProductsMap;
         ///feb added this section
-        for (var product in selectedProductsForCC) {
-          productsMap[product.productName] = {
-            'PRODUCT_ID': product.productID ?? '',
-            'NAME': product.productName ?? '',
-            'PRICE': product.productPrice ?? 0.0,
-            'QUANTITY': product.quantity ?? 1,
-            'PLAN': product.productPlan ?? '',
-            'CATEGORY': product.productCategory ?? '',
-          };
-        }
+        // for (var product in selectedProductsForCC) {
+        //   productsMap[product.productName] = {
+        //     'PRODUCT_ID': product.productID ?? '',
+        //     'NAME': product.productName ?? '',
+        //     'PRICE': product.productPrice ?? 0.0,
+        //     'QUANTITY': product.quantity ?? 1,
+        //     'PLAN': product.productPlan ?? '',
+        //     'CATEGORY': product.productCategory ?? '',
+        //   };
+        // }
 
         ///shib added products section to existing customer
         print("existingAccessoriesList length is ${existingAccessoriesList.length}");
