@@ -331,13 +331,13 @@ class SubserviceAgreementExtra extends StatelessWidget {
                                       mainAxisAlignment:
                                       MainAxisAlignment.spaceBetween,
                                       children: [
-                                        SizedBox(
-                                          width: width*.48,
+                                        Expanded(
                                           child: Text_Widget(
-                                            text:item.productName,
+                                            text: item.productName,
                                             fontSize: font15,
                                             fontweight: wt500,
                                             color: blue3F9D,
+                                            textOverflow: TextOverflow.ellipsis,
                                           ),
                                         ),
 

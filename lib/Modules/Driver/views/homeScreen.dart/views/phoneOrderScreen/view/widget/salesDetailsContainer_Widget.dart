@@ -9,6 +9,7 @@ import 'package:riviere/Modules/Salesman/controllers/salesmanHomeScreenControlle
 import 'package:riviere/Modules/Salesman/views/customerScreen/views/customerDetailsScreen/customerDetailsScreen_ForSalesman.dart';
 import 'package:riviere/Providers/MainProvider.dart';
 import 'package:riviere/Widgets/customerCardWidget.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../../../../../../../../Constants/SizedBox.dart';
 import '../../../../../../../../Constants/fontSize.dart';
 import '../../../../../../../../Constants/fontWeights.dart';
@@ -109,27 +110,70 @@ class SalesDetailsContainer_Widget extends StatelessWidget {
               ],
             ),
             sizedBoxHT8,
-            Row(
-              children: [
-                const Icon(
-                  Icons.corporate_fare_outlined,
-                  color: black0000,
-                  size: 24,
-                ),
-                Padding(
-                  padding:  const EdgeInsets.only(left: 8),
-                  child: SizedBox(
-                    width: width/1.3,
-                    child: Text_Widget(
-                      text: customerData.buildingName,
-                      fontSize: font14,
-                      fontweight: wt500,
-                    ),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              const Icon(
+                Icons.corporate_fare_outlined,
+                color: black0000,
+                size: 24,
+              ),
+
+              // Building name with flexible space
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.only(left: 8),
+                  child: Text_Widget(
+                    text: customerData.buildingName,
+                    fontSize: font14,
+                    fontweight: wt500,
+                    textOverflow: TextOverflow.ellipsis, // avoid text overflow
                   ),
-                )
-              ],
-            ),
-            sizedBoxHT15,
+                ),
+              ),
+
+              // Map Button
+              InkWell(
+                onTap: () {
+                  print('map Button clicked');
+                  launchMaps(customerData.latitude, customerData.longitude);
+                },
+                child: Image.asset(
+                  'assets/mapButton.png',
+                  scale: 2.5,
+                ),
+              ),
+              sizedBoxWT20,
+
+              // WhatsApp Button
+              InkWell(
+                onTap: () {
+                  whatsappLaunch(
+                    number: customerData.customerPhone,
+                    message: '',
+                  );
+                },
+                child: Image.asset(
+                  'assets/whatsAppButton.png',
+                  scale: 2.5,
+                ),
+              ),
+              sizedBoxWT20,
+
+              // Call Button
+              InkWell(
+                onTap: () {
+                  launchUrl(Uri.parse("tel://${customerData.customerPhone}"));
+                },
+                child: Image.asset(
+                  'assets/callButton.png',
+                  scale: 2.3,
+                ),
+              ),
+            ],
+          ),
+
+          sizedBoxHT15,
             Padding(
               padding: const EdgeInsets.only(top: 10.0),
               child: Row(
@@ -290,6 +334,7 @@ class SalesDetailsContainer_Widget extends StatelessWidget {
                                     fontweight: wt600,
                                     color: blue3F9D,
                                   ),
+
                                 ],
                               ),
                             ],
