@@ -434,12 +434,37 @@ bool isGeneratePdf=false;
     _isDNDEnabled = value;
     notifyListeners();
 
-    // Update DND_STATUS in backend
     final dndStatus = value ? 'YES' : 'NO';
+    print('Toggling DND for $customerId to: $dndStatus');
 
     await FirebaseFirestore.instance
         .collection('CUSTOMERS')
         .doc(customerId)
         .update({'DND_STATUS': dndStatus});
+
+    // Optionally re-fetch to ensure consistency
+    await fetchDNDStatus(customerId);
   }
+
+  Future<void> fetchDNDStatus(String customerId) async {
+    final doc = await FirebaseFirestore.instance
+        .collection('CUSTOMERS')
+        .doc(customerId)
+        .get();
+
+    if (doc.exists) {
+      final data = doc.data();
+      if (data != null && data.containsKey('DND_STATUS')) {
+        final dndStatus = data['DND_STATUS'] as String;
+        _isDNDEnabled = dndStatus.toUpperCase() == 'YES';
+        print('Fetched DND status for $customerId: $dndStatus');
+        notifyListeners();
+      } else {
+        print('DND_STATUS field not found for $customerId');
+      }
+    } else {
+      print('Document not found for $customerId');
+    }
+  }
+
 }
