@@ -498,6 +498,30 @@ class SalesDetailsScreen extends StatelessWidget {
                                             ],
                                           );
                                         }),
+                                        const Divider(
+                                          color: grey9B9B,
+                                          thickness: 1,
+                                        ),
+                                        Row(
+                                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                          children: [
+                                            Text_Widget(
+                                              text: 'Total Price',
+                                              fontSize: font14,
+                                              fontweight: wt600,
+                                            ),
+                                            Consumer2<SalesManProvider,SalesExecutiveProvider>(
+                                                builder: (context23,salesManPro,saleExPro,child) {
+                                                  return Text_Widget(
+                                                    text:"${item.price*item.salesCount} AED",
+                                                    fontSize: font16,
+                                                    fontweight: wt600,
+                                                    color: blue3F9D,
+                                                  );
+                                                }
+                                            ),
+                                          ],
+                                        )
                                       ],
                                     ),
                                   ),
@@ -779,6 +803,7 @@ class SalesDetailsScreen extends StatelessWidget {
 
                   Consumer<SalesManProvider>(
                     builder: (context56, salesmanPro, child) {
+                      print(customerData.isCreditCustomer+"fddddddddddd");
                       return
                         // customerData.classification!="Corporate Customer"?
                         customerData.isCreditCustomer!="YES"?
