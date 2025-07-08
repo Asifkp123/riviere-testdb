@@ -1312,6 +1312,8 @@ class CustomerSalesDetailsScreen extends StatelessWidget {
 
 
                   Consumer<SalesExecutiveProvider>(builder: (context56, value1, child) {
+                    print(customerData.customerId);
+                    print(customerData.isCreditCustomer+"creditttt");
                     return customerData.isCreditCustomer=="NO"?
                       // value1.currentIndexName != "Corporate Customer"?
                     Container(

@@ -43,13 +43,13 @@ class appbarWithblue extends StatelessWidget {
                     Navigator.pop(context);
                   },
                   child: CircleAvatar(
-                    radius: 15,
+                    radius: 25,
                     backgroundColor: violet3F9D.withGreen(80),
                     child: const Center(
                         child: Icon(
                       Icons.arrow_back_ios,
                       color: whiteFFFF,
-                      size: 10,
+                      size: 25,
                     )),
                   ),
                 ),

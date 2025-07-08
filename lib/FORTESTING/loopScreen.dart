@@ -754,6 +754,30 @@ class _LoopScreenState extends State<LoopScreen> {
   }
 }
 
+Future<void> removePhoneOrders() async {
+  try {
+    final db = FirebaseFirestore.instance;
+    // Query to find documents where ORDER_TYPE is "PHONE"
+    final querySnapshot = await db
+        .collection("CUSTOMER_CARE_LOGS")
+        .where("CALL_TYPE", isEqualTo: "PHONEORDER")
+        .get();
+
+    // Create a batch to delete all matching documents
+    final batch = db.batch();
+    for (var doc in querySnapshot.docs) {
+      batch.delete(doc.reference);
+    }
+
+    // Commit the batch
+    await batch.commit();
+    print("Successfully deleted ${querySnapshot.docs.length} phone orders");
+  } catch (error) {
+    print("Error deleting phone orders: $error");
+    // Optionally, rethrow or handle the error as needed
+    // throw error;
+  }
+}
 
 Future<void> resetAllStockValues() async {
   try {

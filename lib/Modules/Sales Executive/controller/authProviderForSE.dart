@@ -509,6 +509,7 @@ userAuthorizedForSE(phoneNumber, context);
            String staffJobRole= map["STAFF_JOB_ROLE"]??"";
             staffEmployeeId= map["STAFF_EMPLOYEE_ID"]??"";
       List<String> staffRouteId = List<String>.from(map["STAFF_ROUTE_ID"] ?? []);
+      List<String> staffRouteForSt = List<String>.from(map["STAFF_ROUTE"] ?? []);
       prefs.setString('userName', staffName);
       prefs.setString('userId', staffId);
       print("id...............$staffId");
@@ -518,6 +519,7 @@ userAuthorizedForSE(phoneNumber, context);
       prefs.setString('regionId', staffRegionId);
       prefs.setString('job_role', staffJobRole);
       await prefs.setStringList('routeId', staffRouteId);
+      await prefs.setStringList('routeString', staffRouteForSt);
       salesExecutiveRouteList = (map['STAFF_ROUTE'] is List)
           ? List<dynamic>.from(map['STAFF_ROUTE']) : [];
       salesExecutiveProvider.underSalesExecutiveIdList = (map['UNDER_SALES_EXECUTIVE_ID'] is List)
@@ -552,13 +554,14 @@ userAuthorizedForSE(phoneNumber, context);
 
                   // switch(packageName){
                   //  case "com.spine.salesexecutive":
-                     salesExecutiveProvider.fetchSalesExecutiveRoutes(staffId);
+                     salesExecutiveProvider.fetchSalesExecutiveRoutes(staffRegionId);
                      DateTime day = DateTime.now();
                      DateTime firstDate = DateTime(day.year, day.month, day.day);
                      DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
                      salesExecutiveProvider.fetchFiveGallonBottlePrice(staffRegion);
                      salesExecutiveProvider.setHomeFromDate(day);
                      salesExecutiveProvider.setHomeToDate(day);
+                     salesExecutiveProvider.fetchSalesExecutives();
       salesManProvider.fetchCoupons(staffRegionId,);
                      salesExecutiveProvider.fetchEnquiries(staffId,"SAVED",staffRegionId,staffRoute,firstDate,endDate);
                      salesExecutiveProvider.fetchNotificationForSalesExecutive(staffRegionId,staffRoute);

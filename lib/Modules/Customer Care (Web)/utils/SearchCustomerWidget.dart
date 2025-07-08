@@ -1,0 +1,230 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
+import '../../../Constants/my_functions.dart';
+import '../../../Widgets/textWidget/texts_Widget.dart';
+import '../../Salesman/controllers/customerDetailScreenController.dart';
+import '../Controllers/CustomerCareWebMainProvider.dart';
+import '../Controllers/activityLogsProvider.dart';
+import '../Controllers/pendingTasksProvider.dart';
+import '../views/ExistingCustomer_Details.dart';
+
+// Replace with actual imports for your providers and widgets
+// import 'path_to_your_providers/customer_care_web_main_provider.dart';
+// import 'path_to_your_providers/pending_tasks_provider.dart';
+// import 'path_to_your_providers/activity_logs_provider.dart';
+// import 'path_to_your_widgets/text_widget.dart';
+// import 'path_to_your_widgets/existing_customer_details.dart';
+// import 'path_to_your_navigation/call_next.dart';
+
+class SearchCustomerWidget extends StatefulWidget {
+  const SearchCustomerWidget({Key? key}) : super(key: key);
+
+  @override
+  _SearchCustomerWidgetState createState() => _SearchCustomerWidgetState();
+}
+
+class _SearchCustomerWidgetState extends State<SearchCustomerWidget> {
+  final FocusNode _focusNode = FocusNode();
+
+  @override
+  void initState() {
+    super.initState();
+    // Request focus after the frame is rendered
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _focusNode.requestFocus();
+    });
+    // Optional: Re-request focus if lost
+    _focusNode.addListener(() {
+      if (!_focusNode.hasFocus) {
+        print("TextFormField lost focus, requesting focus again");
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          _focusNode.requestFocus();
+        });
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _focusNode.dispose();
+    super.dispose();
+  }
+
+  // Reusable search logic
+  Future<void> handleSearch(
+      BuildContext context,
+      String searchText,
+      CustomerCareWebMainProvider carePro,
+      ActivityLogsProvider activityLogPro,
+      CustomerDetailsProvider customerPro, // Assuming CustomerDetailsProvider is the type
+      ) async {
+    print("handleSearch called with input: $searchText");
+    if (searchText.isNotEmpty) {
+      print("Starting search process");
+      carePro.tempCustomerMessageController.clear();
+      carePro.messageController.clear();
+      carePro.notifyListeners();
+
+      try {
+        var customers = await carePro.fetchCustomerDetailsNewStructure(searchText, context);
+        print("Customers fetched: $customers");
+        if (customers != null && customers.isNotEmpty) {
+          String? region = customers.first['REGION']?.toString() ?? '-';
+          String? cusID = customers.first['CUSTOMER_ID']?.toString() ?? '-';
+          print("Region: $region, Customer ID: $cusID");
+
+          carePro.setCustomerID(
+            cusID,
+            context,
+            (carePro.customers.isNotEmpty ? carePro.customers.first['REGION']?.toString() ?? '-' : '-'),
+            (carePro.customers.isNotEmpty ? carePro.customers.first['ROUTE_ID']?.toString() ?? '-' : '-'),
+            (carePro.customers.isNotEmpty ? carePro.customers.first['ROUTE_NUMBER']?.toString() ?? '-' : '-'),
+          );
+
+          print("Customer ID set: ${activityLogPro.selectedCustomerID}");
+          carePro.fetchConsumptionHistory(activityLogPro.selectedCustomerID);
+          carePro.getGreetingMessage();
+          carePro.getAllProducts(region);
+          activityLogPro.applyInitalActivityLogs("");
+          activityLogPro.fetchLastThreeActivityLogs(activityLogPro.selectedCustomerID);
+          activityLogPro.getUserName();
+          await customerPro.loadInHandProductData(activityLogPro.selectedCustomerID);
+          print("Navigating to ExistingCustomer_Details");
+          callNext(
+            ExistingCustomer_Details(
+              customer: activityLogPro.selectedCustomerID,
+              region: activityLogPro.selectedCustomerRegion,
+              customers: customers,
+            ),
+            context,
+          );
+        } else {
+          print("No customers found or fetch failed");
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              backgroundColor: Colors.red,
+              content: Text('No customers found for the provided data.'),
+              duration: Duration(seconds: 3),
+            ),
+          );
+        }
+      } catch (error) {
+        print("Error in handleSearch: $error");
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            backgroundColor: Colors.red,
+            content: Text('Error: $error'),
+            duration: const Duration(seconds: 3),
+          ),
+        );
+      }
+    } else {
+      print("Search input is empty");
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          backgroundColor: Colors.red,
+          content: Text('Please enter a valid phone number or customer ID.'),
+          duration: Duration(seconds: 3),
+        ),
+      );
+    }
+    // Re-request focus after search
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _focusNode.requestFocus();
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    // Replace with your actual width and height calculations
+    final double width = MediaQuery.of(context).size.width;
+    final double height = MediaQuery.of(context).size.height;
+    // Replace with your actual color and font constants
+    const Color whiteFFFF = Colors.white;
+    const Color grey5454 = Colors.grey;
+    const Color blue3F9D = Colors.blue;
+    const double font10 = 10.0;
+    const double font12 = 12.0;
+    const double font16 = 16.0;
+    const FontWeight wt400 = FontWeight.w400;
+    const FontWeight wt500 = FontWeight.w500;
+    const FontWeight wt800 = FontWeight.w800;
+    const Widget sizedBoxWT3 = SizedBox(width: 3);
+
+    return Consumer4<CustomerCareWebMainProvider, PendingTasksProvider, ActivityLogsProvider, CustomerDetailsProvider>(
+      builder: (context, carePro, pendingTasksPro, activityLogPro,custPro, child) {
+        return Container(
+          height: height / 12,
+          width: width / 2.35,
+          decoration: BoxDecoration(
+            color: whiteFFFF,
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 10),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Expanded(
+                  child: TextFormField(
+                    controller: carePro.searchController,
+                    focusNode: _focusNode,
+                    style: const TextStyle(fontSize: font16, fontWeight: wt800, color: grey5454),
+                    decoration: InputDecoration(
+                      contentPadding: const EdgeInsets.symmetric(horizontal: 5),
+                      hintText: carePro.isTyping ? "" : "Mobile Number or CustomerID",
+                      hintStyle: const TextStyle(
+                        fontSize: font12,
+                        fontWeight: wt400,
+                        color: grey5454,
+                        fontFamily: 'Poppins',
+                      ),
+                      border: InputBorder.none,
+                    ),
+                    onFieldSubmitted: (value) => handleSearch(context, value, carePro, activityLogPro, custPro),
+                  ),
+                ),
+                Consumer<CustomerDetailsProvider>(
+                  builder: (context, customerPro, child) {
+                    return InkWell(
+                      onTap: () => handleSearch(context, carePro.searchController.text, carePro, activityLogPro, customerPro),
+                      child: carePro.isLoadingCustomerData
+                          ? const CircularProgressIndicator(color: Colors.black)
+                          : Container(
+                        width: width / 12,
+                        height: height / 22,
+                        margin: const EdgeInsets.only(right: 5),
+                        decoration: BoxDecoration(
+                          color: blue3F9D,
+                          borderRadius: BorderRadius.circular(15),
+                        ),
+                        child: const Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Text_Widget(
+                              text: "Search",
+                              fontSize: font12,
+                              fontweight: wt500,
+                              color: whiteFFFF,
+                            ),
+                            sizedBoxWT3,
+                            Icon(
+                              Icons.search,
+                              color: whiteFFFF,
+                              size: 15,
+                            ),
+                          ],
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+}

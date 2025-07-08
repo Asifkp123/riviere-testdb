@@ -116,3 +116,31 @@ class RegionPrice {
     required this.offPrice,
   });
 }
+
+
+class StaffModelForStock {
+  final String staffName;
+  final String staffId;
+  final String staffRegionId;
+
+  StaffModelForStock({
+    required this.staffName,
+    required this.staffId,
+    required this.staffRegionId,
+  });
+  factory StaffModelForStock.fromFirestore(Map<String, dynamic> data) {
+    return StaffModelForStock(
+      staffName: data['STAFF_NAME'] ?? '',
+      staffId: data['STAFF_ID'] ?? '',
+      staffRegionId: data['STAFF_REGION_ID'] ?? '',
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'staffName': staffName,
+      'staffId': staffId,
+      'staffRegionId': staffRegionId,
+    };
+  }
+}

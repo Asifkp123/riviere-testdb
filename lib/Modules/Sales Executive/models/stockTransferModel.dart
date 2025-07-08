@@ -11,6 +11,7 @@ class StockTransferModel {
   String transferStatus;
   String transferType;
   String transferTo;
+  String transferToExecutiveName;
   int emptyFiveGallonBottle;
   int filledFiveGallonBottle;
   DateTime addedDate;
@@ -29,6 +30,7 @@ class StockTransferModel {
       this.transferStatus,
       this.transferType,
       this.transferTo,
+      this.transferToExecutiveName,
       this.emptyFiveGallonBottle,
       this.filledFiveGallonBottle,
       this.addedDate,
