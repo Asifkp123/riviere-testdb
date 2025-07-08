@@ -773,7 +773,7 @@ Future<void> resetAllStockValues() async {
     }
     await batch.commit();
 
-    print('stock values 0 reset!');
+    print('stock values 0 reseted...................');
 
   } catch (e) {
     print('Error: $e');
