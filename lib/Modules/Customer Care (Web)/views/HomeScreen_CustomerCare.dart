@@ -184,6 +184,7 @@ class HomeScreen_CustomerCare extends StatelessWidget {
                                               ),
                                             ),
                                           ),
+
                                           Consumer<CustomerDetailsProvider>(
                                               builder: (context2,customerPro,child) {
                                               return InkWell(
