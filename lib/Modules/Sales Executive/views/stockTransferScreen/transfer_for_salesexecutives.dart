@@ -57,8 +57,11 @@ class TransferForSalesExecutives extends StatelessWidget {
           return Scaffold(
             appBar: Appbar_Widget(
               title: 'Stock Transfer',
-              onBackPressed: () {
-                callNextReplacement(BottomNavigation(userName: addedByName,userId: addedById,userPhone: addedByPhone,regionId: '',region: '',), context);
+              onBackPressed: () async {
+                SharedPreferences prefs = await SharedPreferences.getInstance();
+                String? regionId = prefs.getString('regionId');
+                String? region = prefs.getString('region');
+                callNextReplacement(BottomNavigation(userName: addedByName,userId: addedById,userPhone: addedByPhone,regionId: regionId??'',region: region??'',), context);
               },
               height: height / 12.7,
             ),
@@ -69,12 +72,80 @@ class TransferForSalesExecutives extends StatelessWidget {
                 child: Column(children: [
                   sizedBoxHT5,
 
-
-
-                  //Route DropDown
-                  sizedBoxHT8,
-               RouteSelectionWidget(width: width),
-
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                    children: [
+                      Expanded(
+                        child: GestureDetector(
+                          onTap: () => value.selectStaffType('Route'),
+                          child: Container(
+                            height: 40,
+                            decoration: BoxDecoration(
+                              color: value.staffType == 'Route'
+                                  ? Color(0xFF008ED0)
+                                  : Colors.white,
+                              borderRadius: BorderRadius.circular(12),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.black.withOpacity(0.12),
+                                  blurRadius: 5,
+                                  offset: Offset(0, 2),
+                                ),
+                              ],
+                            ),
+                            child: Center(
+                              child: Text(
+                                'Route',
+                                style: TextStyle(
+                                  color: value.staffType == 'Route'
+                                      ? Colors.white
+                                      : Color(0xFF111111),
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                      sizedBoxWT10,
+                      Expanded(
+                        child: GestureDetector(
+                          onTap: () => value.selectStaffType('Sales Executive'),
+                          child: Container(
+                            height: 40,
+                            decoration: BoxDecoration(
+                              color: value.staffType == 'Sales Executive'
+                                  ? Color(0xFF008ED0)
+                                  : Colors.white,
+                              borderRadius: BorderRadius.circular(12),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.black.withOpacity(0.12),
+                                  blurRadius: 5,
+                                  offset: Offset(0, 2),
+                                ),
+                              ],
+                            ),
+                            child: Center(
+                              child: Text(
+                                'Sales Executive',
+                                style: TextStyle(
+                                  color: value.staffType == 'Sales Executive'
+                                      ? Colors.white
+                                      : Color(0xFF111111),
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                   sizedBoxHT10,
+                  value.staffType == 'Route'?
+                  RouteSelectionWidget(width: width,):
+                  SalesExecutiveDropdown(),
                   // staff selection...........
                   sizedBoxHT20,
                     Row(
@@ -388,20 +459,18 @@ class TransferForSalesExecutives extends StatelessWidget {
               ),
             ),
 
-            bottomNavigationBar: value.selectedRoute != ''
+            bottomNavigationBar: (value.selectedRoute != '' || value.selectedExecutiveForSt.isNotEmpty)
                 ? Padding(
               padding:
               const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
               child: PrimaryButton_Widget(
                 text: 'Continue',
                 onPressed: () {
-                  final provider = Provider.of<SalesExecutiveProvider>(
-                      context,
-                      listen: false);
-                  if (provider.routeController == null || provider.routeController!.text.isEmpty) {
+                  final staffTypeSelected = value.staffType.isNotEmpty && (value.staffType == 'Route' || value.staffType == 'Sales Executive');
+                  if (!staffTypeSelected) {
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
-                        content: Text("Please select a route"),
+                        content: Text("Please select Route or Sales Executive"),
                         duration: Duration(seconds: 3),
                         backgroundColor: Colors.red,
                       ),
@@ -409,7 +478,47 @@ class TransferForSalesExecutives extends StatelessWidget {
                     return;
                   }
 
-                  value.selectedRoute = provider.routeController!.text;
+
+                  final provider = Provider.of<SalesExecutiveProvider>(context, listen: false);
+                  if ((provider.routeController == null || provider.routeController!.text.isEmpty) &&
+                      provider.selectedExecutiveForSt.isEmpty) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text("Please select a route and a sales executive"),
+                        duration: Duration(seconds: 3),
+                        backgroundColor: Colors.red,
+                      ),
+                    );
+                    return;
+                  }
+
+                  if (value.staffType == 'Route') {
+                    if (provider.routeController == null || provider.routeController!.text.isEmpty) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text("Please select dropdown values"),
+                          duration: Duration(seconds: 3),
+                          backgroundColor: whiteF7F7,
+                        ),
+                      );
+                      return;
+                    }
+                    value.selectedRoute = provider.routeController!.text;
+                  }
+
+                  // Sales Executive selection validation
+                  if (value.staffType == 'Sales Executive') {
+                    if (provider.selectedExecutiveForSt.isEmpty) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text("Please select dropdown values"),
+                          duration: Duration(seconds: 3),
+                          backgroundColor: whiteF7F7,
+                        ),
+                      );
+                      return;
+                    }
+                  }
 
 
                   bool hasAtLeastOneCount = false;
@@ -680,11 +789,10 @@ class _RouteSelectionWidgetState extends State<RouteSelectionWidget> {
 
               final stringRoutes = _convertToStringList(provider.salesExecutiveRouteList);
 
-              // Filter out the current user's route from the dropdown list
               return stringRoutes
                   .where((String route) =>
               route.toLowerCase().contains(textEditingValue.text.toLowerCase()) &&
-                  route != _currentUserRoute) // This removes the current user's route
+                  route != _currentUserRoute)
                   .toList();
             },
             displayStringForOption: (String option) => option,
@@ -692,7 +800,6 @@ class _RouteSelectionWidgetState extends State<RouteSelectionWidget> {
                 TextEditingController fieldTextEditingController,
                 FocusNode fieldFocusNode,
                 VoidCallback onFieldSubmitted) {
-              // Get the parent Consumer's value
               final parentValue = Provider.of<SalesExecutiveProvider>(context, listen: false);
               parentValue.routeController = fieldTextEditingController;
 
@@ -701,17 +808,12 @@ class _RouteSelectionWidgetState extends State<RouteSelectionWidget> {
                 focusNode: fieldFocusNode,
                 controller: fieldTextEditingController,
                 onTap: () {
-                  // Always request focus regardless of whether text is empty or not
                   fieldFocusNode.requestFocus();
-
-                  // Force show options by simulating an empty query then restoring text
                   if (fieldTextEditingController.text.isNotEmpty) {
                     final currentText = fieldTextEditingController.text;
                     fieldTextEditingController.clear();
-                    // Use a slight delay to ensure the options appear
                     Future.delayed(Duration(milliseconds: 50), () {
                       fieldTextEditingController.text = currentText;
-                      // Select all text for easy replacement
                       fieldTextEditingController.selection = TextSelection(
                         baseOffset: 0,
                         extentOffset: currentText.length,
@@ -737,10 +839,8 @@ class _RouteSelectionWidgetState extends State<RouteSelectionWidget> {
                   suffixIcon: GestureDetector(
                     onTap: () {
                       if (fieldTextEditingController.text.isNotEmpty) {
-                        // Clear text if there is text
                         fieldTextEditingController.clear();
                       } else {
-                        // Show dropdown if already empty
                         fieldFocusNode.requestFocus();
                       }
                     },
@@ -755,7 +855,11 @@ class _RouteSelectionWidgetState extends State<RouteSelectionWidget> {
               );
             },
             onSelected: (String selection) {
-              // When a route is selected
+              // Find the index of selected route and update provider
+              final selectedIndex = provider.salesExecutiveRouteList.indexOf(selection);
+              if (selectedIndex != -1) {
+                provider.selectRoute(selectedIndex);
+              }
               FocusScope.of(context).unfocus();
             },
             optionsViewBuilder: (BuildContext context,
@@ -1096,6 +1200,191 @@ class ProductsWidget extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+class SalesExecutiveDropdown extends StatelessWidget {
+  final TextEditingController controller = TextEditingController();
+
+  SalesExecutiveDropdown({Key? key}) : super(key: key);
+
+  Future<String> getLoggedInUserName() async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    return prefs.getString('userName') ?? '';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final width = MediaQuery.of(context).size.width;
+
+    return Consumer<SalesExecutiveProvider>(
+      builder: (context, provider, child) {
+        return Container(
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(14),
+          ),
+          child: Autocomplete<String>(
+            optionsBuilder: (TextEditingValue textEditingValue) async {
+              if (provider.executiveNames.isEmpty && !provider.isLoadingExecutives) {
+                WidgetsBinding.instance.addPostFrameCallback((_) {
+                  // provider.fetchSalesExecutives();
+                });
+              }
+
+              if (provider.isLoadingExecutives) {
+                return <String>[];
+              }
+              if (provider.executiveNames.isEmpty) {
+                return ['No executives found'];
+              }
+
+              String loggedInUserName = await getLoggedInUserName();
+              return provider.executiveNames
+                  .where((String name) =>
+              name.toLowerCase().contains(textEditingValue.text.toLowerCase()) &&
+                  name != loggedInUserName)
+                  .toList();
+            },
+            displayStringForOption: (String option) => option,
+            fieldViewBuilder: (BuildContext context,
+                TextEditingController fieldTextEditingController,
+                FocusNode fieldFocusNode,
+                VoidCallback onFieldSubmitted) {
+              if (provider.selectedExecutiveForSt.isNotEmpty &&
+                  fieldTextEditingController.text.isEmpty) {
+                fieldTextEditingController.text = provider.selectedExecutiveForSt;
+              }
+
+              return TextField(
+                textAlign: TextAlign.left,
+                focusNode: fieldFocusNode,
+                controller: fieldTextEditingController,
+                onTap: () {
+                  if (!provider.isLoadingExecutives) {
+                    if (provider.executiveNames.isEmpty) {
+                      provider.fetchSalesExecutives();
+                    }
+                    fieldFocusNode.requestFocus();
+                  }
+                },
+                decoration: InputDecoration(
+                  contentPadding:
+                  const EdgeInsets.symmetric(horizontal: 20, vertical: 0),
+                  border: const OutlineInputBorder(
+                    borderRadius: BorderRadius.all(Radius.circular(8)),
+                    borderSide: BorderSide.none,
+                  ),
+                  hintText: "Select Sales Executive",
+                  hintStyle: TextStyle(
+                    color: Colors.black,
+                    fontSize: 14,
+                    fontFamily: 'Poppins',
+                    fontWeight: FontWeight.w500,
+                    height: 0,
+                  ),
+                  suffixIcon: provider.selectedExecutiveForSt.isEmpty
+                      ? GestureDetector(
+                    onTap: () async {
+                      if (!provider.isLoadingExecutives) {
+                        if (provider.executiveNames.isEmpty) {
+                          await provider.fetchSalesExecutives();
+                        }
+                        fieldFocusNode.requestFocus();
+                      }
+                    },
+                    child: provider.isLoadingExecutives
+                        ? Container(
+                      width: 20,
+                      height: 20,
+                      padding: EdgeInsets.all(12),
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        valueColor: AlwaysStoppedAnimation<Color>(Colors.grey),
+                      ),
+                    )
+                        : const Icon(Icons.keyboard_arrow_down,
+                        color: Colors.grey),
+                  )
+                      : GestureDetector(
+                    onTap: () {
+                      print("Clearing selected executive");
+                      provider.selectExecutive('');
+                      fieldTextEditingController.clear();
+                    },
+                    child: const Icon(Icons.clear,
+                        size: 19, color: Colors.grey),
+                  ),
+                ),
+                style: TextStyle(fontWeight: FontWeight.w400, fontSize: 14),
+              );
+            },
+            onSelected: (String selection) {
+              if (selection != 'Loading executives...' && selection != 'No executives found') {
+                provider.selectExecutive(selection);
+                FocusScope.of(context).unfocus();
+              }
+            },
+            optionsViewBuilder: (BuildContext context,
+                AutocompleteOnSelected<String> onSelected,
+                Iterable<String> options) {
+              return Align(
+                alignment: Alignment.topLeft,
+                child: Material(
+                  child: Container(
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(14),
+                      color: Colors.white,
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withOpacity(0.1),
+                          blurRadius: 8,
+                          offset: Offset(0, 4),
+                        ),
+                      ],
+                    ),
+                    width: width - 20,
+                    height: 200,
+                    child: ListView.builder(
+                      padding: const EdgeInsets.all(10.0),
+                      itemCount: options.length,
+                      itemBuilder: (BuildContext context, int index) {
+                        final String option = options.elementAt(index);
+
+                        return GestureDetector(
+                          onTap: () {
+                            onSelected(option);
+                          },
+                          child: Container(
+                            color: Colors.white,
+                            height: 50,
+                            width: width - 30,
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  option,
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.w500,
+                                    color: option == 'Loading executives...' || option == 'No executives found'
+                                        ? Colors.grey
+                                        : Colors.black.withOpacity(0.67),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                ),
+              );
+            },
+          ),
+        );
+      },
     );
   }
 }

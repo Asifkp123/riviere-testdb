@@ -3073,7 +3073,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
           );
       Map<String, Map<String, dynamic>> productsMap = {};
-      print("reached hereeeeeeeeeeeeeeeeeee");
+      print("reached hereeeeeeeeeeeeeeeeeee $selectedIndex");
       if (selectedIndex == 0) {
         map["CALL_TYPE"] = "NEW CUSTOMER";
         map["CURRENT_SUPPLIER"] = currentSupplierController.text;
@@ -3161,16 +3161,16 @@ if(selectedCustomerType =="Watchman"){
         //     ? saleProductsMap
         //     : facilityProductsMap;
         ///feb added this section
-        for (var product in selectedProductsForCC) {
-          productsMap[product.productName] = {
-            'PRODUCT_ID': product.productID ?? '',
-            'NAME': product.productName ?? '',
-            'PRICE': product.productPrice ?? 0.0,
-            'QUANTITY': product.quantity ?? 1,
-            'PLAN': product.productPlan ?? '',
-            'CATEGORY': product.productCategory ?? '',
-          };
-        }
+        // for (var product in selectedProductsForCC) {
+        //   productsMap[product.productName] = {
+        //     'PRODUCT_ID': product.productID ?? '',
+        //     'NAME': product.productName ?? '',
+        //     'PRICE': product.productPrice ?? 0.0,
+        //     'QUANTITY': product.quantity ?? 1,
+        //     'PLAN': product.productPlan ?? '',
+        //     'CATEGORY': product.productCategory ?? '',
+        //   };
+        // }
 
         ///shib added products section to existing customer
         print("existingAccessoriesList length is ${existingAccessoriesList.length}");
@@ -9709,12 +9709,14 @@ print("pro.selectedCustomerID");
   }
 
   Future<void> fetchNextCustomers(BuildContext context) async {
+    print("rtrrtrtrtr $customerLastDocument");
     if (customerLastDocument == null && customerPages.isNotEmpty) return;
 
     _isLoading = true;
     notifyListeners();
 
     try {
+      print("fgfgeklo");
       firestore.Query baseQuery = db.collection('CUSTOMERS');
 
       final query = _searchQuery?.toLowerCase().trim() ?? '';
@@ -9729,7 +9731,7 @@ print("pro.selectedCustomerID");
       if (selectedCustomerRoute.isNotEmpty && selectedCustomerRoute != "Select Route") {
         baseQuery = baseQuery.where("ROUTE_NUMBER", isEqualTo: selectedCustomerRoute);
       }
-
+print("fdgdfgdfiouiooi _selectedStatusForFilterActiveCustomer=$_selectedStatusForFilterActiveCustomer");
       if (_selectedStatusForFilterActiveCustomer != null &&
           _selectedStatusForFilterActiveCustomer != 'Selected Status') {
         baseQuery = baseQuery.where("CUSTOMER_STATUS", isEqualTo: _selectedStatusForFilterActiveCustomer);
@@ -9748,6 +9750,8 @@ print("pro.selectedCustomerID");
 
       final snapshot = await queryPaginated.get();
 
+      print("fsdcvdfdfasdfasdfasdfasdf snapshot.docs.isNotEmpty = ${snapshot.docs.isNotEmpty}");
+
       if (snapshot.docs.isNotEmpty) {
         customerPages.add(snapshot.docs);
         customerLastDocument = snapshot.docs.last;
@@ -9761,6 +9765,9 @@ print("pro.selectedCustomerID");
   }
 
   Future<void> fetchCustomersAtPage(int pageIndex, BuildContext context) async {
+    print("bnnbnbnn pageIndex= $pageIndex, customerDocCount= $customerDocCount, customerPageSize= $customerPageSize customerPages.length= ${customerPages.length}");
+
+    print((customerDocCount / customerPageSize).ceil().toString());
     if (pageIndex < 0 || pageIndex >= (customerDocCount / customerPageSize).ceil()) return;
 
     _isLoading = true;
@@ -9863,6 +9870,8 @@ print("pro.selectedCustomerID");
         );
 
         customerList.add(customer);
+        print("00000000000000000000000000000000000000000");
+        print("customer = ${customer.customerName}");
       }
     } catch (e) {
       print('Error processing customers: $e');
@@ -12414,9 +12423,9 @@ String paymentType='';
 
         // Populate accessory products (PRODUCTS)
         final productsMap = data["PRODUCTS"] as Map<String, dynamic>?;
-        convertProductsMapToListAndSetQuantity(productsMap,salesProvider.existingAccessoriesList);
+        // convertProductsMapToListAndSetQuantity(productsMap,salesProvider.existingAccessoriesList);
 
-        print("productsMap: $productsMap");
+        print(" wwwwwwwwwwwwwwwww productsMap: $productsMap");
         if (productsMap != null && accessoriesListNew.isNotEmpty) {
           // Initialize existingAccessoriesList based on accessoriesListNew
           salesProvider.existingAccessoriesList = accessoriesListNew.map((product) {
@@ -12445,12 +12454,14 @@ String paymentType='';
           // Normalize productsMap keys for matching
           final normalizedProductsMap = <String, Map<String, dynamic>>{};
           productsMap.forEach((key, value) {
+            print("555555555555 : key= $key");
             final normalizedKey = key.trim();
             normalizedProductsMap[normalizedKey] = value;
             final nameKey = (value['NAME']?.toString() ?? key).trim();
             normalizedProductsMap[nameKey] = value; // Allow overwrite to prioritize NAME field
           });
           print("Normalized productsMap keys: ${normalizedProductsMap.keys}");
+          print("Normalized productsMap values: ${normalizedProductsMap.values}");
 
           // Populate sale and facility quantities for accessories
           for (var product in salesProvider.existingAccessoriesList) {
@@ -12471,6 +12482,10 @@ String paymentType='';
               normalizedProductName, // e.g., "usedhotcooldispenser"
               '${normalizedProductName}_sale',
               '${normalizedProductName}_facility',
+              '${normalizedProductName}_Sale',
+              '${normalizedProductName}_Facility',
+              ' ${normalizedProductName}_Sale',
+              ' ${normalizedProductName}_Facility',
             ];
 
             print("Checking keys for ${product.productName}: $keysToCheck");
@@ -12481,16 +12496,21 @@ String paymentType='';
               if (normalizedProductsMap.containsKey(key) && normalizedProductsMap[key]!['CATEGORY'] == 'Accessories') {
                 final qty = int.tryParse(normalizedProductsMap[key]!['QUANTITY']?.toString() ?? '0') ?? 0;
                 final plan = (normalizedProductsMap[key]!['PLAN']?.toString() ?? '').toLowerCase();
-                print("Found key: $key, Quantity: $qty, Plan: $plan");
+                print("Found key: $key, Quantity: $qty, Plan: $plan, quantityAssigned: $quantityAssigned");
 
-                if ((key.endsWith('_Sale') || key.endsWith('_sale') || plan == 'sale') && !quantityAssigned) {
+                // if ((key.endsWith('_Sale') || key.endsWith('_sale') || plan == 'sale') && !quantityAssigned) {
+                if ((key.endsWith('_Sale') || key.endsWith('_sale') || plan == 'sale') ) {
                   saleQty = qty;
                   product.productSaleQuantity.text = qty.toString();
                   if (qty > 0 && !plansList.contains('Sale')) {
                     plansList.add('Sale');
                   }
                   quantityAssigned = true; // Prevent further assignments
-                } else if ((key.endsWith('_Facility') || key.endsWith('_facility') || plan == 'facility') && !quantityAssigned) {
+                }
+                print("arrivedddddddddddddddddd $quantityAssigned");
+                // if ((key.endsWith('_Facility') || key.endsWith('_facility') || plan == 'facility') && !quantityAssigned) {
+                if ((key.endsWith('_Facility') || key.endsWith('_facility') || plan == 'facility')) {
+                  print("dfgsdfg5464 $qty");
                   facilityQty = qty;
                   product.productFacilityQuantity.text = qty.toString();
                   if (qty > 0 && !plansList.contains('Facility')) {
@@ -12587,10 +12607,12 @@ String paymentType='';
 
           // Set custom quantity fields
           value['${key.toString().trim()}_sale'] = match.productSaleQuantity.text;
-          value['${key.toString().trim()}_fecility'] = match.productFacilityQuantity.text;
+          value['${key.toString().trim()}_facility'] = match.productFacilityQuantity.text;
         }
 
         final newProduct = NewProduct.fromFirestore(value, key);
+        print("111111111111122222222222222222333333333333333333");
+        print("newProduct : $newProduct");
         productList.add(newProduct);
       }
     });

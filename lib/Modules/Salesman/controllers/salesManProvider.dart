@@ -855,8 +855,10 @@ updateHomeDate(String formattedDate,DateTime dateTime){
        netReturnQty = fiveGallonReturnQuantity - lostDepositQuantity;
      }
 
-     int salesDsr = activeDsr + extraFiveGallonDepositQty + extraFiveGallonFacilityQty - netReturnQty;
+     // int salesDsr = activeDsr + extraFiveGallonDepositQty + extraFiveGallonFacilityQty - netReturnQty;
+     int salesDsr =   extraFiveGallonDepositQty + extraFiveGallonFacilityQty - netReturnQty;
      int returnDsr = activeDsr - netReturnQty;
+     // int returnDsr =   netReturnQty;
 
      dsrSaleCount = salesDsr.clamp(0, double.infinity).toInt();
      dsrReturnCount = returnDsr.clamp(0, double.infinity).toInt();
@@ -3612,6 +3614,50 @@ void selectCoupon(String couponId) {
      }
      notifyListeners();
    }
+
+   /// fetch credit Amount..........
+   double totalCreditAmount = 0.0;
+   bool isLoadingCreditAmount = false;
+
+
+   Future<void> fetchCreditAmount() async {
+     isLoadingCreditAmount = true;
+     notifyListeners();
+
+     SharedPreferences prefs = await SharedPreferences.getInstance();
+     String? regionId = prefs.getString('regionId');
+     String? routeNumber = prefs.getString('route');
+
+     totalCreditAmount = 0.0;
+
+     try {
+       final creditSnapshot = await db
+           .collection('CASHIER_SETTLEMENT')
+           .where('REGION_ID', isEqualTo: regionId)
+           .where('ROUTE_NUMBER', arrayContains: routeNumber)
+           .get();
+
+       for (var doc in creditSnapshot.docs) {
+         final data = doc.data();
+         final pendingAmount = double.tryParse(data['PENDING_AMOUNT'].toString()) ?? 0.0;
+         totalCreditAmount += pendingAmount;
+       }
+
+       print("Total Credit Amount: $totalCreditAmount");
+
+     } catch (e) {
+       print("Error fetching credit amount: $e");
+     }
+
+     isLoadingCreditAmount = false;
+     notifyListeners();
+   }
+
+
+
+
+
+
 
 
 }

@@ -584,11 +584,11 @@ class CompletedSalesDetailsScreen extends StatelessWidget {
                                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                     children: [
                                       Text_Widget(
-                                        text: 'Water (${summary.dsrBottles})',
+                                        text: 'Water (${summary.filledfivegallonbottle ?? 0})',
                                         fontSize: font14,
                                       ),
                                       Text_Widget(
-                                        text: "${summary.customerPrice * summary.dsrBottles} AED",
+                                        text: "${summary.customerPrice * summary.filledfivegallonbottle} AED",
                                         fontSize: font14,
                                       ),
                                     ],

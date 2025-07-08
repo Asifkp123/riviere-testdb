@@ -900,6 +900,8 @@ class AlertBox_ProcessCompleted extends StatelessWidget {
                             String? userId = prefs.getString('userId');
                             String? userName = prefs.getString('userName');
                             String? regionId = prefs.getString('regionId');
+                            String? region = prefs.getString('region');
+                            String? phone = prefs.getString('phoneNumber');
                             // Show loading indicator
                             showDialog(
                               context: context,
@@ -916,6 +918,7 @@ class AlertBox_ProcessCompleted extends StatelessWidget {
 
 
                             await value.addStockTransferExecutive();
+                             value.clearControllers();
 
                             // Close loading dialog
                             Navigator.of(context).pop();
@@ -923,10 +926,10 @@ class AlertBox_ProcessCompleted extends StatelessWidget {
                             // Navigate to next screen
                             callNextReplacement(
                                 BottomNavigation(
-                                  userPhone: '',
+                                  userPhone: phone??'',
                                   userId: userId??"",
                                   userName:userName??"",
-                                   region: '',
+                                   region: region??"",
                                   regionId: regionId??'',
                                 ),
                                 context

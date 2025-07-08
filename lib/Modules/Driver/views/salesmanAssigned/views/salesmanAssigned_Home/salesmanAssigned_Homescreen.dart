@@ -83,6 +83,7 @@ class SalesmanAssignedHomeScreen extends StatelessWidget {
                             builder: (context34,driverPro,salesReportPro,mainPro,child) {
                               return InkWell(
                               onTap: () {
+                                driverPro.fetchCreditAmount();
                                 driverPro.clearSharedDataCt();
                                 salesReportPro.setSalesDashboardDateDefault();
                                 mainPro.updateString('Dashboard');

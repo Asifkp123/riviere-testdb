@@ -229,47 +229,45 @@ class SubserviceAgreementCancel extends StatelessWidget {
                                     Row(
                                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                       children: [
-                                        Row(
-                                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                          children: [
-                                            Text_Widget(
-                                              text: item.productName,
-                                              fontSize: font15,
-                                              fontweight: wt500,
-                                              color: blue3F9D,
-                                            ),
-                                          ],
+                                        Expanded(
+                                          child: Text_Widget(
+                                            text: item.productName,
+                                            fontSize: font15,
+                                            fontweight: wt500,
+                                            color: blue3F9D,
+                                            textOverflow: TextOverflow.ellipsis,
+                                          ),
                                         ),
-                                        Row(
-                                          children: [
-                                            Container(
-                                              padding: const EdgeInsets.symmetric(
-                                                  horizontal: 8, vertical: 6),
-                                              decoration: BoxDecoration(
-                                                color: greyF4F5,
-                                                borderRadius: BorderRadius.circular(16),
-                                              ),
-                                              child: Text_Widget(
-                                                text: 'Sale ${item.plans=="Sale"?item.quantity:0}',
-                                                fontSize: font12,
-                                                color: Colors.black,
-                                              ),
-                                            ),
-                                            sizedBoxWT8,
-                                            Container(
-                                              padding: const EdgeInsets.symmetric(
-                                                  horizontal: 8, vertical: 6),
-                                              decoration: BoxDecoration(
-                                                color: greyF4F5,
-                                                borderRadius: BorderRadius.circular(16),
-                                              ),
-                                              child: Text_Widget(
-                                                text: 'Facility ${item.plans!="Sale"?item.quantity:0}',
-                                                fontSize: font12,
-                                                color: Colors.black,
-                                              ),
-                                            ),
-                                          ],
+                                      ],
+                                    ),
+                                    Row(
+                                      children: [
+                                        Container(
+                                          padding: const EdgeInsets.symmetric(
+                                              horizontal: 8, vertical: 6),
+                                          decoration: BoxDecoration(
+                                            color: greyF4F5,
+                                            borderRadius: BorderRadius.circular(16),
+                                          ),
+                                          child: Text_Widget(
+                                            text: 'Sale ${item.plans=="Sale"?item.quantity:0}',
+                                            fontSize: font12,
+                                            color: Colors.black,
+                                          ),
+                                        ),
+                                        sizedBoxWT8,
+                                        Container(
+                                          padding: const EdgeInsets.symmetric(
+                                              horizontal: 8, vertical: 6),
+                                          decoration: BoxDecoration(
+                                            color: greyF4F5,
+                                            borderRadius: BorderRadius.circular(16),
+                                          ),
+                                          child: Text_Widget(
+                                            text: 'Facility ${item.plans!="Sale"?item.quantity:0}',
+                                            fontSize: font12,
+                                            color: Colors.black,
+                                          ),
                                         ),
                                       ],
                                     ),

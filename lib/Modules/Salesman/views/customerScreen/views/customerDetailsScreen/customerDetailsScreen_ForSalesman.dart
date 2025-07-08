@@ -599,6 +599,41 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                 ),
               );
             }),
+
+            Consumer<ServiceAgreementProviderForSalesMan>(
+                builder: (context55,serviceProvider, child) {
+                  return Container(
+                    margin:
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                    padding: const EdgeInsets.only(left: 15, top: 9, bottom: 9),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(8),
+                      color: whiteFFFF,
+                    ),
+                    child: Row(
+                      children: [
+                        const CircleAvatar(
+                          backgroundColor: greenFCE6,
+                          child: Icon(Icons.remove_circle,color: Colors.red,)
+                        ),
+                        sizedBoxWT10,
+                        Text_Widget(
+                          text: "DND ",
+                          fontSize: font14,
+                        ),
+                        const Spacer(),
+                        Switch(
+                          value: serviceProvider.isDNDEnabled,
+                          onChanged: (val) {
+                            print(customerData.customerId+"iddd");
+                            serviceProvider.toggleDND(val,customerData.customerId);
+                          },
+                          activeColor: Colors.red,
+                        ),
+                      ],
+                    ),
+                  );
+                }),
             Consumer<ServiceAgreementProviderForSalesMan>(
                 builder: (context55,serviceProvider, child) {
               return InkWell(
