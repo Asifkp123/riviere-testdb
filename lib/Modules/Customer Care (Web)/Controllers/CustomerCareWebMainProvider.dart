@@ -6809,7 +6809,7 @@ String mainIssue = "";
             map["CUSTOMER_ID"] ?? "-",
             custMessage,
             map["CUSTOMER_NAME"] ?? "-",
-            map["CUSTOMER_PHONE_NUMBERS"] ?? "-",
+            map["CUSTOMER_PHONE_NUMBERS"] ?? [],
             map["REGION"] ?? "-",
             map["ROUTE"] ?? map["ROUTE_NUMBER"] ??"-",
             formattedDate,
