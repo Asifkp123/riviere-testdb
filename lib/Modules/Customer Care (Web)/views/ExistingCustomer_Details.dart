@@ -77,7 +77,6 @@ class ExistingCustomer_Details extends StatelessWidget {
                                     ]
                                         :
                                     carePro.customerDataForNewStructireHome.asMap().entries.map((entry) {
-                                      print("entryyyyyyydddddddddddddddd ${entry.value} ");
                                       int index = entry.key;
                                       Map<String, dynamic> customer = entry.value;
                                       // Handle CUSTOMER_PHONE as a List
@@ -503,67 +502,88 @@ class ExistingCustomer_Details extends StatelessWidget {
                         
                                     sizedBoxWT25,
                                     ///markVacation
-                                    InkWell(
-                                      onTap: () {
-                                        print("222222");
-                        
-                                        showDialog(
-                                          context: context,
-                                          builder: (context) {
-                                            return MarkVacation_showDialog(
-                                              customer:  value123.selectedCustomerID,
+                                    Consumer<CustomerCareWebMainProvider>(
+                                      builder: (context33,ccWebPro,child) {
+                                        return InkWell(
+                                          onTap: () async {
+                                            print("alreadyMarked customer $customer");
+                                          bool alreadyMarked=await ccWebPro.checkCustomerOnVacation(customer);
+                                          print("alreadyMarked ccc $alreadyMarked");
+
+                                          if(alreadyMarked){
+                                            showDialog(
+                                              context: context,
+                                              builder: (context) {
+                                                return EditMarkVacation_showDialog(
+                                                  customer:  value123.selectedCustomerID,
+                                                  docId: ccWebPro.markVacationId,
+                                                );
+                                              },
                                             );
+                                          }else{
+                                            ccWebPro.clearVacationData();
+                                            showDialog(
+                                              context: context,
+                                              builder: (context) {
+                                                return MarkVacation_showDialog(
+                                                  customer:  value123.selectedCustomerID,
+                                                );
+                                              },
+                                            );
+                                          }
+
+
                                           },
-                                        );
-                                      },
-                                      child: Container(
-                                        height: height / 14,
-                                        width: width / 5,
-                                        decoration: BoxDecoration(
-                                            color: whiteFFFF,
-                                            borderRadius:
-                                            BorderRadius.circular(30)),
-                                        child: Padding(
-                                          padding: const EdgeInsets.symmetric(
-                                              horizontal: 10),
-                                          child: Row(
-                                            mainAxisAlignment:
-                                            MainAxisAlignment.spaceBetween,
-                                            children: [
-                                              Row(
+                                          child: Container(
+                                            height: height / 14,
+                                            width: width / 5,
+                                            decoration: BoxDecoration(
+                                                color: whiteFFFF,
+                                                borderRadius:
+                                                BorderRadius.circular(30)),
+                                            child: Padding(
+                                              padding: const EdgeInsets.symmetric(
+                                                  horizontal: 10),
+                                              child: Row(
+                                                mainAxisAlignment:
+                                                MainAxisAlignment.spaceBetween,
                                                 children: [
-                                                  CircleAvatar(
-                                                    radius: 18,
-                                                    backgroundColor:
-                                                    yellowD300.withAlpha(10),
-                                                    child: Center(
-                                                      child: Image.asset(
-                                                        "assets/icons/markVacation_Img.png",
-                                                        scale: 2.5,
+                                                  Row(
+                                                    children: [
+                                                      CircleAvatar(
+                                                        radius: 18,
+                                                        backgroundColor:
+                                                        yellowD300.withAlpha(10),
+                                                        child: Center(
+                                                          child: Image.asset(
+                                                            "assets/icons/markVacation_Img.png",
+                                                            scale: 2.5,
+                                                          ),
+                                                        ),
+                                                        // Center(child: Icon(Icons.local_dining,color: blue66FF,size: 20,)),
+
+                                                        // Center(child: Image.asset("assets/icons/order.png",scale: 1,),),
                                                       ),
-                                                    ),
-                                                    // Center(child: Icon(Icons.local_dining,color: blue66FF,size: 20,)),
-                        
-                                                    // Center(child: Image.asset("assets/icons/order.png",scale: 1,),),
+                                                      sizedBoxWT10,
+                                                      Text_Widget(
+                                                        text: "Mark Vacation",
+                                                        fontSize: font12,
+                                                        fontweight: wt400,
+                                                        color: black0000,
+                                                      ),
+                                                    ],
                                                   ),
-                                                  sizedBoxWT10,
-                                                  Text_Widget(
-                                                    text: "Mark Vacation",
-                                                    fontSize: font12,
-                                                    fontweight: wt400,
-                                                    color: black0000,
-                                                  ),
+                                                  const Icon(
+                                                    Icons.arrow_forward_ios,
+                                                    color: grey4F4F,
+                                                    size: 15,
+                                                  )
                                                 ],
                                               ),
-                                              const Icon(
-                                                Icons.arrow_forward_ios,
-                                                color: grey4F4F,
-                                                size: 15,
-                                              )
-                                            ],
+                                            ),
                                           ),
-                                        ),
-                                      ),
+                                        );
+                                      }
                                     ),
                         
                                   ],
