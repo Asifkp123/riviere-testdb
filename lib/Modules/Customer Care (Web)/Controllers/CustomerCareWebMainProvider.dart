@@ -1858,6 +1858,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
         selectedProductsForCC.add(selected);
         print('Added $productName (ID: ${selectedProduct.productId}) to selectedProductsForCC');
+        print('Product $productName not found in $category');
       }
       notifyListeners();
     } else {
