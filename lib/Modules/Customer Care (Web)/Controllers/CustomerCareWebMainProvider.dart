@@ -1,9 +1,11 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:math';
 import 'package:cloud_firestore/cloud_firestore.dart' as firestore;
+import 'package:excel/excel.dart';
 import 'package:firebase_database/firebase_database.dart';
 import 'package:syncfusion_flutter_xlsio/xlsio.dart' as xlsio;
-// import 'dart:html' as html;
+import 'dart:html' as html;
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:dropdown_button2/dropdown_button2.dart';
@@ -42,10 +44,11 @@ import 'mapProvider.dart';
 
 class CustomerCareWebMainProvider with ChangeNotifier {
   CustomerCareWebMainProvider() {
+
     getCustomerTypes();
     getRegionsForAdmin();
     getRouteDetails();
-    // getCustomerData();
+    getCustomerData();
     fetchInitialCustomers();
     getCustomerPhoneOrder();
     fetchData();
@@ -3069,7 +3072,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       map["SEARCHABLE_FIELD"] = _generateTrigrams(map["CUSTOMER_NAME_LOWERCASE"], map["CUSTOMER_PHONE"], map["BUILDING_NAME"].toLowerCase(),
 
           map["MAIN_ROAD"].toLowerCase(),whatsappNumbers[0], map["STREET_NAME_LOWERCASE"],map["REGION"],map["LOCATION"],
-        map["EMAIL_ID_LOWERCASE"],
+        map["EMAIL_ID_LOWERCASE"], map["CUSTOMER_ID"]
 
           );
       Map<String, Map<String, dynamic>> productsMap = {};
@@ -3431,9 +3434,13 @@ print("hrere reached1");
 //     return trigrams;
 //   }
   List<String> _generateTrigrams(String name, String phone,String buildingName,String mainRoad,String whatsappNumber,
-     String StreetName,String region,String locationName,String email) {
+     String StreetName,String region,String locationName,String email,String id) {
     List<String> keywords = [];
 
+    String lowerCaseId = id.toLowerCase();
+    for (int i = 1; i <= lowerCaseId.length; i++) {
+      keywords.add(lowerCaseId.substring(0, i));
+    }
     String lowerCaseName = name.toLowerCase();
     for (int i = 1; i <= lowerCaseName.length; i++) {
       keywords.add(lowerCaseName.substring(0, i));
@@ -9503,7 +9510,8 @@ print("pro.selectedCustomerID");
     // Apply pagination
     final start = startIndex;
     final end = endIndex > filtered.length ? filtered.length : endIndex;
-    return filtered.sublist(start, end);
+    // return filtered.sublist(start, end);
+    return filtered;
   }
 
   Future<void> getCustomerData() async {
@@ -9585,7 +9593,7 @@ print("pro.selectedCustomerID");
               serviceDay: data['DELIVERY_DAY']?.toString() ??''
           );
           _allCustomers.add(customer);
-          customerList.add(customer);
+          // customerList.add(customer);
         }
         print('Fetched ${customerList.length} customers');
       }
@@ -9717,6 +9725,8 @@ print("pro.selectedCustomerID");
   Future<void> fetchNextCustomers(BuildContext context) async {
     print("rtrrtrtrtr $customerLastDocument");
     if (customerLastDocument == null && customerPages.isNotEmpty) return;
+    // if (customerLastDocument == null && customerPages.isEmpty) return;
+
 
     _isLoading = true;
     notifyListeners();
@@ -9747,6 +9757,12 @@ print("fdgdfgdfiouiooi _selectedStatusForFilterActiveCustomer=$_selectedStatusFo
             .where('ADDED_DATE', isGreaterThanOrEqualTo: _selectedFromDate)
             .where('ADDED_DATE', isLessThanOrEqualTo: _selectedToDate!.add(Duration(days: 1)));
       }
+
+      // print("..................");
+      // final snapshot1 = await baseQuery.get();
+      // print("ggggggggggggggg  ${snapshot1.docs.isNotEmpty}");
+      // print("$baseQuery");
+
 
 
       firestore.Query queryPaginated = baseQuery
@@ -9885,7 +9901,34 @@ print("fdgdfgdfiouiooi _selectedStatusForFilterActiveCustomer=$_selectedStatusFo
 
     notifyListeners();
   }
+
+  Future<void> addAddedDateToAllCustomers() async {
+    print('started adding date');
+    final FirebaseFirestore firestore = FirebaseFirestore.instance;
+    final CollectionReference customersRef = firestore.collection('CUSTOMERS');
+
+    try {
+      final QuerySnapshot snapshot = await customersRef.get();
+
+      for (final doc in snapshot.docs) {
+        // Only update if ADDED_DATE doesn't exist
+        if (!doc.data().toString().contains('ADDED_DATE')) {
+          await customersRef.doc(doc.id).update({
+            'ADDED_DATE': FieldValue.serverTimestamp(),
+          });
+          print("Updated ${doc.id} with ADDED_DATE");
+          await Future.delayed(const Duration(milliseconds: 100)); // Optional: avoid quota issues
+        }
+      }
+
+      print("All documents updated with ADDED_DATE.");
+    } catch (e) {
+      print("Error updating documents: $e");
+    }
+  }
+
   Future<void> addPrefixSearchableFieldToCustomers() async {
+    print("started search field adding");
     final FirebaseFirestore firestore = FirebaseFirestore.instance;
 
     try {
@@ -9897,6 +9940,16 @@ print("fdgdfgdfiouiooi _selectedStatusForFilterActiveCustomer=$_selectedStatusFo
 
         final customerName = (data['CUSTOMER_NAME'] ?? '').toString().toLowerCase().trim();
         final customerId = (data['CUSTOMER_ID'] ?? '').toString().toLowerCase().trim();
+        final phone = (data['CUSTOMER_PHONE'] ?? '').toString().toLowerCase().trim();
+        final buildingName = (data['BUILDING_NAME'] ?? '').toString().toLowerCase().trim();
+        final mainRoad = (data['MAIN_ROAD'] ?? '').toString().toLowerCase().trim();
+        final whatsapp = (data['CUSTOMER_WHATSAP'] ?? '').toLowerCase().trim();
+        final streetName = (data['STREET_NAME_LOWERCASE'] ?? '').toString().toLowerCase().trim();
+        final region = (data['REGION'] ?? '').toString().toLowerCase().trim();
+        final location = (data['LOCATION'] ?? '').toString().toLowerCase().trim();
+        final email = (data['EMAIL_ID_LOWERCASE'] ?? '').toString().toLowerCase().trim();
+
+        print("reached tillllllllllllllllllll here $updatedCount  : $customerId");
 
         final Set<String> prefixes = {};
 
@@ -9908,6 +9961,38 @@ print("fdgdfgdfiouiooi _selectedStatusForFilterActiveCustomer=$_selectedStatusFo
         // Generate prefixes for customer ID
         for (int i = 1; i <= customerId.length; i++) {
           prefixes.add(customerId.substring(0, i));
+        }
+
+        for (int i = 1; i <= phone.length; i++) {
+          prefixes.add(phone.substring(0, i));
+        }
+
+        for (int i = 1; i <= buildingName.length; i++) {
+          prefixes.add(buildingName.substring(0, i));
+        }
+
+        for (int i = 1; i <= mainRoad.length; i++) {
+          prefixes.add(mainRoad.substring(0, i));
+        }
+
+        for (int i = 1; i <= whatsapp.length; i++) {
+          prefixes.add(whatsapp.substring(0, i));
+        }
+
+        for (int i = 1; i <= streetName.length; i++) {
+          prefixes.add(streetName.substring(0, i));
+        }
+
+        for (int i = 1; i <= region.length; i++) {
+          prefixes.add(region.substring(0, i));
+        }
+
+        for (int i = 1; i <= location.length; i++) {
+          prefixes.add(location.substring(0, i));
+        }
+
+        for (int i = 1; i <= email.length; i++) {
+          prefixes.add(email.substring(0, i));
         }
 
         await firestore.collection('CUSTOMERS').doc(doc.id).update({
@@ -10159,6 +10244,7 @@ print("fdgdfgdfiouiooi _selectedStatusForFilterActiveCustomer=$_selectedStatusFo
     notifyListeners();
   }
 
+  ///dont delete - excel function for version 4.0.6
   // void exportCustomersToExcel(List customers) {
   //   final random = Random();
   //   const minAscii = 65; // ASCII value of 'A'
@@ -10284,9 +10370,196 @@ print("fdgdfgdfiouiooi _selectedStatusForFilterActiveCustomer=$_selectedStatusFo
   //     print("Error during customer Excel save/download: $e");
   //   }
   // }
-
+///
+  /// excel function for version 2.1.0
+  // void exportCustomersToExcel(List customers) {
+  //   final random = Random();
+  //   const minAscii = 65;
+  //   const maxAscii = 90;
+  //   final randomUppercase =
+  //   String.fromCharCode(random.nextInt(maxAscii - minAscii + 1) + minAscii);
+  //
+  //   final excel = Excel.createExcel();
+  //   final Sheet sheet = excel['Customers'];
+  //
+  //   final headers = [
+  //     "SL.No",
+  //     "Region",
+  //     "Route",
+  //     "Customer Name",
+  //     "Customer ID",
+  //     "Joined Date",
+  //     "Mobile Number",
+  //     "Service Day",
+  //     "DSR Bottles",
+  //     "Address",
+  //     "Building Name",
+  //     "Floor Number",
+  //     "Room Number",
+  //     "Date Of Enquiry",
+  //     "Follow Up Date",
+  //     "Customer Status",
+  //   ];
+  //
+  //   // Add headers (no styling in 2.1.0)
+  //   sheet.appendRow(headers);
+  //
+  //   // Add data rows
+  //   for (var i = 0; i < customers.length; i++) {
+  //     final customer = customers[i];
+  //
+  //     final formattedJoinedDate = customer.addedDate != null
+  //         ? "${customer.addedDate!.day.toString().padLeft(2, '0')}/"
+  //         "${customer.addedDate!.month.toString().padLeft(2, '0')}/"
+  //         "${customer.addedDate!.year}"
+  //         : "";
+  //
+  //     final rowData = [
+  //       (i + 1).toString(),
+  //       customer.region,
+  //       customer.routeNumber,
+  //       customer.customerName,
+  //       customer.customerId,
+  //       formattedJoinedDate,
+  //       customer.mobileNumber,
+  //       "Monday",
+  //       customer.weeklyConsumption.toString(),
+  //       customer.location,
+  //       customer.buildingName,
+  //       customer.floor,
+  //       customer.roomNumber,
+  //       formattedJoinedDate,
+  //       formattedJoinedDate,
+  //       customer.status,
+  //     ];
+  //
+  //     sheet.appendRow(rowData);
+  //   }
+  //
+  //   try {
+  //     final excelBytes = excel.encode();
+  //     if (excelBytes == null) {
+  //       print("Failed to generate Excel bytes");
+  //       return;
+  //     }
+  //
+  //     final blob = html.Blob(
+  //       [excelBytes],
+  //       'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  //     );
+  //     final url = html.Url.createObjectUrlFromBlob(blob);
+  //
+  //     final anchor = html.AnchorElement()
+  //       ..href = url
+  //       ..setAttribute('download', 'customer_report_$randomUppercase.xlsx')
+  //       ..click();
+  //
+  //     html.Url.revokeObjectUrl(url);
+  //     print("Customer Excel download initiated successfully");
+  //   } catch (e) {
+  //     print("Error during customer Excel save/download: $e");
+  //   }
+  // }
 
   // Region list for dropdown
+  ///excel exporting function using xlsio
+  void exportCustomersToExcel(List customers) {
+
+    print("dfsdfsdfsdopioiutuyt ${customers.length}");
+    // Create a new Excel workbook
+    final workbook = xlsio.Workbook();
+    final sheet = workbook.worksheets[0];
+    sheet.name = 'Customers';
+
+    // Define headers
+    final headers = [
+      "SL.No",
+      "Region",
+      "Route",
+      "Customer Name",
+      "Customer ID",
+      "Joined Date",
+      "Mobile Number",
+      "Service Day",
+      "DSR Bottles",
+      "Address",
+      "Building Name",
+      "Floor Number",
+      "Room Number",
+      "Date Of Enquiry",
+      "Follow Up Date",
+      "Customer Status",
+    ];
+
+    // Merge and set main heading
+    sheet.getRangeByIndex(1, 1, 1, headers.length).merge();
+    final mainHeading = sheet.getRangeByIndex(1, 1);
+    mainHeading.setText('Customer Report');
+    mainHeading.cellStyle.bold = true;
+    mainHeading.cellStyle.fontSize = 20;
+    mainHeading.cellStyle.hAlign = xlsio.HAlignType.center;
+
+    // Set header row (row 2)
+    final headerRow = sheet.getRangeByIndex(2, 1, 2, headers.length);
+    headerRow.cellStyle.bold = true;
+
+    for (int i = 0; i < headers.length; i++) {
+      sheet.getRangeByIndex(2, i + 1).setText(headers[i]);
+      sheet.setColumnWidthInPixels(i + 1, 150);
+    }
+
+    // Add customer rows
+    for (int i = 0; i < customers.length; i++) {
+      final customer = customers[i];
+      final rowIndex = i + 3; // Data starts from row 3
+
+      String formatDate(DateTime? date) {
+        if (date == null) return '';
+        return '${date.day.toString().padLeft(2, '0')}/'
+            '${date.month.toString().padLeft(2, '0')}/'
+            '${date.year}';
+      }
+
+      final rowData = [
+        (i + 1).toString(),
+        customer.region,
+        customer.routeNumber,
+        customer.customerName,
+        customer.customerId,
+        formatDate(customer.addedDate),
+        customer.mobileNumber,
+        "Monday",
+        customer.weeklyConsumption.toString(),
+        customer.location,
+        customer.buildingName,
+        customer.floor,
+        customer.roomNumber,
+        formatDate(customer.addedDate),
+        formatDate(customer.addedDate),
+        customer.status,
+      ];
+
+      for (int j = 0; j < rowData.length; j++) {
+        sheet.getRangeByIndex(rowIndex, j + 1).setText(rowData[j]);
+      }
+    }
+
+    // Save the workbook and trigger download
+    final List<int> bytes = workbook.saveAsStream();
+    workbook.dispose();
+
+    final blob = html.Blob([bytes],
+        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+    final url = html.Url.createObjectUrlFromBlob(blob);
+
+    final anchor = html.AnchorElement(href: url)
+      ..setAttribute('download', 'Customer_Report.xlsx')
+      ..click();
+
+    html.Url.revokeObjectUrl(url);
+  }
+  ///
+
   List<RegionModel> _regionsList = [];
 
   List<RegionModel> get regionsList => _regionsList;
