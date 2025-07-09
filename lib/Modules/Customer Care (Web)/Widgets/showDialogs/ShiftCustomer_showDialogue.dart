@@ -539,6 +539,7 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                                         fontSize: font10,
                                         fontweight: wt400,
                                         color: grey9B9B,
+
                                       ),
                                     ],
                                   ),
@@ -667,9 +668,10 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                                       ? ListView.builder(
                                     shrinkWrap: true,
                                     physics: const NeverScrollableScrollPhysics(),
-                                    itemCount: provider.selectedProductsForCC.length,
+                                    itemCount: provider.selectedProductsForCC.where((product) => product.productName != "Empty Five Gallon Bottle").length,
                                     itemBuilder: (context, index) {
-                                      final product = provider.selectedProductsForCC[index];
+                                      final filteredProducts = provider.selectedProductsForCC.where((product) => product.productName != "Empty Five Gallon Bottle").toList();
+                                      final product = filteredProducts[index];
                                       return Container(
                                         padding: const EdgeInsets.symmetric(vertical: 4),
                                         margin: const EdgeInsets.symmetric(vertical: 4),
@@ -865,6 +867,17 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                                   builder: (context1, value10, child) {
                                     return InkWell(
                                       onTap: () async {
+                                        final selectedRegion = provider.regionsList.any((region) => region.isSelected);
+
+                                        if (!selectedRegion) {
+                                          ScaffoldMessenger.of(context).showSnackBar(
+                                            const SnackBar(
+                                              content: Text("Please select a region"),
+                                              backgroundColor: Colors.red,
+                                            ),
+                                          );
+                                          return;
+                                        }
                                         String? error = value10.jobRollValidation(selectedAgents: provider.selectedAgents);
 
                                         if (error == null) {
