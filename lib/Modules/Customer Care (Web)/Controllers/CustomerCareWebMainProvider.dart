@@ -8113,11 +8113,14 @@ void setEditTicketLoading(bool value) {
 
     try {
       String? customerId;
-
+      print("aaaaaaaaaa");
       final agreements = await fetchExtraAgreements(customerId: customerId);
+      print("bbbbbbbbbbb");
       final agreementsReturn =
       await fetchReturnAgreements(customerId: customerId);
+      print("cccccccccccc");
       final agreementsLost = await fetchLostAgreements(customerId: customerId);
+      print("ddddddddddd");
 
       var filteredAgreements = agreements;
       var filteredAgreementsReturn = agreementsReturn;
@@ -8127,7 +8130,7 @@ void setEditTicketLoading(bool value) {
       _returnAgreements = filteredAgreementsReturn;
       _lostAgreements = filteredAgreementsLost;
     } catch (e) {
-      debugPrint("Error fetching extra agreements: $e");
+      debugPrint("Error fetching extra agreements123: $e");
     } finally {
       _isLoading = false;
       notifyListeners();
@@ -9680,6 +9683,7 @@ print("pro.selectedCustomerID");
             .where('ADDED_DATE', isGreaterThanOrEqualTo: selectedFromDate)
             .where('ADDED_DATE', isLessThanOrEqualTo: selectedToDate!.add(Duration(days: 1)));
       }
+
 
       firestore.Query dataQuery = baseQuery
           .orderBy("ADDED_DATE", descending: true)
