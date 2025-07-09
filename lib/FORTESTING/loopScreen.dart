@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/FORTESTING/ProviderForTest/TestProvider.dart';
 
 import '../Modules/Admin(web)/controllers/admin_controllers.dart';
 import 'loopCustomers.dart';
@@ -724,24 +725,28 @@ class _LoopScreenState extends State<LoopScreen> {
             ),
           ),
           SizedBox(height: 20,),
-          Center(
-            child: ElevatedButton(
-              style: const ButtonStyle(
-                  backgroundColor:WidgetStatePropertyAll(Color(0xff2BC500))
-              ),
-              onPressed: (){
-                removePhoneOrders();
-                // importCustomerData(context);
-                // loopProductImage();
-                // loopToChangeDeliveryDay();
-                // deleteExcelCustomers();
-                // resetAllStockValues();
-                // updateStocksWithBottleIds();
-              },
-              child: const Text('Import customer DataS',style: TextStyle(
-                  color: Colors.white,fontWeight: FontWeight.w600,fontSize: 15
-              ),),
-            ),
+          Consumer<ForTestProvider>(
+            builder: (context15,testPro,child) {
+              return Center(
+                child: ElevatedButton(
+                  style: const ButtonStyle(
+                      backgroundColor:WidgetStatePropertyAll(Color(0xff2BC500))
+                  ),
+                  onPressed: (){
+                    // testPro.importCustomerData(context);
+                    // loopProductImage();
+                    // loopToChangeDeliveryDay();
+                    // testPro.updateProductImagesInFirestore();
+                    // deleteExcelCustomers();
+                    // resetAllStockValues();
+                    // updateStocksWithBottleIds();
+                  },
+                  child: const Text('Import customer Data',style: TextStyle(
+                      color: Colors.white,fontWeight: FontWeight.w600,fontSize: 15
+                  ),),
+                ),
+              );
+            }
           ),
 
         ],
@@ -806,6 +811,31 @@ Future<void> resetAllStockValues() async {
   }
 }
 
+
+// Future<void> setSearchNeededFiedld() async {
+//
+//
+//
+//   try {
+//     final db = FirebaseFirestore.instance;
+//     db.collection("CUSTOMERS").get().then((value) async {
+//       if(value.docs.isNotEmpty){
+//         for(var element in value.docs){
+//
+//
+//
+//           db.collection("CUSTOMERS").doc(element.id).set({"SEARCH_NEEDED":true},SetOptions(merge: true));
+//         }
+//       }
+//     })
+//   }
+//
+//
+//   catch (e) {
+//     print("Error setting search needed field: $e");
+//   }
+//
+// }
 Future<void> updateStocksWithBottleIds() async {
   try {
     final db = FirebaseFirestore.instance;
@@ -1108,19 +1138,43 @@ print("2333333333333333 : ${depositQuantity+facilityQuantity}");
 
 
 
-deleteExcelCustomers(){
+Future<void> deleteExcelCustomers() async {
   final firestore = FirebaseFirestore.instance;
-  // firestore.collection("CUSTOMERS").where('LOOP_NUMBER',isEqualTo: 3).get().then((value) async {
-  firestore.collection("CUSTOMERS").where('DELIVERY_DAY',isEqualTo: "Saturday").where("ROUTE_NUMBER",isEqualTo: "8181").get().then((value) async {
-    if(value.docs.isNotEmpty){
-      for(var element in value.docs){
-        print("element: ");
-        await firestore.collection("CUSTOMERS").doc(element.id).delete();
-      }
-    }
-  });
 
+  // Delete CUSTOMERS
+  final customerSnapshot = await firestore
+      .collection("CUSTOMERS")
+      .where("ROUTE_NUMBER", isEqualTo: "Route 201")
+      .get();
+
+  if (customerSnapshot.docs.isNotEmpty) {
+    print("Deleting ${customerSnapshot.docs.length} CUSTOMERS...");
+    await Future.wait(
+      customerSnapshot.docs.map((doc) async {
+        return firestore.collection("CUSTOMERS").doc(doc.id).delete();
+      }),
+    );
+  }
+
+  // Delete SERVICE_AGREEMENTS
+  final agreementSnapshot = await firestore
+      .collection("SERVICE_AGREEMENTS")
+      .where("ROUTE_NUMBER", isEqualTo: "Route 201")
+      .get();
+
+  if (agreementSnapshot.docs.isNotEmpty) {
+    print("Deleting ${agreementSnapshot.docs.length} SERVICE_AGREEMENTS...");
+    await Future.wait(
+      agreementSnapshot.docs.map((doc) async {
+        return firestore.collection("SERVICE_AGREEMENTS").doc(doc.id).delete();
+      }),
+    );
+  }
+
+  print("Deletion complete.");
 }
+
+
 loopProductImage(){
   final firestore = FirebaseFirestore.instance;
   firestore.collection("STOCKS").get().then((value) {

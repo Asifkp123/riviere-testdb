@@ -68,6 +68,7 @@ import 'package:riviere/Modules/store%20manager%20(Web)/Controllers/authProvider
 import 'package:riviere/Modules/store%20manager%20(Web)/Controllers/dbProviderForStoreManager.dart';
 import 'package:riviere/Modules/store%20manager%20(Web)/Controllers/inventoryScreenController.dart';
 import 'package:riviere/Providers/storeManagerProvider.dart';
+import 'FORTESTING/ProviderForTest/TestProvider.dart';
 import 'Modules/Branch Manager (web)/Branch Controller/branchProvider.dart';
 import 'Modules/Branch Manager (web)/views/HomeScreen/homeScreen.dart';
 import 'Modules/Cashier(Web)/Controllers/casher_controller.dart';
@@ -436,6 +437,7 @@ void main() async {
           create: (context) => StoreManagerNotificationProvider(),
         ),
         ChangeNotifierProvider(   create: (context) => ServiceTechnicianProvider()),
+        ChangeNotifierProvider(   create: (context) => ForTestProvider()),
 
   ], child: const MyApp()));
 }

@@ -281,6 +281,7 @@ class _ActivitiesCustomTabCareWebState
                                         ),
                                         TextButton(
                                           onPressed: () {
+
                                             carePro.setActivityAllDateClear();
                                           },
                                           child: const Text("Clear"),
@@ -619,6 +620,10 @@ class _ActivitiesCustomTabCareWebState
                                           shape: const CircleBorder()
                                         ),
                                         onPressed: () {
+
+
+                                            searchController.clear();
+
                                           carePro.resetAndFetchActivities(carePro.tabOptions[ carePro. selectedTabIndex]['tab']);
                                         },
                                         child: Container(

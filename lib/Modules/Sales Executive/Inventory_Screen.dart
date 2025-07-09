@@ -371,7 +371,7 @@ class InventoryScreen extends StatelessWidget {
     'Particular',
     'Loaded',
     'Unloaded',
-    // 'Balance',
+    'Sale',
   ];
 
 
@@ -442,7 +442,8 @@ print("selected product id  : ${selectProduct!.productId}");
 
 
         }
-      } else {
+      }
+      else {
 
         if(selectProduct!.productName=="Filled Five Gallon Bottle"){
           unloadedProduct = transfer.fiveGallonBottle!;
@@ -493,6 +494,7 @@ print("unloadedProduct product : $unloadedProduct");
         DataCell(Text(addedType)),
         DataCell(Text(loadedProduct.toString())),
         DataCell(Text(unloadedProduct.toString())),
+        DataCell(Text(0.toString())),
       ]);
     }).toList();
   }

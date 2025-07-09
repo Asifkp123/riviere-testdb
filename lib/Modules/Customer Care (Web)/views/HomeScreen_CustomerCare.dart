@@ -250,7 +250,7 @@ class HomeScreen_CustomerCare extends StatelessWidget {
                                           //     );
                                           //   }
                                           // ),
-                                          // SearchCustomerWidget()
+                                          SearchCustomerWidget()
                                         ],
                                       ),
                                     ),

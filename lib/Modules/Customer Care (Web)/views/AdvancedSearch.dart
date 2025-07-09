@@ -260,6 +260,7 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
     final phoneQuery = _customerFormData.phoneNumberController.text;
     final streetQuery = _customerFormData.streetNameController.text;
     final buildingQuery = _customerFormData.buildingNameController.text;
+    final routeQuery = _customerFormData.routeController.text;
 
     final results = await provider.searchCustomers(
       nameQuery: nameQuery.isNotEmpty ? nameQuery : null,
@@ -268,6 +269,7 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
       phoneQuery: phoneQuery.isNotEmpty ? phoneQuery : null,
       streetQuery: streetQuery.isNotEmpty ? streetQuery : null,
       buildingQuery: buildingQuery.isNotEmpty ? buildingQuery : null,
+      routeQuery: routeQuery.isNotEmpty ? routeQuery : null,
     );
 
     setState(() {

@@ -91,6 +91,7 @@ void selectStaffList(BuildContext context, String customer) {
 
   showDialog(
     context: context,
+    barrierDismissible: false,
     builder: (context) {
       return Dialog(
         backgroundColor: Colors.transparent, // to avoid double shadow
@@ -119,7 +120,15 @@ void selectStaffList(BuildContext context, String customer) {
                         ),
                       ),
                       GestureDetector(
-                        onTap: () => Navigator.pop(context),
+                        onTap: () {
+                          if (provider.jobRollsList.isNotEmpty) {
+                            provider.jobRollsList[0].isJobRollSelected = false;
+                            provider.selectedAgents.clear();
+                            provider.selectedAll = false;
+                            provider.notifyListeners();
+                          }
+                          Navigator.pop(context);
+                        } ,
                         child: const Icon(Icons.close, size: 20),
                       ),
                     ],

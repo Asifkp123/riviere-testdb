@@ -174,7 +174,7 @@ class ReportDashboard_Screen extends StatelessWidget {
         //       : const SizedBox.shrink();
         // }),
         sizedBoxHT5,
-    Padding(
+         Padding(
     padding: const EdgeInsets.symmetric(horizontal: 6),
     child: Row(
       mainAxisAlignment: MainAxisAlignment.center,
@@ -246,9 +246,7 @@ class ReportDashboard_Screen extends StatelessWidget {
     ],
     ),
     ),
-
-
-    Container(
+        Container(
           // height: 100,
           width: width,
           margin: const EdgeInsets.only(top: 10, left: 15, right: 15),
@@ -314,8 +312,6 @@ class ReportDashboard_Screen extends StatelessWidget {
             }),
           );
         }),
-
-
         InkWell(
           onTap: () {
             SalesExecutiveProvider saleExPro =

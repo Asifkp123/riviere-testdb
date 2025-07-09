@@ -15,17 +15,33 @@ class VacationStartDateWidget extends StatelessWidget {
         return TextFormField(
           readOnly: true,
           decoration: InputDecoration(
-            suffixIcon:  Icon(
+            suffixIcon: Icon(
               Icons.calendar_month,
               color: blue3F9D,
               size: 21,
             ),
-
             border: InputBorder.none,
             hintText: provider.vacationFromDate != null
                 ? DateFormat('dd-MM-yyyy').format(provider.vacationFromDate!)
-                : ' From Date',
+                : 'From Date *',
+            hintStyle: TextStyle(
+              color: provider.vacationFromDate == null ? Colors.red : null,
+            ),
+            errorBorder: OutlineInputBorder(
+              borderSide: BorderSide(color: Colors.red),
+              borderRadius: BorderRadius.circular(14),
+            ),
+            focusedErrorBorder: OutlineInputBorder(
+              borderSide: BorderSide(color: Colors.red),
+              borderRadius: BorderRadius.circular(14),
+            ),
           ),
+          validator: (value) {
+            if (provider.vacationFromDate == null) {
+              return 'Please select a start date';
+            }
+            return null;
+          },
           onTap: () async {
             final DateTime? picked = await showDatePicker(
               context: context,
@@ -42,6 +58,10 @@ class VacationStartDateWidget extends StatelessWidget {
     );
   }
 }
+
+
+
+
 class VacationNextDeliveryDateWidget extends StatelessWidget {
   const VacationNextDeliveryDateWidget({Key? key}) : super(key: key);
 
@@ -53,20 +73,52 @@ class VacationNextDeliveryDateWidget extends StatelessWidget {
           readOnly: true,
           decoration: InputDecoration(
             border: InputBorder.none,
-            hintText: provider.vacationNextDeliveryDate!= null
+            hintText: provider.vacationNextDeliveryDate != null
                 ? DateFormat('dd-MM-yyyy').format(provider.vacationNextDeliveryDate!)
-                : 'Select Next Delivery Date',
+                : 'Select Next Delivery Date *',
+            hintStyle: TextStyle(
+              color: provider.vacationNextDeliveryDate == null ? Colors.red : null,
+            ),
+            errorBorder: OutlineInputBorder(
+              borderSide: BorderSide(color: Colors.red),
+              borderRadius: BorderRadius.circular(14),
+            ),
+            focusedErrorBorder: OutlineInputBorder(
+              borderSide: BorderSide(color: Colors.red),
+              borderRadius: BorderRadius.circular(14),
+            ),
           ),
-          onTap: () async {
-            final DateTime? picked = await showDatePicker(
-              context: context,
-              initialDate: DateTime.now(),
-              firstDate: DateTime.now(),
-              lastDate: DateTime.now().add(Duration(days: 365)),
-            );
-            if (picked != null) {
-              provider.setVacationNextDeliveryDate(picked);
+          validator: (value) {
+            if (provider.vacationNextDeliveryDate == null) {
+              return 'Please select a next delivery date';
             }
+            if (provider.vacationToDate != null &&
+                provider.vacationNextDeliveryDate != null &&
+                provider.vacationNextDeliveryDate!.isBefore(provider.vacationToDate!)) {
+              return 'Next delivery date must be after vacation end date';
+            }
+            return null;
+          },
+          onTap: () async {
+            if (provider.vacationToDate == null) {
+              ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+                content: Text('Please select vacation date first'),
+                backgroundColor: Colors.red,
+              ));
+
+            }else{
+              final DateTime? picked = await showDatePicker(
+                context: context,
+                initialDate: provider.vacationToDate!,
+                firstDate: provider.vacationToDate!,
+                lastDate: DateTime.now().add(Duration(days: 365)),
+              );
+              if (picked != null) {
+                provider.setVacationNextDeliveryDate(picked);
+              }
+            }
+
+
           },
         );
       },
