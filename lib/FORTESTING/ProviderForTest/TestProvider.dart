@@ -416,7 +416,7 @@ class ForTestProvider with ChangeNotifier {
               "DEPOSIT_PRICE": 20,
               "FACILITY_PRICE": 6.5,
             },
-            "SEARCHABLE_FIELD": customerCarePro.generateTrigrams(customerName,correctedPhone,buildingName, 'Dubai',location!,'','','',''),
+            "SEARCHABLE_FIELD": customerCarePro.generateTrigrams(customerName,correctedPhone,buildingName, 'Dubai',location!,'','','','',"CT$timestamp"),
             "PRODUCTS": productsMap,
             "LOOP_TYPE": "EXCEL",
             "LOOP_NUMBER": 6,
