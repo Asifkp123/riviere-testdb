@@ -7524,7 +7524,13 @@ String mainIssue = "";
   // }
 
   ///for update mark vacation
+bool vacationBool= false;
 
+
+  void loadingVacation( bool value){
+    vacationBool=value;
+    notifyListeners();
+  }
   Future<void> updateVacationDetails(String key,
       String customerMessage,
       String fromDate,
@@ -7532,6 +7538,7 @@ String mainIssue = "";
       String nextDeliveryDate,
       String calltype,
       BuildContext context) async {
+    loadingVacation (true);
     final prefs = await SharedPreferences.getInstance();
     String forwardedById = prefs.getString('id') ?? 'Unknown';
     String forwardedByName = prefs.getString('user_name') ?? 'Unknown';
@@ -7560,22 +7567,21 @@ String mainIssue = "";
       };
 
       //  Ensure the same ID is updated
-      await db.collection("MARK VACATION").doc(key).update(updatedData);
+       db.collection("MARK VACATION").doc(key).update(updatedData);
 
       // Also update the other collections
-      await db
+       db
           .collection("CUSTOMER_CARE_PENDING_TASKS")
           .doc(key)
           .update(updatedData);
-      await db.collection("CUSTOMER_CARE_LOGS").doc(key).update(updatedData);
+       db.collection("CUSTOMER_CARE_LOGS").doc(key).update(updatedData);
 
       // Fetch updated data for verification
-      DocumentSnapshot updatedDoc =
-      await db.collection("MARK VACATION").doc(key).get();
+      // DocumentSnapshot updatedDoc = await db.collection("MARK VACATION").doc(key).get();
       showGreenSnackbar(context, "Edited Successfully");
       fetchInitalActivities(calltype);
-      print("Updated Firestore Data: ${updatedDoc.data()}");
-
+      // print("Updated Firestore Data: ${updatedDoc.data()}");
+      loadingVacation (false);
       print("Vacation details updated successfully!");
     } catch (e) {
       print("Error updating vacation details: $e");
@@ -8272,14 +8278,157 @@ void setEditTicketLoading(bool value) {
     notifyListeners();
   }
 
+
+
+  // Future<bool> markCustomerVacation(String customerId, {
+  //   String? remark,
+  //   String? customerMessage,
+  //   String? selectedRole,
+  //   String? selectedJobRollID,
+  // String? docId,
+  //   required BuildContext context
+  // }) async {
+  //   if (vacationFromDate == null ||
+  //       vacationToDate == null ||
+  //       vacationNextDeliveryDate == null) {
+  //     debugPrint('Vacation dates not set');
+  //     return false;
+  //   }
+  //
+  //   final prefs = await SharedPreferences.getInstance();
+  //   String forwardedById = prefs.getString('id') ?? 'Unknown';
+  //   String forwardedByName = prefs.getString('user_name') ?? 'Unknown';
+  //   String designationID = prefs.getString('Designation_id') ?? 'Unknown';
+  //   String? type = prefs.getString('Designation');
+  //   final pro = Provider.of<ActivityLogsProvider>(context, listen: false);
+  //
+  //
+  //   try {
+  //     // Update vacation status
+  //     db.collection('CUSTOMERS').doc(customerId).update({
+  //       // 'VACATION_STATUS': 'On Vacation',
+  //       'VACATION_STATUS': 'YES',
+  //       'CUSTOMER_STATUS': 'VACATION',
+  //       'VACATION_FROM': Timestamp.fromDate(vacationFromDate!),
+  //       'VACATION_TO': Timestamp.fromDate(vacationToDate!),
+  //       'VACATION_NEXT_DELIVERY_DATE': Timestamp.fromDate(vacationNextDeliveryDate!),
+  //       'VACATION_REMARKS': vacationRemarkController.text.trim(),
+  //       'CUSTOMER_MESSAGE': vacationRemarkController.text,
+  //       'VACATION_UPDATED_AT': FieldValue.serverTimestamp(),
+  //       'VACATION_UPDATED_BY': forwardedById,
+  //     });
+  //
+  //     // Fetch customer data
+  //     DocumentSnapshot customerDoc =
+  //     await db.collection("CUSTOMERS").doc(customerId).get();
+  //     if (!customerDoc.exists) {
+  //       debugPrint('Customer $customerId not found');
+  //       return false;
+  //     }
+  //     Map<String, dynamic> customerData =
+  //     customerDoc.data() as Map<String, dynamic>;
+  //
+  //     // Ticket data
+  //     final ticketData = {
+  //       'CUSTOMER_ID': customerId,
+  //       'BUILDING_NAME': customerData['BUILDING_NAME'] ?? '',
+  //       'CUSTOMER_CATEGORY': customerData['CUSTOMER_CATEGORY'] ?? '',
+  //       'DELIVERY_DAY': customerData['DELIVERY_DAY'] ?? '',
+  //       'FLOOR': customerData['FLOOR'] ?? '',
+  //       'CUSTOMER_NAME': customerData['CUSTOMER_NAME'] ?? '',
+  //       'CUSTOMER_PHONE': customerData['CUSTOMER_PHONE'] ?? '',
+  //       'CUSTOMER_PHONE_NUMBERS': customerData['CUSTOMER_PHONE_NUMBERS'] ?? '',
+  //       'REGION': customerData['REGION'] ?? '',
+  //       'REGION_ID': customerData['REGION_ID'] ?? '',
+  //       'ROUTE_NUMBER': customerData['ROUTE_NUMBER'] ?? '',
+  //       'ROOM_NUMBER': customerData['ROOM_NUMBER'] ?? '',
+  //       'ADDED_BY_NAME': forwardedByName,
+  //       'ADDED_BY_ID': forwardedById,
+  //       'ADDED_BY_DESIGNATION': designationID,
+  //
+  //
+  //
+  //       'SEARCHABLE_FIELD': [
+  //         customerData['CUSTOMER_NAME']?.toLowerCase(),
+  //         customerData['CUSTOMER_PHONE'],
+  //         customerId
+  //       ],
+  //
+  //       'DATE': DateTime.now().toLocal().toString().split(' ')[0],
+  //       'TIME': DateTime.now().toLocal().toString().split(' ')[1],
+  //       'FORWARDED_BY_ID': forwardedById,
+  //       'ROLE': selectedRole ?? '',
+  //       'COMPLAINT_BRIEF': remark ?? '',
+  //       'CUSTOMER_MESSAGE': customerMessage ?? '',
+  //       'ADDED_BY_DATE_MILLIS': FieldValue.serverTimestamp(),
+  //       'CREATED_AT': FieldValue.serverTimestamp(),
+  //       'CALL_TYPE': "MARK VACATION",
+  //       'VACATION_STATUS': 'ON_VACATION',
+  //       'VACATION_FROM': Timestamp.fromDate(vacationFromDate!),
+  //       'VACATION_TO': Timestamp.fromDate(vacationToDate!),
+  //       'VACATION_NEXT_DELIVERY_DATE':
+  //       Timestamp.fromDate(vacationNextDeliveryDate!),
+  //       'VACATION_REMARKS': vacationRemarkController.text.trim(),
+  //       'CUSTOMER_MESSAGE': vacationRemarkController.text,
+  //
+  //       'VACATION_UPDATED_AT': FieldValue.serverTimestamp(),
+  //       // '-doneVACATION_UPDATED_BY': forwardedById, // Consistent with customer update
+  //       'ADDED_ADMIN_TYPE': type,
+  //
+  //     };
+  //
+  //     String key = DateTime.now()
+  //         .millisecondsSinceEpoch
+  //         .toString();
+  //     if(docId ==""){
+  //       docId=key;
+  //     }
+  //     // Generate a key for the ticket
+  //
+  //
+  //     // Write ticket data
+  //      db.collection("MARK VACATION").doc(key).set(ticketData, SetOptions(merge: true));
+  //     // if (designationID == selectedJobRollID) {
+  //     // db
+  //     //     .collection("CUSTOMER_CARE_PENDING_TASKS")
+  //     //     .doc(key)
+  //     //     .set(ticketData, SetOptions(merge: true));
+  //     // } else {
+  //     db.collection("CUSTOMER_CARE_LOGS")
+  //         .doc(key)
+  //         .set(ticketData, SetOptions(merge: true));
+  //     db.collection("CUSTOMER_LOGS").doc(key).set(ticketData, SetOptions(merge: true));
+  //     pro.fetchLastThreeActivityLogs(pro.selectedCustomerID);
+  //     // }
+  //     //
+  //
+  //     if(docId !="") {
+  //       PendingTasksProvider pendingTaskPro = Provider.of<PendingTasksProvider>(
+  //           context, listen: false);
+  //       pendingTaskPro.fetchInitalPendingTasks("MARK VACATION",context);      }
+  //       clearVacationData();
+  //     debugPrint('Vacation marked successfully');
+  //     return true;
+  //   } catch (e) {
+  //     debugPrint('Error marking vacation: $e');
+  //     return false;
+  //   }
+  // }
+  bool markLoading = false;
+  void markLoadingFun( bool value){
+
+    markLoading = value;
+    notifyListeners();
+  }
   Future<bool> markCustomerVacation(String customerId, {
     String? remark,
     String? customerMessage,
     String? selectedRole,
     String? selectedJobRollID,
-  String? docId,
-    required BuildContext context
+    String? docId,
+    required BuildContext context,
   }) async {
+    markLoadingFun(true);
     if (vacationFromDate == null ||
         vacationToDate == null ||
         vacationNextDeliveryDate == null) {
@@ -8294,11 +8443,13 @@ void setEditTicketLoading(bool value) {
     String? type = prefs.getString('Designation');
     final pro = Provider.of<ActivityLogsProvider>(context, listen: false);
 
-
     try {
-      // Update vacation status
-      db.collection('CUSTOMERS').doc(customerId).update({
-        // 'VACATION_STATUS': 'On Vacation',
+      // Create a Firestore batch
+      WriteBatch batch = db.batch();
+
+      // Update customer status
+      final customerRef = db.collection('CUSTOMERS').doc(customerId);
+      batch.update(customerRef, {
         'VACATION_STATUS': 'YES',
         'CUSTOMER_STATUS': 'VACATION',
         'VACATION_FROM': Timestamp.fromDate(vacationFromDate!),
@@ -8311,14 +8462,12 @@ void setEditTicketLoading(bool value) {
       });
 
       // Fetch customer data
-      DocumentSnapshot customerDoc =
-      await db.collection("CUSTOMERS").doc(customerId).get();
+      DocumentSnapshot customerDoc = await customerRef.get();
       if (!customerDoc.exists) {
         debugPrint('Customer $customerId not found');
         return false;
       }
-      Map<String, dynamic> customerData =
-      customerDoc.data() as Map<String, dynamic>;
+      Map<String, dynamic> customerData = customerDoc.data() as Map<String, dynamic>;
 
       // Ticket data
       final ticketData = {
@@ -8337,15 +8486,11 @@ void setEditTicketLoading(bool value) {
         'ADDED_BY_NAME': forwardedByName,
         'ADDED_BY_ID': forwardedById,
         'ADDED_BY_DESIGNATION': designationID,
-
-
-
         'SEARCHABLE_FIELD': [
           customerData['CUSTOMER_NAME']?.toLowerCase(),
           customerData['CUSTOMER_PHONE'],
-          customerId
+          customerId,
         ],
-
         'DATE': DateTime.now().toLocal().toString().split(' ')[0],
         'TIME': DateTime.now().toLocal().toString().split(' ')[1],
         'FORWARDED_BY_ID': forwardedById,
@@ -8358,47 +8503,32 @@ void setEditTicketLoading(bool value) {
         'VACATION_STATUS': 'ON_VACATION',
         'VACATION_FROM': Timestamp.fromDate(vacationFromDate!),
         'VACATION_TO': Timestamp.fromDate(vacationToDate!),
-        'VACATION_NEXT_DELIVERY_DATE':
-        Timestamp.fromDate(vacationNextDeliveryDate!),
+        'VACATION_NEXT_DELIVERY_DATE': Timestamp.fromDate(vacationNextDeliveryDate!),
         'VACATION_REMARKS': vacationRemarkController.text.trim(),
         'CUSTOMER_MESSAGE': vacationRemarkController.text,
-
         'VACATION_UPDATED_AT': FieldValue.serverTimestamp(),
-        // '-doneVACATION_UPDATED_BY': forwardedById, // Consistent with customer update
         'ADDED_ADMIN_TYPE': type,
-
       };
 
-      String key = DateTime.now()
-          .millisecondsSinceEpoch
-          .toString();
-      if(docId ==""){
-        docId=key;
-      }
-      // Generate a key for the ticket
-      
+      String key = docId ?? DateTime.now().millisecondsSinceEpoch.toString();
 
-      // Write ticket data
-       db.collection("MARK VACATION").doc(key).set(ticketData, SetOptions(merge: true));
-      // if (designationID == selectedJobRollID) {
-      // db
-      //     .collection("CUSTOMER_CARE_PENDING_TASKS")
-      //     .doc(key)
-      //     .set(ticketData, SetOptions(merge: true));
-      // } else {
-      db.collection("CUSTOMER_CARE_LOGS")
-          .doc(key)
-          .set(ticketData, SetOptions(merge: true));
-      db.collection("CUSTOMER_LOGS").doc(key).set(ticketData, SetOptions(merge: true));
+      // Add ticket data to collections
+      batch.set(db.collection("MARK VACATION").doc(key), ticketData, SetOptions(merge: true));
+      batch.set(db.collection("CUSTOMER_CARE_LOGS").doc(key), ticketData,SetOptions(merge: true));
+      batch.set(db.collection("CUSTOMER_LOGS").doc(key), ticketData, SetOptions(merge: true));
+
+      // Commit the batch
+      await batch.commit();
+
+      // Fetch updated logs and tasks
       pro.fetchLastThreeActivityLogs(pro.selectedCustomerID);
-      // }
-      //
+      if (docId != null && docId.isNotEmpty) {
+        PendingTasksProvider pendingTaskPro = Provider.of<PendingTasksProvider>(context, listen: false);
+        pendingTaskPro.fetchInitalPendingTasks("MARK VACATION", context);
+      }
+      markLoadingFun(false);
 
-      if(docId !="") {
-        PendingTasksProvider pendingTaskPro = Provider.of<PendingTasksProvider>(
-            context, listen: false);
-        pendingTaskPro.fetchInitalPendingTasks("MARK VACATION",context);      }
-        clearVacationData();
+      clearVacationData();
       debugPrint('Vacation marked successfully');
       return true;
     } catch (e) {
@@ -8407,11 +8537,12 @@ void setEditTicketLoading(bool value) {
     }
   }
 
-
   Future<bool> editCustomerVacation(String customerId, {
         required String docId,
         required BuildContext context,
       }) async {
+    markLoadingFun(true);
+
     if (vacationFromDate == null ||
         vacationToDate == null ||
         vacationNextDeliveryDate == null) {
@@ -8462,6 +8593,8 @@ void setEditTicketLoading(bool value) {
 
       pro.fetchLastThreeActivityLogs(customerId);
       clearVacationData();
+      markLoadingFun(false);
+
       debugPrint('Vacation updated successfully');
       return true;
     } catch (e) {

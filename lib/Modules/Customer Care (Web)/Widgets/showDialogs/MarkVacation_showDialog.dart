@@ -250,39 +250,43 @@ class MarkVacation_showDialog extends StatelessWidget {
                         provider.vacationFromDate != null &&
                             provider.vacationToDate != null &&
                             provider.vacationNextDeliveryDate != null,
-                        builder: (context1, isEnabled, child) {
+                        builder: (context, isEnabled, child) {
+                          final provider = context.watch<CustomerCareWebMainProvider>();
                           return GestureDetector(
                             onTap: isEnabled
                                 ? () async {
                               if (_formKey.currentState!.validate()) {
-                                final provider = context
-                                    .read<CustomerCareWebMainProvider>();
-                                final success = await provider
-                                    .markCustomerVacation(
-                                  customer,
-                                  docId: isEdit ? docId : null,
-                                  context: context,
-                                );
-                                Navigator.pop(context);
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  SnackBar(
-                                    content: Text(success
-                                        ? 'Vacation ${isEdit ? 'updated' : 'marked'} successfully'
-                                        : 'Failed to ${isEdit ? 'update' : 'mark'} vacation'),
-                                    backgroundColor:
-                                    success ? Colors.green : Colors.red,
-                                    duration: Duration(seconds: 2),
-                                  ),
-                                );
+                                try {
+                                  // Trigger the markCustomerVacation function
+                                  final success = await provider.markCustomerVacation(
+                                    customer,
+                                    docId: isEdit ? docId : null,
+                                    context: context,
+                                  );
+                                  Navigator.pop(context); // Close the dialog
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(
+                                      content: Text(success
+                                          ? 'Vacation ${isEdit ? 'updated' : 'marked'} successfully'
+                                          : 'Failed to ${isEdit ? 'update' : 'mark'} vacation'),
+                                      backgroundColor: success ? Colors.green : Colors.red,
+                                      duration: Duration(seconds: 2),
+                                    ),
+                                  );
+                                } finally {
+                                  // _isSubmitting = false; // Reset debounce flag
+                                }
                               }
                             }
                                 : null,
-                            child: Container(
+                            child: provider.markLoading
+                                ? const Center(child: CircularProgressIndicator())
+                                : Container(
                               height: 48,
                               width: width / 3.9,
                               decoration: BoxDecoration(
                                 color: isEnabled ? blue3F9D : Colors.grey,
-                                boxShadow: [
+                                boxShadow: const [
                                   BoxShadow(
                                     color: Colors.black12,
                                     blurStyle: BlurStyle.outer,
@@ -302,7 +306,7 @@ class MarkVacation_showDialog extends StatelessWidget {
                             ),
                           );
                         },
-                      ),
+                      )
                     ],
                   ),
                 ],
@@ -521,58 +525,63 @@ class EditMarkVacation_showDialog extends StatelessWidget {
                       ),
                     ),
                     SizedBox(width: 15,),
-                    Selector<CustomerCareWebMainProvider, bool>(
-                      selector: (_, provider) =>
-                      provider.vacationFromDate != null &&
-                          provider.vacationToDate != null,
-                      builder: (context1, isEnabled, child) {
-                        return GestureDetector(
-                          onTap: isEnabled
-                              ? () async {
-                            final provider =
-                            context.read<CustomerCareWebMainProvider>();
-                            final success = await provider
-                                .editCustomerVacation(customer,docId: docId!, context: context, );
-                            Navigator.pop(context);
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                content: Text(success
-                                    ? 'Vacation updated successfully'
-                                    : 'Failed to update vacation'),
-                                backgroundColor:
-                                success ? Colors.green : Colors.red,
-                                duration: Duration(seconds: 2),
-                              ),
-                            );
-                          }
-                              : null,
-                          child: Container(
-                            height: 48,
-                            width: width / 3.9,
-                            decoration: BoxDecoration(
-                              color: blue3F9D,
-                              boxShadow: [
-                                BoxShadow(
-                                    color: Colors.black12,
-                                    blurStyle: BlurStyle.outer,
-                                    blurRadius: 5
 
-                                )
-                              ],
-                              borderRadius: BorderRadius.circular(25),
-                            ),
-                            child: Center(
-                              child: Text_Widget(
-                                text: "Save",
-                                fontSize: font11,
-                                fontweight: wt600,
-                                color: whiteFFFF,
-                              ),
-                            ),
-                          )
-                        );
-                      },
-                    ),
+      Selector<CustomerCareWebMainProvider, bool>(
+    selector: (_, provider) =>
+    provider.vacationFromDate != null && provider.vacationToDate != null,
+    builder: (context, isEnabled, child) {
+      final provider = context.watch<CustomerCareWebMainProvider>();
+      return GestureDetector(
+        onTap: isEnabled
+            ? () async {
+          try {
+            final success = await provider.editCustomerVacation(
+              customer,
+              docId: docId!,
+              context: context,
+            );
+            Navigator.pop(context); // Close the dialog
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(success
+                    ? 'Vacation updated successfully'
+                    : 'Failed to update vacation'),
+                backgroundColor: success ? Colors.green : Colors.red,
+                duration: Duration(seconds: 2),
+              ),
+            );
+          } finally {
+          }
+        }
+            : null,
+        child: provider.markLoading
+            ? const Center(child: CircularProgressIndicator())
+            : Container(
+          height: 48,
+          width: width / 3.9,
+          decoration: BoxDecoration(
+            color: isEnabled ? blue3F9D : Colors.grey, // Disable color when not enabled
+            boxShadow: const [
+              BoxShadow(
+                color: Colors.black12,
+                blurStyle: BlurStyle.outer,
+                blurRadius: 5,
+              ),
+            ],
+            borderRadius: BorderRadius.circular(25),
+          ),
+          child: Center(
+            child: Text_Widget(
+              text: "Save",
+              fontSize: font11,
+              fontweight: wt600,
+              color: whiteFFFF,
+            ),
+          ),
+        ),
+      );
+    },
+    )
                   ],
                 ),
               ],
