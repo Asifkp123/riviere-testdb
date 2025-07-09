@@ -31,6 +31,7 @@ import '../../SalesManager/modalClass/coupenModel.dart';
 import '../../Store Operator/modals/staffDetails.dart';
 import '../Widgets/Container/resultContainer.dart';
 import '../Widgets/showDialogs/MarkVacation_showDialog.dart';
+import '../Widgets/showDialogs/SplitAccount_showDialogue.dart';
 import '../modalClass/Ticket.dart';
 import '../modalClass/activityModel.dart';
 import '../modalClass/customerSearch.dart';
@@ -73,7 +74,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   TextEditingController tempCustomerMessageController = TextEditingController();
 
 
+  final CustomerFormData customerFormData = CustomerFormData();
 
+  FocusNode get routeFocus => customerFormData.routeFocus;
 
 
   List<Map<String, dynamic>>    customers = [];
@@ -1855,6 +1858,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
         selectedProductsForCC.add(selected);
         print('Added $productName (ID: ${selectedProduct.productId}) to selectedProductsForCC');
+        print('Product $productName not found in $category');
       }
       notifyListeners();
     } else {
@@ -3066,7 +3070,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         map["CUSTOMER_CATEGORY_LOWERCASE"] ?? '',
         id,
       ];
-      map["SEARCHABLE_FIELD"] = _generateTrigrams(map["CUSTOMER_NAME_LOWERCASE"], map["CUSTOMER_PHONE"], map["BUILDING_NAME"].toLowerCase(),
+      map["SEARCHABLE_FIELD"] = generateTrigrams(map["CUSTOMER_NAME_LOWERCASE"], map["CUSTOMER_PHONE"], map["BUILDING_NAME"].toLowerCase(),
 
           map["MAIN_ROAD"].toLowerCase(),whatsappNumbers[0], map["STREET_NAME_LOWERCASE"],map["REGION"],map["LOCATION"],
         map["EMAIL_ID_LOWERCASE"],
@@ -3430,7 +3434,7 @@ print("hrere reached1");
 //     }
 //     return trigrams;
 //   }
-  List<String> _generateTrigrams(String name, String phone,String buildingName,String mainRoad,String whatsappNumber,
+  List<String> generateTrigrams(String name, String phone,String buildingName,String mainRoad,String whatsappNumber,
      String StreetName,String region,String locationName,String email) {
     List<String> keywords = [];
 
@@ -5429,6 +5433,8 @@ print("key   $key");
       }
 
       if(selectedComplaintType != null && selectedComplaintType != "Complaint"){
+        print(selectedComplaintType.value?.id!);
+        print("selectedComplaintType.value?.id!");
         baseQuery = baseQuery.where("MAIN_ISSUE_ID", isEqualTo: selectedComplaintType.value?.id!);
       }
 
@@ -8167,11 +8173,13 @@ void setEditTicketLoading(bool value) {
   }
 
   void setVacationFromDate(DateTime date) {
+    vacationNextDeliveryDate=null;
     vacationFromDate = date;
     notifyListeners();
   }
 
   void setVacationToDate(DateTime date) {
+    vacationNextDeliveryDate=null;
     vacationToDate = date;
     notifyListeners();
   }
@@ -8179,6 +8187,7 @@ void setEditTicketLoading(bool value) {
   void clearVacationData() {
     vacationFromDate = null;
     vacationToDate = null;
+    vacationNextDeliveryDate = null;
     vacationRemarkController.clear();
     notifyListeners();
   }
@@ -8262,7 +8271,6 @@ void setEditTicketLoading(bool value) {
     String? remark,
     String? customerMessage,
     String? selectedRole,
-    Uint8List? compressedImage,
     String? selectedJobRollID,
   String? docId,
     required BuildContext context
@@ -8290,8 +8298,7 @@ void setEditTicketLoading(bool value) {
         'CUSTOMER_STATUS': 'VACATION',
         'VACATION_FROM': Timestamp.fromDate(vacationFromDate!),
         'VACATION_TO': Timestamp.fromDate(vacationToDate!),
-        'VACATION_NEXT_DELIVERY_DATE':
-        Timestamp.fromDate(vacationNextDeliveryDate!),
+        'VACATION_NEXT_DELIVERY_DATE': Timestamp.fromDate(vacationNextDeliveryDate!),
         'VACATION_REMARKS': vacationRemarkController.text.trim(),
         'CUSTOMER_MESSAGE': vacationRemarkController.text,
         'VACATION_UPDATED_AT': FieldValue.serverTimestamp(),
@@ -8357,8 +8364,7 @@ void setEditTicketLoading(bool value) {
 
       };
 
-      String key = DateTime
-          .now()
+      String key = DateTime.now()
           .millisecondsSinceEpoch
           .toString();
       if(docId ==""){
@@ -8375,8 +8381,7 @@ void setEditTicketLoading(bool value) {
       //     .doc(key)
       //     .set(ticketData, SetOptions(merge: true));
       // } else {
-      db
-          .collection("CUSTOMER_CARE_LOGS")
+      db.collection("CUSTOMER_CARE_LOGS")
           .doc(key)
           .set(ticketData, SetOptions(merge: true));
       db.collection("CUSTOMER_LOGS").doc(key).set(ticketData, SetOptions(merge: true));
@@ -8396,6 +8401,118 @@ void setEditTicketLoading(bool value) {
       return false;
     }
   }
+
+
+  Future<bool> editCustomerVacation(String customerId, {
+        required String docId,
+        required BuildContext context,
+      }) async {
+    if (vacationFromDate == null ||
+        vacationToDate == null ||
+        vacationNextDeliveryDate == null) {
+      debugPrint('Vacation dates not set');
+      return false;
+    }
+
+    final prefs = await SharedPreferences.getInstance();
+    String updatedById = prefs.getString('id') ?? 'Unknown';
+    String updatedByName = prefs.getString('user_name') ?? 'Unknown';
+    String designationID = prefs.getString('Designation_id') ?? 'Unknown';
+    String? type = prefs.getString('Designation');
+    final pro = Provider.of<ActivityLogsProvider>(context, listen: false);
+
+    try {
+      // Update customer vacation fields
+      await db.collection('CUSTOMERS').doc(customerId).update({
+        'VACATION_STATUS': 'YES',
+        'CUSTOMER_STATUS': 'VACATION',
+        'VACATION_FROM': Timestamp.fromDate(vacationFromDate!),
+        'VACATION_TO': Timestamp.fromDate(vacationToDate!),
+        'VACATION_NEXT_DELIVERY_DATE': Timestamp.fromDate(vacationNextDeliveryDate!),
+        'VACATION_REMARKS': vacationRemarkController.text.trim(),
+        'CUSTOMER_MESSAGE': vacationRemarkController.text,
+
+      });
+
+      // Create updated ticket data for logs
+      final ticketData = {
+        'VACATION_FROM': Timestamp.fromDate(vacationFromDate!),
+        'VACATION_TO': Timestamp.fromDate(vacationToDate!),
+        'VACATION_NEXT_DELIVERY_DATE': Timestamp.fromDate(vacationNextDeliveryDate!),
+        'VACATION_REMARKS': vacationRemarkController.text.trim(),
+        'CUSTOMER_MESSAGE': vacationRemarkController.text,
+        'EDITED_AT': FieldValue.serverTimestamp(),
+        'EDITED_BY_NAME': updatedByName,
+        'EDITED_BY_ID': updatedById,
+        'EDITED_BY_DESIGNATION': designationID,
+        'EDITED_BY_TYPE': type,
+      };
+
+      // Update log collections if docId is provided
+      if (docId.isNotEmpty) {
+        await db.collection("MARK VACATION").doc(docId).update(ticketData);
+        await db.collection("CUSTOMER_CARE_LOGS").doc(docId).update(ticketData);
+        await db.collection("CUSTOMER_LOGS").doc(docId).update(ticketData);
+      }
+
+      pro.fetchLastThreeActivityLogs(customerId);
+      clearVacationData();
+      debugPrint('Vacation updated successfully');
+      return true;
+    } catch (e) {
+      debugPrint('Error updating vacation: $e');
+      return false;
+    }
+  }
+
+
+String markVacationId="";
+  Future<bool> checkCustomerOnVacation(String customerId) async {
+    try {
+      markVacationId = "";
+
+      // Get the customer document
+      QuerySnapshot customerSnapshot = await db
+          .collection("CUSTOMERS")
+          .where("CUSTOMER_ID", isEqualTo: customerId)
+          .get();
+
+      if (customerSnapshot.docs.isEmpty) {
+        return false;
+      }
+
+      var customerData = customerSnapshot.docs.first.data() as Map<String, dynamic>;
+
+      if (customerData["CUSTOMER_STATUS"] == "VACATION") {
+        // Assign dates
+        vacationFromDate = (customerData['VACATION_FROM'] as Timestamp).toDate();
+        vacationToDate = (customerData['VACATION_TO'] as Timestamp).toDate();
+        vacationNextDeliveryDate =
+            (customerData['VACATION_NEXT_DELIVERY_DATE'] as Timestamp).toDate();
+        vacationRemarkController.text = customerData['VACATION_REMARKS'] ?? '';
+
+        QuerySnapshot logSnapshot = await db
+            .collection("CUSTOMER_CARE_LOGS")
+            .where("CUSTOMER_ID", isEqualTo: customerId)
+            .orderBy("CREATED_AT", descending: true)
+            .limit(1)
+            .get();
+
+        if (logSnapshot.docs.isNotEmpty) {
+          markVacationId = logSnapshot.docs.first.id;
+        }
+
+        notifyListeners();
+        return true;
+      } else {
+        return false;
+      }
+    } catch (error) {
+      print("Error checking vacation status: $error");
+      return false;
+    }
+  }
+
 
 
   // void setVacationDates({

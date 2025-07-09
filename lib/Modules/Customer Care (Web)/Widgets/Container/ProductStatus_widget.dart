@@ -22,7 +22,7 @@ class ProductStatus_widget extends StatelessWidget {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     return Consumer2<CustomerCareWebMainProvider,ActivityLogsProvider>(
-      builder: (context,value,value10,child) {
+      builder: (context58,value,value10,child) {
         return Row(
           children: [
             Container(

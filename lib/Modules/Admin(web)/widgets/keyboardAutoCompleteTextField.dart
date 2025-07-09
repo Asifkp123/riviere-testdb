@@ -441,7 +441,7 @@ class _KeyboardAutocompleteTextFieldState extends State<KeyboardAutocompleteText
 
   List<String> _filteredOptions = [];
   int _selectedIndex = -1;
-
+  bool _hasTyped=false;
   @override
   void initState() {
     super.initState();
@@ -472,8 +472,9 @@ class _KeyboardAutocompleteTextFieldState extends State<KeyboardAutocompleteText
     print("Text changed: '$text'");
 
     setState(() {
+      _hasTyped = text.isNotEmpty;
       if (text.isEmpty) {
-        _filteredOptions = [];
+        _filteredOptions = []; // Clear options when text is empty
         _selectedIndex = -1;
       } else {
         _filteredOptions = widget.options
@@ -483,46 +484,22 @@ class _KeyboardAutocompleteTextFieldState extends State<KeyboardAutocompleteText
       }
     });
 
-    if (_focusNode.hasFocus) {
+    if (_focusNode.hasFocus && _hasTyped) {
       _updateOverlay();
     } else {
       _removeOverlay();
     }
   }
 
-  void _selectOption(int index) {
-    if (index >= 0 && index < _filteredOptions.length) {
-      final selectedOption = _filteredOptions[index];
-
-      print("DEBUG: Selecting option: $selectedOption");
-
-      setState(() {
-        _controller.clear();
-        Future.microtask(() {
-          _controller.value = TextEditingValue(
-            text: selectedOption,
-            selection: TextSelection.collapsed(offset: selectedOption.length),
-          );
-          print("DEBUG: Controller updated with: $selectedOption");
-        });
-      });
-
-      _removeOverlay();
-
-      Future.delayed(Duration(milliseconds: 50), () {
-        if (widget.onOptionSelected != null) {
-          widget.onOptionSelected!(selectedOption);
-          print("DEBUG: Called onOptionSelected with: $selectedOption");
-        }
-      });
-
-      _selectedIndex = -1;
-
-      if (widget.nextFocusNode != null) {
-        Future.delayed(Duration(milliseconds: 200), () {
-          widget.nextFocusNode!.requestFocus();
-        });
+  void _updateOverlay() {
+    if (_hasTyped && (_filteredOptions.isNotEmpty || _controller.text.isNotEmpty)) {
+      if (_overlayEntry == null) {
+        _createOverlay();
+      } else {
+        _overlayEntry?.markNeedsBuild();
       }
+    } else {
+      _removeOverlay();
     }
   }
 
@@ -553,7 +530,7 @@ class _KeyboardAutocompleteTextFieldState extends State<KeyboardAutocompleteText
                   ),
                 ],
               ),
-              child: _filteredOptions.isEmpty
+              child: _filteredOptions.isEmpty && _hasTyped
                   ? const Center(
                 child: Text(
                   'No data found',
@@ -620,13 +597,42 @@ class _KeyboardAutocompleteTextFieldState extends State<KeyboardAutocompleteText
     Overlay.of(context).insert(_overlayEntry!);
   }
 
-  void _updateOverlay() {
-    if (_overlayEntry == null) {
-      _createOverlay();
-    } else {
-      _overlayEntry?.markNeedsBuild();
+  void _selectOption(int index) {
+    if (index >= 0 && index < _filteredOptions.length) {
+      final selectedOption = _filteredOptions[index];
+
+      print("DEBUG: Selecting option: $selectedOption");
+
+      setState(() {
+        _controller.clear();
+        Future.microtask(() {
+          _controller.value = TextEditingValue(
+            text: selectedOption,
+            selection: TextSelection.collapsed(offset: selectedOption.length),
+          );
+          print("DEBUG: Controller updated with: $selectedOption");
+        });
+      });
+
+      _removeOverlay();
+
+      Future.delayed(Duration(milliseconds: 50), () {
+        if (widget.onOptionSelected != null) {
+          widget.onOptionSelected!(selectedOption);
+          print("DEBUG: Called onOptionSelected with: $selectedOption");
+        }
+      });
+
+      _selectedIndex = -1;
+
+      if (widget.nextFocusNode != null) {
+        Future.delayed(Duration(milliseconds: 200), () {
+          widget.nextFocusNode!.requestFocus();
+        });
+      }
     }
   }
+
 
   void _removeOverlay() {
     if (_overlayEntry != null) {
