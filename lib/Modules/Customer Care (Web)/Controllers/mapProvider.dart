@@ -254,6 +254,57 @@ class MapProvider with ChangeNotifier {
     }
   }
 
+  // Future<void> searchLocation(String query) async {
+  //   if (query.isEmpty || _isMapDisposed || !_isMapInitialized) {
+  //     debugPrint('Search aborted: empty query, map disposed, or not initialized');
+  //     return;
+  //   }
+  //
+  //   _isLoading = true;
+  //   notifyListeners();
+  //
+  //   try {
+  //     debugPrint('Searching for location: $query');
+  //     LatLng? location;
+  //
+  //     if (kIsWeb) {
+  //       String refinedQuery = query;
+  //       if (!query.toLowerCase().contains('india')) {
+  //         refinedQuery = '$query, Kerala, India';
+  //       }
+  //       debugPrint('Refined query for web: $refinedQuery');
+  //
+  //       location = await _manualGeocode(refinedQuery);
+  //       if (location == null) {
+  //         debugPrint('Google Geocoding failed, falling back to Nominatim');
+  //         location = await _nominatimGeocode(refinedQuery);
+  //       }
+  //     } else {
+  //       List<Location> locations = await locationFromAddress(query);
+  //       debugPrint('Mobile geocoding result: $locations');
+  //       if (locations.isNotEmpty) {
+  //         location = LatLng(
+  //           locations.first.latitude,
+  //           locations.first.longitude,
+  //         );
+  //         debugPrint('Location found on mobile: $location');
+  //       }
+  //     }
+  //
+  //     if (location != null) {
+  //       await updateSelectedLocation(location);
+  //       await animateCamera(location, 15);
+  //       debugPrint('Location set successfully: $location');
+  //     } else {
+  //       debugPrint('No locations found for query: $query');
+  //     }
+  //   } catch (e) {
+  //     debugPrint('Error searching location: $e');
+  //   } finally {
+  //     _isLoading = false;
+  //     notifyListeners();
+  //   }
+  // }
   Future<void> searchLocation(String query) async {
     if (query.isEmpty || _isMapDisposed || !_isMapInitialized) {
       debugPrint('Search aborted: empty query, map disposed, or not initialized');
@@ -268,16 +319,11 @@ class MapProvider with ChangeNotifier {
       LatLng? location;
 
       if (kIsWeb) {
-        String refinedQuery = query;
-        if (!query.toLowerCase().contains('india')) {
-          refinedQuery = '$query, Kerala, India';
-        }
-        debugPrint('Refined query for web: $refinedQuery');
-
-        location = await _manualGeocode(refinedQuery);
+        // Use the original query without forcing Kerala, India
+        location = await _manualGeocode(query);
         if (location == null) {
           debugPrint('Google Geocoding failed, falling back to Nominatim');
-          location = await _nominatimGeocode(refinedQuery);
+          location = await _nominatimGeocode(query);
         }
       } else {
         List<Location> locations = await locationFromAddress(query);
@@ -305,7 +351,6 @@ class MapProvider with ChangeNotifier {
       notifyListeners();
     }
   }
-
   void showSnackBar(String message, BuildContext context) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text(message)),

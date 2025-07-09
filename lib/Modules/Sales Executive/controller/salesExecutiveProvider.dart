@@ -8670,8 +8670,10 @@ fetchStockTransferReport(String regionId,String userId,DateTime startDate,DateTi
     filterTransfersReportList.clear();
     for (var element in query.docs){
       final data = element.data() as Map<String, dynamic>;
+
       StockTransferClass transfer = createStockTransferFromData(data);
       transfersReportList.add(transfer);
+
     }
     filterTransfersReportList=transfersReportList;
     notifyListeners();

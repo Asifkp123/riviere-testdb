@@ -153,7 +153,19 @@ class PhoneOrderPage_CustomerCareWeb extends StatelessWidget {
                           color: Color(0xfff545454),
                         ),
                         sizedBoxHT10,
-                        Container(
+                        InkWell(
+                        onTap: () async {
+                          DateTime? pickedDate = await showDatePicker(
+                            context: context,
+                            initialDate: DateTime.now(),
+                            firstDate:  DateTime.now(),
+                            lastDate: DateTime(2101),
+                          );
+                          if (pickedDate != null) {
+                            value.updateDate(pickedDate);
+                          }
+                        },
+                        child:Container(
                           width: width /3.5,
                           height: 45,
                           padding: const EdgeInsets.symmetric(vertical: 13),
@@ -180,7 +192,7 @@ class PhoneOrderPage_CustomerCareWeb extends StatelessWidget {
                                     DateTime? pickedDate = await showDatePicker(
                                       context: context,
                                       initialDate: DateTime.now(),
-                                      firstDate: DateTime(2000),
+                                      firstDate: DateTime.now(),
                                       lastDate: DateTime(2101),
                                     );
                                     if (pickedDate != null) {
@@ -196,7 +208,7 @@ class PhoneOrderPage_CustomerCareWeb extends StatelessWidget {
                               ],
                             ),
                           ),
-                        ),
+                        ),),
 
                         // Products list......
 
