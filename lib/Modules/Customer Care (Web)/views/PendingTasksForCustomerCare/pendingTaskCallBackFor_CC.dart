@@ -7,6 +7,7 @@ import 'package:riviere/Modules/Customer%20Care%20(Web)/views/PendingTasksForCus
 import 'package:riviere/Modules/Customer%20Care%20(Web)/views/PendingTasksForCustomerCare/pending_task_location_task_widget.dart';
 
 import '../../../../Constants/SizedBox.dart';
+import '../../../../Constants/fontWeights.dart';
 import '../../../../Constants/myColors.dart';
 import '../../../../Constants/my_functions.dart';
 import '../../../../Providers/MainProvider.dart';
@@ -79,7 +80,7 @@ mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   final headings = [
                     "SL.No", "Region", "Route", "Customer Name",
                     "Customer ID", "Phone Number", "Customer Message", "Date", "Time",
-                    "Forwarded By", "Remarks", "Called By", "Date", "Time"
+                    "Forwarded By", "Remarks", "Called By", "Date ", "Time "
                   ];
 
                   return SingleChildScrollView(
@@ -95,7 +96,7 @@ mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               // controller: verticalScrollController,
                               scrollDirection: Axis.vertical,
                               child: DataTable(
-                                border: TableBorder.symmetric(
+                                border: const TableBorder.symmetric(
                                   inside: BorderSide(color: Colors.transparent),
                                 ),
                                 columnSpacing: 0,
@@ -105,13 +106,13 @@ mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                   return null; // Use default color
                                 }),
                                 columns: headings.map((heading) => DataColumn(
-                                  label: Container(
+                                  label: SizedBox(
                                     width: 150,
                                     child: Text(
                                       heading,
                                       textAlign: TextAlign.center,
                                       style: GoogleFonts.poppins(
-                                        fontWeight: wt500,
+                                        fontWeight:heading=='Date '||heading=='Time '?FontWeight.bold:wt500,
                                         fontSize: font12,
                                         color: black1111,
                                       ),
@@ -165,8 +166,8 @@ mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                             cellData,
                                             textAlign: TextAlign.center,
                                             style: GoogleFonts.poppins(
-                                              fontWeight: wt500,
-                                              fontSize: font12,
+                                              fontWeight:i==12||i==13?FontWeight.bold:wt500,
+                                              fontSize: i==12||i==13?14:font12,
                                               color: black1111,
                                             ),
                                           ),

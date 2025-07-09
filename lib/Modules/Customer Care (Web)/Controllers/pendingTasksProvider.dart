@@ -1250,6 +1250,19 @@ print("hrer reachedddddd calltype= $type");
     notifyListeners();
   }
 
+  String convertTo12HourFormat(String time24) {
+    final DateFormat inputFormat = DateFormat("HH:mm");
+    final DateFormat outputFormat = DateFormat("h:mm a");
+    final DateTime dateTime = inputFormat.parse(time24);
+    return outputFormat.format(dateTime);
+  }
+  String convertDate(String inputDate) {
+    final inputFormat = DateFormat('yyyy-MM-dd');
+    final outputFormat = DateFormat('dd-MM-yyyy');
+    final dateTime = inputFormat.parse(inputDate);
+    return outputFormat.format(dateTime);
+  }
+
   void processFetchedActivities(List<DocumentSnapshot> docs){
     pendingTaskList.clear();
     filterpendingTaskList.clear();
@@ -1515,11 +1528,12 @@ print("hrer reachedddddd calltype= $type");
       }
   String  calledDate= "";
       if ( map["CALLED_DATE"] != null) {
-        calledDate = map["CALLED_DATE"] ?? "-";
+        calledDate = convertDate(map["CALLED_DATE"] ?? "-");
       }
       String  calledTime= "";
       if ( map["CALLED_TIME"] != null) {
-        calledTime = map["CALLED_TIME"] ?? "-";
+        calledTime = convertTo12HourFormat(map["CALLED_TIME"] ?? "-");
+
       }
 
 
@@ -2260,6 +2274,7 @@ finish(context);
     // Define date and time formatters
     final dateFormatter = DateFormat('yyyy-MM-dd'); // e.g., 2025-04-14
     final timeFormatter = DateFormat('HH:mm:ss'); // e.g., 14:30:45
+    final hour12Format = DateFormat('h:mm:ss a'); // e.g., 14:30:45
 
     // Prepare ticketData based on status
     Map<String, dynamic> ticketData = {};
@@ -2273,8 +2288,8 @@ finish(context);
       // Set fields when status is Completed
       ticketData["CALLED_BY"] = calledBYName;
       ticketData["CALLED_BY_ID"] = calledByID;
-      ticketData["CALLED_TIME"] = timeFormatter.format(DateTime.now().toLocal());
-      ticketData["CALLED_DATE"] = dateFormatter.format(DateTime.now().toLocal());
+      ticketData["CALLED_TIME"] = hour12Format.format(DateTime.now().toLocal());
+      ticketData["CALLED_DATE"] = outputDateFormat.format(DateTime.now().toLocal());
       tempCalledBy = calledBYName;
       tempCalledDate = dateFormatter.format(DateTime.now().toLocal());
       tempCalledTime = timeFormatter.format(DateTime.now().toLocal());
@@ -2337,6 +2352,7 @@ finish(context);
     // Define date and time formatters
     final dateFormatter = DateFormat('yyyy-MM-dd'); // e.g., 2025-04-14
     final timeFormatter = DateFormat('HH:mm:ss'); // e.g., 14:30:45
+    final hour12Format = DateFormat('h:mm:ss a'); // e.g., 14:30:45
 
     // Prepare ticketData based on status
     Map<String, dynamic> ticketData = {};
@@ -2351,8 +2367,8 @@ finish(context);
       // Set fields when status is Completed
       ticketData["CALLED_BY"] = calledBYName;
       ticketData["CALLED_BY_ID"] = calledByID;
-      ticketData["CALLED_TIME"] = timeFormatter.format(DateTime.now().toLocal());
-      ticketData["CALLED_DATE"] = dateFormatter.format(DateTime.now().toLocal());
+      ticketData["CALLED_TIME"] = hour12Format.format(DateTime.now().toLocal());
+      ticketData["CALLED_DATE"] = outputDateFormat.format(DateTime.now().toLocal());
       ticketData["COMPLAINT_BRIEF"] = cancelledAlertCT.text;
       tempCalledBy = calledBYName;
       tempCalledDate = dateFormatter.format(DateTime.now().toLocal());

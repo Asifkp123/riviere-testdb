@@ -652,7 +652,6 @@ Widget _buildProductColumn({
   bool isNetworkImage = false,
 }) {
 
-  print("network image issss  : $imagePath");
   return Padding(
     padding: const EdgeInsets.only(right: 10),
     child: Column(
