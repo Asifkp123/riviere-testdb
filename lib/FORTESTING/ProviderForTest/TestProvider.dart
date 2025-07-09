@@ -516,5 +516,90 @@ class ForTestProvider with ChangeNotifier {
   }
 
 
+  void updateProductImagesInFirestore() async {
+    final FirebaseFirestore firestore = FirebaseFirestore.instance;
+
+    // Define your quantities (replace these with actual values)
+    int minidispDeposit = 1;
+    int minidispFacility = 1;
+    int coolerDeposit = 1;
+    int coolerFacility = 1;
+    int pumpDeposit = 1;
+    int pumpFacility = 1;
+
+    // Step 1: Create the product list
+    final List<Map<String, dynamic>> productsList = [];
+
+    void addProduct(String id, String name, int price, int qty, String plan, String image) {
+      if (qty > 0) {
+        productsList.add({
+          'productId': id,
+          'productName': name,
+          'price': price,
+          'quantity': qty,
+          'plan': plan,
+          'category': 'Accessories',
+          'region': 'Dubai',
+          'imageUrl': image,
+        });
+      }
+    }
+
+    // Step 2: Add your products
+    addProduct("1747819536664", 'Fresh Mini Water Dispenser', 350, minidispDeposit, 'Sale',
+        'https://firebasestorage.googleapis.com/v0/b/riviere-a1ff4.firebasestorage.app/o/products%2F1747819515311.jpg?alt=media&token=715decf1-d0ec-4038-a6dd-673a149d23f5');
+    addProduct("1747819536664", 'Fresh Mini Water Dispenser', 350, minidispFacility, 'Facility',
+        'https://firebasestorage.googleapis.com/v0/b/riviere-a1ff4.firebasestorage.app/o/products%2F1747819515311.jpg?alt=media&token=715decf1-d0ec-4038-a6dd-673a149d23f5');
+    addProduct("1747819277742", 'Fresh Hot & Cool Dispenser', 30, coolerDeposit, 'Sale',
+        'https://firebasestorage.googleapis.com/v0/b/riviere-a1ff4.firebasestorage.app/o/products%2F1747819222917.jpg?alt=media&token=ed9f129b-b962-46e8-982f-f54da92995bd');
+    addProduct("1747819277742", 'Fresh Hot & Cool Dispenser', 30, coolerFacility, 'Facility',
+        'https://firebasestorage.googleapis.com/v0/b/riviere-a1ff4.firebasestorage.app/o/products%2F1747819222917.jpg?alt=media&token=ed9f129b-b962-46e8-982f-f54da92995bd');
+    addProduct("1747819407171", 'Fresh Manual Pump', 15, pumpDeposit, 'Sale',
+        'https://firebasestorage.googleapis.com/v0/b/riviere-a1ff4.firebasestorage.app/o/products%2F1747819378717.jpg?alt=media&token=78a1ebf7-77dc-4194-b4a3-0bfd7d338e0c');
+    addProduct("1747819407171", 'Fresh Manual Pump', 15, pumpFacility, 'Facility',
+        'https://firebasestorage.googleapis.com/v0/b/riviere-a1ff4.firebasestorage.app/o/products%2F1747819378717.jpg?alt=media&token=78a1ebf7-77dc-4194-b4a3-0bfd7d338e0c');
+
+    // Step 3: Fetch all SERVICE_AGREEMENTS documents
+    final QuerySnapshot snapshot = await firestore.collection('SERVICE_AGREEMENTS').get();
+
+    for (var doc in snapshot.docs) {
+      var productsData = doc.get('PRODUCTS');
+
+      if (productsData is List) {
+        List<dynamic> existingProducts = productsData;
+
+        List<Map> updatedProducts = existingProducts.map((product) {
+          final match = productsList.firstWhere(
+                (p) =>
+            p['productName'] == product['NAME'],
+            orElse: () => {},
+          );
+
+          if (match.isNotEmpty) {
+            return {
+              ...product,
+              'IMAGE_URL': match['imageUrl'],
+            };
+          }
+
+          return Map<String, dynamic>.from(product);
+        }).toList();
+
+        await doc.reference.update({'PRODUCTS': updatedProducts});
+        print('Updated ${doc.id}');
+      } else {
+        print('Skipping ${doc.id}, PRODUCTS is not a list.');
+      }
+
+
+      // Step 5: Update Firestore document
+
+
+      print('Updated ${doc.id}');
+    }
+
+    print('All product images updated.');
+  }
+
 
 }

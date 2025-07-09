@@ -8167,11 +8167,13 @@ void setEditTicketLoading(bool value) {
   }
 
   void setVacationFromDate(DateTime date) {
+    vacationNextDeliveryDate=null;
     vacationFromDate = date;
     notifyListeners();
   }
 
   void setVacationToDate(DateTime date) {
+    vacationNextDeliveryDate=null;
     vacationToDate = date;
     notifyListeners();
   }

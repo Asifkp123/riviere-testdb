@@ -141,47 +141,60 @@ class PhoneOrderPage_CustomerCareWeb extends StatelessWidget {
                         color: Color(0xfff545454),
                       ),
                       sizedBoxHT10,
-                      Container(
-                        width: width /3.5,
-                        height: 45,
-                        padding: const EdgeInsets.symmetric(vertical: 13),
-                        decoration: BoxDecoration(
-                          color: Color(0xffF4F4F4),
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 10),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Text(
-                                value.selectedDate != null
-                                    ? "${value.selectedDate!.day}/${value.selectedDate!.month}/${value.selectedDate!.year}"
-                                    : "Select",
-                                style: const TextStyle(
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w500,
-                                    color: Colors.black),
-                              ),
-                              GestureDetector(
-                                onTap: () async {
-                                  DateTime? pickedDate = await showDatePicker(
-                                    context: context,
-                                    initialDate: DateTime.now(),
-                                    firstDate: DateTime(2000),
-                                    lastDate: DateTime(2101),
-                                  );
-                                  if (pickedDate != null) {
-                                    value.updateDate(pickedDate);
-                                  }
-                                },
-                                child: const Icon(
-                                  Icons.calendar_month,
-                                  color: Colors.black,
-                                  size: 18,
+                      InkWell(
+                        onTap: () async {
+                          DateTime? pickedDate = await showDatePicker(
+                            context: context,
+                            initialDate: DateTime.now(),
+                            firstDate:  DateTime.now(),
+                            lastDate: DateTime(2101),
+                          );
+                          if (pickedDate != null) {
+                            value.updateDate(pickedDate);
+                          }
+                        },
+                        child: Container(
+                          width: width /3.5,
+                          height: 45,
+                          padding: const EdgeInsets.symmetric(vertical: 13),
+                          decoration: BoxDecoration(
+                            color: Color(0xffF4F4F4),
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 10),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text(
+                                  value.selectedDate != null
+                                      ? "${value.selectedDate!.day}/${value.selectedDate!.month}/${value.selectedDate!.year}"
+                                      : "Select",
+                                  style: const TextStyle(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w500,
+                                      color: Colors.black),
                                 ),
-                              ),
-                            ],
+                                GestureDetector(
+                                  onTap: () async {
+                                    DateTime? pickedDate = await showDatePicker(
+                                      context: context,
+                                      initialDate: DateTime.now(),
+                                      firstDate:  DateTime.now(),
+                                      lastDate: DateTime(2101),
+                                    );
+                                    if (pickedDate != null) {
+                                      value.updateDate(pickedDate);
+                                    }
+                                  },
+                                  child: const Icon(
+                                    Icons.calendar_month,
+                                    color: Colors.black,
+                                    size: 18,
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
                         ),
                       ),

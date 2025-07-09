@@ -733,9 +733,10 @@ class _LoopScreenState extends State<LoopScreen> {
                       backgroundColor:WidgetStatePropertyAll(Color(0xff2BC500))
                   ),
                   onPressed: (){
-                    testPro.importCustomerData(context);
+                    // testPro.importCustomerData(context);
                     // loopProductImage();
                     // loopToChangeDeliveryDay();
+                    // testPro.updateProductImagesInFirestore();
                     // deleteExcelCustomers();
                     // resetAllStockValues();
                     // updateStocksWithBottleIds();
@@ -1112,19 +1113,43 @@ print("2333333333333333 : ${depositQuantity+facilityQuantity}");
 
 
 
-deleteExcelCustomers(){
+Future<void> deleteExcelCustomers() async {
   final firestore = FirebaseFirestore.instance;
-  // firestore.collection("CUSTOMERS").where('LOOP_NUMBER',isEqualTo: 3).get().then((value) async {
-  firestore.collection("CUSTOMERS").where('DELIVERY_DAY',isEqualTo: "Saturday").where("ROUTE_NUMBER",isEqualTo: "8181").get().then((value) async {
-    if(value.docs.isNotEmpty){
-      for(var element in value.docs){
-        print("element: ");
-        await firestore.collection("CUSTOMERS").doc(element.id).delete();
-      }
-    }
-  });
 
+  // Delete CUSTOMERS
+  final customerSnapshot = await firestore
+      .collection("CUSTOMERS")
+      .where("ROUTE_NUMBER", isEqualTo: "Route 201")
+      .get();
+
+  if (customerSnapshot.docs.isNotEmpty) {
+    print("Deleting ${customerSnapshot.docs.length} CUSTOMERS...");
+    await Future.wait(
+      customerSnapshot.docs.map((doc) async {
+        return firestore.collection("CUSTOMERS").doc(doc.id).delete();
+      }),
+    );
+  }
+
+  // Delete SERVICE_AGREEMENTS
+  final agreementSnapshot = await firestore
+      .collection("SERVICE_AGREEMENTS")
+      .where("ROUTE_NUMBER", isEqualTo: "Route 201")
+      .get();
+
+  if (agreementSnapshot.docs.isNotEmpty) {
+    print("Deleting ${agreementSnapshot.docs.length} SERVICE_AGREEMENTS...");
+    await Future.wait(
+      agreementSnapshot.docs.map((doc) async {
+        return firestore.collection("SERVICE_AGREEMENTS").doc(doc.id).delete();
+      }),
+    );
+  }
+
+  print("Deletion complete.");
 }
+
+
 loopProductImage(){
   final firestore = FirebaseFirestore.instance;
   firestore.collection("STOCKS").get().then((value) {

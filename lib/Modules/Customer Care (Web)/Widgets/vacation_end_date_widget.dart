@@ -16,7 +16,7 @@ class VacationEndDateWidget extends StatelessWidget {
           readOnly: true,
 
           decoration: InputDecoration(
-            suffixIcon: Icon(
+            suffixIcon: const Icon(
               Icons.calendar_month,
               color: blue3F9D,
               size: 21,

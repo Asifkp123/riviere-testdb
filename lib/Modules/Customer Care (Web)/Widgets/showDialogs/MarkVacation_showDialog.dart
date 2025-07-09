@@ -64,7 +64,7 @@ class MarkVacation_showDialog extends StatelessWidget {
           sizedBoxHT10,
 
           Consumer<CustomerCareWebMainProvider>(
-            builder: (context, value2, child) {
+            builder: (context9, value2, child) {
               return Container(
                 // height: height / 18.7,
                 width: width / 1.1,
@@ -88,7 +88,7 @@ class MarkVacation_showDialog extends StatelessWidget {
                     TextFormField(
 
                       controller: value2.vacationRemarkController,
-                      keyboardType: TextInputType.name,
+                      keyboardType: TextInputType.text,
                       decoration: InputDecoration(
 
                         labelStyle: GoogleFonts.poppins(
@@ -97,7 +97,7 @@ class MarkVacation_showDialog extends StatelessWidget {
                             color: black0000,
                           ),
                         ),
-                        floatingLabelBehavior: FloatingLabelBehavior.always,
+                        // floatingLabelBehavior: FloatingLabelBehavior.always,
                         border: const OutlineInputBorder(
                           borderSide: BorderSide.none,
                         ),
