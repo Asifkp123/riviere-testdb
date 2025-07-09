@@ -806,6 +806,31 @@ Future<void> resetAllStockValues() async {
   }
 }
 
+
+// Future<void> setSearchNeededFiedld() async {
+//
+//
+//
+//   try {
+//     final db = FirebaseFirestore.instance;
+//     db.collection("CUSTOMERS").get().then((value) async {
+//       if(value.docs.isNotEmpty){
+//         for(var element in value.docs){
+//
+//
+//
+//           db.collection("CUSTOMERS").doc(element.id).set({"SEARCH_NEEDED":true},SetOptions(merge: true));
+//         }
+//       }
+//     })
+//   }
+//
+//
+//   catch (e) {
+//     print("Error setting search needed field: $e");
+//   }
+//
+// }
 Future<void> updateStocksWithBottleIds() async {
   try {
     final db = FirebaseFirestore.instance;

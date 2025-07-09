@@ -366,11 +366,32 @@ print("phoneNumbers");
                           ),
                           Row(
                             children: [
-                              Text_Widget(
-                                text: value.fetchSalesExecutiveName(value.getCustomerValue("ROUTE_NUMBER", "-")).toString(),
-                                fontSize: font10,
-                                fontweight: wt400,
-                                color: black1111,
+                              FutureBuilder<String>(
+                                future: value.fetchSalesExecutiveName(value.getCustomerValue("ROUTE_NUMBER", "-")),
+                                builder: (context, snapshot) {
+                                   if (snapshot.hasError) {
+                                    return Text_Widget(
+                                      text: "Error",
+                                      fontSize: font10,
+                                      fontweight: wt400,
+                                      color: black1111,
+                                    );
+                                  } else if (snapshot.hasData) {
+                                    return Text_Widget(
+                                      text: snapshot.data ?? "No Name",
+                                      fontSize: font10,
+                                      fontweight: wt400,
+                                      color: black1111,
+                                    );
+                                  } else {
+                                    return Text_Widget(
+                                      text: "No Data",
+                                      fontSize: font10,
+                                      fontweight: wt400,
+                                      color: black1111,
+                                    );
+                                  }
+                                },
                               ),
                               sizedBoxWT5,
                               if(value.fetchSalesExecutiveName(value.getCustomerValue("ROUTE_NUMBER", "-")).toString() != "-")
@@ -554,11 +575,32 @@ print("phoneNumbers");
                           ),
                           Row(
                             children: [
-                              Text_Widget(
-                                text: value.fetchSalesManName(value.getCustomerValue("ROUTE_NUMBER", "-")).toString(),
-                                fontSize: font10,
-                                fontweight: wt400,
-                                color: black1111,
+                              FutureBuilder<String>(
+                                future: value.fetchSalesManName(value.getCustomerValue("ROUTE_NUMBER", "-")),
+                                builder: (context, snapshot) {
+                                   if (snapshot.hasError) {
+                                    return Text_Widget(
+                                      text: "Error",
+                                      fontSize: font10,
+                                      fontweight: wt400,
+                                      color: black1111,
+                                    );
+                                  } else if (snapshot.hasData) {
+                                    return Text_Widget(
+                                      text: snapshot.data ?? "No Name",
+                                      fontSize: font10,
+                                      fontweight: wt400,
+                                      color: black1111,
+                                    );
+                                  } else {
+                                    return Text_Widget(
+                                      text: "No Data",
+                                      fontSize: font10,
+                                      fontweight: wt400,
+                                      color: black1111,
+                                    );
+                                  }
+                                },
                               ),
                               sizedBoxWT5,
                               if(value.fetchSalesManName(value.getCustomerValue("ROUTE_NUMBER", "-")).toString() != "-")
@@ -619,6 +661,8 @@ print("phoneNumbers");
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
+                          sizedBoxHT10,
+
                           Text_Widget(
                             text: "Customer Price",
                             fontSize: font9,
@@ -780,10 +824,10 @@ print("phoneNumbers");
                                 ),
                             ],
                           ),
-                          sizedBoxHT20,
+                          sizedBoxHT10,
                           Text_Widget(
                             text: "Route",
-                            fontSize: font9,
+                            fontSize: font12,
                             fontweight: wt400,
                             color: grey9B9B,
                           ),
@@ -791,7 +835,7 @@ print("phoneNumbers");
                             children: [
                               Text_Widget(
                                 text: value.getCustomerValue("ROUTE_NUMBER", "-"),
-                                fontSize: font10,
+                                fontSize: font15  ,
                                 fontweight: wt400,
                                 color: black1111,
                               ),
@@ -803,6 +847,8 @@ print("phoneNumbers");
                                 ),
                             ],
                           ),
+                          sizedBoxHT10,
+
                         ],
                       ),
                     ],
@@ -848,7 +894,7 @@ print("phoneNumbers");
                     children: [
                       Text_Widget(
                         text: "Customer Details",
-                        fontSize: font14,
+                        fontSize: font18,
                         fontweight: wt600,
                         color: black1111,
                       ),

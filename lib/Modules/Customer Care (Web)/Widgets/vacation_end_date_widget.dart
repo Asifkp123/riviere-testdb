@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import '../../../Constants/myColors.dart';
-import '../../../Modules/Salesman/controllers/salesManProvider.dart';
 import '../Controllers/CustomerCareWebMainProvider.dart';
 
 class VacationEndDateWidget extends StatelessWidget {
@@ -14,7 +13,6 @@ class VacationEndDateWidget extends StatelessWidget {
       builder: (context, provider, child) {
         return TextFormField(
           readOnly: true,
-
           decoration: InputDecoration(
             suffixIcon: Icon(
               Icons.calendar_month,
@@ -24,22 +22,36 @@ class VacationEndDateWidget extends StatelessWidget {
             border: InputBorder.none,
             hintText: provider.vacationToDate != null
                 ? DateFormat('dd-MM-yyyy').format(provider.vacationToDate!)
-                : ' To Date',
+                : 'To Date *',
+            hintStyle: TextStyle(
+              color: provider.vacationToDate == null ? Colors.red : null,
+            ),
+            errorBorder: OutlineInputBorder(
+              borderSide: BorderSide(color: Colors.red),
+              borderRadius: BorderRadius.circular(14),
+            ),
+            focusedErrorBorder: OutlineInputBorder(
+              borderSide: BorderSide(color: Colors.red),
+              borderRadius: BorderRadius.circular(14),
+            ),
           ),
-          onTap: () async {
-            if (provider.vacationFromDate == null) {
-              ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                content: Text('Please select from date first'),
-                backgroundColor: Colors.red,
-              ));
-              return;
+          validator: (value) {
+            if (provider.vacationToDate == null) {
+              return 'Please select an end date';
             }
-
+            if (provider.vacationFromDate != null &&
+                provider.vacationToDate != null &&
+                provider.vacationToDate!.isBefore(provider.vacationFromDate!)) {
+              return 'End date cannot be before start date';
+            }
+            return null;
+          },
+          onTap: () async {
             final DateTime? picked = await showDatePicker(
               context: context,
-              initialDate: provider.vacationFromDate!.add(Duration(days: 1)),
-              firstDate: provider.vacationFromDate!.add(Duration(days: 1)),
-              lastDate: provider.vacationFromDate!.add(Duration(days: 365)),
+              initialDate: provider.vacationFromDate ?? DateTime.now(),
+              firstDate: provider.vacationFromDate ?? DateTime.now(),
+              lastDate: DateTime.now().add(Duration(days: 365)),
             );
             if (picked != null) {
               provider.setVacationToDate(picked);

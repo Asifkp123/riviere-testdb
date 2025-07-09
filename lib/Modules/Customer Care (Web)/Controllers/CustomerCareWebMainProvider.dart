@@ -3564,6 +3564,7 @@ bool searchLoader=false;
     String? customerCategoryQuery,
     String? customerIdQuery,
     String? mainRoadQuery,
+
   }) async {
     // Combine all query fields into a single string for trigram search
     final combinedQuery = [
@@ -3602,7 +3603,9 @@ bool searchLoader=false;
     // Base query using trigrams
     var query = FirebaseFirestore.instance
         .collection('CUSTOMERS').limit(20);
-    //     .where('search_trigrams', arrayContainsAny: searchTrigrams)
+
+
+
 
 
     // Add field-specific range queries if provided (using lowercase fields where applicable)
@@ -3653,11 +3656,13 @@ bool searchLoader=false;
     }
     if (emiratesQuery != null && emiratesQuery.isNotEmpty) {
       query = query
-          .where('REGION', isGreaterThanOrEqualTo: emiratesQuery.toLowerCase())
-          .where('REGION',
+          .where('REGION_LOWERCASE', isGreaterThanOrEqualTo: emiratesQuery.toLowerCase())
+          .where('REGION_LOWERCASE',
           isLessThanOrEqualTo: emiratesQuery.toLowerCase() + '\uf8ff');
     }
     if (routeQuery != null && routeQuery.isNotEmpty) {
+      print(routeQuery);
+      print("routeQuery");
       query = query
           .where('ROUTE_NUMBER', isGreaterThanOrEqualTo: routeQuery.trim())
           .where('ROUTE_NUMBER',
@@ -5521,7 +5526,7 @@ print("key   $key");
     toDate = null;
     selectedWeek = "Select Week";
     selectedActivityMonth = "Select Month";
-
+    searchController.clear();
     // Reset region and route selections
     selectedActivityRegion.value = null;
     selectedActivityRoute.value = null;
@@ -11527,7 +11532,8 @@ print(item.phoneOrderDeliveryDate);
       if (querySnapshot.docs.isNotEmpty) {
         Map<String, dynamic> data = querySnapshot.docs.first.data() as Map<String, dynamic>;
         salesExecutive = data['STAFF_NAME'] ?? '';
-
+print(salesExecutive);
+print("salesExecutive");
       }
 
     } catch (e) {
@@ -11604,6 +11610,7 @@ print(item.phoneOrderDeliveryDate);
       final activityLogsPro = Provider.of<ActivityLogsProvider>(context, listen: false);
 
       String message = pro.messageController.text.trim();
+      String message1 = pro.tempCustomerMessageController.text.trim();
       print("wsadasdasdasdasdds");
 
       Map<String, dynamic> customerData =
@@ -11614,6 +11621,7 @@ print(item.phoneOrderDeliveryDate);
       String forwardedById = prefs.getString('id') ?? 'Unknown';
       String forwardedByName = prefs.getString('user_name') ?? 'Unknown';
       String designationID = prefs.getString('Designation_id') ?? 'Unknown';
+
 
       final ticketData = {
         'CUSTOMER_ID': customerId,
@@ -11626,7 +11634,7 @@ print(item.phoneOrderDeliveryDate);
         'CUSTOMER_PHONE_NUMBERS': customerData['CUSTOMER_PHONE_NUMBERS'] ?? '',
         'REGION': customerData['REGION'] ?? '',
         'ROOM_NUMBER': customerData['ROOM_NUMBER'] ?? '',
-        'ROUTE': customerData['ROUTE_NUMBER'] ?? '',
+        'ROUTE_NUMBER': customerData['ROUTE_NUMBER'] ?? '',
         'ADDED_BY_NAME': forwardedByName,
         'SEARCHABLE_FIELD': [
           customerData['CUSTOMER_NAME']?.toLowerCase() ?? '',
@@ -11639,7 +11647,7 @@ print(item.phoneOrderDeliveryDate);
         'TIME': DateTime.now().toLocal().toString().split(' ')[1],
         'FORWARDED_BY_ID': forwardedById,
         'FORWARDED_BY_NAME': forwardedByName,
-        'CUSTOMER_MESSAGE': message,
+        'CUSTOMER_MESSAGE': message1,
         // 'ISSUE': selectedComplaint,
         // 'ROLE': selectedRole,
         // 'ASSIGNED_TO': selectedRole,
@@ -11674,7 +11682,20 @@ print(item.phoneOrderDeliveryDate);
       //     ticketData, SetOptions(merge: true));
 
       // }
-      finish(context);
+
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text("Call back  raised successfully!"),
+            backgroundColor: Colors.green,
+          ),
+        );
+        messageController.clear();
+        tempCustomerMessageController.clear();
+        finish(context);
+
+      }
+
 
       return TicketResult(success: true, message: 'Added successfully');
     } catch (e) {

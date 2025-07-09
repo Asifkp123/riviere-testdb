@@ -350,7 +350,7 @@ class _ThreeDropDown_ContainersState extends State<ThreeDropDown_Containers> {
                             ),
                             child: Center(
                                 child: Text_Widget(
-                              text: "View More",
+                              text:_isDropdownVisible2 ? "View Less" : "View More",
                               fontSize: font11,
                               fontweight: wt600,
                               color: blue3F9D,

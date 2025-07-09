@@ -642,7 +642,8 @@ print("hrer reachedddddd calltype= $type");
     print("Started applyInitialPendingFilter calltype = $callType");
     isLoadingFetchpendingTask = true;
     notifyListeners();
-
+    CustomerCareWebMainProvider pro =
+    Provider.of<CustomerCareWebMainProvider>(context, listen: false);
     try {
       final prefs = await SharedPreferences.getInstance();
       String userID = prefs.getString('id') ?? 'Unknown';
@@ -678,6 +679,11 @@ print("hrer reachedddddd calltype= $type");
       if (selectedPendingTaskRoute.value != null &&
           selectedPendingTaskRoute.value != "Select Route") {
         baseQuery = baseQuery.where("ROUTE", isEqualTo: selectedPendingTaskRoute.value);
+      }
+      if(pro.selectedComplaintType != null && pro.selectedComplaintType != "Complaint"){
+        print(pro.selectedComplaintType);
+        print("pro.selectedComplaintType");
+        baseQuery = baseQuery.where("MAIN_ISSUE_ID", isEqualTo: pro.selectedComplaintType.value?.id!);
       }
 
       // Count total documents
@@ -876,8 +882,11 @@ print("hrer reachedddddd calltype= $type");
       if(pro.selectedProductName != null && pro.selectedProductName != "Product"){
         query = query.where("PRODUCTS_IDS", arrayContains: pro.selectedProductName.value?.productId!);
       }
-
+print(pro.selectedComplaintType);
+print("pro.selectedComplaintType");
       if(pro.selectedComplaintType != null && pro.selectedComplaintType != "Complaint"){
+        print(pro.selectedComplaintType);
+        print("pro.selectedComplaintType");
         query = query.where("MAIN_ISSUE_ID", isEqualTo: pro.selectedComplaintType.value?.id!);
       }
 
