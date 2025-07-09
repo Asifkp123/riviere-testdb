@@ -402,7 +402,7 @@ class DriverProvider with ChangeNotifier {
 
   // select staff...
   // String _staffType = '';
-  String _staffType = 'Sales Executive';
+  String _staffType = 'Route';
 
   String get staffType => _staffType;
 
@@ -870,14 +870,11 @@ class DriverProvider with ChangeNotifier {
       return;
     }
 
-    // ⚠️ ഇവിടെ change വേണം - routeId use ചെയ്യുക region അല്ല
     String routeId = currentStaffDetails!.staffRouteId.isNotEmpty
         ? currentStaffDetails!.staffRouteId.first
         : '';
 
     print("Selecting executive from routeId: $routeId");
-
-    // routeId key ആയി use ചെയ്യുക
     if (!regionSalesExecutives.containsKey(routeId) ||
         regionSalesExecutives[routeId]?.isEmpty == true) {
       print("No executives found for routeId: $routeId");

@@ -194,7 +194,9 @@ class StockTransferApproved_Screen extends StatelessWidget {
                                     fontweight: wt500,
                                   ),
                                   Text_Widget(
-                                    text:item.routeNumber.first,
+                                    text: item.transferTo == "Sales Executive"
+                                        ? item.transferToExecutiveName ?? "Executive"
+                                        : item.transferRoute,
                                     fontSize: font16,
                                     fontweight: wt500,
                                   ),

@@ -6809,7 +6809,7 @@ String mainIssue = "";
             map["CUSTOMER_ID"] ?? "-",
             custMessage,
             map["CUSTOMER_NAME"] ?? "-",
-            map["CUSTOMER_PHONE_NUMBERS"] ?? "-",
+            map["CUSTOMER_PHONE_NUMBERS"] ?? [],
             map["REGION"] ?? "-",
             map["ROUTE"] ?? map["ROUTE_NUMBER"] ??"-",
             formattedDate,
@@ -9542,6 +9542,8 @@ print("pro.selectedCustomerID");
           }
 
           CustomerDetails customer = CustomerDetails(
+              slNO:0,
+
               customerId: doc.id,
               customerName: data['CUSTOMER_NAME'] ?? '',
               region: data['REGION'] ?? '',
@@ -9689,7 +9691,7 @@ print("pro.selectedCustomerID");
         customerPages = [snapshot.docs];
         customerCurrentPageIndex = 0;
         customerLastDocument = snapshot.docs.last;
-        await _processCustomers(snapshot.docs);
+        await _processCustomers(snapshot.docs,customerCurrentPageIndex);
       } else {
         _allCustomers.clear();
         customerList.clear();
@@ -9773,7 +9775,7 @@ print("fdgdfgdfiouiooi _selectedStatusForFilterActiveCustomer=$_selectedStatusFo
 
     if (pageIndex < customerPages.length) {
       customerCurrentPageIndex = pageIndex;
-      await _processCustomers(customerPages[pageIndex]);
+      await _processCustomers(customerPages[pageIndex],pageIndex);
       _isLoading = false;
       notifyListeners();
       return;
@@ -9786,7 +9788,7 @@ print("fdgdfgdfiouiooi _selectedStatusForFilterActiveCustomer=$_selectedStatusFo
 
       if (pageIndex < customerPages.length) {
         customerCurrentPageIndex = pageIndex;
-        await _processCustomers(customerPages[pageIndex]);
+        await _processCustomers(customerPages[pageIndex],pageIndex);
       }
     } catch (e) {
       print("Customer pagination error: $e");
@@ -9796,8 +9798,8 @@ print("fdgdfgdfiouiooi _selectedStatusForFilterActiveCustomer=$_selectedStatusFo
     }
   }
 
-  Future<void> _processCustomers(List<DocumentSnapshot> docs) async {
-    print("hghghggghgggh $docs");
+  Future<void> _processCustomers(List<DocumentSnapshot> docs, int pageIndex) async {
+    print(pageIndex.toString() + "asdasdasdddddd1111111111111");
     customerList.clear();
     activeCustomers = 0;
     onVacationCustomers = 0;
@@ -9805,8 +9807,13 @@ print("fdgdfgdfiouiooi _selectedStatusForFilterActiveCustomer=$_selectedStatusFo
     deactivatedCustomers = 0;
 
     try {
-      for (var doc in docs) {
+      // Calculate the starting serial number for the current page
+      int startSerialNumber = pageIndex * customerPageSize + 1;
+
+      for (var i = 0; i < docs.length; i++) {
+        var doc = docs[i];
         Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+        print((startSerialNumber + i).toString() + "asdasdasdddddd");
 
         // Parse status
         final status = data['CUSTOMER_STATUS']?.toString().toUpperCase() ?? '';
@@ -9829,6 +9836,7 @@ print("fdgdfgdfiouiooi _selectedStatusForFilterActiveCustomer=$_selectedStatusFo
 
         // Convert to your model
         CustomerDetails customer = CustomerDetails(
+          slNO: startSerialNumber + i,
           customerId: doc.id,
           customerName: data['CUSTOMER_NAME'] ?? '',
           region: data['REGION'] ?? '',
@@ -9871,7 +9879,6 @@ print("fdgdfgdfiouiooi _selectedStatusForFilterActiveCustomer=$_selectedStatusFo
 
     notifyListeners();
   }
-
   Future<void> addPrefixSearchableFieldToCustomers() async {
     final FirebaseFirestore firestore = FirebaseFirestore.instance;
 

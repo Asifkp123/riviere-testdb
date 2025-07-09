@@ -346,6 +346,7 @@ class NotificationClass {
 }
 
 class CustomerDetails {
+  final int slNO;
   final String customerId;
   final String customerName;
   final String region;
@@ -378,6 +379,7 @@ class CustomerDetails {
   final String serviceDay; // Add this property
 
   CustomerDetails({
+    required this.slNO,
     required this.customerId,
     required this.customerName,
     required this.region,
