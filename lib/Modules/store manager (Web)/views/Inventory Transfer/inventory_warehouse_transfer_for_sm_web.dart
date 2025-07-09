@@ -361,145 +361,145 @@ class wareHouseTransferScreen extends StatelessWidget {
                                 ],
                               ),
                             ),
-                            SizedBox(width: size.width * 0.02),
-                            // Unloading Section.......
-                            SingleChildScrollView(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Text_Widget(
-                                    text: 'Unloading',
-                                    fontSize: font22,
-                                    fontweight: wt500,
-                                    color: black1111,
-                                  ),
-                                  sizedBoxHT10,
-                                  BottleInputWidget(
-                                    controller: value1.unloadedFiveGallonBottleWareHouseController,
-                                    backgroundColor: redD0CA,
-                                    bottleImagePath: 'assets/bottleFilled_Img.png',
-                                    quantityBoxColor: redDFDB,
-                                    bottleText: value1.warehouseFiveGallonList.isNotEmpty
-                                        ? value1.warehouseFiveGallonList.first.productName
-                                        : 'loading.....',
-                                    packageImagePath: 'assets/icons/package-received.png',
-                                  ),
-                                  sizedBoxHT10,
-                                  BottleInputWidget(
-                                    controller: value1.unloadedEmptyFiveGallonBottleWareHouseController,
-                                    backgroundColor: redD0CA,
-                                    bottleImagePath: 'assets/bottleEmpty_Img.png',
-                                    quantityBoxColor: redDFDB,
-                                    bottleText: 'Empty Five Gallon Bottle',
-                                    packageImagePath: 'assets/icons/package-received.png',
-                                  ),
-                                  sizedBoxHT10,
-
-                                  InkWell(
-                                    onTap: value1.toggleDropdown2,
-                                    child: Container(
-                                      padding: EdgeInsets.only(bottom: 10),
-                                      child: Row(
-                                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                        children: [
-                                          Text_Widget(
-                                            text: "Other Products",
-                                            fontSize: font20,
-                                            fontweight: wt400,
-                                            color: black1111,
-                                          ),
-                                          InkWell(
-                                            onTap: value1.toggleDropdown2,
-                                            child: CircleAvatar(
-                                              backgroundColor: whiteFFFF,
-                                              radius: 15,
-                                              child: Center(
-                                                child: Icon(
-                                                  value1.isDropdownVisible2
-                                                      ? Icons.keyboard_arrow_up
-                                                      : Icons.keyboard_arrow_down,
-                                                  color: black1111,
-                                                  weight: 2,
-                                                ),
-                                              ),
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  ),
-                                  if (value1.isDropdownVisible2)
-                                    Column(
-                                      children: [
-                                        Align(
-                                          alignment: Alignment.centerLeft,
-                                          child: Text_Widget(
-                                            text: "Pet Bottles",
-                                            fontSize: font16,
-                                            fontweight: wt400,
-                                            color: black1111,
-                                          ),
-                                        ),
-                                        sizedBoxHT10,
-                                        ListView.builder(
-                                          shrinkWrap: true,
-                                          physics: const NeverScrollableScrollPhysics(),
-                                          itemCount: petBottlesUnloadedList.length,
-                                          itemBuilder: (context, index) {
-                                            final item = petBottlesUnloadedList[index];
-                                            return Padding(
-                                              padding: const EdgeInsets.only(bottom: 10),
-                                              child: ProductsWidget(
-                                                controller: item.controller,
-                                                iconData: Icons.arrow_downward_sharp,
-                                                productColor: redD0CA,
-                                                backgroundColor: Colors.white,
-                                                quantityBoxColor: whiteF7F7,
-                                                bottleText: item.productName,
-                                                packageImagePath:
-                                                'assets/icons/package-received.png',
-                                              ),
-                                            );
-                                          },
-                                        ),
-                                        Align(
-                                          alignment: Alignment.centerLeft,
-                                          child: Text_Widget(
-                                            text: "Accessories",
-                                            fontSize: font16,
-                                            fontweight: wt400,
-                                            color: black1111,
-                                          ),
-                                        ),
-                                        sizedBoxHT10,
-                                        ListView.builder(
-                                          shrinkWrap: true,
-                                          physics: const NeverScrollableScrollPhysics(),
-                                          itemCount: accessoriesUnloadedList.length,
-                                          itemBuilder: (context, index) {
-                                            final item = accessoriesUnloadedList[index];
-                                            return Padding(
-                                              padding: const EdgeInsets.only(bottom: 10),
-                                              child: ProductsWidget(
-                                                controller: item.controller,
-                                                iconData: Icons.arrow_downward_sharp,
-                                                productColor: redD0CA,
-                                                backgroundColor: Colors.white,
-                                                quantityBoxColor: whiteF7F7,
-                                                bottleText:item.productName,
-                                                packageImagePath:
-                                                'assets/icons/package-received.png',
-                                              ),
-                                            );
-                                          },
-                                        ),
-                                      ],
-                                    ),
-
-                                ],
-                              ),
-                            ),
+                            // SizedBox(width: size.width * 0.02),
+                            // // Unloading Section.......
+                            // SingleChildScrollView(
+                            //   child: Column(
+                            //     crossAxisAlignment: CrossAxisAlignment.start,
+                            //     mainAxisSize: MainAxisSize.min,
+                            //     children: [
+                            //       Text_Widget(
+                            //         text: 'Unloading',
+                            //         fontSize: font22,
+                            //         fontweight: wt500,
+                            //         color: black1111,
+                            //       ),
+                            //       sizedBoxHT10,
+                            //       BottleInputWidget(
+                            //         controller: value1.unloadedFiveGallonBottleWareHouseController,
+                            //         backgroundColor: redD0CA,
+                            //         bottleImagePath: 'assets/bottleFilled_Img.png',
+                            //         quantityBoxColor: redDFDB,
+                            //         bottleText: value1.warehouseFiveGallonList.isNotEmpty
+                            //             ? value1.warehouseFiveGallonList.first.productName
+                            //             : 'loading.....',
+                            //         packageImagePath: 'assets/icons/package-received.png',
+                            //       ),
+                            //       sizedBoxHT10,
+                            //       BottleInputWidget(
+                            //         controller: value1.unloadedEmptyFiveGallonBottleWareHouseController,
+                            //         backgroundColor: redD0CA,
+                            //         bottleImagePath: 'assets/bottleEmpty_Img.png',
+                            //         quantityBoxColor: redDFDB,
+                            //         bottleText: 'Empty Five Gallon Bottle',
+                            //         packageImagePath: 'assets/icons/package-received.png',
+                            //       ),
+                            //       sizedBoxHT10,
+                            //
+                            //       InkWell(
+                            //         onTap: value1.toggleDropdown2,
+                            //         child: Container(
+                            //           padding: EdgeInsets.only(bottom: 10),
+                            //           child: Row(
+                            //             mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            //             children: [
+                            //               Text_Widget(
+                            //                 text: "Other Products",
+                            //                 fontSize: font20,
+                            //                 fontweight: wt400,
+                            //                 color: black1111,
+                            //               ),
+                            //               InkWell(
+                            //                 onTap: value1.toggleDropdown2,
+                            //                 child: CircleAvatar(
+                            //                   backgroundColor: whiteFFFF,
+                            //                   radius: 15,
+                            //                   child: Center(
+                            //                     child: Icon(
+                            //                       value1.isDropdownVisible2
+                            //                           ? Icons.keyboard_arrow_up
+                            //                           : Icons.keyboard_arrow_down,
+                            //                       color: black1111,
+                            //                       weight: 2,
+                            //                     ),
+                            //                   ),
+                            //                 ),
+                            //               ),
+                            //             ],
+                            //           ),
+                            //         ),
+                            //       ),
+                            //       if (value1.isDropdownVisible2)
+                            //         Column(
+                            //           children: [
+                            //             Align(
+                            //               alignment: Alignment.centerLeft,
+                            //               child: Text_Widget(
+                            //                 text: "Pet Bottles",
+                            //                 fontSize: font16,
+                            //                 fontweight: wt400,
+                            //                 color: black1111,
+                            //               ),
+                            //             ),
+                            //             sizedBoxHT10,
+                            //             ListView.builder(
+                            //               shrinkWrap: true,
+                            //               physics: const NeverScrollableScrollPhysics(),
+                            //               itemCount: petBottlesUnloadedList.length,
+                            //               itemBuilder: (context, index) {
+                            //                 final item = petBottlesUnloadedList[index];
+                            //                 return Padding(
+                            //                   padding: const EdgeInsets.only(bottom: 10),
+                            //                   child: ProductsWidget(
+                            //                     controller: item.controller,
+                            //                     iconData: Icons.arrow_downward_sharp,
+                            //                     productColor: redD0CA,
+                            //                     backgroundColor: Colors.white,
+                            //                     quantityBoxColor: whiteF7F7,
+                            //                     bottleText: item.productName,
+                            //                     packageImagePath:
+                            //                     'assets/icons/package-received.png',
+                            //                   ),
+                            //                 );
+                            //               },
+                            //             ),
+                            //             Align(
+                            //               alignment: Alignment.centerLeft,
+                            //               child: Text_Widget(
+                            //                 text: "Accessories",
+                            //                 fontSize: font16,
+                            //                 fontweight: wt400,
+                            //                 color: black1111,
+                            //               ),
+                            //             ),
+                            //             sizedBoxHT10,
+                            //             ListView.builder(
+                            //               shrinkWrap: true,
+                            //               physics: const NeverScrollableScrollPhysics(),
+                            //               itemCount: accessoriesUnloadedList.length,
+                            //               itemBuilder: (context, index) {
+                            //                 final item = accessoriesUnloadedList[index];
+                            //                 return Padding(
+                            //                   padding: const EdgeInsets.only(bottom: 10),
+                            //                   child: ProductsWidget(
+                            //                     controller: item.controller,
+                            //                     iconData: Icons.arrow_downward_sharp,
+                            //                     productColor: redD0CA,
+                            //                     backgroundColor: Colors.white,
+                            //                     quantityBoxColor: whiteF7F7,
+                            //                     bottleText:item.productName,
+                            //                     packageImagePath:
+                            //                     'assets/icons/package-received.png',
+                            //                   ),
+                            //                 );
+                            //               },
+                            //             ),
+                            //           ],
+                            //         ),
+                            //
+                            //     ],
+                            //   ),
+                            // ),
                           ],
                         ),
 

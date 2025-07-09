@@ -730,12 +730,12 @@ class _LoopScreenState extends State<LoopScreen> {
                   backgroundColor:WidgetStatePropertyAll(Color(0xff2BC500))
               ),
               onPressed: (){
-                removePhoneOrders();
+                // removePhoneOrders();
                 // importCustomerData(context);
                 // loopProductImage();
                 // loopToChangeDeliveryDay();
                 // deleteExcelCustomers();
-                // resetAllStockValues();
+                resetAllStockValues();
                 // updateStocksWithBottleIds();
               },
               child: const Text('Import customer DataS',style: TextStyle(

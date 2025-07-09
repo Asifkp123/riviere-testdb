@@ -1,3 +1,4 @@
+import 'package:animated_text_kit/animated_text_kit.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/myColors.dart';
@@ -15,9 +16,29 @@ class CurrentStatusStoremanager extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final provider = Provider.of<DashboardScreenProviderForStoreManager>(context);
+    final providerrrrr = Provider.of<StoreManagerWebProvider>(context);
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
-    return Consumer<StoreManagerWebProvider>(
+
+    return providerrrrr.isLoadingCurrent?
+    Center(
+      child: AnimatedTextKit(
+        animatedTexts: [
+          ScaleAnimatedText(
+      "Loading stock inventory....",
+            textStyle: TextStyle(
+              fontSize: 24.0,
+              color: Colors.black,
+            ),
+          ),
+        ],
+        pause: const Duration(milliseconds: 500),
+        displayFullTextOnTap: true,
+        stopPauseOnTap: true,
+      ),
+    )
+        :
+    Consumer<StoreManagerWebProvider>(
       builder:  (context, inventoryProvider, child) {
 
         int totalBottles = inventoryProvider.fiveGallonData['filled']! +
