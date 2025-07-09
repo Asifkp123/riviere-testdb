@@ -654,7 +654,7 @@ String productImage="";
 
           final deposit = (bottleData["DEPOSIT"] ?? 0).toDouble();
           final facility = (bottleData["FACILITY"] ?? 0).toDouble();
-          final productImage = (bottleData["PRODUCT_IMAGE"]??"").toString();
+           productImage = (bottleData["PRODUCT_IMAGE"]??"").toString();
            depositPricePerUnit = (bottleData["DEPOSIT_PRICE"] ?? 0).toDouble();
 
           if (isNewOrExtra) {
@@ -743,9 +743,10 @@ String productImage="";
       double totalProductsAmount = 0.0;
 
       results['products'].forEach((_, productData) {
+        print("product image : "+productData['image']);
         productData['facility']['net'] = (productData['facility']['issued'] ?? 0.0) - (productData['facility']['return'] ?? 0.0);
         productData['sale']['net'] = (productData['sale']['issued'] ?? 0.0) - (productData['sale']['return'] ?? 0.0);
-
+        productData['image'] = productData['image'];
         productData['total'] = productData['sale']['net'] * (productData['price'] ?? 0.0);
         productData['totalCount'] = productData['sale']['net'] + productData['facility']['net'];
 

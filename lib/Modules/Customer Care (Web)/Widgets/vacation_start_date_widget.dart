@@ -58,15 +58,25 @@ class VacationNextDeliveryDateWidget extends StatelessWidget {
                 : 'Select Next Delivery Date',
           ),
           onTap: () async {
-            final DateTime? picked = await showDatePicker(
-              context: context,
-              initialDate: DateTime.now(),
-              firstDate: DateTime.now(),
-              lastDate: DateTime.now().add(Duration(days: 365)),
-            );
-            if (picked != null) {
-              provider.setVacationNextDeliveryDate(picked);
+            if (provider.vacationToDate == null) {
+              ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+                content: Text('Please select vacation date first'),
+                backgroundColor: Colors.red,
+              ));
+
+            }else{
+              final DateTime? picked = await showDatePicker(
+                context: context,
+                initialDate: provider.vacationToDate!,
+                firstDate: provider.vacationToDate!,
+                lastDate: DateTime.now().add(Duration(days: 365)),
+              );
+              if (picked != null) {
+                provider.setVacationNextDeliveryDate(picked);
+              }
             }
+
+
           },
         );
       },

@@ -207,6 +207,7 @@ class _ProductStatus_ViewMoreState extends State<ProductStatus_ViewMore> {
     count: totalCount.toString().padLeft(2, '0'),
     name: "Five Gallon",
     scale: 3.0,
+      isNetworkImage: false
     ),
     );
     }
@@ -224,16 +225,19 @@ class _ProductStatus_ViewMoreState extends State<ProductStatus_ViewMore> {
     if (totalCount > 0) {
     // Use network image if available, otherwise use a default asset
     // String imagePath = imageUrl.isNotEmpty ? imageUrl : getProductImage(productName);
-    String imagePath = getProductImage(productName);
-    bool isNetworkImage = imageUrl.isNotEmpty;
+    // String imagePath = getProductImage(productName);
+    // String imagePath = imageUrl;
+        // ? imageUrl
+        // : getProductImage(productName);
+    // bool isNetworkImage = imageUrl.isNotEmpty;
 
     productColumns.add(
     _buildProductColumn(
-    imagePath: imagePath,
+    imagePath: imageUrl,
     count: totalCount.toString().padLeft(2, '0'),
     name: productName,
-    scale: 3.0,
-    isNetworkImage: isNetworkImage,
+    scale: 5,
+    isNetworkImage: true,
     ),
     );
     }
@@ -328,6 +332,7 @@ class ProductDisplayWidget extends StatelessWidget {
   final Map<String, dynamic> secondRowData;
   final String secondRowLabel;
   final double total;
+  final bool isNetworkImage;
 
   const ProductDisplayWidget({
     Key? key,
@@ -337,6 +342,7 @@ class ProductDisplayWidget extends StatelessWidget {
     required this.secondRowData,
     required this.secondRowLabel,
     required this.total,
+    required this.isNetworkImage,
   }) : super(key: key);
 
   Widget buildDataRow(String label, Map<String, dynamic> data, double width) {
@@ -445,10 +451,14 @@ class ProductDisplayWidget extends StatelessWidget {
                     backgroundColor: whiteFFFF,
                     radius: 23,
                     child: imageAsset.isNotEmpty
-                        ? Image.network(
-                      imageAsset,
-                      scale: 6,
-                    )
+                        ? Padding(
+                          padding: EdgeInsets.all(!isNetworkImage?0:7.0),
+                          child: Image.network(
+                            !isNetworkImage
+                            ? imageAsset
+                            : "https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/$imageAsset",
+                            scale: 6,),
+                        )
                         : null,
                   ),
                 ),
@@ -567,6 +577,7 @@ class ProductGridView extends StatelessWidget {
           secondRowData: inHandProductData['fiveGallonBottle']['deposit'],
           secondRowLabel: "Deposit",
           total: inHandProductData['fiveGallonBottle']['total'].toDouble(),
+          isNetworkImage: false,
         ),
       );
     }
@@ -575,8 +586,6 @@ class ProductGridView extends StatelessWidget {
     if (inHandProductData.containsKey('products')) {
       for (var entry in inHandProductData['products'].entries) {
         final product = entry.value;
-        print(product['image']);
-        print("product['image']");
         allProducts.add(
           ProductDisplayWidget(
             productName: product['name'],
@@ -585,6 +594,7 @@ class ProductGridView extends StatelessWidget {
             secondRowData: product['sale'],
             secondRowLabel: "Sale",
             total: product['total'].toDouble(),
+            isNetworkImage: true,
           ),
         );
       }
@@ -641,6 +651,8 @@ Widget _buildProductColumn({
   required double scale,
   bool isNetworkImage = false,
 }) {
+
+  print("network image issss  : $imagePath");
   return Padding(
     padding: const EdgeInsets.only(right: 10),
     child: Column(
@@ -652,17 +664,21 @@ Widget _buildProductColumn({
             SizedBox(
               width: 40,
               height: 40,
-              child:Image.network(
-                imagePath,
-                scale: scale,
-                errorBuilder: (context, error, stackTrace) {
-                  return Container(
-                    width: 30,
-                    height: 30,
-                    color: Colors.grey[300],
-                    child: Icon(Icons.image_not_supported, size: 20),
-                  );
-                },
+              child:Padding(
+                padding: EdgeInsets.all(!isNetworkImage?0:7.0),
+                child: Image.network(
+                  !isNetworkImage?imagePath:
+                  "https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/$imagePath",
+                  scale: scale,
+                  errorBuilder: (context, error, stackTrace) {
+                    return Container(
+                      width: 30,
+                      height: 30,
+                      color: Colors.grey[300],
+                      child: Icon(Icons.image_not_supported, size: 20),
+                    );
+                  },
+                ),
               ),
             ),
             SizedBox(width: 5),
