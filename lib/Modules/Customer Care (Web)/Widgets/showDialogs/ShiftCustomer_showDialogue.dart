@@ -35,7 +35,7 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
     final DateTime? picked = await showDatePicker(
       context: context,
       initialDate: provider.shiftingDate ?? DateTime.now(),
-      firstDate: DateTime(2020),
+      firstDate: DateTime.now(),
       lastDate: DateTime(2030),
     );
     if (picked != null) {
@@ -69,406 +69,184 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16),
           ),
-          content: SingleChildScrollView(
-            child: SizedBox(
-              width: width / 1.4,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      sizedBoxWT220,
-                      Text_Widget(
-                        text: "Shift Location",
-                        fontSize: font12,
-                        fontweight: wt600,
-                        color: black1111,
-                      ),
-                      sizedBoxWT150,
-                      const Icon(
-                        Icons.cancel,
-                        color: whiteFFFF,
-                        size: 25,
-                      )
-                    ],
-                  ),
-                  sizedBoxHT5,
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      sizedBoxHT10,
-                      Container(
-                        width: width / 1.1,
-                        decoration: BoxDecoration(
-                          border: Border.all(width: 1,color: Colors.black12),
-                          borderRadius: BorderRadius.circular(14),
-                          color: whiteFFFF,
-                        ),
-                        child: Padding(
-                          padding: const EdgeInsets.only(left: 10, top: 7),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text_Widget(
-                                text: "Customer Message",
-                                fontSize: font10,
-                                fontweight: wt400,
-                                color: Colors.black,
-                              ),
-                              TextFormField(
-                                // initialValue: provider.messageController.text,
-                                controller:provider.messageController ,
-                                decoration: textFieldDecoration.copyWith(
-                                  contentPadding: const EdgeInsets.only(top: 5),
-                                ),
-                                style: TextStyle(
-                                  fontSize: font11,
-                                  fontWeight: wt400,
-                                  color: black1111,
-                                ),
-                                maxLines: 3,
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                      Row(
-                        children: [
-                          Text(
-                            "Select Region",
-                            style: TextStyle(
-                              fontSize: font10,
-                              fontWeight: wt400,
-                              color: grey9B9B,
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 8),
-                      SizedBox(
-                        child: Wrap(
-                          spacing: 10,
-                          runSpacing: 10,
-                          children: provider.regionsList.asMap().entries.map((entry) {
-                            final index = entry.key;
-                            final region = entry.value;
-                            return GestureDetector(
-                              onTap: () {
-                                provider.selectRegion(index);
-                                provider.toggleRegion(region.regionName,region.regionId);
-                              },
-                              child: Container(
-                                width: 210,
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
 
-                                height: height / 26,
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(17),
-                                  color: region.isSelected ? blue8ED0 : whiteFFFF,
-                                ),
-                                child: Row(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    Icon(
-                                      Icons.location_on_rounded,
-                                      color: region.isSelected ? whiteFFFF : grey5454,
-                                      size: 14,
-                                    ),
-                                    sizedBoxWT5,
-                                    Text(
-                                      region.regionName,
-                                      style: TextStyle(
-                                        fontSize: font10,
-                                        fontWeight: wt400,
-                                        color: region.isSelected ? whiteFFFF : grey5454,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            );
-                          }).toList(),
+            children: [
+              // Fixed header row (no scrolling)
+              Container(
+                padding: const EdgeInsets.symmetric(vertical: 10),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    const SizedBox(width: 200),
+                    Text_Widget(
+                      text: "Shift Location",
+                      fontSize: font12,
+                      fontweight: wt600,
+                      color: black1111,
+                    ),
+                    sizedBoxWT100,
+                    Padding(
+                      padding: const EdgeInsets.only(right: 20.0),
+                      child: InkWell(
+                        onTap: () {
+                          finish(context);
+                        },
+                        child: Icon(
+                          Icons.cancel,
+                          color: Colors.black,
+                          size: 25,
                         ),
                       ),
-                    ],
-                  ),
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Expanded(
-                        child: Column(
+                    ),
+                  ],
+                ),
+              ),
+              Expanded(
+                child: SingleChildScrollView(
+                  child: SizedBox(
+                    width: width / 1.4,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+
+
+                        Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             sizedBoxHT10,
-                            const RouteSelector(),
-                            sizedBoxHT10,
-                            Row(
-                              children: [
-                                Text_Widget(
-                                  text: "Location",
-                                  fontSize: font10,
-                                  fontweight: wt400,
-                                  color: grey9B9B,
-                                ),
-                              ],
-                            ),
-                            sizedBoxHT5,
-                            InkWell(
-                              onTap: () {
-                                callNext(
-                                  DetailedMapWebScreen(
-                                    onLocationPicked: (LatLng location, String address) {
-                                      print('Picked location: $location, Address: $address');
-                                      // Optionally, you can update your UI or state here with the picked location
-                                    },
-                                  ),
-                                  context,
-                                );
-                              },
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-                                height: height / 22,
-                                width: MediaQuery.of(context).size.width * 0.8,
-                                decoration: BoxDecoration(
-                                  color: whiteFFFF,
-                                  borderRadius: BorderRadius.circular(12),
-                                ),
-                                child: Row(
-                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            Container(
+                              width: width / 1.1,
+                              decoration: BoxDecoration(
+                                border: Border.all(width: 1,color: Colors.black12),
+                                borderRadius: BorderRadius.circular(14),
+                                color: whiteFFFF,
+                              ),
+                              child: Padding(
+                                padding: const EdgeInsets.only(left: 10, top: 7),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Text_Widget(
-                                      text: mapPro.selectedLocation != null
-                                          ? ' ${mapPro.address}'
-                                          : 'No location selected',
+                                      text: "Customer Message",
                                       fontSize: font10,
                                       fontweight: wt400,
-                                      color: blue8ED0,
+                                      color: Colors.black,
                                     ),
-                                    Image.asset("assets/mapButton.png"),
+                                    TextFormField(
+                                      // initialValue: provider.messageController.text,
+                                      controller:provider.messageController ,
+                                      decoration: textFieldDecoration.copyWith(
+                                        contentPadding: const EdgeInsets.only(top: 5),
+                                      ),
+                                      style: TextStyle(
+                                        fontSize: font11,
+                                        fontWeight: wt400,
+                                        color: black1111,
+                                      ),
+                                      maxLines: 3,
+                                    ),
                                   ],
                                 ),
                               ),
                             ),
-                            sizedBoxHT20,
                             Row(
                               children: [
-                                Text_Widget(
-                                  text: "Street Name",
-                                  fontSize: font10,
-                                  fontweight: wt400,
-                                  color: grey9B9B,
+                                Text(
+                                  "Select Region",
+                                  style: TextStyle(
+                                    fontSize: font10,
+                                    fontWeight: wt400,
+                                    color: grey9B9B,
+                                  ),
                                 ),
                               ],
                             ),
-                            sizedBoxHT5,
-                            Container(
-                              padding: const EdgeInsets.symmetric(vertical: 10),
-                              height: height / 22,
-                              width: MediaQuery.of(context).size.width * 0.8,
-                              decoration: BoxDecoration(
-                                color: whiteFFFF,
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                              child: TextFormField(
-                                controller: provider.streetNameForShiftCustomerController,
-                                decoration: textFieldDecoration,
-                                style: textFieldStyle,
+                            const SizedBox(height: 8),
+                            SizedBox(
+                              child: Wrap(
+                                spacing: 10,
+                                runSpacing: 10,
+                                children: provider.regionsList.asMap().entries.map((entry) {
+                                  final index = entry.key;
+                                  final region = entry.value;
+                                  return GestureDetector(
+                                    onTap: () {
+                                      provider.selectRegion(index);
+                                      provider.toggleRegion(region.regionName,region.regionId);
+                                    },
+                                    child: Container(
+                                      width: 210,
+
+                                      height: height / 26,
+                                      decoration: BoxDecoration(
+                                        borderRadius: BorderRadius.circular(17),
+                                        color: region.isSelected ? blue8ED0 : whiteFFFF,
+                                      ),
+                                      child: Row(
+                                        mainAxisAlignment: MainAxisAlignment.center,
+                                        children: [
+                                          Icon(
+                                            Icons.location_on_rounded,
+                                            color: region.isSelected ? whiteFFFF : grey5454,
+                                            size: 14,
+                                          ),
+                                          sizedBoxWT5,
+                                          Text(
+                                            region.regionName,
+                                            style: TextStyle(
+                                              fontSize: font10,
+                                              fontWeight: wt400,
+                                              color: region.isSelected ? whiteFFFF : grey5454,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  );
+                                }).toList(),
                               ),
                             ),
-                            sizedBoxHT20,
-                            Row(
-                              children: [
-                                Text_Widget(
-                                  text: "Landmark",
-                                  fontSize: font10,
-                                  fontweight: wt400,
-                                  color: grey9B9B,
-                                ),
-                              ],
-                            ),
-                            sizedBoxHT5,
-                            Container(
-                              padding: const EdgeInsets.symmetric(vertical: 10),
-                              height: height / 22,
-                              width: MediaQuery.of(context).size.width * 0.8,
-                              decoration: BoxDecoration(
-                                color: whiteFFFF,
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                              child: TextFormField(
-                                controller: provider.landmarkShiftCustomerController,
-                                decoration: textFieldDecoration,
-                                style: textFieldStyle,
-                              ),
-                            ),
-                            sizedBoxHT5,
                           ],
                         ),
-                      ),
-                      const SizedBox(width: 20),
-                      Expanded(
-                        child: Column(
+                        Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const SizedBox(height: 16),
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Text_Widget(
-                                  text: "Building Number",
-                                  fontSize: font10,
-                                  fontweight: wt400,
-                                  color: grey9B9B,
-                                ),
-                                Text_Widget(
-                                  text: "Floor Number",
-                                  fontSize: font10,
-                                  fontweight: wt400,
-                                  color: grey9B9B,
-                                ),
-                                Text_Widget(
-                                  text: "Room Number",
-                                  fontSize: font10,
-                                  fontweight: wt400,
-                                  color: grey9B9B,
-                                ),
-                              ],
-                            ),
-                            sizedBoxHT5,
-                            Row(
-                              children: [
-                                Expanded(
-                                  child: Container(
-                                    padding: const EdgeInsets.symmetric(vertical: 10),
-                                    height: height / 22,
-                                    decoration: BoxDecoration(
-                                      color: whiteFFFF,
-                                      borderRadius: BorderRadius.circular(12),
-                                    ),
-                                    child: TextFormField(
-                                      controller: provider.buildingNumberShiftCustomerController,
-                                      decoration: textFieldDecoration,
-                                      style: textFieldStyle,
-                                    ),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  sizedBoxHT10,
+                                  const RouteSelector(),
+                                  sizedBoxHT10,
+                                  Row(
+                                    children: [
+                                      Text_Widget(
+                                        text: "Location",
+                                        fontSize: font10,
+                                        fontweight: wt400,
+                                        color: grey9B9B,
+                                      ),
+                                    ],
                                   ),
-                                ),
-                                const SizedBox(width: 10),
-                                Expanded(
-                                  child: Container(
-                                    padding: const EdgeInsets.symmetric(vertical: 10),
-                                    height: height / 22,
-                                    decoration: BoxDecoration(
-                                      color: whiteFFFF,
-                                      borderRadius: BorderRadius.circular(12),
-                                    ),
-                                    child: TextFormField(
-                                      controller: provider.floorNumberShiftCustomerController,
-                                      decoration: textFieldDecoration,
-                                      style: textFieldStyle,
-                                    ),
-                                  ),
-                                ),
-                                const SizedBox(width: 10),
-                                Expanded(
-                                  child: Container(
-                                    padding: const EdgeInsets.symmetric(vertical: 10),
-                                    height: height / 22,
-                                    decoration: BoxDecoration(
-                                      color: whiteFFFF,
-                                      borderRadius: BorderRadius.circular(12),
-                                    ),
-                                    child: TextFormField(
-                                      controller: provider.roomNumberShiftCustomerController,
-                                      decoration: textFieldDecoration,
-                                      style: textFieldStyle,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                            sizedBoxHT10,
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Text_Widget(
-                                  text: "DSR",
-                                  fontSize: font10,
-                                  fontweight: wt400,
-                                  color: grey9B9B,
-                                ),
-                                Text_Widget(
-                                  text: "Bottles carried during shift",
-                                  fontSize: font10,
-                                  fontweight: wt400,
-                                  color: grey9B9B,
-                                ),
-                              ],
-                            ),
-                            sizedBoxHT5,
-                            Row(
-                              children: [
-                                Expanded(
-                                  child: Container(
-                                    padding: const EdgeInsets.symmetric(vertical: 10),
-                                    height: height / 22,
-                                    decoration: BoxDecoration(
-                                      color: whiteFFFF,
-                                      borderRadius: BorderRadius.circular(12),
-                                    ),
-                                    child: TextFormField(
-                                      enabled: false,
-                                      initialValue: provider.dsrBottle,
-                                      decoration: textFieldDecoration,
-                                      style: textFieldStyle,
-                                    ),
-                                  ),
-                                ),
-                                const SizedBox(width: 10),
-                                Expanded(
-                                  child: Container(
-                                    padding: const EdgeInsets.symmetric(vertical: 10),
-                                    height: height / 22,
-                                    decoration: BoxDecoration(
-                                      color: whiteFFFF,
-                                      borderRadius: BorderRadius.circular(12),
-                                    ),
-                                    child: TextFormField(
-                                      controller: provider.bottlesCarriedShiftCustomerController,
-                                      decoration: textFieldDecoration,
-                                      style: textFieldStyle,
-                                      keyboardType: TextInputType.number,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                            sizedBoxHT10,
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Text_Widget(
-                                  text: "Shifting Date",
-                                  fontSize: font10,
-                                  fontweight: wt400,
-                                  color: grey9B9B,
-                                ),
-                                Text_Widget(
-                                  text: "Bottles need in new location",
-                                  fontSize: font10,
-                                  fontweight: wt400,
-                                  color: grey9B9B,
-                                ),
-                              ],
-                            ),
-                            sizedBoxHT5,
-                            Row(
-                              children: [
-                                Expanded(
-                                  child: GestureDetector(
-                                    onTap: () => _selectDate(context),
+                                  sizedBoxHT5,
+                                  InkWell(
+                                    onTap: () {
+                                      callNext(
+                                        DetailedMapWebScreen(
+                                          onLocationPicked: (LatLng location, String address) {
+                                            print('Picked location: $location, Address: $address');
+                                            // Optionally, you can update your UI or state here with the picked location
+                                          },
+                                        ),
+                                        context,
+                                      );
+                                    },
                                     child: Container(
                                       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
                                       height: height / 22,
+                                      width: MediaQuery.of(context).size.width * 0.8,
                                       decoration: BoxDecoration(
                                         color: whiteFFFF,
                                         borderRadius: BorderRadius.circular(12),
@@ -477,442 +255,685 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                         children: [
                                           Text_Widget(
-                                            text: provider.shiftingDate != null
-                                                ? "${provider.shiftingDate!.day}-${provider.shiftingDate!.month}-${provider.shiftingDate!.year}"
-                                                : "Select Date",
+                                            text: mapPro.selectedLocation != null
+                                                ? ' ${mapPro.address}'
+                                                : 'No location selected',
                                             fontSize: font10,
                                             fontweight: wt400,
-                                            color: black1111,
+                                            color: blue8ED0,
                                           ),
-                                          const Icon(
-                                            Icons.calendar_month,
-                                            color: blue3F9D,
-                                            size: 15,
-                                          ),
+                                          Image.asset("assets/mapButton.png"),
                                         ],
                                       ),
                                     ),
                                   ),
-                                ),
-                                const SizedBox(width: 10),
-                                Expanded(
-                                  child: Container(
+                                  sizedBoxHT20,
+                                  Row(
+                                    children: [
+                                      Text_Widget(
+                                        text: "Street Name",
+                                        fontSize: font10,
+                                        fontweight: wt400,
+                                        color: grey9B9B,
+                                      ),
+                                    ],
+                                  ),
+                                  sizedBoxHT5,
+                                  Container(
                                     padding: const EdgeInsets.symmetric(vertical: 10),
                                     height: height / 22,
+                                    width: MediaQuery.of(context).size.width * 0.8,
                                     decoration: BoxDecoration(
                                       color: whiteFFFF,
                                       borderRadius: BorderRadius.circular(12),
                                     ),
                                     child: TextFormField(
-                                      controller: provider.bottlesNeededShiftCustomerController,
+                                      controller: provider.streetNameForShiftCustomerController,
                                       decoration: textFieldDecoration,
                                       style: textFieldStyle,
-                                      keyboardType: TextInputType.number,
                                     ),
                                   ),
-                                ),
-                              ],
-                            ),
-                            sizedBoxHT10,
-                            Row(
-                              children: [
-                                Text_Widget(
-                                  text: "Building Name",
-                                  fontSize: font10,
-                                  fontweight: wt400,
-                                  color: grey9B9B,
-                                ),
-                              ],
-                            ),
-                            sizedBoxHT10,
-                            Container(
-                              padding: const EdgeInsets.symmetric(vertical: 10),
-                              height: height / 22,
-                              width: MediaQuery.of(context).size.width * 0.45,
-                              decoration: BoxDecoration(
-                                color: whiteFFFF,
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                              child: TextFormField(
-                                controller: provider.buildingNameShiftCustomerController,
-                                decoration: textFieldDecoration,
-                                style: textFieldStyle,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                  Column(
-                    children: [
-                      sizedBoxHT20,
-                      InkWell(
-                        onTap: () {
-                          provider.selectionOnProduct();
-                        },
-                        child: Container(
-                          height: height / 23,
-                          width: width,
-                          decoration: BoxDecoration(
-                            color: whiteFFFF,
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Text_Widget(
-                                  text: "Order",
-                                  fontSize: font11,
-                                  fontweight: wt700,
-                                  color: black1111,
-                                ),
-                                provider.isOrderclicked?
-                                const Icon(Icons.keyboard_arrow_up_sharp)
-                                    : const Icon(Icons.keyboard_arrow_down)
-                              ],
-                            ),
-                          ),
-                        ),
-                      ),
-                      sizedBoxHT10,
-                      provider.isOrderclicked==true?
-                      Container(
-                        width: width,
-                        padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 12),
-                        decoration: BoxDecoration(
-                          color: const Color(0xffF4F4F4),
-                          borderRadius: BorderRadius.circular(23),
-                        ),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            sizedBoxHT5,
-                            Row(
-                              children: [
-                                Text_Widget(
-                                  text: "Delivery Date",
-                                  fontSize: font12,
-                                  fontweight: wt400,
-                                  color: grey9B9B,
-                                ),
-                              ],
-                            ),
-                            sizedBoxHT10,
-                            Container(
-                              padding: const EdgeInsets.symmetric(vertical: 13),
-                              decoration: BoxDecoration(
-                                color: Colors.white,
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                              child: Padding(
-                                padding: const EdgeInsets.symmetric(horizontal: 10),
-                                child: Row(
-                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    Text(
-                                      provider.selectedDate != null
-                                          ? "${provider.selectedDate!.day}/${provider.selectedDate!.month}/${provider.selectedDate!.year}"
-                                          : "Delivery Date",
-                                      style: const TextStyle(
-                                        fontSize: 12,
-                                        fontWeight: FontWeight.w400,
-                                        color: Colors.black,
+                                  sizedBoxHT20,
+                                  Row(
+                                    children: [
+                                      Text_Widget(
+                                        text: "Landmark",
+                                        fontSize: font10,
+                                        fontweight: wt400,
+                                        color: grey9B9B,
                                       ),
-                                    ),
-                                    GestureDetector(
-                                      onTap: () async {
-                                        DateTime? pickedDate = await showDatePicker(
-                                          context: context,
-                                          initialDate: DateTime.now(),
-                                          firstDate: DateTime(2000),
-                                          lastDate: DateTime(2101),
-                                        );
-                                        if (pickedDate != null) {
-                                          provider.updateDate(pickedDate);
-                                        }
-                                      },
-                                      child: const Icon(
-                                        Icons.calendar_month,
-                                        color: Colors.blue,
-                                        size: 15,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                            sizedBoxHT5,
-                            provider.selectedProductsForCC.isNotEmpty
-                                ? ListView.builder(
-                              shrinkWrap: true,
-                              physics: const NeverScrollableScrollPhysics(),
-                              itemCount: provider.selectedProductsForCC.length,
-                              itemBuilder: (context, index) {
-                                final product = provider.selectedProductsForCC[index];
-                                return Container(
-                                  padding: const EdgeInsets.symmetric(vertical: 4),
-                                  margin: const EdgeInsets.symmetric(vertical: 4),
-                                  decoration: BoxDecoration(
-                                    color: whiteFFFF,
-                                    borderRadius: BorderRadius.circular(12),
+                                    ],
                                   ),
-                                  child: Padding(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 10,
-                                      vertical: 12,
+                                  sizedBoxHT5,
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(vertical: 10),
+                                    height: height / 22,
+                                    width: MediaQuery.of(context).size.width * 0.8,
+                                    decoration: BoxDecoration(
+                                      color: whiteFFFF,
+                                      borderRadius: BorderRadius.circular(12),
                                     ),
-                                    child: Column(
-                                      children: [
-                                        Row(
-                                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                          children: [
-                                            Text_Widget(
-                                              text: product.productName!,
-                                              fontSize: font14,
-                                              fontweight: wt500,
-                                              color: blue3F9D,
-                                            ),
-                                            Text_Widget(
-                                              text: product.displayPrice,
-                                              fontSize: font14,
-                                              fontweight: wt500,
-                                              color: blue3F9D,
-                                            ),
-                                          ],
+                                    child: TextFormField(
+                                      controller: provider.landmarkShiftCustomerController,
+                                      decoration: textFieldDecoration,
+                                      style: textFieldStyle,
+                                    ),
+                                  ),
+                                  sizedBoxHT5,
+                                ],
+                              ),
+                            ),
+                            const SizedBox(width: 20),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  const SizedBox(height: 16),
+                                  Row(
+                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      Text_Widget(
+                                        text: "Building Number",
+                                        fontSize: font10,
+                                        fontweight: wt400,
+                                        color: grey9B9B,
+                                      ),
+                                      Text_Widget(
+                                        text: "Floor Number",
+                                        fontSize: font10,
+                                        fontweight: wt400,
+                                        color: grey9B9B,
+                                      ),
+                                      Text_Widget(
+                                        text: "Room Number",
+                                        fontSize: font10,
+                                        fontweight: wt400,
+                                        color: grey9B9B,
+                                      ),
+                                    ],
+                                  ),
+                                  sizedBoxHT5,
+                                  Row(
+                                    children: [
+                                      Expanded(
+                                        child: Container(
+                                          padding: const EdgeInsets.symmetric(vertical: 10),
+                                          height: height / 22,
+                                          decoration: BoxDecoration(
+                                            color: whiteFFFF,
+                                            borderRadius: BorderRadius.circular(12),
+                                          ),
+                                          child: TextFormField(
+                                            controller: provider.buildingNumberShiftCustomerController,
+                                            decoration: textFieldDecoration,
+                                            style: textFieldStyle,
+                                          ),
                                         ),
-                                        sizedBoxHT15,
-                                        Row(
-                                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                          children: [
-                                            Row(
+                                      ),
+                                      const SizedBox(width: 10),
+                                      Expanded(
+                                        child: Container(
+                                          padding: const EdgeInsets.symmetric(vertical: 10),
+                                          height: height / 22,
+                                          decoration: BoxDecoration(
+                                            color: whiteFFFF,
+                                            borderRadius: BorderRadius.circular(12),
+                                          ),
+                                          child: TextFormField(
+                                            controller: provider.floorNumberShiftCustomerController,
+                                            decoration: textFieldDecoration,
+                                            style: textFieldStyle,
+                                          ),
+                                        ),
+                                      ),
+                                      const SizedBox(width: 10),
+                                      Expanded(
+                                        child: Container(
+                                          padding: const EdgeInsets.symmetric(vertical: 10),
+                                          height: height / 22,
+                                          decoration: BoxDecoration(
+                                            color: whiteFFFF,
+                                            borderRadius: BorderRadius.circular(12),
+                                          ),
+                                          child: TextFormField(
+                                            controller: provider.roomNumberShiftCustomerController,
+                                            decoration: textFieldDecoration,
+                                            style: textFieldStyle,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  sizedBoxHT10,
+                                  Row(
+                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      Text_Widget(
+                                        text: "DSR",
+                                        fontSize: font10,
+                                        fontweight: wt400,
+                                        color: grey9B9B,
+                                      ),
+                                      Text_Widget(
+                                        text: "Bottles carried during shift",
+                                        fontSize: font10,
+                                        fontweight: wt400,
+                                        color: grey9B9B,
+                                      ),
+                                    ],
+                                  ),
+                                  sizedBoxHT5,
+                                  Row(
+                                    children: [
+                                      Expanded(
+                                        child: Container(
+                                          padding: const EdgeInsets.symmetric(vertical: 10),
+                                          height: height / 22,
+                                          decoration: BoxDecoration(
+                                            color: whiteFFFF,
+                                            borderRadius: BorderRadius.circular(12),
+                                          ),
+                                          child: TextFormField(
+                                            enabled: false,
+                                            initialValue: provider.dsrBottle,
+                                            decoration: textFieldDecoration,
+                                            style: textFieldStyle,
+                                          ),
+                                        ),
+                                      ),
+                                      const SizedBox(width: 10),
+                                      Expanded(
+                                        child: Container(
+                                          padding: const EdgeInsets.symmetric(vertical: 10),
+                                          height: height / 22,
+                                          decoration: BoxDecoration(
+                                            color: whiteFFFF,
+                                            borderRadius: BorderRadius.circular(12),
+                                          ),
+                                          child: TextFormField(
+                                            controller: provider.bottlesCarriedShiftCustomerController,
+                                            decoration: textFieldDecoration,
+                                            style: textFieldStyle,
+                                            keyboardType: TextInputType.number,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  sizedBoxHT10,
+                                  Row(
+                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      Text_Widget(
+                                        text: "Shifting Date",
+                                        fontSize: font10,
+                                        fontweight: wt400,
+                                        color: grey9B9B,
+                                      ),
+                                      Text_Widget(
+                                        text: "Bottles need in new location",
+                                        fontSize: font10,
+                                        fontweight: wt400,
+                                        color: grey9B9B,
+                                      ),
+                                    ],
+                                  ),
+                                  sizedBoxHT5,
+                                  Row(
+                                    children: [
+                                      Expanded(
+                                        child: GestureDetector(
+                                          onTap: () => _selectDate(context),
+                                          child: Container(
+                                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                                            height: height / 22,
+                                            decoration: BoxDecoration(
+                                              color: whiteFFFF,
+                                              borderRadius: BorderRadius.circular(12),
+                                            ),
+                                            child: Row(
+                                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                               children: [
-                                                const Icon(Icons.sell_outlined, size: 17),
-                                                sizedBoxWT10,
                                                 Text_Widget(
-                                                  text: "Sales",
-                                                  fontSize: font12,
-                                                  fontweight: wt600,
+                                                  text: provider.shiftingDate != null
+                                                      ? "${provider.shiftingDate!.day}-${provider.shiftingDate!.month}-${provider.shiftingDate!.year}"
+                                                      : "Select Date",
+                                                  fontSize: font10,
+                                                  fontweight: wt400,
                                                   color: black1111,
                                                 ),
-                                              ],
-                                            ),
-                                            Row(
-                                              children: [
-                                                GestureDetector(
-                                                  onTap: () {
-                                                    print(index);
-                                                    print("asdasdasdads");
-                                                    print(provider.selectedProductsForCC.length.toString() + "asdvascasd");
-                                                    provider.decrement(index);
-                                                    provider.selectedProducts[index].proQuantity.text =
-                                                        provider.getCount(index).toStringAsFixed(1);
-                                                  },
-                                                  child: const CircleAvatar(
-                                                    backgroundColor: blueF3FF,
-                                                    radius: 12,
-                                                    child: Icon(
-                                                      Icons.remove,
-                                                      color: blue3F9D,
-                                                      size: 15,
-                                                    ),
-                                                  ),
-                                                ),
-                                                sizedBoxWT10,
-                                                SizedBox(
-                                                  width: 50,
-                                                  child: TextField(
-                                                    controller: provider.selectedProducts[index].proQuantity,
-                                                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                                                    textAlign: TextAlign.center,
-                                                    style: TextStyle(
-                                                      fontSize: font14,
-                                                      fontWeight: FontWeight.w500,
-                                                      color: black1111,
-                                                    ),
-                                                    decoration: const InputDecoration(
-                                                      border: InputBorder.none,
-                                                      contentPadding: EdgeInsets.zero,
-                                                    ),
-                                                    inputFormatters: [
-                                                      FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d{0,2}')),
-                                                    ],
-                                                    onChanged: (newValue) {
-                                                      final parsedValue = double.tryParse(newValue) ?? 1.0;
-                                                      provider.updateQuantity(index, parsedValue);
-                                                    },
-                                                  ),
-                                                ),
-                                                sizedBoxWT10,
-                                                GestureDetector(
-                                                  onTap: () {
-                                                    provider.increment(index);
-                                                    provider.selectedProducts[index].proQuantity.text =
-                                                        provider.getCount(index).toStringAsFixed(1);
-                                                  },
-                                                  child: const CircleAvatar(
-                                                    radius: 12,
-                                                    backgroundColor: blueF3FF,
-                                                    child: Icon(
-                                                      Icons.add,
-                                                      color: blue3F9D,
-                                                      size: 15,
-                                                    ),
-                                                  ),
+                                                const Icon(
+                                                  Icons.calendar_month,
+                                                  color: blue3F9D,
+                                                  size: 15,
                                                 ),
                                               ],
                                             ),
-                                          ],
+                                          ),
                                         ),
-                                      ],
+                                      ),
+                                      const SizedBox(width: 10),
+                                      Expanded(
+                                        child: Container(
+                                          padding: const EdgeInsets.symmetric(vertical: 10),
+                                          height: height / 22,
+                                          decoration: BoxDecoration(
+                                            color: whiteFFFF,
+                                            borderRadius: BorderRadius.circular(12),
+                                          ),
+                                          child: TextFormField(
+                                            controller: provider.bottlesNeededShiftCustomerController,
+                                            decoration: textFieldDecoration,
+                                            style: textFieldStyle,
+                                            keyboardType: TextInputType.number,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  sizedBoxHT10,
+                                  Row(
+                                    children: [
+                                      Text_Widget(
+                                        text: "Building Name",
+                                        fontSize: font10,
+                                        fontweight: wt400,
+                                        color: grey9B9B,
+                                      ),
+                                    ],
+                                  ),
+                                  sizedBoxHT10,
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(vertical: 10),
+                                    height: height / 22,
+                                    width: MediaQuery.of(context).size.width * 0.45,
+                                    decoration: BoxDecoration(
+                                      color: whiteFFFF,
+                                      borderRadius: BorderRadius.circular(12),
+                                    ),
+                                    child: TextFormField(
+                                      controller: provider.buildingNameShiftCustomerController,
+                                      decoration: textFieldDecoration,
+                                      style: textFieldStyle,
                                     ),
                                   ),
-                                );
-                              },
-                            )
-                                : const Text("No Products"),
-                            sizedBoxHT10,
-                            AddOtherProductDropDown(region: region, from: '',),
-
-                            sizedBoxHT15,
+                                ],
+                              ),
+                            ),
                           ],
                         ),
-                      ):const SizedBox(),
-                      // Row(
-                      //   children: [
-                      //     const Icon(
-                      //       Icons.verified,
-                      //       color: greenC759,
-                      //       size: 17,
-                      //     ),
-                      //     sizedBoxWT5,
-                      //     Text_Widget(
-                      //       text: "Very Urgent Order",
-                      //       fontSize: font10,
-                      //       fontweight: wt500,
-                      //       color: grey5454,
-                      //     )
-                      //   ],
-                      // ),
-                      sizedBoxHT10,
-                      const PaymentType_Widget(),
-                      const Assigncheckboxforcustomer(),
-                      Consumer<CustomerCareWebMainProvider>(
-                          builder: (context1, provider, child) {
-                            return Align(
-                                alignment: Alignment.bottomLeft,
-                                child: Text( provider.selectedAgents.map((a) => a.agentName).join(', ')));
-                          }
-                      ),
-                      sizedBoxHT25,
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          InkWell(
-                            onTap: () {
-                              finish(context);
-                            },
-                            child: Container(
-                              height:48,
-                              width: width / 3.9,
-                              decoration: BoxDecoration(
-                                color: whiteFFFF,
-                                borderRadius: BorderRadius.circular(25),
-                                boxShadow: [
-                                  BoxShadow(
-                                      color: Colors.black12,
-                                      blurStyle: BlurStyle.outer,
-                                      blurRadius: 5
-
-                                  )
-                                ],
-                                border: Border.all(
-                                  color: black0000.withAlpha(20),
+                        Column(
+                          children: [
+                            sizedBoxHT20,
+                            InkWell(
+                              onTap: () {
+                                provider.selectionOnProduct();
+                              },
+                              child: Container(
+                                height: height / 23,
+                                width: width,
+                                decoration: BoxDecoration(
+                                  color: whiteFFFF,
+                                  borderRadius: BorderRadius.circular(12),
                                 ),
-                              ),
-                              child: Center(
-                                child: Text_Widget(
-                                  text: "Cancel",
-                                  fontSize: font11,
-                                  fontweight: wt600,
-                                  color: blue3F9D,
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+                                  child: Row(
+                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      Text_Widget(
+                                        text: "Order",
+                                        fontSize: font11,
+                                        fontweight: wt700,
+                                        color: black1111,
+                                      ),
+                                      provider.isOrderclicked?
+                                      const Icon(Icons.keyboard_arrow_up_sharp)
+                                          : const Icon(Icons.keyboard_arrow_down)
+                                    ],
+                                  ),
                                 ),
                               ),
                             ),
-                          ),
-                          SizedBox(width: 15,),
-                          Consumer<CustomerCareWebMainProvider>(
-                            builder: (context1, value10, child) {
-                              return InkWell(
-                                onTap: () async {
-                                  String? error = value10.jobRollValidation(selectedAgents: provider.selectedAgents);
-
-                                  if (error == null) {
-                                    TicketResult result;
-                                    if (isEditing) {
-                                      result = await value10.editShiftLocation(cusID, "SHIFT_LOCATION", docId!, context);
-                                    } else {
-                                      result = await value10.addShiftLocation(cusID, context);
-                                    }
-
-                                    ScaffoldMessenger.of(context).showSnackBar(
-                                      SnackBar(
-                                        content: Text(result.message),
-                                        backgroundColor: result.success ? Colors.green : Colors.red,
-                                        duration: const Duration(seconds: 2),
+                            sizedBoxHT10,
+                            provider.isOrderclicked==true?
+                            Container(
+                              width: width,
+                              padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 12),
+                              decoration: BoxDecoration(
+                                color: const Color(0xffF4F4F4),
+                                borderRadius: BorderRadius.circular(23),
+                              ),
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  sizedBoxHT5,
+                                  Row(
+                                    children: [
+                                      Text_Widget(
+                                        text: "Delivery Date",
+                                        fontSize: font12,
+                                        fontweight: wt400,
+                                        color: grey9B9B,
                                       ),
-                                    );
-
-                                    if (result.success) {
-                                      value10.clearShiftCustomer();
-                                      Navigator.of(context).pop();
-                                    }
-                                  } else {
-                                    ScaffoldMessenger.of(context).showSnackBar(
-                                      SnackBar(
-                                        content: Text(error),
-                                        backgroundColor: Colors.red,
-                                        duration: const Duration(seconds: 2),
-                                      ),
-                                    );
-                                  }
-    },
-                                child: Container(
-                                  height:48,
-                                  width: width / 3.9,
-                                  decoration: BoxDecoration(
-                                    color: blue3F9D,
-                                    boxShadow: [
-                                      BoxShadow(
-                                          color: Colors.black12,
-                                          blurStyle: BlurStyle.outer,
-                                          blurRadius: 5
-
-                                      )
                                     ],
-                                    borderRadius: BorderRadius.circular(25),
                                   ),
-                                  child: Center(
-                                    child: Text_Widget(
-                                      text: "Submit",
-                                      fontSize: font11,
-                                      fontweight: wt600,
+                                  sizedBoxHT10,
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(vertical: 13),
+                                    decoration: BoxDecoration(
+                                      color: Colors.white,
+                                      borderRadius: BorderRadius.circular(12),
+                                    ),
+                                    child: Padding(
+                                      padding: const EdgeInsets.symmetric(horizontal: 10),
+                                      child: Row(
+                                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                        children: [
+                                          Text(
+                                            provider.selectedDate != null
+                                                ? "${provider.selectedDate!.day}/${provider.selectedDate!.month}/${provider.selectedDate!.year}"
+                                                : "Delivery Date",
+                                            style: const TextStyle(
+                                              fontSize: 12,
+                                              fontWeight: FontWeight.w400,
+                                              color: Colors.black,
+                                            ),
+                                          ),
+                                          GestureDetector(
+                                            onTap: () async {
+                                              DateTime? pickedDate = await showDatePicker(
+                                                context: context,
+                                                initialDate: DateTime.now(),
+                                                firstDate: DateTime(2000),
+                                                lastDate: DateTime(2101),
+                                              );
+                                              if (pickedDate != null) {
+                                                provider.updateDate(pickedDate);
+                                              }
+                                            },
+                                            child: const Icon(
+                                              Icons.calendar_month,
+                                              color: Colors.blue,
+                                              size: 15,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                  sizedBoxHT5,
+                                  provider.selectedProductsForCC.isNotEmpty
+                                      ? ListView.builder(
+                                    shrinkWrap: true,
+                                    physics: const NeverScrollableScrollPhysics(),
+                                    itemCount: provider.selectedProductsForCC.length,
+                                    itemBuilder: (context, index) {
+                                      final product = provider.selectedProductsForCC[index];
+                                      return Container(
+                                        padding: const EdgeInsets.symmetric(vertical: 4),
+                                        margin: const EdgeInsets.symmetric(vertical: 4),
+                                        decoration: BoxDecoration(
+                                          color: whiteFFFF,
+                                          borderRadius: BorderRadius.circular(12),
+                                        ),
+                                        child: Padding(
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 10,
+                                            vertical: 12,
+                                          ),
+                                          child: Column(
+                                            children: [
+                                              Row(
+                                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                                children: [
+                                                  Text_Widget(
+                                                    text: product.productName!,
+                                                    fontSize: font14,
+                                                    fontweight: wt500,
+                                                    color: blue3F9D,
+                                                  ),
+                                                  Text_Widget(
+                                                    text: product.displayPrice,
+                                                    fontSize: font14,
+                                                    fontweight: wt500,
+                                                    color: blue3F9D,
+                                                  ),
+                                                ],
+                                              ),
+                                              sizedBoxHT15,
+                                              Row(
+                                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                                children: [
+                                                  Row(
+                                                    children: [
+                                                      const Icon(Icons.sell_outlined, size: 17),
+                                                      sizedBoxWT10,
+                                                      Text_Widget(
+                                                        text: "Sales",
+                                                        fontSize: font12,
+                                                        fontweight: wt600,
+                                                        color: black1111,
+                                                      ),
+                                                    ],
+                                                  ),
+                                                  Row(
+                                                    children: [
+                                                      GestureDetector(
+                                                        onTap: () {
+                                                          print(index);
+                                                          print("asdasdasdads");
+                                                          print(provider.selectedProductsForCC.length.toString() + "asdvascasd");
+                                                          provider.decrement(index);
+                                                          provider.selectedProducts[index].proQuantity.text =
+                                                              provider.getCount(index).toStringAsFixed(1);
+                                                        },
+                                                        child: const CircleAvatar(
+                                                          backgroundColor: blueF3FF,
+                                                          radius: 12,
+                                                          child: Icon(
+                                                            Icons.remove,
+                                                            color: blue3F9D,
+                                                            size: 15,
+                                                          ),
+                                                        ),
+                                                      ),
+                                                      sizedBoxWT10,
+                                                      SizedBox(
+                                                        width: 50,
+                                                        child: TextField(
+                                                          controller: provider.selectedProducts[index].proQuantity,
+                                                          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                                                          textAlign: TextAlign.center,
+                                                          style: TextStyle(
+                                                            fontSize: font14,
+                                                            fontWeight: FontWeight.w500,
+                                                            color: black1111,
+                                                          ),
+                                                          decoration: const InputDecoration(
+                                                            border: InputBorder.none,
+                                                            contentPadding: EdgeInsets.zero,
+                                                          ),
+                                                          inputFormatters: [
+                                                            FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d{0,2}')),
+                                                          ],
+                                                          onChanged: (newValue) {
+                                                            final parsedValue = double.tryParse(newValue) ?? 1.0;
+                                                            provider.updateQuantity(index, parsedValue);
+                                                          },
+                                                        ),
+                                                      ),
+                                                      sizedBoxWT10,
+                                                      GestureDetector(
+                                                        onTap: () {
+                                                          provider.increment(index);
+                                                          provider.selectedProducts[index].proQuantity.text =
+                                                              provider.getCount(index).toStringAsFixed(1);
+                                                        },
+                                                        child: const CircleAvatar(
+                                                          radius: 12,
+                                                          backgroundColor: blueF3FF,
+                                                          child: Icon(
+                                                            Icons.add,
+                                                            color: blue3F9D,
+                                                            size: 15,
+                                                          ),
+                                                        ),
+                                                      ),
+                                                    ],
+                                                  ),
+                                                ],
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      );
+                                    },
+                                  )
+                                      : const Text("No Products"),
+                                  sizedBoxHT10,
+                                  AddOtherProductDropDown(region: region, from: '',),
+
+                                  sizedBoxHT15,
+                                ],
+                              ),
+                            ):const SizedBox(),
+                            // Row(
+                            //   children: [
+                            //     const Icon(
+                            //       Icons.verified,
+                            //       color: greenC759,
+                            //       size: 17,
+                            //     ),
+                            //     sizedBoxWT5,
+                            //     Text_Widget(
+                            //       text: "Very Urgent Order",
+                            //       fontSize: font10,
+                            //       fontweight: wt500,
+                            //       color: grey5454,
+                            //     )
+                            //   ],
+                            // ),
+                            sizedBoxHT10,
+                            const PaymentType_Widget(),
+                            const Assigncheckboxforcustomer(),
+                            Consumer<CustomerCareWebMainProvider>(
+                                builder: (context1, provider, child) {
+                                  return Align(
+                                      alignment: Alignment.bottomLeft,
+                                      child: Text( provider.selectedAgents.map((a) => a.agentName).join(', ')));
+                                }
+                            ),
+                            sizedBoxHT25,
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                InkWell(
+                                  onTap: () {
+                                    finish(context);
+                                  },
+                                  child: Container(
+                                    height:48,
+                                    width: width / 3.9,
+                                    decoration: BoxDecoration(
                                       color: whiteFFFF,
+                                      borderRadius: BorderRadius.circular(25),
+                                      boxShadow: [
+                                        BoxShadow(
+                                            color: Colors.black12,
+                                            blurStyle: BlurStyle.outer,
+                                            blurRadius: 5
+
+                                        )
+                                      ],
+                                      border: Border.all(
+                                        color: black0000.withAlpha(20),
+                                      ),
+                                    ),
+                                    child: Center(
+                                      child: Text_Widget(
+                                        text: "Cancel",
+                                        fontSize: font11,
+                                        fontweight: wt600,
+                                        color: blue3F9D,
+                                      ),
                                     ),
                                   ),
                                 ),
-                              );
-                            },
-                          ),
-                        ],
-                      ),
-                    ],
+                                SizedBox(width: 15,),
+                                Consumer<CustomerCareWebMainProvider>(
+                                  builder: (context1, value10, child) {
+                                    return InkWell(
+                                      onTap: () async {
+                                        String? error = value10.jobRollValidation(selectedAgents: provider.selectedAgents);
+
+                                        if (error == null) {
+                                          TicketResult result;
+                                          if (isEditing) {
+                                            result = await value10.editShiftLocation(cusID, "SHIFT_LOCATION", docId!, context);
+                                          } else {
+                                            result = await value10.addShiftLocation(cusID, context);
+                                          }
+
+                                          ScaffoldMessenger.of(context).showSnackBar(
+                                            SnackBar(
+                                              content: Text(result.message),
+                                              backgroundColor: result.success ? Colors.green : Colors.red,
+                                              duration: const Duration(seconds: 2),
+                                            ),
+                                          );
+
+                                          if (result.success) {
+                                            value10.clearShiftCustomer();
+                                            Navigator.of(context).pop();
+                                          }
+                                        } else {
+                                          ScaffoldMessenger.of(context).showSnackBar(
+                                            SnackBar(
+                                              content: Text(error),
+                                              backgroundColor: Colors.red,
+                                              duration: const Duration(seconds: 2),
+                                            ),
+                                          );
+                                        }
+                    },
+                                      child: Container(
+                                        height:48,
+                                        width: width / 3.9,
+                                        decoration: BoxDecoration(
+                                          color: blue3F9D,
+                                          boxShadow: [
+                                            BoxShadow(
+                                                color: Colors.black12,
+                                                blurStyle: BlurStyle.outer,
+                                                blurRadius: 5
+
+                                            )
+                                          ],
+                                          borderRadius: BorderRadius.circular(25),
+                                        ),
+                                        child: Center(
+                                          child: Text_Widget(
+                                            text: "Submit",
+                                            fontSize: font11,
+                                            fontweight: wt600,
+                                            color: whiteFFFF,
+                                          ),
+                                        ),
+                                      ),
+                                    );
+                                  },
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
                   ),
-                ],
+                ),
               ),
-            ),
+            ],
           ),
         );
       },
