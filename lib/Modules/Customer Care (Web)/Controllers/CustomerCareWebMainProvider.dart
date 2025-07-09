@@ -5429,6 +5429,8 @@ print("key   $key");
       }
 
       if(selectedComplaintType != null && selectedComplaintType != "Complaint"){
+        print(selectedComplaintType.value?.id!);
+        print("selectedComplaintType.value?.id!");
         baseQuery = baseQuery.where("MAIN_ISSUE_ID", isEqualTo: selectedComplaintType.value?.id!);
       }
 
