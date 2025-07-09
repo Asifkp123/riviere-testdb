@@ -289,17 +289,17 @@ class InvoiceScreenForSalesMan extends StatelessWidget {
                                                 );
                                               }
                                               /// coupons
-                                              // for (var item in salesManPro.couponsDataList.where((item) => item.isSelected)) {
-                                              //   tableItems.add(
-                                              //     SalesTableItem(
-                                              //       itemName: item.couponName,
-                                              //       saleType: "Sale",
-                                              //       price: item.couponPrice.toDouble(),
-                                              //       quantity:1,
-                                              //       amount:item.couponPrice.toDouble(),
-                                              //     ),
-                                              //   );
-                                              // }
+                                              for (var item in salesManPro.couponsDataList.where((item) => item.isSelected)) {
+                                                tableItems.add(
+                                                  SalesTableItem(
+                                                    itemName: item.couponName,
+                                                    saleType: "Sale",
+                                                    price: item.couponPrice.toDouble(),
+                                                    quantity:1,
+                                                    amount:item.couponPrice.toDouble(),
+                                                  ),
+                                                );
+                                              }
 
                                               for (var item in salesManPro.getSelectedExtraAgreementItems()) {
                                                 tableItems.add(

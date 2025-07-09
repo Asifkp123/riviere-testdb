@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
@@ -14,6 +15,7 @@ import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/Container/Offers
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/Container/waterCombinations_TransparentContainer.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/showDialogs/ExistingCustomer_showDialog.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/showDialogs/addNewCustomer.dart';
+import 'package:riviere/Modules/Customer%20Care%20(Web)/utils/SearchCustomerWidget.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/views/AdvancedSearch.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/views/ExistingCustomer_Details.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/views/PendingTasksForCustomerCare/pendingTasksHomeFor_CustomerCare.dart';
@@ -171,97 +173,84 @@ class HomeScreen_CustomerCare extends StatelessWidget {
                                           //   fontweight: wt400,
                                           //   color: grey5454,
                                           // ),
-                                          Expanded(
-                                            child: TextFormField(
-                                              controller: carePro.searchController,
-                                              // focusNode: _focusNode,
-                                              style: TextStyle(fontSize: font16, fontWeight: wt800, color: grey5454),
-                                              decoration: InputDecoration(
-                                                contentPadding: EdgeInsets.symmetric(horizontal: 5),
-                                                hintText: carePro.isTyping ? "" : "Mobile Number or CustomerID",
-                                                hintStyle: TextStyle(fontSize: font12, fontWeight: wt400, color: grey5454,fontFamily: 'Poppins',),
-                                                border: InputBorder.none,
-                                              ),
-                                            ),
-                                          ),
-
-                                          Consumer<CustomerDetailsProvider>(
-                                              builder: (context2,customerPro,child) {
-                                              return InkWell(
-                                                onTap: () async {
-                                                  if (carePro.searchController.text.isNotEmpty) {
-                                                    carePro.tempCustomerMessageController.clear();
-                                                    carePro.messageController.clear();
-                                                    carePro.notifyListeners();
-
-
-                                                    var customers = await carePro.fetchCustomerDetailsNewStructure(carePro.searchController.text, context);
-                                                    if (customers != null && customers.isNotEmpty) { // Ensure customers is not null and not empty
-                                                      String? region = customers.first['REGION']?.toString() ?? '-'; // Convert to String
-                                                      String? cusID = customers.first['CUSTOMER_ID']?.toString() ?? '-'; // Convert to String
-
-                                                      // Ensure all parameters to setCustomerID are Strings
-                                                      carePro.setCustomerID(
-                                                        cusID,
-                                                        context,
-                                                        (carePro.customers.isNotEmpty ? carePro.customers.first['REGION']?.toString() ?? '-' : '-'),
-                                                        (carePro.customers.isNotEmpty ? carePro.customers.first['ROUTE_ID']?.toString() ?? '-' : '-'),
-                                                        (carePro.customers.isNotEmpty ? carePro.customers.first['ROUTE_NUMBER']?.toString() ?? '-' : '-'),
-                                                      );
-
-                                                      print("customer id ... ${activityLogPro.selectedCustomerID}");
-                                                      carePro.fetchConsumptionHistory(activityLogPro.selectedCustomerID);
-                                                      carePro.getGreetingMessage();
-                                                      carePro.getAllProducts(region);
-                                                      activityLogPro.applyInitalActivityLogs("");
-                                                      activityLogPro.fetchLastThreeActivityLogs(activityLogPro.selectedCustomerID);
-                                                      activityLogPro.getUserName();
-                                                      await customerPro.loadInHandProductData(activityLogPro.selectedCustomerID);
-
-                                                      callNext(
-                                                        ExistingCustomer_Details(
-                                                          customer: activityLogPro.selectedCustomerID,
-                                                          region: activityLogPro.selectedCustomerRegion,
-                                                          customers: customers,
-                                                        ),
-                                                        context,
-                                                      );
-                                                    }
-                                                  }
-                                                },
-                                                child: carePro.isLoadingCustomerData?
-                                                CircularProgressIndicator(color: Colors.black,)
-                                                    : Container(
-                                                  width: width / 12,
-                                                  height: height / 22,
-                                                  margin: EdgeInsets.only(right: 5),
-                                                  decoration: BoxDecoration(
-                                                      color: blue3F9D,
-                                                      borderRadius:
-                                                          BorderRadius.circular(15)),
-                                                  child: Row(
-                                                    mainAxisAlignment:
-                                                        MainAxisAlignment.center,
-                                                    children: [
-                                                      Text_Widget(
-                                                        text: "Search",
-                                                        fontSize: font12,
-                                                        fontweight: wt500,
-                                                        color: whiteFFFF,
-
-                                                      ),
-                                                      sizedBoxWT3,
-                                                      const Icon(
-                                                        Icons.search,
-                                                        color: whiteFFFF,
-                                                        size: 15,
-                                                      )
-                                                    ],
-                                                  ),
-                                                ),
-                                              );
-                                            }
-                                          )
+                                          // Consumer<CustomerDetailsProvider>(
+                                          //     builder: (context2,customerPro,child) {
+                                          //     return InkWell(
+                                          //       onTap: () async {
+                                          //         if (carePro.searchController.text.isNotEmpty) {
+                                          //           carePro.tempCustomerMessageController.clear();
+                                          //           carePro.messageController.clear();
+                                          //           carePro.notifyListeners();
+                                          //
+                                          //
+                                          //           var customers = await carePro.fetchCustomerDetailsNewStructure(carePro.searchController.text, context);
+                                          //           if (customers != null && customers.isNotEmpty) { // Ensure customers is not null and not empty
+                                          //             String? region = customers.first['REGION']?.toString() ?? '-'; // Convert to String
+                                          //             String? cusID = customers.first['CUSTOMER_ID']?.toString() ?? '-'; // Convert to String
+                                          //
+                                          //             // Ensure all parameters to setCustomerID are Strings
+                                          //             carePro.setCustomerID(
+                                          //               cusID,
+                                          //               context,
+                                          //               (carePro.customers.isNotEmpty ? carePro.customers.first['REGION']?.toString() ?? '-' : '-'),
+                                          //               (carePro.customers.isNotEmpty ? carePro.customers.first['ROUTE_ID']?.toString() ?? '-' : '-'),
+                                          //               (carePro.customers.isNotEmpty ? carePro.customers.first['ROUTE_NUMBER']?.toString() ?? '-' : '-'),
+                                          //             );
+                                          //
+                                          //             print("customer id ... ${activityLogPro.selectedCustomerID}");
+                                          //             carePro.fetchConsumptionHistory(activityLogPro.selectedCustomerID);
+                                          //             carePro.getGreetingMessage();
+                                          //             carePro.getAllProducts(region);
+                                          //             activityLogPro.applyInitalActivityLogs("");
+                                          //             activityLogPro.fetchLastThreeActivityLogs(activityLogPro.selectedCustomerID);
+                                          //             activityLogPro.getUserName();
+                                          //             await customerPro.loadInHandProductData(activityLogPro.selectedCustomerID);
+                                          //
+                                          //             callNext(
+                                          //               ExistingCustomer_Details(
+                                          //                 customer: activityLogPro.selectedCustomerID,
+                                          //                 region: activityLogPro.selectedCustomerRegion,
+                                          //                 customers: customers,
+                                          //               ),
+                                          //               context,
+                                          //             );
+                                          //           }
+                                          //         }
+                                          //       },
+                                          //       child: carePro.isLoadingCustomerData?
+                                          //       CircularProgressIndicator(color: Colors.black,)
+                                          //           : Container(
+                                          //         width: width / 12,
+                                          //         height: height / 22,
+                                          //         margin: EdgeInsets.only(right: 5),
+                                          //         decoration: BoxDecoration(
+                                          //             color: blue3F9D,
+                                          //             borderRadius:
+                                          //                 BorderRadius.circular(15)),
+                                          //         child: Row(
+                                          //           mainAxisAlignment:
+                                          //               MainAxisAlignment.center,
+                                          //           children: [
+                                          //             Text_Widget(
+                                          //               text: "Search",
+                                          //               fontSize: font12,
+                                          //               fontweight: wt500,
+                                          //               color: whiteFFFF,
+                                          //
+                                          //             ),
+                                          //             sizedBoxWT3,
+                                          //             const Icon(
+                                          //               Icons.search,
+                                          //               color: whiteFFFF,
+                                          //               size: 15,
+                                          //             )
+                                          //           ],
+                                          //         ),
+                                          //       ),
+                                          //     );
+                                          //   }
+                                          // ),
+                                          SearchCustomerWidget()
                                         ],
                                       ),
                                     ),

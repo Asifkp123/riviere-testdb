@@ -855,8 +855,10 @@ updateHomeDate(String formattedDate,DateTime dateTime){
        netReturnQty = fiveGallonReturnQuantity - lostDepositQuantity;
      }
 
-     int salesDsr = activeDsr + extraFiveGallonDepositQty + extraFiveGallonFacilityQty - netReturnQty;
+     // int salesDsr = activeDsr + extraFiveGallonDepositQty + extraFiveGallonFacilityQty - netReturnQty;
+     int salesDsr =   extraFiveGallonDepositQty + extraFiveGallonFacilityQty - netReturnQty;
      int returnDsr = activeDsr - netReturnQty;
+     // int returnDsr =   netReturnQty;
 
      dsrSaleCount = salesDsr.clamp(0, double.infinity).toInt();
      dsrReturnCount = returnDsr.clamp(0, double.infinity).toInt();
