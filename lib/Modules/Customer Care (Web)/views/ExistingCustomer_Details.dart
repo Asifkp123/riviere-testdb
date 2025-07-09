@@ -39,284 +39,419 @@ class ExistingCustomer_Details extends StatelessWidget {
     var width = MediaQuery.of(context).size.width;
     return Scaffold(
       backgroundColor: whiteF7F7,
-      body: SingleChildScrollView(
-        child: Consumer2<CustomerCareWebMainProvider,ActivityLogsProvider>(
-          builder: (context2,value,value123,child) {
-            return Column(
-              children: [
-                const appbarWithblue(),
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    // 1st column
-                    Padding(
-                      padding: const EdgeInsets.only(left: 20),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          sizedBoxHT20,
-                          Consumer2<CustomerCareWebMainProvider, ActivityLogsProvider>(
-                            builder: (context1, carePro, logsPro, child) {
-                              return SizedBox(
-                                width: width / 2.2,
-                                child: Wrap(
-                                  spacing: 1,
-                                  runSpacing: 10,
-                                  children: carePro.customerDataForNewStructireHome.isEmpty
-                                      ? [
-                                    Container(
-                                      width: MediaQuery.of(context).size.width / 7,
-                                      height: MediaQuery.of(context).size.height / 17,
-                                      decoration: BoxDecoration(
-                                        color: const Color(0xFF8ED0), // blue8ED0
-                                        borderRadius: BorderRadius.circular(5),
+      body: Consumer2<CustomerCareWebMainProvider,ActivityLogsProvider>(
+        builder: (context2,value,value123,child) {
+          return Column(
+            children: [
+              const appbarWithblue(),
+              Expanded(
+                child: SingleChildScrollView(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      // 1st column
+                      Padding(
+                        padding: const EdgeInsets.only(left: 20),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            sizedBoxHT20,
+                            Consumer2<CustomerCareWebMainProvider, ActivityLogsProvider>(
+                              builder: (context1, carePro, logsPro, child) {
+                                return SizedBox(
+                                  width: width / 2.2,
+                                  child: Wrap(
+                                    spacing: 1,
+                                    runSpacing: 10,
+                                    children: carePro.customerDataForNewStructireHome.isEmpty
+                                        ? [
+                                      Container(
+                                        width: MediaQuery.of(context).size.width / 7,
+                                        height: MediaQuery.of(context).size.height / 17,
+                                        decoration: BoxDecoration(
+                                          color: const Color(0xFF8ED0), // blue8ED0
+                                          borderRadius: BorderRadius.circular(5),
+                                        ),
+                                        child: const Center(child: Text("No data")),
                                       ),
-                                      child: const Center(child: Text("No data")),
-                                    ),
-                                  ]
-                                      :
-                                  carePro.customerDataForNewStructireHome.asMap().entries.map((entry) {
-                                    print("entryyyyyyydddddddddddddddd ${entry.value} ");
-                                    int index = entry.key;
-                                    Map<String, dynamic> customer = entry.value;
-                                    // Handle CUSTOMER_PHONE as a List
-
-                                    print("displayPhone");
-                                    return GestureDetector(
-                                      onTap: () {
-                                        // print('Code Print hhhhhh h h eereee');
-                                        carePro.setCustomerID(customer['CUSTOMER_ID'], context, customer['REGION'],customer['ROUTE_ID'],customer['ROUTE_NUMBER'],);
-                                        carePro.setSelectedIndexNewStructure(index);
-                                        logsPro.fetchLastThreeActivityLogs(logsPro.selectedCustomerID);
-                                        carePro.fetchCustomerDetailsForExistingCus(logsPro.selectedCustomerID);
-                                      },
-                                      child: Padding(
-                                        padding: const EdgeInsets.symmetric(horizontal: 10),
-                                        child: Container(
-                                          width: MediaQuery.of(context).size.width / 5,
-                                          height: MediaQuery.of(context).size.height / 17,
-                                          decoration: BoxDecoration(
-                                            color: carePro.selectedIndexForUserTabs == index ? blue8ED0 : Colors.white,
-                                            borderRadius: BorderRadius.circular(5),
-                                          ),
-                                          child: Padding(
-                                            padding: const EdgeInsets.only(left: 10),
-                                            child: Row(
-                                              children: [
-                                                CircleAvatar(
-                                                  radius: 15,
-                                                  backgroundColor: const Color(0xFF3F9D), // blue3F9D
-                                                  child: Center(
-                                                    child: Icon(
-                                                      Icons.person_outline_outlined,
-                                                      color: carePro.selectedIndexForUserTabs == index ? Colors.white : Colors.black,
-                                                      size: 20,
+                                    ]
+                                        :
+                                    carePro.customerDataForNewStructireHome.asMap().entries.map((entry) {
+                                      print("entryyyyyyydddddddddddddddd ${entry.value} ");
+                                      int index = entry.key;
+                                      Map<String, dynamic> customer = entry.value;
+                                      // Handle CUSTOMER_PHONE as a List
+                        
+                                      print("displayPhone");
+                                      return GestureDetector(
+                                        onTap: () {
+                                          // print('Code Print hhhhhh h h eereee');
+                                          carePro.setCustomerID(customer['CUSTOMER_ID'], context, customer['REGION'],customer['ROUTE_ID'],customer['ROUTE_NUMBER'],);
+                                          carePro.setSelectedIndexNewStructure(index);
+                                          logsPro.fetchLastThreeActivityLogs(logsPro.selectedCustomerID);
+                                          carePro.fetchCustomerDetailsForExistingCus(logsPro.selectedCustomerID);
+                                        },
+                                        child: Padding(
+                                          padding: const EdgeInsets.symmetric(horizontal: 10),
+                                          child: Container(
+                                            width: MediaQuery.of(context).size.width / 5,
+                                            height: MediaQuery.of(context).size.height / 17,
+                                            decoration: BoxDecoration(
+                                              color: carePro.selectedIndexForUserTabs == index ? blue8ED0 : Colors.white,
+                                              borderRadius: BorderRadius.circular(5),
+                                            ),
+                                            child: Padding(
+                                              padding: const EdgeInsets.only(left: 10),
+                                              child: Row(
+                                                children: [
+                                                  CircleAvatar(
+                                                    radius: 15,
+                                                    backgroundColor: const Color(0xFF3F9D), // blue3F9D
+                                                    child: Center(
+                                                      child: Icon(
+                                                        Icons.person_outline_outlined,
+                                                        color: carePro.selectedIndexForUserTabs == index ? Colors.white : Colors.black,
+                                                        size: 20,
+                                                      ),
                                                     ),
                                                   ),
+                                                  const SizedBox(width: 10),
+                                                  Column(
+                                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                                    mainAxisAlignment: MainAxisAlignment.center,
+                                                    children: [
+                                                      Text_Widget(
+                                                        text: customer['CUSTOMER_NAME'] ?? '',
+                                                        fontSize: 10,
+                                                        fontweight: FontWeight.w400,
+                                                        color: carePro.selectedIndexForUserTabs == index ? Colors.white : Colors.black,
+                                                      ),
+                                                      Text_Widget(
+                                                        text: (customer['CUSTOMER_PHONE'] ?? '').toString(), // Use the processed phone number
+                                                        fontSize: 8,
+                                                        fontweight: FontWeight.w500,
+                                                        color: carePro.selectedIndexForUserTabs == index ? Colors.white : Colors.black,
+                                                      ),
+                                                    ],
+                                                  ),
+                                                ],
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                      );
+                                    }).toList(),
+                                  ),
+                                );
+                              },
+                            ),
+                            sizedBoxHT25,
+                            Consumer<CustomerCareWebMainProvider>(
+                                builder: (context1,value1,child) {
+                                return Text_Widget(
+                                  text: value1.getGreetingMessage(),
+                                  fontSize: font10,
+                                  fontweight: wt700,
+                                  color: orange7100,
+                                );
+                              }
+                            ),
+                            Consumer<ActivityLogsProvider>(
+                                builder: (context2,value000,child) {
+                                  return Text_Widget(
+                                  text:
+                                      "Thank you for calling Riviere water, my name is ${value000.agentName} , How may I assist you?",
+                                  fontSize: font12,
+                                  fontweight: wt400,
+                                  color: black1111,
+                                );
+                              }
+                            ),
+                            sizedBoxHT15,
+                            // customer message container start
+                            Container(
+                              // margin:  EdgeInsets.only(top: 5,left: 16,right: 16),
+                              height: height / 7,
+                              width: width / 2.35,
+                              decoration: BoxDecoration(
+                                color: whiteFFFF,
+                                // color: Colors.amber,
+                                borderRadius: BorderRadius.circular(14),
+                              ),
+                              child: Padding(
+                                padding: const EdgeInsets.only(
+                                  left: 15,
+                                  top: 10,
+                                ),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  mainAxisAlignment: MainAxisAlignment.start,
+                                  children: [
+                                    Text_Widget(
+                                      text: "Customer Message",
+                                      fontSize: font10,
+                                      fontweight: wt600,
+                                      color: blue3F9D,
+                                    ),
+                                    TextField(
+                                      keyboardType: TextInputType.text,
+                                      controller: value.tempCustomerMessageController,
+                                      decoration: InputDecoration(
+                                        border: const OutlineInputBorder(
+                                          borderSide: BorderSide.none,
+                                        ),
+                                        // labelText: "Customer Message",
+                                        hintText: "Type here...",
+                                        contentPadding: EdgeInsets.zero,
+                                        hintStyle: TextStyle(
+                                          color: grey9B9B,
+                                          fontSize: font10,
+                                          fontWeight: wt400,
+                                        ),
+                                      ),
+                                      onChanged: (text){
+                        
+                                        value.notifyListeners();
+                                      },
+                                    ),
+                                    Row(
+                                      mainAxisAlignment: MainAxisAlignment.end,
+                                      children: [
+                                        Consumer<CustomerCareWebMainProvider>(
+                                            builder: (context1,provider,child) {
+                                            return InkWell(
+                                              onTap: () async {
+                                               await provider.fetchAgentsData('',context);
+                                                print("hereeeeeee "+customer);
+                                                provider.searchControllerForCallback.clear();
+                                                provider.clearSelectedAgentsList();
+                                                // value.addCustomerMessage();
+                        
+                        
+                                                markStorageDialog(context,customer);
+                        
+                                              },
+                                              child: Container(
+                                                // margin: const EdgeInsets.only(left: 420, top: 1),
+                                                // width: width / 17,
+                                                width:100,
+                                                height: height / 27,
+                                                decoration: BoxDecoration(
+                                                  border: Border.all(color: grey),
+                                                  borderRadius: BorderRadius.circular(20),
+                                                  // color: blue3F9D,
+                                                  color: Colors.white,
                                                 ),
-                                                const SizedBox(width: 10),
-                                                Column(
-                                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                                  mainAxisAlignment: MainAxisAlignment.center,
+                                                child: Center(
+                                                    child: Text_Widget(
+                                                      text: "Call Back",
+                                                      fontSize: font10,
+                                                      fontweight: wt500,
+                                                      // color: whiteFFFF,
+                                                      color: black0000,
+                                                    )),
+                                              ),
+                                            );
+                                          }
+                                        ),
+                                        SizedBox(width: 5,),
+                        
+                                        Consumer<CustomerCareWebMainProvider>(
+                                          builder: (context24,ccMainPro,child) {
+                                            return   value.tempCustomerMessageController.text.isNotEmpty?
+                                              InkWell(
+                                              onTap: () {
+                                                ccMainPro.addCustomerMessage(context);
+                                              },
+                                              child: Container(
+                                                // width: width / 17,
+                                                width:100,
+                                                height: height / 27,
+                                                decoration: BoxDecoration(
+                        
+                                                  borderRadius: BorderRadius.circular(20),
+                                                  color: blue3F9D,
+                                                  // color: Colors.greenAccent,
+                        
+                                                ),
+                                                child: Center(
+                                                    child: Text_Widget(
+                                                      text: "Save",
+                                                      fontSize: font10,
+                                                      fontweight: wt500,
+                                                      color: whiteFFFF,
+                                                    )),
+                                              ),
+                                            ):const SizedBox.shrink();
+                                          }
+                                        ),
+                                      ],
+                                    ),
+                        
+                        
+                                  ],
+                                ),
+                              ),
+                            ),
+                        
+                          // complete container good morning customer message phone order buttons
+                          sizedBoxHT25,
+                          Container(
+                            child: Column(
+                              children: [
+                                Consumer<CustomerCareWebMainProvider>(
+                                    builder: (context1, admin, child) {
+                                  return Row(
+                                    // mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                                    children: [
+                                      ///phoneOrder
+                                      InkWell(
+                                        onTap: () {
+                                          // admin. clearselectedProducts();
+                                          // admin. clearselectedProducts();
+                                          // admin.getAllProducts();
+                                          admin.fetchPhoneOrderJobRoles();
+                        
+                        
+                                          callNext(
+                        
+                                              PhoneOrderPage_CustomerCareWeb(region:value123.selectedCustomerRegion,
+                                                cusID: value123.selectedCustomerID,docID: "",isEdit: false, routeId: value123.selectedCustomerRouteId,),
+                                              context);
+                                        },
+                                        child: Container(
+                                          height: height / 14,
+                                          width: width / 5,
+                                          decoration: BoxDecoration(
+                                              color: whiteFFFF,
+                                              borderRadius:
+                                              BorderRadius.circular(30)),
+                                          child: Padding(
+                                            padding: const EdgeInsets.symmetric(
+                                                horizontal: 10),
+                                            child: Row(
+                                              mainAxisAlignment:
+                                              MainAxisAlignment.spaceBetween,
+                                              children: [
+                                                Row(
                                                   children: [
-                                                    Text_Widget(
-                                                      text: customer['CUSTOMER_NAME'] ?? '',
-                                                      fontSize: 10,
-                                                      fontweight: FontWeight.w400,
-                                                      color: carePro.selectedIndexForUserTabs == index ? Colors.white : Colors.black,
+                                                    CircleAvatar(
+                                                      radius: 18,
+                                                      backgroundColor:
+                                                      blue66FF.withAlpha(10),
+                                                      child: Center(
+                                                          child: Image.asset(
+                                                            "assets/phonorder.png",
+                                                            scale: 5.5,
+                                                          )),
+                        
+                                                      // Center(child: Image.asset("assets/icons/order.png",scale: 1,),),
                                                     ),
+                                                    sizedBoxWT10,
                                                     Text_Widget(
-                                                      text: (customer['CUSTOMER_PHONE'] ?? '').toString(), // Use the processed phone number
-                                                      fontSize: 8,
-                                                      fontweight: FontWeight.w500,
-                                                      color: carePro.selectedIndexForUserTabs == index ? Colors.white : Colors.black,
+                                                      text: "Phone Order",
+                                                      fontSize: font12,
+                                                      fontweight: wt400,
+                                                      color: black0000,
                                                     ),
                                                   ],
                                                 ),
+                                                const Icon(
+                                                  Icons.arrow_forward_ios,
+                                                  color: grey4F4F,
+                                                  size: 15,
+                                                )
                                               ],
                                             ),
                                           ),
                                         ),
                                       ),
-                                    );
-                                  }).toList(),
-                                ),
-                              );
-                            },
-                          ),
-                          sizedBoxHT25,
-                          Consumer<CustomerCareWebMainProvider>(
-                              builder: (context1,value1,child) {
-                              return Text_Widget(
-                                text: value1.getGreetingMessage(),
-                                fontSize: font10,
-                                fontweight: wt700,
-                                color: orange7100,
-                              );
-                            }
-                          ),
-                          Consumer<ActivityLogsProvider>(
-                              builder: (context2,value000,child) {
-                                return Text_Widget(
-                                text:
-                                    "Thank you for calling Riviere water, my name is ${value000.agentName} , How may I assist you?",
-                                fontSize: font12,
-                                fontweight: wt400,
-                                color: black1111,
-                              );
-                            }
-                          ),
-                          sizedBoxHT15,
-                          // customer message container start
-                          Container(
-                            // margin:  EdgeInsets.only(top: 5,left: 16,right: 16),
-                            height: height / 7,
-                            width: width / 2.35,
-                            decoration: BoxDecoration(
-                              color: whiteFFFF,
-                              // color: Colors.amber,
-                              borderRadius: BorderRadius.circular(14),
-                            ),
-                            child: Padding(
-                              padding: const EdgeInsets.only(
-                                left: 15,
-                                top: 10,
-                              ),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                mainAxisAlignment: MainAxisAlignment.start,
-                                children: [
-                                  Text_Widget(
-                                    text: "Customer Message",
-                                    fontSize: font10,
-                                    fontweight: wt600,
-                                    color: blue3F9D,
-                                  ),
-                                  TextField(
-                                    keyboardType: TextInputType.text,
-                                    controller: value.tempCustomerMessageController,
-                                    decoration: InputDecoration(
-                                      border: const OutlineInputBorder(
-                                        borderSide: BorderSide.none,
-                                      ),
-                                      // labelText: "Customer Message",
-                                      hintText: "Type here...",
-                                      contentPadding: EdgeInsets.zero,
-                                      hintStyle: TextStyle(
-                                        color: grey9B9B,
-                                        fontSize: font10,
-                                        fontWeight: wt400,
-                                      ),
-                                    ),
-                                    onChanged: (text){
-
-                                      value.notifyListeners();
-                                    },
-                                  ),
-                                  Row(
-                                    mainAxisAlignment: MainAxisAlignment.end,
-                                    children: [
-                                      Consumer<CustomerCareWebMainProvider>(
-                                          builder: (context1,provider,child) {
-                                          return InkWell(
-                                            onTap: () async {
-                                             await provider.fetchAgentsData('',context);
-                                              print("hereeeeeee "+customer);
-                                              provider.searchControllerForCallback.clear();
-                                              provider.clearSelectedAgentsList();
-                                              // value.addCustomerMessage();
-
-
-                                              markStorageDialog(context,customer);
-
+                                      sizedBoxWT25,
+                                      /****** remove sizedbox********/
+                                      ///raiseATicket
+                                      InkWell(
+                                        onTap: () {
+                                          value.clearRaisaTicketFormData();
+                                          value. selectedAgents.clear();
+                                          value. selectedAll = false;
+                                          showDialog(
+                                            context: context,
+                                            builder: (context) {
+                                              return RaiseATicketForCustomer(
+                                                cusId: value123.selectedCustomerID,
+                                              );
                                             },
-                                            child: Container(
-                                              // margin: const EdgeInsets.only(left: 420, top: 1),
-                                              // width: width / 17,
-                                              width:100,
-                                              height: height / 27,
-                                              decoration: BoxDecoration(
-                                                border: Border.all(color: grey),
-                                                borderRadius: BorderRadius.circular(20),
-                                                // color: blue3F9D,
-                                                color: Colors.white,
-                                              ),
-                                              child: Center(
-                                                  child: Text_Widget(
-                                                    text: "Call Back",
-                                                    fontSize: font10,
-                                                    fontweight: wt500,
-                                                    // color: whiteFFFF,
-                                                    color: black0000,
-                                                  )),
-                                            ),
                                           );
-                                        }
-                                      ),
-                                      SizedBox(width: 5,),
-
-                                      Consumer<CustomerCareWebMainProvider>(
-                                        builder: (context24,ccMainPro,child) {
-                                          return   value.tempCustomerMessageController.text.isNotEmpty?
-                                            InkWell(
-                                            onTap: () {
-                                              ccMainPro.addCustomerMessage(context);
-                                            },
-                                            child: Container(
-                                              // width: width / 17,
-                                              width:100,
-                                              height: height / 27,
-                                              decoration: BoxDecoration(
-
-                                                borderRadius: BorderRadius.circular(20),
-                                                color: blue3F9D,
-                                                // color: Colors.greenAccent,
-
-                                              ),
-                                              child: Center(
-                                                  child: Text_Widget(
-                                                    text: "Save",
-                                                    fontSize: font10,
-                                                    fontweight: wt500,
-                                                    color: whiteFFFF,
-                                                  )),
+                                        },
+                                        child: Container(
+                                          height: height / 14,
+                                          width: width / 5,
+                                          decoration: BoxDecoration(
+                                              color: whiteFFFF,
+                                              borderRadius:
+                                              BorderRadius.circular(30)),
+                                          child: Padding(
+                                            padding: const EdgeInsets.symmetric(
+                                                horizontal: 10),
+                                            child: Row(
+                                              mainAxisAlignment:
+                                              MainAxisAlignment.spaceBetween,
+                                              children: [
+                                                Row(
+                                                  children: [
+                                                    CircleAvatar(
+                                                      radius: 18,
+                                                      backgroundColor:
+                                                      orange8000.withAlpha(10),
+                                                      child: Center(
+                                                        child: Image.asset(
+                                                          "assets/icons/raise_a_ticket.png",
+                                                          scale: 5,
+                                                        ),
+                                                      ),
+                                                    ),
+                                                    sizedBoxWT10,
+                                                    Text_Widget(
+                                                      text: "Raise a Ticket",
+                                                      fontSize: font12,
+                                                      fontweight: wt400,
+                                                      color: black0000,
+                                                    ),
+                                                  ],
+                                                ),
+                                                const Icon(
+                                                  Icons.arrow_forward_ios,
+                                                  color: grey4F4F,
+                                                  size: 15,
+                                                )
+                                              ],
                                             ),
-                                          ):const SizedBox.shrink();
-                                        }
+                                          ),
+                                        ),
                                       ),
+                        
                                     ],
-                                  ),
-
-
-                                ],
-                              ),
-                            ),
-                          ),
-
-                        // complete container good morning customer message phone order buttons
-                        sizedBoxHT25,
-                        Container(
-                          child: Column(
-                            children: [
-                              Consumer<CustomerCareWebMainProvider>(
-                                  builder: (context1, admin, child) {
-                                return Row(
-                                  // mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                                  );
+                                }),
+                                sizedBoxHT20,
+                                //2nd row
+                                Row(
                                   children: [
-                                    ///phoneOrder
+                        
+                                    ///serviceRequest
                                     InkWell(
                                       onTap: () {
-                                        // admin. clearselectedProducts();
-                                        // admin. clearselectedProducts();
-                                        // admin.getAllProducts();
-                                        admin.fetchPhoneOrderJobRoles();
-
-
-                                        callNext(
-
-                                            PhoneOrderPage_CustomerCareWeb(region:value123.selectedCustomerRegion,
-                                              cusID: value123.selectedCustomerID,docID: "",isEdit: false, routeId: value123.selectedCustomerRouteId,),
-                                            context);
+                                        value.setSelectedIndex();
+                                        value.cleardata();
+                                        showDialog(
+                                          context: context,
+                                          builder: (BuildContext context) {
+                        
+                                            return ServiceRequestForCustomerCare(
+                                              cusID: value123.selectedCustomerID, requestId: '',
+                                            );
+                                          },
+                                        );
                                       },
                                       child: Container(
                                         height: height / 14,
@@ -337,18 +472,158 @@ class ExistingCustomer_Details extends StatelessWidget {
                                                   CircleAvatar(
                                                     radius: 18,
                                                     backgroundColor:
-                                                    blue66FF.withAlpha(10),
+                                                    pink1fF9F.withAlpha(10),
                                                     child: Center(
-                                                        child: Image.asset(
-                                                          "assets/phonorder.png",
-                                                          scale: 5.5,
-                                                        )),
-
+                                                      child: Image.asset(
+                                                        "assets/icons/power-service.png",
+                                                        scale: 5,
+                                                      ),
+                                                    ),
+                                                  ),
+                                                  sizedBoxWT10,
+                                                  Text_Widget(
+                                                    text: "Service Request",
+                                                    fontSize: font12,
+                                                    fontweight: wt400,
+                                                    color: black0000,
+                                                  ),
+                                                ],
+                                              ),
+                                              const Icon(
+                                                Icons.arrow_forward_ios,
+                                                color: grey4F4F,
+                                                size: 15,
+                                              )
+                                            ],
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                    /****** remove sizedbox********/
+                        
+                                    sizedBoxWT25,
+                                    ///markVacation
+                                    InkWell(
+                                      onTap: () {
+                                        print("222222");
+                        
+                                        showDialog(
+                                          context: context,
+                                          builder: (context) {
+                                            return MarkVacation_showDialog(
+                                              customer:  value123.selectedCustomerID,
+                                            );
+                                          },
+                                        );
+                                      },
+                                      child: Container(
+                                        height: height / 14,
+                                        width: width / 5,
+                                        decoration: BoxDecoration(
+                                            color: whiteFFFF,
+                                            borderRadius:
+                                            BorderRadius.circular(30)),
+                                        child: Padding(
+                                          padding: const EdgeInsets.symmetric(
+                                              horizontal: 10),
+                                          child: Row(
+                                            mainAxisAlignment:
+                                            MainAxisAlignment.spaceBetween,
+                                            children: [
+                                              Row(
+                                                children: [
+                                                  CircleAvatar(
+                                                    radius: 18,
+                                                    backgroundColor:
+                                                    yellowD300.withAlpha(10),
+                                                    child: Center(
+                                                      child: Image.asset(
+                                                        "assets/icons/markVacation_Img.png",
+                                                        scale: 2.5,
+                                                      ),
+                                                    ),
+                                                    // Center(child: Icon(Icons.local_dining,color: blue66FF,size: 20,)),
+                        
                                                     // Center(child: Image.asset("assets/icons/order.png",scale: 1,),),
                                                   ),
                                                   sizedBoxWT10,
                                                   Text_Widget(
-                                                    text: "Phone Order",
+                                                    text: "Mark Vacation",
+                                                    fontSize: font12,
+                                                    fontweight: wt400,
+                                                    color: black0000,
+                                                  ),
+                                                ],
+                                              ),
+                                              const Icon(
+                                                Icons.arrow_forward_ios,
+                                                color: grey4F4F,
+                                                size: 15,
+                                              )
+                                            ],
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                        
+                                  ],
+                                ),
+                                //3rd Row
+                        
+                                sizedBoxHT20,
+                                Row(
+                                  children: [
+                                    /****** remove sizedbox********/
+                                    ///shiftLocation
+                                    InkWell(
+                                      onTap: () {
+                                        value. selectedAgents.clear();
+                                        value. selectedAll = false;
+                                        value.fetchDSRbottle(customer);
+                        
+                                        showDialog(
+                                          context: context,
+                                          barrierDismissible: false,
+                                          builder: (context) {
+                                            return ShiftCustomer_showDialogue(
+                                              region:value123.selectedCustomerRegion,cusID: value123.selectedCustomerID,                                            );
+                                          },
+                                        );
+                        
+                                      },
+                                      child: Container(
+                                        height: height / 14,
+                                        width: width / 5,
+                                        decoration: BoxDecoration(
+                                            color: whiteFFFF,
+                                            borderRadius:
+                                            BorderRadius.circular(30)),
+                                        child: Padding(
+                                          padding: const EdgeInsets.symmetric(
+                                              horizontal: 10),
+                                          child: Row(
+                                            mainAxisAlignment:
+                                            MainAxisAlignment.spaceBetween,
+                                            children: [
+                                              Row(
+                                                children: [
+                                                  CircleAvatar(
+                                                    radius: 18,
+                                                    backgroundColor:
+                                                    blueC6E1.withAlpha(10),
+                                                    child: Center(
+                                                      child: Image.asset(
+                                                        "assets/icons/shiftCustomer_Icon.png",
+                                                        scale: 2.5,
+                                                      ),
+                                                    ),
+                                                    // Center(child: Icon(Icons.local_dining,color: blue66FF,size: 20,)),
+                        
+                                                    // Center(child: Image.asset("assets/icons/order.png",scale: 1,),),
+                                                  ),
+                                                  sizedBoxWT10,
+                                                  Text_Widget(
+                                                    text: "Shift Location",
                                                     fontSize: font12,
                                                     fontweight: wt400,
                                                     color: black0000,
@@ -366,17 +641,16 @@ class ExistingCustomer_Details extends StatelessWidget {
                                       ),
                                     ),
                                     sizedBoxWT25,
-                                    /****** remove sizedbox********/
-                                    ///raiseATicket
+                                    ///otherCall
                                     InkWell(
                                       onTap: () {
-                                        value.clearRaisaTicketFormData();
                                         value. selectedAgents.clear();
                                         value. selectedAll = false;
+                        
                                         showDialog(
                                           context: context,
                                           builder: (context) {
-                                            return RaiseATicketForCustomer(
+                                            return OtherCallForCustomerCare(
                                               cusId: value123.selectedCustomerID,
                                             );
                                           },
@@ -401,17 +675,17 @@ class ExistingCustomer_Details extends StatelessWidget {
                                                   CircleAvatar(
                                                     radius: 18,
                                                     backgroundColor:
-                                                    orange8000.withAlpha(10),
-                                                    child: Center(
-                                                      child: Image.asset(
-                                                        "assets/icons/raise_a_ticket.png",
-                                                        scale: 5,
-                                                      ),
-                                                    ),
+                                                    grey7070.withAlpha(8),
+                                                    child: const Center(
+                                                        child: Icon(
+                                                          Icons.more_horiz,
+                                                          color: black0000,
+                                                          size: 20,
+                                                        )),
                                                   ),
                                                   sizedBoxWT10,
                                                   Text_Widget(
-                                                    text: "Raise a Ticket",
+                                                    text: "Other Call",
                                                     fontSize: font12,
                                                     fontweight: wt400,
                                                     color: black0000,
@@ -428,29 +702,80 @@ class ExistingCustomer_Details extends StatelessWidget {
                                         ),
                                       ),
                                     ),
-
+                        
+                        
                                   ],
-                                );
-                              }),
-                              sizedBoxHT20,
-                              //2nd row
-                              Row(
-                                children: [
-
-                                  ///serviceRequest
+                                ),
+                                sizedBoxHT20,
+                                //4th Row
+                                Row(children: [
+                                  InkWell(
+                                    onTap: () {
+                                      showDialog(
+                                        context: context,
+                                        builder: (context) {
+                                          return  SplitAccountScreen();
+                                        },
+                                      );
+                                    },
+                                    child: Container(
+                                      height: height / 14,
+                                      width: width / 5,
+                                      decoration: BoxDecoration(
+                                          color: whiteFFFF,
+                                          borderRadius:
+                                          BorderRadius.circular(30)),
+                                      child: Padding(
+                                        padding: const EdgeInsets.symmetric(
+                                            horizontal: 10),
+                                        child: Row(
+                                          mainAxisAlignment:
+                                          MainAxisAlignment.spaceBetween,
+                                          children: [
+                                            Row(
+                                              children: [
+                                                CircleAvatar(
+                                                  radius: 18,
+                                                  backgroundColor:
+                                                  blue0DED.withAlpha(8),
+                                                  child: Center(
+                                                      child: Image.asset(
+                                                        "assets/icons/splitAc.png",
+                                                        scale: 5.5,
+                                                      )),
+                        
+                                                  // Center(child: Image.asset("assets/icons/order.png",scale: 1,),),
+                                                ),
+                                                sizedBoxWT10,
+                                                Text_Widget(
+                                                  text: "Split Account",
+                                                  fontSize: font12,
+                                                  fontweight: wt400,
+                                                  color: black0000,
+                                                ),
+                                              ],
+                                            ),
+                                            const Icon(
+                                              Icons.arrow_forward_ios,
+                                              color: grey4F4F,
+                                              size: 15,
+                                            )
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                  sizedBoxWT25,
+                                  ///newConnection
                                   InkWell(
                                     onTap: () {
                                       value.setSelectedIndex();
                                       value.cleardata();
-                                      showDialog(
-                                        context: context,
-                                        builder: (BuildContext context) {
-
-                                          return ServiceRequestForCustomerCare(
-                                            cusID: value123.selectedCustomerID, requestId: '',
-                                          );
-                                        },
-                                      );
+                                      value.fetchRoutes(context,value.regionList.first.regionName);
+                                      value. fetchFiveGallonBottlePrice(value.regionList.first.regionName);
+                                      value. fetchBottlePriceCalculation("0");
+                                      callNext(
+                                          const NewConnectionScreen(), context);
                                     },
                                     child: Container(
                                       height: height / 14,
@@ -474,14 +799,14 @@ class ExistingCustomer_Details extends StatelessWidget {
                                                   pink1fF9F.withAlpha(10),
                                                   child: Center(
                                                     child: Image.asset(
-                                                      "assets/icons/power-service.png",
+                                                      "assets/icons/NewConnection.png",
                                                       scale: 5,
                                                     ),
                                                   ),
                                                 ),
                                                 sizedBoxWT10,
                                                 Text_Widget(
-                                                  text: "Service Request",
+                                                  text: "New Connection",
                                                   fontSize: font12,
                                                   fontweight: wt400,
                                                   color: black0000,
@@ -498,370 +823,48 @@ class ExistingCustomer_Details extends StatelessWidget {
                                       ),
                                     ),
                                   ),
-                                  /****** remove sizedbox********/
-
-                                  sizedBoxWT25,
-                                  ///markVacation
-                                  InkWell(
-                                    onTap: () {
-                                      print("222222");
-
-                                      showDialog(
-                                        context: context,
-                                        builder: (context) {
-                                          return MarkVacation_showDialog(
-                                            customer:  value123.selectedCustomerID,
-                                          );
-                                        },
-                                      );
-                                    },
-                                    child: Container(
-                                      height: height / 14,
-                                      width: width / 5,
-                                      decoration: BoxDecoration(
-                                          color: whiteFFFF,
-                                          borderRadius:
-                                          BorderRadius.circular(30)),
-                                      child: Padding(
-                                        padding: const EdgeInsets.symmetric(
-                                            horizontal: 10),
-                                        child: Row(
-                                          mainAxisAlignment:
-                                          MainAxisAlignment.spaceBetween,
-                                          children: [
-                                            Row(
-                                              children: [
-                                                CircleAvatar(
-                                                  radius: 18,
-                                                  backgroundColor:
-                                                  yellowD300.withAlpha(10),
-                                                  child: Center(
-                                                    child: Image.asset(
-                                                      "assets/icons/markVacation_Img.png",
-                                                      scale: 2.5,
-                                                    ),
-                                                  ),
-                                                  // Center(child: Icon(Icons.local_dining,color: blue66FF,size: 20,)),
-
-                                                  // Center(child: Image.asset("assets/icons/order.png",scale: 1,),),
-                                                ),
-                                                sizedBoxWT10,
-                                                Text_Widget(
-                                                  text: "Mark Vacation",
-                                                  fontSize: font12,
-                                                  fontweight: wt400,
-                                                  color: black0000,
-                                                ),
-                                              ],
-                                            ),
-                                            const Icon(
-                                              Icons.arrow_forward_ios,
-                                              color: grey4F4F,
-                                              size: 15,
-                                            )
-                                          ],
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-
-                                ],
-                              ),
-                              //3rd Row
-
-                              sizedBoxHT20,
-                              Row(
-                                children: [
-                                  /****** remove sizedbox********/
-                                  ///shiftLocation
-                                  InkWell(
-                                    onTap: () {
-                                      value. selectedAgents.clear();
-                                      value. selectedAll = false;
-                                      value.fetchDSRbottle(customer);
-
-                                      showDialog(
-                                        context: context,
-                                        builder: (context) {
-                                          return ShiftCustomer_showDialogue(
-                                            region:value123.selectedCustomerRegion,cusID: value123.selectedCustomerID,                                            );
-                                        },
-                                      );
-
-                                    },
-                                    child: Container(
-                                      height: height / 14,
-                                      width: width / 5,
-                                      decoration: BoxDecoration(
-                                          color: whiteFFFF,
-                                          borderRadius:
-                                          BorderRadius.circular(30)),
-                                      child: Padding(
-                                        padding: const EdgeInsets.symmetric(
-                                            horizontal: 10),
-                                        child: Row(
-                                          mainAxisAlignment:
-                                          MainAxisAlignment.spaceBetween,
-                                          children: [
-                                            Row(
-                                              children: [
-                                                CircleAvatar(
-                                                  radius: 18,
-                                                  backgroundColor:
-                                                  blueC6E1.withAlpha(10),
-                                                  child: Center(
-                                                    child: Image.asset(
-                                                      "assets/icons/shiftCustomer_Icon.png",
-                                                      scale: 2.5,
-                                                    ),
-                                                  ),
-                                                  // Center(child: Icon(Icons.local_dining,color: blue66FF,size: 20,)),
-
-                                                  // Center(child: Image.asset("assets/icons/order.png",scale: 1,),),
-                                                ),
-                                                sizedBoxWT10,
-                                                Text_Widget(
-                                                  text: "Shift Location",
-                                                  fontSize: font12,
-                                                  fontweight: wt400,
-                                                  color: black0000,
-                                                ),
-                                              ],
-                                            ),
-                                            const Icon(
-                                              Icons.arrow_forward_ios,
-                                              color: grey4F4F,
-                                              size: 15,
-                                            )
-                                          ],
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                  sizedBoxWT25,
-                                  ///otherCall
-                                  InkWell(
-                                    onTap: () {
-                                      value. selectedAgents.clear();
-                                      value. selectedAll = false;
-
-                                      showDialog(
-                                        context: context,
-                                        builder: (context) {
-                                          return OtherCallForCustomerCare(
-                                            cusId: value123.selectedCustomerID,
-                                          );
-                                        },
-                                      );
-                                    },
-                                    child: Container(
-                                      height: height / 14,
-                                      width: width / 5,
-                                      decoration: BoxDecoration(
-                                          color: whiteFFFF,
-                                          borderRadius:
-                                          BorderRadius.circular(30)),
-                                      child: Padding(
-                                        padding: const EdgeInsets.symmetric(
-                                            horizontal: 10),
-                                        child: Row(
-                                          mainAxisAlignment:
-                                          MainAxisAlignment.spaceBetween,
-                                          children: [
-                                            Row(
-                                              children: [
-                                                CircleAvatar(
-                                                  radius: 18,
-                                                  backgroundColor:
-                                                  grey7070.withAlpha(8),
-                                                  child: const Center(
-                                                      child: Icon(
-                                                        Icons.more_horiz,
-                                                        color: black0000,
-                                                        size: 20,
-                                                      )),
-                                                ),
-                                                sizedBoxWT10,
-                                                Text_Widget(
-                                                  text: "Other Call",
-                                                  fontSize: font12,
-                                                  fontweight: wt400,
-                                                  color: black0000,
-                                                ),
-                                              ],
-                                            ),
-                                            const Icon(
-                                              Icons.arrow_forward_ios,
-                                              color: grey4F4F,
-                                              size: 15,
-                                            )
-                                          ],
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-
-
-                                ],
-                              ),
-                              sizedBoxHT20,
-                              //4th Row
-                              Row(children: [
-                                InkWell(
-                                  onTap: () {
-                                    showDialog(
-                                      context: context,
-                                      builder: (context) {
-                                        return  SplitAccountScreen();
-                                      },
-                                    );
-                                  },
-                                  child: Container(
-                                    height: height / 14,
-                                    width: width / 5,
-                                    decoration: BoxDecoration(
-                                        color: whiteFFFF,
-                                        borderRadius:
-                                        BorderRadius.circular(30)),
-                                    child: Padding(
-                                      padding: const EdgeInsets.symmetric(
-                                          horizontal: 10),
-                                      child: Row(
-                                        mainAxisAlignment:
-                                        MainAxisAlignment.spaceBetween,
-                                        children: [
-                                          Row(
-                                            children: [
-                                              CircleAvatar(
-                                                radius: 18,
-                                                backgroundColor:
-                                                blue0DED.withAlpha(8),
-                                                child: Center(
-                                                    child: Image.asset(
-                                                      "assets/icons/splitAc.png",
-                                                      scale: 5.5,
-                                                    )),
-
-                                                // Center(child: Image.asset("assets/icons/order.png",scale: 1,),),
-                                              ),
-                                              sizedBoxWT10,
-                                              Text_Widget(
-                                                text: "Split Account",
-                                                fontSize: font12,
-                                                fontweight: wt400,
-                                                color: black0000,
-                                              ),
-                                            ],
-                                          ),
-                                          const Icon(
-                                            Icons.arrow_forward_ios,
-                                            color: grey4F4F,
-                                            size: 15,
-                                          )
-                                        ],
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                                sizedBoxWT25,
-                                ///newConnection
-                                InkWell(
-                                  onTap: () {
-                                    value.setSelectedIndex();
-                                    value.cleardata();
-                                    value.fetchRoutes(context,value.regionList.first.regionName);
-                                    value. fetchFiveGallonBottlePrice(value.regionList.first.regionName);
-                                    value. fetchBottlePriceCalculation("0");
-                                    callNext(
-                                        const NewConnectionScreen(), context);
-                                  },
-                                  child: Container(
-                                    height: height / 14,
-                                    width: width / 5,
-                                    decoration: BoxDecoration(
-                                        color: whiteFFFF,
-                                        borderRadius:
-                                        BorderRadius.circular(30)),
-                                    child: Padding(
-                                      padding: const EdgeInsets.symmetric(
-                                          horizontal: 10),
-                                      child: Row(
-                                        mainAxisAlignment:
-                                        MainAxisAlignment.spaceBetween,
-                                        children: [
-                                          Row(
-                                            children: [
-                                              CircleAvatar(
-                                                radius: 18,
-                                                backgroundColor:
-                                                pink1fF9F.withAlpha(10),
-                                                child: Center(
-                                                  child: Image.asset(
-                                                    "assets/icons/NewConnection.png",
-                                                    scale: 5,
-                                                  ),
-                                                ),
-                                              ),
-                                              sizedBoxWT10,
-                                              Text_Widget(
-                                                text: "New Connection",
-                                                fontSize: font12,
-                                                fontweight: wt400,
-                                                color: black0000,
-                                              ),
-                                            ],
-                                          ),
-                                          const Icon(
-                                            Icons.arrow_forward_ios,
-                                            color: grey4F4F,
-                                            size: 15,
-                                          )
-                                        ],
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ])
-                            ],
+                                ])
+                              ],
+                            ),
                           ),
-                        ),
-
+                        
+                          sizedBoxHT25,
+                          //Activity Logs
+                           const ActivityLogs_Widget(),
+                          sizedBoxHT25,
+                          //Consumption History
+                          const ConsumptionHistory_Widget(),
+                          sizedBoxHT25,
+                          //Service Agreements
+                          ServiceAgreementWidget(customerId: customer),
+                          sizedBoxHT25,
+                          //Credit History
+                          // const CreditHistory_Widget(),
+                          // sizedBoxHT120,
+                        ],
+                      ),
+                    ),
+                        
+                    // 2nd column
+                    // next column start product details
+                    // sizedBoxWT80,
+                    sizedBoxWT25,
+                    Column(
+                      children: [
+                        sizedBoxHT20,
+                         ProductStatus_widget(custId: customer,),
                         sizedBoxHT25,
-                        //Activity Logs
-                         const ActivityLogs_Widget(),
-                        sizedBoxHT25,
-                        //Consumption History
-                        const ConsumptionHistory_Widget(),
-                        sizedBoxHT25,
-                        //Service Agreements
-                        ServiceAgreementWidget(customerId: customer),
-                        sizedBoxHT25,
-                        //Credit History
-                        // const CreditHistory_Widget(),
-                        // sizedBoxHT120,
+                        // information
+                        const ThreeDropDown_Containers()
                       ],
                     ),
-                  ),
-
-                  // 2nd column
-                  // next column start product details
-                  // sizedBoxWT80,
-                  sizedBoxWT25,
-                  Column(
-                    children: [
-                      sizedBoxHT20,
-                       ProductStatus_widget(custId: customer,),
-                      sizedBoxHT25,
-                      // information
-                      const ThreeDropDown_Containers()
-                    ],
-                  ),
-                ],
+                  ],
+                              ),
+                ),
               ),
-            ],
-          );
-        }),
-      ),
+          ],
+        );
+      }),
     );
   }
 }

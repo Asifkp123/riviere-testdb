@@ -31,6 +31,7 @@ import '../../SalesManager/modalClass/coupenModel.dart';
 import '../../Store Operator/modals/staffDetails.dart';
 import '../Widgets/Container/resultContainer.dart';
 import '../Widgets/showDialogs/MarkVacation_showDialog.dart';
+import '../Widgets/showDialogs/SplitAccount_showDialogue.dart';
 import '../modalClass/Ticket.dart';
 import '../modalClass/activityModel.dart';
 import '../modalClass/customerSearch.dart';
@@ -73,7 +74,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   TextEditingController tempCustomerMessageController = TextEditingController();
 
 
+  final CustomerFormData customerFormData = CustomerFormData();
 
+  FocusNode get routeFocus => customerFormData.routeFocus;
 
 
   List<Map<String, dynamic>>    customers = [];
@@ -5429,6 +5432,8 @@ print("key   $key");
       }
 
       if(selectedComplaintType != null && selectedComplaintType != "Complaint"){
+        print(selectedComplaintType.value?.id!);
+        print("selectedComplaintType.value?.id!");
         baseQuery = baseQuery.where("MAIN_ISSUE_ID", isEqualTo: selectedComplaintType.value?.id!);
       }
 

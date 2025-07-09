@@ -45,7 +45,7 @@ class RouteSelector extends StatelessWidget {
               dropdownHeight: 250,
               // focusNode: customerFormData.routeFocus,
               // nextFocusNode: customerFormData.locationFocus,
-              autofocus: true,
+              autofocus: false,
 
               titleStyle: TextStyle(fontSize: font10,
                 fontWeight:wt400 ,

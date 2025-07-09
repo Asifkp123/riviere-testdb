@@ -9,13 +9,7 @@ import '../Controllers/activityLogsProvider.dart';
 import '../Controllers/pendingTasksProvider.dart';
 import '../views/ExistingCustomer_Details.dart';
 
-// Replace with actual imports for your providers and widgets
-// import 'path_to_your_providers/customer_care_web_main_provider.dart';
-// import 'path_to_your_providers/pending_tasks_provider.dart';
-// import 'path_to_your_providers/activity_logs_provider.dart';
-// import 'path_to_your_widgets/text_widget.dart';
-// import 'path_to_your_widgets/existing_customer_details.dart';
-// import 'path_to_your_navigation/call_next.dart';
+
 
 class SearchCustomerWidget extends StatefulWidget {
   const SearchCustomerWidget({Key? key}) : super(key: key);
@@ -34,15 +28,22 @@ class _SearchCustomerWidgetState extends State<SearchCustomerWidget> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _focusNode.requestFocus();
     });
-    // Optional: Re-request focus if lost
     _focusNode.addListener(() {
       if (!_focusNode.hasFocus) {
-        print("TextFormField lost focus, requesting focus again");
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          _focusNode.requestFocus();
-        });
+        print("TextFormField lost focus");
+
+        // Check if this widget is still the current active route
+        if (ModalRoute.of(context)?.isCurrent ?? false) {
+          print("Still on SearchCustomerWidget page, requesting focus again");
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            _focusNode.requestFocus();
+          });
+        } else {
+          print("Not on this page anymore, skipping focus request");
+        }
       }
     });
+
   }
 
   @override
