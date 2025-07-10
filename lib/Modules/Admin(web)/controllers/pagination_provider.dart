@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'dart:math' as math;
+import '../../Customer Care (Web)/modalClass/activityModel.dart';
 import '../../Sales Executive/models/EnquiryModel.dart';
 import '../models/adminModels.dart';
 import '../models/phoneOrderModel.dart';
@@ -114,6 +115,20 @@ class PaginationProvider extends ChangeNotifier {
 
     final endIndex = math.min(startIndex + _itemsPerPage, customers.length);
     return customers.sublist(startIndex, endIndex);
+  }
+  List<ActivityModel> getPaginatedPendingtasks(List<ActivityModel> pendingreq) {
+    print('getPaginatedPendingtasks: Current Page: $_currentPage, Items per Page: $_itemsPerPage, Enquiries Length: ${pendingreq.length}');
+    if (pendingreq.isEmpty) {
+      return [];
+    }
+    final startIndex = (_currentPage - 1) * _itemsPerPage;
+    if (startIndex >= pendingreq.length) {
+      print('startIndex ($startIndex) exceeds enquiries length, returning empty list');
+      return   pendingreq.take(_itemsPerPage).toList();
+    }
+    final endIndex = math.min(startIndex + _itemsPerPage, pendingreq.length);
+    print('Slicing from startIndex: $startIndex to endIndex: $endIndex');
+    return pendingreq.sublist(startIndex, endIndex);
   }
   List<FOCCModelAdmin> getPaginatedPendingFOC(List<FOCCModelAdmin> focrequests) {
     print('getPaginatedEnquiries: Current Page: $_currentPage, Items per Page: $_itemsPerPage, Enquiries Length: ${focrequests.length}');

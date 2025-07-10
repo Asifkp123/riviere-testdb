@@ -807,6 +807,12 @@ class MainProvider with ChangeNotifier {
       notifyListeners();
     }
   }
+  void setPage(int page) {
+    if (page >= 1 && page <= totalPages) {
+      currentPage = page;
+      notifyListeners();
+    }
+  }
 
   ///----------- customer care manager(web)----------
   /// drop down
