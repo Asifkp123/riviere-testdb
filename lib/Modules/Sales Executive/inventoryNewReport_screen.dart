@@ -403,11 +403,12 @@ class InventoryScreenNew extends StatelessWidget {
                               child: InkWell(
                                 onTap: () {
                                   filterProvider.setSelectedFilter(filter);
-                                  // filterProvider.fetchStockTransferReport(
-                                  //     regionId,userId,
-                                  //     filterProvider.stockTransferFromDateTime!,
-                                  //     filterProvider.stockTransferToDateTime!,
-                                  //     filterProvider.selectedProduct);
+                                  filterProvider.fetchStockTransferReport(
+                                      regionId,userId,
+                                      filterProvider.stockTransferFromDateTime!,
+                                      filterProvider.stockTransferToDateTime!,
+                                      filterProvider.selectedProduct
+                                      );
                                 },
                                 child: Center(
                                   child: Text(
@@ -438,6 +439,13 @@ class InventoryScreenNew extends StatelessWidget {
                             child: InkWell(
                               onTap: () {
                                 filterProvider.setSelectedFilter(filter);
+                                filterProvider.fetchStockTransferReport(
+                                    regionId,userId,
+                                    filterProvider.stockTransferFromDateTime!,
+                                    filterProvider.stockTransferToDateTime!,
+                                    filterProvider.selectedProduct
+                                );
+
                               },
                               child: Center(
                                 child: Text(
@@ -487,7 +495,7 @@ class InventoryScreenNew extends StatelessWidget {
                               value: routeNumber,
                               child: Text(
                                 routeNumber,
-                                style: TextStyle(
+                                style: const TextStyle(
                                   fontSize: 14,
                                   fontWeight: FontWeight.w500,
                                   fontFamily: "Poppins",
@@ -545,7 +553,9 @@ class InventoryScreenNew extends StatelessWidget {
                                       color: Colors.white,
                                       onSelected: (AllProductDetailsModel product) {
                                         print("Selected product 12333 : ${product.productName}");
+                                        salesExPro.selectedRouteInStockTransfer="";
                                         salesExPro.updateProductSelection(product, userId, regionId);
+                                        salesExPro.notifyListeners();
                                       },
                                       itemBuilder: (BuildContext context) {
                                         return salesExPro.allProductDetailsList.map((AllProductDetailsModel product) {

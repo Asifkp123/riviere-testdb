@@ -8833,7 +8833,7 @@ notifyListeners();
       // If product is selected
       if (selectedProduct != null) {
         if (selectedProduct.productName == 'Filled Five Gallon Bottle') {
-          if (selectedFilter == "Route") {
+          if (selectedFilter=="Route") {
             queries.addAll([
               baseQuery
                   .where('TRANSFER_TO_EXECUTIVE_ID', isEqualTo: userId)
@@ -8844,7 +8844,8 @@ notifyListeners();
                   .where('TRANSFER_TO', isEqualTo: 'Route')
                   .where('FILLED_FIVE_GALLON_BOTTLE', isGreaterThan: 0),
             ]);
-          } else {
+          }
+          else if(selectedFilter=="All"){
             queries.addAll([
               baseQuery
                   .where('TRANSFER_TO_EXECUTIVE_ID', isEqualTo: userId)
@@ -8855,7 +8856,20 @@ notifyListeners();
                   .where('FILLED_FIVE_GALLON_BOTTLE', isGreaterThan: 0),
             ]);
           }
-        } else if (selectedProduct.productName == 'Empty Five Gallon Bottle') {
+          else {
+            queries.addAll([
+              baseQuery
+                  .where('TRANSFER_TO_EXECUTIVE_ID', isEqualTo: userId)
+                  .where('FILLED_FIVE_GALLON_BOTTLE', isGreaterThan: 0)
+                  .where('ADDED_BY_TYPE', whereIn: addedTypeList),
+              baseQuery
+                  .where('ADDED_BY', isEqualTo: userId)
+                .where('ADDED_BY_TYPE', whereIn: addedTypeList)
+                  .where('FILLED_FIVE_GALLON_BOTTLE', isGreaterThan: 0),
+            ]);
+          }
+        }
+        else if (selectedProduct.productName == 'Empty Five Gallon Bottle') {
           if (selectedFilter == "Route") {
             queries.addAll([
               baseQuery
@@ -8867,7 +8881,8 @@ notifyListeners();
                   .where('TRANSFER_TO', isEqualTo: 'Route')
                   .where('EMPTY_FIVE_GALLON_BOTTLE', isGreaterThan: 0),
             ]);
-          } else {
+          }
+          else if(selectedFilter=="All") {
             queries.addAll([
               baseQuery
                   .where('TRANSFER_TO_EXECUTIVE_ID', isEqualTo: userId)
@@ -8878,16 +8893,51 @@ notifyListeners();
                   .where('EMPTY_FIVE_GALLON_BOTTLE', isGreaterThan: 0),
             ]);
           }
-        } else {
-          // OTHER_PRODUCTS case (requires manual filtering)
-          queries.addAll([
-            baseQuery
-                .where('TRANSFER_TO_EXECUTIVE_ID', isEqualTo: userId)
-                .where('ADDED_BY_TYPE', whereIn: addedTypeList),
-            baseQuery
-                .where('ADDED_BY', isEqualTo: userId)
-                .where('TRANSFER_TO', isEqualTo: selectedFilter == "Route" ? 'Route' : null),
-          ]);
+          else {
+            queries.addAll([
+              baseQuery
+                  .where('TRANSFER_TO_EXECUTIVE_ID', isEqualTo: userId)
+                  .where('EMPTY_FIVE_GALLON_BOTTLE', isGreaterThan: 0)
+                  .where('ADDED_BY_TYPE', whereIn: addedTypeList),
+              baseQuery
+                  .where('ADDED_BY', isEqualTo: userId)
+                  .where('EMPTY_FIVE_GALLON_BOTTLE', isGreaterThan: 0),
+            ]);
+          }
+        }
+        else {
+          if (selectedFilter == "Route") {
+            queries.addAll([
+              baseQuery
+                  .where('TRANSFER_TO_EXECUTIVE_ID', isEqualTo: userId)
+                  .where('ADDED_BY_TYPE', whereIn: addedTypeList),
+              baseQuery
+                  .where('ADDED_BY', isEqualTo: userId)
+                  .where('ADDED_BY_TYPE', whereIn: addedTypeList)
+                  .where('TRANSFER_TO', isEqualTo:'Route'),
+            ]);
+          }
+          else if(selectedFilter=="All"){
+            queries.addAll([
+              baseQuery
+                  .where('TRANSFER_TO_EXECUTIVE_ID', isEqualTo: userId)
+                  .where('ADDED_BY_TYPE', whereIn: addedTypeList),
+              baseQuery
+                  .where('ADDED_BY', isEqualTo: userId)
+            ]);
+          }
+          else{
+            queries.addAll([
+              baseQuery
+                  .where('TRANSFER_TO_EXECUTIVE_ID', isEqualTo: userId)
+                  .where('ADDED_BY_TYPE', whereIn: addedTypeList),
+              baseQuery
+                  .where('ADDED_BY', isEqualTo: userId)
+                  .where('ADDED_BY_TYPE', whereIn: addedTypeList)
+
+            ]);
+          }
+
         }
       } else {
         // If no product selected
@@ -9116,21 +9166,21 @@ fetchProductDistributionReport(String userId,DateTime startDate,DateTime endDate
     selectedRouteInStockTransfer="";
     selectedFilter = filter;
 
-    switch (filter) {
-      case "All":
-        filterTransfersReportList = transfersReportList;
-        break;
-      case "Route":
-        filterTransfersReportList =
-            transfersReportList.where((e) => e.addedByType == "Driver"||e.transferTo=="Route").toList();
-        break;
-      case "Warehouse":
-        filterTransfersReportList =
-            transfersReportList.where((e) => e.addedByType == "Store Manager"||e.addedByType=="Store Operator").toList();
-        break;
-      default:
-        filterTransfersReportList = transfersReportList; // fallback
-    }
+    // switch (filter) {
+    //   case "All":
+    //     filterTransfersReportList = transfersReportList;
+    //     break;
+    //   case "Route":
+    //     filterTransfersReportList =
+    //         transfersReportList.where((e) => e.addedByType == "Driver"||e.transferTo=="Route").toList();
+    //     break;
+    //   case "Warehouse":
+    //     filterTransfersReportList =
+    //         transfersReportList.where((e) => e.addedByType == "Store Manager"||e.addedByType=="Store Operator").toList();
+    //     break;
+    //   default:
+    //     filterTransfersReportList = transfersReportList; // fallback
+    // }
 
     notifyListeners();
   }
