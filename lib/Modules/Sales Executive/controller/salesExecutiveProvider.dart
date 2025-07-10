@@ -8653,41 +8653,309 @@ notifyListeners();
   /// stock transfer report
   List<StockTransferClass> transfersReportList =[];
   List<StockTransferClass> filterTransfersReportList =[];
+  //
+  // fetchStockTransferReport(String regionId, String userId, DateTime startDate, DateTime endDate) async {
+  //   transfersReportList.clear();
+  //   filterTransfersReportList.clear();
+  //
+  //   // First Query - Transfers to the user
+  //   final query1 = await db
+  //       .collection('STOCK_TRANSFER')
+  //       .where('REGION_ID', isEqualTo: regionId)
+  //       .where('TRANSFER_STATUS', isEqualTo: 'Approved')
+  //       .where('TRANSFER_TO_EXECUTIVE_ID', isEqualTo: userId)
+  //       .where('ADDED_BY_TYPE', whereIn: ["Store Manager", "Driver", "Store Operator"])
+  //       .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
+  //       .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+  //       .get();
+  //
+  //   // Second Query - Transfers made by the user
+  //   final query2 = await db
+  //       .collection('STOCK_TRANSFER')
+  //       .where('REGION_ID', isEqualTo: regionId)
+  //       .where('TRANSFER_STATUS', isEqualTo: 'Approved')
+  //       .where('ADDED_BY', isEqualTo: userId)
+  //       .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
+  //       .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+  //       .get();
+  //
+  //   final allDocs = [...query1.docs, ...query2.docs];
+  //
+  //   // Use a set to avoid duplicates (if any document appears in both queries)
+  //   final seenIds = <String>{};
+  //
+  //   for (var doc in allDocs) {
+  //     if (!seenIds.contains(doc.id)) {
+  //       seenIds.add(doc.id);
+  //       final data = doc.data() as Map<String, dynamic>;
+  //       StockTransferClass transfer = createStockTransferFromData(data);
+  //       transfersReportList.add(transfer);
+  //     }
+  //   }
+  //   transfersReportList.sort((a, b) => DateTime.parse(b.addedDate!).compareTo(DateTime.parse(a.addedDate!)));
+  //
+  //   filterTransfersReportList = [...transfersReportList];
+  //   notifyListeners();
+  // }
+  //
+  // StockTransferClass createStockTransferFromData(Map<String, dynamic> data) {
+  //   return StockTransferClass(
+  //     transferToRouteNumber: data['TRANSFER_TO_ROUTE_NUMBER'],
+  //     executiveName: data['SALES_EXECUTIVE_NAME'],
+  //     routeNumber: data['ROUTE_NUMBER'] != null ?
+  //     (data['ROUTE_NUMBER'] is List ?
+  //     (data['ROUTE_NUMBER'] as List).join(', ') :
+  //     data['ROUTE_NUMBER'].toString()) : '',
+  //     regionName: data['REGION_NAME'],
+  //     regionId: data['REGION_ID'],
+  //     transferType: data['TRANSFER_TYPE'],
+  //     transferId: data['TRANSFER_ID'],
+  //     id: data['ID'],
+  //     fiveGallonBottle: data['FILLED_FIVE_GALLON_BOTTLE'],
+  //     emptyFiveGallonBottle: data['EMPTY_FIVE_GALLON_BOTTLE'],
+  //     otherProducts: data['OTHER_PRODUCTS'] is List
+  //         ? {'OTHER_PRODUCTS': data['OTHER_PRODUCTS']}
+  //         : data['OTHER_PRODUCTS'],
+  //     addedBy: data['ADDED_BY'],
+  //     addedByType: data['ADDED_BY_TYPE'],
+  //     addedDate: data['ADDED_DATE'] is Timestamp
+  //         ? (data['ADDED_DATE'] as Timestamp).toDate().toString()
+  //         : data['ADDED_DATE'],
+  //     transferTo: data['TRANSFER_TO'],
+  //     transferStatus: data['TRANSFER_STATUS'],
+  //     approvedDate: data['APPROVED_DATE'] is Timestamp
+  //         ? (data['APPROVED_DATE'] as Timestamp).toDate().toString()
+  //         : data['APPROVED_DATE'],
+  //     approvedBy: data['APPROVED_BY'],
+  //     approvedUserType: data['APPROVED_USER_TYPE'],
+  //   );
+  // }
 
-fetchStockTransferReport(String regionId,String userId,DateTime startDate,DateTime endDate) async {
-  transfersReportList.clear();
-  filterTransfersReportList.clear();
-  final query = await db
-      .collection('STOCK_TRANSFER')
-      .where('REGION_ID', isEqualTo: regionId)
-      .where('TRANSFER_STATUS', isEqualTo: 'Approved')
-      .where('TRANSFER_TO_EXECUTIVE_ID', isEqualTo: userId)
-      .where('ADDED_BY_TYPE', whereIn: ["Store Manager","Driver","Store Operator"])
-      .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
-      .where('ADDED_DATE', isLessThanOrEqualTo: endDate).get();
-  if(query.docs.isNotEmpty){
-    transfersReportList.clear();
-    filterTransfersReportList.clear();
-    for (var element in query.docs){
-      final data = element.data() as Map<String, dynamic>;
 
-      StockTransferClass transfer = createStockTransferFromData(data);
-      transfersReportList.add(transfer);
 
-    }
-    filterTransfersReportList=transfersReportList;
+
+  void setStockTransferFromDate(DateTime date) {
+    stockTransferFromDate = DateFormat('dd/MM/yyyy').format(date);
+    stockTransferFromDateTime = date;
     notifyListeners();
   }
 
-}
+  void setStockTransferToDate(DateTime date) {
+    stockTransferToDate = DateFormat('dd/MM/yyyy').format(date);
+    stockTransferToDateTime = date;
+    notifyListeners();
+  }
+
+  // void setSelectedFilter(String filter) {
+  //   selectedFilter = filter;
+  //   filterTransfers();
+  //   notifyListeners();
+  // }
+
+  void routeSelection(String route) {
+    selectedRouteInStockTransfer = route;
+    filterTransfers();
+    notifyListeners();
+  }
+  DateTime? stockTransferToDateTime;
+  void updateProductSelection(AllProductDetailsModel product,String userId,String regionId) {
+    selectedProduct = product;
+    if (stockTransferFromDateTime != null && stockTransferToDateTime != null) {
+      fetchStockTransferReport(
+        regionId,
+        userId,
+        stockTransferFromDateTime!,
+        stockTransferToDateTime!,
+        selectedProduct,
+      );
+    }
+    notifyListeners();
+  }
+
+  void filterTransfers() {
+    filterTransfersReportList = transfersReportList.where((transfer) {
+      bool matchesFilter = true;
+      if (selectedFilter == 'Route' && selectedRouteInStockTransfer.isNotEmpty) {
+        matchesFilter = transfer.transferToRouteNumber == selectedRouteInStockTransfer;
+      } else if (selectedFilter == 'Warehouse') {
+        matchesFilter = transfer.addedByType == 'Store Operator';
+      }
+      return matchesFilter;
+    }).toList();
+    notifyListeners();
+  }
+  bool isLoading = false;
+  Future<void> fetchStockTransferReport(
+      String regionId,
+      String userId,
+      DateTime startDate,
+      DateTime endDate,
+      AllProductDetailsModel? selectedProduct,
+      ) async {
+    if (regionId.isEmpty || userId.isEmpty) {
+      print("Region ID or User ID is empty. Aborting.");
+      return;
+    }
+
+    isLoading = true;
+    notifyListeners();
+
+    print("Fetching stock transfer report...");
+    print("Start: $startDate, End: $endDate");
+    print("Selected Product: ${selectedProduct?.productName ?? 'None'}");
+    print("Selected Filter: $selectedFilter");
+
+    transfersReportList.clear();
+    filterTransfersReportList.clear();
+
+    List<String> addedTypeList = [];
+    if (selectedFilter == "All") {
+      addedTypeList = ["Store Manager", "Driver", "Store Operator"];
+    } else if (selectedFilter == "Route") {
+      addedTypeList = ["Driver"];
+    } else {
+      addedTypeList = ["Store Operator", "Store Manager"];
+    }
+
+    final seenIds = <String>{};
+    final transfers = <StockTransferClass>[];
+
+    try {
+      final baseQuery = db
+          .collection('STOCK_TRANSFER')
+          .where('REGION_ID', isEqualTo: regionId)
+          .where('TRANSFER_STATUS', isEqualTo: 'Approved')
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startDate))
+          .where('ADDED_DATE', isLessThanOrEqualTo: Timestamp.fromDate(endDate));
+
+      final List<Query<Map<String, dynamic>>> queries = [];
+
+      // If product is selected
+      if (selectedProduct != null) {
+        if (selectedProduct.productName == 'Filled Five Gallon Bottle') {
+          if (selectedFilter == "Route") {
+            queries.addAll([
+              baseQuery
+                  .where('TRANSFER_TO_EXECUTIVE_ID', isEqualTo: userId)
+                  .where('FILLED_FIVE_GALLON_BOTTLE', isGreaterThan: 0)
+                  .where('ADDED_BY_TYPE', whereIn: addedTypeList),
+              baseQuery
+                  .where('ADDED_BY', isEqualTo: userId)
+                  .where('TRANSFER_TO', isEqualTo: 'Route')
+                  .where('FILLED_FIVE_GALLON_BOTTLE', isGreaterThan: 0),
+            ]);
+          } else {
+            queries.addAll([
+              baseQuery
+                  .where('TRANSFER_TO_EXECUTIVE_ID', isEqualTo: userId)
+                  .where('FILLED_FIVE_GALLON_BOTTLE', isGreaterThan: 0)
+                  .where('ADDED_BY_TYPE', whereIn: addedTypeList),
+              baseQuery
+                  .where('ADDED_BY', isEqualTo: userId)
+                  .where('FILLED_FIVE_GALLON_BOTTLE', isGreaterThan: 0),
+            ]);
+          }
+        } else if (selectedProduct.productName == 'Empty Five Gallon Bottle') {
+          if (selectedFilter == "Route") {
+            queries.addAll([
+              baseQuery
+                  .where('TRANSFER_TO_EXECUTIVE_ID', isEqualTo: userId)
+                  .where('EMPTY_FIVE_GALLON_BOTTLE', isGreaterThan: 0)
+                  .where('ADDED_BY_TYPE', whereIn: addedTypeList),
+              baseQuery
+                  .where('ADDED_BY', isEqualTo: userId)
+                  .where('TRANSFER_TO', isEqualTo: 'Route')
+                  .where('EMPTY_FIVE_GALLON_BOTTLE', isGreaterThan: 0),
+            ]);
+          } else {
+            queries.addAll([
+              baseQuery
+                  .where('TRANSFER_TO_EXECUTIVE_ID', isEqualTo: userId)
+                  .where('EMPTY_FIVE_GALLON_BOTTLE', isGreaterThan: 0)
+                  .where('ADDED_BY_TYPE', whereIn: addedTypeList),
+              baseQuery
+                  .where('ADDED_BY', isEqualTo: userId)
+                  .where('EMPTY_FIVE_GALLON_BOTTLE', isGreaterThan: 0),
+            ]);
+          }
+        } else {
+          // OTHER_PRODUCTS case (requires manual filtering)
+          queries.addAll([
+            baseQuery
+                .where('TRANSFER_TO_EXECUTIVE_ID', isEqualTo: userId)
+                .where('ADDED_BY_TYPE', whereIn: addedTypeList),
+            baseQuery
+                .where('ADDED_BY', isEqualTo: userId)
+                .where('TRANSFER_TO', isEqualTo: selectedFilter == "Route" ? 'Route' : null),
+          ]);
+        }
+      } else {
+        // If no product selected
+        queries.addAll([
+          baseQuery
+              .where('TRANSFER_TO_EXECUTIVE_ID', isEqualTo: userId)
+              .where('ADDED_BY_TYPE', whereIn: addedTypeList),
+          baseQuery
+              .where('ADDED_BY', isEqualTo: userId),
+        ]);
+      }
+
+      final snapshots = await Future.wait(queries.map((q) => q.get()));
+
+      for (var snapshot in snapshots) {
+        for (var doc in snapshot.docs) {
+          if (seenIds.add(doc.id)) {
+            final data = doc.data();
+
+            bool shouldInclude = true;
+
+            if (selectedProduct != null &&
+                selectedProduct.productName != 'Filled Five Gallon Bottle' &&
+                selectedProduct.productName != 'Empty Five Gallon Bottle') {
+              final otherProducts = (data['OTHER_PRODUCTS'] ?? []) as List<dynamic>;
+
+              shouldInclude = otherProducts.any((product) {
+                return product is Map &&
+                    product['productId'] == selectedProduct.productId;
+              });
+            }
+
+            if (shouldInclude) {
+              final transfer = createStockTransferFromData(data);
+              transfers.add(transfer);
+            }
+          }
+        }
+      }
+
+      // Sort by date descending
+      transfers.sort((a, b) {
+        final dateA = DateTime.tryParse(a.addedDate ?? '') ?? DateTime(1970);
+        final dateB = DateTime.tryParse(b.addedDate ?? '') ?? DateTime(1970);
+        return dateB.compareTo(dateA);
+      });
+
+      transfersReportList.addAll(transfers);
+      filterTransfersReportList = transfersReportList;
+
+      print("✅ Final fetched: ${filterTransfersReportList.length}");
+    } catch (e, stack) {
+      print("❌ Error: $e\n$stack");
+      rethrow;
+    } finally {
+      isLoading = false;
+      notifyListeners();
+    }
+  }
+
+
+
+
   StockTransferClass createStockTransferFromData(Map<String, dynamic> data) {
     return StockTransferClass(
       transferToRouteNumber: data['TRANSFER_TO_ROUTE_NUMBER'],
       executiveName: data['SALES_EXECUTIVE_NAME'],
-      routeNumber: data['ROUTE_NUMBER'] != null ?
-      (data['ROUTE_NUMBER'] is List ?
-      (data['ROUTE_NUMBER'] as List).join(', ') :
-      data['ROUTE_NUMBER'].toString()) : '',
+      routeNumber: data['ROUTE_NUMBER']?.toString() ?? '',
       regionName: data['REGION_NAME'],
       regionId: data['REGION_ID'],
       transferType: data['TRANSFER_TYPE'],
@@ -8712,6 +8980,14 @@ fetchStockTransferReport(String regionId,String userId,DateTime startDate,DateTi
       approvedUserType: data['APPROVED_USER_TYPE'],
     );
   }
+
+
+
+
+
+
+
+
 List<dynamic>underSalesExecutiveIdList=[];
 
 List<SalesExecutiveDetailModel>underSalesExecutivesList=[];
@@ -8819,17 +9095,17 @@ fetchProductDistributionReport(String userId,DateTime startDate,DateTime endDate
 
   String stockTransferFromDate="";
   DateTime stockTransferFromDateTime=DateTime.now();
-  setStockTransferFromDate(DateTime date){
-    stockTransferToDate="";
-    stockTransferFromDateTime=date;
-    stockTransferFromDate=DateFormat('dd-MM-yyyy').format(date);
-    notifyListeners();
-  }
+  // setStockTransferFromDate(DateTime date){
+  //   stockTransferToDate="";
+  //   stockTransferFromDateTime=date;
+  //   stockTransferFromDate=DateFormat('dd-MM-yyyy').format(date);
+  //   notifyListeners();
+  // }
   String stockTransferToDate="";
-  setStockTransferToDate(DateTime date){
-    stockTransferToDate=DateFormat('dd-MM-yyyy').format(date);
-    notifyListeners();
-  }
+  // setStockTransferToDate(DateTime date){
+  //   stockTransferToDate=DateFormat('dd-MM-yyyy').format(date);
+  //   notifyListeners();
+  // }
 
 
   String selectedFilter = 'All';
@@ -8846,11 +9122,11 @@ fetchProductDistributionReport(String userId,DateTime startDate,DateTime endDate
         break;
       case "Route":
         filterTransfersReportList =
-            transfersReportList.where((e) => e.addedByType == "Driver").toList();
+            transfersReportList.where((e) => e.addedByType == "Driver"||e.transferTo=="Route").toList();
         break;
       case "Warehouse":
         filterTransfersReportList =
-            transfersReportList.where((e) => e.addedByType != "Driver").toList();
+            transfersReportList.where((e) => e.addedByType == "Store Manager"||e.addedByType=="Store Operator").toList();
         break;
       default:
         filterTransfersReportList = transfersReportList; // fallback
@@ -8860,15 +9136,18 @@ fetchProductDistributionReport(String userId,DateTime startDate,DateTime endDate
   }
 
   String selectedRouteInStockTransfer="";
-  routeSelection(String routeNumber){
-    selectedRouteInStockTransfer=routeNumber;
-    notifyListeners();
-  }
+  // routeSelection(String routeNumber){
+  //   selectedRouteInStockTransfer=routeNumber;
+  //   notifyListeners();
+  // }
 
 
   setStockTransferDatesDefault(){
     DateTime date=DateTime.now();
-    stockTransferFromDateTime=date;
+    DateTime firstDate = DateTime(date.year, date.month, date.day);
+    DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+    stockTransferFromDateTime=firstDate;
+    stockTransferToDateTime=endDate;
     stockTransferToDate=DateFormat('dd-MM-yyyy').format(date);
     stockTransferFromDate=DateFormat('dd-MM-yyyy').format(date);
     selectedProduct=AllProductDetailsModel(
@@ -8878,10 +9157,10 @@ fetchProductDistributionReport(String userId,DateTime startDate,DateTime endDate
 
 List<AllProductDetailsModel>allProductDetailsList=[];
   AllProductDetailsModel? selectedProduct;
-  updateProductSelection(AllProductDetailsModel items){
-    selectedProduct=items;
-    notifyListeners();
-  }
+  // updateProductSelection(AllProductDetailsModel items){
+  //   selectedProduct=items;
+  //   notifyListeners();
+  // }
 
 
   Future<void> fetchAllProductForFilter() async {

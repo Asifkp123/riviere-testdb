@@ -12,8 +12,8 @@ import '../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../Driver/Provider/Driver_provider.dart';
 import '../../../SalesManager/Widgets/showBottomSheet/showBottomSheetSalesManager.dart';
 import '../../../Store Operator/modals/class.dart';
-import '../../Inventory_Screen.dart';
 import '../../controller/salesExecutiveProvider.dart';
+import '../../inventoryNewReport_screen.dart';
 
 class VehicleStatusScreen extends StatelessWidget {
   String userId,region,regionId;
@@ -615,8 +615,15 @@ class VehicleStatusScreen extends StatelessWidget {
                         DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
                         salesExPro.setStockTransferDatesDefault();
                         salesExPro.selectedFilter="All";
-                        salesExPro.fetchStockTransferReport(regionId,userId,firstDate,endDate);
-                     callNext(InventoryScreen(regionId: regionId, userId:userId,), context);
+                        // salesExPro.fetchStockTransferReport(regionId,userId,firstDate,endDate);
+                     // callNext(InventoryScreen(regionId: regionId, userId:userId,), context);
+                        salesExPro.fetchStockTransferReport(
+                          regionId,
+                          userId,
+                          firstDate,endDate,
+                          salesExPro.selectedProduct,);
+
+                     callNext(InventoryScreenNew(regionId: regionId, userId: userId,), context);
                       },
                       child: Container(
                         padding: const EdgeInsets.only(left: 15),
@@ -708,7 +715,7 @@ class VehicleStatusScreen extends StatelessWidget {
                         saleExPro.selectedExecutive?.staffName="Select Executive";
                         saleExPro.fetchProductDistributionReport(userId,firstDate,endDate);
                         saleExPro.setDistributionDatesDefault();
-                      callNext(ProductionDistributionReport(userId: userId,), context);
+                      callNext(ProductionDistributionReport(userId: userId, regionId: regionId,), context);
                       },
                       child: Container(
                         padding: const EdgeInsets.only(left: 15),

@@ -157,12 +157,14 @@ class StockTransferPending_Screen extends StatelessWidget {
                       children: [
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             SizedBox(
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Row(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
                                       const Icon(
                                         CupertinoIcons.arrow_down_circle_fill,
@@ -175,12 +177,22 @@ class StockTransferPending_Screen extends StatelessWidget {
                                         fontSize: font16,
                                         fontweight: wt500,
                                       ),
-                                      Text_Widget(
-                                        text: item.transferTo == "Sales Executive"
-                                            ? item.transferToExecutiveName ?? "Executive"
-                                            : item.transferRoute,
-                                        fontSize: font16,
-                                        fontweight: wt500,
+                                      SizedBox(
+                                        width: width*.285,
+                                        // color: Colors.red,
+
+                                        child: Text(
+                                           item.transferTo == "Sales Executive"
+                                              ? item.transferToExecutiveName ?? "Executive"
+                                              : item.transferRoute,
+                                           maxLines: 2, overflow: TextOverflow.ellipsis,
+                                          style: GoogleFonts.poppins(
+                                            fontSize: font16,
+                                         fontWeight: wt500,
+                                            color: black0000,
+                                        ),
+
+                                        ),
                                       ),
                                     ],
                                   ),
