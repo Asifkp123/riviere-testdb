@@ -493,6 +493,101 @@ String selectedCustomerRouteName="";
       notifyListeners();
     }
   }
+  Future<void> applyInitalActivityLogsAll() async {
+
+    print("activity logs function called" );
+    print("toDate: $toDate");
+    print("selectedRegion: $selectedRegion");
+    print("selectedRoute: $selectedRoute");
+
+    isLoadingFetchactivityLogs = true;
+    notifyListeners();
+
+    try {
+      // Base query for the collection
+      Query<Map<String, dynamic>> collectionRef = db.collection("CUSTOMER_LOGS");
+
+
+
+      if (selectedCustomerID != "") {
+        print("customer id indd");
+        print(selectedCustomerID);
+        collectionRef = collectionRef.where("CUSTOMER_ID", isEqualTo: selectedCustomerID);
+      }
+
+
+      if (activityLogsSearchController.text.isNotEmpty) {
+        String searchText = activityLogsSearchController.text.trim().toLowerCase();
+        print("Applying search filter for: $searchText");
+        collectionRef = collectionRef.where(
+          "SEARCHABLE_FIELD",
+          arrayContainsAny: [searchText],
+        );
+      }
+
+      // Apply date range filters if they exist
+      if (fromDate != null) {
+        collectionRef =
+            collectionRef.where("CREATED_AT", isGreaterThanOrEqualTo: fromDate);
+      }
+      if (toDate != null) {
+        // Ensure toDate includes the full day by setting it to 23:59:59
+        DateTime endOfDay =
+        DateTime(toDate!.year, toDate!.month, toDate!.day, 23, 59, 59);
+        collectionRef =
+            collectionRef.where("CREATED_AT", isLessThanOrEqualTo: endOfDay);
+      }
+
+      // Apply region filter if set
+      // Apply region filter if set
+      if (selectedPendingTaskRegion.value != null && selectedPendingTaskRegion.value!.isNotEmpty && selectedPendingTaskRegion.value != "Select Region") {
+        collectionRef = collectionRef.where("REGION", isEqualTo: selectedPendingTaskRegion.value);
+      }
+
+      // Apply route filter if set
+      if (selectedPendingTaskRoute.value != null && selectedPendingTaskRoute.value!.isNotEmpty && selectedPendingTaskRoute.value != "Select Route") {
+        collectionRef = collectionRef.where("ROUTE", isEqualTo: selectedPendingTaskRoute.value);
+      }
+
+
+      // Final query with ordering and pagination
+      var query = collectionRef
+          .orderBy("CREATED_AT", descending: true)
+          .limit(activityLogsPageSize);
+
+      // Get the total count of documents matching the filter
+      final countQuery = collectionRef.count();
+      final snapshot = await countQuery.get();
+      activityLogsDocCount = snapshot.count!;
+      print("Total documents found with filters ACTIVITY: $activityLogsDocCount");
+      notifyListeners();
+
+      // Execute the query
+      final value1 = await query.get();
+      if (value1.docs.isNotEmpty) {
+        print("Fetched ${value1.docs.length} documents with applied filters");
+        activityLogsPages.clear();
+        activityLogsList.clear();
+        filteractivityLogsList.clear();
+        activityLogsPages = [value1.docs];
+        activityLogsCurrentPageIndex = 1;
+        activityLogsLastDocument = value1.docs.last;
+        processFetchedActivities(value1.docs);
+      } else {
+        activityLogsList.clear();
+        filteractivityLogsList.clear();
+
+
+        print("No documents found with the applied filters");
+      }
+    }
+    catch (e) {
+      print("Unable to fetch the activities with filters: $e");
+    } finally {
+      isLoadingFetchactivityLogs = false;
+      notifyListeners();
+    }
+  }
   Future<void> fetchActivityAtPage(int pageIndex, String callType) async {
     if (pageIndex < 0 ||
         pageIndex >= (activityLogsDocCount / activityLogsPageSize).ceil()) {
@@ -906,6 +1001,7 @@ String selectedCustomerRouteName="";
         addedByCustomerType,
         addedByCustomerName,
         addedByBuildingName,
+        map["VACATION_STATUS"]?.toString()??""
 
 
       ));

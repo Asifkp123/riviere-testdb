@@ -72,7 +72,8 @@ class ActivityLogs_Widget extends StatelessWidget {
                           ),
                           InkWell(
                             onTap: () {
-                              value.applyInitalActivityLogs("TICKET");
+                              // value.applyInitalActivityLogs("TICKET");
+                              value.applyInitalActivityLogsAll();
                               value.setSecondFilter(0);
 
                               callNext(const Activitylogsscreen(), context);
@@ -480,7 +481,8 @@ class ActivityLogs_Widget extends StatelessWidget {
         ),
         child: Center(
           child: Text_Widget(
-            text: log.customerStatus == "Resolved" ? "Resolved" : log.customerStatus,
+            text: title=="Shift - Location"?log.shiftedStatus:title=="Mark Vacation"?log.vacationStatus:
+            log.customerStatus == "Resolved" ? "Resolved" : log.customerStatus,
             fontSize: font10,
             color: greenC759,
             fontweight: wt600,
@@ -494,7 +496,7 @@ class ActivityLogs_Widget extends StatelessWidget {
     mainAxisAlignment: MainAxisAlignment.spaceBetween,
     children: [
     Text_Widget(
-    text: log.complaintBrief,
+    text: title=="Shift - Location"?log.shiftingLocation:title=="Mark Vacation"?log.customerMessage:log.complaintBrief,
     fontSize: font12,
     fontweight: wt400,
     color: black1111,

@@ -45,8 +45,8 @@ class VacationStartDateWidget extends StatelessWidget {
           onTap: () async {
             final DateTime? picked = await showDatePicker(
               context: context,
-              initialDate: DateTime.now(),
-              firstDate: DateTime.now(),
+              initialDate: DateTime.now().add(Duration(days: 1)),
+              firstDate: DateTime.now().add(Duration(days: 1)),
               lastDate: DateTime.now().add(Duration(days: 365)),
             );
             if (picked != null) {

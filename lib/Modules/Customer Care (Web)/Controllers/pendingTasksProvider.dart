@@ -1578,6 +1578,7 @@ print("pro.selectedComplaintType");
         addedByCustomerType,
         addedByCustomerName,
         addedByBuildingName,
+        map["VACATION_STATUS"]?.toString() ??""
       ));
     }
 
