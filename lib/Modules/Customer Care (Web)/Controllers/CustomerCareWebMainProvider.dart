@@ -1,9 +1,11 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:math';
 import 'package:cloud_firestore/cloud_firestore.dart' as firestore;
+import 'package:excel/excel.dart';
 import 'package:firebase_database/firebase_database.dart';
 import 'package:syncfusion_flutter_xlsio/xlsio.dart' as xlsio;
-// import 'dart:html' as html;
+import 'dart:html' as html;
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:dropdown_button2/dropdown_button2.dart';
@@ -43,10 +45,11 @@ import 'mapProvider.dart';
 
 class CustomerCareWebMainProvider with ChangeNotifier {
   CustomerCareWebMainProvider() {
+
     getCustomerTypes();
     getRegionsForAdmin();
     getRouteDetails();
-    // getCustomerData();
+    getCustomerData();
     fetchInitialCustomers();
     getCustomerPhoneOrder();
     fetchData();
@@ -3073,7 +3076,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       map["SEARCHABLE_FIELD"] = generateTrigrams(map["CUSTOMER_NAME_LOWERCASE"], map["CUSTOMER_PHONE"], map["BUILDING_NAME"].toLowerCase(),
 
           map["MAIN_ROAD"].toLowerCase(),whatsappNumbers[0], map["STREET_NAME_LOWERCASE"],map["REGION"],map["LOCATION"],
-        map["EMAIL_ID_LOWERCASE"],
+        map["EMAIL_ID_LOWERCASE"], map["CUSTOMER_ID"]
 
           );
       Map<String, Map<String, dynamic>> productsMap = {};
@@ -3435,9 +3438,13 @@ print("hrere reached1");
 //     return trigrams;
 //   }
   List<String> generateTrigrams(String name, String phone,String buildingName,String mainRoad,String whatsappNumber,
-     String StreetName,String region,String locationName,String email) {
+     String StreetName,String region,String locationName,String email,String id) {
     List<String> keywords = [];
 
+    String lowerCaseId = id.toLowerCase();
+    for (int i = 1; i <= lowerCaseId.length; i++) {
+      keywords.add(lowerCaseId.substring(0, i));
+    }
     String lowerCaseName = name.toLowerCase();
     for (int i = 1; i <= lowerCaseName.length; i++) {
       keywords.add(lowerCaseName.substring(0, i));
@@ -3568,6 +3575,7 @@ bool searchLoader=false;
     String? customerCategoryQuery,
     String? customerIdQuery,
     String? mainRoadQuery,
+
   }) async {
     // Combine all query fields into a single string for trigram search
     final combinedQuery = [
@@ -3606,7 +3614,9 @@ bool searchLoader=false;
     // Base query using trigrams
     var query = FirebaseFirestore.instance
         .collection('CUSTOMERS').limit(20);
-    //     .where('search_trigrams', arrayContainsAny: searchTrigrams)
+
+
+
 
 
     // Add field-specific range queries if provided (using lowercase fields where applicable)
@@ -3657,11 +3667,13 @@ bool searchLoader=false;
     }
     if (emiratesQuery != null && emiratesQuery.isNotEmpty) {
       query = query
-          .where('REGION', isGreaterThanOrEqualTo: emiratesQuery.toLowerCase())
-          .where('REGION',
+          .where('REGION_LOWERCASE', isGreaterThanOrEqualTo: emiratesQuery.toLowerCase())
+          .where('REGION_LOWERCASE',
           isLessThanOrEqualTo: emiratesQuery.toLowerCase() + '\uf8ff');
     }
     if (routeQuery != null && routeQuery.isNotEmpty) {
+      print(routeQuery);
+      print("routeQuery");
       query = query
           .where('ROUTE_NUMBER', isGreaterThanOrEqualTo: routeQuery.trim())
           .where('ROUTE_NUMBER',
@@ -5525,7 +5537,7 @@ print("key   $key");
     toDate = null;
     selectedWeek = "Select Week";
     selectedActivityMonth = "Select Month";
-
+    searchController.clear();
     // Reset region and route selections
     selectedActivityRegion.value = null;
     selectedActivityRoute.value = null;
@@ -6888,6 +6900,7 @@ String mainIssue = "";
           addedByCustomerType,
           addedByCustomerName,
           addedByBuildingName,
+          map["VACATION_STATUS"]??""
         ));
       } catch (e, stacktrace) {
         print("Unable to fetch activity data: $e");
@@ -7519,7 +7532,13 @@ String mainIssue = "";
   // }
 
   ///for update mark vacation
+bool vacationBool= false;
 
+
+  void loadingVacation( bool value){
+    vacationBool=value;
+    notifyListeners();
+  }
   Future<void> updateVacationDetails(String key,
       String customerMessage,
       String fromDate,
@@ -7527,6 +7546,7 @@ String mainIssue = "";
       String nextDeliveryDate,
       String calltype,
       BuildContext context) async {
+    loadingVacation (true);
     final prefs = await SharedPreferences.getInstance();
     String forwardedById = prefs.getString('id') ?? 'Unknown';
     String forwardedByName = prefs.getString('user_name') ?? 'Unknown';
@@ -7555,22 +7575,21 @@ String mainIssue = "";
       };
 
       //  Ensure the same ID is updated
-      await db.collection("MARK VACATION").doc(key).update(updatedData);
+       db.collection("MARK VACATION").doc(key).update(updatedData);
 
       // Also update the other collections
-      await db
+       db
           .collection("CUSTOMER_CARE_PENDING_TASKS")
           .doc(key)
           .update(updatedData);
-      await db.collection("CUSTOMER_CARE_LOGS").doc(key).update(updatedData);
+       db.collection("CUSTOMER_CARE_LOGS").doc(key).update(updatedData);
 
       // Fetch updated data for verification
-      DocumentSnapshot updatedDoc =
-      await db.collection("MARK VACATION").doc(key).get();
+      // DocumentSnapshot updatedDoc = await db.collection("MARK VACATION").doc(key).get();
       showGreenSnackbar(context, "Edited Successfully");
       fetchInitalActivities(calltype);
-      print("Updated Firestore Data: ${updatedDoc.data()}");
-
+      // print("Updated Firestore Data: ${updatedDoc.data()}");
+      loadingVacation (false);
       print("Vacation details updated successfully!");
     } catch (e) {
       print("Error updating vacation details: $e");
@@ -8119,11 +8138,14 @@ void setEditTicketLoading(bool value) {
 
     try {
       String? customerId;
-
+      print("aaaaaaaaaa");
       final agreements = await fetchExtraAgreements(customerId: customerId);
+      print("bbbbbbbbbbb");
       final agreementsReturn =
       await fetchReturnAgreements(customerId: customerId);
+      print("cccccccccccc");
       final agreementsLost = await fetchLostAgreements(customerId: customerId);
+      print("ddddddddddd");
 
       var filteredAgreements = agreements;
       var filteredAgreementsReturn = agreementsReturn;
@@ -8133,7 +8155,7 @@ void setEditTicketLoading(bool value) {
       _returnAgreements = filteredAgreementsReturn;
       _lostAgreements = filteredAgreementsLost;
     } catch (e) {
-      debugPrint("Error fetching extra agreements: $e");
+      debugPrint("Error fetching extra agreements123: $e");
     } finally {
       _isLoading = false;
       notifyListeners();
@@ -8267,14 +8289,157 @@ void setEditTicketLoading(bool value) {
     notifyListeners();
   }
 
+
+
+  // Future<bool> markCustomerVacation(String customerId, {
+  //   String? remark,
+  //   String? customerMessage,
+  //   String? selectedRole,
+  //   String? selectedJobRollID,
+  // String? docId,
+  //   required BuildContext context
+  // }) async {
+  //   if (vacationFromDate == null ||
+  //       vacationToDate == null ||
+  //       vacationNextDeliveryDate == null) {
+  //     debugPrint('Vacation dates not set');
+  //     return false;
+  //   }
+  //
+  //   final prefs = await SharedPreferences.getInstance();
+  //   String forwardedById = prefs.getString('id') ?? 'Unknown';
+  //   String forwardedByName = prefs.getString('user_name') ?? 'Unknown';
+  //   String designationID = prefs.getString('Designation_id') ?? 'Unknown';
+  //   String? type = prefs.getString('Designation');
+  //   final pro = Provider.of<ActivityLogsProvider>(context, listen: false);
+  //
+  //
+  //   try {
+  //     // Update vacation status
+  //     db.collection('CUSTOMERS').doc(customerId).update({
+  //       // 'VACATION_STATUS': 'On Vacation',
+  //       'VACATION_STATUS': 'YES',
+  //       'CUSTOMER_STATUS': 'VACATION',
+  //       'VACATION_FROM': Timestamp.fromDate(vacationFromDate!),
+  //       'VACATION_TO': Timestamp.fromDate(vacationToDate!),
+  //       'VACATION_NEXT_DELIVERY_DATE': Timestamp.fromDate(vacationNextDeliveryDate!),
+  //       'VACATION_REMARKS': vacationRemarkController.text.trim(),
+  //       'CUSTOMER_MESSAGE': vacationRemarkController.text,
+  //       'VACATION_UPDATED_AT': FieldValue.serverTimestamp(),
+  //       'VACATION_UPDATED_BY': forwardedById,
+  //     });
+  //
+  //     // Fetch customer data
+  //     DocumentSnapshot customerDoc =
+  //     await db.collection("CUSTOMERS").doc(customerId).get();
+  //     if (!customerDoc.exists) {
+  //       debugPrint('Customer $customerId not found');
+  //       return false;
+  //     }
+  //     Map<String, dynamic> customerData =
+  //     customerDoc.data() as Map<String, dynamic>;
+  //
+  //     // Ticket data
+  //     final ticketData = {
+  //       'CUSTOMER_ID': customerId,
+  //       'BUILDING_NAME': customerData['BUILDING_NAME'] ?? '',
+  //       'CUSTOMER_CATEGORY': customerData['CUSTOMER_CATEGORY'] ?? '',
+  //       'DELIVERY_DAY': customerData['DELIVERY_DAY'] ?? '',
+  //       'FLOOR': customerData['FLOOR'] ?? '',
+  //       'CUSTOMER_NAME': customerData['CUSTOMER_NAME'] ?? '',
+  //       'CUSTOMER_PHONE': customerData['CUSTOMER_PHONE'] ?? '',
+  //       'CUSTOMER_PHONE_NUMBERS': customerData['CUSTOMER_PHONE_NUMBERS'] ?? '',
+  //       'REGION': customerData['REGION'] ?? '',
+  //       'REGION_ID': customerData['REGION_ID'] ?? '',
+  //       'ROUTE_NUMBER': customerData['ROUTE_NUMBER'] ?? '',
+  //       'ROOM_NUMBER': customerData['ROOM_NUMBER'] ?? '',
+  //       'ADDED_BY_NAME': forwardedByName,
+  //       'ADDED_BY_ID': forwardedById,
+  //       'ADDED_BY_DESIGNATION': designationID,
+  //
+  //
+  //
+  //       'SEARCHABLE_FIELD': [
+  //         customerData['CUSTOMER_NAME']?.toLowerCase(),
+  //         customerData['CUSTOMER_PHONE'],
+  //         customerId
+  //       ],
+  //
+  //       'DATE': DateTime.now().toLocal().toString().split(' ')[0],
+  //       'TIME': DateTime.now().toLocal().toString().split(' ')[1],
+  //       'FORWARDED_BY_ID': forwardedById,
+  //       'ROLE': selectedRole ?? '',
+  //       'COMPLAINT_BRIEF': remark ?? '',
+  //       'CUSTOMER_MESSAGE': customerMessage ?? '',
+  //       'ADDED_BY_DATE_MILLIS': FieldValue.serverTimestamp(),
+  //       'CREATED_AT': FieldValue.serverTimestamp(),
+  //       'CALL_TYPE': "MARK VACATION",
+  //       'VACATION_STATUS': 'ON_VACATION',
+  //       'VACATION_FROM': Timestamp.fromDate(vacationFromDate!),
+  //       'VACATION_TO': Timestamp.fromDate(vacationToDate!),
+  //       'VACATION_NEXT_DELIVERY_DATE':
+  //       Timestamp.fromDate(vacationNextDeliveryDate!),
+  //       'VACATION_REMARKS': vacationRemarkController.text.trim(),
+  //       'CUSTOMER_MESSAGE': vacationRemarkController.text,
+  //
+  //       'VACATION_UPDATED_AT': FieldValue.serverTimestamp(),
+  //       // '-doneVACATION_UPDATED_BY': forwardedById, // Consistent with customer update
+  //       'ADDED_ADMIN_TYPE': type,
+  //
+  //     };
+  //
+  //     String key = DateTime.now()
+  //         .millisecondsSinceEpoch
+  //         .toString();
+  //     if(docId ==""){
+  //       docId=key;
+  //     }
+  //     // Generate a key for the ticket
+  //
+  //
+  //     // Write ticket data
+  //      db.collection("MARK VACATION").doc(key).set(ticketData, SetOptions(merge: true));
+  //     // if (designationID == selectedJobRollID) {
+  //     // db
+  //     //     .collection("CUSTOMER_CARE_PENDING_TASKS")
+  //     //     .doc(key)
+  //     //     .set(ticketData, SetOptions(merge: true));
+  //     // } else {
+  //     db.collection("CUSTOMER_CARE_LOGS")
+  //         .doc(key)
+  //         .set(ticketData, SetOptions(merge: true));
+  //     db.collection("CUSTOMER_LOGS").doc(key).set(ticketData, SetOptions(merge: true));
+  //     pro.fetchLastThreeActivityLogs(pro.selectedCustomerID);
+  //     // }
+  //     //
+  //
+  //     if(docId !="") {
+  //       PendingTasksProvider pendingTaskPro = Provider.of<PendingTasksProvider>(
+  //           context, listen: false);
+  //       pendingTaskPro.fetchInitalPendingTasks("MARK VACATION",context);      }
+  //       clearVacationData();
+  //     debugPrint('Vacation marked successfully');
+  //     return true;
+  //   } catch (e) {
+  //     debugPrint('Error marking vacation: $e');
+  //     return false;
+  //   }
+  // }
+  bool markLoading = false;
+  void markLoadingFun( bool value){
+
+    markLoading = value;
+    notifyListeners();
+  }
   Future<bool> markCustomerVacation(String customerId, {
     String? remark,
     String? customerMessage,
     String? selectedRole,
     String? selectedJobRollID,
-  String? docId,
-    required BuildContext context
+    String? docId,
+    required BuildContext context,
   }) async {
+    markLoadingFun(true);
     if (vacationFromDate == null ||
         vacationToDate == null ||
         vacationNextDeliveryDate == null) {
@@ -8289,11 +8454,13 @@ void setEditTicketLoading(bool value) {
     String? type = prefs.getString('Designation');
     final pro = Provider.of<ActivityLogsProvider>(context, listen: false);
 
-
     try {
-      // Update vacation status
-      db.collection('CUSTOMERS').doc(customerId).update({
-        // 'VACATION_STATUS': 'On Vacation',
+      // Create a Firestore batch
+      WriteBatch batch = db.batch();
+
+      // Update customer status
+      final customerRef = db.collection('CUSTOMERS').doc(customerId);
+      batch.update(customerRef, {
         'VACATION_STATUS': 'YES',
         'CUSTOMER_STATUS': 'VACATION',
         'VACATION_FROM': Timestamp.fromDate(vacationFromDate!),
@@ -8306,14 +8473,12 @@ void setEditTicketLoading(bool value) {
       });
 
       // Fetch customer data
-      DocumentSnapshot customerDoc =
-      await db.collection("CUSTOMERS").doc(customerId).get();
+      DocumentSnapshot customerDoc = await customerRef.get();
       if (!customerDoc.exists) {
         debugPrint('Customer $customerId not found');
         return false;
       }
-      Map<String, dynamic> customerData =
-      customerDoc.data() as Map<String, dynamic>;
+      Map<String, dynamic> customerData = customerDoc.data() as Map<String, dynamic>;
 
       // Ticket data
       final ticketData = {
@@ -8332,15 +8497,11 @@ void setEditTicketLoading(bool value) {
         'ADDED_BY_NAME': forwardedByName,
         'ADDED_BY_ID': forwardedById,
         'ADDED_BY_DESIGNATION': designationID,
-
-
-
         'SEARCHABLE_FIELD': [
           customerData['CUSTOMER_NAME']?.toLowerCase(),
           customerData['CUSTOMER_PHONE'],
-          customerId
+          customerId,
         ],
-
         'DATE': DateTime.now().toLocal().toString().split(' ')[0],
         'TIME': DateTime.now().toLocal().toString().split(' ')[1],
         'FORWARDED_BY_ID': forwardedById,
@@ -8353,47 +8514,32 @@ void setEditTicketLoading(bool value) {
         'VACATION_STATUS': 'ON_VACATION',
         'VACATION_FROM': Timestamp.fromDate(vacationFromDate!),
         'VACATION_TO': Timestamp.fromDate(vacationToDate!),
-        'VACATION_NEXT_DELIVERY_DATE':
-        Timestamp.fromDate(vacationNextDeliveryDate!),
+        'VACATION_NEXT_DELIVERY_DATE': Timestamp.fromDate(vacationNextDeliveryDate!),
         'VACATION_REMARKS': vacationRemarkController.text.trim(),
         'CUSTOMER_MESSAGE': vacationRemarkController.text,
-
         'VACATION_UPDATED_AT': FieldValue.serverTimestamp(),
-        // '-doneVACATION_UPDATED_BY': forwardedById, // Consistent with customer update
         'ADDED_ADMIN_TYPE': type,
-
       };
 
-      String key = DateTime.now()
-          .millisecondsSinceEpoch
-          .toString();
-      if(docId ==""){
-        docId=key;
-      }
-      // Generate a key for the ticket
-      
+      String key = docId ?? DateTime.now().millisecondsSinceEpoch.toString();
 
-      // Write ticket data
-       db.collection("MARK VACATION").doc(key).set(ticketData, SetOptions(merge: true));
-      // if (designationID == selectedJobRollID) {
-      // db
-      //     .collection("CUSTOMER_CARE_PENDING_TASKS")
-      //     .doc(key)
-      //     .set(ticketData, SetOptions(merge: true));
-      // } else {
-      db.collection("CUSTOMER_CARE_LOGS")
-          .doc(key)
-          .set(ticketData, SetOptions(merge: true));
-      db.collection("CUSTOMER_LOGS").doc(key).set(ticketData, SetOptions(merge: true));
+      // Add ticket data to collections
+      batch.set(db.collection("MARK VACATION").doc(key), ticketData, SetOptions(merge: true));
+      batch.set(db.collection("CUSTOMER_CARE_LOGS").doc(key), ticketData,SetOptions(merge: true));
+      batch.set(db.collection("CUSTOMER_LOGS").doc(key), ticketData, SetOptions(merge: true));
+
+      // Commit the batch
+      await batch.commit();
+
+      // Fetch updated logs and tasks
       pro.fetchLastThreeActivityLogs(pro.selectedCustomerID);
-      // }
-      //
+      if (docId != null && docId.isNotEmpty) {
+        PendingTasksProvider pendingTaskPro = Provider.of<PendingTasksProvider>(context, listen: false);
+        pendingTaskPro.fetchInitalPendingTasks("MARK VACATION", context);
+      }
+      markLoadingFun(false);
 
-      if(docId !="") {
-        PendingTasksProvider pendingTaskPro = Provider.of<PendingTasksProvider>(
-            context, listen: false);
-        pendingTaskPro.fetchInitalPendingTasks("MARK VACATION",context);      }
-        clearVacationData();
+      clearVacationData();
       debugPrint('Vacation marked successfully');
       return true;
     } catch (e) {
@@ -8402,11 +8548,12 @@ void setEditTicketLoading(bool value) {
     }
   }
 
-
   Future<bool> editCustomerVacation(String customerId, {
         required String docId,
         required BuildContext context,
       }) async {
+    markLoadingFun(true);
+
     if (vacationFromDate == null ||
         vacationToDate == null ||
         vacationNextDeliveryDate == null) {
@@ -8457,6 +8604,8 @@ void setEditTicketLoading(bool value) {
 
       pro.fetchLastThreeActivityLogs(customerId);
       clearVacationData();
+      markLoadingFun(false);
+
       debugPrint('Vacation updated successfully');
       return true;
     } catch (e) {
@@ -9615,7 +9764,8 @@ print("pro.selectedCustomerID");
     // Apply pagination
     final start = startIndex;
     final end = endIndex > filtered.length ? filtered.length : endIndex;
-    return filtered.sublist(start, end);
+    // return filtered.sublist(start, end);
+    return filtered;
   }
 
   Future<void> getCustomerData() async {
@@ -9697,7 +9847,7 @@ print("pro.selectedCustomerID");
               serviceDay: data['DELIVERY_DAY']?.toString() ??''
           );
           _allCustomers.add(customer);
-          customerList.add(customer);
+          // customerList.add(customer);
         }
         print('Fetched ${customerList.length} customers');
       }
@@ -9798,6 +9948,7 @@ print("pro.selectedCustomerID");
             .where('ADDED_DATE', isLessThanOrEqualTo: selectedToDate!.add(Duration(days: 1)));
       }
 
+
       firestore.Query dataQuery = baseQuery
           .orderBy("ADDED_DATE", descending: true)
           .limit(customerPageSize);
@@ -9828,6 +9979,8 @@ print("pro.selectedCustomerID");
   Future<void> fetchNextCustomers(BuildContext context) async {
     print("rtrrtrtrtr $customerLastDocument");
     if (customerLastDocument == null && customerPages.isNotEmpty) return;
+    // if (customerLastDocument == null && customerPages.isEmpty) return;
+
 
     _isLoading = true;
     notifyListeners();
@@ -9858,6 +10011,12 @@ print("fdgdfgdfiouiooi _selectedStatusForFilterActiveCustomer=$_selectedStatusFo
             .where('ADDED_DATE', isGreaterThanOrEqualTo: _selectedFromDate)
             .where('ADDED_DATE', isLessThanOrEqualTo: _selectedToDate!.add(Duration(days: 1)));
       }
+
+      // print("..................");
+      // final snapshot1 = await baseQuery.get();
+      // print("ggggggggggggggg  ${snapshot1.docs.isNotEmpty}");
+      // print("$baseQuery");
+
 
 
       firestore.Query queryPaginated = baseQuery
@@ -9996,7 +10155,34 @@ print("fdgdfgdfiouiooi _selectedStatusForFilterActiveCustomer=$_selectedStatusFo
 
     notifyListeners();
   }
+
+  Future<void> addAddedDateToAllCustomers() async {
+    print('started adding date');
+    final FirebaseFirestore firestore = FirebaseFirestore.instance;
+    final CollectionReference customersRef = firestore.collection('CUSTOMERS');
+
+    try {
+      final QuerySnapshot snapshot = await customersRef.get();
+
+      for (final doc in snapshot.docs) {
+        // Only update if ADDED_DATE doesn't exist
+        if (!doc.data().toString().contains('ADDED_DATE')) {
+          await customersRef.doc(doc.id).update({
+            'ADDED_DATE': FieldValue.serverTimestamp(),
+          });
+          print("Updated ${doc.id} with ADDED_DATE");
+          await Future.delayed(const Duration(milliseconds: 100)); // Optional: avoid quota issues
+        }
+      }
+
+      print("All documents updated with ADDED_DATE.");
+    } catch (e) {
+      print("Error updating documents: $e");
+    }
+  }
+
   Future<void> addPrefixSearchableFieldToCustomers() async {
+    print("started search field adding");
     final FirebaseFirestore firestore = FirebaseFirestore.instance;
 
     try {
@@ -10008,6 +10194,16 @@ print("fdgdfgdfiouiooi _selectedStatusForFilterActiveCustomer=$_selectedStatusFo
 
         final customerName = (data['CUSTOMER_NAME'] ?? '').toString().toLowerCase().trim();
         final customerId = (data['CUSTOMER_ID'] ?? '').toString().toLowerCase().trim();
+        final phone = (data['CUSTOMER_PHONE'] ?? '').toString().toLowerCase().trim();
+        final buildingName = (data['BUILDING_NAME'] ?? '').toString().toLowerCase().trim();
+        final mainRoad = (data['MAIN_ROAD'] ?? '').toString().toLowerCase().trim();
+        final whatsapp = (data['CUSTOMER_WHATSAP'] ?? '').toLowerCase().trim();
+        final streetName = (data['STREET_NAME_LOWERCASE'] ?? '').toString().toLowerCase().trim();
+        final region = (data['REGION'] ?? '').toString().toLowerCase().trim();
+        final location = (data['LOCATION'] ?? '').toString().toLowerCase().trim();
+        final email = (data['EMAIL_ID_LOWERCASE'] ?? '').toString().toLowerCase().trim();
+
+        print("reached tillllllllllllllllllll here $updatedCount  : $customerId");
 
         final Set<String> prefixes = {};
 
@@ -10019,6 +10215,38 @@ print("fdgdfgdfiouiooi _selectedStatusForFilterActiveCustomer=$_selectedStatusFo
         // Generate prefixes for customer ID
         for (int i = 1; i <= customerId.length; i++) {
           prefixes.add(customerId.substring(0, i));
+        }
+
+        for (int i = 1; i <= phone.length; i++) {
+          prefixes.add(phone.substring(0, i));
+        }
+
+        for (int i = 1; i <= buildingName.length; i++) {
+          prefixes.add(buildingName.substring(0, i));
+        }
+
+        for (int i = 1; i <= mainRoad.length; i++) {
+          prefixes.add(mainRoad.substring(0, i));
+        }
+
+        for (int i = 1; i <= whatsapp.length; i++) {
+          prefixes.add(whatsapp.substring(0, i));
+        }
+
+        for (int i = 1; i <= streetName.length; i++) {
+          prefixes.add(streetName.substring(0, i));
+        }
+
+        for (int i = 1; i <= region.length; i++) {
+          prefixes.add(region.substring(0, i));
+        }
+
+        for (int i = 1; i <= location.length; i++) {
+          prefixes.add(location.substring(0, i));
+        }
+
+        for (int i = 1; i <= email.length; i++) {
+          prefixes.add(email.substring(0, i));
         }
 
         await firestore.collection('CUSTOMERS').doc(doc.id).update({
@@ -10270,6 +10498,7 @@ print("fdgdfgdfiouiooi _selectedStatusForFilterActiveCustomer=$_selectedStatusFo
     notifyListeners();
   }
 
+  ///dont delete - excel function for version 4.0.6
   // void exportCustomersToExcel(List customers) {
   //   final random = Random();
   //   const minAscii = 65; // ASCII value of 'A'
@@ -10395,9 +10624,196 @@ print("fdgdfgdfiouiooi _selectedStatusForFilterActiveCustomer=$_selectedStatusFo
   //     print("Error during customer Excel save/download: $e");
   //   }
   // }
-
+///
+  /// excel function for version 2.1.0
+  // void exportCustomersToExcel(List customers) {
+  //   final random = Random();
+  //   const minAscii = 65;
+  //   const maxAscii = 90;
+  //   final randomUppercase =
+  //   String.fromCharCode(random.nextInt(maxAscii - minAscii + 1) + minAscii);
+  //
+  //   final excel = Excel.createExcel();
+  //   final Sheet sheet = excel['Customers'];
+  //
+  //   final headers = [
+  //     "SL.No",
+  //     "Region",
+  //     "Route",
+  //     "Customer Name",
+  //     "Customer ID",
+  //     "Joined Date",
+  //     "Mobile Number",
+  //     "Service Day",
+  //     "DSR Bottles",
+  //     "Address",
+  //     "Building Name",
+  //     "Floor Number",
+  //     "Room Number",
+  //     "Date Of Enquiry",
+  //     "Follow Up Date",
+  //     "Customer Status",
+  //   ];
+  //
+  //   // Add headers (no styling in 2.1.0)
+  //   sheet.appendRow(headers);
+  //
+  //   // Add data rows
+  //   for (var i = 0; i < customers.length; i++) {
+  //     final customer = customers[i];
+  //
+  //     final formattedJoinedDate = customer.addedDate != null
+  //         ? "${customer.addedDate!.day.toString().padLeft(2, '0')}/"
+  //         "${customer.addedDate!.month.toString().padLeft(2, '0')}/"
+  //         "${customer.addedDate!.year}"
+  //         : "";
+  //
+  //     final rowData = [
+  //       (i + 1).toString(),
+  //       customer.region,
+  //       customer.routeNumber,
+  //       customer.customerName,
+  //       customer.customerId,
+  //       formattedJoinedDate,
+  //       customer.mobileNumber,
+  //       "Monday",
+  //       customer.weeklyConsumption.toString(),
+  //       customer.location,
+  //       customer.buildingName,
+  //       customer.floor,
+  //       customer.roomNumber,
+  //       formattedJoinedDate,
+  //       formattedJoinedDate,
+  //       customer.status,
+  //     ];
+  //
+  //     sheet.appendRow(rowData);
+  //   }
+  //
+  //   try {
+  //     final excelBytes = excel.encode();
+  //     if (excelBytes == null) {
+  //       print("Failed to generate Excel bytes");
+  //       return;
+  //     }
+  //
+  //     final blob = html.Blob(
+  //       [excelBytes],
+  //       'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  //     );
+  //     final url = html.Url.createObjectUrlFromBlob(blob);
+  //
+  //     final anchor = html.AnchorElement()
+  //       ..href = url
+  //       ..setAttribute('download', 'customer_report_$randomUppercase.xlsx')
+  //       ..click();
+  //
+  //     html.Url.revokeObjectUrl(url);
+  //     print("Customer Excel download initiated successfully");
+  //   } catch (e) {
+  //     print("Error during customer Excel save/download: $e");
+  //   }
+  // }
 
   // Region list for dropdown
+  ///excel exporting function using xlsio
+  void exportCustomersToExcel(List customers) {
+
+    print("dfsdfsdfsdopioiutuyt ${customers.length}");
+    // Create a new Excel workbook
+    final workbook = xlsio.Workbook();
+    final sheet = workbook.worksheets[0];
+    sheet.name = 'Customers';
+
+    // Define headers
+    final headers = [
+      "SL.No",
+      "Region",
+      "Route",
+      "Customer Name",
+      "Customer ID",
+      "Joined Date",
+      "Mobile Number",
+      "Service Day",
+      "DSR Bottles",
+      "Address",
+      "Building Name",
+      "Floor Number",
+      "Room Number",
+      "Date Of Enquiry",
+      "Follow Up Date",
+      "Customer Status",
+    ];
+
+    // Merge and set main heading
+    sheet.getRangeByIndex(1, 1, 1, headers.length).merge();
+    final mainHeading = sheet.getRangeByIndex(1, 1);
+    mainHeading.setText('Customer Report');
+    mainHeading.cellStyle.bold = true;
+    mainHeading.cellStyle.fontSize = 20;
+    mainHeading.cellStyle.hAlign = xlsio.HAlignType.center;
+
+    // Set header row (row 2)
+    final headerRow = sheet.getRangeByIndex(2, 1, 2, headers.length);
+    headerRow.cellStyle.bold = true;
+
+    for (int i = 0; i < headers.length; i++) {
+      sheet.getRangeByIndex(2, i + 1).setText(headers[i]);
+      sheet.setColumnWidthInPixels(i + 1, 150);
+    }
+
+    // Add customer rows
+    for (int i = 0; i < customers.length; i++) {
+      final customer = customers[i];
+      final rowIndex = i + 3; // Data starts from row 3
+
+      String formatDate(DateTime? date) {
+        if (date == null) return '';
+        return '${date.day.toString().padLeft(2, '0')}/'
+            '${date.month.toString().padLeft(2, '0')}/'
+            '${date.year}';
+      }
+
+      final rowData = [
+        (i + 1).toString(),
+        customer.region,
+        customer.routeNumber,
+        customer.customerName,
+        customer.customerId,
+        formatDate(customer.addedDate),
+        customer.mobileNumber,
+        "Monday",
+        customer.weeklyConsumption.toString(),
+        customer.location,
+        customer.buildingName,
+        customer.floor,
+        customer.roomNumber,
+        formatDate(customer.addedDate),
+        formatDate(customer.addedDate),
+        customer.status,
+      ];
+
+      for (int j = 0; j < rowData.length; j++) {
+        sheet.getRangeByIndex(rowIndex, j + 1).setText(rowData[j]);
+      }
+    }
+
+    // Save the workbook and trigger download
+    final List<int> bytes = workbook.saveAsStream();
+    workbook.dispose();
+
+    final blob = html.Blob([bytes],
+        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+    final url = html.Url.createObjectUrlFromBlob(blob);
+
+    final anchor = html.AnchorElement(href: url)
+      ..setAttribute('download', 'Customer_Report.xlsx')
+      ..click();
+
+    html.Url.revokeObjectUrl(url);
+  }
+  ///
+
   List<RegionModel> _regionsList = [];
 
   List<RegionModel> get regionsList => _regionsList;
@@ -11642,7 +12058,8 @@ print(item.phoneOrderDeliveryDate);
       if (querySnapshot.docs.isNotEmpty) {
         Map<String, dynamic> data = querySnapshot.docs.first.data() as Map<String, dynamic>;
         salesExecutive = data['STAFF_NAME'] ?? '';
-
+print(salesExecutive);
+print("salesExecutive");
       }
 
     } catch (e) {
@@ -11719,6 +12136,7 @@ print(item.phoneOrderDeliveryDate);
       final activityLogsPro = Provider.of<ActivityLogsProvider>(context, listen: false);
 
       String message = pro.messageController.text.trim();
+      String message1 = pro.tempCustomerMessageController.text.trim();
       print("wsadasdasdasdasdds");
 
       Map<String, dynamic> customerData =
@@ -11729,6 +12147,7 @@ print(item.phoneOrderDeliveryDate);
       String forwardedById = prefs.getString('id') ?? 'Unknown';
       String forwardedByName = prefs.getString('user_name') ?? 'Unknown';
       String designationID = prefs.getString('Designation_id') ?? 'Unknown';
+
 
       final ticketData = {
         'CUSTOMER_ID': customerId,
@@ -11741,7 +12160,7 @@ print(item.phoneOrderDeliveryDate);
         'CUSTOMER_PHONE_NUMBERS': customerData['CUSTOMER_PHONE_NUMBERS'] ?? '',
         'REGION': customerData['REGION'] ?? '',
         'ROOM_NUMBER': customerData['ROOM_NUMBER'] ?? '',
-        'ROUTE': customerData['ROUTE_NUMBER'] ?? '',
+        'ROUTE_NUMBER': customerData['ROUTE_NUMBER'] ?? '',
         'ADDED_BY_NAME': forwardedByName,
         'SEARCHABLE_FIELD': [
           customerData['CUSTOMER_NAME']?.toLowerCase() ?? '',
@@ -11754,7 +12173,7 @@ print(item.phoneOrderDeliveryDate);
         'TIME': DateTime.now().toLocal().toString().split(' ')[1],
         'FORWARDED_BY_ID': forwardedById,
         'FORWARDED_BY_NAME': forwardedByName,
-        'CUSTOMER_MESSAGE': message,
+        'CUSTOMER_MESSAGE': message1,
         // 'ISSUE': selectedComplaint,
         // 'ROLE': selectedRole,
         // 'ASSIGNED_TO': selectedRole,
@@ -11789,7 +12208,20 @@ print(item.phoneOrderDeliveryDate);
       //     ticketData, SetOptions(merge: true));
 
       // }
-      finish(context);
+
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text("Call back  raised successfully!"),
+            backgroundColor: Colors.green,
+          ),
+        );
+        messageController.clear();
+        tempCustomerMessageController.clear();
+        finish(context);
+
+      }
+
 
       return TicketResult(success: true, message: 'Added successfully');
     } catch (e) {

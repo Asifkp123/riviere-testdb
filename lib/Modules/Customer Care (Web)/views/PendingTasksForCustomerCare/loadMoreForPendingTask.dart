@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../../Constants/myColors.dart';
+import '../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../../Admin(web)/controllers/pagination_provider.dart';
 import '../../Controllers/pendingTasksProvider.dart';
 
 class PaginationForPendingTaskWidget extends StatelessWidget {
@@ -12,12 +15,16 @@ class PaginationForPendingTaskWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     return Consumer<PendingTasksProvider>(
       builder: (context, val, child) {
+        if (val.pendingTaskPageSize <= 0 || val.pendingTaskDocCount <= 0) {
+          return const SizedBox.shrink();
+        }
+
         int totalPages = (val.pendingTaskDocCount / val.pendingTaskPageSize).ceil();
         int currentPage = val.pendingTaskCurrentPageIndex;
 
-        print("totalPages= $totalPages, currentPage= $currentPage");
+        print("totalPages=$totalPages, currentPage=$currentPage");
 
-        if (totalPages <= 1) return const SizedBox.shrink(); // Hide if only 1 page
+        if (totalPages <= 1) return const SizedBox.shrink();
 
         List<Widget> pageWidgets = [];
 
@@ -38,11 +45,9 @@ class PaginationForPendingTaskWidget extends StatelessWidget {
           }
         }
 
-        // Ensure bounds
         startPage = startPage.clamp(1, totalPages);
         endPage = endPage.clamp(1, totalPages);
 
-        // First page
         if (startPage > 1) {
           pageWidgets.add(_buildPageNumber(context, val, 1));
           if (startPage > 2) {
@@ -53,12 +58,10 @@ class PaginationForPendingTaskWidget extends StatelessWidget {
           }
         }
 
-        // Main range
         for (int i = startPage; i <= endPage; i++) {
           pageWidgets.add(_buildPageNumber(context, val, i));
         }
 
-        // Last page
         if (endPage < totalPages) {
           if (endPage < totalPages - 1) {
             pageWidgets.add(const Padding(
@@ -76,31 +79,38 @@ class PaginationForPendingTaskWidget extends StatelessWidget {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              // Previous Arrow
               InkWell(
-                onTap: () {
-                  if (currentPage > 0) {
-                    val.fetchActivityAtPage(currentPage - 1, callType);
-                  }
+                onTap: val.isLoadingFetchpendingTask || currentPage <= 0
+                    ? null
+                    : () {
+                  print("Navigating to previous page: ${currentPage - 1}");
+                  val.fetchActivityAtPage(currentPage - 1, callType);
                 },
-                child: const Icon(Icons.arrow_back_ios_rounded, size: 15),
+                child: Icon(
+                  Icons.arrow_back_ios_rounded,
+                  size: 15,
+                  color: val.isLoadingFetchpendingTask || currentPage <= 0
+                      ? Colors.grey
+                      : Colors.black,
+                ),
               ),
-
               const SizedBox(width: 20),
-
-              // Page Numbers
               Row(children: pageWidgets),
-
               const SizedBox(width: 20),
-
-              // Next Arrow
               InkWell(
-                onTap: () {
-                  if (currentPage < totalPages - 1) {
-                    val.fetchActivityAtPage(currentPage + 1, callType);
-                  }
+                onTap: val.isLoadingFetchpendingTask || currentPage >= totalPages - 1
+                    ? null
+                    : () {
+                  print("Navigating to next page: ${currentPage + 1}");
+                  val.fetchActivityAtPage(currentPage + 1, callType);
                 },
-                child: const Icon(Icons.arrow_forward_ios_outlined, size: 15),
+                child: Icon(
+                  Icons.arrow_forward_ios_outlined,
+                  size: 15,
+                  color: val.isLoadingFetchpendingTask || currentPage >= totalPages - 1
+                      ? Colors.grey
+                      : Colors.black,
+                ),
               ),
             ],
           ),
@@ -110,12 +120,14 @@ class PaginationForPendingTaskWidget extends StatelessWidget {
   }
 
   Widget _buildPageNumber(BuildContext context, PendingTasksProvider val, int pageNum) {
-    final bool isCurrent = (val.pendingTaskCurrentPageIndex + 1) == pageNum;
+    final bool isCurrent = val.pendingTaskCurrentPageIndex == pageNum - 1;
+    print("Page $pageNum, isCurrent: $isCurrent, currentPageIndex: ${val.pendingTaskCurrentPageIndex}");
     return GestureDetector(
-      onTap: () {
-        if (!isCurrent) {
-          val.fetchActivityAtPage(pageNum - 1, callType); // -1 because index starts from 0
-        }
+      onTap: val.isLoadingFetchpendingTask || isCurrent
+          ? null
+          : () {
+        print("Navigating to page: ${pageNum - 1}");
+        val.fetchActivityAtPage(pageNum - 1, callType);
       },
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 4.0),
@@ -123,7 +135,11 @@ class PaginationForPendingTaskWidget extends StatelessWidget {
           pageNum.toString(),
           style: TextStyle(
             fontWeight: isCurrent ? FontWeight.bold : FontWeight.normal,
-            color: isCurrent ? const Color(0xffEE2724) : Colors.black,
+            color: isCurrent
+                ? const Color(0xffEE2724)
+                : val.isLoadingFetchpendingTask
+                ? Colors.grey
+                : Colors.black,
           ),
         ),
       ),

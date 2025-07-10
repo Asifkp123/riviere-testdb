@@ -11,6 +11,8 @@ import '../../../../Constants/fontWeights.dart';
 import '../../../../Constants/myColors.dart';
 import '../../../../Constants/my_functions.dart';
 import '../../../../Providers/MainProvider.dart';
+import '../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../../Admin(web)/controllers/pagination_provider.dart';
 import '../../Controllers/CustomerCareWebMainProvider.dart';
 import '../../Controllers/pendingTasksProvider.dart';
 import '../ExistingCustomer_Details.dart';
@@ -49,7 +51,7 @@ class _PendingTaskCallBackForCCState extends State<PendingTaskCallBackForCC> {
   Widget build(BuildContext context) {
     final ScrollController verticalScrollController = ScrollController();
     var width=MediaQuery.of(context).size.width;
-
+    final paginationProvider = Provider.of<PaginationProvider>(context);
     final height = MediaQuery.of(context).size.height;
     double screenWidth = MediaQuery.of(context).size.width;
     double screenHeight = MediaQuery.of(context).size.height;
@@ -82,7 +84,7 @@ mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     "Customer ID", "Phone Number", "Customer Message", "Date", "Time",
                     "Forwarded By", "Remarks", "Called By", "Date ", "Time "
                   ];
-
+                  final paginatedTasks = paginationProvider.getPaginatedPendingtasks(val.filterpendingTaskList);
                   return SingleChildScrollView(
                     scrollDirection: Axis.vertical,
                     child: Row(
@@ -119,7 +121,7 @@ mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                     ),
                                   ),
                                 )).toList(),
-                                rows: val.pendingTaskList.asMap().entries.map((entry) {
+                                rows: paginatedTasks.asMap().entries.map((entry) {
                                   final i = entry.key;
                                   final task = entry.value;
 
@@ -326,8 +328,8 @@ mainAxisAlignment: MainAxisAlignment.spaceBetween,
               ),
             ),
           ),
-          PaginationForPendingTaskWidget(callType: "CALL_BACK")
-
+          // PaginationForPendingTaskWidget(callType: "CALL_BACK")
+       _buildPagination(context),
         ],
       ),
     );
@@ -1167,3 +1169,102 @@ class NoBouncingScrollBehavior extends ScrollBehavior {
 //     );
 //   }
 // ),
+Widget _buildPagination(BuildContext context) {
+  return Consumer<PaginationProvider>(
+    builder: (context, paginationProvider, child) {
+      final adminController = Provider.of<PendingTasksProvider>(context);
+      final int totalItems = adminController.filterpendingTaskList.length;
+      final int itemsPerPage = 10;
+      final int totalPages = (totalItems / itemsPerPage).ceil();
+      final int currentPage = paginationProvider.currentPage;
+
+      print('Pagination: Total Items: $totalItems, Total Pages: $totalPages, Current Page: $currentPage');
+
+      return Container(
+        constraints: BoxConstraints(
+          maxWidth: MediaQuery.of(context).size.width - 32,
+        ),
+        child: SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              _buildPageButton(
+                icon: Icons.chevron_left,
+                onPressed: currentPage > 1
+                    ? () {
+                  print('Previous button pressed, currentPage: $currentPage');
+                  paginationProvider.previousPage(totalItems: totalItems);
+                }
+                    : null,
+              ),
+              ...List.generate(
+                totalPages > 5 ? 5 : totalPages,
+                    (index) {
+                  int startPage = currentPage > 3 ? currentPage - 2 : 1;
+                  if (startPage + 4 > totalPages) startPage = (totalPages - 4).clamp(1, totalPages);
+                  final pageNumber = startPage + index;
+                  return _buildPageButton(
+                    text: pageNumber.toString(),
+                    isSelected: pageNumber == currentPage,
+                    onPressed: () {
+                      print('Selecting page: $pageNumber');
+                      paginationProvider.setPage(pageNumber, totalItems: totalItems);
+                    },
+                  );
+                },
+              ),
+              _buildPageButton(
+                icon: Icons.chevron_right,
+                onPressed: currentPage < totalPages
+                    ? () {
+                  print('Next button pressed, currentPage: $currentPage, totalPages: $totalPages');
+                  paginationProvider.nextPage(totalItems);
+                }
+                    : null,
+              ),
+            ],
+          ),
+        ),
+      );
+    },
+  );
+}
+
+Widget _buildPageButton({
+  String? text,
+  IconData? icon,
+  bool isSelected = false,
+  VoidCallback? onPressed,
+}) {
+  print('Building page button: text=$text, isSelected=$isSelected');
+  return Padding(
+    padding: const EdgeInsets.symmetric(horizontal: 4.0),
+    child: GestureDetector(
+      onTap: onPressed,
+      child: Container(
+        width: 40,
+        height: 40,
+        decoration: BoxDecoration(
+          color: isSelected ? blue3F9D : whiteFFFF,
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(color: grey9B9B),
+        ),
+        child: Center(
+          child: text != null
+              ? Text_Widget(
+            text: text,
+            fontSize: 16,
+            fontweight: FontWeight.w500,
+            color: isSelected ? whiteFFFF : black1111,
+          )
+              : Icon(
+            icon,
+            color: isSelected ? whiteFFFF : black1111,
+            size: 24,
+          ),
+        ),
+      ),
+    ),
+  );
+}
