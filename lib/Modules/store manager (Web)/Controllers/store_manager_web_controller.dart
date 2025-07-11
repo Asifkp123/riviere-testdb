@@ -8915,7 +8915,7 @@ class StoreManagerWebProvider with ChangeNotifier {
 
       print("Driver found: ${(correctDriverDoc.data() as Map<String, dynamic>)['TYPE_NAME']}");
 
-      print("Products fetch ...");
+      // print("Products fetch ...");
 
       QuerySnapshot productsSnapshot = await FirebaseFirestore.instance
           .collection("STOCKS")
@@ -8923,7 +8923,7 @@ class StoreManagerWebProvider with ChangeNotifier {
           .collection("PRODUCTS")
           .get();
 
-      print("Total products: ${productsSnapshot.docs.length}");
+      // print("Total products: ${productsSnapshot.docs.length}");
 
       for (var productDoc in productsSnapshot.docs) {
         try {
@@ -8933,7 +8933,7 @@ class StoreManagerWebProvider with ChangeNotifier {
           String productName = productData['NAME'] ?? '';
           int stock = productData['STOCK'] ?? 0;
 
-          print("Product: $productName | Category: $categoryName | Stock: $stock");
+          // print("Product: $productName | Category: $categoryName | Stock: $stock");
           ProductStock product = ProductStock.fromMap(productData);
 
           switch (categoryName) {
