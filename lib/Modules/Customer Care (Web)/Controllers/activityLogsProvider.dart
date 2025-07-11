@@ -12,6 +12,7 @@ import '../../Admin(web)/models/adminModels.dart';
 import '../modalClass/activityModel.dart';
 import '../modalClass/modals.dart';
 import 'package:syncfusion_flutter_xlsio/xlsio.dart' as xlsio;
+import 'package:universal_html/html.dart' as html;
 // import 'dart:html' as html;
 
 class ActivityLogsProvider with ChangeNotifier {
@@ -1003,7 +1004,8 @@ String selectedCustomerRouteName="";
         addedByCustomerType,
         addedByCustomerName,
         addedByBuildingName,
-        map["VACATION_STATUS"]?.toString()??""
+        map["VACATION_STATUS"]?.toString()??"",
+
 
 
       ));
@@ -1150,6 +1152,33 @@ notifyListeners();
           "Date": "date",
           "Time": "time",
           "Customer Message": "customerMessage",
+        }
+      },
+      "All": {
+        "headers": [
+          "Sl. No", "Region", "Route", "Agent Name",
+          "Customer Category", "Customer Name", "Customer ID", "Mobile Number",
+          "Service Day", "Building Name", "Floor", "Room", "Ticket Raised Date", "Ticket Raised Time", "Complaint Category", "Complaint",
+          "Assigned To"
+        ],
+        "fieldMapping": {
+          "Sl. No": "sl",
+          "Region": "region",
+          "Route": "route",
+          "Agent Name": "agentName",
+          "Customer Category": "customerCategory",
+          "Customer Name": "customerName",
+          "Customer ID": "customerId",
+          "Mobile Number": "customerPhoneNumber",
+          "Service Day": "customerDeliveryDay",
+          "Building Name": "customerBuildingName",
+          "Floor": "customerFloorNo",
+          "Room": "customerRoomNo",
+          "Ticket Raised Date": "ticketRaisedDate",
+          "Ticket Raised Time": "ticketRaisedTime",
+          "Complaint Category": "issue",
+          "Complaint": "complaintBrief",
+          "Assigned To": "assignedTo"
         }
       },
       "TICKET": {
@@ -1548,12 +1577,12 @@ notifyListeners();
     final List<int> bytes = workbook.saveAsStream();
     workbook.dispose();
     //
-    // final blob = html.Blob([bytes]);
-    // final url = html.Url.createObjectUrlFromBlob(blob);
-    // final anchor = html.AnchorElement(href: url)
-    //   ..setAttribute('download', '${callType}_Report.xlsx')
-    //   ..click();
-    // html.Url.revokeObjectUrl(url);
+    final blob = html.Blob([bytes]);
+    final url = html.Url.createObjectUrlFromBlob(blob);
+    final anchor = html.AnchorElement(href: url)
+      ..setAttribute('download', '${callType}_Report.xlsx')
+      ..click();
+    html.Url.revokeObjectUrl(url);
   }
   dynamic _getValueByFieldName(ActivityModel model, String fieldName) {
     switch (fieldName) {

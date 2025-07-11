@@ -379,7 +379,8 @@ class Offers_TransparentContainer extends StatelessWidget {
                                       width: 255,
                                       decoration: BoxDecoration(
                                         image: DecorationImage(
-                                          image: NetworkImage(value.filteredOffersList[index].offerImage),
+                                          image:NetworkImage("https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/${value.filteredOffersList[index].offerImage}"),
+                                          // image: NetworkImage(value.filteredOffersList[index].offerImage),
                                           fit: BoxFit.fill,
                                         ),
                                         borderRadius: BorderRadius.circular(10),

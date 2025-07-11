@@ -441,6 +441,8 @@ class ActivityLogs_Widget extends StatelessWidget {
   }
 
   Widget _buildLogCard(BuildContext context, ActivityModel log, String title, double height, double width) {
+    print(title+"dfffffff");
+    print(log.calledStatus+"dfffffff");
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 33),
       child: Container(
@@ -482,6 +484,7 @@ class ActivityLogs_Widget extends StatelessWidget {
         child: Center(
           child: Text_Widget(
             text: title=="Shift - Location"?log.shiftedStatus:title=="Mark Vacation"?log.vacationStatus:
+            title=="Call Back"?log.calledStatus:
             log.customerStatus == "Resolved" ? "Resolved" : log.customerStatus,
             fontSize: font10,
             color: greenC759,
@@ -496,7 +499,11 @@ class ActivityLogs_Widget extends StatelessWidget {
     mainAxisAlignment: MainAxisAlignment.spaceBetween,
     children: [
     Text_Widget(
-    text: title=="Shift - Location"?log.shiftingLocation:title=="Mark Vacation"?log.customerMessage:log.complaintBrief,
+    text: title=="Shift - Location"?
+    log.shiftingLocation:title=="Mark Vacation"?
+    log.customerMessage:
+    title=="Call Back"?log.customerMessage
+        :log.complaintBrief,
     fontSize: font12,
     fontweight: wt400,
     color: black1111,
