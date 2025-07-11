@@ -121,7 +121,7 @@ mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                     ),
                                   ),
                                 )).toList(),
-                                rows: paginatedTasks.asMap().entries.map((entry) {
+                                rows: val.filterpendingTaskList.asMap().entries.map((entry) {
                                   final i = entry.key;
                                   final task = entry.value;
 
@@ -328,8 +328,8 @@ mainAxisAlignment: MainAxisAlignment.spaceBetween,
               ),
             ),
           ),
-          // PaginationForPendingTaskWidget(callType: "CALL_BACK")
-       _buildPagination(context),
+          PaginationForPendingTaskWidget(callType: "CALL_BACK")
+       // _buildPagination(context),
         ],
       ),
     );
