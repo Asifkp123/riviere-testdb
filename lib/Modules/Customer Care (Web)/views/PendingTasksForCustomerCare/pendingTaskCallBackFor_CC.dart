@@ -44,14 +44,14 @@ class _PendingTaskCallBackForCCState extends State<PendingTaskCallBackForCC> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       Provider.of<PendingTasksProvider>(context, listen: false)
           .fetchInitalPendingTasks("CALL_BACK",context);
+
     });
   }
 
-  @override
   Widget build(BuildContext context) {
     final ScrollController verticalScrollController = ScrollController();
     var width=MediaQuery.of(context).size.width;
-    final paginationProvider = Provider.of<PaginationProvider>(context);
+
     final height = MediaQuery.of(context).size.height;
     double screenWidth = MediaQuery.of(context).size.width;
     double screenHeight = MediaQuery.of(context).size.height;
@@ -84,7 +84,7 @@ mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     "Customer ID", "Phone Number", "Customer Message", "Date", "Time",
                     "Forwarded By", "Remarks", "Called By", "Date ", "Time "
                   ];
-                  final paginatedTasks = paginationProvider.getPaginatedPendingtasks(val.filterpendingTaskList);
+                  // final paginatedTasks = paginationProvider.getPaginatedPendingtasks(val.filterpendingTaskList);
                   return SingleChildScrollView(
                     scrollDirection: Axis.vertical,
                     child: Row(
@@ -121,7 +121,7 @@ mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                     ),
                                   ),
                                 )).toList(),
-                                rows: val.filterpendingTaskList.asMap().entries.map((entry) {
+                                rows: val.pendingTaskList.asMap().entries.map((entry) {
                                   final i = entry.key;
                                   final task = entry.value;
 

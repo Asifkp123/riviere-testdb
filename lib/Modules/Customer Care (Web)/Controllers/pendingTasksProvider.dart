@@ -78,7 +78,7 @@ class PendingTasksProvider with ChangeNotifier {
   int pendingTaskPageSize=8 ;
   DocumentSnapshot? pendingTaskLastDocument;
   List<List<DocumentSnapshot>>pendingTaskPages=[];
-  int pendingTaskCurrentPageIndex=-1;
+  int pendingTaskCurrentPageIndex=1;
   bool isLoadingFetchpendingTask=false;
   int pendingTaskDocCount=0;
   List<ActivityModel>pendingTaskList=[];
@@ -746,14 +746,14 @@ print("hrer reachedddddd calltype= $type");
     try {
       final prefs = await SharedPreferences.getInstance();
       String userID = prefs.getString('id') ?? 'Unknown';
-
+      print(userID+"FDDFDFFDFFF");
       var baseQuery = db
           .collection("CUSTOMER_CARE_PENDING_TASKS")
           .where("CALL_TYPE", isEqualTo: callType);
 
-      if (callType == "CALL_BACK") {
-        baseQuery = baseQuery.where("SPECIFIED_ASSIGNED_ID", isEqualTo: userID);
-      }
+      // if (callType == "CALL_BACK") {
+      //   baseQuery = baseQuery.where("SPECIFIED_ASSIGNED_ID", isEqualTo: userID);
+      // }
 
       if (pendingSearchController.text.isNotEmpty) {
         baseQuery = baseQuery.where("SEARCHABLE_FIELD", arrayContainsAny: [pendingSearchController.text]);
