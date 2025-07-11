@@ -6900,7 +6900,8 @@ String mainIssue = "";
           addedByCustomerType,
           addedByCustomerName,
           addedByBuildingName,
-          map["VACATION_STATUS"]??""
+          map["VACATION_STATUS"]??"",
+
         ));
       } catch (e, stacktrace) {
         print("Unable to fetch activity data: $e");

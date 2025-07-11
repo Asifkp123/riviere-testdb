@@ -233,6 +233,7 @@ class ActivityModel {
   String addedByBuildingName;
   String vacationStatus;
 
+
   ActivityModel(
       this.sl,
       this.id,
@@ -314,7 +315,8 @@ class ActivityModel {
       this.addedByCustomerType,
       this.addedByCustomerName,
       this.addedByBuildingName,
-      this.vacationStatus
+      this.vacationStatus,
+
 
 
 
@@ -372,6 +374,7 @@ class ActivityModel {
     print("SHIFTED_STREET_LONG: ${map["SHIFTED_STREET_LONG"]}");
     print("SHIFTED_STATUS: ${map["SHIFTED_STATUS"]}");
     print("VACATION_STATUS: ${map["VACATION_STATUS"]}");
+    print("COMPLAINT_STATUS: ${map["CALLED_STATUS"]}");
 
     // Handle CREATED_AT
     String createdAt = "-";
@@ -635,7 +638,8 @@ class ActivityModel {
       addedByCustomerType,
       addedByCustomerName,
       addedByBuildingName,
-      map["VACATION_STATUS"]?.toString() ??"-"
+      map["VACATION_STATUS"]?.toString() ??"-",
+
     );
   }
 }
