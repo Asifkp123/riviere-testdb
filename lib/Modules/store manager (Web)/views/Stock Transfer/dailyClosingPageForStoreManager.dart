@@ -36,7 +36,7 @@ class DailyClosingPageStoreManagerWeb extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final storeProvider = Provider.of<StoreManagerWebProvider>(context);
-
+    print("ExecutiveForClosing: $executive, ExecutiveName: $executiveName");
     final List<String> gallonBottleImg = [
       'assets/bottleFilled_Img.png',
       'assets/bottleEmpty_Img.png'
@@ -151,7 +151,7 @@ class DailyClosingPageStoreManagerWeb extends StatelessWidget {
             builder: (context3,opera,child) {
               return PrimaryButton_Widget(
                   text: "Approve",
-                  onPressed: storeProvider.isUpdating ? null : () => showDialog(
+                  onPressed: () => showDialog(
                     context: context,
                     builder: (context) =>
                         AlertBox_ProcessCompletedForStoreOperator(
@@ -178,8 +178,6 @@ class DailyClosingPageStoreManagerWeb extends StatelessWidget {
                               },
                             );
                             print("cliked.......");
-                            print("Debug: executive value = $executiveName");
-                            print("Debug: routeNumber = $routenumber");
 
                             if (executiveName != null) {
                                 await storeProvider.closedStockTranferExecutive(executiveName!);
