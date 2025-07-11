@@ -82,33 +82,17 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
   String? selectedExecutiveName;
   String? routeNo;
   String? executiveId;
-
   void showRouteBottleStoreWebScreen({bool executive = false, String? executiveName,String? routeNumber,String? exeId}) {
     showRouteBottleStoreWeb = true;
     isExecutive = executive;
-    if (executive) {
+    if (executiveName != null) {
       selectedExecutiveName = executiveName;
-      executiveId = exeId;
-    } else {
-      selectedExecutiveName = null;
-      executiveId = null;
+      print("Debug: showRouteBottleStoreWebScreen set selectedExecutiveName = $executiveName");
     }
     routeNo = routeNumber;
+    executiveId = exeId;
     notifyListeners();
   }
-
-  void clearExecutiveSelection() {
-    selectedExecutiveName = null;
-    isExecutive = false;
-    executiveId = null;
-    notifyListeners();
-  }
-  void setIsExecutive(bool value) {
-    isExecutive = value;
-    print("Debug: setIsExecutive called with: $value");
-    notifyListeners();
-  }
-
   String? regionId;
 
   String? executiveName;
