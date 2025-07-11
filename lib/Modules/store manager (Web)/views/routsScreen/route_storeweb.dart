@@ -576,7 +576,7 @@ class RouteListManager extends StatelessWidget {
                                 onTap: ()async {
                                   final provider = Provider.of<DashboardScreenProviderForStoreManager>(context, listen: false);
                                   value3.setSelectedRouteee(item);
-                                  provider.clearExecutiveSelection();
+
                                   print("Route selected in ListView: ${item.routeNumber}");
                                   print("what youndo : ${item.regionId}");
 
@@ -598,8 +598,7 @@ class RouteListManager extends StatelessWidget {
                                     provider.fetchDailyFinalProductsDetailsStoreManager(routeNumber: item.routeNumber??'');
                                     value2.showDailyClosingPageSecond(regionId: regionId,route: item.routeNumber ?? "");
                                   } else {
-                                    provider.setIsExecutive(false);
-                                    value2.showRouteBottleStoreWebScreen(routeNumber: item.routeNumber ?? "", executive: false,);
+                                    value2.showRouteBottleStoreWebScreen(routeNumber: item.routeNumber ?? "");
                                   }
                                 },
                                 child: Container(
