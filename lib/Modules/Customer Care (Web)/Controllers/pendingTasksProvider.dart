@@ -75,10 +75,10 @@ class PendingTasksProvider with ChangeNotifier {
           }}});
   }
 
-  int pendingTaskPageSize=10 ;
+  int pendingTaskPageSize=8 ;
   DocumentSnapshot? pendingTaskLastDocument;
   List<List<DocumentSnapshot>>pendingTaskPages=[];
-  int pendingTaskCurrentPageIndex=-0;
+  int pendingTaskCurrentPageIndex=1;
   bool isLoadingFetchpendingTask=false;
   int pendingTaskDocCount=0;
   List<ActivityModel>pendingTaskList=[];
@@ -746,14 +746,14 @@ print("hrer reachedddddd calltype= $type");
     try {
       final prefs = await SharedPreferences.getInstance();
       String userID = prefs.getString('id') ?? 'Unknown';
-
+      print(userID+"FDDFDFFDFFF");
       var baseQuery = db
           .collection("CUSTOMER_CARE_PENDING_TASKS")
           .where("CALL_TYPE", isEqualTo: callType);
 
-      if (callType == "CALL_BACK") {
-        baseQuery = baseQuery.where("SPECIFIED_ASSIGNED_ID", isEqualTo: userID);
-      }
+      // if (callType == "CALL_BACK") {
+      //   baseQuery = baseQuery.where("SPECIFIED_ASSIGNED_ID", isEqualTo: userID);
+      // }
 
       if (pendingSearchController.text.isNotEmpty) {
         baseQuery = baseQuery.where("SEARCHABLE_FIELD", arrayContainsAny: [pendingSearchController.text]);
@@ -816,7 +816,7 @@ print("hrer reachedddddd calltype= $type");
     notifyListeners();
 
     // Use cached page if available and not empty
-    if (pageIndex <= pendingTaskPages.length && pendingTaskPages[pageIndex].isNotEmpty) {
+    if (pageIndex < pendingTaskPages.length && pendingTaskPages[pageIndex].isNotEmpty) {
       print("Using cached page. Setting current index to $pageIndex");
       pendingTaskCurrentPageIndex = pageIndex;
       processFetchedActivities(pendingTaskPages[pageIndex]);
@@ -826,7 +826,7 @@ print("hrer reachedddddd calltype= $type");
     }
 
     // Clear pages and reset last document if fetching a non-sequential page
-    if (pageIndex <= pendingTaskPages.length) {
+    if (pageIndex < pendingTaskPages.length) {
       print("Clearing pages for non-sequential fetch to page $pageIndex");
       pendingTaskPages.clear();
       pendingTaskLastDocument = null;
@@ -849,7 +849,6 @@ print("hrer reachedddddd calltype= $type");
     isLoadingFetchpendingTask = false;
     notifyListeners();
   }
-
 
   ///********************************* old pending fetch changed for pagination
   Future<void> applyInitialPendingFilterOld(String callType,BuildContext context) async {
@@ -1577,14 +1576,14 @@ print("pro.selectedComplaintType");
         addedByRoute,
         addedByCustomerType,
         addedByCustomerName,
-        addedByBuildingName,
-        map["VACATION_STATUS"]?.toString() ??""
+        addedByBuildingName,map["VACATION_STATUS"]?.toString() ??""
       ));
     }
 
     filterpendingTaskList = List.from(pendingTaskList);
     notifyListeners();
   }
+
 
   int _pageIndex = 0;
 
