@@ -7466,17 +7466,13 @@ class StoreManagerWebProvider with ChangeNotifier {
     if (senderWarehouse.docs.isNotEmpty) {
       String warehouseId = senderWarehouse.docs.first.id;
 
-      // Five gallon bottles decrement
       int filledBottles = transferData["FILLED_FIVE_GALLON_BOTTLE"] ?? 0;
       int emptyBottles = transferData["EMPTY_FIVE_GALLON_BOTTLE"] ?? 0;
       List<dynamic> otherProducts = transferData["OTHER_PRODUCTS"] ?? [];
 
       if (filledBottles > 0 || emptyBottles > 0 || otherProducts.isNotEmpty) {
 
-        // BATCH OPERATION - ഇതാണ് വേഗം കൂട്ടുന്നത്
         WriteBatch batch = FirebaseFirestore.instance.batch();
-
-        // Main warehouse update
         DocumentReference warehouseRef = FirebaseFirestore.instance
             .collection("STOCKS")
             .doc(warehouseId);
@@ -7488,7 +7484,6 @@ class StoreManagerWebProvider with ChangeNotifier {
           "LAST_UPDATED": Timestamp.now()
         });
 
-        // Product updates in parallel
         List<Future> productFutures = [];
 
         if (filledBottles > 0) {
@@ -7545,7 +7540,6 @@ class StoreManagerWebProvider with ChangeNotifier {
           );
         }
 
-        // Other products parallel processing
         for (var product in otherProducts) {
           String productId = product["productId"];
           int quantity = product["quantity"];
@@ -7569,10 +7563,7 @@ class StoreManagerWebProvider with ChangeNotifier {
           );
         }
 
-        // Wait for all product queries to complete
         await Future.wait(productFutures);
-
-        // Commit all updates in single batch - ഇതാണ് വേഗത്തിൽ ആക്കുന്നത്
         await batch.commit();
       }
     }
@@ -7601,8 +7592,6 @@ class StoreManagerWebProvider with ChangeNotifier {
         List<dynamic> otherProducts = transferData["OTHER_PRODUCTS"] ?? [];
 
         if (filledBottles > 0 || emptyBottles > 0 || otherProducts.isNotEmpty) {
-
-          // BATCH OPERATION - വേഗത്തിൽ ആക്കാൻ
           WriteBatch batch = FirebaseFirestore.instance.batch();
 
           // Main collection update
@@ -7617,7 +7606,6 @@ class StoreManagerWebProvider with ChangeNotifier {
             "LAST_UPDATED": Timestamp.now()
           });
 
-          // Product updates in parallel
           List<Future> productFutures = [];
 
           if (filledBottles > 0) {
@@ -7674,7 +7662,6 @@ class StoreManagerWebProvider with ChangeNotifier {
             );
           }
 
-          // Other products increment - parallel processing
           for (var product in otherProducts) {
             String productId = product["productId"];
             int quantity = product["quantity"];
@@ -7697,11 +7684,7 @@ class StoreManagerWebProvider with ChangeNotifier {
                 })
             );
           }
-
-          // Wait for all product queries to complete
           await Future.wait(productFutures);
-
-          // Commit all updates in single batch - വേഗത്തിൽ ആക്കുന്നത്
           await batch.commit();
         }
       }
@@ -7962,7 +7945,7 @@ class StoreManagerWebProvider with ChangeNotifier {
         } else {
           await pendingStatusAddRoute(currentRouteId, currentRoute);
         }
-        // getRoutePendingTransfers(); // If you have such function
+        // getRoutePendingTransfers();
 
         isLoadingStock = false;
         notifyListeners();
@@ -8080,7 +8063,6 @@ class StoreManagerWebProvider with ChangeNotifier {
           }
         }
 
-        // Other products updates
         // List<dynamic> otherProducts = transferData["OTHER_PRODUCTS"] ?? [];
         for (var product in otherProducts) {
           String productId = product["productId"];
@@ -8090,7 +8072,6 @@ class StoreManagerWebProvider with ChangeNotifier {
           batchOperations.add(_updateOtherProductStock(stockId, productId, quantityIncrement,'LOADED',"Driver"));
         }
 
-        // Execute all operations in parallel
         await Future.wait(batchOperations);
 
       } else {
