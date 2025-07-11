@@ -6133,6 +6133,7 @@ class DriverProvider with ChangeNotifier {
           .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
           .where('ADDED_DATE', isLessThanOrEqualTo:endDate)
           .where("REGION_ID", isEqualTo: regionId)
+          .where("ADDED_BY_TYPE", isEqualTo: "Driver")
           .where("ROUTE_NUMBER", arrayContains: routeNumber)
           .get();
 
@@ -6324,6 +6325,7 @@ bool isShortageLoading = false;
 
       QuerySnapshot querySnapshot = await db
           .collection("SHORTAGE_OR_EXCESS")
+          .where("ADDED_BY_TYPE", isEqualTo: "Driver")
           .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
           .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
           .where("ROUTE_NUMBER", arrayContains: routeToQuery)

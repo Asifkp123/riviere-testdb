@@ -10809,9 +10809,9 @@ print("fdgdfgdfiouiooi _selectedStatusForFilterActiveCustomer=$_selectedStatusFo
     }
 
     // Save the workbook and trigger download
-    // final List<int> bytes = workbook.saveAsStream();
-    // workbook.dispose();
-    //
+    final List<int> bytes = workbook.saveAsStream();
+    workbook.dispose();
+
     // final blob = html.Blob([bytes],
     //     'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
     // final url = html.Url.createObjectUrlFromBlob(blob);

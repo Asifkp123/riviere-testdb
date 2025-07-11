@@ -99,6 +99,7 @@ class HomeScreenForStoreManagerWeb extends StatelessWidget {
             executiveName: otherProvider.selectedExecutiveName?.executiveName,
             executive: sidebarProvider.isExecutive,
             regionId: otherProvider.currentStaffDetails?.staffRegionId,
+            executiveId: sidebarProvider.executiveId,
 
           );
 

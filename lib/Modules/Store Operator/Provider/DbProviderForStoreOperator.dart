@@ -33,7 +33,54 @@ class DbProviderForStoreOperator with ChangeNotifier {
     getNotification();
     // getStockTranfer();
   }
+  Future<void> resetAllStockValues() async {
+    try {
 
+      print("reseting...................... 0");
+      final db = FirebaseFirestore.instance;
+      QuerySnapshot stocksSnapshot = await db
+          .collection('STOCKS')
+          .get();
+      WriteBatch batch =db.batch();
+
+      for (QueryDocumentSnapshot doc in stocksSnapshot.docs) {
+        Map<String, dynamic> resetData = {
+          'TOTAL_FILLED_STOCK': 0,
+          'EMPTY_FIVE_GALLON_BOTTLE_STOCK': 0,
+          'FILLED_FIVE_GALLON_BOTTLE_STOCK': 0,
+        };
+
+        batch.update(doc.reference, resetData);
+
+        await handleSubCollectionProducts(doc.reference, batch);
+      }
+      await batch.commit();
+
+      print('stock values 0 reseted...................');
+
+    } catch (e) {
+      print('Error: $e');
+      throw e;
+    }
+  }
+  Future<void> handleSubCollectionProducts(DocumentReference parentDoc, WriteBatch batch) async {
+    try {
+      QuerySnapshot productsSnapshot = await parentDoc
+          .collection('PRODUCTS')
+          .get();
+
+      for (QueryDocumentSnapshot productDoc in productsSnapshot.docs) {
+        Map<String, dynamic> productResetData = {
+          'STOCK': 0,
+          'TOTAL_STOCK': 0,
+        };
+
+        batch.update(productDoc.reference, productResetData);
+      }
+    } catch (e) {
+      print('Sub collection error: $e');
+    }
+  }
 // for home screen routes ...
   Future<List<RouteModel>> getRouteNumbersByRegion(String regionName) async {
     try {
@@ -3533,7 +3580,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
         .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
         .where("REGION_ID", isEqualTo: currentStaffDetails?.staffRegionId)
         .orderBy('ADDED_DATE', descending: true)
-        .where("APPROVED_USER_TYPE", isEqualTo: "Driver").get();
+        .get();
 
     for (var doc in snapshot.docs) {
       TransferModel transfer =
@@ -3878,6 +3925,52 @@ class DbProviderForStoreOperator with ChangeNotifier {
           .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
           .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
           .where("ROUTE_NUMBER", arrayContains: routeNumber)
+          .where("ADDED_BY_TYPE", isEqualTo: "Driver")
+          .get();
+
+
+      for (var doc in querySnapshot.docs) {
+        Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+
+        if (data['FILLED_FIVE_GALLON_BOTTLE'] != null) {
+          totalFilledDamage +=
+              (data['FILLED_FIVE_GALLON_BOTTLE'] as num).toInt();
+        }
+
+        if (data['EMPTY_FIVE_GALLON_BOTTLE'] != null) {
+          totalEmptyDamage += (data['EMPTY_FIVE_GALLON_BOTTLE'] as num).toInt();
+        }
+      }
+
+
+      int totalDamagedBottles = totalFilledDamage + totalEmptyDamage;
+
+
+      _totalFilledDamage = totalFilledDamage;
+      _totalEmptyDamage = totalEmptyDamage;
+      _totalDamagedCount = totalDamagedBottles;
+
+      notifyListeners();
+    } catch (e) {
+      print("Error fetching damage data for operator: $e");
+    }
+  }
+
+
+  Future<void> fetchDamageDataForOperatorExe(String executiveId) async {
+    try {
+      int totalFilledDamage = 0;
+      int totalEmptyDamage = 0;
+
+      DateTime day = DateTime.now();
+      DateTime firstDate = DateTime(day.year, day.month, day.day);
+      DateTime endDate = firstDate.add(Duration(hours: 23, seconds: 59, minutes: 59));
+
+
+      QuerySnapshot querySnapshot = await db.collection("MARK_DAMAGE")
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+          .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+          .where("ADDED_BY", isEqualTo: executiveId)
           .get();
 
 
@@ -3934,6 +4027,86 @@ class DbProviderForStoreOperator with ChangeNotifier {
           .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
           .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
           .where("ROUTE_NUMBER", arrayContains: route)
+          .where("ADDED_BY_TYPE", isEqualTo: "Driver")
+          .get();
+
+      for (var doc in querySnapshot.docs) {
+        Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+        String type = data['TYPE'] ?? "Excess";
+
+        int filledBottles = data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0;
+        if (filledBottles > 0) {
+          Map<String, dynamic> item = {
+            'name': 'Five Gallon Bottle',
+            'count': filledBottles
+          };
+
+          if (type == "Shortage") {
+            shortageItems.add(item);
+          } else {
+            excessItems.add(item);
+          }
+        }
+        int emptyBottles = data['EMPTY_FIVE_GALLON_BOTTLE'] ?? 0;
+        if (emptyBottles > 0) {
+          Map<String, dynamic> item = {
+            'name': 'Empty Five Gallon',
+            'count': emptyBottles,
+            'type': type
+          };
+
+          if (type == "Shortage") {
+            shortageItems.add(item);
+          } else {
+            excessItems.add(item);
+          }
+        }
+
+        List<dynamic> otherProducts = data['OTHER_PRODUCTS'] ?? [];
+        for (var product in otherProducts) {
+          Map<String, dynamic> item = {
+            'name': product['productName'],
+            'count': product['quantity']
+          };
+
+          if (type == "Shortage") {
+            shortageItems.add(item);
+          } else {
+            excessItems.add(item);
+          }
+        }
+      }
+      shortageItems.addAll(excessItems);
+      isLoadingExcessShortage = false;
+      notifyListeners();
+    } catch (error) {
+      print("Error fetching excess/shortage data: $error");
+      isLoadingExcessShortage = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> getExcessShortageDataExe(String executiveId) async {
+    try {
+
+      print("route........"+executiveId);
+      isLoadingExcessShortage = true;
+      notifyListeners();
+
+      shortageItems = [];
+      excessItems = [];
+
+      DateTime day = DateTime.now();
+      DateTime firstDate = DateTime(day.year, day.month, day.day);
+      DateTime endDate = firstDate.add(
+          const Duration(hours: 23, minutes: 59, seconds: 59));
+
+      final db = FirebaseFirestore.instance;
+      QuerySnapshot querySnapshot = await db
+          .collection("SHORTAGE_OR_EXCESS")
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+          .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+          .where("ADDED_BY", isEqualTo: executiveId)
           .get();
 
       for (var doc in querySnapshot.docs) {
@@ -4589,6 +4762,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
         .collection('MARK_DAMAGE')
         .where('ROUTE_NUMBER', arrayContains: routeNumber)
         .where('REGION_ID', isEqualTo: operatorRegionId)
+        .where("ADDED_BY_TYPE", isEqualTo: "Driver")
         .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
         .where('ADDED_DATE', isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
         .get();
@@ -4602,6 +4776,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
         .collection('SHORTAGE_OR_EXCESS')
         .where('ROUTE_NUMBER', arrayContains: routeNumber)
         .where('REGION_ID', isEqualTo: operatorRegionId)
+        .where("ADDED_BY_TYPE", isEqualTo: "Driver")
         .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
         .where('ADDED_DATE', isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
         .get();
@@ -4730,6 +4905,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
         .collection('STOCK_TRANSFER')
         .where('ROUTE_NUMBER', isEqualTo: routeNumber)
         .where('REGION_ID', isEqualTo: regionId)
+        .where('TRANSFER_STATUS', isEqualTo: "Approved")
         .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
         .where('ADDED_DATE', isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
         .get();
@@ -4778,13 +4954,13 @@ class DbProviderForStoreOperator with ChangeNotifier {
   }
 
 
-  Future<void> fetchDailyFinalClosingCountsExecutive({required String executive,required String routeNumber,}) async {
+  Future<void> fetchDailyFinalClosingCountsExecutive({required String executiveId,}) async {
     isLoadingDailyClosingRoute = true;
     notifyListeners();
     SharedPreferences prefs = await SharedPreferences.getInstance();
     String? operatorRegionId = prefs.getString('operatorRegionId');
-    print("Starting update for executive: $executive, region: $operatorRegionId");
-    print("Function called with executive: $executive, region: $operatorRegionId");
+    print("Starting update for executive: $executiveId, region: $operatorRegionId");
+
     final now = DateTime.now();
     final startOfDay = DateTime(now.year, now.month, now.day);
     final endOfDay = DateTime(now.year, now.month, now.day, 23, 59, 59);
@@ -4801,68 +4977,139 @@ class DbProviderForStoreOperator with ChangeNotifier {
     int cancelAgreement = 0;
     int lostAgreement = 0;
 
-    final snapshot = await FirebaseFirestore.instance
+    // print('===== DEBUG VALUES =====');
+    // print('loaded = $loaded');
+    // print('empty = $empty');
+    // print('emptybottle = $emptybottle');
+    // print('damaged = $damaged');
+    // print('shortage = $shortage');
+    // print('excess = $excess');
+    // print('sales = $sales');
+    // print('newAgreement = $newAgreement');
+    // print('extraAgreement = $extraAgreement');
+    // print('returnAgreement = $returnAgreement');
+    // print('cancelAgreement = $cancelAgreement');
+    // print('lostAgreement = $lostAgreement');
+    // print('balance = $balance');
+    // print('=========================');
+
+
+    /// for storeOperator manager add time ......
+    final directLoadedSnapshot = await db
         .collection('STOCK_TRANSFER')
-        .where('SALES_EXECUTIVE_NAME', isEqualTo: executive)
+        .where('TRANSFER_TO_EXECUTIVE_ID', isEqualTo: executiveId)
         .where('REGION_ID', isEqualTo: operatorRegionId)
+        .where('TRANSFER_TYPE', isEqualTo: 'LOADED')
+        .where('TRANSFER_STATUS', isEqualTo: "Approved")
         .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
         .where('ADDED_DATE', isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
         .get();
 
-    for (var doc in snapshot.docs) {
+    for (var doc in directLoadedSnapshot.docs) {
       final data = doc.data();
-      final status = data['TRANSFER_TYPE']?.toString().toUpperCase() ?? '';
       final filled = int.tryParse(data['FILLED_FIVE_GALLON_BOTTLE'].toString()) ?? 0;
-      final emp = int.tryParse(data['EMPTY_FIVE_GALLON_BOTTLE'].toString()) ?? 0;
-
-      if (status == 'LOADED') {
-        loaded += (filled + emp);
-        print(emp.toString()+"emotyyyyyyyy");
-        print(filled.toString()+"filllledddd");
-        empty += emp;
-      }
-
-      if (status == 'UNLOADED') {
-        emptybottle += emp;
-      }
+      loaded += filled;
     }
+
+    /// for driver to driver and executive ....
+
+    final transferToLoadedSnapshot = await db
+        .collection('STOCK_TRANSFER')
+        .where('TRANSFER_TO_EXECUTIVE_ID', isEqualTo: executiveId)
+        .where('REGION_ID', isEqualTo: operatorRegionId)
+        .where('TRANSFER_TYPE', isEqualTo: 'LOADED')
+        .where('TRANSFER_STATUS', isEqualTo: "Approved")
+        .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+        .where('ADDED_DATE', isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
+        .get();
+
+    for (var doc in transferToLoadedSnapshot.docs) {
+      final data = doc.data();
+      final filled = int.tryParse(data['FILLED_FIVE_GALLON_BOTTLE'].toString()) ?? 0;
+      loaded += filled;
+    }
+
 
     final damageSnapshot = await FirebaseFirestore.instance
         .collection('MARK_DAMAGE')
-        .where('ROUTE_NUMBER', isEqualTo: routeNumber)
-        .where('REGION_ID', isEqualTo: operatorRegionId).where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+        .where('ADDED_BY', isEqualTo: executiveId)
+        .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
         .where('ADDED_DATE', isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
         .get();
 
     for (var doc in damageSnapshot.docs) {
       final data = doc.data();
       final filled = int.tryParse(data['FILLED_FIVE_GALLON_BOTTLE'].toString()) ?? 0;
-      final emp = int.tryParse(data['EMPTY_FIVE_GALLON_BOTTLE'].toString()) ?? 0;
-      damaged += (filled + emp);
+      damaged += filled;
+    }
+    final shortageOrExcessSnapshot = await FirebaseFirestore.instance
+        .collection('SHORTAGE_OR_EXCESS')
+        .where('ADDED_BY', isEqualTo: executiveId)
+        .where('REGION_ID', isEqualTo: operatorRegionId)
+        .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+        .where('ADDED_DATE', isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
+        .get();
 
-      final status = data['TYPE']?.toString().toUpperCase() ?? '';
-      if (status == 'SHORTAGE') {
-        shortage += (filled + emp);
+    for (var doc in shortageOrExcessSnapshot.docs) {
+      final data = doc.data();
+      final filled = int.tryParse(data['FILLED_FIVE_GALLON_BOTTLE'].toString()) ?? 0;
+      final status = data['TYPE']?.toString() ?? '';
+
+      int otherProductsCount = 0;
+      if (data['OTHER_PRODUCTS'] != null) {
+        final otherProducts = data['OTHER_PRODUCTS'] as List<dynamic>;
+        for (var product in otherProducts) {
+          final quantity = int.tryParse(product['quantity'].toString()) ?? 0;
+          otherProductsCount += quantity;
+        }
       }
-      if (status == 'EXCESS') {
-        excess += (filled + emp);
+
+      final totalCount = filled + otherProductsCount;
+
+      if (status == 'Shortage') {
+        shortage += totalCount;
+      }
+
+      if (status == 'Excess') {
+        excess += totalCount;
       }
     }
-    final salesSnapshot = await FirebaseFirestore.instance
+
+
+
+    final stockDocs = await FirebaseFirestore.instance
+        .collection('STOCKS')
+        .where('TYPE', isEqualTo: "Sales Executive")
+        .where('TYPE_ID', isEqualTo: executiveId)
+        .get();
+
+    balance = 0;
+
+    for (var doc in stockDocs.docs) {
+      final data = doc.data();
+      final filled = int.tryParse(data['FILLED_FIVE_GALLON_BOTTLE_STOCK'].toString()) ?? 0;
+      balance += filled;
+
+      final emptyBottles = int.tryParse(data['EMPTY_FIVE_GALLON_BOTTLE_STOCK'].toString()) ?? 0;
+      emptybottle += emptyBottles;
+    }
+
+
+    final salesSnapshot = await db
         .collection('BILLS')
-        .where('ROUTE_NUMBER', isEqualTo: routeNumber)
-        .where('REGION_ID', isEqualTo: operatorRegionId).where('ADDED_BY_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+        .where('ADDED_BY_ID', isEqualTo: executiveId)
+        .where('REGION_ID', isEqualTo: operatorRegionId)
+        .where('STATUS', isEqualTo: 'COMPLETED')
+        .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
         .where('ADDED_BY_DATE', isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
         .get();
 
     for (var doc in salesSnapshot.docs) {
       final data = doc.data();
-      final bottleCount = int.tryParse(data['DSR_BOTTLES'].toString()) ?? 0;
-
-      sales += bottleCount ;
-
-
+      final bottles = int.tryParse(data['FILLED_FIVE_GALLON_BOTTLE'].toString()) ?? 0;
+      sales += bottles;
     }
+
     // final agreementSnapshot = await FirebaseFirestore.instance
     //     .collection('SERVICE_AGREEMENTS')
     //     .where('ROUTE_NUMBER', isEqualTo: routeNumber)
@@ -4886,8 +5133,6 @@ class DbProviderForStoreOperator with ChangeNotifier {
 
 
 
-
-    // Now assign to class variables used in the UI
     totalLoadedCount = loaded;
     totalEmptyCount = empty;
     damagedCount = damaged;
@@ -4911,7 +5156,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
     isLoadingDailyClosingRoute = false;
     notifyListeners();
   }
-  Future<void> fetchDailyFinalProductsDetailsExecutive({required String executive, required String regionId,}) async {
+  Future<void> fetchDailyFinalProductsDetailsExecutive({required String executiveId, required String regionId,}) async {
     dailyProductSummaryList.clear();
 
     final now = DateTime.now();
@@ -4923,7 +5168,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
 
     final snapshot = await FirebaseFirestore.instance
         .collection('STOCK_TRANSFER')
-        .where('SALES_EXECUTIVE_NAME', isEqualTo: executive)
+        .where('TRANSFER_TO_EXECUTIVE_ID', isEqualTo: executiveId)
         .where('REGION_ID', isEqualTo: regionId)
         .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
         .where('ADDED_DATE', isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
@@ -4942,7 +5187,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
           final quantity = int.tryParse(quantityStr) ?? 0;
 
           if (quantity == 0) {
-            debugPrint("⚠️ Invalid or zero quantity: $quantityStr for product $productName");
+            debugPrint("Invalid or zero quantity: $quantityStr for product $productName");
           }
 
           if (transferType == 'LOADED') {

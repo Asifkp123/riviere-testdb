@@ -410,9 +410,11 @@ String selectedCustomerRouteName="";
       // Base query for the collection
       Query<Map<String, dynamic>> collectionRef = db.collection("CUSTOMER_LOGS");
 
+
   if (callType != "") {
    collectionRef = collectionRef.where("CALL_TYPE", isEqualTo: callType);
   }
+
 
   if (selectedCustomerID != "") {
     print("customer id indd");
@@ -1619,6 +1621,7 @@ notifyListeners();
   void resetAndFetchActivityLogProvider(String callType) {
     resetActivityLogsFilters();
     applyInitalActivityLogs(callType);
+    applyInitalActivityLogsAll();
   }
 
 
@@ -1628,6 +1631,15 @@ notifyListeners();
 
   int selectedTabIndex = 0;
   final List<Map<String, dynamic>> tabOptions = [
+    {
+      'label': 'All',
+      'Image': 'assets/icons/otherIconBlkColor.png',
+      'tab': 'All',
+      'action': (ActivityLogsProvider carePro) {
+        carePro.fetchActivityRegions();
+        carePro.applyInitalActivityLogsAll();
+      },// Replace with actual function
+    },
     {
       'label': 'Tickets Raised',
       'Image': 'assets/icons/ticketRaiseBlackColor.png',

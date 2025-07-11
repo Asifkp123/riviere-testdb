@@ -9,7 +9,7 @@ import '../../Controllers/pendingTasksProvider.dart';
 class PaginationForPendingTaskWidget extends StatelessWidget {
   final String callType;
 
-  const PaginationForPendingTaskWidget({required this.callType, super.key});
+  PaginationForPendingTaskWidget({required this.callType, super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -19,8 +19,10 @@ class PaginationForPendingTaskWidget extends StatelessWidget {
           return const SizedBox.shrink();
         }
 
-        final totalPages = (val.pendingTaskDocCount / val.pendingTaskPageSize).ceil();
-        final currentPage = val.pendingTaskCurrentPageIndex;
+        int totalPages = (val.pendingTaskDocCount / val.pendingTaskPageSize).ceil();
+        int currentPage = val.pendingTaskCurrentPageIndex;
+
+        print("totalPages=$totalPages, currentPage=$currentPage");
 
         if (totalPages <= 1) return const SizedBox.shrink();
 
@@ -80,9 +82,9 @@ class PaginationForPendingTaskWidget extends StatelessWidget {
               InkWell(
                 onTap: val.isLoadingFetchpendingTask || currentPage <= 0
                     ? null
-                    : () async {
+                    : () {
                   print("Navigating to previous page: ${currentPage - 1}");
-                  await val.fetchActivityAtPage(currentPage - 1, callType, );
+                  val.fetchActivityAtPage(currentPage - 1, callType);
                 },
                 child: Icon(
                   Icons.arrow_back_ios_rounded,
@@ -98,9 +100,9 @@ class PaginationForPendingTaskWidget extends StatelessWidget {
               InkWell(
                 onTap: val.isLoadingFetchpendingTask || currentPage >= totalPages - 1
                     ? null
-                    : () async {
+                    : () {
                   print("Navigating to next page: ${currentPage + 1}");
-                  await val.fetchActivityAtPage(currentPage + 1, callType, );
+                  val.fetchActivityAtPage(currentPage + 1, callType);
                 },
                 child: Icon(
                   Icons.arrow_forward_ios_outlined,
@@ -118,13 +120,14 @@ class PaginationForPendingTaskWidget extends StatelessWidget {
   }
 
   Widget _buildPageNumber(BuildContext context, PendingTasksProvider val, int pageNum) {
-    final bool isCurrent = val.pendingTaskCurrentPageIndex == pageNum + 1;
+    final bool isCurrent = val.pendingTaskCurrentPageIndex == pageNum - 1;
+    print("Page $pageNum, isCurrent: $isCurrent, currentPageIndex: ${val.pendingTaskCurrentPageIndex}");
     return GestureDetector(
       onTap: val.isLoadingFetchpendingTask || isCurrent
           ? null
-          : () async {
+          : () {
         print("Navigating to page: ${pageNum - 1}");
-        await val.fetchActivityAtPage(pageNum - 1, callType,);
+        val.fetchActivityAtPage(pageNum - 1, callType);
       },
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 4.0),
@@ -143,7 +146,6 @@ class PaginationForPendingTaskWidget extends StatelessWidget {
     );
   }
 }
-
 
 
 // class PaginationForPendingTaskWidget extends StatelessWidget {

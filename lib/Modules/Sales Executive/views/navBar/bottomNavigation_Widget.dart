@@ -318,7 +318,8 @@ class BottomNavigation extends StatelessWidget {
                           saleExPro.fetchStockTransfer();
                           break;
                           case 4:
-                          saleExPro.getDamageData();
+                          saleExPro.getDamageExe();
+                          saleExPro. getExcessShortageData();
                           DateTime day=DateTime.now();
                           DateTime firstDate = DateTime(day.year, day.month, day.day);
                           DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));

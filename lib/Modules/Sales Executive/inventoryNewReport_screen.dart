@@ -48,7 +48,7 @@ class InventoryScreenNew extends StatelessWidget {
     'Particular',
     'Loaded',
     'Unloaded',
-    'Balance',
+    // 'Balance',
   ];
 
   List<DataRow> buildDataRows(
@@ -134,9 +134,9 @@ class InventoryScreenNew extends StatelessWidget {
         // DataCell(Text(loadedProduct-unloadedProduct > 0
         //     ? (loadedProduct - unloadedProduct).toString()
         //     : '10')),
-        DataCell(Text(
-             (loadedProduct - unloadedProduct).abs().toString()
-            )),
+        // DataCell(Text(
+        //      (loadedProduct - unloadedProduct).abs().toString()
+        //     )),
       ]);
     }).toList();
   }

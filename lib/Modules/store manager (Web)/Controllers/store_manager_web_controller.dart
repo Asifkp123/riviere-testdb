@@ -25,7 +25,8 @@ class StoreManagerWebProvider with ChangeNotifier {
     getRegion();
     getWarehouseApproved();
 
-
+    getStoreManagerApprovalPendingRoute();
+    getStoreManagerApprovalPendingExecutive();
     // fetchSalesExecutives();
     // getPendingTransfer();
     getRouteTransferReports();
@@ -59,6 +60,52 @@ class StoreManagerWebProvider with ChangeNotifier {
           .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
           .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
           .where("ROUTE_NUMBER", arrayContains: routeNumber)
+          .where("ADDED_BY_TYPE", isEqualTo: "Driver")
+          .get();
+
+
+      for (var doc in querySnapshot.docs) {
+        Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+
+        if (data['FILLED_FIVE_GALLON_BOTTLE'] != null) {
+          totalFilledDamage +=
+              (data['FILLED_FIVE_GALLON_BOTTLE'] as num).toInt();
+        }
+
+        if (data['EMPTY_FIVE_GALLON_BOTTLE'] != null) {
+          totalEmptyDamage += (data['EMPTY_FIVE_GALLON_BOTTLE'] as num).toInt();
+        }
+      }
+
+
+      int totalDamagedBottles = totalFilledDamage + totalEmptyDamage;
+
+
+      _totalFilledDamage = totalFilledDamage;
+      _totalEmptyDamage = totalEmptyDamage;
+      _totalDamagedCount = totalDamagedBottles;
+
+      notifyListeners();
+    } catch (e) {
+      print("Error fetching damage data for operator: $e");
+    }
+  }
+
+  Future<void> fetchDamageDataExe(String exeId) async {
+    try {
+      print("Fetching damage data for operator: $exeId");
+      int totalFilledDamage = 0;
+      int totalEmptyDamage = 0;
+
+      DateTime day = DateTime.now();
+      DateTime firstDate = DateTime(day.year, day.month, day.day);
+      DateTime endDate = firstDate.add(Duration(hours: 23, seconds: 59, minutes: 59));
+
+
+      QuerySnapshot querySnapshot = await db.collection("MARK_DAMAGE")
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+          .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+          .where("ADDED_BY", isEqualTo: exeId)
           .get();
 
 
@@ -1444,6 +1491,7 @@ class StoreManagerWebProvider with ChangeNotifier {
                   regionId: data['regionId'],
                   transferType: data['transferType'],
                   transferId: data['transferId'],
+                  transferToExecutiveId: data['transferToExecutiveId'],
                   fiveGallonBottle: data['fiveGallonBottle'],
                   emptyFiveGallonBottle: data['emptyFiveGallonBottle'],
                   otherProducts: {
@@ -1556,6 +1604,7 @@ class StoreManagerWebProvider with ChangeNotifier {
                   'regionId': data['REGION_ID'] ?? '',
                   'transferType': data['TRANSFER_TYPE'] ?? '',
                   'transferId': data['TRANSFER_ID'] ?? '',
+                  'transferToExecutiveId': data['TRANSFER_TO_EXECUTIVE_ID'] ?? '',
                   'fiveGallonBottle': fiveGallonQty,
                   'emptyFiveGallonBottle': emptyFiveGallonQty,
                   'otherProducts': data['OTHER_PRODUCTS'] ?? [],
@@ -1683,6 +1732,7 @@ class StoreManagerWebProvider with ChangeNotifier {
                   regionId: data['regionId'],
                   transferType: data['transferType'],
                   transferId: data['transferId'],
+                  transferToExecutiveId: data['transferToExecutiveId'],
                   fiveGallonBottle: data['fiveGallonBottle'],
                   emptyFiveGallonBottle: data['emptyFiveGallonBottle'],
                   otherProducts: {
@@ -3546,6 +3596,7 @@ class StoreManagerWebProvider with ChangeNotifier {
 
   StockTransferClass? originalLoadedData;
   StockTransferClass? originalUnloadedData;
+
 
   void setSelectedRouteee(StockTransferClass route) async {
     // print("=== DEBUGGING setSelectedRouteee ===");
@@ -10596,6 +10647,5 @@ class StoreManagerWebProvider with ChangeNotifier {
     productPaths.clear();
     initialValues.clear();
   }
-
 }
 
