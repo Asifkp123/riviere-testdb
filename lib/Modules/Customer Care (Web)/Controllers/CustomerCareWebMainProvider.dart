@@ -5,7 +5,7 @@ import 'package:cloud_firestore/cloud_firestore.dart' as firestore;
 import 'package:excel/excel.dart';
 import 'package:firebase_database/firebase_database.dart';
 import 'package:syncfusion_flutter_xlsio/xlsio.dart' as xlsio;
-import 'dart:html' as html;
+// import 'dart:html' as html;
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:dropdown_button2/dropdown_button2.dart';
@@ -10802,15 +10802,15 @@ print("fdgdfgdfiouiooi _selectedStatusForFilterActiveCustomer=$_selectedStatusFo
     final List<int> bytes = workbook.saveAsStream();
     workbook.dispose();
 
-    final blob = html.Blob([bytes],
-        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-    final url = html.Url.createObjectUrlFromBlob(blob);
-
-    final anchor = html.AnchorElement(href: url)
-      ..setAttribute('download', 'Customer_Report.xlsx')
-      ..click();
-
-    html.Url.revokeObjectUrl(url);
+    // final blob = html.Blob([bytes],
+    //     'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+    // final url = html.Url.createObjectUrlFromBlob(blob);
+    //
+    // final anchor = html.AnchorElement(href: url)
+    //   ..setAttribute('download', 'Customer_Report.xlsx')
+    //   ..click();
+    //
+    // html.Url.revokeObjectUrl(url);
   }
   ///
 

@@ -1236,7 +1236,8 @@ class _SalesExecutiveListState extends State<SalesExecutiveList> {
     try {
       if (status == "Pending" || status == "") {
         await Future.wait([
-          // provider.getStockTransferForExecutive(executiveName),
+          provider.fetchDamageDataForOperatorExe(staffId),
+          provider.getExcessShortageDataExe(staffId),
           provider.fetchExecutiveStocks(staffRegion,staffId),
           provider.checkApprovedByStatus(executiveName, isExecutive: true),
           provider.getDriverAndSalesmanByExecutiveName(executiveName),
@@ -1258,8 +1259,8 @@ class _SalesExecutiveListState extends State<SalesExecutiveList> {
         );
       } else if (status == "Approval Pending") {
         // await provider.getStockTransferForExecutive(executiveName);
-        await provider.fetchDailyFinalClosingCountsExecutive(executive: executiveName,routeNumber:executiveName);
-        await provider.fetchDailyFinalProductsDetailsExecutive(executive: executiveName,regionId: widget.regionId);
+        await provider.fetchDailyFinalClosingCountsExecutive(executiveId:staffId);
+        await provider.fetchDailyFinalProductsDetailsExecutive(executiveId: staffId,regionId: widget.regionId);
         // print("region.................."+widget.regionId);
         await provider.fetchExecutiveStocks(widget.regionId, widget.addedById);
         Navigator.pop(context);
@@ -1272,6 +1273,8 @@ class _SalesExecutiveListState extends State<SalesExecutiveList> {
         );
       } else if (status == "Closed") {
         // await provider.getStockTransferForExecutive(executiveName);
+        await provider.fetchDailyFinalClosingCountsExecutive(executiveId:staffId);
+        await provider.fetchDailyFinalProductsDetailsExecutive(executiveId: staffId,regionId: widget.regionId);
         Navigator.pop(context);
         Navigator.push(
           context,

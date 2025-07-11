@@ -518,6 +518,8 @@ userAuthorizedForSE(phoneNumber, context);
       prefs.setString('region', staffRegion);
       prefs.setString('regionId', staffRegionId);
       prefs.setString('job_role', staffJobRole);
+      await prefs.setStringList('routeId', List<String>.from(map["STAFF_ROUTE_ID"] ?? []));
+      await prefs.setStringList('routeString', List<String>.from(map["STAFF_ROUTE"] ?? []));
       await prefs.setStringList('routeId', staffRouteId);
       await prefs.setStringList('routeString', staffRouteForSt);
       salesExecutiveRouteList = (map['STAFF_ROUTE'] is List)
