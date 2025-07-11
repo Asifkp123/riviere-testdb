@@ -636,7 +636,8 @@ class HomeScreen_Driver extends StatelessWidget {
                             callNext(const specialOrderRequest(), context);
                           },
                           child: const ButtonContainer(
-                              ButtonName: 'Special Order Request')),
+                              ButtonName: 'Special Order Request')
+                      ),
                       sizedBoxHT15,
 
                       InkWell(

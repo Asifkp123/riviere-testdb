@@ -706,6 +706,18 @@ class RoutePendingScreen extends StatelessWidget {
                       )
                     : SizedBox(),
                 sizedBoxHT20,
+                // Consumer<DbProviderForStoreOperator>(
+                //   builder: (context, provider, child) {
+                //     return ElevatedButton(
+                //       onPressed: () {
+                //         provider.resetAllStockValues();
+                //       },
+                //       child: Text("Clearing"),
+                //     );
+                //   },
+                // ),
+
+
               ],
             ),
           ),
