@@ -3556,8 +3556,9 @@ print("keywords");
   }
 
 bool searchLoader=false;
+  List<Customer> searchResults = []; // To store search results
 
-  Future<List<Customer>> searchCustomers({
+    Future<List<Customer>> searchCustomers({
     String? nameQuery,
     String? emailQuery,
     String? placeQuery,
@@ -3674,10 +3675,11 @@ bool searchLoader=false;
     if (routeQuery != null && routeQuery.isNotEmpty) {
       print(routeQuery);
       print("routeQuery");
+      print( routeQuery.trim());
       query = query
-          .where('ROUTE_NUMBER', isGreaterThanOrEqualTo: routeQuery.trim())
-          .where('ROUTE_NUMBER',
-          isLessThanOrEqualTo: routeQuery.trim() + '\uf8ff');
+          .where('ROUTE_NUMBER', isEqualTo: routeQuery);
+          // .where('ROUTE_NUMBER',
+          // isLessThanOrEqualTo: routeQuery.trim() + '\uf8ff');
     }
     if (floorQuery != null && floorQuery.isNotEmpty) {
       query = query
@@ -3733,6 +3735,14 @@ bool searchLoader=false;
     }
 
     final snapshot = await query.get();
+    print(snapshot.docs.length.toString() + "asdkasdkaksdkddddd1111111111111111");
+    print("snapshot");
+
+
+    searchResults = snapshot.docs
+        .map((doc) => Customer.fromMap(doc.data() as Map<String, dynamic>))
+        .toList();
+
     return snapshot.docs
         .map((doc) => Customer.fromMap(doc.data() as Map<String, dynamic>))
         .toList();
