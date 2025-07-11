@@ -9636,9 +9636,9 @@ class StoreManagerWebProvider with ChangeNotifier {
             String inventryIn = '0';
             String inventryOut = '0';
 
-            if (transferType == 'UNLOADED') {
+            if (transferType == 'LOADED') {
               inventryIn = filledBottles.toString();
-            } else if (transferType == 'LOADED') {
+            } else if (transferType == 'UNLOADED') {
               inventryOut = filledBottles.toString();
             }
 
