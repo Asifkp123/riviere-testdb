@@ -41,8 +41,7 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
         builder: (context, value, child) {
           // Fetch CUSTOMER_PHONE as a List<String>
           List<String> phoneNumbers = value.getCustomerListValue("CUSTOMER_PHONE_NUMBERS", []);
-print(phoneNumbers);
-print("phoneNumbers");
+
           return Column(
             children: [
               _isDropdownVisible

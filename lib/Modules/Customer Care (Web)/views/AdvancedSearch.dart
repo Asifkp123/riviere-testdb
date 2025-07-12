@@ -271,7 +271,7 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
       buildingQuery: buildingQuery.isNotEmpty ? buildingQuery : null,
       routeQuery: routeQuery.isNotEmpty ? routeQuery : null,
     );
-
+  print(results.length.toString() + " results found");
     setState(() {
       searchResults = results;
     });
@@ -1005,33 +1005,44 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
                 //     SizedBox()
                 //   ],
                 // ),
-                Consumer3<CustomerCareWebMainProvider,ActivityLogsProvider,CustomerDetailsProvider>(
-                    builder: (context1,carePro,activityLogPro,customerPro,value) {
+                Consumer3<CustomerCareWebMainProvider, ActivityLogsProvider, CustomerDetailsProvider>(
+                  builder: (context1, carePro, activityLogPro, customerPro, value) {
+                    print("${carePro.searchResults.length} search results found");
+
                     return SizedBox(
-                      height: MediaQuery.of(context).size.height / 2 + 60, // Height to fit the grid
-                      child: searchResults.isNotEmpty
+                      // height: MediaQuery.of(context).size.height,
+                      child: carePro.searchResults.isNotEmpty
                           ? GridView.builder(
-                        physics: NeverScrollableScrollPhysics(),
-                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10), // Padding around the grid
+                        shrinkWrap: true,
+                        // ✅ Allow scrolling
+                        physics: const NeverScrollableScrollPhysics(),
+                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
                         gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                           crossAxisCount: 2, // 2 cards per row
-                          crossAxisSpacing: 16, // Horizontal spacing between cards
-                          mainAxisSpacing: 16, // Vertical spacing between cards
-                          childAspectRatio: 0.8, // Adjust the aspect ratio to fit the card content
+                          crossAxisSpacing: 16,
+                          mainAxisSpacing: 16,
+                          childAspectRatio: 0.12,
+                          mainAxisExtent: 450, // Adjust height as needed
                         ),
-                        itemCount: searchResults.length,
+                        itemCount: carePro.searchResults.length,
                         itemBuilder: (context, index) {
-                          final customer = searchResults[index];
+                          final customer = carePro.searchResults[index];
                           return GestureDetector(
                             onTap: () async {
                               carePro.tempCustomerMessageController.clear();
                               carePro.messageController.clear();
                               carePro.notifyListeners();
-                              var customers = await carePro.fetchCustomerDetailsNewStructure(customer.customerPhone!,context);
+
+                              var customers = await carePro.fetchCustomerDetailsNewStructure(
+                                customer.customerPhone!,
+                                context,
+                              );
+
                               if (customers != null) {
-                                String? region = customers.first['REGION']; // Use first customer's region
+                                String? region = customers.first['REGION'];
                                 String? cusID = customers.first['CUSTOMER_ID'];
                                 print("customer id ... ${customer.id}");
+
                                 carePro.fetchConsumptionHistory(customer.id);
                                 carePro.getGreetingMessage();
                                 carePro.getAllProducts(region);
@@ -1039,32 +1050,33 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
                                 activityLogPro.fetchLastThreeActivityLogs(customer.id);
                                 activityLogPro.getUserName();
                                 await customerPro.loadInHandProductData(customer.id);
+
                                 callNext(
                                   ExistingCustomer_Details(
                                     customer: customer.id,
                                     region: customer.region!,
-                                    customers:customers ,
-
+                                    customers: customers,
                                   ),
                                   context,
                                 );
                               }
                             },
-
-                              child: resultContainerWidget(customer: customer));
+                            child: resultContainerWidget(customer: customer),
+                          );
                         },
                       )
                           : Center(
                         child: Text_Widget(
                           text: "No data found",
-                          fontSize: font16, // Slightly larger for visibility
+                          fontSize: font16,
                           fontweight: wt500,
                           color: black1111,
                         ),
                       ),
                     );
-                  }
+                  },
                 ),
+
                 sizedBoxHT120,
               ],
             ),

@@ -960,17 +960,69 @@ class _AddNewCustomerScreenState extends State<NewConnectionScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     // Header
+                    // Row(
+                    //   mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    //   children: [
+                    //     const Expanded(
+                    //       child: Center(
+                    //         child: Text(
+                    //           "New Connection",
+                    //           style: TextStyle(
+                    //             fontSize: 16,
+                    //             fontWeight: FontWeight.w600,
+                    //           ),
+                    //         ),
+                    //       ),
+                    //     ),
+                    //     InkWell(
+                    //       onTap: () => Navigator.pop(context),
+                    //       borderRadius: BorderRadius.circular(12),
+                    //       child: Container(
+                    //         padding: const EdgeInsets.all(8),
+                    //         decoration: BoxDecoration(
+                    //           color: Colors.white,
+                    //           borderRadius: BorderRadius.circular(12),
+                    //           boxShadow: [
+                    //             BoxShadow(
+                    //               color: Colors.black.withOpacity(0.05),
+                    //               blurRadius: 4,
+                    //               offset: const Offset(0, 2),
+                    //             ),
+                    //           ],
+                    //         ),
+                    //         child: const Icon(Icons.close, size: 16),
+                    //       ),
+                    //     ),
+                    //   ],
+                    // ),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
+                        InkWell(
+                          onTap: () => Navigator.pop(context), // Go back
+                          borderRadius: BorderRadius.circular(12),
+                          child: Container(
+                            padding: const EdgeInsets.all(8),
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(12),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.black.withOpacity(0.05),
+                                  blurRadius: 4,
+                                  offset: const Offset(0, 2),
+                                ),
+                              ],
+                            ),
+                            child: const Icon(Icons.arrow_back, size: 20),
+                          ),
+                        ),
+                        sizedBoxWT3,
                         const Expanded(
-                          child: Center(
-                            child: Text(
-                              "New Connection",
-                              style: TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.w600,
-                              ),
+                          child: Text(
+                            "New connection",
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w600,
                             ),
                           ),
                         ),
@@ -995,6 +1047,7 @@ class _AddNewCustomerScreenState extends State<NewConnectionScreen> {
                         ),
                       ],
                     ),
+
                     const SizedBox(height: 16),
 
                     // Customer message card

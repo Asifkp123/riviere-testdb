@@ -203,20 +203,20 @@ class ActivityLogPaginationWidget extends StatelessWidget {
                     );
                   },
                 )
-                  ..insert(
-                    currentPage > 3 && currentPage < totalPages - 2 && totalPages > 5 ? 2 : 0,
-                    const Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 4.0),
-                      child: Text("..."),
-                    ),
-                  )
-                  ..insert(
-                    currentPage <= 3 && totalPages > 5 ? 3 : 0,
-                    const Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 4.0),
-                      child: Text("..."),
-                    ),
-                  ),
+                  // ..insert(
+                  //   currentPage > 3 && currentPage < totalPages - 2 && totalPages > 5 ? 2 : 0,
+                  //   const Padding(
+                  //     padding: EdgeInsets.symmetric(horizontal: 4.0),
+                  //     child: Text("..."),
+                  //   ),
+                  // )
+                  // ..insert(
+                  //   currentPage <= 3 && totalPages > 5 ? 3 : 0,
+                  //   const Padding(
+                  //     padding: EdgeInsets.symmetric(horizontal: 4.0),
+                  //     child: Text("..."),
+                  //   ),
+                  // ),
               ),
               const SizedBox(width: 20),
               InkWell(
