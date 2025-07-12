@@ -352,11 +352,11 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
                   // LengthLimitingTextInputFormatter(10),
                 ],
                 validator: (value) {
-                  if (value == null || value.isEmpty) {
-                    return 'Please enter your phone number';
-                  } else if (value.length != 10) {
-                    return 'Phone number must be 10 digits long';
-                  }
+                  // if (value == null || value.isEmpty) {
+                  //   return 'Please enter your phone number';
+                  // } else if (value.length != 10) {
+                  //   return 'Phone number must be 10 digits long';
+                  // }
                   return null;
                 },
               );
@@ -1256,7 +1256,7 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
 
                                     value3.isEnquiryLoaderOn();
                                     if (value3.isEnquiryLoading) {
-                                      if(fromWhere=="NEW"&&value3.isCreditCustomer){
+                                      if(value3.isCreditCustomer){
                                         value3.addEnquiry(context,value3.selectedRoute,region,regionId,userName,userId,userPhone,key,'Save',fromWhere);
                                       }else{
                                         value3.addEnquiryForExistingCustomer(
@@ -1285,7 +1285,7 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
                                       mainPro.updateTabHome('Enquiries');
                                       value3.isEnquiryLoaderOn();
                                       if (value3.isEnquiryLoading) {
-                                        if(fromWhere=="NEW"&&value3.isCreditCustomer){
+                                        if(value3.isCreditCustomer){
                                           value3.addEnquiry(context,value3.selectedRoute,region,regionId,userName,userId,userPhone,key,'Save',fromWhere);
                                         }else{
                                           value3.addEnquiryForExistingCustomer(

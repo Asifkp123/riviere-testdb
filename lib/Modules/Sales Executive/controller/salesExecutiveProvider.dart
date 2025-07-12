@@ -2489,7 +2489,9 @@ if(fromWhere == "NEW"){
       lastDate: DateTime(2101),
     );
     if (pickedDate != null) {
+
       followUpDate = pickedDate;
+      enquiryFollowUpDate = pickedDate;
       enquiryCustomerFollowUpDateCt.text=outputDateFormat.format(pickedDate);
       notifyListeners();
     }
@@ -3301,6 +3303,7 @@ homeListLoaderOn(){
   }
 
   updateNotRequiredFollowup(CustomerDetailsModel enquiryData) async {
+    filterEnquiriesList.removeWhere((element)=>element.enquiryId==enquiryData.enquiryId);
     enquiriesList.removeWhere((element)=>element.enquiryId==enquiryData.enquiryId);
     followedUpEnquiriesList.removeWhere((element)=>element.enquiryId==enquiryData.enquiryId);
     db.collection("ENQUIRIES").doc(enquiryData.enquiryId).set({"ENQUIRY_STATUS":"NOT_REQUIRED","NOT_REQUIRED_DATE":DateTime.now(),"NOT_REQUIRED_DATE_MILLI":DateTime.now().millisecondsSinceEpoch,},SetOptions(merge: true));
