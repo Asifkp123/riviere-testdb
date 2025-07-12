@@ -407,6 +407,7 @@ print("hrer reachedddddd calltype= $type");
   int existingCustomerCount=0;
   int serviceRequestCount=0;
   int otherCallCount=0;
+  int totalallCount=0;
 
   Future<void> getPendingTasksHeaderCount() async {
     try {
@@ -468,6 +469,10 @@ print("hrer reachedddddd calltype= $type");
       totalCallBackCount = results[7].count!;
       totalCancelledOrdersCount = results[8].count!;
       totalAssignToCallCenterCount = results.take(assignTypes.length).map((r) => r.count ?? 0).reduce((a, b) => a + b);
+      totalallCount=onVacationCount+ticketRaisedCount+otherCallCount+locationShiftedCount+
+          phoneOrdersCount+existingCustomerCount+serviceRequestCount+totalCallBackCount+totalCancelledOrdersCount+totalAssignToCallCenterCount;
+
+      print(totalallCount.toString()+"fdddddddddddddwwwee");
       notifyListeners();
     } catch (e) {
 

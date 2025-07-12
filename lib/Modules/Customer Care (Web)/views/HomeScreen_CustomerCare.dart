@@ -36,9 +36,23 @@ import '../Controllers/home_screen_provider.dart';
 import '../modalClass/customerSearch.dart';
 import 'activities_custom_tab_care_web.dart';
 
-class HomeScreen_CustomerCare extends StatelessWidget {
+class HomeScreen_CustomerCare extends StatefulWidget {
      HomeScreen_CustomerCare({super.key});
 
+  @override
+  State<HomeScreen_CustomerCare> createState() => _HomeScreen_CustomerCareState();
+}
+
+class _HomeScreen_CustomerCareState extends State<HomeScreen_CustomerCare> {
+  @override
+  void initState() {
+    super.initState();
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final dbProvider = Provider.of<PendingTasksProvider>(context, listen: false);
+      dbProvider.getPendingTasksHeaderCount();
+    });
+  }
   @override
   Widget build(BuildContext context) {
     final servicePro = Provider.of<ServiceAgreementProvider>(context);
@@ -315,41 +329,69 @@ class HomeScreen_CustomerCare extends StatelessWidget {
                                               pendingTaskPro.setCallBackAsselectedCallTypeNotifier();
                                               callNext(const PendingTasksHomeForCustomerCare(), context);
                                             },
-                                            child: Container(
-                                              width: width / 7.1,
-                                              height: height / 16,
-                                              decoration: BoxDecoration(
-                                               color: whiteFFFF,
-                                                  borderRadius:
-                                                      BorderRadius.circular(8),
-                                                  boxShadow: [
-                                                    BoxShadow(
-                                                      color:
-                                                          Colors.grey.withOpacity(0.5),
-                                                      spreadRadius: -4,
-                                                      blurRadius: 13,
-                                                      offset: const Offset(0, 5),
-                                                    ),
-                                                  ]),
-                                              // color: whiteFFFF,
-                                              child: Row(
-                                                mainAxisAlignment:
-                                                    MainAxisAlignment.center,
-                                                children: [
-                                                  Image.asset(
-                                                    "assets/icons/pendingTaskBlue.png",
-                                                    scale: 5.5,
+                                            child: Stack(
+                                              clipBehavior: Clip.none,
+                                              children: [
+                                                Container(
+                                                  width: width / 7.1,
+                                                  height: height / 16,
+                                                  decoration: BoxDecoration(
+                                                    color: whiteFFFF,
+                                                    borderRadius: BorderRadius.circular(8),
+                                                    boxShadow: [
+                                                      BoxShadow(
+                                                        color: Colors.grey.withOpacity(0.5),
+                                                        spreadRadius: -4,
+                                                        blurRadius: 13,
+                                                        offset: const Offset(0, 5),
+                                                      ),
+                                                    ],
                                                   ),
-                                                  sizedBoxWT5,
-                                                  Text_Widget(
-                                                    text: "Pending Task",
-                                                    fontSize: font11,
-                                                    fontweight: wt600,
-                                                    color: black0000,
-                                                  )
-                                                ],
-                                              ),
-                                            ),
+                                                  child: Row(
+                                                    mainAxisAlignment: MainAxisAlignment.center,
+                                                    children: [
+                                                      Image.asset(
+                                                        "assets/icons/pendingTaskBlue.png",
+                                                        scale: 5.5,
+                                                      ),
+                                                      sizedBoxWT5,
+                                                      Text_Widget(
+                                                        text: "Pending Task",
+                                                        fontSize: font11,
+                                                        fontweight: wt600,
+                                                        color: black0000,
+                                                      ),
+                                                    ],
+                                                  ),
+                                                ),
+
+                                                // Positioned badge
+                                                if (pendingTaskPro.totalallCount > 0)
+                                                  Positioned(
+                                                    top: 0,
+                                                    right: 1,
+                                                    child: Container(
+                                                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                                      constraints: const BoxConstraints(minWidth: 16, minHeight: 16),
+                                                      decoration: const BoxDecoration(
+                                                        color: Colors.red,
+                                                        borderRadius: BorderRadius.only(
+                                                          topRight: Radius.circular(10),
+                                                          bottomLeft: Radius.circular(10),),),
+                                                      child: Text(
+                                                        '${pendingTaskPro.totalallCount}',
+                                                        style: const TextStyle(
+                                                          color: Colors.white,
+                                                          fontSize: 10,
+                                                          fontWeight: FontWeight.bold,
+                                                        ),
+                                                        textAlign: TextAlign.center,
+                                                      ),
+                                                    ),
+                                                  ),
+                                              ],
+                                            )
+
                                           );
                                         }
                                       ),
@@ -1070,5 +1112,4 @@ class HomeScreen_CustomerCare extends StatelessWidget {
       ),
     );
   }
-
 }
