@@ -8805,10 +8805,6 @@ notifyListeners();
     isLoading = true;
     notifyListeners();
 
-    print("Fetching stock transfer report...");
-    print("Start: $startDate, End: $endDate");
-    print("Selected Product: ${selectedProduct?.productName ?? 'None'}");
-    print("Selected Filter: $selectedFilter");
 
     transfersReportList.clear();
     filterTransfersReportList.clear();
@@ -8993,9 +8989,9 @@ notifyListeners();
       transfersReportList.addAll(transfers);
       filterTransfersReportList = transfersReportList;
 
-      print("✅ Final fetched: ${filterTransfersReportList.length}");
+      debugPrint("✅ Final fetched: ${filterTransfersReportList.length}");
     } catch (e, stack) {
-      print("❌ Error: $e\n$stack");
+      debugPrint("❌ Error: $e\n$stack");
       rethrow;
     } finally {
       isLoading = false;

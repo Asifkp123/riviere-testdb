@@ -209,7 +209,10 @@ class InventoryScreenNew extends StatelessWidget {
       child: Consumer<SalesExecutiveProvider>(
         builder: (context, salesExPro, child) {
           if (salesExPro.isLoading) {
-            return const Center(child: CircularProgressIndicator());
+            return const Center(child: Padding(
+              padding: EdgeInsets.only(top: 50),
+              child: CircularProgressIndicator(color:blue7BD7,),
+            ));
           }
           final rows = buildDataRows(
             salesExPro.filterTransfersReportList,
