@@ -349,7 +349,7 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
                 keyboardType: TextInputType.phone,
                 inputFormatters: [
                   FilteringTextInputFormatter.digitsOnly,
-                  LengthLimitingTextInputFormatter(10),
+                  // LengthLimitingTextInputFormatter(10),
                 ],
                 validator: (value) {
                   if (value == null || value.isEmpty) {
@@ -1256,31 +1256,9 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
 
                                     value3.isEnquiryLoaderOn();
                                     if (value3.isEnquiryLoading) {
-                                      value3.addEnquiryForExistingCustomer(
-                                        context,
-                                        route,
-                                        region,
-                                        regionId,
-                                        userName,
-                                        userId,
-                                        userPhone,
-                                        key,
-                                        'Continue',
-                                        fromWhere,
-                                      );
-                                      value3.addExistingCustomerProducts(key,customerId,context);
-
-                                    }
-                                  } else {
-                                    value3.showSnackbar(context, "Please select customer category");
-                                  }
-                                }
-                                else {
-                                  if (value3.selectedRoute.isNotEmpty) {
-                                    if (value3.selectedCustomerCategory.isNotEmpty) {
-                                      mainPro.updateTabHome('Enquiries');
-                                      value3.isEnquiryLoaderOn();
-                                      if (value3.isEnquiryLoading) {
+                                      if(fromWhere=="NEW"&&value3.isCreditCustomer){
+                                        value3.addEnquiry(context,value3.selectedRoute,region,regionId,userName,userId,userPhone,key,'Save',fromWhere);
+                                      }else{
                                         value3.addEnquiryForExistingCustomer(
                                           context,
                                           route,
@@ -1294,7 +1272,37 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
                                           fromWhere,
                                         );
                                         value3.addExistingCustomerProducts(key,customerId,context);
+                                      }
 
+                                    }
+                                  } else {
+                                    value3.showSnackbar(context, "Please select customer category");
+                                  }
+                                }
+                                else {
+                                  if (value3.selectedRoute.isNotEmpty) {
+                                    if (value3.selectedCustomerCategory.isNotEmpty) {
+                                      mainPro.updateTabHome('Enquiries');
+                                      value3.isEnquiryLoaderOn();
+                                      if (value3.isEnquiryLoading) {
+                                        if(fromWhere=="NEW"&&value3.isCreditCustomer){
+                                          value3.addEnquiry(context,value3.selectedRoute,region,regionId,userName,userId,userPhone,key,'Save',fromWhere);
+                                        }else{
+                                          value3.addEnquiryForExistingCustomer(
+                                            context,
+                                            route,
+                                            region,
+                                            regionId,
+                                            userName,
+                                            userId,
+                                            userPhone,
+                                            key,
+                                            'Continue',
+                                            fromWhere,
+                                          );
+                                          value3.addExistingCustomerProducts(key,customerId,context);
+
+                                        }
                                       }
                                     } else {
                                       value3.showSnackbar(context, "Please select customer category");

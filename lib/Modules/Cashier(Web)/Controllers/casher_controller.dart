@@ -2017,8 +2017,9 @@ bool isLoadingDailySettlement=false;
           addedDate: existingTab.addedDate,
           staffNameList: updatedStaffList,
         );
-        notifyListeners();
+
       }
+      notifyListeners();
       // ✅ No need to add new tab
       return;
     }
