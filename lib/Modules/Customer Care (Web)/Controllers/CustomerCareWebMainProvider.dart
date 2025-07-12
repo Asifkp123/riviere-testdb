@@ -6911,6 +6911,7 @@ String mainIssue = "";
           addedByCustomerName,
           addedByBuildingName,
           map["VACATION_STATUS"]??"",
+          map["COMPLAINT_STATUS"]??"",
 
         ));
       } catch (e, stacktrace) {
@@ -8877,6 +8878,7 @@ print("here activityPhoneOrder");
   //
   // }
 bool addTicketToloader=false;
+
   Future<TicketResult> addTicketToFirestore({
     required String customerId,
     String? complaintBrief,
@@ -8980,7 +8982,13 @@ bool addTicketToloader=false;
           .collection("CUSTOMER_CARE_PENDING_TASKS")
           .doc(key)
           .set(ticketData, SetOptions(merge: true));
-
+      try {
+        db.collection("CUSTOMER_LOGS").doc(key).set(
+            ticketData, SetOptions(merge: true));
+      } catch (e) {
+        print("Error writing to CUSTOMER_LOGS: $e");
+      }
+      pro.fetchLastThreeActivityLogs(pro.selectedCustomerID);
       }else{
       db
           .collection("CUSTOMER_CARE_LOGS")
