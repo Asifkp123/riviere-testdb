@@ -44,10 +44,12 @@ class BuildingsData {
       String buildingId = floorsMap.values.first.first.buildingId;
       String section = floorsMap.values.first.first.section;
       String routeNumber = floorsMap.values.first.first.route;
+      int sortNumbers = floorsMap.values.first.first.sortNumber;
       bool hasYes = buildingIdsWithYesStatus.contains(buildingId);
       buildings[buildingName] = Building(
         name: buildingName,
         buildingId: buildingId,
+        sortNumber: sortNumbers,
         section: section,
         routeNumber:routeNumber,
         hasYesStatus: hasYes,
@@ -65,6 +67,7 @@ class BuildingsData {
   /// Returns a sorted list of buildings.
   List<Building> get buildingsList {
     final list = buildings.values.toList();
+    list.sort((a, b) => a.sortNumber.compareTo(b.sortNumber));
     // list.sort((a, b) => a.name.compareTo(b.name));
     return list;
   }
@@ -110,6 +113,7 @@ class BuildingsData {
 class Building {
   final String name;
   final String buildingId;
+  final int sortNumber;
   final String section;
   final String routeNumber;
   final bool hasYesStatus;
@@ -119,6 +123,7 @@ class Building {
   Building({
     required this.name,
     required this.buildingId,
+    required this.sortNumber,
     required this.section,
     required this.routeNumber,
     required this.hasYesStatus,
@@ -131,21 +136,38 @@ class Building {
 
   List<Floor> get floorsList {
     final list = floors.values.toList();
+
     list.sort((a, b) {
-      int? aNum = int.tryParse(a.name);
-      int? bNum = int.tryParse(b.name);
-      if (aNum != null && bNum != null) {
-        return aNum.compareTo(bNum);
+      int getSortValue(String name) {
+        if (name.toUpperCase() == 'G') return 0;
+        return int.tryParse(name) ?? 999; // Non-numeric values go last
       }
-      return a.name.compareTo(b.name);
+
+      return getSortValue(a.name).compareTo(getSortValue(b.name));
     });
+
     return list;
   }
+
+
+  // List<Floor> get floorsList {
+  //   final list = floors.values.toList();
+  //   list.sort((a, b) {
+  //     int? aNum = int.tryParse(a.name);
+  //     int? bNum = int.tryParse(b.name);
+  //     if (aNum != null && bNum != null) {
+  //       return aNum.compareTo(bNum);
+  //     }
+  //     return a.name.compareTo(b.name);
+  //   });
+  //   return list;
+  // }
 
   // Copy the Building with optionally modified properties.
   Building copyWith({
     String? name,
     String? buildingId,
+    int? sortNumber,
     String? section,
     String? routeNumber,
     bool? hasYesStatus,
@@ -155,6 +177,7 @@ class Building {
     return Building(
       name: name ?? this.name,
       buildingId: buildingId ?? this.buildingId,
+      sortNumber: sortNumber ?? this.sortNumber,
       section: section?? this.section,
       routeNumber: routeNumber?? this.routeNumber,
       hasYesStatus: hasYesStatus ?? this.hasYesStatus,

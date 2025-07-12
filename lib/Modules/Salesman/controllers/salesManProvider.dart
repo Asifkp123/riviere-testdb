@@ -765,6 +765,7 @@ updateHomeDate(String formattedDate,DateTime dateTime){
               map["CUSTOMER_CATEGORY"] ?? "",
               map["BUILDING_NAME"] ?? "",
               map["BUILDING_ID"] ?? "",
+              map["SORT_NUMBER"] ?? 0,
               map["CUSTOMER_NAME"] ?? "",
               map["CUSTOMER_PHONE"] ?? "",
               element.id,
