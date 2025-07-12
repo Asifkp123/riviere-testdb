@@ -207,7 +207,7 @@ class InventoryScreenNew extends StatelessWidget {
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       child: Consumer<SalesExecutiveProvider>(
-        builder: (context, salesExPro, child) {
+        builder: (context58, salesExPro, child) {
           if (salesExPro.isLoading) {
             return const Center(child: Padding(
               padding: EdgeInsets.only(top: 50),
