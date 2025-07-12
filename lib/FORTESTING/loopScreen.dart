@@ -737,8 +737,8 @@ class _LoopScreenState extends State<LoopScreen> {
                     // loopProductImage();
                     // loopToChangeDeliveryDay();
                     // testPro.updateProductImagesInFirestore();
-                    // deleteExcelCustomers();
-                    resetAllStockValues();
+                    deleteExcelCustomers();
+                    // resetAllStockValues();
                     // updateStocksWithBottleIds();
                   },
                   child: const Text('Import customer Data',style: TextStyle(
@@ -1144,7 +1144,7 @@ Future<void> deleteExcelCustomers() async {
   // Delete CUSTOMERS
   final customerSnapshot = await firestore
       .collection("CUSTOMERS")
-      .where("ROUTE_NUMBER", isEqualTo: "Route 201")
+      .where("ROUTE_NUMBER", isEqualTo: "201")
       .get();
 
   if (customerSnapshot.docs.isNotEmpty) {
@@ -1159,7 +1159,7 @@ Future<void> deleteExcelCustomers() async {
   // Delete SERVICE_AGREEMENTS
   final agreementSnapshot = await firestore
       .collection("SERVICE_AGREEMENTS")
-      .where("ROUTE_NUMBER", isEqualTo: "Route 201")
+      .where("ROUTE_NUMBER", isEqualTo: "201")
       .get();
 
   if (agreementSnapshot.docs.isNotEmpty) {

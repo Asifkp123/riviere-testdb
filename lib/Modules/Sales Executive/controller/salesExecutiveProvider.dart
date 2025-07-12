@@ -1285,7 +1285,7 @@ if(addedType=="Continue"){
         enquiryId,
         selectedCustomerCategory,
         enquiryCustomerBuildingNameCt.text,
-        enquiryCustomerBuildingIdCt.text,
+        enquiryCustomerBuildingIdCt.text,0,
         enquiryCustomerNameCt.text,
         phoneNumbers.first,
         customerId,
@@ -1767,7 +1767,7 @@ if(fromWhere == "NEW"){
         enquiryId,
         selectedCustomerCategory,
         enquiryCustomerBuildingNameCt.text,
-        enquiryCustomerBuildingIdCt.text,
+        enquiryCustomerBuildingIdCt.text,0,
         enquiryCustomerNameCt.text,
         enquiryCustomerPhoneCt.text,
         customerId,
@@ -3124,6 +3124,7 @@ homeListLoaderOn(){
           map["CUSTOMER_CATEGORY"] ?? "",
           map["BUILDING_NAME"] ?? "",
           map["BUILDING_ID"] ?? "",
+          map["SORT_NUMBER"] ?? 0,
           map["CUSTOMER_NAME"] ?? "",
           map["CUSTOMER_PHONE"] ?? "",
           map["CUSTOMER_ID"] ?? "",
@@ -3387,6 +3388,7 @@ fetchCustomers(var startDate,var endDate,String fromWhere,String userId,String r
             map["CUSTOMER_CATEGORY"] ?? "",
             map["BUILDING_NAME"] ?? "",
             map["BUILDING_ID"] ?? "",
+          map["SORT_NUMBER"] ?? 0,
             map["CUSTOMER_NAME"] ?? "",
             map["CUSTOMER_PHONE"] ?? "",
            element.id,
@@ -3545,6 +3547,7 @@ fetchCustomers(var startDate,var endDate,String fromWhere,String userId,String r
           map["CUSTOMER_CATEGORY"] ?? "",
           map["BUILDING_NAME"] ?? "",
           map["BUILDING_ID"] ?? "",
+          map["SORT_NUMBER"] ?? 0,
           map["CUSTOMER_NAME"] ?? "",
           map["CUSTOMER_PHONE"] ?? "",
           element.id,
@@ -8802,10 +8805,6 @@ notifyListeners();
     isLoading = true;
     notifyListeners();
 
-    print("Fetching stock transfer report...");
-    print("Start: $startDate, End: $endDate");
-    print("Selected Product: ${selectedProduct?.productName ?? 'None'}");
-    print("Selected Filter: $selectedFilter");
 
     transfersReportList.clear();
     filterTransfersReportList.clear();
@@ -8990,9 +8989,9 @@ notifyListeners();
       transfersReportList.addAll(transfers);
       filterTransfersReportList = transfersReportList;
 
-      print("✅ Final fetched: ${filterTransfersReportList.length}");
+      debugPrint("✅ Final fetched: ${filterTransfersReportList.length}");
     } catch (e, stack) {
-      print("❌ Error: $e\n$stack");
+      debugPrint("❌ Error: $e\n$stack");
       rethrow;
     } finally {
       isLoading = false;

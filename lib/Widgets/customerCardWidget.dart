@@ -61,11 +61,20 @@ class CustomerCardWidget extends StatelessWidget {
                             color: whiteFFFF,
                             fontweight: wt500,
                           ),
-                          Text_Widget(
-                            text: enquiry.roomNumber.isNotEmpty?enquiry.roomNumber.toString():enquiry.floor.toString(),
-                            fontSize: 20,
-                            fontweight: wt700,
-                            color: whiteFFFF,
+
+                          Builder(
+                              builder: (_) {
+                                final displayText = enquiry.roomNumber.isNotEmpty
+                                    ? enquiry.roomNumber.toString()
+                                    : enquiry.floor.toString();
+                                final shortText = displayText.substring(0, displayText.length.clamp(0, 4));
+                              return Text_Widget(
+                                text: shortText,
+                                fontSize: 20,
+                                fontweight: wt700,
+                                color: whiteFFFF,
+                              );
+                            }
                           ),
                         ],
                       ),
