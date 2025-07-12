@@ -354,7 +354,7 @@ class EnquiryModel {
         _parseInt(map["DSR_BOTTLES"]),
         _parseDouble(map["CUSTOMER_PRICE"]),
         (map["ENQUIRY_DATE"] as Timestamp?)?.toDate() ?? DateTime.now(),
-        (map["FOLLOWUP_DATE"] as Timestamp?)?.toDate() ?? DateTime.now(),
+        (map["FOLLOW_UP_DATE"] as Timestamp?)?.toDate() ?? DateTime.now(),
         _parseString(map["WHATSAPP_NUMBER"]),
         _parseString(map["DELIVERY_DAY"]),
         _parseString(map["EMAIL_ID"]),
@@ -476,7 +476,7 @@ class EnquiryModel {
       "DSR_BOTTLES": dsrBottles,
       "CUSTOMER_PRICE": customerPrice,
       "ENQUIRY_DATE": enquiryDate,
-      "FOLLOWUP_DATE": followUpDate,
+      "FOLLOW_UP_DATE": followUpDate,
     };
   }
 }
@@ -859,7 +859,7 @@ class AdminEnquiryModel {
         _parseInt(map["DSR_BOTTLES"]),
         _parseDouble(map["CUSTOMER_PRICE"]),
         (map["ENQUIRY_DATE"] as Timestamp?)?.toDate() ?? DateTime.now(),
-        (map["FOLLOWUP_DATE"] as Timestamp?)?.toDate() ?? DateTime.now(),
+        (map["FOLLOW_UP_DATE"] as Timestamp?)?.toDate() ?? DateTime.now(),
         _parseString(map["WHATSAPP_NUMBER"]),
         _parseString(map["DELIVERY_DAY"]),
         _parseString(map["EMAIL_ID"]),
@@ -976,7 +976,7 @@ class AdminEnquiryModel {
       "DSR_BOTTLES": dsrBottles,
       "CUSTOMER_PRICE": customerPrice,
       "ENQUIRY_DATE": enquiryDate,
-      "FOLLOWUP_DATE": followUpDate,
+      "FOLLOW_UP_DATE": followUpDate,
     };
   }
 }

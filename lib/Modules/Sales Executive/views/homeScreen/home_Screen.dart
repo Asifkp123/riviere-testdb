@@ -209,7 +209,8 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                                 value.updateTabHome('Follow-Up');
                                 DateTime now = DateTime.now();
                                 final todayStart = DateTime(now.year, now.month, now.day); // Today at 12:00 AM
-                                final tomorrowEnd = DateTime(now.year, now.month, now.day,23, 59, 59, 999);
+                                // final tomorrowEnd = DateTime(now.year, now.month, now.day,23, 59, 59, 999);
+                                final tomorrowEnd = DateTime(now.year, now.month, now.day + 1, 23, 59, 59, 999);
                                 saleExProvider.setHomeFromDate(now);
                                 saleExProvider.setHomeToDate(now);
                                 saleExProvider.fetchEnquiries(userId,"FOLLOW_UP",regionId,saleExProvider.selectedRoute,todayStart,tomorrowEnd);
