@@ -7876,8 +7876,12 @@ void setEditTicketLoading(bool value) {
           buildingNumber: data["BUILDING_NUMBER"] as String? ?? "",
           addedById: data["ADDED_BY_ID"] as String? ?? "",
           addedByName: data["ADDED_BY_NAME"] as String? ?? "",
-          totalPrice: (data["TOTAL_PRICE"] as num?)?.toDouble() ?? 0.0,
-          addedByDateMillis: data["ADDED_BY_DATE_MILLIS"] as int? ?? 0,
+          totalPrice: (data["TOTAL_PRICE"] is num)
+              ? (data["TOTAL_PRICE"] as num).toDouble()
+              : double.tryParse(data["TOTAL_PRICE"]?.toString() ?? '') ?? 0.0,
+          addedByDateMillis: (data["ADDED_BY_DATE_MILLIS"] is int)
+              ? data["ADDED_BY_DATE_MILLIS"] as int
+              : int.tryParse(data["ADDED_BY_DATE_MILLIS"]?.toString() ?? '') ?? 0,
           products: (data["PRODUCTS"] as Map<String, dynamic>?) ?? {},
           fiveGallonBottle: fiveGallonBottleData,
           dsrBottle: data["DSR_BOTTLES"] ?? 0,
