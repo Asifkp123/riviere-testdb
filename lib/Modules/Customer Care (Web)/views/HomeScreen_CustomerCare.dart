@@ -327,6 +327,7 @@ class _HomeScreen_CustomerCareState extends State<HomeScreen_CustomerCare> {
                                               pendingTaskPro.fetchInitalPendingTasks("CALL_BACK",context);
                                               mainPro.setSecondFilter("Tickets Raised",0);
                                               pendingTaskPro.setCallBackAsselectedCallTypeNotifier();
+                                              mainPro.selectedCategoryNotifier.value = "Call Back";
                                               callNext(const PendingTasksHomeForCustomerCare(), context);
                                             },
                                             child: Stack(

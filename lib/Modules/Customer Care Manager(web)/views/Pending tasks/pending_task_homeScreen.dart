@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/CustomerCareWebMainProvider.dart';
 import 'package:riviere/Modules/Customer%20Care%20Manager(web)/views/Pending%20tasks/pending_task_call_back.dart';
 import 'package:riviere/Modules/Customer%20Care%20Manager(web)/views/Pending%20tasks/pending_task_cancelledOrders.dart';
 import 'package:riviere/Modules/Customer%20Care%20Manager(web)/widgets/customTabsWithSpacesForAssignedtoCallCenter.dart';
 import 'package:riviere/Providers/MainProvider.dart';
+import 'package:universal_html/js.dart';
 
 import '../../../../Constants/SizedBox.dart';
 import '../../../../Constants/myColors.dart';
@@ -208,7 +210,7 @@ class PendingTaskHomeScreen extends StatelessWidget {
                                   return buildReplayButton(
                                     value,
                                     41,
-                                    constraints.maxWidth * 0.011,
+                                    constraints.maxWidth * 0.011,context,
                                   );
                                 },
                               ),
@@ -481,33 +483,37 @@ class PendingTaskHomeScreen extends StatelessWidget {
     );
   }
 
-  Widget buildReplayButton(MainProvider value, double size, double iconSize) {
-    return InkWell(
-      onTap: () {
-        value.rePlayCus();
-      },
-      child: Container(
-        width: size,
-        height: size,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          color: blue3F9D,
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withOpacity(0.1),
-              blurRadius: 4,
-              offset: const Offset(0, 2),
+  Widget buildReplayButton(MainProvider value, double size, double iconSize,BuildContext context) {
+    return Consumer<CustomerCareWebMainProvider>(
+      builder: (context,pro,child) {
+        return InkWell(
+          onTap: () {
+            value.rePlayCus();
+          },
+          child: Container(
+            width: size,
+            height: size,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: blue3F9D,
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.1),
+                  blurRadius: 4,
+                  offset: const Offset(0, 2),
+                ),
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.2),
+                  blurRadius: 6,
+                  spreadRadius: -0.25,
+                  offset: const Offset(0, 4),
+                ),
+              ],
             ),
-            BoxShadow(
-              color: Colors.black.withOpacity(0.2),
-              blurRadius: 6,
-              spreadRadius: -0.25,
-              offset: const Offset(0, 4),
-            ),
-          ],
-        ),
-        child: Icon(Icons.replay, color: whiteFFFF, size: iconSize),
-      ),
+            child: Icon(Icons.replay, color: whiteFFFF, size: iconSize),
+          ),
+        );
+      }
     );
   }
 

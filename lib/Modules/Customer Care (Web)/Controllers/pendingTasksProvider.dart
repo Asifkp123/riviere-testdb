@@ -691,6 +691,11 @@ print("hrer reachedddddd calltype= $type");
         print("pro.selectedComplaintType");
         baseQuery = baseQuery.where("MAIN_ISSUE_ID", isEqualTo: pro.selectedComplaintType.value?.id!);
       }
+      if(pro.selectedStatusFilter != null && pro.selectedStatusFilter != "Status" ){
+        print(pro.selectedStatusFilter);
+        print("pro.selectedStatusFilter");
+        baseQuery = baseQuery.where("CALLED_STATUS", isEqualTo: pro.selectedStatusFilter);
+      }
 
       // Count total documents
       final countSnap = await baseQuery.count().get();

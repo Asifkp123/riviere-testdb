@@ -768,7 +768,8 @@ class _PendingTasksHomeForCustomerCareState extends State<PendingTasksHomeForCus
                                                               print( mProvider.selectedCategoryNotifier.value);
                                                               print(" mProvider.selectedCategoryNotifier.value");
                                                               return
-                                                                mProvider.selectedSecondNotifier.value =="Phone Orders"?
+                                                                mProvider.selectedCategoryNotifier.value == "Assigned to Call Center" &&
+                                                                    mProvider.selectedSecondNotifier.value == "Phone Orders" ?
 
 
                                                                 Row(
@@ -1073,7 +1074,7 @@ class _PendingTasksHomeForCustomerCareState extends State<PendingTasksHomeForCus
                                       );
                                     }
                                 ),
-                                mProvider.selectedSecondNotifier.value=="Tickets Raised"?
+                                mProvider.selectedCategoryNotifier.value == "Assigned to Call Center" && mProvider.selectedSecondNotifier.value=="Tickets Raised"?
                                 // Call the widget
                                 Consumer<CustomerCareWebMainProvider>(
                                     builder: (context,carePro,child) {
@@ -1090,7 +1091,32 @@ class _PendingTasksHomeForCustomerCareState extends State<PendingTasksHomeForCus
                                         20//baseIconSize, // Icon size
                                       );
                                     }
-                                ):SizedBox(),
+                                ):
+                                mProvider.selectedCategoryNotifier.value == "Call Back"?
+                                // Call the widget
+                                Consumer<CustomerCareWebMainProvider>(
+                                  builder: (context, provider, child) {
+                                    final selectedValueNotifier = ValueNotifier<String>(
+                                      provider.selectedStatusFilter ?? 'Status',
+                                    );
+
+                                    return buildDropdownFieldService(
+                                      label: 'Status',
+                                      items: provider.availableStatuses,
+                                      selectedValueNotifier: selectedValueNotifier,
+                                      onChanged: (String? value) {
+                                        selectedValueNotifier.value = value!;
+                                        provider.setStatusFilter(value == 'Status' ? null : value);
+                                      },
+                                      width: 200,
+                                      height: 40,
+                                      fontSize: 14,
+                                      iconSize: 20,
+                                    );
+                                  },
+                                ):
+
+                              SizedBox(),
                                 SizedBox(width: 10,),
 
                                 Row(
@@ -1497,10 +1523,13 @@ class _PendingTasksHomeForCustomerCareState extends State<PendingTasksHomeForCus
     );
   }
 
-  Widget buildReplayButton(MainProvider value, double size, double iconSize) {
+  Widget buildReplayButton(MainProvider value, double size, double iconSize,BuildContext context) {
     return InkWell(
       onTap: () {
+        print("dddddddddd");
         value.rePlayCus();
+
+
       },
       child: Container(
         width: size,
