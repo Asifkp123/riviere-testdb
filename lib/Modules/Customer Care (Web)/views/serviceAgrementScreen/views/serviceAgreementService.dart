@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
+import 'package:universal_html/html.dart' as html;
 // import 'dart:html' as html;
 
 import '../../../modalClass/modals.dart';
@@ -382,13 +383,13 @@ class ServiceAgreementServiceAgreementPDF {
       String fileName = 'agreement_${agreement.agreementId}_$randomNumber.pdf';
 
       if (kIsWeb) {
-        // Web: Trigger browser download
-        // final blob = html.Blob([pdfBytes]);
-        // final url = html.Url.createObjectUrlFromBlob(blob);
-        // final anchor = html.AnchorElement(href: url)
-        //   ..setAttribute("download", fileName)
-        //   ..click();
-        // html.Url.revokeObjectUrl(url);
+
+        final blob = html.Blob([pdfBytes]);
+        final url = html.Url.createObjectUrlFromBlob(blob);
+        final anchor = html.AnchorElement(href: url)
+          ..setAttribute("download", fileName)
+          ..click();
+        html.Url.revokeObjectUrl(url);
       } else {
         // Mobile: Use Printing.sharePdf
         await Printing.sharePdf(bytes: pdfBytes, filename: fileName);
