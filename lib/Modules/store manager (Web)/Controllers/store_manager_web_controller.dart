@@ -879,7 +879,7 @@ class StoreManagerWebProvider with ChangeNotifier {
 
   void clearSelection() {
     _selected = '';
-
+    unloadedList.forEach((product) => product.additionalController?.clear());
     loadedFiveGallonBottleWareHouseController.clear();
     loadedEmptyFiveGallonBottleWareHouseController.clear();
     unloadedFiveGallonBottleWareHouseController.clear();
@@ -896,6 +896,13 @@ class StoreManagerWebProvider with ChangeNotifier {
 
 
     for (var product in warehouseUnloadedList) {
+      product.controller.clear();
+    }
+    for (var product in loadingList) {
+      product.controller.clear();
+    }
+
+    for (var product in unloadedList) {
       product.controller.clear();
     }
 
@@ -945,6 +952,7 @@ class StoreManagerWebProvider with ChangeNotifier {
   List<ProductClass> warehouseAccessoriesList = [];
   List<ProductClass> warehousePetBottlesList = [];
   List<ProductClass> warehouseFiveGallonList = [];
+  List<ProductClass> fiveGallonDamageList = [];
 
   List<LoadedClassStoreManager> warehouseLoadedList = [];
   List<UnloadedClassStoreManager> warehouseUnloadedList = [];
@@ -1057,6 +1065,25 @@ class StoreManagerWebProvider with ChangeNotifier {
               warehouseFiveGallonList.add(fiveGallonProduct);
               warehouseUnloadedList.add(unloadedProduct);
               warehouseLoadedList.add(loadedProduct);
+              break;
+            case 'Five Gallon Filled Damage Bottle':
+              ProductClass damageProduct = ProductClass(
+                productMap['PRODUCT_ID'] ?? '',
+                productMap['PRODUCT_NAME'] ?? '',
+                productMap['PRODUCT_CATEGORY_NAME'] ?? '',
+                productMap['PRODUCT_CATEGORY_ID'] ?? '',
+                productMap['PRODUCT_IMAGE'] ?? '',
+                productMap['PRODUCT_DESCRIPTION'] ?? '',
+                productMap['ADDED_BY'] ?? '',
+                productMap['ADDED_BY_NAME'] ?? '',
+                productMap['ADDED_TIME'] != null
+                    ? (productMap['ADDED_TIME'] as Timestamp).toDate()
+                    : DateTime.now(),
+                regionalPrices,
+              );
+              fiveGallonDamageList.add(damageProduct);
+              unloadedList.add(unloadedProduct);
+
               break;
           }
         }
@@ -7843,23 +7870,29 @@ class StoreManagerWebProvider with ChangeNotifier {
         }
       }
 
-      // Add unloaded products to array
       if (hasUnloadedItems) {
         for (var product in unloadedProductsWithQuantity) {
-          unloadedProducts.add({
+          var productData = {
             'productName': product.productName,
             'productCategory': product.productCategory,
             'productId': product.productId,
             'quantity': int.parse(product.controller.text),
             'transferType': 'UNLOADED',
             'transferId': transferId,
-          });
+          };
+
+          if (product.productName == 'Others' &&
+              product.additionalController != null &&
+              product.additionalController!.text.isNotEmpty) {
+            productData['remark'] = product.additionalController!.text;
+          }
+          unloadedProducts.add(productData);
         }
       }
 
       WriteBatch batch = db.batch();
 
-      // Add loaded document if loaded items exist
+
       if (hasLoadedItems) {
         DocumentReference loadedTransferRef = db.collection("STOCK_TRANSFER")
             .doc(LdocumentId);
@@ -9528,7 +9561,7 @@ class StoreManagerWebProvider with ChangeNotifier {
         .where('ADDED_DATE', isLessThanOrEqualTo: queryToDate)
         .where('INVENTORY_STATUS', whereIn: ["Inventory In", 'Inventory Out', "OUT"])
         .orderBy('ADDED_DATE', descending: true)
-        .limit(10);
+        .limit(5);
 
     if ((isNextPage || isJump) && lastDocument != null) {
       inventoryQuery = inventoryQuery.startAfterDocument(lastDocument!);
@@ -10628,5 +10661,33 @@ class StoreManagerWebProvider with ChangeNotifier {
     productPaths.clear();
     initialValues.clear();
   }
+
+
+
+
+  bool allTabLoading = false;
+  bool inventoryInLoading = false;
+  bool inventoryOutLoading = false;
+  bool routeLoading = false;
+  bool executiveLoading = false;
+  bool warehouseLoading = false;
+
+  int activeTabIndex = 0;
+
+  void setActiveTab(int index) {
+    activeTabIndex = index;
+    notifyListeners();
+  }
+
+  void setAllTabLoading(bool value) {
+    allTabLoading = value;
+    notifyListeners();
+  }
+
+  void setInventoryInLoading(bool value) {
+    inventoryInLoading = value;
+    notifyListeners();
+  }
+
 }
 

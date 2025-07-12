@@ -40,6 +40,7 @@ class LoadedClass {
 
 class UnloadedClass {
   String productId;
+  TextEditingController? additionalController;
   String productName;
   Map<String, RegionPrice>? regionalPrices;
   TextEditingController controller;
@@ -52,6 +53,7 @@ class UnloadedClass {
   String productImage;
   UnloadedClass({
     this.productId = '',
+    this.additionalController,
     this.productName = '',
     this.regionalPrices,
     this.productCategory = '',

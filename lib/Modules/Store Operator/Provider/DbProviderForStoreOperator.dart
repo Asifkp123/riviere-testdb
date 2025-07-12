@@ -629,7 +629,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
 
   // selection staff type..........
 
-  String _staffType = "Sales Executive";
+  String _staffType = "Route";
   String _selectedExecutive = '';
   StaffDetailsClass? _selectedExecutiveDetails;
 
@@ -663,6 +663,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
 
   List<LoadedClass> loadingList = [];
   List<UnloadedClass> unloadedList = [];
+  List<ProductClass> fiveGallonDamageList = [];
 
   Future<void> reloadStockTransferDataLists() async {
     try {
@@ -816,6 +817,23 @@ class DbProviderForStoreOperator with ChangeNotifier {
                 regionalPrices,
               );
 
+              break;
+            case 'Five Gallon Filled Damage Bottle':
+              ProductClass damageProduct = ProductClass(
+                productMap['PRODUCT_ID'] ?? '',
+                productMap['PRODUCT_NAME'] ?? '',
+                productMap['PRODUCT_CATEGORY_NAME'] ?? '',
+                productMap['PRODUCT_CATEGORY_ID'] ?? '',
+                productMap['PRODUCT_IMAGE'] ?? '',
+                productMap['PRODUCT_DESCRIPTION'] ?? '',
+                productMap['ADDED_BY'] ?? '',
+                productMap['ADDED_BY_NAME'] ?? '',
+                productMap['ADDED_TIME'] != null
+                    ? (productMap['ADDED_TIME'] as Timestamp).toDate()
+                    : DateTime.now(),
+                regionalPrices,
+              );
+              fiveGallonDamageList.add(damageProduct);
               break;
           }
         }
@@ -1044,31 +1062,64 @@ class DbProviderForStoreOperator with ChangeNotifier {
           List<dynamic> loadedOthersFromUI = otherProducts['LOADED'] as List<dynamic>;
           for (var product in loadedOthersFromUI) {
             if (product is Map && product['productCategory'] == 'Others') {
-              loadedProducts.add({
+              var productData = {
                 'productName': product['productName'],
                 'productCategory': 'Others',
                 'productId': product['productId'] ?? '',
                 'quantity': product['quantity'],
                 'transferType': 'LOADED',
                 'transferId': '',
-              });
+              };
+
+
+
+              if (product['remark'] != null &&
+                  product['remark'].toString().isNotEmpty) {
+                productData['remark'] = product['remark'].toString();
+              }
+
+              loadedProducts.add(productData);
             }
           }
         }
-
 
         if (otherProducts.containsKey('UNLOADED')) {
           List<dynamic> unloadedOthersFromUI = otherProducts['UNLOADED'] as List<dynamic>;
           for (var product in unloadedOthersFromUI) {
             if (product is Map && product['productCategory'] == 'Others') {
-              unloadedProducts.add({
+              var productData = {
                 'productName': product['productName'],
                 'productCategory': 'Others',
                 'productId': product['productId'] ?? '',
                 'quantity': product['quantity'],
                 'transferType': 'UNLOADED',
                 'transferId': '',
-              });
+              };
+
+              if (product['remark'] != null &&
+                  product['remark'].toString().isNotEmpty) {
+                productData['remark'] = product['remark'].toString();
+              }
+
+              unloadedProducts.add(productData);
+            }
+            else if (product['productCategory'] == 'Five Gallon Filled Damage Bottle') {
+              var productData = {
+                'productName': product['productName'],
+                'productCategory': 'Five Gallon Filled Damage Bottle',
+                'productId': product['productId'] ?? '',
+                'quantity': product['quantity'],
+                'transferType': 'UNLOADED',
+                'transferId': '',
+              };
+
+              if (product['productName'] == 'Others' &&
+                  product['remark'] != null &&
+                  product['remark'].toString().isNotEmpty) {
+                productData['remark'] = product['remark'].toString();
+              }
+
+              unloadedProducts.add(productData);
             }
           }
         }
@@ -1115,6 +1166,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
           'transferType': 'UNLOADED',
           'transferId': '',
         };
+
         unloadedProducts.add(productData);
 
       }
@@ -1266,6 +1318,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
   void clearControllers() {
     loadingList.forEach((product) => product.controller.clear());
     unloadedList.forEach((product) => product.controller.clear());
+    unloadedList.forEach((product) => product.additionalController?.clear());
 
     loadingFiveGallonBottleController.clear();
     loadedEmptyFiveGallonBottleController.clear();
@@ -3635,8 +3688,9 @@ class DbProviderForStoreOperator with ChangeNotifier {
 // controllers ........
   TextEditingController loadingFiveGallonBottleController =
   TextEditingController();
-  TextEditingController loadedEmptyFiveGallonBottleController =
-  TextEditingController();
+  TextEditingController loadedEmptyFiveGallonBottleController = TextEditingController();
+  TextEditingController othersValue = TextEditingController();
+  TextEditingController othersSub = TextEditingController();
 
 // Unloaded Controllers
   TextEditingController unloadedFiveGallonBottleController =

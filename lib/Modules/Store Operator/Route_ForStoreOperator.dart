@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Store%20Operator/Provider/DbProviderForStoreOperator.dart';
 import 'package:riviere/Modules/Store%20Operator/Widgets/specialOrderSection.dart';
+import 'package:riviere/Modules/Store%20Operator/views/stockTransferScreen/stockTranscferWithContinue2_ForStoreOperator.dart';
 
 
 import '../../Constants/SizedBox.dart';
@@ -42,23 +43,6 @@ class DetailsPageStockTransfer extends StatelessWidget {
 
     return Consumer<DbProviderForStoreOperator>(
         builder: (context1, value, child) {
-          List<LoadedClass> petBottlesLoadingList = value.loadingList
-              .where((item) => item.productCategory == "Pet Bottles")
-              .toList();
-
-          List<LoadedClass> accessoriesLoadingList = value.loadingList
-              .where((item) => item.productCategory == "Accessories")
-              .toList();
-
-          List<UnloadedClass> petBottlesUnloadedList = value.unloadedList
-              .where((item) => item.productCategory == "Pet Bottles")
-              .toList();
-
-          List<UnloadedClass> accessoriesUnloadedList = value.unloadedList
-              .where((item) => item.productCategory == "Accessories")
-              .toList();
-
-
           return Scaffold(
             backgroundColor: whiteF7F7,
             appBar: Appbar_Widget(
@@ -944,28 +928,32 @@ class DetailsPageStockTransfer extends StatelessWidget {
                                         Padding(
                                           padding: EdgeInsets.symmetric(horizontal: 0, vertical: 8),
                                           child: SizedBox(
-                                            height: 200,
+                                            height: 250,
                                             child: ListView.builder(
-                                              itemCount: 5,
+                                              itemCount: value.unloadedList
+                                                  .where((item) => item.productCategory == "Five Gallon Filled Damage Bottle")
+                                                  .length,
                                               itemBuilder: (context, index) {
-                                                final itemNames = [
-                                                  "Bottle Leak",
-                                                  "Cap Leak",
-                                                  "Expiry bottle",
-                                                  "Taste Difference",
-                                                  "Other ( Type Here )"
-                                                ];
-                                                final itemName = itemNames[index];
+                                                final damageList = value.unloadedList
+                                                    .where((item) => item.productCategory == "Five Gallon Filled Damage Bottle")
+                                                    .toList();
+                                                final item = damageList[index];
+                                                if (item.additionalController == null && item.productName == "Others") {
+                                                  item.additionalController = TextEditingController();
+                                                }
                                                 return Padding(
                                                   padding: EdgeInsets.only(bottom: 2),
-                                                  child: ProductsWidget(
-                                                    controller: TextEditingController(),
+                                                  child: damageTextFiled(
+                                                    controller: item.controller,
                                                     iconData: Icons.arrow_downward_sharp,
                                                     productColor: redD0CA,
                                                     backgroundColor: Colors.white,
                                                     quantityBoxColor: whiteF7F7,
-                                                    bottleText: itemName,
+                                                    bottleText: item.productName,
                                                     packageImagePath: 'assets/icons/package-received.png',
+                                                    showAdditionalTextField: item.productName == "Others",
+                                                    additionalController: item.additionalController,
+                                                    additionalHint: 'Type here',
                                                     // productId: item.productId,
                                                   ),
                                                 );
@@ -1805,18 +1793,20 @@ class DetailsPageStockTransfer extends StatelessWidget {
                       'productImage': item.productImage,
                     })
                         .toList();
-                    // print(" LOADED OTHERS DEBUG:");
-                    for (var item in loadedOthersData) {
-                      // print("  - ${item['productName']}: ${item['quantity']} (Category: ${item['productCategory']})");
-                    }
-
-                    // print(" UNLOADED OTHERS DEBUG:");
-                    for (var item in unloadedOthersData) {
-                      // print("  - ${item['productName']}: ${item['quantity']} (Category: ${item['productCategory']})");
-                    }
-
-
-                    // Create or update the otherProducts map
+                    List<Map<String, dynamic>> unloadedDamageData = value.unloadedList
+                        .where((item) =>
+                    item.productCategory == "Five Gallon Filled Damage Bottle" &&
+                        (int.tryParse(item.controller.text) ?? 0) > 0)
+                        .map((item) => {
+                      'productName': item.productName,
+                      'quantity': int.tryParse(item.controller.text) ?? 0,
+                      'productCategory': 'Five Gallon Filled Damage Bottle',
+                      'productId': item.productId,
+                      'productImage': item.productImage,
+                      if (item.productName == "Others" && item.additionalController != null)
+                        'remark': item.additionalController!.text,
+                    })
+                        .toList();
                     Map<String, dynamic> otherProducts =
                     provider.stockTransferData?.otherProducts != null
                         ? Map<String, dynamic>.from(provider
@@ -1824,7 +1814,6 @@ class DetailsPageStockTransfer extends StatelessWidget {
                         .otherProducts as Map<String, dynamic>)
                         : {};
 
-                    // Update the LOADED list in otherProducts
                     otherProducts['LOADED'] = [
                       ...(otherProducts['LOADED'] as List<dynamic>? ?? [])
                           .where((product) =>
@@ -1838,21 +1827,22 @@ class DetailsPageStockTransfer extends StatelessWidget {
                       ...loadedOthersData,
                     ];
 
-                    // Update the UNLOADED list in otherProducts
                     otherProducts['UNLOADED'] = [
                       ...(otherProducts['UNLOADED'] as List<dynamic>? ?? [])
                           .where((product) =>
                       product is Map &&
                           product['productCategory']?.toString() != 'Pet Bottles' &&
                           product['productCategory']?.toString() != 'Accessories' &&
-                          product['productCategory']?.toString() != 'Others')
+                          product['productCategory']?.toString() != 'Others' &&
+                          product['productCategory']?.toString() != 'Five Gallon Filled Damage Bottle')
                           .toList(),
                       ...unloadedPetBottleData,
                       ...unloadedAccessoriesData,
                       ...unloadedOthersData,
+                      ...unloadedDamageData,
                     ];
 
-                    // Update the stock transfer data
+
                     provider.updateStockTransferData(StockTransferClass(
                       fiveGallonBottle: int.tryParse(
                           value.loadingFiveGallonBottleController.text) ??
@@ -1938,21 +1928,6 @@ class DetailsPageStockTransferForRoute extends StatelessWidget {
               ),
               body: Consumer<DbProviderForStoreOperator>(
                   builder: (context1,value,child) {
-                    List<LoadedClass> petBottlesLoadingList = value.loadingList
-                        .where((item) => item.productCategory == "Pet Bottles")
-                        .toList();
-
-                    List<LoadedClass> accessoriesLoadingList = value.loadingList
-                        .where((item) => item.productCategory == "Accessories")
-                        .toList();
-
-                    List<UnloadedClass> petBottlesUnloadedList = value.unloadedList
-                        .where((item) => item.productCategory == "Pet Bottles")
-                        .toList();
-
-                    List<UnloadedClass>  accessoriesUnloadedList = value.unloadedList
-                        .where((item) => item.productCategory == "Accessories")
-                        .toList();
                     return SingleChildScrollView(
                       child: Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
@@ -2820,28 +2795,32 @@ class DetailsPageStockTransferForRoute extends StatelessWidget {
                                                 Padding(
                                                   padding: EdgeInsets.symmetric(horizontal: 0, vertical: 8),
                                                   child: SizedBox(
-                                                    height: 200,
+                                                    height: 250,
                                                     child: ListView.builder(
-                                                      itemCount: 5,
+                                                      itemCount: value.unloadedList
+                                                          .where((item) => item.productCategory == "Five Gallon Filled Damage Bottle")
+                                                          .length,
                                                       itemBuilder: (context, index) {
-                                                        final itemNames = [
-                                                          "Bottle Leak",
-                                                          "Cap Leak",
-                                                          "Expiry bottle",
-                                                          "Taste Difference",
-                                                          "Other ( Type Here )"
-                                                        ];
-                                                        final itemName = itemNames[index];
+                                                        final damageList = value.unloadedList
+                                                            .where((item) => item.productCategory == "Five Gallon Filled Damage Bottle")
+                                                            .toList();
+                                                        final item = damageList[index];
+                                                        if (item.additionalController == null && item.productName == "Others") {
+                                                          item.additionalController = TextEditingController();
+                                                        }
                                                         return Padding(
                                                           padding: EdgeInsets.only(bottom: 2),
-                                                          child: ProductsWidget(
-                                                            controller: TextEditingController(),
+                                                          child: damageTextFiled(
+                                                            controller: item.controller,
                                                             iconData: Icons.arrow_downward_sharp,
                                                             productColor: redD0CA,
                                                             backgroundColor: Colors.white,
                                                             quantityBoxColor: whiteF7F7,
-                                                            bottleText: itemName,
+                                                            bottleText: item.productName,
                                                             packageImagePath: 'assets/icons/package-received.png',
+                                                            showAdditionalTextField: item.productName == "Others",
+                                                            additionalController: item.additionalController,
+                                                            additionalHint: 'Type here',
                                                             // productId: item.productId,
                                                           ),
                                                         );
@@ -3672,26 +3651,30 @@ class DetailsPageStockTransferForRoute extends StatelessWidget {
                         'productImage': item.productImage,
                       })
                           .toList();
-                      // print(" LOADED OTHERS DEBUG:");
-                      for (var item in loadedOthersData) {
-                        // print("  - ${item['productName']}: ${item['quantity']} (Category: ${item['productCategory']})");
+                      List<Map<String, dynamic>> unloadedDamageData = value.unloadedList
+                          .where((item) =>
+                      item.productCategory == "Five Gallon Filled Damage Bottle" &&
+                          (int.tryParse(item.controller.text) ?? 0) > 0)
+                          .map((item) => {
+                        'productName': item.productName,
+                        'quantity': int.tryParse(item.controller.text) ?? 0,
+                        'productCategory': 'Five Gallon Filled Damage Bottle',
+                        'productId': item.productId,
+                        'productImage': item.productImage,
+                        if (item.productName == "Others" && item.additionalController != null)
+                          'remark': item.additionalController!.text,
                       }
 
-                      // print(" UNLOADED OTHERS DEBUG:");
-                      for (var item in unloadedOthersData) {
-                        // print("  - ${item['productName']}: ${item['quantity']} (Category: ${item['productCategory']})");
-                      }
+                      )
 
+                          .toList();
 
-                      // Create or update the otherProducts map
                       Map<String, dynamic> otherProducts =
                       provider.stockTransferData?.otherProducts != null
                           ? Map<String, dynamic>.from(provider
                           .stockTransferData!
                           .otherProducts as Map<String, dynamic>)
                           : {};
-
-                      // Update the LOADED list in otherProducts
                       otherProducts['LOADED'] = [
                         ...(otherProducts['LOADED'] as List<dynamic>? ?? [])
                             .where((product) =>
@@ -3712,11 +3695,13 @@ class DetailsPageStockTransferForRoute extends StatelessWidget {
                         product is Map &&
                             product['productCategory']?.toString() != 'Pet Bottles' &&
                             product['productCategory']?.toString() != 'Accessories' &&
-                            product['productCategory']?.toString() != 'Others')
+                            product['productCategory']?.toString() != 'Others' &&
+                            product['productCategory']?.toString() != 'Five Gallon Filled Damage Bottle')
                             .toList(),
                         ...unloadedPetBottleData,
                         ...unloadedAccessoriesData,
                         ...unloadedOthersData,
+                        ...unloadedDamageData,
                       ];
 
                       // Update the stock transfer data

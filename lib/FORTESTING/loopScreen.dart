@@ -810,7 +810,24 @@ Future<void> resetAllStockValues() async {
     throw e;
   }
 }
+Future<void> handleSubCollectionProducts(DocumentReference parentDoc, WriteBatch batch) async {
+  try {
+    QuerySnapshot productsSnapshot = await parentDoc
+        .collection('PRODUCTS')
+        .get();
 
+    for (QueryDocumentSnapshot productDoc in productsSnapshot.docs) {
+      Map<String, dynamic> productResetData = {
+        'STOCK': 0,
+        'TOTAL_STOCK': 0,
+      };
+
+      batch.update(productDoc.reference, productResetData);
+    }
+  } catch (e) {
+    print('Sub collection error: $e');
+  }
+}
 
 // Future<void> setSearchNeededFiedld() async {
 //
@@ -860,24 +877,7 @@ Future<void> updateStocksWithBottleIds() async {
   }
 }
 
-Future<void> handleSubCollectionProducts(DocumentReference parentDoc, WriteBatch batch) async {
-  try {
-    QuerySnapshot productsSnapshot = await parentDoc
-        .collection('PRODUCTS')
-        .get();
 
-    for (QueryDocumentSnapshot productDoc in productsSnapshot.docs) {
-      Map<String, dynamic> productResetData = {
-        'STOCK': 0,
-        'TOTAL_STOCK': 0,
-      };
-
-      batch.update(productDoc.reference, productResetData);
-    }
-  } catch (e) {
-    print('Sub collection error: $e');
-  }
-}
 
 
 

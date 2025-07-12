@@ -74,6 +74,7 @@ class NavBar_storeOparator extends StatelessWidget {
                     userId: addedById,
                     userName: addedByName,
                     userPhone: addedByPhone,
+                    userImage: value.currentStaffDetails!.staffImage,
                   ),
                   context),
               child: CircleAvatar(

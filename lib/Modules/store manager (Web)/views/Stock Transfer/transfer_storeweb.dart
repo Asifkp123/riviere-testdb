@@ -13,6 +13,8 @@ import '../../../../Constants/fontWeights.dart';
 import '../../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
 import '../../../../Widgets/buttonWidgets/secondaryButton_Widget.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../../Store Operator/Provider/DbProviderForStoreOperator.dart';
+import '../../../Store Operator/views/stockTransferScreen/stockTranscferWithContinue2_ForStoreOperator.dart';
 import '../../Controllers/store_manager_web_controller.dart';
 
 class StockTransferPageStoreManagerWeb extends StatelessWidget {
@@ -113,25 +115,6 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
       body: SingleChildScrollView(
         child: Consumer<StoreManagerWebProvider>(
             builder: (context1, value1, child) {
-          List<LoadedClassStoreManager> petBottlesLoadingList = value1
-              .loadingList
-              .where((item) => item.productCategory == "Pet Bottles")
-              .toList();
-
-          List<LoadedClassStoreManager> accessoriesLoadingList = value1
-              .loadingList
-              .where((item) => item.productCategory == "Accessories")
-              .toList();
-
-          List<UnloadedClassStoreManager> petBottlesUnloadedList = value1
-              .unloadedList
-              .where((item) => item.productCategory == "Pet Bottles")
-              .toList();
-
-          List<UnloadedClassStoreManager> accessoriesUnloadedList = value1
-              .unloadedList
-              .where((item) => item.productCategory == "Accessories")
-              .toList();
           return Padding(
             padding: const EdgeInsets.all(15),
             child: Container(
@@ -1156,28 +1139,33 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                               Padding(
                                                 padding: EdgeInsets.symmetric(horizontal: 0, vertical: 8),
                                                 child: SizedBox(
-                                                  height: 200,
+                                                  height: 250,
                                                   child: ListView.builder(
-                                                    itemCount: 5,
+                                                    itemCount: value.unloadedList
+                                                        .where((item) => item.productCategory == "Five Gallon Filled Damage Bottle")
+                                                        .length,
                                                     itemBuilder: (context, index) {
-                                                      final itemNames = [
-                                                        "Bottle Leak",
-                                                        "Cap Leak",
-                                                        "Expiry bottle",
-                                                        "Taste Difference",
-                                                        "Other ( Type Here )"
-                                                      ];
-                                                      final itemName = itemNames[index];
+                                                      final damageList = value.unloadedList
+
+                                                          .where((item) => item.productCategory == "Five Gallon Filled Damage Bottle")
+                                                          .toList();
+                                                      final item = damageList[index];
+                                                      if (item.additionalController == null && item.productName == "Others") {
+                                                        item.additionalController = TextEditingController();
+                                                      }
                                                       return Padding(
                                                         padding: EdgeInsets.only(bottom: 2),
-                                                        child: ProductsWidget(
-                                                          controller: TextEditingController(),
+                                                        child: damageTextFiled(
+                                                          controller: item.controller,
                                                           iconData: Icons.arrow_downward_sharp,
                                                           productColor: redD0CA,
                                                           backgroundColor: Colors.white,
                                                           quantityBoxColor: whiteF7F7,
-                                                          bottleText: itemName,
+                                                          bottleText: item.productName,
                                                           packageImagePath: 'assets/icons/package-received.png',
+                                                          showAdditionalTextField: item.productName == "Others",
+                                                          additionalController: item.additionalController,
+                                                          additionalHint: 'Type here',
                                                           // productId: item.productId,
                                                         ),
                                                       );
@@ -1917,6 +1905,20 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                       'productImage': item.productImage,
                                     })
                                         .toList();
+                                    List<Map<String, dynamic>> unloadedDamageData = value1.unloadedList
+                                        .where((item) =>
+                                    item.productCategory == "Five Gallon Filled Damage Bottle" &&
+                                        (int.tryParse(item.controller.text) ?? 0) > 0)
+                                        .map((item) => {
+                                      'productName': item.productName,
+                                      'quantity': int.tryParse(item.controller.text) ?? 0,
+                                      'productCategory': 'Five Gallon Filled Damage Bottle',
+                                      'productId': item.productId,
+                                      'productImage': item.productImage,
+                                      if (item.productName == "Others" && item.additionalController != null)
+                                        'remark': item.additionalController!.text,
+                                    })
+                                        .toList();
                                     // Process loaded pet bottles
                                     List<Map<String, dynamic>>
                                         loadedPetBottleData = value1.loadingList
@@ -2037,11 +2039,13 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                       product is Map &&
                                           product['productCategory']?.toString() != 'Pet Bottles' &&
                                           product['productCategory']?.toString() != 'Accessories' &&
-                                          product['productCategory']?.toString() != 'Others')
+                                          product['productCategory']?.toString() != 'Others' &&
+                                          product['productCategory']?.toString() != 'Five Gallon Filled Damage Bottle')
                                           .toList(),
                                       ...unloadedPetBottleData,
                                       ...unloadedAccessoriesData,
                                       ...unloadedOthersData,
+                                      ...unloadedDamageData,
                                     ];
 
                                     // Update the stock transfer data
@@ -2846,4 +2850,352 @@ class _RouteSelectionWidgetState extends State<RouteSelectionWidget> {
     );
   }
 }
+class damageTextFiled extends StatelessWidget {
+  final Color backgroundColor;
+  final Color quantityBoxColor;
+  final Color productColor;
+  final String bottleText;
+  final String packageImagePath;
+  final String quantityHint;
+  final TextEditingController? controller;
+  final Function(String)? onChanged;
+  final double? imageScale;
+  final IconData iconData;
+  final String? productId;
+  final String? bottleType;
+  final bool showAdditionalTextField;
+  final TextEditingController? additionalController;
+  final String? additionalHint;
 
+  const damageTextFiled({
+    super.key,
+    required this.backgroundColor,
+    required this.quantityBoxColor,
+    required this.productColor,
+    required this.bottleText,
+    required this.packageImagePath,
+    this.quantityHint = 'Quantity',
+    this.controller,
+    this.onChanged,
+    this.imageScale = 4.0,
+    required this.iconData,
+    this.productId,
+    this.bottleType,
+    this.showAdditionalTextField = false,
+    this.additionalController,
+    this.additionalHint = 'Type here',
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: blue8ED0),
+        color: backgroundColor,
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Expanded(
+            child: Row(
+              children: [
+                CircleAvatar(
+                  backgroundColor: productColor,
+                  radius: 15,
+                  child: Icon(iconData, size: 20),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    bottleText,
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                      color: Colors.black,
+                    ),
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+                if (showAdditionalTextField)
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(
+                      maxWidth: 200,
+                      minHeight: 40,
+                      maxHeight: 50,
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center, // Center the TextField
+                      children: [
+                        Expanded(
+                          child: TextField(
+                            controller: additionalController,
+                            textAlign: TextAlign.center,
+                            decoration: InputDecoration(
+                              hintText: additionalHint,
+                              hintStyle: TextStyle(
+                                color: Colors.grey[600],
+                                fontSize: 12,
+                              ),
+                              border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(4),
+                                borderSide: BorderSide(color: Colors.grey[400]!),
+                              ),
+                              enabledBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(4),
+                                borderSide: BorderSide(color: Colors.grey[400]!),
+                              ),
+                              isDense: true,
+                              contentPadding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8), // Adjusted vertical padding for height
+                            ),
+                            style: const TextStyle(fontSize: 14),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          Container(
+            margin: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
+            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 4),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(5),
+              color: quantityBoxColor,
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Image.asset(
+                  packageImagePath,
+                  scale: imageScale,
+                  errorBuilder: (context, error, stackTrace) =>
+                  const Icon(Icons.error),
+                ),
+                Padding(
+                  padding: const EdgeInsets.only(left: 4),
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(
+                      maxWidth: 60,
+                      minHeight: 28,
+                      maxHeight: 35,
+                    ),
+                    child: TextField(
+                      controller: controller,
+                      textAlign: TextAlign.left,
+                      decoration: InputDecoration(
+                        hintText: quantityHint,
+                        hintStyle: TextStyle(
+                          color: Colors.grey[600],
+                          fontSize: 14,
+                        ),
+                        border: InputBorder.none,
+                        isDense: true,
+                        contentPadding: const EdgeInsets.symmetric(vertical: 6),
+                      ),
+                      keyboardType: TextInputType.number,
+                      inputFormatters: [
+                        FilteringTextInputFormatter.digitsOnly,
+                      ],
+                      style: const TextStyle(fontSize: 14),
+                      // onChanged: (value) {
+                      //   if (onChanged != null) {
+                      //     onChanged!(value);
+                      //   }
+                      //
+                      //   if (value.isNotEmpty && value.trim().isNotEmpty) {
+                      //     if (bottleType != null) {
+                      //       provider.checkBottleStockRealTime(bottleType!, value, context);
+                      //     }
+                      //     else if (productId != null) {
+                      //       provider.checkProductStockRealTime(productId!, bottleText, value, context);
+                      //     }
+                      //   }
+                      // },
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+// class damageTextFiled extends StatelessWidget {
+//   final Color backgroundColor;
+//   final Color quantityBoxColor;
+//   final Color productColor;
+//   final String bottleText;
+//   final String packageImagePath;
+//   final String quantityHint;
+//   final TextEditingController? controller;
+//   final Function(String)? onChanged;
+//   final double? imageScale;
+//   final IconData iconData;
+//   final String? productId;
+//   final String? bottleType;
+//   final bool showAdditionalTextField;
+//   final TextEditingController? additionalController;
+//   final String? additionalHint; // Additional text field hint
+//
+//   const damageTextFiled({
+//     super.key,
+//     required this.backgroundColor,
+//     required this.quantityBoxColor,
+//     required this.productColor,
+//     required this.bottleText,
+//     required this.packageImagePath,
+//     this.quantityHint = 'Quantity',
+//     this.controller,
+//     this.onChanged,
+//     this.imageScale = 4.0,
+//     required this.iconData,
+//     this.productId,
+//     this.bottleType,
+//     this.showAdditionalTextField = false, // Default false
+//     this.additionalController,
+//     this.additionalHint = 'Type here',
+//   });
+//
+//   @override
+//   Widget build(BuildContext context) {
+//
+//     return Container(
+//       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+//       decoration: BoxDecoration(
+//         borderRadius: BorderRadius.circular(10),
+//         border: Border.all(color: blue8ED0),
+//         color: backgroundColor,
+//       ),
+//       child: Row(
+//         mainAxisAlignment: MainAxisAlignment.spaceBetween,
+//         children: [
+//           Expanded(
+//             child: Row(
+//               children: [
+//                 CircleAvatar(
+//                   backgroundColor: productColor,
+//                   radius: 15,
+//                   child: Icon(iconData, size: 20),
+//                 ),
+//                 const SizedBox(width: 10),
+//                 Expanded(
+//                   child: Text(
+//                     bottleText,
+//                     style: const TextStyle(
+//                       fontSize: 16,
+//                       fontWeight: FontWeight.w600,
+//                       color: Colors.black,
+//                     ),
+//                     overflow: TextOverflow.ellipsis,
+//                   ),
+//                 ),
+//
+//                 if (showAdditionalTextField)
+//                   ConstrainedBox(
+//                     constraints: const BoxConstraints(
+//                       maxWidth: 200,
+//                       minHeight: 28,
+//                       maxHeight: 35,
+//                     ),
+//                     child: TextField(
+//                       controller: additionalController,
+//                       textAlign: TextAlign.center,
+//                       decoration: InputDecoration(
+//                         hintText: additionalHint,
+//                         hintStyle: TextStyle(
+//                           color: Colors.grey[600],
+//                           fontSize: 12,
+//                         ),
+//                         border: OutlineInputBorder(
+//                           borderRadius: BorderRadius.circular(4),
+//                           borderSide: BorderSide(color: Colors.grey[400]!),
+//                         ),
+//                         enabledBorder: OutlineInputBorder(
+//                           borderRadius: BorderRadius.circular(4),
+//                           borderSide: BorderSide(color: Colors.grey[400]!),
+//                         ),
+//                         isDense: true,
+//                         contentPadding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+//                       ),
+//                       style: const TextStyle(fontSize: 12),
+//                     ),
+//                   ),
+//               ],
+//             ),
+//           ),
+//           Container(
+//             margin: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
+//             padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 4),
+//             decoration: BoxDecoration(
+//               borderRadius: BorderRadius.circular(5),
+//               color: quantityBoxColor,
+//             ),
+//             child: Row(
+//               mainAxisSize: MainAxisSize.min,
+//               mainAxisAlignment: MainAxisAlignment.center,
+//               crossAxisAlignment: CrossAxisAlignment.center,
+//               children: [
+//                 Image.asset(
+//                   packageImagePath,
+//                   scale: imageScale,
+//                   errorBuilder: (context, error, stackTrace) =>
+//                   const Icon(Icons.error),
+//                 ),
+//                 Padding(
+//                   padding: const EdgeInsets.only(left: 4),
+//                   child: ConstrainedBox(
+//                     constraints: const BoxConstraints(
+//                       maxWidth: 200,
+//                       minHeight: 40, // Increased from 28 to 40
+//                       maxHeight: 50, // Increased from 35 to 50
+//                     ),
+//                     child: TextField(
+//                       controller: controller,
+//                       textAlign: TextAlign.left,
+//                       decoration: InputDecoration(
+//                         hintText: quantityHint,
+//                         hintStyle: TextStyle(
+//                           color: Colors.grey[600],
+//                           fontSize: 14,
+//                         ),
+//                         border: InputBorder.none,
+//                         isDense: true,
+//                         contentPadding: const EdgeInsets.symmetric(vertical: 6),
+//                       ),
+//                       keyboardType: TextInputType.number,
+//                       inputFormatters: [
+//                         FilteringTextInputFormatter.digitsOnly,
+//                       ],
+//                       style: const TextStyle(fontSize: 14),
+//                       // onChanged: (value) {
+//                       //   if (onChanged != null) {
+//                       //     onChanged!(value);
+//                       //   }
+//                       //
+//                       //   if (value.isNotEmpty && value.trim().isNotEmpty) {
+//                       //     if (bottleType != null) {
+//                       //       provider.checkBottleStockRealTime(bottleType!, value, context);
+//                       //     }
+//                       //     else if (productId != null) {
+//                       //       provider.checkProductStockRealTime(productId!, bottleText, value, context);
+//                       //     }
+//                       //   }
+//                       // },
+//                     ),
+//                   ),
+//                 ),
+//               ],
+//             ),
+//           ),
+//         ],
+//       ),
+//     );
+//   }
+// }

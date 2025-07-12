@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
@@ -7,12 +9,13 @@ import 'package:riviere/Modules/Store%20Operator/Provider/authProviderForStoreOp
 import 'package:riviere/Widgets/appbarWidgets/appbar_Widget.dart';
 
 class ProfileScreenForStoreOperator extends StatelessWidget {
-  String userId, userPhone, userName;
+  String userId, userPhone, userName, userImage;
   ProfileScreenForStoreOperator({
     Key? key,
     required this.userId,
     required this.userPhone,
     required this.userName,
+    required this.userImage,
   }) : super(key: key);
 
   @override
@@ -45,15 +48,15 @@ class ProfileScreenForStoreOperator extends StatelessWidget {
               ),
               child: Column(
                 children: [
-                  Container(
-                    width: 80,
-                    height: 80,
-                    decoration: const BoxDecoration(
-                      image: DecorationImage(
-                          image: AssetImage('assets/person.png'),
-                          fit: BoxFit.fill),
-                      color: blueF3FF,
-                      shape: BoxShape.circle,
+                  CircleAvatar(
+                    radius: 41,
+                    backgroundColor: Colors.white,
+                    child: CircleAvatar(
+                      radius: 40,
+                      backgroundColor: Colors.white,
+                      backgroundImage: userImage.isNotEmpty
+                          ? MemoryImage(base64Decode(userImage))
+                          : const AssetImage('assets/person.png') as ImageProvider,
                     ),
                   ),
                   const SizedBox(height: 16),

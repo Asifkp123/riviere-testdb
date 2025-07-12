@@ -4182,10 +4182,13 @@ class AdminProvider with ChangeNotifier {
           "PRODUCT_ID": productId,
           "PRODUCT_CATEGORY_ID": selectedCategoryId,
           "PRODUCT_CATEGORY_NAME": _selectedCategoryForProducts,
+          "PRODUCT_IMAGE": productImageUrl,
+          "PRODUCT_IMAGE_BASE64": base64CompressedProductImage,
           "STOCK": 0,
+          "MINIMUM_STOCK": 0,
+          "TOTAL_STOCK": 0,
           "LAST_UPDATE": DateTime.now(),
         };
-
         // Batch update stock documents
         final batch = db.batch();
         for (String stockDocId in stockDocIds) {
@@ -4200,7 +4203,6 @@ class AdminProvider with ChangeNotifier {
         }
         await batch.commit();
       } else {
-        // Save to SUBCATEGORY_PRODUCTS collection
         await db
             .collection("SUBCATEGORY_PRODUCTS")
             .doc(productId)
