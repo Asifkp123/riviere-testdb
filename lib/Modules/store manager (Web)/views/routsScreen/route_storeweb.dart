@@ -598,7 +598,7 @@ class RouteListManager extends StatelessWidget {
                                     provider.fetchDailyFinalProductsDetailsStoreManager(routeNumber: item.routeNumber??'');
                                     value2.showDailyClosingPageSecond(regionId: regionId,route: item.routeNumber ?? "");
                                   } else {
-                                    value2.showRouteBottleStoreWebScreen(routeNumber: item.routeNumber ?? "");
+                                    value2.showRouteBottleStoreWebScreen(executive: false,routeNumber: item.routeNumber ?? "",);
                                   }
                                 },
                                 child: Container(

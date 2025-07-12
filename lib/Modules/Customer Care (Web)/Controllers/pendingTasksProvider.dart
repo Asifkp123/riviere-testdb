@@ -16,6 +16,7 @@ import '../modalClass/Ticket.dart';
 import '../modalClass/activityModel.dart';
 import '../modalClass/modals.dart';
 import 'CustomerCareWebMainProvider.dart';
+import 'package:universal_html/html.dart' as html;
 
 class PendingTasksProvider with ChangeNotifier {
 
@@ -1576,7 +1577,9 @@ print("pro.selectedComplaintType");
         addedByRoute,
         addedByCustomerType,
         addedByCustomerName,
-        addedByBuildingName,map["VACATION_STATUS"]?.toString() ??""
+        addedByBuildingName,
+          map["VACATION_STATUS"]?.toString() ??"",
+
       ));
     }
 
@@ -2010,12 +2013,12 @@ print("pro.selectedComplaintType");
     final List<int> bytes = workbook.saveAsStream();
     workbook.dispose();
 
-    // final blob = html.Blob([bytes]);
-    // final url =   html.Url.createObjectUrlFromBlob(blob);
-    // final anchor = html.AnchorElement(href: url)
-    //   ..setAttribute('download', '${callType}_Report.xlsx')
-    //   ..click();
-    // html.Url.revokeObjectUrl(url);
+    final blob = html.Blob([bytes]);
+    final url =   html.Url.createObjectUrlFromBlob(blob);
+    final anchor = html.AnchorElement(href: url)
+      ..setAttribute('download', '${callType}_Report.xlsx')
+      ..click();
+    html.Url.revokeObjectUrl(url);
   }
   dynamic _getValueByFieldName(ActivityModel model, String fieldName) {
     switch (fieldName) {
