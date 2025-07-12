@@ -705,7 +705,8 @@ class VehicleStatusScreen extends StatelessWidget {
                      callNext(InventoryScreenNew(regionId: regionId, userId: userId,), context);
                       },
                       child: Container(
-                        padding: const EdgeInsets.only(left: 15),
+                        height: 49,
+                        padding: const EdgeInsets.only(left: 15,right: 15),
                         decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(8),
                           color: blue8ED0,
@@ -725,12 +726,8 @@ class VehicleStatusScreen extends StatelessWidget {
                               color: whiteFFFF,
                             ),
                             const Spacer(),
-                            IconButton(
-                              onPressed: () {
-                              },
-                              icon: const Icon(Icons.navigate_next_outlined,
-                                  color: whiteFFFF, size: 17),
-                            ),
+                            const Icon(Icons.navigate_next_outlined,
+                                color: whiteFFFF, size: 22),
                           ],
                         ),
                       ),
