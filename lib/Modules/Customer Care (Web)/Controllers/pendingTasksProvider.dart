@@ -1584,6 +1584,7 @@ print("pro.selectedComplaintType");
         addedByCustomerName,
         addedByBuildingName,
           map["VACATION_STATUS"]?.toString() ??"",
+          map["COMPLAINT_STATUS"]?.toString() ??"",
 
       ));
     }
