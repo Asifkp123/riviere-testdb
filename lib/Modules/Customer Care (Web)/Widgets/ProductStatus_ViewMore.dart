@@ -407,14 +407,14 @@ class ProductDisplayWidget extends StatelessWidget {
           color: grey5454,
           fontweight: wt500,
         ),
-        SizedBox(width: 10),
+        SizedBox(width: 25),
         Text_Widget(
           text: "Return",
           fontSize: font9,
           color: grey5454,
           fontweight: wt500,
         ),
-        SizedBox(width: 10),
+        SizedBox(width: 15),
         Text_Widget(
           text: "Net",
           fontSize: font9,
@@ -445,23 +445,23 @@ class ProductDisplayWidget extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 // Product Image
-                Padding(
-                  padding: const EdgeInsets.only(top: 15),
-                  child: CircleAvatar(
-                    backgroundColor: whiteFFFF,
-                    radius: 23,
-                    child: imageAsset.isNotEmpty
-                        ? Padding(
-                          padding: EdgeInsets.all(!isNetworkImage?0:7.0),
-                          child: Image.network(
-                            !isNetworkImage
-                            ? imageAsset
-                            : "https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/$imageAsset",
-                            scale: 6,),
-                        )
-                        : null,
-                  ),
-                ),
+                // Padding(
+                //   padding: const EdgeInsets.only(top: 15),
+                //   child: CircleAvatar(
+                //     backgroundColor: whiteFFFF,
+                //     radius: 23,
+                //     child: imageAsset.isNotEmpty
+                //         ? Padding(
+                //           padding: EdgeInsets.all(!isNetworkImage?0:7.0),
+                //           child: Image.network(
+                //             !isNetworkImage
+                //             ? imageAsset
+                //             : "https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/$imageAsset",
+                //             scale: 6,),
+                //         )
+                //         : null,
+                //   ),
+                // ),
 
                 // Data Section
                 Column(
@@ -488,7 +488,7 @@ class ProductDisplayWidget extends StatelessWidget {
                           if (secondRowLabel == "Deposit")
                             SizedBox(height: 3),
                           if (secondRowLabel == "Deposit")
-                            buildDataRow("Facility", facilityData, width),
+                            buildDataRow("Facility ", facilityData, width),
                         ],
                       ),
                     ),
@@ -508,6 +508,7 @@ class ProductDisplayWidget extends StatelessWidget {
                     SizedBox(height: 5),
                     Text_Widget(
                       text: "${total.toStringAsFixed(total.truncateToDouble() == total ? 0 : 1)}\nAED",
+                      textAlign: TextAlign.center,
                       fontSize: font10,
                       color: blue3F9D,
                       fontweight: wt600,
@@ -524,7 +525,7 @@ class ProductDisplayWidget extends StatelessWidget {
           left: width / 72,
           top: width / 350,
           child: Container(
-            height: height / 55,
+            height: height / 45,
             width: _getNameContainerWidth(width),
             decoration: BoxDecoration(
               color: blueF3FF,
@@ -533,7 +534,7 @@ class ProductDisplayWidget extends StatelessWidget {
             child: Center(
               child: Text_Widget(
                 text: productName,
-                fontSize: font10,
+                fontSize: font14,
                 fontweight: wt500,
                 color: black1111,
               ),
@@ -652,54 +653,53 @@ Widget _buildProductColumn({
   bool isNetworkImage = false,
 }) {
 
-  return Padding(
-    padding: const EdgeInsets.only(right: 10),
-    child: Column(
-      children: [
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          mainAxisAlignment: MainAxisAlignment.start,
-          children: [
-            SizedBox(
-              width: 40,
-              height: 40,
-              child:Padding(
-                padding: EdgeInsets.all(!isNetworkImage?0:7.0),
-                child: Image.network(
-                  !isNetworkImage?imagePath:
-                  "https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/$imagePath",
-                  scale: scale,
-                  errorBuilder: (context, error, stackTrace) {
-                    return Container(
-                      width: 30,
-                      height: 30,
-                      color: Colors.grey[300],
-                      child: Icon(Icons.image_not_supported, size: 20),
-                    );
-                  },
-                ),
-              ),
-            ),
-            SizedBox(width: 5),
-            Text_Widget(
-              text: count,
-              fontSize: font18,
-              color: black1111,
-              fontweight: wt600,
-            ),
-          ],
-        ),
-        SizedBox(height: 4),
-        SizedBox(
-          width: 80, // Fixed width to prevent overflow
-          child: Text_Widget(
-            text: name,
-            fontSize: font9,
+  return Column(
+    crossAxisAlignment: CrossAxisAlignment.center,
+
+  children: [
+      Row(
+        // crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisAlignment: MainAxisAlignment.start,
+        children: [
+          // SizedBox(
+          //   width: 40,
+          //   height: 40,
+          //   child:Padding(
+          //     padding: EdgeInsets.all(!isNetworkImage?0:7.0),
+          //     child: Image.network(
+          //       !isNetworkImage?imagePath:
+          //       "https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/$imagePath",
+          //       scale: scale,
+          //       errorBuilder: (context, error, stackTrace) {
+          //         return Container(
+          //           width: 30,
+          //           height: 30,
+          //           color: Colors.grey[300],
+          //           child: Icon(Icons.image_not_supported, size: 20),
+          //         );
+          //       },
+          //     ),
+          //   ),
+          // ),
+          // SizedBox(width: 5),
+          Text_Widget(
+            text: count,
+            fontSize: font18,
             color: black1111,
-            fontweight: wt400,
+            fontweight: wt600,textAlign: TextAlign.start,
           ),
+        ],
+      ),
+      SizedBox(height: 4),
+      SizedBox(
+        width: 80, // Fixed width to prevent overflow
+        child: Text_Widget(
+          text: name,
+          fontSize: font9,
+          color: black1111,
+          fontweight: wt400,
         ),
-      ],
-    ),
+      ),
+    ],
   );
 }
