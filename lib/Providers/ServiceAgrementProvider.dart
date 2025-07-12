@@ -72,7 +72,14 @@ class ServiceAgreementProvider with ChangeNotifier {
   String? selectedActivityRoutee;
   String? selectedActivityComplaintt;
 
+  final Map<String, bool> _downloadStatus = {};
 
+  bool isDownloading(String id) => _downloadStatus[id] ?? false;
+
+  void setDownloading(String id, bool value) {
+    _downloadStatus[id] = value;
+    notifyListeners();
+  }
 
   void fetchActivityRegions() {
     db.collection("REGIONS").get().then((snapshot) {
@@ -805,7 +812,11 @@ class ServiceAgreementProvider with ChangeNotifier {
         products: (map["PRODUCTS"] as Map<String, dynamic>?) ?? {},
         fiveGallonBottle: fiveGallonBottleData,
         dsrBottle: map["DSR_BOTTLES"] ?? 0,
-        requiredBottle: map["REQUIRED_BOTTLES"] ?? 0, serialNumber: startSerialNumber+i,
+        requiredBottle: (map["REQUIRED_BOTTLES"] is int)
+            ? map["REQUIRED_BOTTLES"] as int
+            : int.tryParse(map["REQUIRED_BOTTLES"]?.toString() ?? "") ?? 0,
+
+        serialNumber: startSerialNumber+i,
         remark: map["CANCELLED_REMARKS"] as String? ?? "",
 
       );

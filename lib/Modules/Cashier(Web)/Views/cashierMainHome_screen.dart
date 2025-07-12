@@ -355,6 +355,7 @@ class CashierMainHomeScreen extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(horizontal: 15),
                     child:Consumer<CashierProvider>(
                       builder: (context32,cashierPro,child) {
+                        print('F REOFERJKERF ');
                         return GridView.builder(
                             shrinkWrap: true,
                             physics: const NeverScrollableScrollPhysics(),
@@ -368,6 +369,7 @@ class CashierMainHomeScreen extends StatelessWidget {
                             itemCount:cashierPro.cashierSearchedTabList.length,
                             itemBuilder: (BuildContext context69, int index) {
                               var item=cashierPro.cashierSearchedTabList[index];
+
 
                               return Stack(
                                 clipBehavior: Clip.none,

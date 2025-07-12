@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import 'package:month_picker_dialog/month_picker_dialog.dart';
 import 'package:provider/provider.dart';
 
+import '../Modules/Customer Care (Web)/Controllers/CustomerCareWebMainProvider.dart';
 import '../Modules/Sales Executive/models/customerDetailsModel.dart';
 import '../Modules/SalesManager/modalClass/serviceAgreementModelForSalesManager.dart';
 import '../Modules/SalesManager/modelsScreen/percentage_Model.dart';
@@ -2025,6 +2026,7 @@ class MainProvider with ChangeNotifier {
   }
 
   void rePlayCus() {
+
     _selectedCusFromDate = null;
     _selectedCusToDate = null;
     _selectedCusWeek = null;
@@ -2036,6 +2038,7 @@ class MainProvider with ChangeNotifier {
     if (_scrollController.hasClients) {
       _scrollController.jumpTo(0);
     }
+
 
     notifyListeners();
   }

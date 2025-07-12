@@ -407,6 +407,7 @@ print("hrer reachedddddd calltype= $type");
   int existingCustomerCount=0;
   int serviceRequestCount=0;
   int otherCallCount=0;
+  int totalallCount=0;
 
   Future<void> getPendingTasksHeaderCount() async {
     try {
@@ -468,6 +469,10 @@ print("hrer reachedddddd calltype= $type");
       totalCallBackCount = results[7].count!;
       totalCancelledOrdersCount = results[8].count!;
       totalAssignToCallCenterCount = results.take(assignTypes.length).map((r) => r.count ?? 0).reduce((a, b) => a + b);
+      totalallCount=onVacationCount+ticketRaisedCount+otherCallCount+locationShiftedCount+
+          phoneOrdersCount+existingCustomerCount+serviceRequestCount+totalCallBackCount+totalCancelledOrdersCount+totalAssignToCallCenterCount;
+
+      print(totalallCount.toString()+"fdddddddddddddwwwee");
       notifyListeners();
     } catch (e) {
 
@@ -685,6 +690,11 @@ print("hrer reachedddddd calltype= $type");
         print(pro.selectedComplaintType);
         print("pro.selectedComplaintType");
         baseQuery = baseQuery.where("MAIN_ISSUE_ID", isEqualTo: pro.selectedComplaintType.value?.id!);
+      }
+      if(pro.selectedStatusFilter != null && pro.selectedStatusFilter != "Status" ){
+        print(pro.selectedStatusFilter);
+        print("pro.selectedStatusFilter");
+        baseQuery = baseQuery.where("CALLED_STATUS", isEqualTo: pro.selectedStatusFilter);
       }
 
       // Count total documents
@@ -1579,6 +1589,7 @@ print("pro.selectedComplaintType");
         addedByCustomerName,
         addedByBuildingName,
           map["VACATION_STATUS"]?.toString() ??"",
+          map["COMPLAINT_STATUS"]?.toString() ??"",
 
       ));
     }

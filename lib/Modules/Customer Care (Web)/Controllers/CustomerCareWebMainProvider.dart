@@ -6,7 +6,7 @@ import 'package:excel/excel.dart';
 import 'package:firebase_database/firebase_database.dart';
 import 'package:syncfusion_flutter_xlsio/xlsio.dart' as xlsio;
 // import 'dart:html' as html;
-
+import 'package:universal_html/html.dart' as html;
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:file_picker/file_picker.dart';
@@ -6911,6 +6911,7 @@ String mainIssue = "";
           addedByCustomerName,
           addedByBuildingName,
           map["VACATION_STATUS"]??"",
+          map["COMPLAINT_STATUS"]??"",
 
         ));
       } catch (e, stacktrace) {
@@ -7875,8 +7876,12 @@ void setEditTicketLoading(bool value) {
           buildingNumber: data["BUILDING_NUMBER"] as String? ?? "",
           addedById: data["ADDED_BY_ID"] as String? ?? "",
           addedByName: data["ADDED_BY_NAME"] as String? ?? "",
-          totalPrice: (data["TOTAL_PRICE"] as num?)?.toDouble() ?? 0.0,
-          addedByDateMillis: data["ADDED_BY_DATE_MILLIS"] as int? ?? 0,
+          totalPrice: (data["TOTAL_PRICE"] is num)
+              ? (data["TOTAL_PRICE"] as num).toDouble()
+              : double.tryParse(data["TOTAL_PRICE"]?.toString() ?? '') ?? 0.0,
+          addedByDateMillis: (data["ADDED_BY_DATE_MILLIS"] is int)
+              ? data["ADDED_BY_DATE_MILLIS"] as int
+              : int.tryParse(data["ADDED_BY_DATE_MILLIS"]?.toString() ?? '') ?? 0,
           products: (data["PRODUCTS"] as Map<String, dynamic>?) ?? {},
           fiveGallonBottle: fiveGallonBottleData,
           dsrBottle: data["DSR_BOTTLES"] ?? 0,
@@ -8877,6 +8882,7 @@ print("here activityPhoneOrder");
   //
   // }
 bool addTicketToloader=false;
+
   Future<TicketResult> addTicketToFirestore({
     required String customerId,
     String? complaintBrief,
@@ -8980,7 +8986,13 @@ bool addTicketToloader=false;
           .collection("CUSTOMER_CARE_PENDING_TASKS")
           .doc(key)
           .set(ticketData, SetOptions(merge: true));
-
+      try {
+        db.collection("CUSTOMER_LOGS").doc(key).set(
+            ticketData, SetOptions(merge: true));
+      } catch (e) {
+        print("Error writing to CUSTOMER_LOGS: $e");
+      }
+      pro.fetchLastThreeActivityLogs(pro.selectedCustomerID);
       }else{
       db
           .collection("CUSTOMER_CARE_LOGS")
@@ -10813,15 +10825,15 @@ print("fdgdfgdfiouiooi _selectedStatusForFilterActiveCustomer=$_selectedStatusFo
     final List<int> bytes = workbook.saveAsStream();
     workbook.dispose();
 
-    // final blob = html.Blob([bytes],
-    //     'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-    // final url = html.Url.createObjectUrlFromBlob(blob);
-    //
-    // final anchor = html.AnchorElement(href: url)
-    //   ..setAttribute('download', 'Customer_Report.xlsx')
-    //   ..click();
-    //
-    // html.Url.revokeObjectUrl(url);
+    final blob = html.Blob([bytes],
+        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+    final url = html.Url.createObjectUrlFromBlob(blob);
+
+    final anchor = html.AnchorElement(href: url)
+      ..setAttribute('download', 'Customer_Report.xlsx')
+      ..click();
+
+    html.Url.revokeObjectUrl(url);
   }
   ///
 
@@ -12357,6 +12369,16 @@ print("salesExecutive");
   }
 
 
+
+  String? _selectedStatusFilter; // null means "All"
+
+  String? get selectedStatusFilter => _selectedStatusFilter;
+  List<String> get availableStatuses => ['Status','Pending', 'Completed', 'Called']; // Optional: dynamic statuses
+  void setStatusFilter(String? status) {
+    _selectedStatusFilter = status;
+    print(_selectedStatusFilter.toString()+"filter status");
+    notifyListeners();
+  }
 
 
 

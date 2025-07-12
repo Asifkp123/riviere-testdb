@@ -963,44 +963,57 @@ class _ExtraServiceAgreementContent extends StatelessWidget {
       children: cells.map((cell) {
         Widget content;
         if (cell == 'Download' && agreement != null) {
-          content = Align(
-            alignment: Alignment.centerLeft,
-            child: InkWell(
-              onTap: () async {
-                try {
-                  if(agreement!=null) {
-                    print("asdkjsdjnaskldkasdlasd");
-                    await ServiceAgreementServiceAgreementPDF.createAndDownloadServiceAgreementPdf(
-                      agreement: agreement!, // Provide agreement type
-                    );
-                  }
-                  // },
-
-              } catch (e) {
-                  print('Error generating PDF: $e');
-                }
-              },
-              child: Container(
-                decoration: BoxDecoration(
-                  color: blue8ED0,
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                alignment: Alignment.center,
-                padding:
-                const EdgeInsets.symmetric(vertical: 6, horizontal: 12),
-                child: Text(
-                  'Download',
-                  textAlign: TextAlign.center,
-                  softWrap: false,
-                  overflow: TextOverflow.ellipsis,
-                  style: GoogleFonts.poppins(
-                    fontWeight: wt500,
-                    fontSize: font12,
-                    color: whiteFFFF,
+          content =Consumer<ServiceAgreementProvider>(
+              builder: (context, servicePro, child) {
+                final isLoading = servicePro.isDownloading(agreement.agreementId);
+              return Align(
+                alignment: Alignment.centerLeft,
+                child:  InkWell(
+                  onTap: () async {
+                    servicePro.setDownloading(agreement.agreementId, true);
+                    try {
+                      await ServiceAgreementServiceAgreementPDF
+                          .createAndDownloadServiceAgreementPdf(
+                        agreement: agreement,
+                      );
+                    } catch (e) {
+                      print('Error generating PDF: $e');
+                    } finally {
+                      servicePro.setDownloading(agreement.agreementId, false);
+                    }
+                  },
+                  child: Container(
+                    decoration: BoxDecoration(
+                      color: blue8ED0,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    alignment: Alignment.center,
+                    padding:
+                    const EdgeInsets.symmetric(vertical: 6, horizontal: 12),
+                    child: isLoading
+                        ? SizedBox(
+                      width: 16,
+                      height: 16,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: whiteFFFF,
+                      ),
+                    )
+                        : Text(
+                      'Download',
+                      textAlign: TextAlign.center,
+                      softWrap: false,
+                      overflow: TextOverflow.ellipsis,
+                      style: GoogleFonts.poppins(
+                        fontWeight: wt500,
+                        fontSize: font12,
+                        color: whiteFFFF,
+                      ),
+                    ),
                   ),
                 ),
-              ),
-            ),
+              );
+            }
           );
         }
 
