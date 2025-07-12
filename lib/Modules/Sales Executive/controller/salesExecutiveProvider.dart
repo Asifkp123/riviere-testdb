@@ -4740,17 +4740,28 @@ loadSalesReport(bool value){
 
   List<StockTransferModel>approveStockTransferList=[];
   List<StockTransferModel>approveFilterStockTransferList=[];
-  fetchApproveStockTransfer(String userId, DateTime startDate, DateTime endDate) async {
+  Future<void> fetchApproveStockTransfer(
+      String inputUserId, DateTime startDate, DateTime endDate) async {
     final prefs = await SharedPreferences.getInstance();
     String? userId = prefs.getString('userId');
-    String? userName = prefs.getString('userName');
     String? regionId = prefs.getString('regionId');
+
+    if (userId == null || regionId == null) {
+      print("User ID or Region ID is missing.");
+      return;
+    }
+
     approveStockTransferList.clear();
     approveFilterStockTransferList.clear();
+
     Timestamp startTimestamp = Timestamp.fromDate(startDate);
-    DateTime adjustedEndDate = DateTime(endDate.year, endDate.month, endDate.day, 23, 59, 59);
+    DateTime adjustedEndDate =
+    DateTime(endDate.year, endDate.month, endDate.day, 23, 59, 59);
     Timestamp endTimestamp = Timestamp.fromDate(adjustedEndDate);
-    final querySnapshot = await db.collection("STOCK_TRANSFER")
+
+    // Fetch approved by user
+    final approvedBySnapshot = await db
+        .collection("STOCK_TRANSFER")
         .where("TRANSFER_STATUS", isEqualTo: "Approved")
         .where("REGION_ID", isEqualTo: regionId)
         .where("APPROVED_BY", isEqualTo: userId)
@@ -4759,21 +4770,31 @@ loadSalesReport(bool value){
         .orderBy("ADDED_DATE", descending: true)
         .get();
 
+    // Fetch added by user
+    final addedBySnapshot = await db
+        .collection("STOCK_TRANSFER")
+        .where("TRANSFER_STATUS", isEqualTo: "Approved")
+        .where("REGION_ID", isEqualTo: regionId)
+        .where("ADDED_BY", isEqualTo: userId)
+        .where("ADDED_DATE", isGreaterThanOrEqualTo: startTimestamp)
+        .where("ADDED_DATE", isLessThanOrEqualTo: endTimestamp)
+        .orderBy("ADDED_DATE", descending: true)
+        .get();
 
-    if (querySnapshot.docs.isNotEmpty) {
+    // Use a set to avoid duplicates
+    final processedIds = <String>{};
 
-      for (var element in querySnapshot.docs) {
-        Map<dynamic, dynamic> map = element.data();
-        DateTime addedDate = DateTime.now();
-        if (map['ADDED_DATE'] != null) {
-          Timestamp timestamp = map['ADDED_DATE'];
-          addedDate = timestamp.toDate();
-        }
-        DateTime approvedDate = DateTime.now();
-        if (map['APPROVED_DATE'] != "" && map['APPROVED_DATE'] != null) {
-          Timestamp timestamp = map['APPROVED_DATE'];
-          approvedDate = timestamp.toDate();
-        }
+    // Helper function to process documents
+    void processDocuments(QuerySnapshot snapshot) {
+      for (var element in snapshot.docs) {
+        if (processedIds.contains(element.id)) continue;
+        processedIds.add(element.id);
+
+        Map<String, dynamic> map = element.data() as Map<String, dynamic>;
+
+        DateTime addedDate = (map['ADDED_DATE'] as Timestamp?)?.toDate() ?? DateTime.now();
+        DateTime approvedDate = (map['APPROVED_DATE'] as Timestamp?)?.toDate() ?? DateTime.now();
+
         List<OtherProductModel> loadedProducts = [];
         if (map.containsKey('OTHER_PRODUCTS')) {
           List<dynamic> otherProducts = map['OTHER_PRODUCTS'];
@@ -4788,7 +4809,8 @@ loadSalesReport(bool value){
             ));
           }
         }
-        List<dynamic> routeNumbers = [];
+
+        List<String> routeNumbers = [];
         if (map["ROUTE_NUMBER"] != null) {
           if (map["ROUTE_NUMBER"] is List) {
             routeNumbers = List<String>.from(map["ROUTE_NUMBER"]);
@@ -4796,6 +4818,7 @@ loadSalesReport(bool value){
             routeNumbers = [map["ROUTE_NUMBER"].toString()];
           }
         }
+
         approveStockTransferList.add(StockTransferModel(
           element.id,
           map["ADDED_BY"] ?? "",
@@ -4817,10 +4840,16 @@ loadSalesReport(bool value){
           loadedProducts,
         ));
       }
-      approveFilterStockTransferList = approveStockTransferList;
-      notifyListeners();
     }
+
+    processDocuments(approvedBySnapshot);
+    processDocuments(addedBySnapshot);
+
+    approveFilterStockTransferList = [...approveStockTransferList];
+    notifyListeners();
   }
+
+
   void filterPendingStockList(String fromWhere) {
     Set<String> allowedTypes;
 
@@ -4865,8 +4894,6 @@ loadSalesReport(bool value){
     approveFilterStockTransferList = allowedTypes.isEmpty
         ? List.from(approveStockTransferList)
         : approveStockTransferList.where((e) => allowedTypes.contains(e.addedByType)).toList();
-print("ssssssssssssssss : ${approveStockTransferList.length}");
-print("approveFilterStockTransferList : ${approveFilterStockTransferList.length}");
     notifyListeners();
   }
 
