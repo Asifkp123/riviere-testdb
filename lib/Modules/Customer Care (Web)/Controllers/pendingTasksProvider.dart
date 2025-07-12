@@ -2442,7 +2442,7 @@ finish(context);
     print("======= RESETTING FILTERS =======");
     pro.selectedProductName.value= null; // Reset selected product name
     pro.selectedComplaintType.value = null;
-
+    pro.setStatusFilter(null);
     // Reset date filters
     fromDate = null;
     toDate = null;

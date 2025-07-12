@@ -12373,7 +12373,7 @@ print("salesExecutive");
   String? _selectedStatusFilter; // null means "All"
 
   String? get selectedStatusFilter => _selectedStatusFilter;
-  List<String> get availableStatuses => ['Status','Pending', 'Completed', 'Called']; // Optional: dynamic statuses
+  List<String> get availableStatuses => ['Status', 'Pending', 'Completed', 'Called']; // Optional: dynamic statuses
   void setStatusFilter(String? status) {
     _selectedStatusFilter = status;
     print(_selectedStatusFilter.toString()+"filter status");
