@@ -484,6 +484,7 @@ notifyListeners();
          .collection("BILLS")
          .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
          .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
+     .where("STATUS", isEqualTo: "COMPLETED")
          .orderBy('ADDED_BY_DATE', descending: true)
          .get();
 
@@ -535,6 +536,55 @@ notifyListeners();
      notifyListeners();
    }
 
+   // Future<BuildingsData> fetchCancelledSaleCustomers(
+   //     DateTime startDate,
+   //     DateTime endDate,
+   //     String routeNumber,
+   //     String section,
+   //     ) async {
+   //   isBuildingLoad = true;
+   //   notifyListeners();
+   //
+   //   // Step 1: Fetch CANCELLED bills
+   //   final querySnapshot = await db
+   //       .collection('BILLS')
+   //       .where("ROUTE_NUMBER", isEqualTo: routeNumber)
+   //       .where("SECTION", isEqualTo: section)
+   //       .where("STATUS", isEqualTo: "CANCELLED")
+   //       .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+   //       .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+   //       .get();
+   //
+   //   List<Map<String, dynamic>> filteredData = [];
+   //
+   //   // Step 2: Filter out CANCELLED bills that have a COMPLETED counterpart
+   //   for (var doc in querySnapshot.docs) {
+   //     final data = doc.data();
+   //     final customerId = data["CUSTOMER_ID"];
+   //
+   //     // Check if COMPLETED bill exists
+   //     final completedQuery = await db
+   //         .collection('BILLS')
+   //         .where("CUSTOMER_ID", isEqualTo: customerId)
+   //         .where("STATUS", isEqualTo: "COMPLETED")
+   //         .where("SECTION", isEqualTo: section)
+   //         .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+   //         .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+   //         .limit(1)
+   //         .get();
+   //
+   //     // If no COMPLETED bill found, add the CANCELLED one
+   //     if (completedQuery.docs.isEmpty) {
+   //       data['id'] = doc.id;
+   //       filteredData.add(data);
+   //     }
+   //   }
+   //
+   //   isBuildingLoad = false;
+   //   notifyListeners();
+   //
+   //   return BuildingsData.fromEnquiries(filteredData, []);
+   // }
    Future<BuildingsData> fetchCancelledSaleCustomers(
        DateTime startDate,
        DateTime endDate,
@@ -545,7 +595,7 @@ notifyListeners();
      notifyListeners();
 
      // Step 1: Fetch CANCELLED bills
-     final querySnapshot = await db
+     final cancelledSnapshot = await db
          .collection('BILLS')
          .where("ROUTE_NUMBER", isEqualTo: routeNumber)
          .where("SECTION", isEqualTo: section)
@@ -554,30 +604,42 @@ notifyListeners();
          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
          .get();
 
-     List<Map<String, dynamic>> filteredData = [];
+     List<Map<String, dynamic>> cancelledData = [];
+     Set<String> customerIds = {};
 
-     // Step 2: Filter out CANCELLED bills that have a COMPLETED counterpart
-     for (var doc in querySnapshot.docs) {
+     for (var doc in cancelledSnapshot.docs) {
        final data = doc.data();
-       final customerId = data["CUSTOMER_ID"];
+       data['id'] = doc.id;
+       cancelledData.add(data);
+       customerIds.add(data["CUSTOMER_ID"]);
+     }
 
-       // Check if COMPLETED bill exists
-       final completedQuery = await db
+     // Step 2: Fetch COMPLETED bills for all customer IDs in batch
+     Set<String> completedCustomerIds = {};
+
+     final customerIdList = customerIds.toList();
+     const batchSize = 10;
+     for (int i = 0; i < customerIdList.length; i += batchSize) {
+       final batch = customerIdList.skip(i).take(batchSize).toList();
+
+       final completedSnapshot = await db
            .collection('BILLS')
-           .where("CUSTOMER_ID", isEqualTo: customerId)
+           .where("CUSTOMER_ID", whereIn: batch)
            .where("STATUS", isEqualTo: "COMPLETED")
            .where("SECTION", isEqualTo: section)
            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
-           .limit(1)
            .get();
 
-       // If no COMPLETED bill found, add the CANCELLED one
-       if (completedQuery.docs.isEmpty) {
-         data['id'] = doc.id;
-         filteredData.add(data);
+       for (var doc in completedSnapshot.docs) {
+         completedCustomerIds.add(doc.data()["CUSTOMER_ID"]);
        }
      }
+
+     // Step 3: Filter CANCELLED bills that don't have a COMPLETED counterpart
+     final filteredData = cancelledData
+         .where((data) => !completedCustomerIds.contains(data["CUSTOMER_ID"]))
+         .toList();
 
      isBuildingLoad = false;
      notifyListeners();
