@@ -857,7 +857,11 @@ updateHomeDate(String formattedDate,DateTime dateTime){
      }
 
      // int salesDsr = activeDsr + extraFiveGallonDepositQty + extraFiveGallonFacilityQty - netReturnQty;
-     int salesDsr =   extraFiveGallonDepositQty + extraFiveGallonFacilityQty - netReturnQty;
+
+     /// yasar commented
+     // int salesDsr =   extraFiveGallonDepositQty + extraFiveGallonFacilityQty - netReturnQty;
+     int salesDsr = (dsrSaleCount+extraFiveGallonDepositQty + extraFiveGallonFacilityQty) - netReturnQty;
+
      int returnDsr = activeDsr - netReturnQty;
      // int returnDsr =   netReturnQty;
 
@@ -1583,7 +1587,7 @@ notifySalesShowCount(CustomerDetailsModel customerData){
          ? lostDepositQuantity
          : fiveGallonReturnQuantity - lostDepositQuantity;
 
-     int maxReturnable = activeDsr - netReturnQty;
+     // int maxReturnable = activeDsr - netReturnQty;
      int maxCount = extraFiveGallonDepositQty + extraFiveGallonFacilityQty - netReturnQty;
 
      // Clamp count to valid return range
