@@ -2971,7 +2971,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         if (connectionAddedBy == null || connectionAddedBy.isEmpty) {
           throw Exception("connectionAddedBy is null or empty");
         }
-
+       print('customers');
         DocumentSnapshot customerDoc = await db.collection("CUSTOMERS").doc(connectionAddedBy).get();
         if (!customerDoc.exists || customerDoc.data() == null) {
           throw Exception("Customer document for $connectionAddedBy does not exist");
@@ -3058,7 +3058,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       String customerCategory = selectedCustomerType ?? "Unknown";
       map["CUSTOMER_CATEGORY"] = customerCategory;
       map["CUSTOMER_CATEGORY_LOWERCASE"] = customerCategory.toLowerCase();
-
+       print("convertttt");
       // Convert selected products to Firestore-compatible map
       Map<String, Map<String, dynamic>> convertProductsToMap(List<SelectedProduct> products) {
         return {
@@ -3091,18 +3091,18 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         id,
       ];
       map["SEARCHABLE_FIELD"] = generateTrigrams(
-        map["CUSTOMER_NAME_LOWERCASE"] ?? '',
-        map["CUSTOMER_PHONE"] ?? '',
-        map["BUILDING_NAME_LOWERCASE"] ?? '',
-        map["MAIN_ROAD_LOWERCASE"] ?? '',
-        whatsappNumbers.isNotEmpty ? whatsappNumbers[0] : '',
-        map["STREET_NAME_LOWERCASE"] ?? '',
-        map["REGION"] ?? '',
-        map["LOCATION"] ?? '',
-        map["EMAIL_ID_LOWERCASE"] ?? '',
-        map["CUSTOMER_ID"] ?? '',
+        map["CUSTOMER_NAME_LOWERCASE"] as String?,
+        map["CUSTOMER_PHONE"] as String?,
+        map["BUILDING_NAME_LOWERCASE"] as String?,
+        map["MAIN_ROAD_LOWERCASE"] as String?,
+        whatsappNumbers?.isNotEmpty == true ? whatsappNumbers![0] : null,
+        map["STREET_NAME_LOWERCASE"] as String?,
+        map["REGION"] as String?,
+        map["LOCATION"] as String?,
+        map["EMAIL_ID_LOWERCASE"] as String?,
+        map["CUSTOMER_ID"] as String?,
       );
-
+     print("products");
       Map<String, Map<String, dynamic>> productsMap = {};
       if (selectedIndex == 0) {
         map["CALL_TYPE"] = "NEW CUSTOMER";
@@ -3205,7 +3205,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           };
           plan = 'Sale';
         }
-
+       print("minidispensor");
         if (miniDispenserFacilityController.text.trim().isNotEmpty) {
           final qty = int.tryParse(miniDispenserFacilityController.text.trim()) ?? 0;
           facilityProductsMap['Mini Water Dispenser'] = {
@@ -3235,7 +3235,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
               (double.tryParse(fiveGallonFacilityController.text.trim()) ?? 0.0),
           "TOTAL_PRICE": (double.tryParse(bottlePriceController.text.trim()) ?? 0.0) * (_bottleCountNewForm?.toDouble() ?? 0.0),
         };
-
+        print("addd");
         await db.collection("CUSTOMERS").doc(id).set(map, SetOptions(merge: true));
         await Future.delayed(Duration(milliseconds: 500));
 
@@ -3246,7 +3246,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             .toList();
         customerDataForNewStructireHome = newCustomer.isNotEmpty ? newCustomer : customerDataForNewStructireHome;
       }
-
+     print("mapppp");
       Customer cust = Customer.fromMap(map);
       if (context.mounted) {
         await showAutoCloseAlert(context, cust);
@@ -3258,7 +3258,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       } else {
         await db.collection("CUSTOMERS").doc(id).set(map, SetOptions(merge: true));
       }
-
+        print("jobroll");
       if (designationID == selectedJobRoll.jobRollID) {
         print("Added to CUSTOMER_CARE_PENDING_TASKS");
         await db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(id).set(map, SetOptions(merge: true));
@@ -3280,6 +3280,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       notifyListeners();
     }
   }
+
   bool issetSearchLoader=false;
   setSearchLoader(){
     issetSearchLoader=true;
@@ -3355,56 +3356,44 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 //     }
 //     return trigrams;
 //   }
-  List<String> generateTrigrams(String name, String phone,String buildingName,String mainRoad,String whatsappNumber,
-     String StreetName,String region,String locationName,String email,String id) {
+  List<String> generateTrigrams(
+      String? name,
+      String? phone,
+      String? buildingName,
+      String? mainRoad,
+      String? whatsappNumber,
+      String? streetName,
+      String? region,
+      String? locationName,
+      String? email,
+      String? id) {
     List<String> keywords = [];
 
-    String lowerCaseId = id.toLowerCase();
-    for (int i = 1; i <= lowerCaseId.length; i++) {
-      keywords.add(lowerCaseId.substring(0, i));
-    }
-    String lowerCaseName = name.toLowerCase();
-    for (int i = 1; i <= lowerCaseName.length; i++) {
-      keywords.add(lowerCaseName.substring(0, i));
-    }
-    String email1 = email.toLowerCase();
-    for (int i = 1; i <= email1.length; i++) {
-      keywords.add(email1.substring(0, i));
-    }
-    String buildingName1 = buildingName.toLowerCase();
-    for (int i = 1; i <= lowerCaseName.length; i++) {
-      keywords.add(buildingName1.substring(0, i));
-    }
-    String mainRoad1 = mainRoad.toLowerCase();
-    for (int i = 1; i <= mainRoad1.length; i++) {
-      keywords.add(mainRoad1.substring(0, i));
+    // Helper function to add prefixes for a string
+    void addPrefixes(String? input) {
+      if (input == null || input.isEmpty) return;
+      String lowerCaseInput = input.toLowerCase();
+      for (int i = 1; i <= lowerCaseInput.length; i++) {
+        keywords.add(lowerCaseInput.substring(0, i));
+      }
     }
 
+    // Add prefixes for each input
+    addPrefixes(id);
+    addPrefixes(name);
+    addPrefixes(email);
+    addPrefixes(buildingName);
+    addPrefixes(mainRoad);
+    addPrefixes(streetName);
+    addPrefixes(region);
+    addPrefixes(locationName);
+    addPrefixes(phone);
+    addPrefixes(whatsappNumber);
 
-    String StreetName1 = StreetName.toLowerCase();
-    for (int i = 1; i <= StreetName1.length; i++) {
-      keywords.add(StreetName1.substring(0, i));
-    }
-    String region1 = region.toLowerCase();
-    for (int i = 1; i <= region1.length; i++) {
-      keywords.add(region1.substring(0, i));
-    }
-    String locationName1 = locationName.toLowerCase();
-    for (int i = 1; i <= locationName1.length; i++) {
-      keywords.add(locationName1.substring(0, i));
-    }
-
-    for (int i = 1; i <= phone.length; i++) {
-      keywords.add(phone.substring(0, i));
-    }
-    for (int i = 1; i <= whatsappNumber.length; i++) {
-      keywords.add(whatsappNumber.substring(0, i));
-    }
-print(keywords);
-print("keywords");
+    print('Keywords: $keywords');
+    print('keywords');
     return keywords;
   }
-
   // Add this new method to reset all form values
   void _resetFormValues() {
     // Reset text controllers
