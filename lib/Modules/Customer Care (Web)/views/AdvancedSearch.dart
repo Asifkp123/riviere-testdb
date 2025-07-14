@@ -261,7 +261,21 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
     final streetQuery = _customerFormData.streetNameController.text;
     final buildingQuery = _customerFormData.buildingNameController.text;
     final routeQuery = _customerFormData.routeController.text;
-
+    if (nameQuery.isEmpty &&
+        emailQuery.isEmpty &&
+        placeQuery.isEmpty &&
+        phoneQuery.isEmpty &&
+        streetQuery.isEmpty &&
+        buildingQuery.isEmpty &&
+        routeQuery.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Please enter at least one field to search.'),
+          backgroundColor: Colors.red,
+        ),
+      );
+      return; // Exit early
+    }
     final results = await provider.searchCustomers(
       nameQuery: nameQuery.isNotEmpty ? nameQuery : null,
       emailQuery: emailQuery.isNotEmpty ? emailQuery : null,
