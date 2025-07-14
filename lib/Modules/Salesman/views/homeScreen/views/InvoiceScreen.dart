@@ -1211,7 +1211,8 @@ class InvoiceScreenForSalesMan extends StatelessWidget {
                             salesmanPro: Provider.of<SalesManProvider>(context, listen: false),
                             totalAmount: totalAmount,
                           );
-                        }else{
+                        }
+                        else{
                           await AgreementPdfExport.generateAndShareAgreementPdf(
                             customerData: customerData,
                             totalAmount: totalAmount,
