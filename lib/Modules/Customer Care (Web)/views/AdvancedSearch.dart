@@ -294,7 +294,7 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
 
       if (results.isEmpty) {
         String criteriaMessage = searchCriteria.isNotEmpty
-            ? 'No data found for: ${searchCriteria.join(", ")}'
+            ? 'No data found '
             : 'No data found for the provided criteria.';
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
