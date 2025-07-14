@@ -2686,7 +2686,6 @@ class DriverProvider with ChangeNotifier {
         return;
       }
 
-      // Get staff details from SharedPreferences
       String? staffRegionId = prefs.getString('regionId');
       String? staffRoute = prefs.getString('route');
       String? staffName = prefs.getString('userName');
@@ -2695,25 +2694,17 @@ class DriverProvider with ChangeNotifier {
       String routeString = '';
       if (staffRoute != null && staffRoute.isNotEmpty) {
         try {
-          // Check if staffRoute is a JSON array
           var decoded = jsonDecode(staffRoute);
           if (decoded is List && decoded.isNotEmpty) {
-            routeString = decoded[0].toString(); // Take the first element
+            routeString = decoded[0].toString();
           } else {
-            routeString = staffRoute; // Use raw string if not a list
+            routeString = staffRoute;
           }
         } catch (e) {
           print("Error decoding route array: $e");
-          routeString = staffRoute; // Fallback to raw string
+          routeString = staffRoute;
         }
       }
-      print("SharedPreferences Data:");
-      print("Staff Name: $staffName");
-      print("Job Role: $jobRole");
-      print("Region ID: $staffRegionId");
-      print("Route: $staffRoute");
-
-      // Validation checks
       if (staffName == null || staffName.isEmpty) {
         // print("No staff name found in SharedPreferences - RETURNING");
         return;
@@ -2778,10 +2769,23 @@ class DriverProvider with ChangeNotifier {
           bool isMatch = false;
           if (addedByType == "Driver") {
             isMatch = true;
-          } else if (docRouteNumber is String && docRouteNumber == routeNumber) {
-            isMatch = true;
-          } else if (docRouteNumber is List && docRouteNumber.contains(routeNumber)) {
-            isMatch = true;
+          } else if (addedByType == "Sales Executive") {
+            String transferToRouteNumber = data['TRANSFER_TO_ROUTE_NUMBER'] ?? '';
+            if (transferToRouteNumber == routeNumber) {
+              isMatch = true;
+            }
+          } else if (addedByType == "Store Operator" || addedByType == "Store Manager") {
+            if (docRouteNumber is String && docRouteNumber == routeNumber) {
+              isMatch = true;
+            } else if (docRouteNumber is List && docRouteNumber.contains(routeNumber)) {
+              isMatch = true;
+            }
+          } else {
+            if (docRouteNumber is String && docRouteNumber == routeNumber) {
+              isMatch = true;
+            } else if (docRouteNumber is List && docRouteNumber.contains(routeNumber)) {
+              isMatch = true;
+            }
           }
 
           if ((transferTo == "Sales Executive" || transferTo == "Route") && isMatch) {
@@ -2902,14 +2906,11 @@ class DriverProvider with ChangeNotifier {
           .snapshots()
           .listen((QuerySnapshot salesExecutiveSnapshot) {
 
-        // Process sales executive transfers here
         for (var doc in salesExecutiveSnapshot.docs) {
           Map<String, dynamic>? data = doc.data() as Map<String, dynamic>?;
 
           if (data == null) continue;
 
-          // Add your processing logic for Sales Executive transfers here
-          print("Processing Sales Executive transfer: ${data['TRANSFER_ID']}");
         }
       });
 
@@ -3608,6 +3609,13 @@ class DriverProvider with ChangeNotifier {
   List<StockTransferClass> approvedLoadedAndUnloadedList = [];
 
   Future<void> getStockTransferApproved({DateTime? filterDate}) async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    String? staffRegionId = prefs.getString('regionId');
+    String? staffRoute = prefs.getString('route');
+    String? staffName = prefs.getString('userName');
+    String? jobRole = prefs.getString('job_role');
+    String? userId = prefs.getString('userId');
+    String routeString = '';
     try {
       if (currentStaffDetails == null || currentStaffDetails!.staffName == null) {
         await loadSavedData();
@@ -3626,6 +3634,19 @@ class DriverProvider with ChangeNotifier {
       QuerySnapshot allApprovedSnapshot = await db
           .collection("STOCK_TRANSFER")
           .where('TRANSFER_STATUS', isEqualTo: 'Approved')
+          .where('REGION_ID', isEqualTo: staffRegionId)
+          .where('ROUTE_NUMBER', isEqualTo: routeNumber)
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+          .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+          .where('APPROVED_USER_TYPE', isEqualTo: "Driver")
+          .orderBy('ADDED_DATE', descending: true)
+          .get();
+
+      QuerySnapshot allApprovedSnapshot2 = await db
+          .collection("STOCK_TRANSFER")
+          .where('TRANSFER_STATUS', isEqualTo: 'Approved')
+          .where('REGION_ID', isEqualTo: staffRegionId)
+          .where('TRANSFER_TO_ROUTE_NUMBER', isEqualTo: routeNumber)
           .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
           .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
           .where('APPROVED_USER_TYPE', isEqualTo: "Driver")
@@ -3639,8 +3660,10 @@ class DriverProvider with ChangeNotifier {
       approvedLoadedAndUnloadedList.clear();
 
       List<QueryDocumentSnapshot> filteredDocs = [];
+      filteredDocs.addAll(allApprovedSnapshot.docs);
+      filteredDocs.addAll(allApprovedSnapshot2.docs);
 
-      for (var doc in allApprovedSnapshot.docs) {
+      for (var doc in filteredDocs) {
         Map<String, dynamic>? data = doc.data() as Map<String, dynamic>?;
 
         if (data == null) {
@@ -3761,47 +3784,27 @@ class DriverProvider with ChangeNotifier {
         groupedByTransferId[transferId]!.add(stockTransfer);
       }
 
-      groupedByTransferId.forEach((transferId, items) {
-        // print("Approved TransferID: $transferId has ${items.length} documents");
-      });
-
       for (var transferId in groupedByTransferId.keys) {
         var transferItems = groupedByTransferId[transferId]!;
-        // print("Processing approved TransferID: $transferId - Items: ${transferItems.length}");
-
-        for (var item in transferItems) {
-          // print("    Approved item type: ${item.transferType}, Route: ${item.routeNumber}");
-        }
-
         bool hasLoaded = transferItems.any((item) => item.transferType == "LOADED");
         bool hasUnloaded = transferItems.any((item) => item.transferType == "UNLOADED");
 
         if (hasLoaded && hasUnloaded) {
-          // print("Adding ${transferItems.length} items to approvedLoadedAndUnloadedList - ID: $transferId");
           approvedLoadedAndUnloadedList.addAll(transferItems);
         }
-        // only loaded items
         else if (hasLoaded) {
           var loadedItems = transferItems
               .where((item) => item.transferType == "LOADED")
               .toList();
-          // print("Adding ${loadedItems.length} items to approvedLoadedList - ID: $transferId");
           approvedLoadedList.addAll(loadedItems);
         }
-        // only unloaded items
         else if (hasUnloaded) {
           var unloadedItems = transferItems
               .where((item) => item.transferType == "UNLOADED")
               .toList();
-          // print("Adding ${unloadedItems.length} items to approvedUnloadedList - ID: $transferId");
           approvedUnloadedList.addAll(unloadedItems);
         }
       }
-      //
-      // print("Final counts:");
-      // print("approvedLoadedList: ${approvedLoadedList.length}");
-      // print("approvedUnloadedList: ${approvedUnloadedList.length}");
-      // print("approvedLoadedAndUnloadedList: ${approvedLoadedAndUnloadedList.length}");
 
       notifyListeners();
     } catch (e, stackTrace) {
@@ -4323,8 +4326,12 @@ class DriverProvider with ChangeNotifier {
   //   }
   // }
   DriverStock? driverCurrentStatus;
+  bool istockLoading = false;
   fetchDriverStatus(String routeId) async {
+    istockLoading = true;
+    notifyListeners();
     driverCurrentStatus=await getDriverStockHome(routeId);
+    istockLoading = false;
     notifyListeners();
 }
 
@@ -4332,6 +4339,7 @@ class DriverProvider with ChangeNotifier {
 
   Future<DriverStock?> getDriverStockHome(String routeId) async {
     try {
+
       // SharedPreferences prefs = await SharedPreferences.getInstance();
       // String? routeId = prefs.getStringList('routeId');
       print("Route Number.....: $routeId");

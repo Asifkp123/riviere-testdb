@@ -4413,7 +4413,7 @@ loadSalesReport(bool value){
           .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
           .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
           .where('TRANSFER_TO', isEqualTo: "Sales Executive")
-          .where('SALES_EXECUTIVE_NAME', isEqualTo: userName)
+          .where('SALES_EXECUTIVE_ID', isEqualTo: userId)
           .orderBy('ADDED_DATE', descending: true)
           .snapshots()
           .listen((QuerySnapshot querySnapshot) {
