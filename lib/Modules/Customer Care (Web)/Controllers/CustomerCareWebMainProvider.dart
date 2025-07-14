@@ -2943,34 +2943,49 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
 
   Future<void> addNewCustomerForCC(
-      BuildContext context, String connectionAddedBy, String fromWhere,List<ExistingProductModel> existingAccessoriesList) async {
-    print("dfhjksdfhj");
+      BuildContext context, String? connectionAddedBy, String fromWhere, List<ExistingProductModel> existingAccessoriesList) async {
+    print("Starting addNewCustomerForCC");
     try {
       addNewCustomerForCCloader = true;
       notifyListeners();
+
       String id = "CCE" + DateTime.now().millisecondsSinceEpoch.toString();
       SharedPreferences prefs = await SharedPreferences.getInstance();
       String? userName = prefs.getString('user_name');
       String? type = prefs.getString('Designation');
+      String? designationID = prefs.getString('Designation_id');
       String formattedDate = DateFormat('dd-MM-yyyy').format(DateTime.now());
       String buildingNumber = buildingNumberController.text.trim();
+
       Map<String, dynamic> map = {};
-      final selectedJobRoll = jobRollsList.firstWhere(
+
+      // Safely get selected job role
+      final selectedJobRoll = jobRollsList.isNotEmpty
+          ? jobRollsList.firstWhere(
             (role) => role.isJobRollSelected,
         orElse: () => JobRolls(isJobRollSelected: false, jobRollID: '', jobRollName: 'No Role'),
-      );
-      String designationID = prefs.getString('Designation_id') ?? 'Unknown';
+      )
+          : JobRolls(isJobRollSelected: false, jobRollID: '', jobRollName: 'No Role');
+
       if (fromWhere == "New Connection") {
+        if (connectionAddedBy == null || connectionAddedBy.isEmpty) {
+          throw Exception("connectionAddedBy is null or empty");
+        }
+
         DocumentSnapshot customerDoc = await db.collection("CUSTOMERS").doc(connectionAddedBy).get();
+        if (!customerDoc.exists || customerDoc.data() == null) {
+          throw Exception("Customer document for $connectionAddedBy does not exist");
+        }
+
         Map<String, dynamic> customerData = customerDoc.data() as Map<String, dynamic>;
 
         map["NEW_CONNECTION_ADDED_TO"] = id;
         map["NEW_CONNECTION_ADDED_BY"] = connectionAddedBy;
-        map["ADDED_BY_REGION"] = customerData["REGION"];
-        map["ADDED_BY_ROUTE_NUMBER"] = customerData["ROUTE_NUMBER"];
-        map["ADDED_BY_CUSTOMER_CATEGORY"] = customerData["CUSTOMER_CATEGORY"];
-        map["ADDED_BY_CUSTOMER_NAME"] = customerData["CUSTOMER_NAME"];
-        map["ADDED_BY_BUILDING_NAME"] = customerData["BUILDING_NAME"];
+        map["ADDED_BY_REGION"] = customerData["REGION"] ?? "";
+        map["ADDED_BY_ROUTE_NUMBER"] = customerData["ROUTE_NUMBER"] ?? "";
+        map["ADDED_BY_CUSTOMER_CATEGORY"] = customerData["CUSTOMER_CATEGORY"] ?? "";
+        map["ADDED_BY_CUSTOMER_NAME"] = customerData["CUSTOMER_NAME"] ?? "";
+        map["ADDED_BY_BUILDING_NAME"] = customerData["BUILDING_NAME"] ?? "";
 
         WriteBatch batch = db.batch();
         batch.set(
@@ -2985,79 +3000,81 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         );
         await batch.commit();
 
-
         if (designationID == selectedJobRoll.jobRollID) {
-          print("added to customer care");
-          db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(id).set(map, SetOptions(merge: true));
+          print("Added to CUSTOMER_CARE_PENDING_TASKS");
+          await db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(id).set(map, SetOptions(merge: true));
         } else {
-          print("added to customer CUSTOMER_CARE_LOGS");
-          db.collection("CUSTOMER_CARE_LOGS").doc(id).set(map, SetOptions(merge: true));
+          print("Added to CUSTOMER_CARE_LOGS");
+          await db.collection("CUSTOMER_CARE_LOGS").doc(id).set(map, SetOptions(merge: true));
         }
       }
-    map["CUSTOMER_ID"] = id;
-      map["SECTION"] = sectionNo;
 
+      map["CUSTOMER_ID"] = id;
+      map["SECTION"] = sectionNo ?? "";
       map["CREATED_AT"] = FieldValue.serverTimestamp();
       map["ADDED_BY_DATE_MILLIS"] = DateTime.now().millisecondsSinceEpoch;
       map["DATE"] = formattedDate;
       map["CUSTOMER_STATUS"] = "PENDING";
-      map["CUSTOMER_MESSAGE"] = messageController.text;
-      map["CUSTOMER_NAME"] = customerNameController.text;
-      map["CUSTOMER_NAME_LOWERCASE"] = customerNameController.text.toLowerCase();
+      map["CUSTOMER_MESSAGE"] = messageController.text.trim();
+      map["CUSTOMER_NAME"] = customerNameController.text.trim();
+      map["CUSTOMER_NAME_LOWERCASE"] = customerNameController.text.trim().toLowerCase();
       String mainNumber = mobileNumberController.text.trim();
-      map["CUSTOMER_PHONE"] = customerMobileNumbers[0];
+      map["CUSTOMER_PHONE"] = customerMobileNumbers.isNotEmpty ? customerMobileNumbers[0] : "";
       map["CUSTOMER_PHONE_NUMBERS"] = customerMobileNumbers;
       map["CUSTOMER_WHATSAP"] = whatsappNumbers.isNotEmpty ? whatsappNumbers[0] : mainNumber;
       map["CUSTOMER_WHATSAPP_NUMBERS"] = whatsappNumbers;
-      map["EMAIL_ID"] = emailController.text;
-      map["EMAIL_ID_LOWERCASE"] = emailController.text.toLowerCase();
-      map["REMARKS"] = remarkController.text;
-      map["ADDED_BY_NAME"] = userName;
+      map["EMAIL_ID"] = emailController.text.trim();
+      map["EMAIL_ID_LOWERCASE"] = emailController.text.trim().toLowerCase();
+      map["REMARKS"] = remarkController.text.trim();
+      map["ADDED_BY_NAME"] = userName ?? "Unknown";
       map["ADDED_ADMIN_TYPE"] = "Customer Care";
-      map["REGION"] = regionName;
-      map["REGION_ID"] = regionId;
-      map["ROUTE_ID"] = routeID;
-      map["ROUTE_NUMBER"] = _selectedRoutes;
-      map["LOCATION"] = _selectedLocations;
-      map["LOCATION_LOWERCASE"] = _selectedLocations!.toLowerCase();
-      map["STREET_NAME"] = streetNameController.text;
-      map["STREET_NAME_LOWERCASE"] = streetNameController.text.toLowerCase();
-      map["MAIN_ROAD"] = mainRoadController.text;
-      map["MAIN_ROAD_LOWERCASE"] = mainRoadController.text.toLowerCase();
-      map["LAND_MARK"] = landMarkController.text;
-      map["LAND_MARK_LOWERCASE"] = landMarkController.text.toLowerCase();
-      map["BUILDING_NAME"] = _selectedBuildingName;
-      map["BUILDING_NAME_LOWERCASE"] = _selectedBuildingName!.toLowerCase();
+      map["REGION"] = regionName ?? "";
+      map["REGION_ID"] = regionId ?? "";
+      map["ROUTE_ID"] = routeID ?? "";
+      map["ROUTE_NUMBER"] = _selectedRoutes ?? "";
+      map["LOCATION"] = _selectedLocations ?? "";
+      map["LOCATION_LOWERCASE"] = _selectedLocations?.toLowerCase() ?? "";
+      map["STREET_NAME"] = streetNameController.text.trim();
+      map["STREET_NAME_LOWERCASE"] = streetNameController.text.trim().toLowerCase();
+      map["MAIN_ROAD"] = mainRoadController.text.trim();
+      map["MAIN_ROAD_LOWERCASE"] = mainRoadController.text.trim().toLowerCase();
+      map["LAND_MARK"] = landMarkController.text.trim();
+      map["LAND_MARK_LOWERCASE"] = landMarkController.text.trim().toLowerCase();
+      map["BUILDING_NAME"] = _selectedBuildingName ?? "";
+      map["BUILDING_NAME_LOWERCASE"] = _selectedBuildingName?.toLowerCase() ?? "";
       map["BUILDING_NUMBER"] = buildingNumber.isEmpty ? "0" : buildingNumber;
-      map["BUILDING_ID"] = buildingId;
-      map["FLOOR"] = floorController.text;
-      map["ROOM_NUMBER"] = roomController.text;
-      map["DND_STATUS"] = isDoNotDisturb;
-      map["URGENT_ORDER"] = isUrgent;
-      map["PAYMENT_METHOD"] = selectedPaymentMethod;
+      map["BUILDING_ID"] = buildingId ?? "";
+      map["FLOOR"] = floorController.text.trim();
+      map["ROOM_NUMBER"] = roomController.text.trim();
+      map["DND_STATUS"] = isDoNotDisturb ?? false;
+      map["URGENT_ORDER"] = isUrgent ?? false;
+      map["PAYMENT_METHOD"] = selectedPaymentMethod ?? "";
       map["ASSIGNED_TO"] = selectedJobRoll.jobRollName;
-      map["ASSIGNED_STAFF_ID"] = selectedAgents.map((a) => a.agentID).toList();
-      map["DELIVARY_DATE"] = DateFormat('dd-MM-yyyy').format(selectedDeliveryDate);
-      map["DELIVERY_DAY"] = selectedDeliveryDay;
-      map["BUILDING_LOCATION"] = customerBuildingLocation.text;
-      map["BUILDING_LOCATION_LOWERCASE"] = customerBuildingLocation.text.toLowerCase();
-      String customerCategory = selectedCustomerType;
+      map["ASSIGNED_STAFF_ID"] = selectedAgents.map((a) => a.agentID ?? "").toList();
+      map["DELIVARY_DATE"] = DateFormat('dd-MM-yyyy').format(selectedDeliveryDate ?? DateTime.now());
+      map["DELIVERY_DAY"] = selectedDeliveryDay ?? "";
+      map["BUILDING_LOCATION"] = customerBuildingLocation.text.trim();
+      map["BUILDING_LOCATION_LOWERCASE"] = customerBuildingLocation.text.trim().toLowerCase();
+      String customerCategory = selectedCustomerType ?? "Unknown";
       map["CUSTOMER_CATEGORY"] = customerCategory;
       map["CUSTOMER_CATEGORY_LOWERCASE"] = customerCategory.toLowerCase();
+
       // Convert selected products to Firestore-compatible map
       Map<String, Map<String, dynamic>> convertProductsToMap(List<SelectedProduct> products) {
         return {
           for (var product in products)
-            product.productID!: {
-              'NAME': product.productName,
-              'PRICE': product.productPrice,
-              'TOTAL_PRICE': product.priceForFirebase,
-              'CATEGORY': product.productCategory,
-              'QUANTITY': product.quantity,
+            product.productID ?? 'unknown': {
+              'NAME': product.productName ?? '',
+              'PRICE': product.productPrice ?? 0.0,
+              'TOTAL_PRICE': product.priceForFirebase ?? 0.0,
+              'CATEGORY': product.productCategory ?? '',
+              'QUANTITY': product.quantity ?? 0,
             }
         };
       }
       map['ORDERED_PRODUCTS'] = convertProductsToMap(selectedProductsForCC);
+
+      // Generate searchable fields
       List<String> searchableFields = [
         map["CUSTOMER_NAME_LOWERCASE"] ?? '',
         map["CUSTOMER_PHONE"] ?? '',
@@ -3073,23 +3090,30 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         map["CUSTOMER_CATEGORY_LOWERCASE"] ?? '',
         id,
       ];
-      map["SEARCHABLE_FIELD"] = generateTrigrams(map["CUSTOMER_NAME_LOWERCASE"], map["CUSTOMER_PHONE"], map["BUILDING_NAME"].toLowerCase(),
+      map["SEARCHABLE_FIELD"] = generateTrigrams(
+        map["CUSTOMER_NAME_LOWERCASE"] ?? '',
+        map["CUSTOMER_PHONE"] ?? '',
+        map["BUILDING_NAME_LOWERCASE"] ?? '',
+        map["MAIN_ROAD_LOWERCASE"] ?? '',
+        whatsappNumbers.isNotEmpty ? whatsappNumbers[0] : '',
+        map["STREET_NAME_LOWERCASE"] ?? '',
+        map["REGION"] ?? '',
+        map["LOCATION"] ?? '',
+        map["EMAIL_ID_LOWERCASE"] ?? '',
+        map["CUSTOMER_ID"] ?? '',
+      );
 
-          map["MAIN_ROAD"].toLowerCase(),whatsappNumbers[0], map["STREET_NAME_LOWERCASE"],map["REGION"],map["LOCATION"],
-        map["EMAIL_ID_LOWERCASE"], map["CUSTOMER_ID"]
-
-          );
       Map<String, Map<String, dynamic>> productsMap = {};
-      print("reached hereeeeeeeeeeeeeeeeeee $selectedIndex");
       if (selectedIndex == 0) {
         map["CALL_TYPE"] = "NEW CUSTOMER";
-        map["CURRENT_SUPPLIER"] = currentSupplierController.text;
-        map["CURRENT_WEEKLY_CONSUMPTION"] = currentWeeklyConsumptionAmountController.text;
-        map["WEEKLY_CONSUMPTION"] = weeklyConsumptionController.text;
-        map["BOTTLE_PRIZE"] = bottlePriceController.text;
-        map["NUMBER_OF_DISPENSER"] = noOfDispenserController.text;
+        map["CURRENT_SUPPLIER"] = currentSupplierController.text.trim();
+        map["CURRENT_WEEKLY_CONSUMPTION"] = currentWeeklyConsumptionAmountController.text.trim();
+        map["WEEKLY_CONSUMPTION"] = weeklyConsumptionController.text.trim();
+        map["BOTTLE_PRIZE"] = bottlePriceController.text.trim();
+        map["NUMBER_OF_DISPENSER"] = noOfDispenserController.text.trim();
+
         for (var product in selectedProductsForCC) {
-          productsMap[product.productName] = {
+          productsMap[product.productName ?? 'unknown'] = {
             'PRODUCT_ID': product.productID ?? '',
             'NAME': product.productName ?? '',
             'PRICE': product.productPrice ?? 0.0,
@@ -3099,159 +3123,69 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           };
         }
         map["PRODUCTS"] = productsMap;
-        // map["FIVE_GALLON_BOTTLE"] = {
-        //   "PRICE": bottlePriceController.text,
-        //   "TOTAL_COUNT": _bottleCountNewForm.toString(),
-        //   "DEPOSIT_COUNT": '',
-        //   "FACILITY_COUNT": '',
-        //   "TOTAL_PRICE": (double.tryParse(bottlePriceController.text) ?? 0) * _bottleCountNewForm,
-        // };
 
-if(selectedCustomerType =="Watchman"){
-  map["REQUEST_DATE"]=DateTime.now();
-  map["REQUEST_DATE_MILLI"]=DateTime.now().millisecondsSinceEpoch;
-  map["NUMBER_OF_BOTTLES"]=int.parse(customerfocController.text);
-
-
-}
-
-        // focMap["CREDIT_CUSTOMER"] = isCreditCustomer?"YES":"NO";
-        // focMap["SAME_AS_MOBILE"]=isSameAsMobile;
-        // List<String> phoneNumbers = customerPhoneControllers.map((controller) => controller.text.trim()).toList();
-
-
-      }
-      else if (selectedIndex == 1) {
+        if (selectedCustomerType == "Watchman") {
+          map["REQUEST_DATE"] = DateTime.now();
+          map["REQUEST_DATE_MILLI"] = DateTime.now().millisecondsSinceEpoch;
+          map["NUMBER_OF_BOTTLES"] = int.tryParse(customerfocController.text.trim()) ?? 0;
+        }
+      } else if (selectedIndex == 1) {
         DateTime now = DateTime.now();
         String formattedTime = DateFormat('h:mm a').format(now);
         map["CALL_TYPE"] = "EXISTING CUSTOMER";
-        map["WEEKLY_CONSUMPTION"] = weeklyConsumptionController.text;
-        map["CUSTOMER_PRICE"] = bottlePriceController.text;
+        map["WEEKLY_CONSUMPTION"] = weeklyConsumptionController.text.trim();
+        map["CUSTOMER_PRICE"] = bottlePriceController.text.trim();
         map["CUSTOMER_STATUS"] = "ACTIVE";
         map["TIME"] = formattedTime;
 
-        Map<String, Map<String, dynamic>> saleProductsMap = {};
-        Map<String, Map<String, dynamic>> facilityProductsMap = {};
-        String plan = '';
-
-
-
-        // if (miniDispenserSaleController.text.isNotEmpty) {
-        //   final qty = int.tryParse(miniDispenserSaleController.text) ?? 0;
-        //   saleProductsMap['Mini Water Dispenser'] = {
-        //     'NAME': 'Mini Water Dispenser',
-        //     'PRICE': 0.0,
-        //     'TOTAL_PRICE': 0.0,
-        //     'PLAN': 'Sale',
-        //     'CATEGORY': 'Accessories',
-        //     'QUANTITY': qty,
-        //   };
-        //   plan = 'Sale';
-        // }
-        //
-        // if (miniDispenserFacilityController.text.isNotEmpty) {
-        //   final qty = int.tryParse(miniDispenserFacilityController.text) ?? 0;
-        //   facilityProductsMap['Mini Water Dispenser'] = {
-        //     'NAME': 'Mini Water Dispenser',
-        //     'PRICE': 0.0,
-        //     'TOTAL_PRICE': 0.0,
-        //     'PLAN': 'Facility',
-        //     'CATEGORY': 'Accessories',
-        //     'QUANTITY': qty,
-        //   };
-        //   plan = 'Facility';
-        // }
-
-        // map["PRODUCTS"] = selectedIndex == 0
-        //     ? productsMap
-        //     : selectedIndex == 1 && plan == "Sale"
-        //     ? saleProductsMap
-        //     : facilityProductsMap;
-        ///feb added this section
-        // for (var product in selectedProductsForCC) {
-        //   productsMap[product.productName] = {
-        //     'PRODUCT_ID': product.productID ?? '',
-        //     'NAME': product.productName ?? '',
-        //     'PRICE': product.productPrice ?? 0.0,
-        //     'QUANTITY': product.quantity ?? 1,
-        //     'PLAN': product.productPlan ?? '',
-        //     'CATEGORY': product.productCategory ?? '',
-        //   };
-        // }
-
-        ///shib added products section to existing customer
-        print("existingAccessoriesList length is ${existingAccessoriesList.length}");
         final Map<String, Map<String, dynamic>> accessoryProductsMap = {};
         for (var product in existingAccessoriesList) {
           final saleText = product.productSaleQuantity.text.trim();
           final facilityText = product.productFacilityQuantity.text.trim();
 
-          print("saleText     $saleText");
-          print("facilityText     $facilityText");
           if (saleText.isNotEmpty) {
             accessoryProductsMap['${product.productName}_Sale'] = {
-              'PRODUCT_ID': product.productId,
-              'NAME': product.productName,
-              'PRICE': product.price,
+              'PRODUCT_ID': product.productId ?? '',
+              'NAME': product.productName ?? '',
+              'PRICE': product.price ?? 0.0,
               'QUANTITY': int.tryParse(saleText) ?? 0,
               'PLAN': 'Sale',
-              'CATEGORY': product.productCategory,
+              'CATEGORY': product.productCategory ?? '',
             };
           }
 
           if (facilityText.isNotEmpty) {
             accessoryProductsMap['${product.productName}_Facility'] = {
-              'PRODUCT_ID': product.productId,
-              'NAME': product.productName,
-              'PRICE': product.price,
+              'PRODUCT_ID': product.productId ?? '',
+              'NAME': product.productName ?? '',
+              'PRICE': product.price ?? 0.0,
               'QUANTITY': int.tryParse(facilityText) ?? 0,
               'PLAN': 'Facility',
-              'CATEGORY': product.productCategory,
+              'CATEGORY': product.productCategory ?? '',
             };
           }
           productsMap.addAll(accessoryProductsMap);
         }
-
         map["PRODUCTS"] = productsMap;
-print("hrere reached1");
-        // map["FIVE_GALLON_BOTTLE"] = {
-        //   "DEPOSIT": _bottleCountNewForm,
-        //   "DEPOSIT_PRICE": (double.tryParse(bottlePriceController.text) ?? 0.0) * (_bottleCountNewForm.toDouble()),
-        //   "FACILITY": int.tryParse(fiveGallonFacilityController.text) ?? 0,
-        //   "FACILITY_PRICE": double.tryParse(fiveGallonFacilityController.text) ?? 0.0,
-        //   "TOTAL_COUNT": (_bottleCountNewForm.toDouble() +
-        //       (double.tryParse(fiveGallonDepositController.text) ?? 0.0) +
-        //       (double.tryParse(fiveGallonFacilityController.text) ?? 0.0)),
-        //   "TOTAL_PRICE": (double.tryParse(bottlePriceController.text) ?? 0.0) * (_bottleCountNewForm.toDouble()),
-        // };
-        //
-        map["DND_STATUS"]="YES";
-        print("hrere reached222222222222223");
-        print(_bottleCountNewForm);
-        print(fiveGallonFacilityController.text);
-        print(_bottleCountNewForm);
-        print(fiveGallonBottlePrice);
-        print(waterPrice);
 
-        map["DSR_BOTTLES"]=_bottleCountNewForm+int.tryParse(fiveGallonFacilityController.text)!;
-        double totalFiveGallonPrice=_bottleCountNewForm*fiveGallonBottlePrice+int.tryParse(fiveGallonFacilityController.text)!*waterPrice;
-        print("hrere reached233333333333333");
-
-        map["FIVE_GALLON_BOTTLE"]={
-          "DEPOSIT":_bottleCountNewForm,
-          "FACILITY":int.tryParse(fiveGallonFacilityController.text) ?? 0,
-          "TOTAL_PRICE":totalFiveGallonPrice,
-          "TOTAL_COUNT":int.tryParse(fiveGallonFacilityController.text)!+_bottleCountNewForm,
-          "DEPOSIT_PRICE":fiveGallonBottlePrice,
-          "FACILITY_PRICE":waterPrice,
+        map["DND_STATUS"] = "YES";
+        map["DSR_BOTTLES"] = (_bottleCountNewForm ?? 0) + (int.tryParse(fiveGallonFacilityController.text.trim()) ?? 0);
+        double totalFiveGallonPrice = (_bottleCountNewForm ?? 0) * (fiveGallonBottlePrice ?? 0.0) +
+            (int.tryParse(fiveGallonFacilityController.text.trim()) ?? 0) * (waterPrice ?? 0.0);
+        map["FIVE_GALLON_BOTTLE"] = {
+          "DEPOSIT": _bottleCountNewForm ?? 0,
+          "FACILITY": int.tryParse(fiveGallonFacilityController.text.trim()) ?? 0,
+          "TOTAL_PRICE": totalFiveGallonPrice,
+          "TOTAL_COUNT": (int.tryParse(fiveGallonFacilityController.text.trim()) ?? 0) + (_bottleCountNewForm ?? 0),
+          "DEPOSIT_PRICE": fiveGallonBottlePrice ?? 0.0,
+          "FACILITY_PRICE": waterPrice ?? 0.0,
         };
-      }
-      else if (selectedIndex == -1) {
+      } else if (selectedIndex == -1) {
         DateTime now = DateTime.now();
         String formattedTime = DateFormat('h:mm a').format(now);
         map["CALL_TYPE"] = "NEW_CONNECTION";
-        map["WEEKLY_CONSUMPTION"] = weeklyConsumptionController.text;
-        map["CUSTOMER_PRICE"] = bottlePriceController.text;
+        map["WEEKLY_CONSUMPTION"] = weeklyConsumptionController.text.trim();
+        map["CUSTOMER_PRICE"] = bottlePriceController.text.trim();
         map["CUSTOMER_STATUS"] = "PENDING";
         map["TIME"] = formattedTime;
 
@@ -3259,8 +3193,8 @@ print("hrere reached1");
         Map<String, Map<String, dynamic>> facilityProductsMap = {};
         String plan = '';
 
-        if (miniDispenserSaleController.text.isNotEmpty) {
-          final qty = int.tryParse(miniDispenserSaleController.text) ?? 0;
+        if (miniDispenserSaleController.text.trim().isNotEmpty) {
+          final qty = int.tryParse(miniDispenserSaleController.text.trim()) ?? 0;
           saleProductsMap['Mini Water Dispenser'] = {
             'NAME': 'Mini Water Dispenser',
             'PRICE': 0.0,
@@ -3272,8 +3206,8 @@ print("hrere reached1");
           plan = 'Sale';
         }
 
-        if (miniDispenserFacilityController.text.isNotEmpty) {
-          final qty = int.tryParse(miniDispenserFacilityController.text) ?? 0;
+        if (miniDispenserFacilityController.text.trim().isNotEmpty) {
+          final qty = int.tryParse(miniDispenserFacilityController.text.trim()) ?? 0;
           facilityProductsMap['Mini Water Dispenser'] = {
             'NAME': 'Mini Water Dispenser',
             'PRICE': 0.0,
@@ -3292,44 +3226,32 @@ print("hrere reached1");
             : facilityProductsMap;
 
         map["FIVE_GALLON_BOTTLE"] = {
-          "DEPOSIT": _bottleCountNewForm,
-          "DEPOSIT_PRICE": (double.tryParse(bottlePriceController.text) ?? 0.0) * (_bottleCountNewForm.toDouble()),
-          "FACILITY": int.tryParse(fiveGallonFacilityController.text) ?? 0,
-          "FACILITY_PRICE": double.tryParse(fiveGallonFacilityController.text) ?? 0.0,
-          "TOTAL_COUNT": (_bottleCountNewForm.toDouble() +
-              (double.tryParse(fiveGallonDepositController.text) ?? 0.0) +
-              (double.tryParse(fiveGallonFacilityController.text) ?? 0.0)),
-          "TOTAL_PRICE": (double.tryParse(bottlePriceController.text) ?? 0.0) * (_bottleCountNewForm.toDouble()),
+          "DEPOSIT": _bottleCountNewForm ?? 0,
+          "DEPOSIT_PRICE": (double.tryParse(bottlePriceController.text.trim()) ?? 0.0) * (_bottleCountNewForm?.toDouble() ?? 0.0),
+          "FACILITY": int.tryParse(fiveGallonFacilityController.text.trim()) ?? 0,
+          "FACILITY_PRICE": double.tryParse(fiveGallonFacilityController.text.trim()) ?? 0.0,
+          "TOTAL_COUNT": (_bottleCountNewForm?.toDouble() ?? 0.0) +
+              (double.tryParse(fiveGallonDepositController.text.trim()) ?? 0.0) +
+              (double.tryParse(fiveGallonFacilityController.text.trim()) ?? 0.0),
+          "TOTAL_PRICE": (double.tryParse(bottlePriceController.text.trim()) ?? 0.0) * (_bottleCountNewForm?.toDouble() ?? 0.0),
         };
 
-        print(customerDataForNewStructireHome.length.toString() + "asdkasdkaksdkddddd2222222222222");
-
-        // Ensure Firestore write completes before fetching
         await db.collection("CUSTOMERS").doc(id).set(map, SetOptions(merge: true));
-        await Future.delayed(Duration(milliseconds: 500)); // Optional delay to ensure data is available
+        await Future.delayed(Duration(milliseconds: 500));
 
-        // Fetch updated customer data
-        customerDataForNewStructireHome = (await fetchCustomerDetailsNewStructure(map["CUSTOMER_PHONE"], context))!;
-        notifyListeners(); // Trigger UI update
-        print(customerDataForNewStructireHome.length.toString() + "asdkasdkaksdkddddd33333333333");
-
-        // Optional: Filter for new connection if needed
+        customerDataForNewStructireHome = (await fetchCustomerDetailsNewStructure(map["CUSTOMER_PHONE"] ?? '', context)) ?? [];
+        notifyListeners();
         var newCustomer = customerDataForNewStructireHome
             .where((customer) => customer['CALL_TYPE'] == 'NEW_CONNECTION')
             .toList();
         customerDataForNewStructireHome = newCustomer.isNotEmpty ? newCustomer : customerDataForNewStructireHome;
       }
 
-      //saving the customer details to a customer variable for displaying alert
       Customer cust = Customer.fromMap(map);
-
-      print("jkhkhjshdaasdspiopoipucvcv");
-      if(context.mounted) {
-        print("44444444444444444444444");
+      if (context.mounted) {
         await showAutoCloseAlert(context, cust);
       }
 
-      // Save to database (moved outside the if-else for consistency)
       if (selectedIndex == 0) {
         await db.collection("ENQUIRIES").doc(id).set(map, SetOptions(merge: true));
         await db.collection("FOC_REQUESTS").doc(id).set(map, SetOptions(merge: true));
@@ -3337,40 +3259,36 @@ print("hrere reached1");
         await db.collection("CUSTOMERS").doc(id).set(map, SetOptions(merge: true));
       }
 
-      // if (_assignedTo == "Customer Care") {
-      //   print(designationID+"dfvhfukjvkdsj");
-      //   await db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(id).set(map, SetOptions(merge: true));
-      // } else {
-      //   await db.collection("CUSTOMER_CARE_LOGS").doc(id).set(map, SetOptions(merge: true));
-      // }
-
       if (designationID == selectedJobRoll.jobRollID) {
-        print("added to customer care");
+        print("Added to CUSTOMER_CARE_PENDING_TASKS");
         await db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(id).set(map, SetOptions(merge: true));
       } else {
-        print("added to customer CUSTOMER_CARE_LOGS");
+        print("Added to CUSTOMER_CARE_LOGS");
         await db.collection("CUSTOMER_CARE_LOGS").doc(id).set(map, SetOptions(merge: true));
       }
-
-
 
       debugPrint("Added customer with ID: $id");
       showGreenSnackbar(context, "Successfully added customer.");
       _resetFormValues();
       back(context);
       notifyListeners();
-    }
-
-    catch (e) {
+    } catch (e) {
       print("Failed to add the customer: $e");
-    }
-
-    finally {
+      showGreenSnackbar(context, "Failed to add customer: $e");
+    } finally {
       addNewCustomerForCCloader = false;
       notifyListeners();
     }
   }
-
+  bool issetSearchLoader=false;
+  setSearchLoader(){
+    issetSearchLoader=true;
+    notifyListeners();
+  }
+  setSearchLoaderfalse(){
+    issetSearchLoader=false;
+    notifyListeners();
+  }
   Future<void> showAutoCloseAlert(BuildContext context, Customer customer) async {
     // Show the dialog and wait for it to build
     showDialog(
