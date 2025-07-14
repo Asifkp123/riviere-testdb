@@ -872,9 +872,11 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                                 child: Row(
                                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                   children: [
-                                    Text_Widget(
-                                      text: "${item.productName}-${item.plans}(${item.quantity})",
-                                      fontSize: font14,
+                                    Expanded(
+                                      child: Text_Widget(
+                                        text: "${item.productName}-${item.plans}(${item.quantity})",
+                                        fontSize: font14,
+                                      ),
                                     ),
 
                                     Text_Widget(
@@ -901,9 +903,11 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                                 child: Row(
                                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                   children: [
-                                    Text_Widget(
-                                      text: "${item.name}",
-                                      fontSize: font14,
+                                    Expanded(
+                                      child: Text_Widget(
+                                        text: "${item.name}",
+                                        fontSize: font14,
+                                      ),
                                     ),
                                     Text_Widget(
                                       text: "${item.price} AED",
