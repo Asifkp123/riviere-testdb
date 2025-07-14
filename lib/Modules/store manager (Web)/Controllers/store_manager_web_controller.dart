@@ -8133,7 +8133,6 @@ class StoreManagerWebProvider with ChangeNotifier {
           .where("TYPE_NAME", isEqualTo: routeNumber)
           .get();
 
-
       if (routeStock.docs.isNotEmpty) {
         String stockId = routeStock.docs.first.id;
 

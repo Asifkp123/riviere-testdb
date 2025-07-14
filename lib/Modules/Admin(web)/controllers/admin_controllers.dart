@@ -6306,6 +6306,7 @@ class AdminProvider with ChangeNotifier {
   }
 
   Future<void> addRoute(String addedBy) async {
+    String routeNumber = addNewRouteController.text.trim();
     String routeId = 'Route${DateTime
         .now()
         .millisecondsSinceEpoch
@@ -6323,7 +6324,7 @@ class AdminProvider with ChangeNotifier {
     }
     Map<String, dynamic> RouteData = {
       "ROUTE_ID": routeId,
-      "ROUTE_NO": addNewRouteController.text.trim(),
+      "ROUTE_NO": routeNumber,
       "REGION_NAME": _selectedRegionForAddRoute,
       "REGION_ID": regionId,
       "ROUTE_DESCRIPTION": addNewRouteDescriptionController.text.trim(),
@@ -6352,7 +6353,7 @@ class AdminProvider with ChangeNotifier {
       "TYPE": "Route",
       "REGION_NAME": _selectedRegionForAddRoute,
       "REGION_ID": regionId,
-      "TYPE_NAME": addNewRouteController.text.trim(),
+      "TYPE_NAME": routeNumber,
       "TYPE_ID": routeId,
       "FILLED_FIVE_GALLON_BOTTLE_STOCK": 0,
       "EMPTY_FIVE_GALLON_BOTTLE_STOCK": 0,
@@ -6361,7 +6362,7 @@ class AdminProvider with ChangeNotifier {
       "TOTAL_FILLED_STOCK": 0,
     };
 
-    db.collection("STOCKS").doc(routeId).set(stockData);
+   await db.collection("STOCKS").doc(routeId).set(stockData);
     try {
       final QuerySnapshot<Map<String, dynamic>> snapshot =
       await db.collection("PRODUCTS").get();
@@ -6390,8 +6391,9 @@ class AdminProvider with ChangeNotifier {
     } catch (e) {
       print("Error adding products to stock: $e");
     }
-    db.collection("ROUTES").doc(routeId).set(RouteData);
+    await db.collection("ROUTES").doc(routeId).set(RouteData);
     getRouteDetails();
+    clearRouteControllers();
     notifyListeners();
   }
 

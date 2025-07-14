@@ -2721,7 +2721,7 @@ class DriverProvider with ChangeNotifier {
       }
 
       String routeNumber = staffRoute.trim();
-      // print("Using route number: $routeNumber");
+      print("Using route number: $routeNumber");
 
       await stockTransferPendingSubscription?.cancel();
 
@@ -2740,6 +2740,7 @@ class DriverProvider with ChangeNotifier {
       stockTransferPendingSubscription = db
           .collection("STOCK_TRANSFER")
           .where('TRANSFER_STATUS', isEqualTo: "Pending")
+          .where('ROUTE_NUMBER', isEqualTo: routeNumber)
           .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
           .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
           .where('ADDED_BY_TYPE', whereIn: ["Driver", "Store Operator", "Store Manager","Sales Executive"])
@@ -2794,6 +2795,9 @@ class DriverProvider with ChangeNotifier {
           }
         }
 
+
+
+
         print("Filtered documents count: ${filteredDocs.length}");
 
         Map<String, List<StockTransferClass>> groupedByTransferId = {};
@@ -2822,6 +2826,7 @@ class DriverProvider with ChangeNotifier {
 
           dynamic routeNumberData = data['ROUTE_NUMBER'];
           String routeNumberValue;
+
 
           if (routeNumberData is List && routeNumberData.isNotEmpty) {
             routeNumberValue = routeNumberData[0].toString();
@@ -3636,6 +3641,7 @@ class DriverProvider with ChangeNotifier {
           .where('TRANSFER_STATUS', isEqualTo: 'Approved')
           .where('REGION_ID', isEqualTo: staffRegionId)
           .where('ROUTE_NUMBER', isEqualTo: routeNumber)
+          .where('ADDED_BY_TYPE', whereIn:["Store Operator" ,"Store Operator"] )
           .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
           .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
           .where('APPROVED_USER_TYPE', isEqualTo: "Driver")
@@ -3663,6 +3669,8 @@ class DriverProvider with ChangeNotifier {
       filteredDocs.addAll(allApprovedSnapshot.docs);
       filteredDocs.addAll(allApprovedSnapshot2.docs);
 
+      List<QueryDocumentSnapshot> finalFilteredDocs = [];
+
       for (var doc in filteredDocs) {
         Map<String, dynamic>? data = doc.data() as Map<String, dynamic>?;
 
@@ -3674,17 +3682,13 @@ class DriverProvider with ChangeNotifier {
         String transferTo = data['TRANSFER_TO'] ?? '';
         String transferToRouteNumber = data['TRANSFER_TO_ROUTE_NUMBER'] ?? '';
 
-
         bool isMatch = false;
 
         if (docRouteNumber is String) {
-
           if (docRouteNumber == routeNumber) {
-
             isMatch = true;
           }
         } else if (docRouteNumber is List && docRouteNumber.isNotEmpty) {
-          // Array handling - check all elements in the array
           for (var element in docRouteNumber) {
             String elementStr = element.toString();
             if (elementStr == routeNumber) {
@@ -3694,28 +3698,24 @@ class DriverProvider with ChangeNotifier {
           }
         }
 
-
         if (!isMatch && transferToRouteNumber.isNotEmpty) {
           if (transferToRouteNumber == routeNumber) {
-
             isMatch = true;
           }
         }
 
-
         if (transferTo == "Sales Executive") {
-
           isMatch = true;
         }
 
         if (isMatch) {
-          filteredDocs.add(doc);
+          finalFilteredDocs.add(doc);
         }
       }
 
       Map<String, List<StockTransferClass>> groupedByTransferId = {};
 
-      for (var doc in filteredDocs) {
+      for (var doc in finalFilteredDocs) {
         Map<String, dynamic>? data = doc.data() as Map<String, dynamic>?;
 
         if (data == null || !data.containsKey('TRANSFER_ID')) {
@@ -3744,10 +3744,8 @@ class DriverProvider with ChangeNotifier {
         String routeNumberValue;
 
         if (routeNumberData is List && routeNumberData.isNotEmpty) {
-
           routeNumberValue = routeNumberData[0].toString();
         } else if (routeNumberData is String) {
-
           routeNumberValue = routeNumberData;
         } else {
           routeNumberValue = '';

@@ -180,12 +180,14 @@ class StockTransferPendingScreenForDriver extends StatelessWidget {
                                               : (item.transferTo == "Sales Executive"
                                               ? "Transfer To: ${item.executiveName ?? 'Executive'}"
                                               : "Transfer To: Route ${item.transferToRouteNumber ?? ''}"))
+                                              : (item.addedByType == "Store Manager" || item.addedByType == "Store Operator")
+                                              ? "Transfer To: Route ${item.routeNumber ?? ''}"
                                               : (item.transferTo == "Sales Executive"
                                               ? "Transfer To: ${item.executiveName ?? 'Executive'}"
-                                              : "Transfer To: Route ${item.routeNumber ?? ''}"),
+                                              : "Transfer To: Route ${item.transferToRouteNumber ?? ''}"),
                                           fontSize: font15,
                                           fontweight: wt500,
-                                        ),
+                                        )
                                       ],
                                     ),
                                     Text_Widget(
