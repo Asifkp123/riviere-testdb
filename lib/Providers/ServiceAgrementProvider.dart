@@ -40,7 +40,7 @@ class ServiceAgreementProvider with ChangeNotifier {
   String? selectedRoute;
   // int activityPageSize = 6;
 
-  int pendingTaskPageSize = 5;
+  int pendingTaskPageSize = 10;
 
   DocumentSnapshot? pendingTaskLastDocument;
   List<List<DocumentSnapshot>>pendingTaskPages = [];
@@ -300,8 +300,48 @@ class ServiceAgreementProvider with ChangeNotifier {
   String? _selectedDateRange;
 
   void weekClear() {
-    selectedMonth = "Select Month";
+    // selectedMonth = "Select Month";
 
+    notifyListeners();
+  }
+
+
+  List<String> _dateRanges = ["Select Week"];
+  List<String> get dateRangesdd => _dateRanges;
+  void updateWeeksForMonth(String? month) {
+    if (month == null || month == "Select Month") {
+      _dateRanges = ["Select Week"];
+      selectedWeek = "Select Week";
+    } else {
+      // Get the month index and year
+      int monthIndex = _getMonthIndex(month);
+      int year = DateTime.now().year; // Use current year or allow user to select year
+      DateTime firstDayOfMonth = DateTime(year, monthIndex, 1);
+      DateTime lastDayOfMonth = DateTime(year, monthIndex + 1, 0);
+
+      // Initialize date ranges list
+      _dateRanges = ["Select Week"];
+      DateFormat dateFormat = DateFormat("dd-MM-yyyy");
+
+      // Calculate weeks
+      DateTime currentWeekStart = firstDayOfMonth;
+      while (currentWeekStart.isBefore(lastDayOfMonth) || currentWeekStart.isAtSameMomentAs(lastDayOfMonth)) {
+        // Calculate the end of the week (6 days after the start, or last day of the month)
+        DateTime weekEnd = currentWeekStart.add(Duration(days: 6));
+        if (weekEnd.isAfter(lastDayOfMonth)) {
+          weekEnd = lastDayOfMonth;
+        }
+
+        // Format the date range
+        String weekRange = "${dateFormat.format(currentWeekStart)} To ${dateFormat.format(weekEnd)}";
+        _dateRanges.add(weekRange);
+
+        // Move to the next week
+        currentWeekStart = weekEnd.add(Duration(days: 1));
+      }
+
+      selectedWeek = "Select Week"; // Reset week selection when month changes
+    }
     notifyListeners();
   }
 
@@ -501,10 +541,9 @@ class ServiceAgreementProvider with ChangeNotifier {
       // .where("SPECIFIED_ASSIGNED_ID", isEqualTo: userID);
       print("Initial query with SPECIFIED_ASSIGNED_ID: $userID");
 
-      final valueeeee = await query.get();
-      List<QueryDocumentSnapshot> matchedDocsssssss = valueeeee.docs;
-      print("Fetcheddddddddddddd ${matchedDocsssssss.length} documents with applied filters  callType $callType");
-
+      query.get().then((value) {
+        print("Fetched ${value.docs.length} documents with applied filters callType $callType");
+      });
 
       if(fromWhere !="home"){
 
@@ -551,7 +590,7 @@ class ServiceAgreementProvider with ChangeNotifier {
         query = query.where("ROUTE_NUMBER", isEqualTo: selectedPendingTaskRoute.value);
         print("Applied route filter: ${selectedPendingTaskRoute.value}");
       }
-
+      print("pendingTaskPageSize: $pendingTaskPageSize");
       // Get total count of matching documents
       final countQuery = query.count();
       final countSnapshot = await countQuery.get();
@@ -646,6 +685,7 @@ class ServiceAgreementProvider with ChangeNotifier {
             (pendingTaskDocCount / pendingTaskPageSize).ceil()) {
       return;
     }
+    print(pendingTaskPageSize.toString()+"fdddfawa");
     isLoadingFetchpendingTask = true;
     notifyListeners();
 
@@ -759,7 +799,7 @@ class ServiceAgreementProvider with ChangeNotifier {
     filterpendingTaskList.clear();
 
     int startSerialNumber = (pendingTaskCurrentPageIndex-1)  * pendingTaskPageSize + 1;
-
+    print(pendingTaskPageSize.toString()+"pagesize");
     // You can build the list directly from docs here
     for (int i = 0; i < docs.length; i++) {
       var doc = docs[i];
