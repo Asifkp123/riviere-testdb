@@ -487,7 +487,7 @@ class SalesManagerHomeScreen extends StatelessWidget {
                         child: Row(
                           children: [
                             SizedBox(
-                              width: 53,
+                              width: 50,
                               child: Column(
                                 children: [
                                   Image.asset(
@@ -510,7 +510,7 @@ class SalesManagerHomeScreen extends StatelessWidget {
                               width: 10,
                             ),
                             MultiSegmentLinearIndicatorCustom(
-                              width: MediaQuery.of(context).size.width * .56,
+                              width: MediaQuery.of(context).size.width * .53,
                               lineHeight: 22.0,
                               barRadius: const Radius.circular(4.0),
                               animation: true,
