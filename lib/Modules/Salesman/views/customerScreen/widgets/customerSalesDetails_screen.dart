@@ -508,11 +508,13 @@ class CustomerSalesDetailsScreen extends StatelessWidget {
                                               mainAxisAlignment:
                                               MainAxisAlignment.spaceBetween,
                                               children: [
-                                                Text_Widget(
-                                                  text: item.productName,
-                                                  fontSize: font15,
-                                                  fontweight: wt500,
-                                                  color: blue3F9D,
+                                                Expanded(
+                                                  child: Text_Widget(
+                                                    text: item.productName,
+                                                    fontSize: font15,
+                                                    fontweight: wt500,
+                                                    color: blue3F9D,
+                                                  ),
                                                 ),
                                                 const Spacer(),
                                                 Text_Widget(
@@ -837,6 +839,7 @@ class CustomerSalesDetailsScreen extends StatelessWidget {
                                                           groupValue: item.plans,
                                                           onChanged:(String? value){
                                                             value1.setAccessoriesPaymentPlans(item.productName,value!);
+                                                            provider.calculateOrderTotal(context);
                                                           },
                                                         ),
                                                       ),
@@ -853,6 +856,7 @@ class CustomerSalesDetailsScreen extends StatelessWidget {
                                                           groupValue: item.plans,
                                                           onChanged:(String? value){
                                                             value1.setAccessoriesPaymentPlans(item.productName,value!);
+                                                            provider.calculateOrderTotal(context);
                                                           },
                                                         ),
                                                       ),
@@ -1593,9 +1597,11 @@ class CustomerSalesDetailsScreen extends StatelessWidget {
                                   child: Row(
                                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                     children: [
-                                      Text_Widget(
-                                        text: "${item.productName} - Sale (${item.salesCount})",
-                                        fontSize: font14,
+                                      Expanded(
+                                        child: Text_Widget(
+                                          text: "${item.productName} - Sale (${item.salesCount})",
+                                          fontSize: font14,
+                                        ),
                                       ),
                                       Text_Widget(
                                         text: "$totalPrice AED",
@@ -1621,10 +1627,12 @@ class CustomerSalesDetailsScreen extends StatelessWidget {
                                       child: Row(
                                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                         children: [
-                                          Text_Widget(
-                                            text: "${item.productName}-${item.plans}(${item.salesCount})",
-                                            // text: '60 bottle + Cooler Coupon',
-                                            fontSize: font14,
+                                          Expanded(
+                                            child: Text_Widget(
+                                              text: "${item.productName}-${item.plans}(${item.salesCount})",
+                                              // text: '60 bottle + Cooler Coupon',
+                                              fontSize: font14,
+                                            ),
                                           ),
                                           Text_Widget(
                                             text: item.plans == 'Facility'
@@ -1657,10 +1665,12 @@ class CustomerSalesDetailsScreen extends StatelessWidget {
                                         child: Row(
                                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                           children: [
-                                            Text_Widget(
-                                              text: item.couponName,
-                                              fontSize: font13,
-                                              fontweight: FontWeight.w400,
+                                            Expanded(
+                                              child: Text_Widget(
+                                                text: item.couponName,
+                                                fontSize: font13,
+                                                fontweight: FontWeight.w400,
+                                              ),
                                             ),
                                             Text_Widget(
                                               text: '${item.couponPrice} AED',
