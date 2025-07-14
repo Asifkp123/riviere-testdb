@@ -178,7 +178,7 @@ class StockTransferPending_Screen extends StatelessWidget {
                                         fontweight: wt500,
                                       ),
                                       SizedBox(
-                                        width: width*.285,
+                                        width: width*.283,
                                         // color: Colors.red,
 
                                         child: Text(
