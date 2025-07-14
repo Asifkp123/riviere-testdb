@@ -4417,7 +4417,6 @@ loadSalesReport(bool value){
           .orderBy('ADDED_DATE', descending: true)
           .snapshots()
           .listen((QuerySnapshot querySnapshot) {
-
         executiveTransfers.clear();
 
         if (querySnapshot.docs.isNotEmpty) {
