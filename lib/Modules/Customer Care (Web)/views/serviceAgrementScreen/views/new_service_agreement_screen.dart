@@ -539,9 +539,11 @@ class _NewServiceAgreementScreenState extends State<NewServiceAgreementScreen> {
         const SizedBox(height: 5),
         Flexible(
           fit: FlexFit.tight,
-          child: servicePro.isLoadingFetchpendingTask
+          child:
+          servicePro.isLoadingFetchpendingTask
               ? const Center(child: CircularProgressIndicator())
-              : servicePro.pendingTaskList.isEmpty
+              :
+          servicePro.pendingTaskList.isEmpty
               ? const Center(child: Text("No service agreements found"))
               : _buildAgreementsTable(servicePro.pendingTaskList,
               context: context),

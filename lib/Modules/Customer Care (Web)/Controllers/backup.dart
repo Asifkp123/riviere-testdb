@@ -1394,7 +1394,7 @@ class CustomerCareWebProvider with ChangeNotifier {
 
 
   // Add pagination properties for each screen
-  static const int itemsPerPage = 5;
+  static const int itemsPerPage = 10;
 
   // Extra agreements pagination
   int _extraCurrentPage = 1;

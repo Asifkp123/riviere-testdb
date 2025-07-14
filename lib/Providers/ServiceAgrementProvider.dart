@@ -40,7 +40,7 @@ class ServiceAgreementProvider with ChangeNotifier {
   String? selectedRoute;
   // int activityPageSize = 6;
 
-  int pendingTaskPageSize = 5;
+  int pendingTaskPageSize = 10;
 
   DocumentSnapshot? pendingTaskLastDocument;
   List<List<DocumentSnapshot>>pendingTaskPages = [];
@@ -501,10 +501,9 @@ class ServiceAgreementProvider with ChangeNotifier {
       // .where("SPECIFIED_ASSIGNED_ID", isEqualTo: userID);
       print("Initial query with SPECIFIED_ASSIGNED_ID: $userID");
 
-      final valueeeee = await query.get();
-      List<QueryDocumentSnapshot> matchedDocsssssss = valueeeee.docs;
-      print("Fetcheddddddddddddd ${matchedDocsssssss.length} documents with applied filters  callType $callType");
-
+      query.get().then((value) {
+        print("Fetched ${value.docs.length} documents with applied filters callType $callType");
+      });
 
       if(fromWhere !="home"){
 
@@ -551,7 +550,7 @@ class ServiceAgreementProvider with ChangeNotifier {
         query = query.where("ROUTE_NUMBER", isEqualTo: selectedPendingTaskRoute.value);
         print("Applied route filter: ${selectedPendingTaskRoute.value}");
       }
-
+      print("pendingTaskPageSize: $pendingTaskPageSize");
       // Get total count of matching documents
       final countQuery = query.count();
       final countSnapshot = await countQuery.get();
@@ -646,6 +645,7 @@ class ServiceAgreementProvider with ChangeNotifier {
             (pendingTaskDocCount / pendingTaskPageSize).ceil()) {
       return;
     }
+    print(pendingTaskPageSize.toString()+"fdddfawa");
     isLoadingFetchpendingTask = true;
     notifyListeners();
 
@@ -759,7 +759,7 @@ class ServiceAgreementProvider with ChangeNotifier {
     filterpendingTaskList.clear();
 
     int startSerialNumber = (pendingTaskCurrentPageIndex-1)  * pendingTaskPageSize + 1;
-
+    print(pendingTaskPageSize.toString()+"pagesize");
     // You can build the list directly from docs here
     for (int i = 0; i < docs.length; i++) {
       var doc = docs[i];
