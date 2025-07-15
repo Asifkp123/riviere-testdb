@@ -862,7 +862,7 @@ class ActiveCustomersScreen extends StatelessWidget {
                             // sizedBoxHT5,
                             sizedBoxWT15,
                             Text_Widget(
-                              text:categoryProvider.activeCustomers.toString(),
+                              text:categoryProvider.counts['ACTIVE'].toString(),
                               fontSize: width / 98,
                               fontweight: FontWeight.w700,
                               color: blue3F9D,
@@ -891,7 +891,8 @@ class ActiveCustomersScreen extends StatelessWidget {
                             // sizedBoxHT5,
                             sizedBoxWT15,
                             Text_Widget(
-                              text: categoryProvider.onVacationCustomers.toString(),
+                              // text: categoryProvider.onVacationCustomers.toString(),
+                              text:categoryProvider.counts['VACATION'].toString(),
                               fontSize: width / 98,
                               fontweight: FontWeight.w700,
                               color: blue3F9D,
@@ -920,7 +921,9 @@ class ActiveCustomersScreen extends StatelessWidget {
                             // sizedBoxHT5,
                             sizedBoxWT15,
                             Text_Widget(
-                              text: categoryProvider.notActiveCustomers.toString(),
+                              // text: categoryProvider.notActiveCustomers.toString(),
+                              text:categoryProvider.counts['NOT ACTIVE'].toString(),
+
                               fontSize: width / 98,
                               fontweight: FontWeight.w700,
                               color: blue3F9D,
@@ -949,7 +952,9 @@ class ActiveCustomersScreen extends StatelessWidget {
                             // sizedBoxHT5,
                             sizedBoxWT15,
                             Text_Widget(
-                              text: categoryProvider.deactivatedCustomers.toString(),
+                              // text: categoryProvider.deactivatedCustomers.toString(),
+                              text:categoryProvider.counts['DEACTIVATED'].toString(),
+
                               fontSize: width / 98,
                               fontweight: FontWeight.w700,
                               color: blue3F9D,

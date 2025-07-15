@@ -252,6 +252,9 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
     final routeQuery = _customerFormData.routeController.text.trim();
     final emiratesQuery = _customerFormData.emiratesController.text.trim();
     final customerIdQuery  = _customerFormData.customerIdController.text.trim();
+    final floorNumberQuery  = _customerFormData.floorNumberController.text.trim();
+    final serviceDayQuery  = _customerFormData.serviceDayController.text.trim();
+    final roomNumberQuery    = _customerFormData.roomNumberController.text.trim();
 
     if (nameQuery.isEmpty &&
         emailQuery.isEmpty &&
@@ -261,6 +264,9 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
         buildingQuery.isEmpty &&
         emiratesQuery.isEmpty &&
         customerIdQuery.isEmpty &&
+        floorNumberQuery.isEmpty &&
+        serviceDayQuery.isEmpty &&
+        roomNumberQuery.isEmpty &&
         routeQuery.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -279,8 +285,11 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
     if (streetQuery.isNotEmpty) searchCriteria.add('Street: $streetQuery');
     if (buildingQuery.isNotEmpty) searchCriteria.add('Building: $buildingQuery');
     if (routeQuery.isNotEmpty) searchCriteria.add('Route: $routeQuery');
-    if (emiratesQuery.isNotEmpty) searchCriteria.add('Emirates: $routeQuery');
-    if (customerIdQuery.isNotEmpty) searchCriteria.add('Customer ID: $routeQuery');
+    if (emiratesQuery.isNotEmpty) searchCriteria.add('Emirates: $emiratesQuery');
+    if (customerIdQuery.isNotEmpty) searchCriteria.add('Customer ID: $customerIdQuery');
+    if (floorNumberQuery.isNotEmpty) searchCriteria.add(' Floor Number: $floorNumberQuery');
+    if (serviceDayQuery.isNotEmpty) searchCriteria.add(' service day: $serviceDayQuery');
+    if (roomNumberQuery.isNotEmpty) searchCriteria.add(' Room Number: $roomNumberQuery');
 
     try {
       provider.setSearchLoader();
@@ -294,6 +303,9 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
         routeQuery: routeQuery.isNotEmpty ? routeQuery : null,
         emiratesQuery: emiratesQuery.isNotEmpty ? emiratesQuery : null,
         customerIdQuery: customerIdQuery.isNotEmpty ? customerIdQuery : null,
+        floorQuery: floorNumberQuery.isNotEmpty ? floorNumberQuery : null,
+        serviceDayQuery: serviceDayQuery.isNotEmpty ? serviceDayQuery : null,
+            roomQuery: roomNumberQuery.isNotEmpty ? roomNumberQuery : null,
       );
 
       setState(() {
@@ -579,7 +591,7 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
                                 //   width: formWidth,
                                 // ),
 
-                                buildDeliveryDayDropdown(),
+                                buildDeliveryDayDropdown(_customerFormData.serviceDayController),
 
                                 _buildFormField(
                                   controller: _customerFormData.customerIdController,
@@ -1009,10 +1021,8 @@ class CustomerFormData {
   final TextEditingController customerNameController = TextEditingController();
   final TextEditingController emailController = TextEditingController();
   final TextEditingController joinedDateController = TextEditingController();
-  final TextEditingController previousSupplierController =
-      TextEditingController();
-  final TextEditingController previousWeeklyConsumptionController =
-      TextEditingController();
+  final TextEditingController previousSupplierController = TextEditingController();
+  final TextEditingController previousWeeklyConsumptionController = TextEditingController();
 
   // Focus Nodes
   final FocusNode phoneNumberFocus = FocusNode();
@@ -1131,7 +1141,7 @@ class CustomerFormData {
     previousWeeklyConsumptionController.clear();
   }
 }
-Widget buildDeliveryDayDropdown() {
+Widget buildDeliveryDayDropdown(TextEditingController serviceDayController) {
   List<String> defaultDays = [
     'Monday',
     'Tuesday',
@@ -1158,15 +1168,12 @@ Widget buildDeliveryDayDropdown() {
                   color: const Color(0xFF545454),
                 ),
               ),
-
             ],
           ),
         ),
         Container(
           decoration: BoxDecoration(
-            // color: Colors.white,
-            color: Color(0xFFFF4F4F4),
-
+            color: const Color(0xFFFF4F4F4),
             borderRadius: BorderRadius.circular(12),
             boxShadow: [
               BoxShadow(
@@ -1180,8 +1187,9 @@ Widget buildDeliveryDayDropdown() {
           child: Consumer<CustomerCareWebMainProvider>(
             builder: (context, provider, child) {
               // Ensure selectedDay is valid; if not, reset to null
-              if (provider.selectedDeliveryDay != null && !defaultDays.contains(provider.selectedDeliveryDay)) {
-                provider.setDeliveryDayName(defaultDays[0], 0); // Fallback to first day
+              if (provider.selectedDeliveryDay != null &&
+                  !defaultDays.contains(provider.selectedDeliveryDay)) {
+                provider.setDeliveryDayName(null, -1); // Reset to null to show hint
               }
 
               return DropdownButtonHideUnderline(
@@ -1216,7 +1224,7 @@ Widget buildDeliveryDayDropdown() {
                     if (newValue != null) {
                       int index = defaultDays.indexOf(newValue);
                       provider.setDeliveryDayName(newValue, index);
-                      // serviceDayController.text = newValue; // Update serviceDayController
+                      serviceDayController.text = newValue; // Update the controller
                     }
                   },
                 ),

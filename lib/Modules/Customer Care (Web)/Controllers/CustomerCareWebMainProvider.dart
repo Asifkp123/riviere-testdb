@@ -70,6 +70,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     fetchComplaintCategories();
     // fetchTicketImage();
     initRecentSearches();
+    getCustomerStatusCounts();
 
   }
 
@@ -3580,6 +3581,8 @@ bool searchLoader=false;
     String? customerIdQuery,
     String? mainRoadQuery,
   }) async {
+    print(serviceDayQuery);
+    print("serviceDayQuery");
     final combinedQuery = [
       nameQuery, emailQuery, placeQuery, phoneQuery, streetQuery, buildingQuery,
       whatsappQuery, emiratesQuery, routeQuery, floorQuery, roomQuery,
@@ -10180,6 +10183,29 @@ print("fdgdfgdfiouiooi _selectedStatusForFilterActiveCustomer=$_selectedStatusFo
       notifyListeners();
     }
   }
+  Map<String,int> counts={};
+  Future<void> getCustomerStatusCounts() async {
+    try {
+      final statuses = ['ACTIVE', 'VACATION', 'NOT ACTIVE', 'DEACTIVATED'];
+      final futures = statuses.map((status) => FirebaseFirestore.instance
+          .collection('CUSTOMERS')
+          .where('CUSTOMER_STATUS', isEqualTo: status)
+          .get());
+      final results = await Future.wait(futures);
+
+       counts = results.asMap().map((index, snapshot) => MapEntry(statuses[index], snapshot.size));
+      print('Active Customers: ${counts['ACTIVE']}');
+      print('On Vacation Customers: ${counts['VACATION']}');
+      print('Not Active Customers: ${counts['NOT ACTIVE']}');
+      print('Deactivated Customers: ${counts['DEACTIVATED']}');
+    } catch (e) {
+      print('Error fetching counts: $e');
+    }
+    notifyListeners();
+
+  }
+
+
 
   Future<void> _processCustomers(List<DocumentSnapshot> docs, int pageIndex) async {
     print(pageIndex.toString() + "asdasdasdddddd1111111111111");
@@ -13554,16 +13580,21 @@ void assignFixedAccessories(BuildContext context, String region) {
       notifyListeners();
     }
   }
-  String selectedDeliveryDay="Monday";
   TextEditingController customerDeliveryDayNameController =
   TextEditingController();
   // day selection drop down........
-  void setDeliveryDayName(String dayName, int index) {
-    if (!['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Saturday', 'Sunday'].contains(dayName)) {
+  String? _selectedDeliveryDay;
+  String? get selectedDeliveryDay => _selectedDeliveryDay;
+
+  void setDeliveryDayName(String? dayName, int index) {
+    if (dayName != null && !['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Saturday', 'Sunday'].contains(dayName)) {
       debugPrint('Invalid delivery day: $dayName');
+      _selectedDeliveryDay = null; // Reset to null for invalid day
+      customerDeliveryDayNameController.text = ''; // Clear controller
+    } else {
+      _selectedDeliveryDay = dayName;
+      customerDeliveryDayNameController.text = dayName ?? ''; // Use empty string if null
     }
-    selectedDeliveryDay = dayName;
-    customerDeliveryDayNameController.text = dayName;
     notifyListeners();
   }
 
