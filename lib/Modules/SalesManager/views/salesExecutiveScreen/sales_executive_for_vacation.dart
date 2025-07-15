@@ -335,8 +335,9 @@ class _SalesExecutiveForVacationState extends State<SalesExecutiveForVacation> {
                             ),
                           ),
                           sizedBoxHT10,
-                          value1.selectedCategory != "Sales"
-                              ?  Consumer< SalesManagerMainProvider>(
+                          // value1.selectedCategory != "Sales"
+                          //     ?
+                          Consumer< SalesManagerMainProvider>(
                               builder: (context,  managerPro, _) {
                                 return Container(
                                     padding:
@@ -377,25 +378,36 @@ class _SalesExecutiveForVacationState extends State<SalesExecutiveForVacation> {
                                           managerPro.getSalesExecutiveEnquiry(
                                             widget.staffId,
                                             "SAVED",
-                                            widget.staffRegion,
-                                            filterByDate: true,
-                                            filterDate: date,
-                                          );
-                                        } else if (currentCategory == "Follow-Up") {
-                                          managerPro.getSalesExecutiveEnquiry(
-                                            widget.staffId,
-                                            "FOLLOW_UP",
-                                            widget.staffRegion,
+                                            widget.staffRegionId,
                                             filterByDate: true,
                                             filterDate: date,
                                           );
                                         }
-                                      },
+                                        else if (currentCategory == "Follow-Up") {
+                                          managerPro.getSalesExecutiveEnquiry(
+                                            widget.staffId,
+                                            "FOLLOW_UP",
+                                            widget.staffRegionId,
+                                            filterByDate: true,
+                                            filterDate: date,
+                                          );
+                                        }
+                                        else{
+                                          managerPro.getSalesExecutiveEnquiry(
+                                            widget.staffId,
+                                            "SALE",
+                                            widget.staffRegionId,
+                                            filterByDate: true,
+                                            filterDate: date,
+                                          );
+
+                                        }
+                                      }
                                     )
                                 );
                               }
-                          )
-                              : SizedBox.shrink(),
+                          ),
+                              // : SizedBox.shrink(),
                           sizedBoxHT10,
                           Container(
                             padding: EdgeInsets.symmetric(horizontal: 10, vertical: 18),
@@ -479,15 +491,19 @@ class _SalesExecutiveForVacationState extends State<SalesExecutiveForVacation> {
                           //   Follow_UpCount: 4,
                           //   SalesCount: 5,
                           // ),
-                          CustomTabbarForSalesExecutiveEnquiries(
-                            onCategorySelected: (category) {
-                              value1.onCategorySelected(category);
-                            },
+                          Consumer< SalesManagerMainProvider>(
+                              builder: (context45,  sale, _) {
+                              return CustomTabbarForSalesExecutiveEnquiries(
+                                onCategorySelected: (category) {
+                                  value1.onCategorySelected(category);
+                                },
 
-                            EnquiriesCount:sale.enquiriesCount,
-                            followUpCount: sale.followUpCount,
-                            SalesCount: sale.salesCount,
-                            staffId: widget.staffId,staffRegion: widget.staffRegion,
+                                EnquiriesCount:sale.enquiriesCount,
+                                followUpCount: sale.enquiriesCount,
+                                SalesCount: sale.enquiriesCount,
+                                staffId: widget.staffId,staffRegion: widget.staffRegionId,
+                              );
+                            }
                           ),
                           sizedBoxHT10,
                           Consumer<SalesManagerMainProvider>(

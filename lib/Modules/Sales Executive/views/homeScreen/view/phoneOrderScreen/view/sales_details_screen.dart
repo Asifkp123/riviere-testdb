@@ -803,7 +803,7 @@ class SalesDetailsScreen extends StatelessWidget {
 
                   Consumer<SalesManProvider>(
                     builder: (context56, salesmanPro, child) {
-                      print(customerData.isCreditCustomer+"fddddddddddd");
+
                       return
                         // customerData.classification!="Corporate Customer"?
                         customerData.isCreditCustomer!="YES"?
@@ -1556,7 +1556,7 @@ class SalesDetailsScreen extends StatelessWidget {
            if(salesManProvider.selectedPaymentTypes.isNotEmpty||customerData.isCreditCustomer=="YES"){
     // if(salesManProvider.selectedSalePaymentType.isNotEmpty||salesManProvider.isCancelAgreement=="YES"){
          bool isStockSufficient = await salesManProvider.checkStockAndShowAlert(context);
-
+         agreementPro.isGeneratePdf=false;
               if (!isStockSufficient) {
       showStockWarningDialog(
         context: context,
@@ -1586,9 +1586,9 @@ class SalesDetailsScreen extends StatelessWidget {
           Future.delayed(const Duration(seconds:3), () {
             back(context);
             callNextReplacement(InvoiceScreenForSalesMan(customerData: customerData, billId:key, totalAmount: salesManProvider.salesDetailsGrandTotal,userPhone:addedByPhone, fromWhere: fromWhere, userDesignation: userDesignation,), context);
+            // salesManProvider.decrementInStocks(staffRouteId!.first,customerData.regionId,customerData.route);
           });
 
-          salesManProvider.decrementInStocks(staffRouteId!.first,customerData.regionId,customerData.route);
         },
       );
 
@@ -1621,7 +1621,7 @@ class SalesDetailsScreen extends StatelessWidget {
         back(context);
         callNextReplacement(InvoiceScreenForSalesMan(customerData: customerData, billId:key, totalAmount: salesManProvider.salesDetailsGrandTotal,userPhone:addedByPhone, fromWhere: fromWhere, userDesignation: userDesignation,), context);
       });
-      salesManProvider.decrementInStocks(staffRouteId!.first,customerData.regionId,customerData.route);
+      // salesManProvider.decrementInStocks(staffRouteId!.first,customerData.regionId,customerData.route);
     }
                                 }else{
                                   salesExPro.showSnackbar(context, "Please select payment type");

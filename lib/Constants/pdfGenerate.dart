@@ -227,6 +227,202 @@ class InvoicePDFGenerator {
     salesExecutiveProvider.downloadLoaderOff();
     return pdf.save();
   }
+  static pw.Widget buildPage({
+    required pw.Font font,
+    required pw.Font fontBold,
+    required pw.Font fontMedium,
+    required Uint8List logoImage,
+    required String customerName,
+    required String buildingName,
+    required String buildingNumber,
+    required String floorNumber,
+    required String roomNumber,
+    required String address,
+    required String phone,
+    required String email,
+    required String refNo,
+    required String date,
+    required String salesExecutive,
+    required String serviceDay,
+    required String paymentType,
+    required List<Map<String, dynamic>> items,
+    required double totalAmount,
+    required String route,
+    required String billid,
+    required String region,
+  }) {
+    // ---- everything below is already sync ----
+    final outputDateTimeInvoiceFormat = DateFormat('yyyy-MM-dd HH:mm:ss');
+
+    return pw.Container(
+      padding: const pw.EdgeInsets.all(20),
+      child: pw.Column(
+        crossAxisAlignment: pw.CrossAxisAlignment.start,
+        children: [
+          pw.Row(
+            crossAxisAlignment: pw.CrossAxisAlignment.start,
+            mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+            children: [
+              pw.Column(
+                crossAxisAlignment: pw.CrossAxisAlignment.start,
+                children: [
+                  pw.Text(
+                    'Tax Invoice',
+                    style: pw.TextStyle(
+                      fontSize: 14,
+                      font: fontBold,
+                      color: PdfColors.black,
+                    ),
+                  ),
+                  pw.SizedBox(height: 3),
+                  pw.Text(
+                    'TRN: ${route}_$billid',
+                    style: pw.TextStyle(
+                      fontSize: 11,
+                      font: font,
+                      color: PdfColors.black,
+                    ),
+                  ),
+                ],
+              ),
+              pw.Column(
+                crossAxisAlignment: pw.CrossAxisAlignment.end,
+                children: [
+                  pw.Image(pw.MemoryImage(logoImage), width: 50),
+                  pw.SizedBox(height: 2),
+                  pw.Text(
+                    'Riviere-Mineral-Water',
+                    style: pw.TextStyle(font: font, fontSize: 8, color: PdfColors.black),
+                  ),
+                  pw.Text(
+                    'Desalination & Filling Factory',
+                    style: pw.TextStyle(font: font, fontSize: 8, color: PdfColors.black),
+                  ),
+                  pw.Text(
+                    'Toll Free 800 50005',
+                    style: pw.TextStyle(font: font, fontSize: 8, color: PdfColors.black),
+                  ),
+                  pw.Text(
+                    'E-mail: info@rivierewater.com',
+                    style: pw.TextStyle(font: font, fontSize: 8, color: PdfColors.black),
+                  ),
+                ],
+              ),
+            ],
+          ),
+          pw.SizedBox(height: 10),
+          pw.Divider(color: PdfColors.grey),
+          pw.SizedBox(height: 5),
+
+          // Customer Details
+          pw.Column(
+            crossAxisAlignment: pw.CrossAxisAlignment.start,
+            children: [
+              pw.Text(customerName, style: pw.TextStyle(font: fontBold, fontSize: 10)),
+              pw.Text(address, style: pw.TextStyle(font: fontMedium, fontSize: 8)),
+              pw.Text(phone, style: pw.TextStyle(font: fontMedium, fontSize: 8)),
+            ],
+          ),
+          pw.SizedBox(height: 10),
+
+          // Invoice Details
+          pw.Column(
+            crossAxisAlignment: pw.CrossAxisAlignment.start,
+            children: [
+              pw.Text('Invoice No: ${route}_$billid',
+                  style: pw.TextStyle(font: fontBold, fontSize: 8)),
+              pw.Text('Payment Mode: $paymentType',
+                  style: pw.TextStyle(font: fontBold, fontSize: 8)),
+              pw.Text('Date & Time: ${outputDateTimeInvoiceFormat.format(DateTime.now())}',
+                  style: pw.TextStyle(font: fontBold, fontSize: 8)),
+            ],
+          ),
+          pw.SizedBox(height: 20),
+
+          // Items Table
+          pw.Table(
+            border: const pw.TableBorder(
+              top: pw.BorderSide(color: PdfColors.grey, width: 1),
+              bottom: pw.BorderSide(color: PdfColors.grey, width: 1),
+              left: pw.BorderSide(color: PdfColors.grey, width: 1),
+              right: pw.BorderSide(color: PdfColors.grey, width: 1),
+              horizontalInside: pw.BorderSide(color: PdfColors.grey, width: 1),
+              verticalInside: pw.BorderSide.none,
+            ),
+            children: [
+              pw.TableRow(
+                decoration: const pw.BoxDecoration(color: PdfColors.white),
+                children: [
+                  pw.Padding(
+                    padding: const pw.EdgeInsets.all(5),
+                    child: pw.Text('ITEM', style: pw.TextStyle(font: fontBold, fontSize: 8)),
+                  ),
+                  pw.Padding(
+                    padding: const pw.EdgeInsets.all(5),
+                    child: pw.Text('RATE', style: pw.TextStyle(font: fontBold, fontSize: 8)),
+                  ),
+                  pw.Padding(
+                    padding: const pw.EdgeInsets.all(5),
+                    child: pw.Text('QTY', style: pw.TextStyle(font: fontBold, fontSize: 8)),
+                  ),
+                  pw.Padding(
+                    padding: const pw.EdgeInsets.all(5),
+                    child: pw.Text('AMOUNT', style: pw.TextStyle(font: fontBold, fontSize: 8)),
+                  ),
+                ],
+              ),
+              ...items.map((item) => pw.TableRow(
+                children: [
+                  pw.Padding(
+                    padding: const pw.EdgeInsets.all(5),
+                    child: pw.Text(item['name'], style: pw.TextStyle(font: font, fontSize: 7)),
+                  ),
+                  pw.Padding(
+                    padding: const pw.EdgeInsets.all(5),
+                    child: pw.Text('${item['rate']} AED',
+                        style: pw.TextStyle(font: font, fontSize: 7)),
+                  ),
+                  pw.Padding(
+                    padding: const pw.EdgeInsets.all(5),
+                    child: pw.Text('${item['quantity']}',
+                        style: pw.TextStyle(font: font, fontSize: 7)),
+                  ),
+                  pw.Padding(
+                    padding: const pw.EdgeInsets.all(5),
+                    child: pw.Text('${item['amount']} AED',
+                        style: pw.TextStyle(font: fontBold, fontSize: 7)),
+                  ),
+                ],
+              )),
+              pw.TableRow(
+                children: [
+                  pw.SizedBox(),
+                  pw.SizedBox(),
+                  pw.Padding(
+                    padding: const pw.EdgeInsets.all(5),
+                    child: pw.Text('Total Amount:',
+                        style: pw.TextStyle(font: fontBold, fontSize: 8)),
+                  ),
+                  pw.Padding(
+                    padding: const pw.EdgeInsets.all(5),
+                    child: pw.Text('${totalAmount.toStringAsFixed(2)} AED',
+                        style: pw.TextStyle(font: fontBold, fontSize: 8)),
+                  ),
+                ],
+              ),
+            ],
+          ),
+          pw.Spacer(),
+          pw.Center(
+            child: pw.Text('Thank You!', style: pw.TextStyle(font: font, fontSize: 8)),
+          ),
+        ],
+      ),
+    );
+  }
+
+
+
 }
 
 class AgreementPDFGenerator {
@@ -556,4 +752,57 @@ class AgreementPDFGenerator {
       child: pw.Text(text, style: pw.TextStyle(font: font, fontSize: fontSize)),
     );
   }
+  static pw.Widget buildPage({
+    required pw.Font font,
+    required pw.Font fontBold,
+    required pw.Font fontMedium,
+    required Uint8List logoImage,
+    required String customerName,
+    required String buildingName,
+    required String buildingNumber,
+    required String floorNumber,
+    required String roomNumber,
+    required String address,
+    required String phone,
+    required String email,
+    required String refNo,
+    required String date,
+    required String salesExecutive,
+    required String serviceDay,
+    required String paymentType,
+    required List<Map<String, dynamic>> items,
+    required double totalAmount,
+    required String route,
+    required String billid,
+    required String region,
+    required BuildContext context,})  {
+
+
+    return _buildFirstPage( font: font,
+      fontBold: fontBold,
+      fontMedium: fontMedium,
+      logoImage: logoImage,
+      customerName: customerName,
+      buildingName: buildingName,
+      buildingNumber: buildingNumber,
+      floorNumber: floorNumber,
+      roomNumber: roomNumber,
+      phone: phone,
+      refNo: refNo,
+      region: region,
+      route: route,
+      items: items,
+      totalAmount: totalAmount,
+      date: date,
+      serviceDay: serviceDay,);
+  }
+
+
+
+
+
 }
+
+
+
+

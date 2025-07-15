@@ -61,8 +61,8 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen>
   @override
   Widget build(BuildContext context) {
     final defaultPinTheme = PinTheme(
-      width: 43,
-      height: 43,
+      width: 45,
+      height: 45,
       textStyle:
           TextStyle(fontSize: font16, color: black0000, fontWeight: wt400),
       decoration: BoxDecoration(

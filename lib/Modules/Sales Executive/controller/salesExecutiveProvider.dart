@@ -1071,6 +1071,11 @@ if(addedType=="Continue"){
     enquiryMap["CUSTOMER_EXISTING_CUSTOMER"] = isExistingCustomer?"YES":"NO";
     enquiryMap["CREDIT_CUSTOMER"] = isCreditCustomer?"YES":"NO";
     enquiryMap["SAME_AS_MOBILE"]=isSameAsMobile;
+    enquiryMap['SEARCHABLE_FIELD']= [
+      enquiryCustomerNameCt.text.toLowerCase(),
+      phoneNumbers.first,
+      customerId,
+    ];
     if(isSameAsMobile){
       enquiryMap["WHATSAPP_NUMBER"] = phoneNumbers.first;
     }else{
@@ -1223,6 +1228,11 @@ if(addedType=="Continue"){
       customerMap["FOLLOW_UP_DATE_MILLIS"] = enquiryFollowUpDate.millisecondsSinceEpoch;
       customerMap["CUSTOMER_CATEGORY"]=selectedCustomerCategory;
       customerMap["RECENTLY_ADDED"]="YES";
+      customerMap['SEARCHABLE_FIELD']= [
+        enquiryCustomerNameCt.text.toLowerCase(),
+        phoneNumbers.first,
+        customerId,
+      ];
       await db.collection("CUSTOMERS").doc(customerId).set(customerMap,SetOptions(merge: true));
       print('customerId is snackbar  '+customerId);
       // await db.collection("CUSTOMERS").doc(customerId).set(customerMap,SetOptions(merge: true));
@@ -1390,6 +1400,11 @@ if(fromWhere == "NEW"){
           .map((controller) => controller.text.trim()).toList();
       customerMap["CUSTOMER_PHONE"]=phoneNumbers.first;
       customerMap["CUSTOMER_PHONE_NUMBERS"]=phoneNumbers;
+      customerMap['SEARCHABLE_FIELD']= [
+        enquiryCustomerNameCt.text.toLowerCase(),
+        phoneNumbers.first,
+        customerId,
+      ];
       customerMap["EMAIL_ID"] = enquiryCustomerEmailCt.text;
       customerMap["BACHELOR"] = isBachelor?"YES":"NO";
       customerMap["EXISTING_CUSTOMER"] = isExistingCustomer?"YES":"NO";
@@ -3101,8 +3116,10 @@ homeListLoaderOn(){
 
 
     if (querySnapshot.docs.isNotEmpty) {
+      searchController.clear();
       filterEnquiriesList.clear();
       enquiriesList.clear();
+      enquiryStatusCount=0;
       for (var element in querySnapshot.docs) {
         Map<String, dynamic> map = element.data() as Map<String, dynamic>;
         DateTime enquiryDate=DateTime.now();
@@ -3152,8 +3169,8 @@ homeListLoaderOn(){
           map["MAIN_ROAD"]??"",
           map["ADDED_BY_NAME"]??"",
           "",
-          map["LATITUDE"]??"",
-          map["LONGITUDE"]??"", map["ADDED_ADMIN_TYPE"] ??"",map["REGION"]??"",
+          map["LATITUDE"]??0,
+          map["LONGITUDE"]??0, map["ADDED_ADMIN_TYPE"] ??"",map["REGION"]??"",
           map["LAND_MARK"]??"", map["ADDED_BY_NAME"]??"",map["REMARKS"]??"",map["SECTION"]??"",
         ));
       }
@@ -3170,6 +3187,7 @@ homeListLoaderOn(){
       filterEnquiriesList.clear();
       enquiriesList.clear();
       homeListLoaderOff();
+      notifyListeners();
     }
   }
 
@@ -3303,9 +3321,10 @@ homeListLoaderOn(){
   }
 
   updateNotRequiredFollowup(CustomerDetailsModel enquiryData) async {
+    // filterEnquiriesList.removeWhere((element)=>element.enquiryId==enquiryData.enquiryId);
     filterEnquiriesList.removeWhere((element)=>element.enquiryId==enquiryData.enquiryId);
-    enquiriesList.removeWhere((element)=>element.enquiryId==enquiryData.enquiryId);
     followedUpEnquiriesList.removeWhere((element)=>element.enquiryId==enquiryData.enquiryId);
+    print("ssssssssssssssssssss :${enquiryData.enquiryId} ");
     db.collection("ENQUIRIES").doc(enquiryData.enquiryId).set({"ENQUIRY_STATUS":"NOT_REQUIRED","NOT_REQUIRED_DATE":DateTime.now(),"NOT_REQUIRED_DATE_MILLI":DateTime.now().millisecondsSinceEpoch,},SetOptions(merge: true));
     // db.collection("CUSTOMERS").doc(enquiryData.customerId).set({"ENQUIRY_STATUS":"NOT_REQUIRED","NOT_REQUIRED_DATE":DateTime.now(),"NOT_REQUIRED_DATE_MILLI":DateTime.now().millisecondsSinceEpoch,},SetOptions(merge: true));
     notifyListeners();

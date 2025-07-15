@@ -126,7 +126,7 @@ class OrderCancellationConfirmation extends StatelessWidget {
                       }else if(fromWhere=="SALES_EXECUTIVE"||(userDesignation=="Sales Executive"&&fromWhere=="PHONE_ORDER")){
                         pushAndRemoveUntil(BottomNavigation(userId: userId!, userName: userName!, userPhone: phoneNumber!, region: region!, regionId: regionId!,), context);
                       } else{
-                        final categoryProvider = Provider.of<SalesmenHomescreenProvider>(context);
+                        final categoryProvider = Provider.of<SalesmenHomescreenProvider>(context, listen: false);
                         categoryProvider.selectCategory("Pending");
                         pushAndRemoveUntil(NavBarScreenForSaleMan(userId: userId!, userName: userName!, userPhone: phoneNumber!, region:region!, regionId: regionId!, route: route!,
                           userDesignation: jobRole!, routeId: routeId!.first,), context);

@@ -3146,7 +3146,7 @@ class StoreManagerWebProvider with ChangeNotifier {
       inventoryProducts.clear();
       quantityControllers.clear();
 
-      var productData = await db.collection("PRODUCTS")
+      var productData = await db.collection("PRODUCTS").where("PRODUCT_CATEGORY_NAME", isNotEqualTo: "Five Gallon Filled Damage Bottle")
           .get();
 
       if (productData.docs.isNotEmpty) {
