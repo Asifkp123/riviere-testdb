@@ -277,11 +277,11 @@ class ServiceAgreementProviderForSE with ChangeNotifier {
     _selectedIndexforinvoice = index;
     notifyListeners();
   }
-  bool _isGeneratePdf = false;
+  bool isGeneratePdf = false;
 
-  bool get isGeneratePdf => _isGeneratePdf;
+
   void isLoadingPdf(bool val) {
-    _isGeneratePdf = val;
+    isGeneratePdf = val;
     notifyListeners();
   }
   void toggleForCustomer(int index) {

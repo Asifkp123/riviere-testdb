@@ -1193,109 +1193,100 @@ class InvoiceScreenForSalesMan extends StatelessWidget {
             ),
           ),
         ),
-        bottomNavigationBar: Padding(
-          padding: const EdgeInsets.all(15.0),
-          child: Row(
-            children: [
-              Consumer2<SalesManProvider,ServiceAgreementProviderForSE>(
-                builder: (context32,salesmanPro,agreementPro,child) {
-                  return agreementPro.isGeneratePdf?const Expanded(
-                    child: Padding(
-                      padding: EdgeInsets.all(8.0),
-                      child: SizedBox(
-                        width: 15,
-                        height: 15,
-                        child: Center(child: CircularProgressIndicator(color: blue0DED,)),
-                      ),
+        bottomNavigationBar: SafeArea(
+          child: SizedBox(
+            height: 50,
+            child:Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 15.0,),
+              child: Row(
+                children: [
+                  Consumer2<SalesManProvider, ServiceAgreementProviderForSE>(
+                    builder: (ctx, salesmanPro, agreementPro, _) {
+                      // agreementPro.isGeneratePdf= false;
+                      if (agreementPro.isGeneratePdf) {
+                        return const Expanded(
+                          child: Center(
+                            child: SizedBox(
+                              width: 24,
+                              height: 24,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2.5,
+                                color: blue0DED,
+                              ),
+                            ),
+                          ),
+                        );
+                      }
+
+                      return Expanded(
+                        child: SecondaryButton_Widget(
+                          text: "Share",
+                          onPressed:() {
+                            agreementPro.isLoadingPdf(true);
+                            final combined = salesmanPro.isAgreementGenerated;
+                            if (combined) {
+                              CombinedPdfExport.generateAndShareCombinedPdf(
+                                context: context,
+                                customerData: customerData,
+                                billId: billId,
+                                salesmanPro: salesmanPro,
+                                totalAmount: totalAmount,
+                                userPhone: userPhone,
+                                agreementType: salesmanPro.serviceAgreementType(),
+                              );
+                            } else {
+                              InvoicePdfExport.generateAndSharePdf(
+                                context: context,
+                                customerData: customerData,
+                                billId: "${customerData.route}_$billId",
+                                salesmanPro: Provider.of<SalesManProvider>(context, listen: false),
+                                totalAmount: totalAmount,
+                              );
+                            }
+                          },
+                        ),
+                      );
+                    },
+                  ),
+
+                  sizedBoxWT10,
+                  Expanded(
+                    child: Consumer2<SalesManProvider,DriverProvider>(
+                      builder: (context32,salesmanPro,driverPro,child) {
+                        return PrimaryButton_Widget(
+                          text: "Home",
+                          onPressed: () async {
+                            final prefs = await SharedPreferences.getInstance();
+
+                            String? userId = prefs.getString('userId');
+                            String? userName = prefs.getString('userName');
+                            String? phoneNumber = prefs.getString('phoneNumber');
+                            String? route =  prefs.getString('route');
+                            String? region =   prefs.getString('region');
+                            String? regionId = prefs.getString('regionId');
+                            String? jobRole = prefs.getString('job_role');
+                            List<String>? routeId = prefs.getStringList('routeId');
+
+                            if(fromWhere=="DRIVER"||(userDesignation=="Driver"&&fromWhere=="PHONE_ORDER")){
+                              DateTime day = DateTime.now();
+                              DateTime firstDate = DateTime(day.year, day.month, day.day);
+                              DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                              driverPro.fetchSharedToDriverPendingBuilding(firstDate,endDate,route!,regionId!);
+                              pushAndRemoveUntil(NavBarScreen_Driver(userId: userId!, userName: userName!, userPhone: phoneNumber!, userRouteNumber: route, userRegionId: regionId!, userRegion: region!, userDesignation:jobRole!, userRouteId: routeId!.first,), context);
+                            }else if(fromWhere=="SALES_EXECUTIVE"||(userDesignation=="Sales Executive"&&fromWhere=="PHONE_ORDER")){
+                              pushAndRemoveUntil(BottomNavigation(userId: userId!, userName: userName!, userPhone: phoneNumber!, region: region!, regionId: regionId!,), context);
+                            } else{
+                              pushAndRemoveUntil(NavBarScreenForSaleMan(userId: userId!, userName: userName!, userPhone: phoneNumber!, region:region!,
+                                regionId: regionId!, route: route!, userDesignation: jobRole!, routeId: routeId!.first,), context);
+                            }
+                          },
+                        );
+                      }
                     ),
-                  ):
-                    Expanded(
-                      child: SecondaryButton_Widget(
-                      // text: "Share Tax Invoice",
-                      text: "Share",
-                      onPressed: () async {
-                        agreementPro.isLoadingPdf(true);
-                        // if(agreementPro.selectedIndexforinvoice == 1){
-                        //   InvoicePdfExport.generateAndSharePdf(
-                        //     context: context,
-                        //     customerData: customerData,
-                        //     billId: "${customerData.route}_$billId",
-                        //     salesmanPro: Provider.of<SalesManProvider>(context, listen: false),
-                        //     totalAmount: totalAmount,
-                        //   );
-                        // }
-                        // else{
-                        //   await AgreementPdfExport.generateAndShareAgreementPdf(
-                        //     customerData: customerData,
-                        //     totalAmount: totalAmount,
-                        //     userPhone: userPhone, salesmanPro: Provider.of<SalesManProvider>(context, listen: false), agreementType: salesmanPro.serviceAgreementType(),
-                        //   );
-                        // }
-                                    
-                        if(salesmanPro.isAgreementGenerated){
-                          await CombinedPdfExport.generateAndShareCombinedPdf(
-                            context: context,
-                            customerData: customerData,
-                            billId: billId,
-                            salesmanPro: salesmanPro,
-                            totalAmount: totalAmount,
-                            userPhone: userPhone,
-                            agreementType: salesmanPro.serviceAgreementType(),
-                          );
-                                    
-                        }else{
-                          InvoicePdfExport.generateAndSharePdf(
-                            context: context,
-                            customerData: customerData,
-                            billId: "${customerData.route}_$billId",
-                            salesmanPro: Provider.of<SalesManProvider>(context, listen: false),
-                            totalAmount: totalAmount,
-                          );
-                                    
-                        }
-                                    
-                                    
-                      },
-                                        ),
-                    );
-                }
+                  ),
+                ],
               ),
-              sizedBoxWT10,
-              Expanded(
-                child: Consumer2<SalesManProvider,DriverProvider>(
-                  builder: (context32,salesmanPro,driverPro,child) {
-                    return PrimaryButton_Widget(
-                      text: "Home",
-                      onPressed: () async {
-                        final prefs = await SharedPreferences.getInstance();
-
-                        String? userId = prefs.getString('userId');
-                        String? userName = prefs.getString('userName');
-                        String? phoneNumber = prefs.getString('phoneNumber');
-                        String? route =  prefs.getString('route');
-                        String? region =   prefs.getString('region');
-                        String? regionId = prefs.getString('regionId');
-                        String? jobRole = prefs.getString('job_role');
-                        List<String>? routeId = prefs.getStringList('routeId');
-
-                        if(fromWhere=="DRIVER"||(userDesignation=="Driver"&&fromWhere=="PHONE_ORDER")){
-                          DateTime day = DateTime.now();
-                          DateTime firstDate = DateTime(day.year, day.month, day.day);
-                          DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-                          driverPro.fetchSharedToDriverPendingBuilding(firstDate,endDate,route!,regionId!);
-                          pushAndRemoveUntil(NavBarScreen_Driver(userId: userId!, userName: userName!, userPhone: phoneNumber!, userRouteNumber: route, userRegionId: regionId!, userRegion: region!, userDesignation:jobRole!, userRouteId: routeId!.first,), context);
-                        }else if(fromWhere=="SALES_EXECUTIVE"||(userDesignation=="Sales Executive"&&fromWhere=="PHONE_ORDER")){
-                          pushAndRemoveUntil(BottomNavigation(userId: userId!, userName: userName!, userPhone: phoneNumber!, region: region!, regionId: regionId!,), context);
-                        } else{
-                          pushAndRemoveUntil(NavBarScreenForSaleMan(userId: userId!, userName: userName!, userPhone: phoneNumber!, region:region!,
-                            regionId: regionId!, route: route!, userDesignation: jobRole!, routeId: routeId!.first,), context);
-                        }
-                      },
-                    );
-                  }
-                ),
-              ),
-            ],
+            ),
           ),
         ),
       ),
