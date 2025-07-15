@@ -172,7 +172,7 @@ class InvoiceScreenForSalesMan extends StatelessWidget {
                                           Text(
                                             customerData.customerName,
                                             style: GoogleFonts.inter(
-                                              fontSize: 10,
+                                              fontSize: 10.2,
                                               color: Colors.black,
                                               fontWeight: FontWeight.w700,
                                             ),
@@ -180,7 +180,7 @@ class InvoiceScreenForSalesMan extends StatelessWidget {
                                           Text(
                                             "${customerData.region},${customerData.route},${customerData.buildingName},${customerData.buildingNumber},",
                                             style: GoogleFonts.inter(
-                                              fontSize: 8,
+                                              fontSize: 8.5,
                                               color: Colors.black,
                                               fontWeight: FontWeight.w500,
                                             ),
@@ -189,7 +189,7 @@ class InvoiceScreenForSalesMan extends StatelessWidget {
                                           Text(
                                             customerData.customerPhone,
                                             style: GoogleFonts.inter(
-                                              fontSize: 8,
+                                              fontSize: 8.5,
                                               color: Colors.black,
                                               fontWeight: FontWeight.w500,
                                             ),
@@ -197,7 +197,7 @@ class InvoiceScreenForSalesMan extends StatelessWidget {
                                           Text(
                                             customerData.email,
                                             style: GoogleFonts.inter(
-                                              fontSize: 8,
+                                              fontSize: 8.5,
                                               color: Colors.black,
                                               fontWeight: FontWeight.w500,
                                             ),
@@ -731,7 +731,7 @@ class InvoiceScreenForSalesMan extends StatelessWidget {
                                           Text(
                                             customerData.customerName,
                                             style: GoogleFonts.inter(
-                                              fontSize: 10,
+                                              fontSize: 10.2,
                                               color: Colors.black,
                                               fontWeight: FontWeight.w700,
                                             ),
@@ -739,7 +739,7 @@ class InvoiceScreenForSalesMan extends StatelessWidget {
                                           Text(
                                             "${customerData.region},${customerData.route},${customerData.buildingName},${customerData.buildingNumber},",
                                             style: GoogleFonts.inter(
-                                              fontSize: 8,
+                                              fontSize: 8.5,
                                               color: Colors.black,
                                               fontWeight: FontWeight.w500,
                                             ),
@@ -748,7 +748,7 @@ class InvoiceScreenForSalesMan extends StatelessWidget {
                                           Text(
                                             customerData.customerPhone,
                                             style: GoogleFonts.inter(
-                                              fontSize: 8,
+                                              fontSize: 8.5,
                                               color: Colors.black,
                                               fontWeight: FontWeight.w500,
                                             ),
@@ -756,7 +756,7 @@ class InvoiceScreenForSalesMan extends StatelessWidget {
                                           Text(
                                             customerData.email,
                                             style: GoogleFonts.inter(
-                                              fontSize: 8,
+                                              fontSize: 8.5,
                                               color: Colors.black,
                                               fontWeight: FontWeight.w500,
                                             ),
@@ -764,19 +764,19 @@ class InvoiceScreenForSalesMan extends StatelessWidget {
                                           sizedBoxHT5,
                                             Text(
                                             'Invoice No          : ${customerData.route}_$billId',
-                                            style: const TextStyle(fontWeight: FontWeight.w600,fontSize: 10),
+                                            style: const TextStyle(fontWeight: FontWeight.w500,fontSize: 10),
                                           ),
                                           Consumer<SalesManProvider>(
                                               builder: (context34,salesmanPro,child) {
                                                 return Text(
                                                   'Payment Mode  : ${salesmanPro.selectedPaymentTypes.join(", ")}',
-                                                  style: const TextStyle(fontWeight: FontWeight.w600,fontSize: 10),
+                                                  style: const TextStyle(fontWeight: FontWeight.w500,fontSize: 10),
                                                 );
                                               }
                                           ),
                                            Text(
                                             'Date & Time       : ${outputDateTimeInvoiceFormat.format(DateTime.now())}',
-                                            style: const TextStyle(fontWeight: FontWeight.w600,fontSize: 10),
+                                            style: const TextStyle(fontWeight: FontWeight.w500,fontSize: 10),
                                           ),
                                         ],
                                       );
@@ -1221,7 +1221,7 @@ class InvoiceScreenForSalesMan extends StatelessWidget {
                       return Expanded(
                         child: SecondaryButton_Widget(
                           text: "Share",
-                          onPressed:() {
+                          onPressed:() => runOnce((){
                             agreementPro.isLoadingPdf(true);
                             final combined = salesmanPro.isAgreementGenerated;
                             if (combined) {
@@ -1243,7 +1243,7 @@ class InvoiceScreenForSalesMan extends StatelessWidget {
                                 totalAmount: totalAmount,
                               );
                             }
-                          },
+                          }),
                         ),
                       );
                     },
@@ -1430,7 +1430,7 @@ class ServiceAgreementContainer extends StatelessWidget {
                       Text(
                         customerData.customerName,
                         style: GoogleFonts.inter(
-                          fontSize: 10,
+                          fontSize: 10.2,
                           color: Colors.black,
                           fontWeight: FontWeight.w700,
                         ),
@@ -1438,7 +1438,7 @@ class ServiceAgreementContainer extends StatelessWidget {
                       Text(
                         customerData.customerId,
                         style: GoogleFonts.inter(
-                          fontSize: 8,
+                          fontSize: 8.5,
                           color: Colors.black,
                           fontWeight: FontWeight.w400,
                         ),
@@ -1447,7 +1447,7 @@ class ServiceAgreementContainer extends StatelessWidget {
                       Text(
                         customerData.customerPhone,
                         style: GoogleFonts.inter(
-                          fontSize: 8,
+                          fontSize: 8.5,
                           color: Colors.black,
                           fontWeight: FontWeight.w400,
                         ),
@@ -1455,7 +1455,7 @@ class ServiceAgreementContainer extends StatelessWidget {
                       Text(
                         customerData.email,
                         style: GoogleFonts.inter(
-                          fontSize: 8,
+                          fontSize: 8.5,
                           color: Colors.black,
                           fontWeight: FontWeight.w400,
                         ),
@@ -1474,7 +1474,7 @@ class ServiceAgreementContainer extends StatelessWidget {
                         Text(
                           "Building Name  :",
                           style: GoogleFonts.inter(
-                            fontSize: 8,
+                            fontSize: 8.5,
                             color: Colors.black,
                             fontWeight: FontWeight.w400,
                           ),
@@ -1484,7 +1484,7 @@ class ServiceAgreementContainer extends StatelessWidget {
                           child: Text(
                            customerData.buildingName,
                             style: GoogleFonts.inter(
-                              fontSize: 8,
+                              fontSize: 8.5,
                               color: Colors.black,
                               fontWeight: FontWeight.w400,
                             ),
@@ -1495,7 +1495,7 @@ class ServiceAgreementContainer extends StatelessWidget {
                     Text(
                       "Building Number:${customerData.buildingNumber}",
                       style: GoogleFonts.inter(
-                        fontSize: 8,
+                        fontSize: 8.5,
                         color: Colors.black,
                         fontWeight: FontWeight.w400,
                       ),
@@ -1503,7 +1503,7 @@ class ServiceAgreementContainer extends StatelessWidget {
                     Text(
                       "Floor Number    : ${customerData.floor}",
                       style: GoogleFonts.inter(
-                        fontSize: 8,
+                        fontSize: 8.5,
                         color: Colors.black,
                         fontWeight: FontWeight.w400,
                       ),
@@ -1511,7 +1511,7 @@ class ServiceAgreementContainer extends StatelessWidget {
                     Text(
                       "Room Number   : ${customerData.roomNumber}",
                       style: GoogleFonts.inter(
-                        fontSize: 8,
+                        fontSize: 8.5,
                         color: Colors.black,
                         fontWeight: FontWeight.w400,
                       ),

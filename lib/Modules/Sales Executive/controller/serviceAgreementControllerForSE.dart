@@ -279,7 +279,6 @@ class ServiceAgreementProviderForSE with ChangeNotifier {
   }
   bool isGeneratePdf = false;
 
-
   void isLoadingPdf(bool val) {
     isGeneratePdf = val;
     notifyListeners();
