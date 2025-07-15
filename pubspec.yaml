@@ -97,6 +97,8 @@ dependencies:
   qr_flutter: ^4.0.0
   syncfusion_flutter_datepicker: ^28.2.12
   fluttertoast: ^8.2.4
+  algolia_helper_flutter: ^1.2.1
+  algolia_client_search: ^1.34.1
 
   #image_cropper: ^5.0.1
 

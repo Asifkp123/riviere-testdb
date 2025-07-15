@@ -122,19 +122,7 @@ class PhoneOrderPage_CustomerCareWeb extends StatelessWidget {
                 ),
                 sizedBoxHT20,
 
-                InkWell(
-                  onTap: () async {
-                    DateTime? pickedDate = await showDatePicker(
-                      context: context,
-                      initialDate: DateTime.now(),
-                      firstDate: DateTime.now(),
-                      lastDate: DateTime(2101),
-                    );
-                    if (pickedDate != null) {
-                      value.updateDate(pickedDate);
-                    }
-                  },
-                  child: Container(
+            Container(
                     margin: EdgeInsets.symmetric(horizontal: 25,),
                     width: width,
                     padding: const EdgeInsets.symmetric(horizontal: 25, vertical: 10),
@@ -684,7 +672,7 @@ class PhoneOrderPage_CustomerCareWeb extends StatelessWidget {
                     ],
                     ),
                   ),
-                ),
+
                 sizedBoxHT20,
                 Padding(
                   padding: EdgeInsets.symmetric(horizontal: 25,),
