@@ -803,7 +803,7 @@ class SalesDetailsScreen extends StatelessWidget {
 
                   Consumer<SalesManProvider>(
                     builder: (context56, salesmanPro, child) {
-                      print(customerData.isCreditCustomer+"fddddddddddd");
+
                       return
                         // customerData.classification!="Corporate Customer"?
                         customerData.isCreditCustomer!="YES"?
@@ -1556,7 +1556,7 @@ class SalesDetailsScreen extends StatelessWidget {
            if(salesManProvider.selectedPaymentTypes.isNotEmpty||customerData.isCreditCustomer=="YES"){
     // if(salesManProvider.selectedSalePaymentType.isNotEmpty||salesManProvider.isCancelAgreement=="YES"){
          bool isStockSufficient = await salesManProvider.checkStockAndShowAlert(context);
-
+         agreementPro.isGeneratePdf=false;
               if (!isStockSufficient) {
       showStockWarningDialog(
         context: context,

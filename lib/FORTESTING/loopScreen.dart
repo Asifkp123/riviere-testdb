@@ -344,7 +344,7 @@ class _LoopScreenState extends State<LoopScreen> {
         .where('SALE_DATE', isLessThanOrEqualTo: Timestamp.fromDate(endOfDay)).get().then((value) async {
       if(value.docs.isNotEmpty){
         for(var element in value.docs){
-          print("dddddddddddddddddd");
+
           // customers_test
          await  firestore.collection("CUSTOMERS").doc(element.id).delete();
         }

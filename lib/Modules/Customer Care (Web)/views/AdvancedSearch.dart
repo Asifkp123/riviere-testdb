@@ -249,6 +249,8 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
     final streetQuery = _customerFormData.streetNameController.text.trim();
     final buildingQuery = _customerFormData.buildingNameController.text.trim();
     final routeQuery = _customerFormData.routeController.text.trim();
+    final emiratesQuery = _customerFormData.emiratesController.text.trim();
+    final customerIdQuery  = _customerFormData.customerIdController.text.trim();
 
     if (nameQuery.isEmpty &&
         emailQuery.isEmpty &&
@@ -256,6 +258,8 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
         phoneQuery.isEmpty &&
         streetQuery.isEmpty &&
         buildingQuery.isEmpty &&
+        emiratesQuery.isEmpty &&
+        customerIdQuery.isEmpty &&
         routeQuery.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -274,6 +278,8 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
     if (streetQuery.isNotEmpty) searchCriteria.add('Street: $streetQuery');
     if (buildingQuery.isNotEmpty) searchCriteria.add('Building: $buildingQuery');
     if (routeQuery.isNotEmpty) searchCriteria.add('Route: $routeQuery');
+    if (emiratesQuery.isNotEmpty) searchCriteria.add('Emirates: $routeQuery');
+    if (customerIdQuery.isNotEmpty) searchCriteria.add('Customer ID: $routeQuery');
 
     try {
       provider.setSearchLoader();
@@ -285,6 +291,8 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
         streetQuery: streetQuery.isNotEmpty ? streetQuery : null,
         buildingQuery: buildingQuery.isNotEmpty ? buildingQuery : null,
         routeQuery: routeQuery.isNotEmpty ? routeQuery : null,
+        emiratesQuery: emiratesQuery.isNotEmpty ? emiratesQuery : null,
+        customerIdQuery: customerIdQuery.isNotEmpty ? customerIdQuery : null,
       );
 
       setState(() {
@@ -384,54 +392,54 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
                 sizedBoxHT25,
                 const ContainerWithBackButton(),
                 sizedBoxHT10,
-                Container(
-                  margin: const EdgeInsets.only(top: 5),
-                  padding: const EdgeInsets.all(15),
-                  decoration: BoxDecoration(
-                    color: whiteFFFF,
-                    borderRadius: BorderRadius.circular(14),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.grey.withOpacity(0.5),
-                        spreadRadius: -4,
-                        blurRadius: 5,
-                        offset: const Offset(0, 5),
-                      ),
-                    ],
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text_Widget(
-                        text: "Customer Message",
-                        fontSize: font13,
-                        fontweight: wt600,
-                        color: blue3F9D,
-                      ),
-                      TextField(
-                        keyboardType: TextInputType.text,
-                        controller: _customerMessageController,
-                        focusNode: _customerMessageFocus,
-                        decoration: InputDecoration(
-                          border: const OutlineInputBorder(
-                            borderSide: BorderSide.none,
-                          ),
-                          hintText: "Type here...",
-                          contentPadding: EdgeInsets.zero,
-                          hintStyle: TextStyle(
-                            color: grey9B9B,
-                            fontSize: font12,
-                            fontWeight: wt500,
-                          ),
-                        ),
-                        onSubmitted: (_) {
-                          _customerFormData.phoneNumberFocus.requestFocus();
-                        },
-                      ),
-                    ],
-                  ),
-                ),
-                sizedBoxHT15,
+                // Container(
+                //   margin: const EdgeInsets.only(top: 5),
+                //   padding: const EdgeInsets.all(15),
+                //   decoration: BoxDecoration(
+                //     color: whiteFFFF,
+                //     borderRadius: BorderRadius.circular(14),
+                //     boxShadow: [
+                //       BoxShadow(
+                //         color: Colors.grey.withOpacity(0.5),
+                //         spreadRadius: -4,
+                //         blurRadius: 5,
+                //         offset: const Offset(0, 5),
+                //       ),
+                //     ],
+                //   ),
+                //   child: Column(
+                //     crossAxisAlignment: CrossAxisAlignment.start,
+                //     children: [
+                //       Text_Widget(
+                //         text: "Customer Message",
+                //         fontSize: font13,
+                //         fontweight: wt600,
+                //         color: blue3F9D,
+                //       ),
+                //       TextField(
+                //         keyboardType: TextInputType.text,
+                //         controller: _customerMessageController,
+                //         focusNode: _customerMessageFocus,
+                //         decoration: InputDecoration(
+                //           border: const OutlineInputBorder(
+                //             borderSide: BorderSide.none,
+                //           ),
+                //           hintText: "Type here...",
+                //           contentPadding: EdgeInsets.zero,
+                //           hintStyle: TextStyle(
+                //             color: grey9B9B,
+                //             fontSize: font12,
+                //             fontWeight: wt500,
+                //           ),
+                //         ),
+                //         onSubmitted: (_) {
+                //           _customerFormData.phoneNumberFocus.requestFocus();
+                //         },
+                //       ),
+                //     ],
+                //   ),
+                // ),
+                // sizedBoxHT15,
                 Container(
                   margin: const EdgeInsets.only(top: 5),
                   padding: const EdgeInsets.all(15),
@@ -475,14 +483,25 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
                                   isRequired: true,
                                   width: formWidth,
                                 ),
+                                // _buildFormField(
+                                //   controller: _customerFormData.weeklyConsumptionController,
+                                //   label: "Weekly Consumption",
+                                //   hint: "Enter consumption",
+                                //   focusNode: _customerFormData.weeklyConsumptionFocus,
+                                //   nextFocus: _customerFormData.customerIdFocus,
+                                //   isRequired: true,
+                                //   keyboardType: TextInputType.number,
+                                //   width: formWidth,
+                                // ),
                                 _buildFormField(
-                                  controller: _customerFormData.weeklyConsumptionController,
-                                  label: "Weekly Consumption",
-                                  hint: "Enter consumption",
-                                  focusNode: _customerFormData.weeklyConsumptionFocus,
-                                  nextFocus: _customerFormData.customerIdFocus,
+                                  controller: _customerFormData.emailController,
+                                  label: "Email",
+                                  hint: "Enter email",
+                                  focusNode: _customerFormData.emailFocus,
+                                  nextFocus: _customerFormData.joinedDateFocus,
+                                  keyboardType: TextInputType.emailAddress,
                                   isRequired: true,
-                                  keyboardType: TextInputType.number,
+                                  // width: (formWidth - 10) / 2,
                                   width: formWidth,
                                 ),
                                 _buildFormField(
@@ -588,8 +607,8 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
                                     Expanded(
                                       child: _buildFormField(
                                         controller: _customerFormData.emiratesController,
-                                        label: "Emirates",
-                                        hint: "Select emirates",
+                                        label: "Region",
+                                        hint: "Select Region",
                                         focusNode: _customerFormData.emiratesFocus,
                                         nextFocus: _customerFormData.routeFocus,
                                         isRequired: true,
@@ -673,76 +692,76 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
                                   isRequired: true,
                                   width: formWidth,
                                 ),
-                                Row(
-                                  children: [
-                                    Expanded(
-                                      child: _buildFormField(
-                                        controller: _customerFormData.emailController,
-                                        label: "Email",
-                                        hint: "Enter email",
-                                        focusNode: _customerFormData.emailFocus,
-                                        nextFocus: _customerFormData.joinedDateFocus,
-                                        keyboardType: TextInputType.emailAddress,
-                                        isRequired: true,
-                                        width: (formWidth - 10) / 2,
-                                      ),
-                                    ),
-                                    const SizedBox(width: 10),
-                                    Expanded(
-                                      child: _buildFormField(
-                                        controller: _customerFormData.joinedDateController,
-                                        label: "Joined Date",
-                                        hint: "Select date",
-                                        focusNode: _customerFormData.joinedDateFocus,
-                                        nextFocus: _customerFormData.previousSupplierFocus,
-                                        isRequired: true,
-                                        readOnly: true,
-                                        onTap: () {
-                                          showDatePicker(
-                                            context: context,
-                                            initialDate: DateTime.now(),
-                                            firstDate: DateTime(2000),
-                                            lastDate: DateTime.now(),
-                                          ).then((selectedDate) {
-                                            if (selectedDate != null) {
-                                              _customerFormData.joinedDateController.text =
-                                              "${selectedDate.day}/${selectedDate.month}/${selectedDate.year}";
-                                            }
-                                          });
-                                        },
-                                        suffix: const Icon(Icons.calendar_today, size: 18),
-                                        width: (formWidth - 10) / 2,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                                Row(
-                                  children: [
-                                    Expanded(
-                                      child: _buildFormField(
-                                        controller: _customerFormData.previousSupplierController,
-                                        label: "Previous Supplier",
-                                        hint: "Enter supplier",
-                                        focusNode: _customerFormData.previousSupplierFocus,
-                                        nextFocus: _customerFormData.previousWeeklyConsumptionFocus,
-                                        isRequired: true,
-                                        width: (formWidth - 10) / 2,
-                                      ),
-                                    ),
-                                    const SizedBox(width: 10),
-                                    Expanded(
-                                      child: _buildFormField(
-                                        controller: _customerFormData.previousWeeklyConsumptionController,
-                                        label: "Previous Weekly Consumption",
-                                        hint: "Enter amount",
-                                        focusNode: _customerFormData.previousWeeklyConsumptionFocus,
-                                        keyboardType: TextInputType.number,
-                                        isRequired: true,
-                                        width: (formWidth - 10) / 2,
-                                      ),
-                                    ),
-                                  ],
-                                ),
+                                // Row(
+                                //   children: [
+                                //     Expanded(
+                                //       child: _buildFormField(
+                                //         controller: _customerFormData.emailController,
+                                //         label: "Email",
+                                //         hint: "Enter email",
+                                //         focusNode: _customerFormData.emailFocus,
+                                //         nextFocus: _customerFormData.joinedDateFocus,
+                                //         keyboardType: TextInputType.emailAddress,
+                                //         isRequired: true,
+                                //         width: (formWidth - 10) / 2,
+                                //       ),
+                                //     ),
+                                //     const SizedBox(width: 10),
+                                //     Expanded(
+                                //       child: _buildFormField(
+                                //         controller: _customerFormData.joinedDateController,
+                                //         label: "Joined Date",
+                                //         hint: "Select date",
+                                //         focusNode: _customerFormData.joinedDateFocus,
+                                //         nextFocus: _customerFormData.previousSupplierFocus,
+                                //         isRequired: true,
+                                //         readOnly: true,
+                                //         onTap: () {
+                                //           showDatePicker(
+                                //             context: context,
+                                //             initialDate: DateTime.now(),
+                                //             firstDate: DateTime(2000),
+                                //             lastDate: DateTime.now(),
+                                //           ).then((selectedDate) {
+                                //             if (selectedDate != null) {
+                                //               _customerFormData.joinedDateController.text =
+                                //               "${selectedDate.day}/${selectedDate.month}/${selectedDate.year}";
+                                //             }
+                                //           });
+                                //         },
+                                //         suffix: const Icon(Icons.calendar_today, size: 18),
+                                //         width: (formWidth - 10) / 2,
+                                //       ),
+                                //     ),
+                                //   ],
+                                // ),
+                                // Row(
+                                //   children: [
+                                //     Expanded(
+                                //       child: _buildFormField(
+                                //         controller: _customerFormData.previousSupplierController,
+                                //         label: "Previous Supplier",
+                                //         hint: "Enter supplier",
+                                //         focusNode: _customerFormData.previousSupplierFocus,
+                                //         nextFocus: _customerFormData.previousWeeklyConsumptionFocus,
+                                //         isRequired: true,
+                                //         width: (formWidth - 10) / 2,
+                                //       ),
+                                //     ),
+                                //     const SizedBox(width: 10),
+                                //     Expanded(
+                                //       child: _buildFormField(
+                                //         controller: _customerFormData.previousWeeklyConsumptionController,
+                                //         label: "Previous Weekly Consumption",
+                                //         hint: "Enter amount",
+                                //         focusNode: _customerFormData.previousWeeklyConsumptionFocus,
+                                //         keyboardType: TextInputType.number,
+                                //         isRequired: true,
+                                //         width: (formWidth - 10) / 2,
+                                //       ),
+                                //     ),
+                                //   ],
+                                // ),
                               ],
                             ),
                           ),
@@ -752,43 +771,48 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.start,
                         children: [
-                          InkWell(
-                            onTap: () {
-                              _customerFormData.clearAll();
-                              _customerMessageController.clear();
-                            },
-                            child: Container(
-                              width: width / 2.18,
-                              height: 50,
-                              decoration: BoxDecoration(
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: Colors.black12,
-                                    blurStyle: BlurStyle.outer,
-                                    blurRadius: 5,
+                          Consumer<CustomerCareWebMainProvider>(
+                            builder: (context,careProvider, child) {
+                              return InkWell(
+                                onTap: () {
+                                  _customerFormData.clearAll();
+                                  careProvider . clearSearchResults();
+                                  _customerMessageController.clear();
+                                },
+                                child: Container(
+                                  width: width / 2.18,
+                                  height: 50,
+                                  decoration: BoxDecoration(
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color: Colors.black12,
+                                        blurStyle: BlurStyle.outer,
+                                        blurRadius: 5,
+                                      ),
+                                    ],
+                                    color: whiteFFFF,
+                                    borderRadius: BorderRadius.circular(20),
+                                    border: Border.all(color: greyE9E9),
                                   ),
-                                ],
-                                color: whiteFFFF,
-                                borderRadius: BorderRadius.circular(20),
-                                border: Border.all(color: greyE9E9),
-                              ),
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  const Icon(
-                                    Icons.settings_backup_restore_sharp,
-                                    size: 12,
+                                  child: Row(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      const Icon(
+                                        Icons.settings_backup_restore_sharp,
+                                        size: 12,
+                                      ),
+                                      const SizedBox(width: 8),
+                                      Text_Widget(
+                                        text: "Clear all",
+                                        fontSize: font18,
+                                        fontweight: wt600,
+                                        color: grey5454,
+                                      ),
+                                    ],
                                   ),
-                                  const SizedBox(width: 8),
-                                  Text_Widget(
-                                    text: "Clear all",
-                                    fontSize: font18,
-                                    fontweight: wt600,
-                                    color: grey5454,
-                                  ),
-                                ],
-                              ),
-                            ),
+                                ),
+                              );
+                            }
                           ),
                           sizedBoxWT20,
                           Consumer<CustomerCareWebMainProvider>(
