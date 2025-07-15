@@ -119,6 +119,10 @@ class _OrderCancellationForSalesmanState extends State<OrderCancellationForSales
               builder: (context32,salesmanPro,child) {
                 return PrimaryButton_Widget(text: 'Continue',
                   onPressed: () {
+                    if(salesmanPro.selectedCancelReason.isEmpty&&salesmanPro.unAvailableReason.isEmpty){
+                      showSnackbar(context,"Please select a reason for cancellation");
+                      return;
+                    }
                     showDialog(
                       barrierDismissible:true,
                       context: context,

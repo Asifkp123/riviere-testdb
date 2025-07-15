@@ -3101,8 +3101,10 @@ homeListLoaderOn(){
 
 
     if (querySnapshot.docs.isNotEmpty) {
+      searchController.clear();
       filterEnquiriesList.clear();
       enquiriesList.clear();
+      enquiryStatusCount=0;
       for (var element in querySnapshot.docs) {
         Map<String, dynamic> map = element.data() as Map<String, dynamic>;
         DateTime enquiryDate=DateTime.now();
@@ -3152,8 +3154,8 @@ homeListLoaderOn(){
           map["MAIN_ROAD"]??"",
           map["ADDED_BY_NAME"]??"",
           "",
-          map["LATITUDE"]??"",
-          map["LONGITUDE"]??"", map["ADDED_ADMIN_TYPE"] ??"",map["REGION"]??"",
+          map["LATITUDE"]??0,
+          map["LONGITUDE"]??0, map["ADDED_ADMIN_TYPE"] ??"",map["REGION"]??"",
           map["LAND_MARK"]??"", map["ADDED_BY_NAME"]??"",map["REMARKS"]??"",map["SECTION"]??"",
         ));
       }
@@ -3170,6 +3172,7 @@ homeListLoaderOn(){
       filterEnquiriesList.clear();
       enquiriesList.clear();
       homeListLoaderOff();
+      notifyListeners();
     }
   }
 
@@ -3303,9 +3306,10 @@ homeListLoaderOn(){
   }
 
   updateNotRequiredFollowup(CustomerDetailsModel enquiryData) async {
+    // filterEnquiriesList.removeWhere((element)=>element.enquiryId==enquiryData.enquiryId);
     filterEnquiriesList.removeWhere((element)=>element.enquiryId==enquiryData.enquiryId);
-    enquiriesList.removeWhere((element)=>element.enquiryId==enquiryData.enquiryId);
     followedUpEnquiriesList.removeWhere((element)=>element.enquiryId==enquiryData.enquiryId);
+    print("ssssssssssssssssssss :${enquiryData.enquiryId} ");
     db.collection("ENQUIRIES").doc(enquiryData.enquiryId).set({"ENQUIRY_STATUS":"NOT_REQUIRED","NOT_REQUIRED_DATE":DateTime.now(),"NOT_REQUIRED_DATE_MILLI":DateTime.now().millisecondsSinceEpoch,},SetOptions(merge: true));
     // db.collection("CUSTOMERS").doc(enquiryData.customerId).set({"ENQUIRY_STATUS":"NOT_REQUIRED","NOT_REQUIRED_DATE":DateTime.now(),"NOT_REQUIRED_DATE_MILLI":DateTime.now().millisecondsSinceEpoch,},SetOptions(merge: true));
     notifyListeners();
@@ -4413,11 +4417,10 @@ loadSalesReport(bool value){
           .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
           .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
           .where('TRANSFER_TO', isEqualTo: "Sales Executive")
-          .where('SALES_EXECUTIVE_NAME', isEqualTo: userName)
+          .where('SALES_EXECUTIVE_ID', isEqualTo: userId)
           .orderBy('ADDED_DATE', descending: true)
           .snapshots()
           .listen((QuerySnapshot querySnapshot) {
-
         executiveTransfers.clear();
 
         if (querySnapshot.docs.isNotEmpty) {

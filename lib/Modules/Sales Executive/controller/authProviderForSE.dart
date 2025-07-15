@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math';
 import 'dart:io';
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:http/http.dart' as http;
@@ -418,7 +419,7 @@ userAuthorizedForSE(phoneNumber, context);
         });
         notifyListeners();
       }
-      notifyListeners();
+
     });
 
   }
@@ -696,4 +697,79 @@ userAuthorizedForSE(phoneNumber, context);
     });
 
   }
+
+  /// whatsapp otp
+
+  String apiOtpHashCode = "";
+
+  Future<int> sendWhatsappOtp(String mobileNumber) async {
+    final Dio dio = Dio();
+
+    print("Mobile Number: $mobileNumber");
+
+    const String smsUrl = 'https://otpmaxco-395736832032.us-central1.run.app/whatsapp-otp';
+
+    try {
+      final response = await dio.post(
+        smsUrl,
+        data: {
+          "mobileNumber": mobileNumber,
+          "projectName": "RIVIERE",
+        },
+        options: Options(
+          headers: {
+            "Content-Type": "application/json",
+          },
+        ),
+      );
+      apiOtpHashCode = response.data['hashedOtp'] ?? '';
+      print("OTP Sent Successfully: $apiOtpHashCode");
+
+      return response.statusCode ?? 0;
+    } on DioException catch (e) {
+      print("Failed to send OTP: ${e.response?.data ?? e.message}");
+      return e.response?.statusCode ?? 0;
+    } catch (e) {
+      print("Unexpected error: $e");
+      return 0;
+    }
+  }
+
+  Future<int> verifyWhatsappOtp({
+    required String hashedOtp,
+    required String otp,
+  }) async {
+    final Dio dio = Dio();
+
+    const String smsUrl = 'https://otpmaxco-395736832032.us-central1.run.app/verify-otp';
+
+    try {
+      final response = await dio.post(
+        smsUrl,
+        data: {
+          "hashedOtp": hashedOtp,
+          "otp": otp,
+        },
+        options: Options(
+          headers: {
+            "Content-Type": "application/json",
+          },
+        ),
+      );
+
+      print("OTP Verification Response: ${response.data}");
+
+      return response.statusCode ?? 0;
+    } on DioException catch (e) {
+      print("OTP Verification Failed: ${e.response?.data ?? e.message}");
+      return e.response?.statusCode ?? 0;
+    } catch (e) {
+      print("Unexpected error: $e");
+      return 0;
+    }
+  }
+
+
+
+
 }

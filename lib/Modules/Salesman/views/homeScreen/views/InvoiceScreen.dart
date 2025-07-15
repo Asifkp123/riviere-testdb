@@ -242,7 +242,7 @@ class InvoiceScreenForSalesMan extends StatelessWidget {
                                       SizedBox(
                                         width: double.infinity,
                                         child:Consumer<SalesManProvider>(
-                                            builder: (context, salesManPro, child) {
+                                            builder: (context53, salesManPro, child) {
                                               List<SalesTableItem> tableItems = [];
                                               if (salesManPro.dsrSaleCount > 0) {
                                                 tableItems.add(
@@ -250,8 +250,8 @@ class InvoiceScreenForSalesMan extends StatelessWidget {
                                                     itemName: 'Water',
                                                     saleType: 'Sale',
                                                     price: customerData.customerPrice,
-                                                    quantity: salesManPro.dsrSaleCount+(salesManPro.extraFiveGallonFacilityQty+salesManPro.extraFiveGallonDepositQty),
-                                                    amount: customerData.customerPrice * (salesManPro.dsrSaleCount+(salesManPro.extraFiveGallonFacilityQty+salesManPro.extraFiveGallonDepositQty)),
+                                                    quantity: salesManPro.dsrSaleCount,
+                                                    amount: customerData.customerPrice *salesManPro.dsrSaleCount,
                                                   ),
                                                 );
                                               }
@@ -800,7 +800,7 @@ class InvoiceScreenForSalesMan extends StatelessWidget {
                                       SizedBox(
                                         width: double.infinity,
                                         child:Consumer<SalesManProvider>(
-                                            builder: (context, salesManPro, child) {
+                                            builder: (context45, salesManPro, child) {
                                               List<SalesTableItem> tableItems = [];
                                               if (salesManPro.dsrSaleCount > 0) {
                                                 tableItems.add(
@@ -1211,7 +1211,8 @@ class InvoiceScreenForSalesMan extends StatelessWidget {
                             salesmanPro: Provider.of<SalesManProvider>(context, listen: false),
                             totalAmount: totalAmount,
                           );
-                        }else{
+                        }
+                        else{
                           await AgreementPdfExport.generateAndShareAgreementPdf(
                             customerData: customerData,
                             totalAmount: totalAmount,
@@ -1497,7 +1498,7 @@ class ServiceAgreementContainer extends StatelessWidget {
             SizedBox(
               width: double.infinity,
               child:Consumer<SalesManProvider>(
-                  builder: (context, salesManPro, child) {
+                  builder: (context11, salesManPro, child) {
                     List<SalesTableItem> tableItems = [];
                     if (salesManPro.extraFiveGallonDepositQty != 0) {
                       tableItems.add(

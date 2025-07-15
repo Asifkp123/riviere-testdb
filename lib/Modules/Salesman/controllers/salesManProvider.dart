@@ -484,6 +484,7 @@ notifyListeners();
          .collection("BILLS")
          .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
          .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
+     .where("STATUS", isEqualTo: "COMPLETED")
          .orderBy('ADDED_BY_DATE', descending: true)
          .get();
 
@@ -535,6 +536,55 @@ notifyListeners();
      notifyListeners();
    }
 
+   // Future<BuildingsData> fetchCancelledSaleCustomers(
+   //     DateTime startDate,
+   //     DateTime endDate,
+   //     String routeNumber,
+   //     String section,
+   //     ) async {
+   //   isBuildingLoad = true;
+   //   notifyListeners();
+   //
+   //   // Step 1: Fetch CANCELLED bills
+   //   final querySnapshot = await db
+   //       .collection('BILLS')
+   //       .where("ROUTE_NUMBER", isEqualTo: routeNumber)
+   //       .where("SECTION", isEqualTo: section)
+   //       .where("STATUS", isEqualTo: "CANCELLED")
+   //       .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+   //       .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+   //       .get();
+   //
+   //   List<Map<String, dynamic>> filteredData = [];
+   //
+   //   // Step 2: Filter out CANCELLED bills that have a COMPLETED counterpart
+   //   for (var doc in querySnapshot.docs) {
+   //     final data = doc.data();
+   //     final customerId = data["CUSTOMER_ID"];
+   //
+   //     // Check if COMPLETED bill exists
+   //     final completedQuery = await db
+   //         .collection('BILLS')
+   //         .where("CUSTOMER_ID", isEqualTo: customerId)
+   //         .where("STATUS", isEqualTo: "COMPLETED")
+   //         .where("SECTION", isEqualTo: section)
+   //         .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+   //         .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+   //         .limit(1)
+   //         .get();
+   //
+   //     // If no COMPLETED bill found, add the CANCELLED one
+   //     if (completedQuery.docs.isEmpty) {
+   //       data['id'] = doc.id;
+   //       filteredData.add(data);
+   //     }
+   //   }
+   //
+   //   isBuildingLoad = false;
+   //   notifyListeners();
+   //
+   //   return BuildingsData.fromEnquiries(filteredData, []);
+   // }
    Future<BuildingsData> fetchCancelledSaleCustomers(
        DateTime startDate,
        DateTime endDate,
@@ -545,7 +595,7 @@ notifyListeners();
      notifyListeners();
 
      // Step 1: Fetch CANCELLED bills
-     final querySnapshot = await db
+     final cancelledSnapshot = await db
          .collection('BILLS')
          .where("ROUTE_NUMBER", isEqualTo: routeNumber)
          .where("SECTION", isEqualTo: section)
@@ -554,30 +604,42 @@ notifyListeners();
          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
          .get();
 
-     List<Map<String, dynamic>> filteredData = [];
+     List<Map<String, dynamic>> cancelledData = [];
+     Set<String> customerIds = {};
 
-     // Step 2: Filter out CANCELLED bills that have a COMPLETED counterpart
-     for (var doc in querySnapshot.docs) {
+     for (var doc in cancelledSnapshot.docs) {
        final data = doc.data();
-       final customerId = data["CUSTOMER_ID"];
+       data['id'] = doc.id;
+       cancelledData.add(data);
+       customerIds.add(data["CUSTOMER_ID"]);
+     }
 
-       // Check if COMPLETED bill exists
-       final completedQuery = await db
+     // Step 2: Fetch COMPLETED bills for all customer IDs in batch
+     Set<String> completedCustomerIds = {};
+
+     final customerIdList = customerIds.toList();
+     const batchSize = 10;
+     for (int i = 0; i < customerIdList.length; i += batchSize) {
+       final batch = customerIdList.skip(i).take(batchSize).toList();
+
+       final completedSnapshot = await db
            .collection('BILLS')
-           .where("CUSTOMER_ID", isEqualTo: customerId)
+           .where("CUSTOMER_ID", whereIn: batch)
            .where("STATUS", isEqualTo: "COMPLETED")
            .where("SECTION", isEqualTo: section)
            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
-           .limit(1)
            .get();
 
-       // If no COMPLETED bill found, add the CANCELLED one
-       if (completedQuery.docs.isEmpty) {
-         data['id'] = doc.id;
-         filteredData.add(data);
+       for (var doc in completedSnapshot.docs) {
+         completedCustomerIds.add(doc.data()["CUSTOMER_ID"]);
        }
      }
+
+     // Step 3: Filter CANCELLED bills that don't have a COMPLETED counterpart
+     final filteredData = cancelledData
+         .where((data) => !completedCustomerIds.contains(data["CUSTOMER_ID"]))
+         .toList();
 
      isBuildingLoad = false;
      notifyListeners();
@@ -857,7 +919,11 @@ updateHomeDate(String formattedDate,DateTime dateTime){
      }
 
      // int salesDsr = activeDsr + extraFiveGallonDepositQty + extraFiveGallonFacilityQty - netReturnQty;
-     int salesDsr =   extraFiveGallonDepositQty + extraFiveGallonFacilityQty - netReturnQty;
+
+     /// yasar commented
+     // int salesDsr =   extraFiveGallonDepositQty + extraFiveGallonFacilityQty - netReturnQty;
+     int salesDsr = (dsrSaleCount+extraFiveGallonDepositQty + extraFiveGallonFacilityQty) - netReturnQty;
+
      int returnDsr = activeDsr - netReturnQty;
      // int returnDsr =   netReturnQty;
 
@@ -1583,7 +1649,7 @@ notifySalesShowCount(CustomerDetailsModel customerData){
          ? lostDepositQuantity
          : fiveGallonReturnQuantity - lostDepositQuantity;
 
-     int maxReturnable = activeDsr - netReturnQty;
+     // int maxReturnable = activeDsr - netReturnQty;
      int maxCount = extraFiveGallonDepositQty + extraFiveGallonFacilityQty - netReturnQty;
 
      // Clamp count to valid return range
@@ -1857,7 +1923,9 @@ notifyAgreementPdf(bool value){
        DateTime firstDate = DateTime(day.year, day.month, day.day);
        DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
        updateHomeDate(DateFormat('E,dd MMM').format(day),day);
-
+        String routeIdString = userData["routeId"]?? "";
+        print("route id   : $routeIdString");
+      await decrementInStocks(routeIdString,userData["regionId"]?? "",customerData.route);
        fetchPendingSaleBuildings(firstDate,endDate,userData["route"] ?? "",userData["section"] ?? "",);
        // fetchCancelledForBuilding(firstDate,endDate,userData["route"] ?? "",userData["section"] ?? "",);
        // fetchRequiredBottlesForCompleteBuilding(firstDate,endDate,userData["route"] ?? "",userData["section"] ?? "");
@@ -3273,25 +3341,34 @@ List<InformationModelForSalesman>informationListForSaleMan=[];
      return true;
    }
 
-   Future<void> decrementInStocks(String routeId,String regionId,String routeNumber) async {
-     print("routeNumber 2222  : $routeId");
+   Future<void> decrementInStocks(String routeId, String regionId, String routeNumber) async {
+     print("Route ID: $routeId");
      final now = DateTime.now();
      final startOfToday = DateTime(now.year, now.month, now.day);
      final startOfTomorrow = startOfToday.add(const Duration(days: 1));
-     try {
-       var selectedProducts = petBottlesWithTissueList
-           .where((e) => e.isSelected && e.salesCount > 0).toList();
 
-       print("dsr sales count: $dsrSaleCount");
+     try {
+       // Filter selected products
+       var selectedProducts = petBottlesWithTissueList
+           .where((e) => e.isSelected && e.salesCount > 0)
+           .toList();
+
+       print("DSR Sales Count: $dsrSaleCount");
+
+       // Get route stock document
        var stockSnapshot = await db.collection('STOCKS').doc(routeId).get();
-       int filledStock = stockSnapshot.data()?['TOTAL_FILLED_STOCK'] ?? 0;
-       String  filledFiveGallonId = stockSnapshot.data()?['FILLED_FIVE_GALLON_BOTTLE_ID'] ?? "";
-       String  emptyFiveGallonId = stockSnapshot.data()?['EMPTY_FIVE_GALLON_BOTTLE_ID'] ?? "";
+       final stockData = stockSnapshot.data();
+
+       final int filledGallonStock = stockData!['TOTAL_FILLED_STOCK'] ?? 0;
+       final String filledFiveGallonId = stockData['FILLED_FIVE_GALLON_BOTTLE_ID'] ?? "";
+       final String emptyFiveGallonId = stockData['EMPTY_FIVE_GALLON_BOTTLE_ID'] ?? "";
+
+       // Update FILLED_GALLON stock if DSR sale exists
        if (dsrSaleCount > 0) {
          try {
-           print("dsr sales count in if: $dsrSaleCount");
+           print("Processing filled gallon bottle sales...");
 
-           var fiveGallonQuery = await db
+           var filledBottleQuery = await db
                .collection('BILLS')
                .where('REGION_ID', isEqualTo: regionId)
                .where('ROUTE_NUMBER', isEqualTo: routeNumber)
@@ -3300,41 +3377,37 @@ List<InformationModelForSalesman>informationListForSaleMan=[];
                .aggregate(sum('FILLED_FIVE_GALLON_BOTTLE'))
                .get();
 
-           // Get filled stock from STOCKS/{routeId}
+           int filledSoldCount = filledBottleQuery.getSum('FILLED_FIVE_GALLON_BOTTLE')?.toInt() ?? 0;
+           int updatedFilledStock = filledGallonStock - filledSoldCount;
 
-           // Sum of bottles sold today
-           int filledSoldCount = fiveGallonQuery.getSum('FILLED_FIVE_GALLON_BOTTLE')?.toInt() ?? 0;
-
-           // Update stock
-           int updatedFilledStock = filledStock - filledSoldCount;
-
-           print("Filled stock: $filledStock");
-           print("Sold today: $filledSoldCount");
+           print("Initial filled stock: $filledGallonStock");
+           print("Filled sold today: $filledSoldCount");
            print("Updated filled stock: $updatedFilledStock");
 
-           // Update PRODUCTS subcollection
+           // Update in PRODUCTS subcollection
            await db
                .collection("STOCKS")
                .doc(routeId)
                .collection("PRODUCTS")
                .doc(filledFiveGallonId)
-               .set({
-             "STOCK": updatedFilledStock,
-           }, SetOptions(merge: true));
+               .set({"STOCK": updatedFilledStock}, SetOptions(merge: true));
 
-           // Update filled stock in main STOCKS doc
-           await db.collection("STOCKS").doc(routeId).set({
-             "FILLED_FIVE_GALLON_BOTTLE_STOCK": updatedFilledStock,
-           }, SetOptions(merge: true));
+           // Update in main STOCKS doc
+           await db
+               .collection("STOCKS")
+               .doc(routeId)
+               .set({"FILLED_FIVE_GALLON_BOTTLE_STOCK": updatedFilledStock}, SetOptions(merge: true));
 
          } catch (e) {
            print("Error updating filled bottle stock: $e");
          }
        }
 
+       // Update RETURNED bottles if any
        if (dsrReturnCount > 0) {
          try {
-           // Query total return bottles
+           print("Processing returned bottles...");
+
            var returnQuery = await db
                .collection('BILLS')
                .where('REGION_ID', isEqualTo: regionId)
@@ -3346,54 +3419,50 @@ List<InformationModelForSalesman>informationListForSaleMan=[];
 
            int returnBottleCount = returnQuery.getSum('RETURN_BOTTLES')?.toInt() ?? 0;
 
-           print("Return bottle count: $returnBottleCount");
+           print("Returned bottles today: $returnBottleCount");
 
-           // Update PRODUCTS subcollection
+           // Update in PRODUCTS subcollection
            await db
                .collection("STOCKS")
                .doc(routeId)
                .collection("PRODUCTS")
                .doc(emptyFiveGallonId)
-               .set({
-             "STOCK": returnBottleCount,
-           }, SetOptions(merge: true));
+               .set({"STOCK": returnBottleCount}, SetOptions(merge: true));
 
-           // Update empty stock in main STOCKS doc
-           await db.collection("STOCKS").doc(routeId).set({
-             "EMPTY_FIVE_GALLON_BOTTLE_STOCK": returnBottleCount,
-           }, SetOptions(merge: true));
+           // Update in main STOCKS doc
+           await db
+               .collection("STOCKS")
+               .doc(routeId)
+               .set({"EMPTY_FIVE_GALLON_BOTTLE_STOCK": returnBottleCount}, SetOptions(merge: true));
 
-           notifyListeners(); // Optional: only needed if UI listens
+           notifyListeners(); // Only if UI listens
 
          } catch (e) {
            print("Error updating return bottle stock: $e");
          }
        }
 
+       // Update each selected product
        for (var product in selectedProducts) {
          int totalQuantity = 0;
 
          final querySnapshot = await db
              .collection('BILLS')
              .where('REGION_ID', isEqualTo: regionId)
+             .where('ROUTE_NUMBER', isEqualTo: routeNumber)
              .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
              .where('ADDED_BY_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow))
-             .where('ROUTE_NUMBER', isEqualTo: routeNumber)
              .get();
 
-         // Loop through each bill and sum the quantity of the matching product
          for (var doc in querySnapshot.docs) {
            final productsMap = doc.data()['PRODUCTS'] as Map<String, dynamic>?;
 
            if (productsMap != null) {
              for (var entry in productsMap.entries) {
                final productData = entry.value as Map<String, dynamic>;
-
                if (productData['PRODUCT_ID'] == product.productId) {
                  final quantity = productData['QUANTITY'];
-                 if (quantity is int) {
-                   totalQuantity += quantity;
-                 }
+                 if (quantity is int) totalQuantity += quantity;
                }
              }
            }
@@ -3408,30 +3477,25 @@ List<InformationModelForSalesman>informationListForSaleMan=[];
              .doc(product.productId)
              .get();
 
-         final data = productSnapshot.data();
-         int filledStock = 0;
+         final productData = productSnapshot.data();
+         int currentStock = productData?['TOTAL_STOCK'] ?? 0;
 
-         if (data != null && data['TOTAL_STOCK'] is int) {
-           filledStock = data['TOTAL_STOCK'];
-         }
+         int remainingStock = currentStock - totalQuantity;
 
-         int remainingStock = filledStock - totalQuantity;
-         // Update stock in Firestore
+         // Update product stock
          await db
              .collection("STOCKS")
              .doc(routeId)
              .collection("PRODUCTS")
              .doc(product.productId)
-             .set({
-           "STOCK": remainingStock,
-         }, SetOptions(merge: true));
+             .set({"STOCK": remainingStock}, SetOptions(merge: true));
        }
-
 
      } catch (e) {
        print("Error while decrementing stock: $e");
      }
    }
+
 
 
 

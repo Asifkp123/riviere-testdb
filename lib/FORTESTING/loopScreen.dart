@@ -245,6 +245,7 @@ class _LoopScreenState extends State<LoopScreen> {
         "FLOOR": (i % 2 + 1).toString(),
         "ROOM_NUMBER": "$i" "01",
         "ENQUIRY_STATUS": 'SAVED',
+        "ENQUIRY_DATE": DateTime.now(),
         "ROUTE_ID": 'SAVED',
         "FOLLOWUP_STATUS": 'NOT_VIEWED',
           "RECENTLY_ADDED": 'YES',
@@ -280,10 +281,10 @@ class _LoopScreenState extends State<LoopScreen> {
         '8181', // Pass your current route
         'Dubai', // Pass your current region
         '1739871714485000', // Pass your current region ID
-        'Fasil', // Pass the logged-in user's name
-        '1740480391667', // Pass the logged-in user's ID
-        '9846123123', // Pass the logged-in user's phone
-        'SALESMAN', // Replace with logged-in user's type
+        'testExe', // Pass the logged-in user's name
+        '1750674498325', // Pass the logged-in user's ID
+        '9846142142', // Pass the logged-in user's phone
+        'Sales Executive', // Replace with logged-in user's type
       );
 
       // Success message will be shown by the function itself
@@ -1076,7 +1077,7 @@ Future<void> bulkAddEnquiriesToFirestore(
       final docRef = firestore.collection('ENQUIRIES').doc();
 
       // For customers collection, use the CUSTOMER_ID as the document ID
-      final customerRef = firestore.collection('CUSTOMERS').doc(enquiry['CUSTOMER_ID']);
+      // final customerRef = firestore.collection('CUSTOMERS').doc(enquiry['CUSTOMER_ID']);
 print("2333333333333333 : ${depositQuantity+facilityQuantity}");
   // Add data to the batch
       batch.set(docRef, {
@@ -1086,22 +1087,23 @@ print("2333333333333333 : ${depositQuantity+facilityQuantity}");
         'REGION_ID': currentRegionId,
         'loggedInUserName': loggedInUserName,
         'loggedInUserId': loggedInUserId,
+        'ADDED_BY_ID': loggedInUserId,
         'loggedInUserPhone': loggedInUserPhone,
         'loggedInUserType': loggedInUserType,
         'timestamp': FieldValue.serverTimestamp(), // Add a timestamp
       });
-
-      batch.set(customerRef, {
-        ...updatedEnquiry, // Spread the updated enquiry data
-        'ROUTE_NUMBER': currentRoute,
-        'REGION': currentRegion,
-        'REGION_ID': currentRegionId,
-        'loggedInUserName': loggedInUserName,
-        'loggedInUserId': loggedInUserId,
-        'loggedInUserPhone': loggedInUserPhone,
-        'loggedInUserType': loggedInUserType,
-        'timestamp': FieldValue.serverTimestamp(), // Add a timestamp
-      });
+      //
+      // batch.set(customerRef, {
+      //   ...updatedEnquiry, // Spread the updated enquiry data
+      //   'ROUTE_NUMBER': currentRoute,
+      //   'REGION': currentRegion,
+      //   'REGION_ID': currentRegionId,
+      //   'loggedInUserName': loggedInUserName,
+      //   'loggedInUserId': loggedInUserId,
+      //   'loggedInUserPhone': loggedInUserPhone,
+      //   'loggedInUserType': loggedInUserType,
+      //   'timestamp': FieldValue.serverTimestamp(), // Add a timestamp
+      // });
     }
 
     // Commit the batch
