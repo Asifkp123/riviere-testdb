@@ -1206,6 +1206,9 @@ class DriverProvider with ChangeNotifier {
         if (staffType == 'Sales Executive') {
           loadedData["SALES_EXECUTIVE_NAME"] = selectedExecutive;
           loadedData["TRANSFER_TO_EXECUTIVE_ID"] = _selectedExecutiveDetails?.staffId ?? '';
+        }else{
+          loadedData["TRANSFER_TO_ROUTE_NUMBER"] = selectedRoute;
+          // loadedData["TRANSFER_TO_ROUTE_ID"] = selectedRouteId;
         }
 
 
@@ -1252,6 +1255,9 @@ class DriverProvider with ChangeNotifier {
         if (staffType == 'Sales Executive') {
           unloadedData["SALES_EXECUTIVE_NAME"] = selectedExecutive;
           unloadedData["TRANSFER_TO_EXECUTIVE_ID"] = _selectedExecutiveDetails?.staffId ?? '';
+        }else{
+          unloadedData["TRANSFER_TO_ROUTE_NUMBER"] = selectedRoute;
+          // unloadedData["TRANSFER_TO_ROUTE_ID"] = selectedRouteId;
         }
 
         // Debug: Print unloaded products including Others
@@ -2672,10 +2678,9 @@ class DriverProvider with ChangeNotifier {
 
 
   StreamSubscription<QuerySnapshot>? stockTransferPendingSubscription;
+  StreamSubscription<QuerySnapshot>? stockTransferPendingSubscription2;
 
   Future<void> getStockTransferPending() async {
-    // print("=== getStockTransferPending called ===");
-
     try {
       await stockTransferPendingSubscription?.cancel();
       SharedPreferences prefs = await SharedPreferences.getInstance();
@@ -2721,9 +2726,10 @@ class DriverProvider with ChangeNotifier {
       }
 
       String routeNumber = staffRoute.trim();
-      print("Using route number: $routeNumber");
+      // print("Using route number: $routeNumber");
 
       await stockTransferPendingSubscription?.cancel();
+      await stockTransferPendingSubscription2?.cancel();
 
       loadedOnlyList.clear();
       unloadedOnlyList.clear();
@@ -2740,7 +2746,7 @@ class DriverProvider with ChangeNotifier {
       stockTransferPendingSubscription = db
           .collection("STOCK_TRANSFER")
           .where('TRANSFER_STATUS', isEqualTo: "Pending")
-          .where('ROUTE_NUMBER', isEqualTo: routeNumber)
+          .where('TRANSFER_TO_ROUTE_NUMBER', isEqualTo: routeNumber)
           .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
           .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
           .where('ADDED_BY_TYPE', whereIn: ["Driver", "Store Operator", "Store Manager","Sales Executive"])
@@ -2748,7 +2754,6 @@ class DriverProvider with ChangeNotifier {
           .orderBy('ADDED_DATE', descending: true)
           .snapshots()
           .listen((QuerySnapshot allPendingSnapshot) {
-
         loadedOnlyList.clear();
         unloadedOnlyList.clear();
         loadedAndUnloadedList.clear();
@@ -2760,46 +2765,15 @@ class DriverProvider with ChangeNotifier {
 
           if (data == null) continue;
 
-          dynamic docRouteNumber = data['ROUTE_NUMBER'];
           String transferTo = data['TRANSFER_TO'] ?? '';
-          String transferType = data['TRANSFER_TYPE'] ?? '';
-          String addedByType = data['ADDED_BY_TYPE'] ?? '';
+          String transferToRouteNumber = data['TRANSFER_TO_ROUTE_NUMBER'] ?? '';
 
-          print("Processing doc - Route: $docRouteNumber, TransferTo: $transferTo, AddedBy: $addedByType");
-
-          bool isMatch = false;
-          if (addedByType == "Driver") {
-            isMatch = true;
-          } else if (addedByType == "Sales Executive") {
-            String transferToRouteNumber = data['TRANSFER_TO_ROUTE_NUMBER'] ?? '';
-            if (transferToRouteNumber == routeNumber) {
-              isMatch = true;
-            }
-          } else if (addedByType == "Store Operator" || addedByType == "Store Manager") {
-            if (docRouteNumber is String && docRouteNumber == routeNumber) {
-              isMatch = true;
-            } else if (docRouteNumber is List && docRouteNumber.contains(routeNumber)) {
-              isMatch = true;
-            }
-          } else {
-            if (docRouteNumber is String && docRouteNumber == routeNumber) {
-              isMatch = true;
-            } else if (docRouteNumber is List && docRouteNumber.contains(routeNumber)) {
-              isMatch = true;
-            }
-          }
-
-          if ((transferTo == "Sales Executive" || transferTo == "Route") && isMatch) {
+          if ((transferTo == "Sales Executive" || transferTo == "Route") &&
+              transferToRouteNumber == routeNumber) {
             filteredDocs.add(doc);
             print("Document matched and added to filtered list");
           }
         }
-
-
-
-
-        print("Filtered documents count: ${filteredDocs.length}");
-
         Map<String, List<StockTransferClass>> groupedByTransferId = {};
 
         for (var doc in filteredDocs) {
@@ -2826,7 +2800,6 @@ class DriverProvider with ChangeNotifier {
 
           dynamic routeNumberData = data['ROUTE_NUMBER'];
           String routeNumberValue;
-
 
           if (routeNumberData is List && routeNumberData.isNotEmpty) {
             routeNumberValue = routeNumberData[0].toString();
@@ -2891,32 +2864,122 @@ class DriverProvider with ChangeNotifier {
         filteredUnloadedOnlyList = List.from(unloadedOnlyList);
         filteredLoadedAndUnloadedList = List.from(loadedAndUnloadedList);
 
-        // print("Final counts:");
-        // print("Loaded only list: ${loadedOnlyList.length}");
-        // print("Unloaded only list: ${unloadedOnlyList.length}");
-        // print("Loaded and unloaded list: ${loadedAndUnloadedList.length}");
-
         notifyListeners();
       });
 
-      // Second database query for Sales Executive transfers
       db.collection("STOCK_TRANSFER")
           .where('TRANSFER_STATUS', isEqualTo: "Pending")
           .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
           .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
           .where('REGION_ID', isEqualTo: staffRegionId)
-          .where('TRANSFER_TO', isEqualTo: "Sales Executive")
+          .where('TRANSFER_TO', whereIn:["Route","Sales Executive"] )
           .where('ADDED_BY', isEqualTo: userId)
           .orderBy('ADDED_DATE', descending: true)
           .snapshots()
           .listen((QuerySnapshot salesExecutiveSnapshot) {
+        List<QueryDocumentSnapshot> filteredDocs = [];
 
         for (var doc in salesExecutiveSnapshot.docs) {
           Map<String, dynamic>? data = doc.data() as Map<String, dynamic>?;
 
           if (data == null) continue;
 
+          filteredDocs.add(doc);
+          print("Sales Executive Query - Document added: ${data['TRANSFER_ID']}");
         }
+
+        // Process filtered documents into StockTransferClass objects
+        Map<String, List<StockTransferClass>> groupedByTransferId = {};
+
+        for (var doc in filteredDocs) {
+          Map<String, dynamic>? data = doc.data() as Map<String, dynamic>?;
+
+          if (data == null || !data.containsKey('TRANSFER_ID')) {
+            continue;
+          }
+
+          String transferId = data['TRANSFER_ID'];
+          String transferType = data['TRANSFER_TYPE'] ?? '';
+
+          Map<String, dynamic> otherProductsMap = {};
+          if (data['OTHER_PRODUCTS'] != null) {
+            if (data['OTHER_PRODUCTS'] is List) {
+              List<dynamic> productsList = List<dynamic>.from(data['OTHER_PRODUCTS']);
+              for (int i = 0; i < productsList.length; i++) {
+                otherProductsMap[i.toString()] = productsList[i];
+              }
+            } else if (data['OTHER_PRODUCTS'] is Map) {
+              otherProductsMap = Map<String, dynamic>.from(data['OTHER_PRODUCTS']);
+            }
+          }
+
+          dynamic routeNumberData = data['ROUTE_NUMBER'];
+          String routeNumberValue;
+
+          if (routeNumberData is List && routeNumberData.isNotEmpty) {
+            routeNumberValue = routeNumberData[0].toString();
+          } else if (routeNumberData is String) {
+            routeNumberValue = routeNumberData;
+          } else {
+            routeNumberValue = '';
+          }
+
+          StockTransferClass stockTransfer = StockTransferClass(
+            transferToRouteNumber: data['TRANSFER_TO_ROUTE_NUMBER'] ?? '',
+            routeNumber: routeNumberValue,
+            regionName: data['REGION_NAME'] ?? '',
+            regionId: data['REGION_ID'] ?? '',
+            transferType: transferType,
+            transferId: transferId,
+            id: data['ID'] ?? '',
+            fiveGallonBottle: data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0,
+            emptyFiveGallonBottle: data['EMPTY_FIVE_GALLON_BOTTLE'] ?? 0,
+            otherProducts: otherProductsMap,
+            addedBy: data['ADDED_BY'] ?? '',
+            addedByType: data['ADDED_BY_TYPE'] ?? data['ADDED_BY TYPE'] ?? '',
+            addedDate: getStringValue(data['ADDED_DATE']),
+            transferTo: data['TRANSFER_TO'] ?? '',
+            transferStatus: data['TRANSFER_STATUS'] ?? '',
+            approvedDate: getStringValue(data['APPROVED_DATE']),
+            approvedBy: data['APPROVED_BY'] ?? '',
+            approvedUserType: data['APPROVED_USER_TYPE'] ?? data['APPROVED_USER TYPE'] ?? '',
+            unloadedFiveGallonBottle: data['UNLOADED_FIVE_GALLON_BOTTLE'] ?? 0,
+            unloadedEmptyFiveGallonBottle: data['UNLOADED_EMPTY_FIVE_GALLON_BOTTLE'] ?? 0,
+            executiveName: data['SALES_EXECUTIVE_NAME'] ?? '',
+          );
+
+          if (!groupedByTransferId.containsKey(transferId)) {
+            groupedByTransferId[transferId] = [];
+          }
+          groupedByTransferId[transferId]!.add(stockTransfer);
+        }
+
+        for (var transferId in groupedByTransferId.keys) {
+          var transferItems = groupedByTransferId[transferId]!;
+
+          bool hasLoaded = transferItems.any((item) => item.transferType == "LOADED");
+          bool hasUnloaded = transferItems.any((item) => item.transferType == "UNLOADED");
+
+          if (hasLoaded && hasUnloaded) {
+            loadedAndUnloadedList.addAll(transferItems);
+          } else if (hasLoaded) {
+            var loadedItems = transferItems
+                .where((item) => item.transferType == "LOADED")
+                .toList();
+            loadedOnlyList.addAll(loadedItems);
+          } else if (hasUnloaded) {
+            var unloadedItems = transferItems
+                .where((item) => item.transferType == "UNLOADED")
+                .toList();
+            unloadedOnlyList.addAll(unloadedItems);
+          }
+        }
+
+        filteredLoadedOnlyList = List.from(loadedOnlyList);
+        filteredUnloadedOnlyList = List.from(unloadedOnlyList);
+        filteredLoadedAndUnloadedList = List.from(loadedAndUnloadedList);
+
+        notifyListeners();
       });
 
       print("Listener setup completed successfully");

@@ -1207,8 +1207,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
         DocumentReference loadedTransferRef = db.collection("STOCK_TRANSFER").doc(LdocumentId);
 
         var loadedData = {
-          "ROUTE_NUMBER": currentRoute,
-          "ROUTE_ID": selectedRouteId,
+          "ROUTE_NUMBER":  currentStaffDetails?.staffRoute,
+          "ROUTE_ID": currentStaffDetails?.staffRouteId,
           "REGION_NAME": currentStaffDetails?.staffRegion,
           "REGION_ID": currentStaffDetails?.staffRegionId,
           "TRANSFER_TYPE": "LOADED",
@@ -1233,11 +1233,9 @@ class DbProviderForStoreOperator with ChangeNotifier {
         if (staffType == 'Sales Executive') {
           loadedData["SALES_EXECUTIVE_NAME"] = selectedExecutive;
           loadedData["TRANSFER_TO_EXECUTIVE_ID"] = _selectedExecutiveDetails?.staffId ?? '';
-        }
-
-        for (int i = 0; i < loadedProducts.length; i++) {
-          var product = loadedProducts[i];
-          // print("  [$i] ${product['productName']} (${product['productCategory']}): ${product['quantity']}");
+        }else{
+          loadedData["TRANSFER_TO_ROUTE_NUMBER"] = currentRoute;
+          loadedData["TRANSFER_TO_ROUTE_ID"] = selectedRouteId;
         }
 
         batch.set(loadedTransferRef, loadedData);
@@ -1247,8 +1245,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
         DocumentReference unloadedTransferRef = db.collection("STOCK_TRANSFER").doc(UdocumentId);
 
         var unloadedData = {
-          "ROUTE_NUMBER": currentRoute,
-          "ROUTE_ID": selectedRouteId,
+          "ROUTE_NUMBER":  currentStaffDetails?.staffRoute,
+          "ROUTE_ID": currentStaffDetails?.staffRouteId,
           "REGION_NAME": currentStaffDetails?.staffRegion ?? '',
           "REGION_ID": currentStaffDetails?.staffRegionId ?? '',
           "TRANSFER_TYPE": "UNLOADED",
@@ -1276,14 +1274,10 @@ class DbProviderForStoreOperator with ChangeNotifier {
         if (staffType == 'Sales Executive') {
           unloadedData["SALES_EXECUTIVE_NAME"] = selectedExecutive;
           unloadedData["TRANSFER_TO_EXECUTIVE_ID"] = _selectedExecutiveDetails?.staffId ?? '';
+        }else{
+          unloadedData["TRANSFER_TO_ROUTE_NUMBER"] = currentRoute;
+          unloadedData["TRANSFER_TO_ROUTE_ID"] = selectedRouteId;
         }
-
-        // Debug: Print unloaded products including Others
-        // print("UNLOADED Products being sent to Firebase:");
-        for (var product in unloadedProducts) {
-          print("  - ${product['productName']} (${product['productCategory']}): ${product['quantity']}");
-        }
-
         batch.set(unloadedTransferRef, unloadedData);
       }
 
@@ -2755,6 +2749,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
       List<Map<String, dynamic>> unloadedAccessories,
       List<Map<String, dynamic>> loadedOthers,
       List<Map<String, dynamic>> unloadedOthers,
+      [List<Map<String, dynamic>>? unloadedDamage]
       ) {
     int filledBottlesRemaining = (stockDetails.fiveGallonBottle ?? 0) -
         (stockDetails.unloadedFiveGallonBottle ?? 0);
@@ -2772,7 +2767,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
 
     List<Map<String, dynamic>> remainingOthers =
     calculateProductRemaining(loadedOthers, unloadedOthers);
-
+    List<Map<String, dynamic>> remainingDamage = unloadedDamage ?? [];
 
     return {
       'filledBottlesRemaining': filledBottlesRemaining,
@@ -2780,6 +2775,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
       'remainingPetBottles': remainingPetBottles,
       'remainingAccessories': remainingAccessories,
       'remainingOthers': remainingOthers,
+      'remainingDamage': remainingDamage,
     };
   }
 

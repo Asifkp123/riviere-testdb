@@ -100,11 +100,7 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
 
-
-
-
-    final dashPro =
-        Provider.of<DashboardScreenProviderForStoreManager>(context);
+    final dashPro = Provider.of<DashboardScreenProviderForStoreManager>(context);
     final storeManagerProvider = Provider.of<StoreManagerWebProvider>(context);
     final size = MediaQuery.of(context).size;
     final width = MediaQuery.of(context).size.width;
@@ -115,6 +111,7 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
       body: SingleChildScrollView(
         child: Consumer<StoreManagerWebProvider>(
             builder: (context1, value1, child) {
+              int fieldIndex = 0;
           return Padding(
             padding: const EdgeInsets.all(15),
             child: Container(
@@ -293,12 +290,14 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                             packageImagePath:
                                 'assets/icons/package-received.png',
                             bottleType: "FILLED",
+                            focusNode: value1.getFocusNode(fieldIndex),
+                            fieldIndex: fieldIndex++,
                             // productId:value1.fiveGallonList.first.productId  ,
                           ),
                           sizedBoxHT10,
                           BottleInputWidget(
                             controller:
-                                value1.loadedEmptyFiveGallonBottleController,
+                            value1.loadedEmptyFiveGallonBottleController,
                             backgroundColor: greenFFBA,
                             bottleImagePath: 'assets/bottleEmpty_Img.png',
                             quantityBoxColor: greenFFD9,
@@ -306,8 +305,10 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                 ? value1.emptyFiveGallonList.first.productName
                                 : 'Loading...',
                             packageImagePath:
-                                'assets/icons/package-received.png',
-                              bottleType: "EMPTY",
+                            'assets/icons/package-received.png',
+                            bottleType: "EMPTY",
+                            focusNode: value1.getFocusNode(fieldIndex),
+                            fieldIndex: fieldIndex++,
                             // productId:value1.fiveGallonList.first.productId  ,
                           ),
                           sizedBoxHT15,
@@ -356,32 +357,32 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                               children: [
                                 Consumer<StoreManagerWebProvider>(
                                   builder: (context, value, child) {
-                                    return GestureDetector(
-                                      onTap: () {
-                                        value.toggleItemExpansion("PetBottles",sectionType: "loaded");
-                                      },
-                                      child: Container(
-                                        padding: EdgeInsets.symmetric(horizontal: 12, vertical: 13),
-                                        decoration: BoxDecoration(
-                                          color: Colors.white,
-                                          borderRadius: BorderRadius.circular(8),
-                                        ),
-                                        child: Column(
-                                          children: [
-                                            Row(
-                                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                              children: [
-                                                Text(
-                                                  "Pet Bottles",
-                                                  style: TextStyle(
-                                                    fontSize: font17,
-                                                    fontWeight: wt400,
-                                                    color: black1111,
-                                                  ),
+                                    return Container(
+                                      padding: EdgeInsets.symmetric(horizontal: 12, vertical: 13),
+                                      decoration: BoxDecoration(
+                                        color: Colors.white,
+                                        borderRadius: BorderRadius.circular(8),
+                                      ),
+                                      child: Column(
+                                        children: [
+                                          Row(
+                                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                            children: [
+                                              Text(
+                                                "Pet Bottles",
+                                                style: TextStyle(
+                                                  fontSize: font17,
+                                                  fontWeight: wt400,
+                                                  color: black1111,
                                                 ),
-                                                Container(
-                                                  height: 28,
-                                                  padding: EdgeInsets.symmetric(horizontal: 3),
+                                              ),
+                                              GestureDetector(
+                                                onTap: () {
+                                                  value.toggleItemExpansion("PetBottles",sectionType: "loaded");
+                                                },
+                                                child: Container(
+                                                  height: 33,
+                                                  padding: EdgeInsets.symmetric(horizontal: 14),
                                                   decoration: BoxDecoration(
                                                     color: whiteFFFF,
                                                     borderRadius: BorderRadius.circular(15),
@@ -405,40 +406,42 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                                     ),
                                                   ),
                                                 ),
-                                              ],
-                                            ),
-                                            if (value.isItemExpanded("PetBottles",sectionType: "loaded"))
-                                              Padding(
-                                                padding: EdgeInsets.symmetric(horizontal: 0, vertical: 8),
-                                                child: ListView.builder(
-                                                  shrinkWrap: true,
-                                                  physics: NeverScrollableScrollPhysics(),
-                                                  itemCount: value.loadingList
-                                                      .where((item) => item.productCategory == "Pet Bottles")
-                                                      .length,
-                                                  itemBuilder: (context, index) {
-                                                    final petBottlesLoadingList = value.loadingList
-                                                        .where((item) => item.productCategory == "Pet Bottles")
-                                                        .toList();
-                                                    final item = petBottlesLoadingList[index];
-                                                    return Padding(
-                                                      padding: EdgeInsets.only(bottom: 10),
-                                                      child: ProductsWidget(
-                                                        controller: item.controller,
-                                                        iconData: Icons.arrow_upward_outlined,
-                                                        productColor: greenFFBA,
-                                                        backgroundColor: Colors.white,
-                                                        quantityBoxColor: whiteF7F7,
-                                                        bottleText: item.productName,
-                                                        packageImagePath: 'assets/icons/package-received.png',
-                                                        productId: item.productId,
-                                                      ),
-                                                    );
-                                                  },
-                                                ),
                                               ),
-                                          ],
-                                        ),
+                                            ],
+                                          ),
+                                          if (value.isItemExpanded("PetBottles",sectionType: "loaded"))
+                                            Padding(
+                                              padding: EdgeInsets.symmetric(horizontal: 0, vertical: 8),
+                                              child: ListView.builder(
+                                                shrinkWrap: true,
+                                                physics: NeverScrollableScrollPhysics(),
+                                                itemCount: value.loadingList
+                                                    .where((item) => item.productCategory == "Pet Bottles")
+                                                    .length,
+                                                itemBuilder: (context, index) {
+                                                  final petBottlesLoadingList = value.loadingList
+                                                      .where((item) => item.productCategory == "Pet Bottles")
+                                                      .toList();
+                                                  final item = petBottlesLoadingList[index];
+                                                  return Padding(
+                                                    padding: EdgeInsets.only(bottom: 10),
+                                                    child: ProductsWidget(
+                                                      controller: item.controller,
+                                                      iconData: Icons.arrow_upward_outlined,
+                                                      productColor: greenFFBA,
+                                                      backgroundColor: Colors.white,
+                                                      quantityBoxColor: whiteF7F7,
+                                                      bottleText: item.productName,
+                                                      packageImagePath: 'assets/icons/package-received.png',
+                                                      productId: item.productId,
+                                                      focusNode: value.getFocusNode(fieldIndex),
+                                                      fieldIndex: fieldIndex++,
+                                                    ),
+                                                  );
+                                                },
+                                              ),
+                                            ),
+                                        ],
                                       ),
                                     );
                                   },
@@ -447,32 +450,32 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                 sizedBoxHT10,
                                 Consumer<StoreManagerWebProvider>(
                                   builder: (context, value, child) {
-                                    return GestureDetector(
-                                      onTap: () {
-                                        value.toggleItemExpansion("hot",sectionType: "loaded");
-                                      },
-                                      child: Container(
-                                        padding: EdgeInsets.symmetric(horizontal: 12, vertical: 13),
-                                        decoration: BoxDecoration(
-                                          color: Colors.white,
-                                          borderRadius: BorderRadius.circular(8),
-                                        ),
-                                        child: Column(
-                                          children: [
-                                            Row(
-                                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                              children: [
-                                                Text(
-                                                  "Hot & Cool Dispenser",
-                                                  style: TextStyle(
-                                                    fontSize: font17,
-                                                    fontWeight: wt400,
-                                                    color: black1111,
-                                                  ),
+                                    return Container(
+                                      padding: EdgeInsets.symmetric(horizontal: 12, vertical: 13),
+                                      decoration: BoxDecoration(
+                                        color: Colors.white,
+                                        borderRadius: BorderRadius.circular(8),
+                                      ),
+                                      child: Column(
+                                        children: [
+                                          Row(
+                                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                            children: [
+                                              Text(
+                                                "Hot & Cool Dispenser",
+                                                style: TextStyle(
+                                                  fontSize: font17,
+                                                  fontWeight: wt400,
+                                                  color: black1111,
                                                 ),
-                                                Container(
-                                                  height: 28,
-                                                  padding: EdgeInsets.symmetric(horizontal: 3),
+                                              ),
+                                              GestureDetector(
+                                                onTap: () {
+                                                  value.toggleItemExpansion("hot",sectionType: "loaded");
+                                                },
+                                                child: Container(
+                                                  height: 33,
+                                                  padding: EdgeInsets.symmetric(horizontal: 14),
                                                   decoration: BoxDecoration(
                                                     color: whiteFFFF,
                                                     borderRadius: BorderRadius.circular(15),
@@ -496,40 +499,42 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                                     ),
                                                   ),
                                                 ),
-                                              ],
-                                            ),
-                                            if (value.isItemExpanded("hot",sectionType: "loaded"))
-                                              Padding(
-                                                padding: EdgeInsets.symmetric(horizontal: 0, vertical: 8),
-                                                child: ListView.builder(
-                                                  shrinkWrap: true,
-                                                  physics: NeverScrollableScrollPhysics(),
-                                                  itemCount: value.loadingList
-                                                      .where((item) => item.subCategoryName  == "Hot&CoolDispenser")
-                                                      .length,
-                                                  itemBuilder: (context, index) {
-                                                    final petBottlesLoadingList = value.loadingList
-                                                        .where((item) => item.subCategoryName  == "Hot&CoolDispenser")
-                                                        .toList();
-                                                    final item = petBottlesLoadingList[index];
-                                                    return Padding(
-                                                      padding: EdgeInsets.only(bottom: 10),
-                                                      child: ProductsWidget(
-                                                        controller: item.controller,
-                                                        iconData: Icons.arrow_upward_outlined,
-                                                        productColor: greenFFBA,
-                                                        backgroundColor: Colors.white,
-                                                        quantityBoxColor: whiteF7F7,
-                                                        bottleText: item.productName,
-                                                        packageImagePath: 'assets/icons/package-received.png',
-                                                        productId: item.productId,
-                                                      ),
-                                                    );
-                                                  },
-                                                ),
                                               ),
-                                          ],
-                                        ),
+                                            ],
+                                          ),
+                                          if (value.isItemExpanded("hot",sectionType: "loaded"))
+                                            Padding(
+                                              padding: EdgeInsets.symmetric(horizontal: 0, vertical: 8),
+                                              child: ListView.builder(
+                                                shrinkWrap: true,
+                                                physics: NeverScrollableScrollPhysics(),
+                                                itemCount: value.loadingList
+                                                    .where((item) => item.subCategoryName  == "Hot&CoolDispenser")
+                                                    .length,
+                                                itemBuilder: (context, index) {
+                                                  final petBottlesLoadingList = value.loadingList
+                                                      .where((item) => item.subCategoryName  == "Hot&CoolDispenser")
+                                                      .toList();
+                                                  final item = petBottlesLoadingList[index];
+                                                  return Padding(
+                                                    padding: EdgeInsets.only(bottom: 10),
+                                                    child: ProductsWidget(
+                                                      controller: item.controller,
+                                                      iconData: Icons.arrow_upward_outlined,
+                                                      productColor: greenFFBA,
+                                                      backgroundColor: Colors.white,
+                                                      quantityBoxColor: whiteF7F7,
+                                                      bottleText: item.productName,
+                                                      packageImagePath: 'assets/icons/package-received.png',
+                                                      productId: item.productId,
+                                                      focusNode: value.getFocusNode(fieldIndex),
+                                                      fieldIndex: fieldIndex++,
+                                                    ),
+                                                  );
+                                                },
+                                              ),
+                                            ),
+                                        ],
                                       ),
                                     );
                                   },
@@ -537,32 +542,32 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                 sizedBoxHT10,
                                 Consumer<StoreManagerWebProvider>(
                                   builder: (context, value, child) {
-                                    return GestureDetector(
-                                      onTap: () {
-                                        value.toggleItemExpansion("mini",sectionType: "loaded");
-                                      },
-                                      child: Container(
-                                        padding: EdgeInsets.symmetric(horizontal: 12, vertical: 13),
-                                        decoration: BoxDecoration(
-                                          color: Colors.white,
-                                          borderRadius: BorderRadius.circular(8),
-                                        ),
-                                        child: Column(
-                                          children: [
-                                            Row(
-                                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                              children: [
-                                                Text(
-                                                  "Mini Water Dispenser",
-                                                  style: TextStyle(
-                                                    fontSize: font17,
-                                                    fontWeight: wt400,
-                                                    color: black1111,
-                                                  ),
+                                    return Container(
+                                      padding: EdgeInsets.symmetric(horizontal: 12, vertical: 13),
+                                      decoration: BoxDecoration(
+                                        color: Colors.white,
+                                        borderRadius: BorderRadius.circular(8),
+                                      ),
+                                      child: Column(
+                                        children: [
+                                          Row(
+                                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                            children: [
+                                              Text(
+                                                "Mini Water Dispenser",
+                                                style: TextStyle(
+                                                  fontSize: font17,
+                                                  fontWeight: wt400,
+                                                  color: black1111,
                                                 ),
-                                                Container(
-                                                  height: 28,
-                                                  padding: EdgeInsets.symmetric(horizontal: 3),
+                                              ),
+                                              GestureDetector(
+                                                onTap: () {
+                                                  value.toggleItemExpansion("mini",sectionType: "loaded");
+                                                },
+                                                child: Container(
+                                                  height: 33,
+                                                  padding: EdgeInsets.symmetric(horizontal: 14),
                                                   decoration: BoxDecoration(
                                                     color: whiteFFFF,
                                                     borderRadius: BorderRadius.circular(15),
@@ -586,40 +591,42 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                                     ),
                                                   ),
                                                 ),
-                                              ],
-                                            ),
-                                            if (value.isItemExpanded("mini",sectionType: "loaded"))
-                                              Padding(
-                                                padding: EdgeInsets.symmetric(horizontal: 0, vertical: 8),
-                                                child: ListView.builder(
-                                                  shrinkWrap: true,
-                                                  physics: NeverScrollableScrollPhysics(),
-                                                  itemCount: value.loadingList
-                                                      .where((item) => item.subCategoryName  == "MiniWaterDispenser")
-                                                      .length,
-                                                  itemBuilder: (context, index) {
-                                                    final petBottlesLoadingList = value.loadingList
-                                                        .where((item) => item.subCategoryName  == "MiniWaterDispenser")
-                                                        .toList();
-                                                    final item = petBottlesLoadingList[index];
-                                                    return Padding(
-                                                      padding: EdgeInsets.only(bottom: 10),
-                                                      child: ProductsWidget(
-                                                        controller: item.controller,
-                                                        iconData: Icons.arrow_upward_outlined,
-                                                        productColor: greenFFBA,
-                                                        backgroundColor: Colors.white,
-                                                        quantityBoxColor: whiteF7F7,
-                                                        bottleText: item.productName,
-                                                        packageImagePath: 'assets/icons/package-received.png',
-                                                        productId: item.productId,
-                                                      ),
-                                                    );
-                                                  },
-                                                ),
                                               ),
-                                          ],
-                                        ),
+                                            ],
+                                          ),
+                                          if (value.isItemExpanded("mini",sectionType: "loaded"))
+                                            Padding(
+                                              padding: EdgeInsets.symmetric(horizontal: 0, vertical: 8),
+                                              child: ListView.builder(
+                                                shrinkWrap: true,
+                                                physics: NeverScrollableScrollPhysics(),
+                                                itemCount: value.loadingList
+                                                    .where((item) => item.subCategoryName  == "MiniWaterDispenser")
+                                                    .length,
+                                                itemBuilder: (context, index) {
+                                                  final petBottlesLoadingList = value.loadingList
+                                                      .where((item) => item.subCategoryName  == "MiniWaterDispenser")
+                                                      .toList();
+                                                  final item = petBottlesLoadingList[index];
+                                                  return Padding(
+                                                    padding: EdgeInsets.only(bottom: 10),
+                                                    child: ProductsWidget(
+                                                      controller: item.controller,
+                                                      iconData: Icons.arrow_upward_outlined,
+                                                      productColor: greenFFBA,
+                                                      backgroundColor: Colors.white,
+                                                      quantityBoxColor: whiteF7F7,
+                                                      bottleText: item.productName,
+                                                      packageImagePath: 'assets/icons/package-received.png',
+                                                      productId: item.productId,
+                                                      focusNode: value.getFocusNode(fieldIndex),
+                                                      fieldIndex: fieldIndex++,
+                                                    ),
+                                                  );
+                                                },
+                                              ),
+                                            ),
+                                        ],
                                       ),
                                     );
                                   },
@@ -627,32 +634,32 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                 sizedBoxHT10,
                                 Consumer<StoreManagerWebProvider>(
                                   builder: (context, value, child) {
-                                    return GestureDetector(
-                                      onTap: () {
-                                        value.toggleItemExpansion("Pump",sectionType: "loaded");
-                                      },
-                                      child: Container(
-                                        padding: EdgeInsets.symmetric(horizontal: 12, vertical: 13),
-                                        decoration: BoxDecoration(
-                                          color: Colors.white,
-                                          borderRadius: BorderRadius.circular(8),
-                                        ),
-                                        child: Column(
-                                          children: [
-                                            Row(
-                                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                              children: [
-                                                Text(
-                                                  "Manual Pump",
-                                                  style: TextStyle(
-                                                    fontSize: font17,
-                                                    fontWeight: wt400,
-                                                    color: black1111,
-                                                  ),
+                                    return Container(
+                                      padding: EdgeInsets.symmetric(horizontal: 12, vertical: 13),
+                                      decoration: BoxDecoration(
+                                        color: Colors.white,
+                                        borderRadius: BorderRadius.circular(8),
+                                      ),
+                                      child: Column(
+                                        children: [
+                                          Row(
+                                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                            children: [
+                                              Text(
+                                                "Manual Pump",
+                                                style: TextStyle(
+                                                  fontSize: font17,
+                                                  fontWeight: wt400,
+                                                  color: black1111,
                                                 ),
-                                                Container(
-                                                  height: 28,
-                                                  padding: EdgeInsets.symmetric(horizontal: 3),
+                                              ),
+                                              GestureDetector(
+                                                onTap: () {
+                                                  value.toggleItemExpansion("Pump",sectionType: "loaded");
+                                                },
+                                                child: Container(
+                                                  height: 33,
+                                                  padding: EdgeInsets.symmetric(horizontal: 14),
                                                   decoration: BoxDecoration(
                                                     color: whiteFFFF,
                                                     borderRadius: BorderRadius.circular(15),
@@ -676,40 +683,43 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                                     ),
                                                   ),
                                                 ),
-                                              ],
-                                            ),
-                                            if (value.isItemExpanded("Pump",sectionType: "loaded"))
-                                              Padding(
-                                                padding: EdgeInsets.symmetric(horizontal: 0, vertical: 8),
-                                                child: ListView.builder(
-                                                  shrinkWrap: true,
-                                                  physics: NeverScrollableScrollPhysics(),
-                                                  itemCount: value.loadingList
-                                                      .where((item) => item.subCategoryName  == "ManualPump")
-                                                      .length,
-                                                  itemBuilder: (context, index) {
-                                                    final petBottlesLoadingList = value.loadingList
-                                                        .where((item) => item.subCategoryName  == "ManualPump")
-                                                        .toList();
-                                                    final item = petBottlesLoadingList[index];
-                                                    return Padding(
-                                                      padding: EdgeInsets.only(bottom: 10),
-                                                      child: ProductsWidget(
-                                                        controller: item.controller,
-                                                        iconData: Icons.arrow_upward_outlined,
-                                                        productColor: greenFFBA,
-                                                        backgroundColor: Colors.white,
-                                                        quantityBoxColor: whiteF7F7,
-                                                        bottleText: item.productName,
-                                                        packageImagePath: 'assets/icons/package-received.png',
-                                                        productId: item.productId,
-                                                      ),
-                                                    );
-                                                  },
-                                                ),
                                               ),
-                                          ],
-                                        ),
+                                            ],
+                                          ),
+                                          if (value.isItemExpanded("Pump",sectionType: "loaded"))
+                                            Padding(
+                                              padding: EdgeInsets.symmetric(horizontal: 0, vertical: 8),
+                                              child: ListView.builder(
+                                                shrinkWrap: true,
+                                                physics: NeverScrollableScrollPhysics(),
+                                                itemCount: value.loadingList
+                                                    .where((item) => item.subCategoryName  == "ManualPump")
+                                                    .length,
+                                                itemBuilder: (context, index) {
+                                                  final petBottlesLoadingList = value.loadingList
+                                                      .where((item) => item.subCategoryName  == "ManualPump")
+                                                      .toList();
+                                                  final item = petBottlesLoadingList[index];
+                                                  return Padding(
+                                                    padding: EdgeInsets.only(bottom: 10),
+                                                    child: ProductsWidget(
+                                                      controller: item.controller,
+                                                      iconData: Icons.arrow_upward_outlined,
+                                                      productColor: greenFFBA,
+                                                      backgroundColor: Colors.white,
+                                                      quantityBoxColor: whiteF7F7,
+                                                      bottleText: item.productName,
+                                                      packageImagePath: 'assets/icons/package-received.png',
+                                                      productId: item.productId,
+                                                      focusNode: value.getFocusNode(fieldIndex),
+                                                      fieldIndex: fieldIndex++,
+
+                                                    ),
+                                                  );
+                                                },
+                                              ),
+                                            ),
+                                        ],
                                       ),
                                     );
                                   },
@@ -717,32 +727,32 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                 sizedBoxHT10,
                                 Consumer<StoreManagerWebProvider>(
                                   builder: (context, value, child) {
-                                    return GestureDetector(
-                                      onTap: () {
-                                        value.toggleItemExpansion("Rack",sectionType: "loaded");
-                                      },
-                                      child: Container(
-                                        padding: EdgeInsets.symmetric(horizontal: 12, vertical: 13),
-                                        decoration: BoxDecoration(
-                                          color: Colors.white,
-                                          borderRadius: BorderRadius.circular(8),
-                                        ),
-                                        child: Column(
-                                          children: [
-                                            Row(
-                                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                              children: [
-                                                Text(
-                                                  "Bottle Rack",
-                                                  style: TextStyle(
-                                                    fontSize: font17,
-                                                    fontWeight: wt400,
-                                                    color: black1111,
-                                                  ),
+                                    return Container(
+                                      padding: EdgeInsets.symmetric(horizontal: 12, vertical: 13),
+                                      decoration: BoxDecoration(
+                                        color: Colors.white,
+                                        borderRadius: BorderRadius.circular(8),
+                                      ),
+                                      child: Column(
+                                        children: [
+                                          Row(
+                                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                            children: [
+                                              Text(
+                                                "Bottle Rack",
+                                                style: TextStyle(
+                                                  fontSize: font17,
+                                                  fontWeight: wt400,
+                                                  color: black1111,
                                                 ),
-                                                Container(
-                                                  height: 28,
-                                                  padding: EdgeInsets.symmetric(horizontal: 3),
+                                              ),
+                                              GestureDetector(
+                                                onTap: () {
+                                                  value.toggleItemExpansion("Rack",sectionType: "loaded");
+                                                },
+                                                child: Container(
+                                                  height: 33,
+                                                  padding: EdgeInsets.symmetric(horizontal: 14),
                                                   decoration: BoxDecoration(
                                                     color: whiteFFFF,
                                                     borderRadius: BorderRadius.circular(15),
@@ -766,40 +776,42 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                                     ),
                                                   ),
                                                 ),
-                                              ],
-                                            ),
-                                            if (value.isItemExpanded("Rack",sectionType: "loaded"))
-                                              Padding(
-                                                padding: EdgeInsets.symmetric(horizontal: 0, vertical: 8),
-                                                child: ListView.builder(
-                                                  shrinkWrap: true,
-                                                  physics: NeverScrollableScrollPhysics(),
-                                                  itemCount: value.loadingList
-                                                      .where((item) => item.subCategoryName  == "BottleRack")
-                                                      .length,
-                                                  itemBuilder: (context, index) {
-                                                    final petBottlesLoadingList = value.loadingList
-                                                        .where((item) => item.subCategoryName  == "BottleRack")
-                                                        .toList();
-                                                    final item = petBottlesLoadingList[index];
-                                                    return Padding(
-                                                      padding: EdgeInsets.only(bottom: 10),
-                                                      child: ProductsWidget(
-                                                        controller: item.controller,
-                                                        iconData: Icons.arrow_upward_outlined,
-                                                        productColor: greenFFBA,
-                                                        backgroundColor: Colors.white,
-                                                        quantityBoxColor: whiteF7F7,
-                                                        bottleText: item.productName,
-                                                        packageImagePath: 'assets/icons/package-received.png',
-                                                        productId: item.productId,
-                                                      ),
-                                                    );
-                                                  },
-                                                ),
                                               ),
-                                          ],
-                                        ),
+                                            ],
+                                          ),
+                                          if (value.isItemExpanded("Rack",sectionType: "loaded"))
+                                            Padding(
+                                              padding: EdgeInsets.symmetric(horizontal: 0, vertical: 8),
+                                              child: ListView.builder(
+                                                shrinkWrap: true,
+                                                physics: NeverScrollableScrollPhysics(),
+                                                itemCount: value.loadingList
+                                                    .where((item) => item.subCategoryName  == "BottleRack")
+                                                    .length,
+                                                itemBuilder: (context, index) {
+                                                  final petBottlesLoadingList = value.loadingList
+                                                      .where((item) => item.subCategoryName  == "BottleRack")
+                                                      .toList();
+                                                  final item = petBottlesLoadingList[index];
+                                                  return Padding(
+                                                    padding: EdgeInsets.only(bottom: 10),
+                                                    child: ProductsWidget(
+                                                      controller: item.controller,
+                                                      iconData: Icons.arrow_upward_outlined,
+                                                      productColor: greenFFBA,
+                                                      backgroundColor: Colors.white,
+                                                      quantityBoxColor: whiteF7F7,
+                                                      bottleText: item.productName,
+                                                      packageImagePath: 'assets/icons/package-received.png',
+                                                      productId: item.productId,
+                                                      focusNode: value.getFocusNode(fieldIndex),
+                                                      fieldIndex: fieldIndex++,
+                                                    ),
+                                                  );
+                                                },
+                                              ),
+                                            ),
+                                        ],
                                       ),
                                     );
                                   },
@@ -807,32 +819,32 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                 sizedBoxHT10,
                                 Consumer<StoreManagerWebProvider>(
                                   builder: (context, value, child) {
-                                    return GestureDetector(
-                                      onTap: () {
-                                        value.toggleItemExpansion("Tissue",sectionType: "loaded");
-                                      },
-                                      child: Container(
-                                        padding: EdgeInsets.symmetric(horizontal: 12, vertical: 13),
-                                        decoration: BoxDecoration(
-                                          color: Colors.white,
-                                          borderRadius: BorderRadius.circular(8),
-                                        ),
-                                        child: Column(
-                                          children: [
-                                            Row(
-                                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                              children: [
-                                                Text(
-                                                  "Riviere Tissue",
-                                                  style: TextStyle(
-                                                    fontSize: font17,
-                                                    fontWeight: wt400,
-                                                    color: black1111,
-                                                  ),
+                                    return Container(
+                                      padding: EdgeInsets.symmetric(horizontal: 12, vertical: 13),
+                                      decoration: BoxDecoration(
+                                        color: Colors.white,
+                                        borderRadius: BorderRadius.circular(8),
+                                      ),
+                                      child: Column(
+                                        children: [
+                                          Row(
+                                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                            children: [
+                                              Text(
+                                                "Riviere Tissue",
+                                                style: TextStyle(
+                                                  fontSize: font17,
+                                                  fontWeight: wt400,
+                                                  color: black1111,
                                                 ),
-                                                Container(
-                                                  height: 28,
-                                                  padding: EdgeInsets.symmetric(horizontal: 3),
+                                              ),
+                                              GestureDetector(
+                                                onTap: () {
+                                                  value.toggleItemExpansion("Tissue",sectionType: "loaded");
+                                                },
+                                                child: Container(
+                                                  height: 33,
+                                                  padding: EdgeInsets.symmetric(horizontal: 14),
                                                   decoration: BoxDecoration(
                                                     color: whiteFFFF,
                                                     borderRadius: BorderRadius.circular(15),
@@ -856,40 +868,42 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                                     ),
                                                   ),
                                                 ),
-                                              ],
-                                            ),
-                                            if (value.isItemExpanded("Tissue",sectionType: "loaded"))
-                                              Padding(
-                                                padding: EdgeInsets.symmetric(horizontal: 0, vertical: 8),
-                                                child: ListView.builder(
-                                                  shrinkWrap: true,
-                                                  physics: NeverScrollableScrollPhysics(),
-                                                  itemCount: value.loadingList
-                                                      .where((item) => item.subCategoryName  == "RiviereTissue")
-                                                      .length,
-                                                  itemBuilder: (context, index) {
-                                                    final petBottlesLoadingList = value.loadingList
-                                                        .where((item) => item.subCategoryName  == "RiviereTissue")
-                                                        .toList();
-                                                    final item = petBottlesLoadingList[index];
-                                                    return Padding(
-                                                      padding: EdgeInsets.only(bottom: 10),
-                                                      child: ProductsWidget(
-                                                        controller: item.controller,
-                                                        iconData: Icons.arrow_upward_outlined,
-                                                        productColor: greenFFBA,
-                                                        backgroundColor: Colors.white,
-                                                        quantityBoxColor: whiteF7F7,
-                                                        bottleText: item.productName,
-                                                        packageImagePath: 'assets/icons/package-received.png',
-                                                        productId: item.productId,
-                                                      ),
-                                                    );
-                                                  },
-                                                ),
                                               ),
-                                          ],
-                                        ),
+                                            ],
+                                          ),
+                                          if (value.isItemExpanded("Tissue",sectionType: "loaded"))
+                                            Padding(
+                                              padding: EdgeInsets.symmetric(horizontal: 0, vertical: 8),
+                                              child: ListView.builder(
+                                                shrinkWrap: true,
+                                                physics: NeverScrollableScrollPhysics(),
+                                                itemCount: value.loadingList
+                                                    .where((item) => item.subCategoryName  == "RiviereTissue")
+                                                    .length,
+                                                itemBuilder: (context, index) {
+                                                  final petBottlesLoadingList = value.loadingList
+                                                      .where((item) => item.subCategoryName  == "RiviereTissue")
+                                                      .toList();
+                                                  final item = petBottlesLoadingList[index];
+                                                  return Padding(
+                                                    padding: EdgeInsets.only(bottom: 10),
+                                                    child: ProductsWidget(
+                                                      controller: item.controller,
+                                                      iconData: Icons.arrow_upward_outlined,
+                                                      productColor: greenFFBA,
+                                                      backgroundColor: Colors.white,
+                                                      quantityBoxColor: whiteF7F7,
+                                                      bottleText: item.productName,
+                                                      packageImagePath: 'assets/icons/package-received.png',
+                                                      productId: item.productId,
+                                                      focusNode: value.getFocusNode(fieldIndex),
+                                                      fieldIndex: fieldIndex++,
+                                                    ),
+                                                  );
+                                                },
+                                              ),
+                                            ),
+                                        ],
                                       ),
                                     );
                                   },
@@ -898,32 +912,32 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                 sizedBoxHT10,
                                 Consumer<StoreManagerWebProvider>(
                                   builder: (context, value, child) {
-                                    return GestureDetector(
-                                      onTap: () {
-                                        value.toggleItemExpansion("Other",sectionType: "loaded");
-                                      },
-                                      child: Container(
-                                        padding: EdgeInsets.symmetric(horizontal: 12, vertical: 13),
-                                        decoration: BoxDecoration(
-                                          color: Colors.white,
-                                          borderRadius: BorderRadius.circular(8),
-                                        ),
-                                        child: Column(
-                                          children: [
-                                            Row(
-                                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                              children: [
-                                                Text(
-                                                  "Other",
-                                                  style: TextStyle(
-                                                    fontSize: font17,
-                                                    fontWeight: wt400,
-                                                    color: black1111,
-                                                  ),
+                                    return Container(
+                                      padding: EdgeInsets.symmetric(horizontal: 12, vertical: 13),
+                                      decoration: BoxDecoration(
+                                        color: Colors.white,
+                                        borderRadius: BorderRadius.circular(8),
+                                      ),
+                                      child: Column(
+                                        children: [
+                                          Row(
+                                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                            children: [
+                                              Text(
+                                                "Other",
+                                                style: TextStyle(
+                                                  fontSize: font17,
+                                                  fontWeight: wt400,
+                                                  color: black1111,
                                                 ),
-                                                Container(
-                                                  height: 28,
-                                                  padding: EdgeInsets.symmetric(horizontal: 3),
+                                              ),
+                                              GestureDetector(
+                                                onTap: () {
+                                                  value.toggleItemExpansion("Other",sectionType: "loaded");
+                                                },
+                                                child: Container(
+                                                  height: 33,
+                                                  padding: EdgeInsets.symmetric(horizontal: 14),
                                                   decoration: BoxDecoration(
                                                     color: whiteFFFF,
                                                     borderRadius: BorderRadius.circular(15),
@@ -947,44 +961,47 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                                     ),
                                                   ),
                                                 ),
-                                              ],
-                                            ),
-                                            if (value.isItemExpanded("Other",sectionType: "loaded"))
-                                              Padding(
-                                                padding: EdgeInsets.symmetric(horizontal: 0, vertical: 8),
-                                                child: ListView.builder(
-                                                  shrinkWrap: true,
-                                                  physics: NeverScrollableScrollPhysics(),
-                                                  itemCount: value.loadingList
-                                                      .where((item) => item.subCategoryName  == "Others")
-                                                      .length,
-                                                  itemBuilder: (context, index) {
-                                                    final petBottlesLoadingList = value.loadingList
-                                                        .where((item) => item.subCategoryName  == "Others")
-                                                        .toList();
-                                                    final item = petBottlesLoadingList[index];
-                                                    return Padding(
-                                                      padding: EdgeInsets.only(bottom: 10),
-                                                      child: ProductsWidget(
-                                                        controller: item.controller,
-                                                        iconData: Icons.arrow_upward_outlined,
-                                                        productColor: greenFFBA,
-                                                        backgroundColor: Colors.white,
-                                                        quantityBoxColor: whiteF7F7,
-                                                        bottleText: item.productName,
-                                                        packageImagePath: 'assets/icons/package-received.png',
-                                                        productId: item.productId,
-                                                      ),
-                                                    );
-                                                  },
-                                                ),
                                               ),
-                                          ],
-                                        ),
+                                            ],
+                                          ),
+                                          if (value.isItemExpanded("Other",sectionType: "loaded"))
+                                            Padding(
+                                              padding: EdgeInsets.symmetric(horizontal: 0, vertical: 8),
+                                              child: ListView.builder(
+                                                shrinkWrap: true,
+                                                physics: NeverScrollableScrollPhysics(),
+                                                itemCount: value.loadingList
+                                                    .where((item) => item.subCategoryName  == "Others")
+                                                    .length,
+                                                itemBuilder: (context, index) {
+                                                  final petBottlesLoadingList = value.loadingList
+                                                      .where((item) => item.subCategoryName  == "Others")
+                                                      .toList();
+                                                  final item = petBottlesLoadingList[index];
+                                                  return Padding(
+                                                    padding: EdgeInsets.only(bottom: 10),
+                                                    child: ProductsWidget(
+                                                      controller: item.controller,
+                                                      iconData: Icons.arrow_upward_outlined,
+                                                      productColor: greenFFBA,
+                                                      backgroundColor: Colors.white,
+                                                      quantityBoxColor: whiteF7F7,
+                                                      bottleText: item.productName,
+                                                      packageImagePath: 'assets/icons/package-received.png',
+                                                      productId: item.productId,
+                                                      focusNode: value.getFocusNode(fieldIndex),
+                                                      fieldIndex: fieldIndex++,
+                                                    ),
+                                                  );
+                                                },
+                                              ),
+                                            ),
+                                        ],
                                       ),
                                     );
                                   },
                                 ),
+
                               ],
                             ),
 
@@ -1018,6 +1035,8 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                             packageImagePath:
                                 'assets/icons/package-received.png',
                             bottleType: "FILLED",
+                            focusNode: value1.getFocusNode(fieldIndex),
+                            fieldIndex: fieldIndex++,
                             // productId:value1.fiveGallonList.first.productId  ,
                           ),
                           sizedBoxHT10,
@@ -1033,6 +1052,8 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                             packageImagePath:
                                 'assets/icons/package-received.png',
                             bottleType: "EMPTY",
+                            focusNode: value1.getFocusNode(fieldIndex),
+                            fieldIndex: fieldIndex++,
                             // productId: '',
                           ),
                           sizedBoxHT15,
@@ -1084,32 +1105,32 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                 sizedBoxHT5,
                                 Consumer<StoreManagerWebProvider>(
                                   builder: (context, value, child) {
-                                    return GestureDetector(
-                                      onTap: () {
-                                        value.toggleItemExpansion("othersFive");
-                                      },
-                                      child: Container(
-                                        padding: EdgeInsets.symmetric(horizontal: 12, vertical: 13),
-                                        decoration: BoxDecoration(
-                                          color: Colors.white,
-                                          borderRadius: BorderRadius.circular(8),
-                                        ),
-                                        child: Column(
-                                          children: [
-                                            Row(
-                                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                              children: [
-                                                Text(
-                                                  "5 Gallon Filled Damage Bottle",
-                                                  style: TextStyle(
-                                                    fontSize: font17,
-                                                    fontWeight: wt400,
-                                                    color: black1111,
-                                                  ),
+                                    return Container(
+                                      padding: EdgeInsets.symmetric(horizontal: 12, vertical: 13),
+                                      decoration: BoxDecoration(
+                                        color: Colors.white,
+                                        borderRadius: BorderRadius.circular(8),
+                                      ),
+                                      child: Column(
+                                        children: [
+                                          Row(
+                                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                            children: [
+                                              Text(
+                                                "5 Gallon Filled Damage Bottle",
+                                                style: TextStyle(
+                                                  fontSize: font17,
+                                                  fontWeight: wt400,
+                                                  color: black1111,
                                                 ),
-                                                Container(
-                                                  height: 28,
-                                                  padding: EdgeInsets.symmetric(horizontal: 3),
+                                              ),
+                                              GestureDetector(
+                                                onTap: () {
+                                                  value.toggleItemExpansion("othersFive");
+                                                },
+                                                child: Container(
+                                                  height: 33,
+                                                  padding: EdgeInsets.symmetric(horizontal: 14),
                                                   decoration: BoxDecoration(
                                                     color: whiteFFFF,
                                                     borderRadius: BorderRadius.circular(15),
@@ -1133,48 +1154,49 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                                     ),
                                                   ),
                                                 ),
-                                              ],
-                                            ),
-                                            if (value.isItemExpanded("othersFive"))
-                                              Padding(
-                                                padding: EdgeInsets.symmetric(horizontal: 0, vertical: 8),
-                                                child: SizedBox(
-                                                  height: 250,
-                                                  child: ListView.builder(
-                                                    itemCount: value.unloadedList
-                                                        .where((item) => item.productCategory == "Five Gallon Filled Damage Bottle")
-                                                        .length,
-                                                    itemBuilder: (context, index) {
-                                                      final damageList = value.unloadedList
-
-                                                          .where((item) => item.productCategory == "Five Gallon Filled Damage Bottle")
-                                                          .toList();
-                                                      final item = damageList[index];
-                                                      if (item.additionalController == null && item.productName == "Others") {
-                                                        item.additionalController = TextEditingController();
-                                                      }
-                                                      return Padding(
-                                                        padding: EdgeInsets.only(bottom: 2),
-                                                        child: damageTextFiled(
-                                                          controller: item.controller,
-                                                          iconData: Icons.arrow_downward_sharp,
-                                                          productColor: redD0CA,
-                                                          backgroundColor: Colors.white,
-                                                          quantityBoxColor: whiteF7F7,
-                                                          bottleText: item.productName,
-                                                          packageImagePath: 'assets/icons/package-received.png',
-                                                          showAdditionalTextField: item.productName == "Others",
-                                                          additionalController: item.additionalController,
-                                                          additionalHint: 'Type here',
-                                                          // productId: item.productId,
-                                                        ),
-                                                      );
-                                                    },
-                                                  ),
-                                                ),
                                               ),
-                                          ],
-                                        ),
+                                            ],
+                                          ),
+                                          if (value.isItemExpanded("othersFive"))
+                                            Padding(
+                                              padding: EdgeInsets.symmetric(horizontal: 0, vertical: 8),
+                                              child: ListView.builder(
+                                               shrinkWrap: true,
+                                                physics: NeverScrollableScrollPhysics(),
+                                                itemCount: value.unloadedList
+                                                    .where((item) => item.productCategory == "Five Gallon Filled Damage Bottle")
+                                                    .length,
+                                                itemBuilder: (context, index) {
+                                                  final damageList = value.unloadedList
+
+                                                      .where((item) => item.productCategory == "Five Gallon Filled Damage Bottle")
+                                                      .toList();
+                                                  final item = damageList[index];
+                                                  if (item.additionalController == null && item.productName == "Others") {
+                                                    item.additionalController = TextEditingController();
+                                                  }
+                                                  return Padding(
+                                                    padding: EdgeInsets.only(bottom: 2),
+                                                    child: damageTextFiled(
+                                                      controller: item.controller,
+                                                      iconData: Icons.arrow_downward_sharp,
+                                                      productColor: redD0CA,
+                                                      backgroundColor: Colors.white,
+                                                      quantityBoxColor: whiteF7F7,
+                                                      bottleText: item.productName,
+                                                      packageImagePath: 'assets/icons/package-received.png',
+                                                      showAdditionalTextField: item.productName == "Others",
+                                                      additionalController: item.additionalController,
+                                                      additionalHint: 'Type here',
+                                                      focusNode: value.getFocusNode(fieldIndex),
+                                                      fieldIndex: fieldIndex++,
+                                                      // productId: item.productId,
+                                                    ),
+                                                  );
+                                                },
+                                              ),
+                                            ),
+                                        ],
                                       ),
                                     );
                                   },
@@ -1184,34 +1206,34 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                 /// Pet Bottles unloading List.............
                                 Consumer<StoreManagerWebProvider>(
                                   builder: (context, value, child) {
-                                    return InkWell(
-                                      onTap: () {
-                                        value.toggleItemExpansion("PetBottlesUn",sectionType: "unloaded");
-                                      },
-                                      child: Container(
-                                        padding: EdgeInsets.symmetric(horizontal: 12, vertical: 13),
-                                        decoration: BoxDecoration(
-                                          color: Colors.white,
-                                          borderRadius: BorderRadius.circular(8),
-                                        ),
-                                        child: Column(
-                                          children: [
-                                            GestureDetector(
-                                              onTap: () => value.toggleItemExpansion("PetBottlesUn",sectionType: "unloaded"),
-                                              child: Row(
-                                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                                children: [
-                                                  Text(
-                                                    "Pet Bottles",
-                                                    style: TextStyle(
-                                                      fontSize: font17,
-                                                      fontWeight: wt400,
-                                                      color: black1111,
-                                                    ),
+                                    return Container(
+                                      padding: EdgeInsets.symmetric(horizontal: 12, vertical: 13),
+                                      decoration: BoxDecoration(
+                                        color: Colors.white,
+                                        borderRadius: BorderRadius.circular(8),
+                                      ),
+                                      child: Column(
+                                        children: [
+                                          GestureDetector(
+                                            onTap: () => value.toggleItemExpansion("PetBottlesUn",sectionType: "unloaded"),
+                                            child: Row(
+                                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                              children: [
+                                                Text(
+                                                  "Pet Bottles",
+                                                  style: TextStyle(
+                                                    fontSize: font17,
+                                                    fontWeight: wt400,
+                                                    color: black1111,
                                                   ),
-                                                  Container(
-                                                      height: 28,
-                                                      padding: EdgeInsets.symmetric(horizontal: 3),
+                                                ),
+                                                InkWell(
+                                                  onTap: () {
+                                                    value.toggleItemExpansion("PetBottlesUn",sectionType: "unloaded");
+                                                  },
+                                                  child: Container(
+                                                      height: 33,
+                                                      padding: EdgeInsets.symmetric(horizontal: 14),
                                                       decoration: BoxDecoration(
                                                         color: whiteFFFF,
                                                         borderRadius: BorderRadius.circular(15),
@@ -1235,43 +1257,45 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                                         ),
                                                       )
                                                   ),
-                                                ],
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                          if (value.isItemExpanded("PetBottlesUn"))
+                                            Padding(
+                                              padding: EdgeInsets.symmetric(horizontal: 0, vertical: 8),
+                                              child: ListView.builder(
+                                                shrinkWrap: true,
+                                                physics: NeverScrollableScrollPhysics(),
+                                                itemCount: value.unloadedList
+                                                    .where((item) => item.productCategory == "Pet Bottles")
+                                                    .length,
+                                                itemBuilder: (context, index) {
+                                                  final petBottlesLoadingList = value.unloadedList
+                                                      .where((item) => item.productCategory == "Pet Bottles")
+                                                      .toList();
+                                                  final item = petBottlesLoadingList[index];
+                                                  return Padding(
+                                                    padding: EdgeInsets.only(bottom: 10),
+                                                    child: ProductsWidget(
+                                                      controller: item.controller,
+                                                      iconData: Icons.arrow_downward_sharp,
+                                                      productColor: redD0CA,
+                                                      backgroundColor: Colors.white,
+                                                      quantityBoxColor: whiteF7F7,
+                                                      bottleText: item.productName,
+                                                      packageImagePath:
+                                                      'assets/icons/package-received.png',
+                                                      productId: item.productId,
+                                                      focusNode: value.getFocusNode(fieldIndex),
+                                                      fieldIndex: fieldIndex++,
+                                                      // productId: item.productId,
+                                                    ),
+                                                  );
+                                                },
                                               ),
                                             ),
-                                            if (value.isItemExpanded("PetBottlesUn"))
-                                              Padding(
-                                                padding: EdgeInsets.symmetric(horizontal: 0, vertical: 8),
-                                                child: ListView.builder(
-                                                  shrinkWrap: true,
-                                                  physics: NeverScrollableScrollPhysics(),
-                                                  itemCount: value.unloadedList
-                                                      .where((item) => item.productCategory == "Pet Bottles")
-                                                      .length,
-                                                  itemBuilder: (context, index) {
-                                                    final petBottlesLoadingList = value.unloadedList
-                                                        .where((item) => item.productCategory == "Pet Bottles")
-                                                        .toList();
-                                                    final item = petBottlesLoadingList[index];
-                                                    return Padding(
-                                                      padding: EdgeInsets.only(bottom: 10),
-                                                      child: ProductsWidget(
-                                                        controller: item.controller,
-                                                        iconData: Icons.arrow_downward_sharp,
-                                                        productColor: redD0CA,
-                                                        backgroundColor: Colors.white,
-                                                        quantityBoxColor: whiteF7F7,
-                                                        bottleText: item.productName,
-                                                        packageImagePath:
-                                                        'assets/icons/package-received.png',
-                                                        productId: item.productId,
-                                                        // productId: item.productId,
-                                                      ),
-                                                    );
-                                                  },
-                                                ),
-                                              ),
-                                          ],
-                                        ),
+                                        ],
                                       ),
                                     );
                                   },
@@ -1280,32 +1304,32 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                 sizedBoxHT10,
                                 Consumer<StoreManagerWebProvider>(
                                   builder: (context, value, child) {
-                                    return GestureDetector(
-                                      onTap: () {
-                                        value.toggleItemExpansion("hot",sectionType: "unloaded");
-                                      },
-                                      child: Container(
-                                        padding: EdgeInsets.symmetric(horizontal: 12, vertical: 13),
-                                        decoration: BoxDecoration(
-                                          color: Colors.white,
-                                          borderRadius: BorderRadius.circular(8),
-                                        ),
-                                        child: Column(
-                                          children: [
-                                            Row(
-                                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                              children: [
-                                                Text(
-                                                  "Hot & Cool Dispenser",
-                                                  style: TextStyle(
-                                                    fontSize: font17,
-                                                    fontWeight: wt400,
-                                                    color: black1111,
-                                                  ),
+                                    return Container(
+                                      padding: EdgeInsets.symmetric(horizontal: 12, vertical: 13),
+                                      decoration: BoxDecoration(
+                                        color: Colors.white,
+                                        borderRadius: BorderRadius.circular(8),
+                                      ),
+                                      child: Column(
+                                        children: [
+                                          Row(
+                                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                            children: [
+                                              Text(
+                                                "Hot & Cool Dispenser",
+                                                style: TextStyle(
+                                                  fontSize: font17,
+                                                  fontWeight: wt400,
+                                                  color: black1111,
                                                 ),
-                                                Container(
-                                                  height: 28,
-                                                  padding: EdgeInsets.symmetric(horizontal: 3),
+                                              ),
+                                              GestureDetector(
+                                                onTap: () {
+                                                  value.toggleItemExpansion("hot",sectionType: "unloaded");
+                                                },
+                                                child: Container(
+                                                  height: 33,
+                                                  padding: EdgeInsets.symmetric(horizontal: 14),
                                                   decoration: BoxDecoration(
                                                     color: whiteFFFF,
                                                     borderRadius: BorderRadius.circular(15),
@@ -1329,40 +1353,42 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                                     ),
                                                   ),
                                                 ),
-                                              ],
-                                            ),
-                                            if (value.isItemExpanded("hot",sectionType: "unloaded"))
-                                              Padding(
-                                                padding: EdgeInsets.symmetric(horizontal: 0, vertical: 8),
-                                                child: ListView.builder(
-                                                  shrinkWrap: true,
-                                                  physics: NeverScrollableScrollPhysics(),
-                                                  itemCount: value.unloadedList
-                                                      .where((item) => item.subCategoryName  == "Hot&CoolDispenser")
-                                                      .length,
-                                                  itemBuilder: (context, index) {
-                                                    final petBottlesLoadingList = value.unloadedList
-                                                        .where((item) => item.subCategoryName  == "Hot&CoolDispenser")
-                                                        .toList();
-                                                    final item = petBottlesLoadingList[index];
-                                                    return Padding(
-                                                      padding: EdgeInsets.only(bottom: 10),
-                                                      child: ProductsWidget(
-                                                        controller: item.controller,
-                                                        iconData: Icons.arrow_downward_sharp,
-                                                        productColor: redD0CA,
-                                                        backgroundColor: Colors.white,
-                                                        quantityBoxColor: whiteF7F7,
-                                                        bottleText: item.productName,
-                                                        packageImagePath: 'assets/icons/package-received.png',
-                                                        productId: item.productId,
-                                                      ),
-                                                    );
-                                                  },
-                                                ),
                                               ),
-                                          ],
-                                        ),
+                                            ],
+                                          ),
+                                          if (value.isItemExpanded("hot",sectionType: "unloaded"))
+                                            Padding(
+                                              padding: EdgeInsets.symmetric(horizontal: 0, vertical: 8),
+                                              child: ListView.builder(
+                                                shrinkWrap: true,
+                                                physics: NeverScrollableScrollPhysics(),
+                                                itemCount: value.unloadedList
+                                                    .where((item) => item.subCategoryName  == "Hot&CoolDispenser")
+                                                    .length,
+                                                itemBuilder: (context, index) {
+                                                  final petBottlesLoadingList = value.unloadedList
+                                                      .where((item) => item.subCategoryName  == "Hot&CoolDispenser")
+                                                      .toList();
+                                                  final item = petBottlesLoadingList[index];
+                                                  return Padding(
+                                                    padding: EdgeInsets.only(bottom: 10),
+                                                    child: ProductsWidget(
+                                                      controller: item.controller,
+                                                      iconData: Icons.arrow_downward_sharp,
+                                                      productColor: redD0CA,
+                                                      backgroundColor: Colors.white,
+                                                      quantityBoxColor: whiteF7F7,
+                                                      bottleText: item.productName,
+                                                      packageImagePath: 'assets/icons/package-received.png',
+                                                      productId: item.productId,
+                                                      focusNode: value.getFocusNode(fieldIndex),
+                                                      fieldIndex: fieldIndex++,
+                                                    ),
+                                                  );
+                                                },
+                                              ),
+                                            ),
+                                        ],
                                       ),
                                     );
                                   },
@@ -1370,32 +1396,32 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                 sizedBoxHT10,
                                 Consumer<StoreManagerWebProvider>(
                                   builder: (context, value, child) {
-                                    return GestureDetector(
-                                      onTap: () {
-                                        value.toggleItemExpansion("mini",sectionType: "unloaded");
-                                      },
-                                      child: Container(
-                                        padding: EdgeInsets.symmetric(horizontal: 12, vertical: 13),
-                                        decoration: BoxDecoration(
-                                          color: Colors.white,
-                                          borderRadius: BorderRadius.circular(8),
-                                        ),
-                                        child: Column(
-                                          children: [
-                                            Row(
-                                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                              children: [
-                                                Text(
-                                                  "Mini Water Dispenser",
-                                                  style: TextStyle(
-                                                    fontSize: font17,
-                                                    fontWeight: wt400,
-                                                    color: black1111,
-                                                  ),
+                                    return Container(
+                                      padding: EdgeInsets.symmetric(horizontal: 12, vertical: 13),
+                                      decoration: BoxDecoration(
+                                        color: Colors.white,
+                                        borderRadius: BorderRadius.circular(8),
+                                      ),
+                                      child: Column(
+                                        children: [
+                                          Row(
+                                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                            children: [
+                                              Text(
+                                                "Mini Water Dispenser",
+                                                style: TextStyle(
+                                                  fontSize: font17,
+                                                  fontWeight: wt400,
+                                                  color: black1111,
                                                 ),
-                                                Container(
-                                                  height: 28,
-                                                  padding: EdgeInsets.symmetric(horizontal: 3),
+                                              ),
+                                              GestureDetector(
+                                                onTap: () {
+                                                  value.toggleItemExpansion("mini",sectionType: "unloaded");
+                                                },
+                                                child: Container(
+                                                  height: 33,
+                                                  padding: EdgeInsets.symmetric(horizontal: 14),
                                                   decoration: BoxDecoration(
                                                     color: whiteFFFF,
                                                     borderRadius: BorderRadius.circular(15),
@@ -1419,40 +1445,42 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                                     ),
                                                   ),
                                                 ),
-                                              ],
-                                            ),
-                                            if (value.isItemExpanded("mini",sectionType: "unloaded"))
-                                              Padding(
-                                                padding: EdgeInsets.symmetric(horizontal: 0, vertical: 8),
-                                                child: ListView.builder(
-                                                  shrinkWrap: true,
-                                                  physics: NeverScrollableScrollPhysics(),
-                                                  itemCount: value.unloadedList
-                                                      .where((item) => item.subCategoryName  == "MiniWaterDispenser")
-                                                      .length,
-                                                  itemBuilder: (context, index) {
-                                                    final petBottlesLoadingList = value.unloadedList
-                                                        .where((item) => item.subCategoryName  == "MiniWaterDispenser")
-                                                        .toList();
-                                                    final item = petBottlesLoadingList[index];
-                                                    return Padding(
-                                                      padding: EdgeInsets.only(bottom: 10),
-                                                      child: ProductsWidget(
-                                                        controller: item.controller,
-                                                        iconData: Icons.arrow_downward_sharp,
-                                                        productColor: redD0CA,
-                                                        backgroundColor: Colors.white,
-                                                        quantityBoxColor: whiteF7F7,
-                                                        bottleText: item.productName,
-                                                        packageImagePath: 'assets/icons/package-received.png',
-                                                        productId: item.productId,
-                                                      ),
-                                                    );
-                                                  },
-                                                ),
                                               ),
-                                          ],
-                                        ),
+                                            ],
+                                          ),
+                                          if (value.isItemExpanded("mini",sectionType: "unloaded"))
+                                            Padding(
+                                              padding: EdgeInsets.symmetric(horizontal: 0, vertical: 8),
+                                              child: ListView.builder(
+                                                shrinkWrap: true,
+                                                physics: NeverScrollableScrollPhysics(),
+                                                itemCount: value.unloadedList
+                                                    .where((item) => item.subCategoryName  == "MiniWaterDispenser")
+                                                    .length,
+                                                itemBuilder: (context, index) {
+                                                  final petBottlesLoadingList = value.unloadedList
+                                                      .where((item) => item.subCategoryName  == "MiniWaterDispenser")
+                                                      .toList();
+                                                  final item = petBottlesLoadingList[index];
+                                                  return Padding(
+                                                    padding: EdgeInsets.only(bottom: 10),
+                                                    child: ProductsWidget(
+                                                      controller: item.controller,
+                                                      iconData: Icons.arrow_downward_sharp,
+                                                      productColor: redD0CA,
+                                                      backgroundColor: Colors.white,
+                                                      quantityBoxColor: whiteF7F7,
+                                                      bottleText: item.productName,
+                                                      packageImagePath: 'assets/icons/package-received.png',
+                                                      productId: item.productId,
+                                                      focusNode: value.getFocusNode(fieldIndex),
+                                                      fieldIndex: fieldIndex++,
+                                                    ),
+                                                  );
+                                                },
+                                              ),
+                                            ),
+                                        ],
                                       ),
                                     );
                                   },
@@ -1460,32 +1488,32 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                 sizedBoxHT10,
                                 Consumer<StoreManagerWebProvider>(
                                   builder: (context, value, child) {
-                                    return GestureDetector(
-                                      onTap: () {
-                                        value.toggleItemExpansion("Pump",sectionType: "unloaded");
-                                      },
-                                      child: Container(
-                                        padding: EdgeInsets.symmetric(horizontal: 12, vertical: 13),
-                                        decoration: BoxDecoration(
-                                          color: Colors.white,
-                                          borderRadius: BorderRadius.circular(8),
-                                        ),
-                                        child: Column(
-                                          children: [
-                                            Row(
-                                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                              children: [
-                                                Text(
-                                                  "Manual Pump",
-                                                  style: TextStyle(
-                                                    fontSize: font17,
-                                                    fontWeight: wt400,
-                                                    color: black1111,
-                                                  ),
+                                    return Container(
+                                      padding: EdgeInsets.symmetric(horizontal: 12, vertical: 13),
+                                      decoration: BoxDecoration(
+                                        color: Colors.white,
+                                        borderRadius: BorderRadius.circular(8),
+                                      ),
+                                      child: Column(
+                                        children: [
+                                          Row(
+                                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                            children: [
+                                              Text(
+                                                "Manual Pump",
+                                                style: TextStyle(
+                                                  fontSize: font17,
+                                                  fontWeight: wt400,
+                                                  color: black1111,
                                                 ),
-                                                Container(
-                                                  height: 28,
-                                                  padding: EdgeInsets.symmetric(horizontal: 3),
+                                              ),
+                                              GestureDetector(
+                                                onTap: () {
+                                                  value.toggleItemExpansion("Pump",sectionType: "unloaded");
+                                                },
+                                                child: Container(
+                                                  height: 33,
+                                                  padding: EdgeInsets.symmetric(horizontal: 14),
                                                   decoration: BoxDecoration(
                                                     color: whiteFFFF,
                                                     borderRadius: BorderRadius.circular(15),
@@ -1509,40 +1537,42 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                                     ),
                                                   ),
                                                 ),
-                                              ],
-                                            ),
-                                            if (value.isItemExpanded("Pump",sectionType: "unloaded"))
-                                              Padding(
-                                                padding: EdgeInsets.symmetric(horizontal: 0, vertical: 8),
-                                                child: ListView.builder(
-                                                  shrinkWrap: true,
-                                                  physics: NeverScrollableScrollPhysics(),
-                                                  itemCount: value.unloadedList
-                                                      .where((item) => item.subCategoryName  == "ManualPump")
-                                                      .length,
-                                                  itemBuilder: (context, index) {
-                                                    final petBottlesLoadingList = value.unloadedList
-                                                        .where((item) => item.subCategoryName  == "ManualPump")
-                                                        .toList();
-                                                    final item = petBottlesLoadingList[index];
-                                                    return Padding(
-                                                      padding: EdgeInsets.only(bottom: 10),
-                                                      child: ProductsWidget(
-                                                        controller: item.controller,
-                                                        iconData: Icons.arrow_downward_sharp,
-                                                        productColor: redD0CA,
-                                                        backgroundColor: Colors.white,
-                                                        quantityBoxColor: whiteF7F7,
-                                                        bottleText: item.productName,
-                                                        packageImagePath: 'assets/icons/package-received.png',
-                                                        productId: item.productId,
-                                                      ),
-                                                    );
-                                                  },
-                                                ),
                                               ),
-                                          ],
-                                        ),
+                                            ],
+                                          ),
+                                          if (value.isItemExpanded("Pump",sectionType: "unloaded"))
+                                            Padding(
+                                              padding: EdgeInsets.symmetric(horizontal: 0, vertical: 8),
+                                              child: ListView.builder(
+                                                shrinkWrap: true,
+                                                physics: NeverScrollableScrollPhysics(),
+                                                itemCount: value.unloadedList
+                                                    .where((item) => item.subCategoryName  == "ManualPump")
+                                                    .length,
+                                                itemBuilder: (context, index) {
+                                                  final petBottlesLoadingList = value.unloadedList
+                                                      .where((item) => item.subCategoryName  == "ManualPump")
+                                                      .toList();
+                                                  final item = petBottlesLoadingList[index];
+                                                  return Padding(
+                                                    padding: EdgeInsets.only(bottom: 10),
+                                                    child: ProductsWidget(
+                                                      controller: item.controller,
+                                                      iconData: Icons.arrow_downward_sharp,
+                                                      productColor: redD0CA,
+                                                      backgroundColor: Colors.white,
+                                                      quantityBoxColor: whiteF7F7,
+                                                      bottleText: item.productName,
+                                                      packageImagePath: 'assets/icons/package-received.png',
+                                                      productId: item.productId,
+                                                      focusNode: value.getFocusNode(fieldIndex),
+                                                      fieldIndex: fieldIndex++,
+                                                    ),
+                                                  );
+                                                },
+                                              ),
+                                            ),
+                                        ],
                                       ),
                                     );
                                   },
@@ -1550,32 +1580,32 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                 sizedBoxHT10,
                                 Consumer<StoreManagerWebProvider>(
                                   builder: (context, value, child) {
-                                    return GestureDetector(
-                                      onTap: () {
-                                        value.toggleItemExpansion("Rack",sectionType: "unloaded");
-                                      },
-                                      child: Container(
-                                        padding: EdgeInsets.symmetric(horizontal: 12, vertical: 13),
-                                        decoration: BoxDecoration(
-                                          color: Colors.white,
-                                          borderRadius: BorderRadius.circular(8),
-                                        ),
-                                        child: Column(
-                                          children: [
-                                            Row(
-                                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                              children: [
-                                                Text(
-                                                  "Bottle Rack",
-                                                  style: TextStyle(
-                                                    fontSize: font17,
-                                                    fontWeight: wt400,
-                                                    color: black1111,
-                                                  ),
+                                    return Container(
+                                      padding: EdgeInsets.symmetric(horizontal: 12, vertical: 13),
+                                      decoration: BoxDecoration(
+                                        color: Colors.white,
+                                        borderRadius: BorderRadius.circular(8),
+                                      ),
+                                      child: Column(
+                                        children: [
+                                          Row(
+                                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                            children: [
+                                              Text(
+                                                "Bottle Rack",
+                                                style: TextStyle(
+                                                  fontSize: font17,
+                                                  fontWeight: wt400,
+                                                  color: black1111,
                                                 ),
-                                                Container(
-                                                  height: 28,
-                                                  padding: EdgeInsets.symmetric(horizontal: 3),
+                                              ),
+                                              GestureDetector(
+                                                onTap: () {
+                                                  value.toggleItemExpansion("Rack",sectionType: "unloaded");
+                                                },
+                                                child: Container(
+                                                  height: 33,
+                                                  padding: EdgeInsets.symmetric(horizontal: 14),
                                                   decoration: BoxDecoration(
                                                     color: whiteFFFF,
                                                     borderRadius: BorderRadius.circular(15),
@@ -1599,40 +1629,42 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                                     ),
                                                   ),
                                                 ),
-                                              ],
-                                            ),
-                                            if (value.isItemExpanded("Rack",sectionType: "unloaded"))
-                                              Padding(
-                                                padding: EdgeInsets.symmetric(horizontal: 0, vertical: 8),
-                                                child: ListView.builder(
-                                                  shrinkWrap: true,
-                                                  physics: NeverScrollableScrollPhysics(),
-                                                  itemCount: value.unloadedList
-                                                      .where((item) => item.subCategoryName  == "BottleRack")
-                                                      .length,
-                                                  itemBuilder: (context, index) {
-                                                    final petBottlesLoadingList = value.unloadedList
-                                                        .where((item) => item.subCategoryName  == "BottleRack")
-                                                        .toList();
-                                                    final item = petBottlesLoadingList[index];
-                                                    return Padding(
-                                                      padding: EdgeInsets.only(bottom: 10),
-                                                      child: ProductsWidget(
-                                                        controller: item.controller,
-                                                        iconData: Icons.arrow_downward_sharp,
-                                                        productColor: redD0CA,
-                                                        backgroundColor: Colors.white,
-                                                        quantityBoxColor: whiteF7F7,
-                                                        bottleText: item.productName,
-                                                        packageImagePath: 'assets/icons/package-received.png',
-                                                        productId: item.productId,
-                                                      ),
-                                                    );
-                                                  },
-                                                ),
                                               ),
-                                          ],
-                                        ),
+                                            ],
+                                          ),
+                                          if (value.isItemExpanded("Rack",sectionType: "unloaded"))
+                                            Padding(
+                                              padding: EdgeInsets.symmetric(horizontal: 0, vertical: 8),
+                                              child: ListView.builder(
+                                                shrinkWrap: true,
+                                                physics: NeverScrollableScrollPhysics(),
+                                                itemCount: value.unloadedList
+                                                    .where((item) => item.subCategoryName  == "BottleRack")
+                                                    .length,
+                                                itemBuilder: (context, index) {
+                                                  final petBottlesLoadingList = value.unloadedList
+                                                      .where((item) => item.subCategoryName  == "BottleRack")
+                                                      .toList();
+                                                  final item = petBottlesLoadingList[index];
+                                                  return Padding(
+                                                    padding: EdgeInsets.only(bottom: 10),
+                                                    child: ProductsWidget(
+                                                      controller: item.controller,
+                                                      iconData: Icons.arrow_downward_sharp,
+                                                      productColor: redD0CA,
+                                                      backgroundColor: Colors.white,
+                                                      quantityBoxColor: whiteF7F7,
+                                                      bottleText: item.productName,
+                                                      packageImagePath: 'assets/icons/package-received.png',
+                                                      productId: item.productId,
+                                                      focusNode: value.getFocusNode(fieldIndex),
+                                                      fieldIndex: fieldIndex++,
+                                                    ),
+                                                  );
+                                                },
+                                              ),
+                                            ),
+                                        ],
                                       ),
                                     );
                                   },
@@ -1640,32 +1672,32 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                 sizedBoxHT10,
                                 Consumer<StoreManagerWebProvider>(
                                   builder: (context, value, child) {
-                                    return GestureDetector(
-                                      onTap: () {
-                                        value.toggleItemExpansion("Tissue",sectionType: "unloaded");
-                                      },
-                                      child: Container(
-                                        padding: EdgeInsets.symmetric(horizontal: 12, vertical: 13),
-                                        decoration: BoxDecoration(
-                                          color: Colors.white,
-                                          borderRadius: BorderRadius.circular(8),
-                                        ),
-                                        child: Column(
-                                          children: [
-                                            Row(
-                                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                              children: [
-                                                Text(
-                                                  "Riviere Tissue",
-                                                  style: TextStyle(
-                                                    fontSize: font17,
-                                                    fontWeight: wt400,
-                                                    color: black1111,
-                                                  ),
+                                    return Container(
+                                      padding: EdgeInsets.symmetric(horizontal: 12, vertical: 13),
+                                      decoration: BoxDecoration(
+                                        color: Colors.white,
+                                        borderRadius: BorderRadius.circular(8),
+                                      ),
+                                      child: Column(
+                                        children: [
+                                          Row(
+                                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                            children: [
+                                              Text(
+                                                "Riviere Tissue",
+                                                style: TextStyle(
+                                                  fontSize: font17,
+                                                  fontWeight: wt400,
+                                                  color: black1111,
                                                 ),
-                                                Container(
-                                                  height: 28,
-                                                  padding: EdgeInsets.symmetric(horizontal: 3),
+                                              ),
+                                              GestureDetector(
+                                                onTap: () {
+                                                  value.toggleItemExpansion("Tissue",sectionType: "unloaded");
+                                                },
+                                                child: Container(
+                                                  height: 33,
+                                                  padding: EdgeInsets.symmetric(horizontal: 14),
                                                   decoration: BoxDecoration(
                                                     color: whiteFFFF,
                                                     borderRadius: BorderRadius.circular(15),
@@ -1689,40 +1721,42 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                                     ),
                                                   ),
                                                 ),
-                                              ],
-                                            ),
-                                            if (value.isItemExpanded("Tissue",sectionType: "unloaded"))
-                                              Padding(
-                                                padding: EdgeInsets.symmetric(horizontal: 0, vertical: 8),
-                                                child: ListView.builder(
-                                                  shrinkWrap: true,
-                                                  physics: NeverScrollableScrollPhysics(),
-                                                  itemCount: value.unloadedList
-                                                      .where((item) => item.subCategoryName  == "RiviereTissue")
-                                                      .length,
-                                                  itemBuilder: (context, index) {
-                                                    final petBottlesLoadingList = value.unloadedList
-                                                        .where((item) => item.subCategoryName  == "RiviereTissue")
-                                                        .toList();
-                                                    final item = petBottlesLoadingList[index];
-                                                    return Padding(
-                                                      padding: EdgeInsets.only(bottom: 10),
-                                                      child: ProductsWidget(
-                                                        controller: item.controller,
-                                                        iconData: Icons.arrow_downward_sharp,
-                                                        productColor: redD0CA,
-                                                        backgroundColor: Colors.white,
-                                                        quantityBoxColor: whiteF7F7,
-                                                        bottleText: item.productName,
-                                                        packageImagePath: 'assets/icons/package-received.png',
-                                                        productId: item.productId,
-                                                      ),
-                                                    );
-                                                  },
-                                                ),
                                               ),
-                                          ],
-                                        ),
+                                            ],
+                                          ),
+                                          if (value.isItemExpanded("Tissue",sectionType: "unloaded"))
+                                            Padding(
+                                              padding: EdgeInsets.symmetric(horizontal: 0, vertical: 8),
+                                              child: ListView.builder(
+                                                shrinkWrap: true,
+                                                physics: NeverScrollableScrollPhysics(),
+                                                itemCount: value.unloadedList
+                                                    .where((item) => item.subCategoryName  == "RiviereTissue")
+                                                    .length,
+                                                itemBuilder: (context, index) {
+                                                  final petBottlesLoadingList = value.unloadedList
+                                                      .where((item) => item.subCategoryName  == "RiviereTissue")
+                                                      .toList();
+                                                  final item = petBottlesLoadingList[index];
+                                                  return Padding(
+                                                    padding: EdgeInsets.only(bottom: 10),
+                                                    child: ProductsWidget(
+                                                      controller: item.controller,
+                                                      iconData: Icons.arrow_downward_sharp,
+                                                      productColor: redD0CA,
+                                                      backgroundColor: Colors.white,
+                                                      quantityBoxColor: whiteF7F7,
+                                                      bottleText: item.productName,
+                                                      packageImagePath: 'assets/icons/package-received.png',
+                                                      productId: item.productId,
+                                                      focusNode: value.getFocusNode(fieldIndex),
+                                                      fieldIndex: fieldIndex++,
+                                                    ),
+                                                  );
+                                                },
+                                              ),
+                                            ),
+                                        ],
                                       ),
                                     );
                                   },
@@ -1731,32 +1765,32 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                 sizedBoxHT10,
                                 Consumer<StoreManagerWebProvider>(
                                   builder: (context, value, child) {
-                                    return GestureDetector(
-                                      onTap: () {
-                                        value.toggleItemExpansion("Other",sectionType: "unloaded");
-                                      },
-                                      child: Container(
-                                        padding: EdgeInsets.symmetric(horizontal: 12, vertical: 13),
-                                        decoration: BoxDecoration(
-                                          color: Colors.white,
-                                          borderRadius: BorderRadius.circular(8),
-                                        ),
-                                        child: Column(
-                                          children: [
-                                            Row(
-                                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                              children: [
-                                                Text(
-                                                  "Other",
-                                                  style: TextStyle(
-                                                    fontSize: font17,
-                                                    fontWeight: wt400,
-                                                    color: black1111,
-                                                  ),
+                                    return Container(
+                                      padding: EdgeInsets.symmetric(horizontal: 12, vertical: 13),
+                                      decoration: BoxDecoration(
+                                        color: Colors.white,
+                                        borderRadius: BorderRadius.circular(8),
+                                      ),
+                                      child: Column(
+                                        children: [
+                                          Row(
+                                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                            children: [
+                                              Text(
+                                                "Other",
+                                                style: TextStyle(
+                                                  fontSize: font17,
+                                                  fontWeight: wt400,
+                                                  color: black1111,
                                                 ),
-                                                Container(
-                                                  height: 28,
-                                                  padding: EdgeInsets.symmetric(horizontal: 3),
+                                              ),
+                                              GestureDetector(
+                                                onTap: () {
+                                                  value.toggleItemExpansion("Other",sectionType: "unloaded");
+                                                },
+                                                child: Container(
+                                                  height: 33,
+                                                  padding: EdgeInsets.symmetric(horizontal: 14),
                                                   decoration: BoxDecoration(
                                                     color: whiteFFFF,
                                                     borderRadius: BorderRadius.circular(15),
@@ -1780,40 +1814,42 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
                                                     ),
                                                   ),
                                                 ),
-                                              ],
-                                            ),
-                                            if (value.isItemExpanded("Other",sectionType: "unloaded"))
-                                              Padding(
-                                                padding: EdgeInsets.symmetric(horizontal: 0, vertical: 8),
-                                                child: ListView.builder(
-                                                  shrinkWrap: true,
-                                                  physics: NeverScrollableScrollPhysics(),
-                                                  itemCount: value.unloadedList
-                                                      .where((item) => item.subCategoryName  == "Others")
-                                                      .length,
-                                                  itemBuilder: (context, index) {
-                                                    final petBottlesLoadingList = value.unloadedList
-                                                        .where((item) => item.subCategoryName  == "Others")
-                                                        .toList();
-                                                    final item = petBottlesLoadingList[index];
-                                                    return Padding(
-                                                      padding: EdgeInsets.only(bottom: 10),
-                                                      child: ProductsWidget(
-                                                        controller: item.controller,
-                                                        iconData: Icons.arrow_upward_outlined,
-                                                        productColor: redD0CA,
-                                                        backgroundColor: Colors.white,
-                                                        quantityBoxColor: whiteF7F7,
-                                                        bottleText: item.productName,
-                                                        packageImagePath: 'assets/icons/package-received.png',
-                                                        productId: item.productId,
-                                                      ),
-                                                    );
-                                                  },
-                                                ),
                                               ),
-                                          ],
-                                        ),
+                                            ],
+                                          ),
+                                          if (value.isItemExpanded("Other",sectionType: "unloaded"))
+                                            Padding(
+                                              padding: EdgeInsets.symmetric(horizontal: 0, vertical: 8),
+                                              child: ListView.builder(
+                                                shrinkWrap: true,
+                                                physics: NeverScrollableScrollPhysics(),
+                                                itemCount: value.unloadedList
+                                                    .where((item) => item.subCategoryName  == "Others")
+                                                    .length,
+                                                itemBuilder: (context, index) {
+                                                  final petBottlesLoadingList = value.unloadedList
+                                                      .where((item) => item.subCategoryName  == "Others")
+                                                      .toList();
+                                                  final item = petBottlesLoadingList[index];
+                                                  return Padding(
+                                                    padding: EdgeInsets.only(bottom: 10),
+                                                    child: ProductsWidget(
+                                                      controller: item.controller,
+                                                      iconData: Icons.arrow_upward_outlined,
+                                                      productColor: redD0CA,
+                                                      backgroundColor: Colors.white,
+                                                      quantityBoxColor: whiteF7F7,
+                                                      bottleText: item.productName,
+                                                      packageImagePath: 'assets/icons/package-received.png',
+                                                      productId: item.productId,
+                                                      focusNode: value.getFocusNode(fieldIndex),
+                                                      fieldIndex: fieldIndex++,
+                                                    ),
+                                                  );
+                                                },
+                                              ),
+                                            ),
+                                        ],
                                       ),
                                     );
                                   },
@@ -2413,6 +2449,8 @@ class BottleInputWidget extends StatelessWidget {
   final double? imageScale;
   final String? productId;
   final String? bottleType;
+  final FocusNode? focusNode;
+  final int? fieldIndex;
 
   const BottleInputWidget({
     super.key,
@@ -2428,6 +2466,8 @@ class BottleInputWidget extends StatelessWidget {
     this.bottleImgScale = 4.0,
     this.productId,
     this.bottleType,
+    this.focusNode,
+    this.fieldIndex,
   });
 
   @override
@@ -2479,12 +2519,12 @@ class BottleInputWidget extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.center,
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                Image.asset(
-                  packageImagePath,
-                  scale: imageScale,
-                  errorBuilder: (context, error, stackTrace) =>
-                  const Icon(Icons.error),
-                ),
+                // Image.asset(
+                //   packageImagePath,
+                //   scale: imageScale,
+                //   errorBuilder: (context, error, stackTrace) =>
+                //   const Icon(Icons.error),
+                // ),
                 Padding(
                   padding: const EdgeInsets.only(left: 4),
                   child: ConstrainedBox(
@@ -2495,6 +2535,7 @@ class BottleInputWidget extends StatelessWidget {
                     ),
                     child: TextField(
                       controller: controller,
+                      focusNode: focusNode,
                       textAlign: TextAlign.left,
                       decoration: InputDecoration(
                         hintText: quantityHint,
@@ -2511,6 +2552,14 @@ class BottleInputWidget extends StatelessWidget {
                         FilteringTextInputFormatter.digitsOnly,
                       ],
                       style: const TextStyle(fontSize: 14),
+                      onSubmitted: (value) {
+                        provider.handleEnterKey(context);
+                      },
+                      onTap: () {
+                        if (fieldIndex != null) {
+                          provider.setFocusToField(fieldIndex!);
+                        }
+                      },
                       onChanged: (value) {
                         if (onChanged != null) {
                           onChanged!(value);
@@ -2526,6 +2575,29 @@ class BottleInputWidget extends StatelessWidget {
                         }
                       },
                     ),
+                  ),
+                ),
+                Container(
+                  width: 12,
+                  height: 37,
+                  child: ValueListenableBuilder<TextEditingValue>(
+                    valueListenable: controller ?? TextEditingController(),
+                    builder: (context, value, child) {
+                      return value.text.isNotEmpty
+                          ? IconButton(
+                        padding: EdgeInsets.zero,
+                        constraints: const BoxConstraints.tightFor(width: 24),
+                        icon: const Icon(
+                          Icons.close,
+                          size: 20,
+                          color: Colors.black,
+                        ),
+                        onPressed: () {
+                          controller?.clear();
+                        },
+                      )
+                          : const SizedBox.shrink();
+                    },
                   ),
                 ),
               ],
@@ -2549,6 +2621,8 @@ class ProductsWidget extends StatelessWidget {
   final IconData iconData;
   final String? productId;
   final String? bottleType;
+  final FocusNode? focusNode;
+  final int? fieldIndex;
 
   const ProductsWidget({
     super.key,
@@ -2564,6 +2638,8 @@ class ProductsWidget extends StatelessWidget {
     required this.iconData,
     this.productId,
     this.bottleType,
+    this.focusNode,
+    this.fieldIndex,
   });
 
   @override
@@ -2615,12 +2691,12 @@ class ProductsWidget extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.center,
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                Image.asset(
-                  packageImagePath,
-                  scale: imageScale,
-                  errorBuilder: (context, error, stackTrace) =>
-                  const Icon(Icons.error),
-                ),
+                // Image.asset(
+                //   packageImagePath,
+                //   scale: imageScale,
+                //   errorBuilder: (context, error, stackTrace) =>
+                //   const Icon(Icons.error),
+                // ),
                 Padding(
                   padding: const EdgeInsets.only(left: 4),
                   child: ConstrainedBox(
@@ -2629,39 +2705,80 @@ class ProductsWidget extends StatelessWidget {
                       minHeight: 28,
                       maxHeight: 35,
                     ),
-                    child: TextField(
-                      controller: controller,
-                      textAlign: TextAlign.left,
-                      decoration: InputDecoration(
-                        hintText: quantityHint,
-                        hintStyle: TextStyle(
-                          color: Colors.grey[600],
-                          fontSize: 14,
-                        ),
-                        border: InputBorder.none,
-                        isDense: true,
-                        contentPadding: const EdgeInsets.symmetric(vertical: 6),
-                      ),
-                      keyboardType: TextInputType.number,
-                      inputFormatters: [
-                        FilteringTextInputFormatter.digitsOnly,
-                      ],
-                      style: const TextStyle(fontSize: 14),
-                      onChanged: (value) {
-                        if (onChanged != null) {
-                          onChanged!(value);
-                        }
-
-                        if (value.isNotEmpty && value.trim().isNotEmpty) {
-                          if (bottleType != null) {
-                            provider.checkBottleStockRealTime(bottleType!, value, context);
-                          }
-                          else if (productId != null) {
-                            provider.checkProductStockRealTime(productId!, bottleText, value, context);
-                          }
+                    child: KeyboardListener(
+                      focusNode: FocusNode(),
+                      onKeyEvent: (KeyEvent event) {
+                        if (event is KeyDownEvent &&
+                            event.logicalKey == LogicalKeyboardKey.enter) {
+                          provider.handleEnterKey(context);
                         }
                       },
+                      child: TextField(
+                        controller: controller,
+                        focusNode: focusNode,
+                        textAlign: TextAlign.left,
+                        decoration: InputDecoration(
+                          hintText: quantityHint,
+                          hintStyle: TextStyle(
+                            color: Colors.grey[600],
+                            fontSize: 14,
+                          ),
+                          border: InputBorder.none,
+                          isDense: true,
+                          contentPadding: const EdgeInsets.symmetric(vertical: 6),
+                        ),
+                        keyboardType: TextInputType.number,
+                        inputFormatters: [
+                          FilteringTextInputFormatter.digitsOnly,
+                        ],
+                        style: const TextStyle(fontSize: 14),
+                        onSubmitted: (value) {
+                          provider.handleEnterKey(context);
+                        },
+                        onTap: () {
+                          if (fieldIndex != null) {
+                            provider.setFocusToField(fieldIndex!);
+                          }
+                        },
+                        onChanged: (value) {
+                          if (onChanged != null) {
+                            onChanged!(value);
+                          }
+
+                          if (value.isNotEmpty && value.trim().isNotEmpty) {
+                            if (bottleType != null) {
+                              provider.checkBottleStockRealTime(bottleType!, value, context);
+                            }
+                            else if (productId != null) {
+                              provider.checkProductStockRealTime(productId!, bottleText, value, context);
+                            }
+                          }
+                        },
+                      ),
                     ),
+                  ),
+                ),
+                Container(
+                  width: 12,
+                  height: 37,
+                  child: ValueListenableBuilder<TextEditingValue>(
+                    valueListenable: controller ?? TextEditingController(),
+                    builder: (context, value, child) {
+                      return value.text.isNotEmpty
+                          ? IconButton(
+                        padding: EdgeInsets.zero,
+                        constraints: const BoxConstraints.tightFor(width: 24),
+                        icon: const Icon(
+                          Icons.close,
+                          size: 20,
+                          color: Colors.black,
+                        ),
+                        onPressed: () {
+                          controller?.clear();
+                        },
+                      )
+                          : const SizedBox.shrink();
+                    },
                   ),
                 ),
               ],
@@ -2673,7 +2790,232 @@ class ProductsWidget extends StatelessWidget {
   }
 }
 
+class damageTextFiled extends StatelessWidget {
+  final Color backgroundColor;
+  final Color quantityBoxColor;
+  final Color productColor;
+  final String bottleText;
+  final String packageImagePath;
+  final String quantityHint;
+  final TextEditingController? controller;
+  final Function(String)? onChanged;
+  final double? imageScale;
+  final IconData iconData;
+  final String? productId;
+  final String? bottleType;
+  final bool showAdditionalTextField;
+  final TextEditingController? additionalController;
+  final String? additionalHint;
+  final FocusNode? focusNode;
+  final int? fieldIndex;
 
+  const damageTextFiled({
+    super.key,
+    required this.backgroundColor,
+    required this.quantityBoxColor,
+    required this.productColor,
+    required this.bottleText,
+    required this.packageImagePath,
+    this.quantityHint = 'Quantity',
+    this.controller,
+    this.onChanged,
+    this.imageScale = 4.0,
+    required this.iconData,
+    this.productId,
+    this.bottleType,
+    this.showAdditionalTextField = false,
+    this.additionalController,
+    this.additionalHint = 'Type here',
+    this.focusNode,
+    this.fieldIndex,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final storeManagerProvider = Provider.of<StoreManagerWebProvider>(context);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: blue8ED0),
+        color: backgroundColor,
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Expanded(
+            child: Row(
+              children: [
+                CircleAvatar(
+                  backgroundColor: productColor,
+                  radius: 15,
+                  child: Icon(iconData, size: 20),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    bottleText,
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                      color: Colors.black,
+                    ),
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+                if (showAdditionalTextField)
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(
+                      maxWidth: 200,
+                      minHeight: 40,
+                      maxHeight: 50,
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Expanded(
+                          child: KeyboardListener(
+                            focusNode: FocusNode(),
+                            onKeyEvent: (KeyEvent event) {
+                              if (event is KeyDownEvent &&
+                                  event.logicalKey == LogicalKeyboardKey.enter) {
+                                storeManagerProvider.handleEnterKey(context);
+                              }
+                            },
+                            child: TextField(
+                              controller: additionalController,
+                              textAlign: TextAlign.center,
+                              decoration: InputDecoration(
+                                hintText: additionalHint,
+                                hintStyle: TextStyle(
+                                  color: Colors.grey[600],
+                                  fontSize: 12,
+                                ),
+                                border: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(4),
+                                  borderSide: BorderSide(color: Colors.grey[400]!),
+                                ),
+                                enabledBorder: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(4),
+                                  borderSide: BorderSide(color: Colors.grey[400]!),
+                                ),
+                                isDense: true,
+                                contentPadding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
+                              ),
+                              style: const TextStyle(fontSize: 14),
+                              onSubmitted: (value) {
+                                storeManagerProvider.handleEnterKey(context);
+                              },
+                              onTap: () {
+                                if (fieldIndex != null) {
+                                  storeManagerProvider.setFocusToField(fieldIndex!);
+                                }
+                              },
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          Container(
+            margin: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
+            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 4),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(5),
+              color: quantityBoxColor,
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.only(left: 4),
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(
+                      maxWidth: 60,
+                      minHeight: 28,
+                      maxHeight: 35,
+                    ),
+                    child: KeyboardListener(
+                      focusNode: FocusNode(),
+                      onKeyEvent: (KeyEvent event) {
+                        if (event is KeyDownEvent &&
+                            event.logicalKey == LogicalKeyboardKey.enter) {
+                          storeManagerProvider.handleEnterKey(context);
+                        }
+                      },
+                      child: TextField(
+                        controller: controller,
+                        focusNode: focusNode,
+                        textAlign: TextAlign.left,
+                        decoration: InputDecoration(
+                          hintText: quantityHint,
+                          hintStyle: TextStyle(
+                            color: Colors.grey[600],
+                            fontSize: 14,
+                          ),
+                          border: InputBorder.none,
+                          isDense: true,
+                          contentPadding: const EdgeInsets.symmetric(vertical: 6),
+                        ),
+                        keyboardType: TextInputType.number,
+                        inputFormatters: [
+                          FilteringTextInputFormatter.digitsOnly,
+                        ],
+                        style: const TextStyle(fontSize: 14),
+                        onSubmitted: (value) {
+                          storeManagerProvider.handleEnterKey(context);
+                        },
+                        onTap: () {
+                          if (fieldIndex != null) {
+                            storeManagerProvider.setFocusToField(fieldIndex!);
+                          }
+                        },
+                        onChanged: (value) {
+                          if (onChanged != null) {
+                            onChanged!(value);
+                          }
+
+                        },
+                      ),
+                    ),
+                  ),
+                ),
+                Container(
+                  width: 12,
+                  height: 37,
+                  child: ValueListenableBuilder<TextEditingValue>(
+                    valueListenable: controller ?? TextEditingController(),
+                    builder: (context, value, child) {
+                      return value.text.isNotEmpty
+                          ? IconButton(
+                        padding: EdgeInsets.zero,
+                        constraints: const BoxConstraints.tightFor(width: 24),
+                        icon: const Icon(
+                          Icons.close,
+                          size: 20,
+                          color: Colors.black,
+                        ),
+                        onPressed: () {
+                          controller?.clear();
+                        },
+                      )
+                          : const SizedBox.shrink();
+                    },
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
 
 
 
@@ -2850,352 +3192,4 @@ class _RouteSelectionWidgetState extends State<RouteSelectionWidget> {
     );
   }
 }
-class damageTextFiled extends StatelessWidget {
-  final Color backgroundColor;
-  final Color quantityBoxColor;
-  final Color productColor;
-  final String bottleText;
-  final String packageImagePath;
-  final String quantityHint;
-  final TextEditingController? controller;
-  final Function(String)? onChanged;
-  final double? imageScale;
-  final IconData iconData;
-  final String? productId;
-  final String? bottleType;
-  final bool showAdditionalTextField;
-  final TextEditingController? additionalController;
-  final String? additionalHint;
 
-  const damageTextFiled({
-    super.key,
-    required this.backgroundColor,
-    required this.quantityBoxColor,
-    required this.productColor,
-    required this.bottleText,
-    required this.packageImagePath,
-    this.quantityHint = 'Quantity',
-    this.controller,
-    this.onChanged,
-    this.imageScale = 4.0,
-    required this.iconData,
-    this.productId,
-    this.bottleType,
-    this.showAdditionalTextField = false,
-    this.additionalController,
-    this.additionalHint = 'Type here',
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: blue8ED0),
-        color: backgroundColor,
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Expanded(
-            child: Row(
-              children: [
-                CircleAvatar(
-                  backgroundColor: productColor,
-                  radius: 15,
-                  child: Icon(iconData, size: 20),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Text(
-                    bottleText,
-                    style: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
-                      color: Colors.black,
-                    ),
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-                if (showAdditionalTextField)
-                  ConstrainedBox(
-                    constraints: const BoxConstraints(
-                      maxWidth: 200,
-                      minHeight: 40,
-                      maxHeight: 50,
-                    ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center, // Center the TextField
-                      children: [
-                        Expanded(
-                          child: TextField(
-                            controller: additionalController,
-                            textAlign: TextAlign.center,
-                            decoration: InputDecoration(
-                              hintText: additionalHint,
-                              hintStyle: TextStyle(
-                                color: Colors.grey[600],
-                                fontSize: 12,
-                              ),
-                              border: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(4),
-                                borderSide: BorderSide(color: Colors.grey[400]!),
-                              ),
-                              enabledBorder: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(4),
-                                borderSide: BorderSide(color: Colors.grey[400]!),
-                              ),
-                              isDense: true,
-                              contentPadding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8), // Adjusted vertical padding for height
-                            ),
-                            style: const TextStyle(fontSize: 14),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-              ],
-            ),
-          ),
-          Container(
-            margin: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
-            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 4),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(5),
-              color: quantityBoxColor,
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                Image.asset(
-                  packageImagePath,
-                  scale: imageScale,
-                  errorBuilder: (context, error, stackTrace) =>
-                  const Icon(Icons.error),
-                ),
-                Padding(
-                  padding: const EdgeInsets.only(left: 4),
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(
-                      maxWidth: 60,
-                      minHeight: 28,
-                      maxHeight: 35,
-                    ),
-                    child: TextField(
-                      controller: controller,
-                      textAlign: TextAlign.left,
-                      decoration: InputDecoration(
-                        hintText: quantityHint,
-                        hintStyle: TextStyle(
-                          color: Colors.grey[600],
-                          fontSize: 14,
-                        ),
-                        border: InputBorder.none,
-                        isDense: true,
-                        contentPadding: const EdgeInsets.symmetric(vertical: 6),
-                      ),
-                      keyboardType: TextInputType.number,
-                      inputFormatters: [
-                        FilteringTextInputFormatter.digitsOnly,
-                      ],
-                      style: const TextStyle(fontSize: 14),
-                      // onChanged: (value) {
-                      //   if (onChanged != null) {
-                      //     onChanged!(value);
-                      //   }
-                      //
-                      //   if (value.isNotEmpty && value.trim().isNotEmpty) {
-                      //     if (bottleType != null) {
-                      //       provider.checkBottleStockRealTime(bottleType!, value, context);
-                      //     }
-                      //     else if (productId != null) {
-                      //       provider.checkProductStockRealTime(productId!, bottleText, value, context);
-                      //     }
-                      //   }
-                      // },
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-// class damageTextFiled extends StatelessWidget {
-//   final Color backgroundColor;
-//   final Color quantityBoxColor;
-//   final Color productColor;
-//   final String bottleText;
-//   final String packageImagePath;
-//   final String quantityHint;
-//   final TextEditingController? controller;
-//   final Function(String)? onChanged;
-//   final double? imageScale;
-//   final IconData iconData;
-//   final String? productId;
-//   final String? bottleType;
-//   final bool showAdditionalTextField;
-//   final TextEditingController? additionalController;
-//   final String? additionalHint; // Additional text field hint
-//
-//   const damageTextFiled({
-//     super.key,
-//     required this.backgroundColor,
-//     required this.quantityBoxColor,
-//     required this.productColor,
-//     required this.bottleText,
-//     required this.packageImagePath,
-//     this.quantityHint = 'Quantity',
-//     this.controller,
-//     this.onChanged,
-//     this.imageScale = 4.0,
-//     required this.iconData,
-//     this.productId,
-//     this.bottleType,
-//     this.showAdditionalTextField = false, // Default false
-//     this.additionalController,
-//     this.additionalHint = 'Type here',
-//   });
-//
-//   @override
-//   Widget build(BuildContext context) {
-//
-//     return Container(
-//       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-//       decoration: BoxDecoration(
-//         borderRadius: BorderRadius.circular(10),
-//         border: Border.all(color: blue8ED0),
-//         color: backgroundColor,
-//       ),
-//       child: Row(
-//         mainAxisAlignment: MainAxisAlignment.spaceBetween,
-//         children: [
-//           Expanded(
-//             child: Row(
-//               children: [
-//                 CircleAvatar(
-//                   backgroundColor: productColor,
-//                   radius: 15,
-//                   child: Icon(iconData, size: 20),
-//                 ),
-//                 const SizedBox(width: 10),
-//                 Expanded(
-//                   child: Text(
-//                     bottleText,
-//                     style: const TextStyle(
-//                       fontSize: 16,
-//                       fontWeight: FontWeight.w600,
-//                       color: Colors.black,
-//                     ),
-//                     overflow: TextOverflow.ellipsis,
-//                   ),
-//                 ),
-//
-//                 if (showAdditionalTextField)
-//                   ConstrainedBox(
-//                     constraints: const BoxConstraints(
-//                       maxWidth: 200,
-//                       minHeight: 28,
-//                       maxHeight: 35,
-//                     ),
-//                     child: TextField(
-//                       controller: additionalController,
-//                       textAlign: TextAlign.center,
-//                       decoration: InputDecoration(
-//                         hintText: additionalHint,
-//                         hintStyle: TextStyle(
-//                           color: Colors.grey[600],
-//                           fontSize: 12,
-//                         ),
-//                         border: OutlineInputBorder(
-//                           borderRadius: BorderRadius.circular(4),
-//                           borderSide: BorderSide(color: Colors.grey[400]!),
-//                         ),
-//                         enabledBorder: OutlineInputBorder(
-//                           borderRadius: BorderRadius.circular(4),
-//                           borderSide: BorderSide(color: Colors.grey[400]!),
-//                         ),
-//                         isDense: true,
-//                         contentPadding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
-//                       ),
-//                       style: const TextStyle(fontSize: 12),
-//                     ),
-//                   ),
-//               ],
-//             ),
-//           ),
-//           Container(
-//             margin: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
-//             padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 4),
-//             decoration: BoxDecoration(
-//               borderRadius: BorderRadius.circular(5),
-//               color: quantityBoxColor,
-//             ),
-//             child: Row(
-//               mainAxisSize: MainAxisSize.min,
-//               mainAxisAlignment: MainAxisAlignment.center,
-//               crossAxisAlignment: CrossAxisAlignment.center,
-//               children: [
-//                 Image.asset(
-//                   packageImagePath,
-//                   scale: imageScale,
-//                   errorBuilder: (context, error, stackTrace) =>
-//                   const Icon(Icons.error),
-//                 ),
-//                 Padding(
-//                   padding: const EdgeInsets.only(left: 4),
-//                   child: ConstrainedBox(
-//                     constraints: const BoxConstraints(
-//                       maxWidth: 200,
-//                       minHeight: 40, // Increased from 28 to 40
-//                       maxHeight: 50, // Increased from 35 to 50
-//                     ),
-//                     child: TextField(
-//                       controller: controller,
-//                       textAlign: TextAlign.left,
-//                       decoration: InputDecoration(
-//                         hintText: quantityHint,
-//                         hintStyle: TextStyle(
-//                           color: Colors.grey[600],
-//                           fontSize: 14,
-//                         ),
-//                         border: InputBorder.none,
-//                         isDense: true,
-//                         contentPadding: const EdgeInsets.symmetric(vertical: 6),
-//                       ),
-//                       keyboardType: TextInputType.number,
-//                       inputFormatters: [
-//                         FilteringTextInputFormatter.digitsOnly,
-//                       ],
-//                       style: const TextStyle(fontSize: 14),
-//                       // onChanged: (value) {
-//                       //   if (onChanged != null) {
-//                       //     onChanged!(value);
-//                       //   }
-//                       //
-//                       //   if (value.isNotEmpty && value.trim().isNotEmpty) {
-//                       //     if (bottleType != null) {
-//                       //       provider.checkBottleStockRealTime(bottleType!, value, context);
-//                       //     }
-//                       //     else if (productId != null) {
-//                       //       provider.checkProductStockRealTime(productId!, bottleText, value, context);
-//                       //     }
-//                       //   }
-//                       // },
-//                     ),
-//                   ),
-//                 ),
-//               ],
-//             ),
-//           ),
-//         ],
-//       ),
-//     );
-//   }
-// }

@@ -1354,7 +1354,9 @@ class StoreManagerWebProvider with ChangeNotifier {
           // Process each document (original logic unchanged)
           for (var doc in stockTransferSnapshot.docs) {
             final data = doc.data() as Map<String, dynamic>;
-            String routeNumber = data['ROUTE_NUMBER'] ?? '';
+            String routeNumber = data['ROUTE_NUMBER'] is
+            List ? data['ROUTE_NUMBER'][0].toString()
+                : data['ROUTE_NUMBER']?.toString() ?? '';
 
             bool isUnload = (data['TRANSFER_TYPE'] ?? '').toUpperCase() ==
                 'UNLOADED';
@@ -1899,9 +1901,6 @@ class StoreManagerWebProvider with ChangeNotifier {
             .where("ADDED_BY_TYPE", whereIn: ["Store Manager", "Store Operator"])
             .orderBy('ADDED_DATE', descending: true)
             .get();
-
-        print("Fetched ${snapshot.docs.length} documents from Firebase");
-
         for (var doc in snapshot.docs) {
           try {
             print("Processing document ID: ${doc.id}");
@@ -1922,7 +1921,6 @@ class StoreManagerWebProvider with ChangeNotifier {
               }
             } else if (transfer.transferType == "UNLOADED") {
               if (loadedItems.containsKey(transfer.transferId)) {
-                print("Found matching LOADED item for ${transfer.transferId}");
                 loadedAndUnloadedList.add(loadedItems[transfer.transferId]!);
                 loadedAndUnloadedList.add(transfer);
                 loadedItems.remove(transfer.transferId);
@@ -1932,7 +1930,6 @@ class StoreManagerWebProvider with ChangeNotifier {
               }
             }
           } catch (e, stackTrace) {
-            print("Error processing document ${doc.id}: $e");
             print("Stack trace: $stackTrace");
             // Continue with next document instead of breaking the entire function
           }
@@ -3083,7 +3080,9 @@ class StoreManagerWebProvider with ChangeNotifier {
       List<Map<String, dynamic>> loadedAccessories,
       List<Map<String, dynamic>> unloadedAccessories,
       List<Map<String, dynamic>> loadedOthers,
-      List<Map<String, dynamic>> unloadedOthers,) {
+      List<Map<String, dynamic>> unloadedOthers,
+  [List<Map<String, dynamic>>? unloadedDamage]
+      ) {
     // 1. Calculate 5-gallon bottle remaining quantities
     int filledBottlesRemaining = (stockDetails.fiveGallonBottle ?? 0) -
         (stockDetails.unloadedFiveGallonBottle ?? 0);
@@ -3101,7 +3100,7 @@ class StoreManagerWebProvider with ChangeNotifier {
 
     List<Map<String, dynamic>> remainingOthers =
     calculateProductRemaining(loadedOthers, unloadedOthers);
-
+    List<Map<String, dynamic>> remainingDamage = unloadedDamage ?? [];
     // Return all calculated values in a structured format
     return {
       'filledBottlesRemaining': filledBottlesRemaining,
@@ -3109,6 +3108,7 @@ class StoreManagerWebProvider with ChangeNotifier {
       'remainingPetBottles': remainingPetBottles,
       'remainingAccessories': remainingAccessories,
       'remainingOthers': remainingOthers,
+      'remainingDamage': remainingDamage,
     };
   }
 
@@ -10584,5 +10584,92 @@ class StoreManagerWebProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  /// keyboard auto focus...........
+  List<FocusNode> _focusNodes = [];
+  List<TextEditingController> _allControllers = [];
+  int _currentFocusIndex = 0;
+
+  void initializeFocusManagement() {
+    _focusNodes.clear();
+    _allControllers.clear();
+
+    _allControllers.add(loadingFiveGallonBottleController); // Filled
+
+    _allControllers.add(loadedEmptyFiveGallonBottleController); // Empty
+
+    for (var item in loadingList) { // Loaded Other Products
+      if (item.controller != null) {
+        _allControllers.add(item.controller);
+      }
+    }
+
+    _allControllers.add(unloadedFiveGallonBottleController); // Unloaded Filled
+
+    _allControllers.add(unloadedEmptyFiveGallonBottleController); // Unloaded Empty
+
+    for (var item in unloadedList) { // Unloaded Other Products
+      if (item.controller != null) {
+        _allControllers.add(item.controller);
+      }
+    }
+
+    for (int i = 0; i < _allControllers.length; i++) {
+      _focusNodes.add(FocusNode());
+    }
+
+
+    notifyListeners();
+  }
+
+  void moveToNextField(BuildContext context) {
+    if (_currentFocusIndex < _focusNodes.length - 1) {
+      _currentFocusIndex++;
+      _focusNodes[_currentFocusIndex].requestFocus();
+    } else {
+      FocusScope.of(context).unfocus();
+    }
+  }
+
+  void moveToPreviousField() {
+    if (_currentFocusIndex > 0) {
+      _currentFocusIndex--;
+      _focusNodes[_currentFocusIndex].requestFocus();
+    }
+  }
+
+  void setFocusToField(int index) {
+    if (index >= 0 && index < _focusNodes.length) {
+      _currentFocusIndex = index;
+      _focusNodes[index].requestFocus();
+    }
+  }
+
+  void disposeFocusNodes() {
+    for (var node in _focusNodes) {
+      node.dispose();
+    }
+    _focusNodes.clear();
+  }
+
+  void handleEnterKey(BuildContext context) {
+    moveToNextField(context);
+  }
+
+  FocusNode? getFocusNode(int index) {
+    if (index >= 0 && index < _focusNodes.length) {
+      return _focusNodes[index];
+    }
+    return null;
+  }
+
+  void addFocusListener(int index) {
+    if (index >= 0 && index < _focusNodes.length) {
+      _focusNodes[index].addListener(() {
+        if (_focusNodes[index].hasFocus) {
+          _currentFocusIndex = index;
+        }
+      });
+    }
+  }
 }
 
