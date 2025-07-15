@@ -250,36 +250,43 @@ class wareHouseTransferScreen extends StatelessWidget {
                                     bottleType: "EMPTY",
                                   ),
                                   sizedBoxHT10,
-                                  InkWell(
-                                    onTap: value1.toggleDropdown,
-                                    child: Container(
-                                      padding: EdgeInsets.only(bottom: 10),
-                                      child: Row(
-                                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                        children: [
-                                          Text_Widget(
-                                            text: "Other Products",
-                                            fontSize: font20,
-                                            fontweight: wt400,
-                                            color: black1111,
-                                          ),
-                                          InkWell(
-                                            onTap: value1.toggleDropdown,
-                                            child: CircleAvatar(
-                                              backgroundColor: whiteFFFF,
-                                              radius: 15,
-                                              child: Center(
-                                                child: Icon(
-                                                  value1.isDropdownVisible
-                                                      ? Icons.keyboard_arrow_up
-                                                      : Icons.keyboard_arrow_down,
-                                                  color: black1111,
-                                                  weight: 2,
+                                  Container(
+                                    padding: EdgeInsets.symmetric(vertical: 5),
+                                    decoration: BoxDecoration(
+                                      color: Colors.grey.withOpacity(0.15),
+                                      borderRadius: BorderRadius.circular(23),
+                                    ),
+                                    child: InkWell(
+                                      onTap: value1.toggleDropdown,
+                                      child: Container(
+                                        padding: EdgeInsets.symmetric(horizontal: 12),
+                                        child: Row(
+                                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                          children: [
+                                            Text_Widget(
+                                              text: "Other Products",
+                                              fontSize: font20,
+                                              fontweight: wt400,
+                                              color: black1111,
+                                            ),
+                                            InkWell(
+                                              onTap: value1.toggleDropdown,
+                                              child: CircleAvatar(
+                                                backgroundColor: whiteFFFF,
+                                                radius: 15,
+                                                child: Center(
+                                                  child: Icon(
+                                                    value1.isDropdownVisible
+                                                        ? Icons.keyboard_arrow_up
+                                                        : Icons.keyboard_arrow_down,
+                                                    color: black1111,
+                                                    weight: 2,
+                                                  ),
                                                 ),
                                               ),
                                             ),
-                                          ),
-                                        ],
+                                          ],
+                                        ),
                                       ),
                                     ),
                                   ),

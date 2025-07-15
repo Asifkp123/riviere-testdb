@@ -100,9 +100,6 @@ class StockTransferPageStoreManagerWeb extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
 
-
-
-
     final dashPro =
         Provider.of<DashboardScreenProviderForStoreManager>(context);
     final storeManagerProvider = Provider.of<StoreManagerWebProvider>(context);
@@ -2528,6 +2525,29 @@ class BottleInputWidget extends StatelessWidget {
                     ),
                   ),
                 ),
+                Container(
+                  width: 12,
+                  height: 37,
+                  child: ValueListenableBuilder<TextEditingValue>(
+                    valueListenable: controller ?? TextEditingController(),
+                    builder: (context, value, child) {
+                      return value.text.isNotEmpty
+                          ? IconButton(
+                        padding: EdgeInsets.zero,
+                        constraints: const BoxConstraints.tightFor(width: 24),
+                        icon: const Icon(
+                          Icons.close,
+                          size: 20,
+                          color: Colors.black,
+                        ),
+                        onPressed: () {
+                          controller?.clear();
+                        },
+                      )
+                          : const SizedBox.shrink();
+                    },
+                  ),
+                ),
               ],
             ),
           ),
@@ -2662,6 +2682,29 @@ class ProductsWidget extends StatelessWidget {
                         }
                       },
                     ),
+                  ),
+                ),
+                Container(
+                  width: 12,
+                  height: 37,
+                  child: ValueListenableBuilder<TextEditingValue>(
+                    valueListenable: controller ?? TextEditingController(),
+                    builder: (context, value, child) {
+                      return value.text.isNotEmpty
+                          ? IconButton(
+                        padding: EdgeInsets.zero,
+                        constraints: const BoxConstraints.tightFor(width: 24),
+                        icon: const Icon(
+                          Icons.close,
+                          size: 20,
+                          color: Colors.black,
+                        ),
+                        onPressed: () {
+                          controller?.clear();
+                        },
+                      )
+                          : const SizedBox.shrink();
+                    },
                   ),
                 ),
               ],
@@ -3017,6 +3060,29 @@ class damageTextFiled extends StatelessWidget {
                       //   }
                       // },
                     ),
+                  ),
+                ),
+                Container(
+                  width: 12,
+                  height: 37,
+                  child: ValueListenableBuilder<TextEditingValue>(
+                    valueListenable: controller ?? TextEditingController(),
+                    builder: (context, value, child) {
+                      return value.text.isNotEmpty
+                          ? IconButton(
+                        padding: EdgeInsets.zero,
+                        constraints: const BoxConstraints.tightFor(width: 24),
+                        icon: const Icon(
+                          Icons.close,
+                          size: 20,
+                          color: Colors.black,
+                        ),
+                        onPressed: () {
+                          controller?.clear();
+                        },
+                      )
+                          : const SizedBox.shrink();
+                    },
                   ),
                 ),
               ],

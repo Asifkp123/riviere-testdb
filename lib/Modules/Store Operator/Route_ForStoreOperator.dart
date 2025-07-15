@@ -110,7 +110,7 @@ class DetailsPageStockTransfer extends StatelessWidget {
                       // bottleType: "EMPTY",
                       // productId: '',
                     ),
-                    sizedBoxHT20,
+                    sizedBoxHT10,
 
                     InkWell(
                       onTap: value.toggleDropdown,

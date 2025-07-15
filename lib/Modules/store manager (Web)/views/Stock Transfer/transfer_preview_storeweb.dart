@@ -109,7 +109,9 @@ class TransferPreviewStoreweb extends StatelessWidget {
               loadedAccessories,
               unloadedAccessories,
               loadedOthers,
-              unloadedOthers);
+              unloadedOthers,
+            unloadedDamage,
+          );
 
       petBottlesToShow = remainingInventory['remainingPetBottles'];
       accessoriesToShow = [...remainingInventory['remainingAccessories'], ...remainingInventory['remainingOthers']];

@@ -49,7 +49,7 @@ class _SplashScreenForSalesManState extends State<SplashScreenForSalesMan> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-        backgroundColor: Colors.white, // Background color
+        backgroundColor: Colors.white,
         body: Container(
           width: double.infinity,
           height: double.infinity,
