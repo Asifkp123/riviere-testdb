@@ -1071,6 +1071,11 @@ if(addedType=="Continue"){
     enquiryMap["CUSTOMER_EXISTING_CUSTOMER"] = isExistingCustomer?"YES":"NO";
     enquiryMap["CREDIT_CUSTOMER"] = isCreditCustomer?"YES":"NO";
     enquiryMap["SAME_AS_MOBILE"]=isSameAsMobile;
+    enquiryMap['SEARCHABLE_FIELD']= [
+      enquiryCustomerNameCt.text.toLowerCase(),
+      phoneNumbers.first,
+      customerId,
+    ];
     if(isSameAsMobile){
       enquiryMap["WHATSAPP_NUMBER"] = phoneNumbers.first;
     }else{
@@ -1223,6 +1228,11 @@ if(addedType=="Continue"){
       customerMap["FOLLOW_UP_DATE_MILLIS"] = enquiryFollowUpDate.millisecondsSinceEpoch;
       customerMap["CUSTOMER_CATEGORY"]=selectedCustomerCategory;
       customerMap["RECENTLY_ADDED"]="YES";
+      customerMap['SEARCHABLE_FIELD']= [
+        enquiryCustomerNameCt.text.toLowerCase(),
+        phoneNumbers.first,
+        customerId,
+      ];
       await db.collection("CUSTOMERS").doc(customerId).set(customerMap,SetOptions(merge: true));
       print('customerId is snackbar  '+customerId);
       // await db.collection("CUSTOMERS").doc(customerId).set(customerMap,SetOptions(merge: true));
@@ -1390,6 +1400,11 @@ if(fromWhere == "NEW"){
           .map((controller) => controller.text.trim()).toList();
       customerMap["CUSTOMER_PHONE"]=phoneNumbers.first;
       customerMap["CUSTOMER_PHONE_NUMBERS"]=phoneNumbers;
+      customerMap['SEARCHABLE_FIELD']= [
+        enquiryCustomerNameCt.text.toLowerCase(),
+        phoneNumbers.first,
+        customerId,
+      ];
       customerMap["EMAIL_ID"] = enquiryCustomerEmailCt.text;
       customerMap["BACHELOR"] = isBachelor?"YES":"NO";
       customerMap["EXISTING_CUSTOMER"] = isExistingCustomer?"YES":"NO";
