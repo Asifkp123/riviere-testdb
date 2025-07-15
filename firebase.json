@@ -16,7 +16,7 @@
         }
       ]
     },{
-      "site": "veekshanam-4cd98",
+      "site": "riviere-customercarelatest",
       "public": "build/web",
       "ignore": [
         "firebase.json",
