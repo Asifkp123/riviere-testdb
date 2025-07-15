@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
@@ -568,15 +569,18 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
                                     ),
                                   ],
                                 ),
-                                _buildFormField(
-                                  controller: _customerFormData.serviceDayController,
-                                  label: "Service Day",
-                                  hint: "Select day",
-                                  focusNode: _customerFormData.serviceDayFocus,
-                                  nextFocus: _customerFormData.weeklyConsumptionFocus,
-                                  isRequired: true,
-                                  width: formWidth,
-                                ),
+                                // _buildFormField(
+                                //   controller: _customerFormData.serviceDayController,
+                                //   label: "Service Day",
+                                //   hint: "Select day",
+                                //   focusNode: _customerFormData.serviceDayFocus,
+                                //   nextFocus: _customerFormData.weeklyConsumptionFocus,
+                                //   isRequired: true,
+                                //   width: formWidth,
+                                // ),
+
+                                buildDeliveryDayDropdown(),
+
                                 _buildFormField(
                                   controller: _customerFormData.customerIdController,
                                   label: "Customer ID",
@@ -1126,4 +1130,101 @@ class CustomerFormData {
     previousSupplierController.clear();
     previousWeeklyConsumptionController.clear();
   }
+}
+Widget buildDeliveryDayDropdown() {
+  List<String> defaultDays = [
+    'Monday',
+    'Tuesday',
+    'Wednesday',
+    'Thursday',
+    'Saturday',
+    'Sunday',
+  ];
+
+  return Padding(
+    padding: const EdgeInsets.only(bottom: 12),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(left: 4, bottom: 4),
+          child: Row(
+            children: [
+              Text(
+                'Delivery Day',
+                style: GoogleFonts.poppins(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w500,
+                  color: const Color(0xFF545454),
+                ),
+              ),
+
+            ],
+          ),
+        ),
+        Container(
+          decoration: BoxDecoration(
+            // color: Colors.white,
+            color: Color(0xFFFF4F4F4),
+
+            borderRadius: BorderRadius.circular(12),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withOpacity(0.04),
+                blurRadius: 4,
+                offset: const Offset(0, 2),
+              ),
+            ],
+          ),
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: Consumer<CustomerCareWebMainProvider>(
+            builder: (context, provider, child) {
+              // Ensure selectedDay is valid; if not, reset to null
+              if (provider.selectedDeliveryDay != null && !defaultDays.contains(provider.selectedDeliveryDay)) {
+                provider.setDeliveryDayName(defaultDays[0], 0); // Fallback to first day
+              }
+
+              return DropdownButtonHideUnderline(
+                child: DropdownButton<String>(
+                  value: provider.selectedDeliveryDay,
+                  isExpanded: true,
+                  hint: Text(
+                    'Select Delivery Day',
+                    style: GoogleFonts.poppins(
+                      fontSize: 13,
+                      color: Colors.grey[400],
+                    ),
+                  ),
+                  icon: const Icon(Icons.keyboard_arrow_down),
+                  style: GoogleFonts.poppins(
+                    fontSize: 14,
+                    color: const Color(0xFF545454),
+                  ),
+                  items: defaultDays.map((String day) {
+                    return DropdownMenuItem<String>(
+                      value: day,
+                      child: Text(
+                        day,
+                        style: GoogleFonts.poppins(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w400,
+                        ),
+                      ),
+                    );
+                  }).toList(),
+                  onChanged: (String? newValue) {
+                    if (newValue != null) {
+                      int index = defaultDays.indexOf(newValue);
+                      provider.setDeliveryDayName(newValue, index);
+                      // serviceDayController.text = newValue; // Update serviceDayController
+                    }
+                  },
+                ),
+              );
+            },
+          ),
+        ),
+      ],
+    ),
+  );
 }
