@@ -250,6 +250,7 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
     final buildingQuery = _customerFormData.buildingNameController.text.trim();
     final routeQuery = _customerFormData.routeController.text.trim();
     final emiratesQuery = _customerFormData.emiratesController.text.trim();
+    final customerIdQuery  = _customerFormData.customerIdController.text.trim();
 
     if (nameQuery.isEmpty &&
         emailQuery.isEmpty &&
@@ -258,6 +259,7 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
         streetQuery.isEmpty &&
         buildingQuery.isEmpty &&
         emiratesQuery.isEmpty &&
+        customerIdQuery.isEmpty &&
         routeQuery.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -277,6 +279,7 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
     if (buildingQuery.isNotEmpty) searchCriteria.add('Building: $buildingQuery');
     if (routeQuery.isNotEmpty) searchCriteria.add('Route: $routeQuery');
     if (emiratesQuery.isNotEmpty) searchCriteria.add('Emirates: $routeQuery');
+    if (customerIdQuery.isNotEmpty) searchCriteria.add('Customer ID: $routeQuery');
 
     try {
       provider.setSearchLoader();
@@ -289,6 +292,7 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
         buildingQuery: buildingQuery.isNotEmpty ? buildingQuery : null,
         routeQuery: routeQuery.isNotEmpty ? routeQuery : null,
         emiratesQuery: emiratesQuery.isNotEmpty ? emiratesQuery : null,
+        customerIdQuery: customerIdQuery.isNotEmpty ? customerIdQuery : null,
       );
 
       setState(() {
@@ -388,54 +392,54 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
                 sizedBoxHT25,
                 const ContainerWithBackButton(),
                 sizedBoxHT10,
-                Container(
-                  margin: const EdgeInsets.only(top: 5),
-                  padding: const EdgeInsets.all(15),
-                  decoration: BoxDecoration(
-                    color: whiteFFFF,
-                    borderRadius: BorderRadius.circular(14),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.grey.withOpacity(0.5),
-                        spreadRadius: -4,
-                        blurRadius: 5,
-                        offset: const Offset(0, 5),
-                      ),
-                    ],
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text_Widget(
-                        text: "Customer Message",
-                        fontSize: font13,
-                        fontweight: wt600,
-                        color: blue3F9D,
-                      ),
-                      TextField(
-                        keyboardType: TextInputType.text,
-                        controller: _customerMessageController,
-                        focusNode: _customerMessageFocus,
-                        decoration: InputDecoration(
-                          border: const OutlineInputBorder(
-                            borderSide: BorderSide.none,
-                          ),
-                          hintText: "Type here...",
-                          contentPadding: EdgeInsets.zero,
-                          hintStyle: TextStyle(
-                            color: grey9B9B,
-                            fontSize: font12,
-                            fontWeight: wt500,
-                          ),
-                        ),
-                        onSubmitted: (_) {
-                          _customerFormData.phoneNumberFocus.requestFocus();
-                        },
-                      ),
-                    ],
-                  ),
-                ),
-                sizedBoxHT15,
+                // Container(
+                //   margin: const EdgeInsets.only(top: 5),
+                //   padding: const EdgeInsets.all(15),
+                //   decoration: BoxDecoration(
+                //     color: whiteFFFF,
+                //     borderRadius: BorderRadius.circular(14),
+                //     boxShadow: [
+                //       BoxShadow(
+                //         color: Colors.grey.withOpacity(0.5),
+                //         spreadRadius: -4,
+                //         blurRadius: 5,
+                //         offset: const Offset(0, 5),
+                //       ),
+                //     ],
+                //   ),
+                //   child: Column(
+                //     crossAxisAlignment: CrossAxisAlignment.start,
+                //     children: [
+                //       Text_Widget(
+                //         text: "Customer Message",
+                //         fontSize: font13,
+                //         fontweight: wt600,
+                //         color: blue3F9D,
+                //       ),
+                //       TextField(
+                //         keyboardType: TextInputType.text,
+                //         controller: _customerMessageController,
+                //         focusNode: _customerMessageFocus,
+                //         decoration: InputDecoration(
+                //           border: const OutlineInputBorder(
+                //             borderSide: BorderSide.none,
+                //           ),
+                //           hintText: "Type here...",
+                //           contentPadding: EdgeInsets.zero,
+                //           hintStyle: TextStyle(
+                //             color: grey9B9B,
+                //             fontSize: font12,
+                //             fontWeight: wt500,
+                //           ),
+                //         ),
+                //         onSubmitted: (_) {
+                //           _customerFormData.phoneNumberFocus.requestFocus();
+                //         },
+                //       ),
+                //     ],
+                //   ),
+                // ),
+                // sizedBoxHT15,
                 Container(
                   margin: const EdgeInsets.only(top: 5),
                   padding: const EdgeInsets.all(15),
@@ -603,8 +607,8 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
                                     Expanded(
                                       child: _buildFormField(
                                         controller: _customerFormData.emiratesController,
-                                        label: "Emirates",
-                                        hint: "Select emirates",
+                                        label: "Region",
+                                        hint: "Select Region",
                                         focusNode: _customerFormData.emiratesFocus,
                                         nextFocus: _customerFormData.routeFocus,
                                         isRequired: true,
