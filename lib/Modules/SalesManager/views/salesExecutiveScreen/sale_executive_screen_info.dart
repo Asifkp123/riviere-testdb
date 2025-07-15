@@ -111,7 +111,7 @@ class _SaleExecutiveScreenInfoState extends State<SaleExecutiveScreenInfo> {
                       children: [
                         Container(
                           padding: const EdgeInsets.all(8),
-                          margin: EdgeInsets.only(bottom: 10),
+                          margin: const EdgeInsets.only(bottom: 10),
                           decoration: BoxDecoration(
                             color: whiteFFFF,
                             borderRadius: BorderRadius.circular(14),
@@ -315,12 +315,13 @@ class _SaleExecutiveScreenInfoState extends State<SaleExecutiveScreenInfo> {
                           ),
                         ),
                         sizedBoxHT10,
-                        value1.selectedCategory != "Sales"
-                            ?  Consumer< SalesManagerMainProvider>(
+                        // value1.selectedCategory != "Sales"
+                        //     ?
+                        Consumer< SalesManagerMainProvider>(
                             builder: (context,  managerPro, _) {
                                 return Container(
                                     padding:
-                                        EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+                                        const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
                                     decoration: BoxDecoration(
                                       color: whiteFFFF,
                                       borderRadius: BorderRadius.circular(12),
@@ -357,25 +358,36 @@ class _SaleExecutiveScreenInfoState extends State<SaleExecutiveScreenInfo> {
                                           managerPro.getSalesExecutiveEnquiry(
                                             widget.staffId,
                                             "SAVED",
-                                            widget.staffRegion,
+                                            widget.staffRegionId,
                                             filterByDate: true,
                                             filterDate: date,
                                           );
-                                        } else if (currentCategory == "Follow-Up") {
+                                        }
+                                        else if (currentCategory == "Follow-Up") {
                                           managerPro.getSalesExecutiveEnquiry(
                                             widget.staffId,
                                             "FOLLOW_UP",
-                                            widget.staffRegion,
+                                            widget.staffRegionId,
                                             filterByDate: true,
                                             filterDate: date,
                                           );
+                                        }
+                                        else{
+                                          managerPro.getSalesExecutiveEnquiry(
+                                            widget.staffId,
+                                            "SALE",
+                                            widget.staffRegionId,
+                                            filterByDate: true,
+                                            filterDate: date,
+                                          );
+
                                         }
                                       },
                                     )
                                   );
                               }
-                            )
-                            : SizedBox.shrink(),
+                            ),
+                            // : SizedBox.shrink(),
                         sizedBoxHT10,
                         Container(
                           padding: EdgeInsets.symmetric(horizontal: 10, vertical: 18),
@@ -459,15 +471,17 @@ class _SaleExecutiveScreenInfoState extends State<SaleExecutiveScreenInfo> {
                           ),
                         ),
                         sizedBoxHT12,
-                        CustomTabbarForSalesExecutiveEnquiries(
-                          onCategorySelected: (category) {
-                            value1.onCategorySelected(category);
-                          },
-
-                          EnquiriesCount:sale.enquiriesCount,
-                          followUpCount: sale.followUpCount,
-                          SalesCount: sale.salesCount,
-                         staffId: widget.staffId,staffRegion: widget.staffRegion,
+                        Consumer< SalesManagerMainProvider>(
+                            builder: (context45,  sale, _) {
+                            return CustomTabbarForSalesExecutiveEnquiries(
+                              onCategorySelected: (category) {
+                                value1.onCategorySelected(category);},
+                              EnquiriesCount:sale.enquiriesCount,
+                              followUpCount: sale.enquiriesCount,
+                              SalesCount: sale.enquiriesCount,
+                             staffId: widget.staffId,staffRegion: widget.staffRegionId,
+                            );
+                          }
                         ),
                         sizedBoxHT10,
                         Consumer<SalesManagerMainProvider>(
@@ -802,21 +816,14 @@ class _SaleExecutiveScreenInfoState extends State<SaleExecutiveScreenInfo> {
   Widget EnquiriesTabView() {
     return Consumer2<SalesExecutiveProvider, SalesManagerMainProvider>(
       builder: (context, exe, saleExe, child) {
-
-        final filteredEnquiries = saleExe.filtersalesExecutiveEnquiryList.where((enquiry) {
-          return enquiry.enquiryDate != null &&
-              DateFormat('dd-MM-yyyy').format(enquiry.enquiryDate!) ==
-                  DateFormat('dd-MM-yyyy').format(selectedDate);
-        }).toList();
-
         return
-          filteredEnquiries.isNotEmpty
+          saleExe.filtersalesExecutiveEnquiryList.isNotEmpty
             ? ListView.builder(
           shrinkWrap: true,
-          itemCount: filteredEnquiries.length,
+          itemCount:  saleExe.filtersalesExecutiveEnquiryList.length,
           physics: const NeverScrollableScrollPhysics(),
           itemBuilder: (context, index) {
-            final enquiry = filteredEnquiries[index];
+            final enquiry =  saleExe.filtersalesExecutiveEnquiryList[index];
             return Padding(
               padding: const EdgeInsets.only(bottom: 12),
               child: InkWell(
@@ -942,22 +949,14 @@ class _SaleExecutiveScreenInfoState extends State<SaleExecutiveScreenInfo> {
   Widget SalesTabView() {
     return Consumer2<SalesExecutiveProvider, SalesManagerMainProvider>(
       builder: (context, exe, saleExe, child) {
-        DateTime selectedDate = saleExe.selectedDateAsDateTime; // Convert String to DateTime
 
-        // Filter enquiries based on selectedDate
-        final filteredList = saleExe.filtersalesExecutiveEnquiryList.where((enquiry) {
-          return enquiry.enquiryDate != null &&
-              DateFormat('dd-MM-yyyy').format(enquiry.enquiryDate!) ==
-                  DateFormat('dd-MM-yyyy').format(selectedDate);
-        }).toList();
-
-        return filteredList.isNotEmpty
+        return saleExe.filtersalesExecutiveEnquiryList.isNotEmpty
             ? ListView.builder(
           shrinkWrap: true,
-          itemCount: filteredList.length,
+          itemCount:  saleExe.filtersalesExecutiveEnquiryList.length,
           physics: const NeverScrollableScrollPhysics(),
           itemBuilder: (context, index) {
-            final enquiry = filteredList[index];
+            final enquiry =  saleExe.filtersalesExecutiveEnquiryList[index];
             return Padding(
               padding: const EdgeInsets.only(bottom: 12),
               child: InkWell(
@@ -1016,17 +1015,8 @@ class _SaleExecutiveScreenInfoState extends State<SaleExecutiveScreenInfo> {
   Widget FollowUpTabView() {
     return Consumer2<SalesExecutiveProvider, SalesManagerMainProvider>(
       builder: (context, exe, saleExe, child) {
-        DateTime selectedDate = saleExe
-            .selectedDateAsDateTime; // Convert String to DateTime
 
-        // Filter enquiries based on selectedDate
-        final filteredList = saleExe.filtersalesExecutiveEnquiryList.where((enquiry) {
-          return enquiry.enquiryDate != null &&
-              DateFormat('dd-MM-yyyy').format(enquiry.enquiryDate!) ==
-                  DateFormat('dd-MM-yyyy').format(selectedDate);
-        }).toList();
-
-        return filteredList.isNotEmpty
+        return  saleExe.filtersalesExecutiveEnquiryList.isNotEmpty
             ? ListView.builder(
           shrinkWrap: true,
           itemCount: saleExe.filtersalesExecutiveEnquiryList.length,
@@ -1171,11 +1161,11 @@ class CalenderBox_Widget extends StatelessWidget {
         }
 
         // Load data for selected tab with date filter
-        salesManagerProvider.getSalesExecutiveEnquiry(
-            staffId,
-            status,staffregion,
-            filterByDate: true
-        );
+        // salesManagerProvider.getSalesExecutiveEnquiry(
+        //     staffId,
+        //     status,staffregion,
+        //     filterByDate: true
+        // );
       }
     }
 

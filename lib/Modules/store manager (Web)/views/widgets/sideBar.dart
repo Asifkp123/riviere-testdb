@@ -65,6 +65,7 @@ class Sidebar extends StatelessWidget {
               onTap: () {
                 print(' clicked transfer details.....');
                 value.getPendingTransfer();
+                value.initializeFocusManagement();
                // await value.getApprovedTransfer();
                 value. getRegion();
 

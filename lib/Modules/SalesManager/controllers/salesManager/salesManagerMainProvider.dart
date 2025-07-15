@@ -1085,62 +1085,231 @@ class SalesManagerMainProvider with ChangeNotifier {
 
   List<EnquiryModel> get filtersalesexecutivelist => _filtersalesExecutiveenquiryList;
 
+  //
+  // Future<void> getSalesExecutiveEnquiry(
+  //     String staffId,
+  //     String status,
+  //     String region, {
+  //       bool filterByDate = false,
+  //       DateTime? filterDate,
+  //     }) async {
+  //   isExecutiveLoading = true;
+  //   notifyListeners();
+  //
+  //   // Avoid duplicate fetching when the date filter is not active
+  //   // if (!isDateFilterActive && !filterByDate) {
+  //   //   print("enterd to dateselection : ");
+  //   //   await getExecutiveCounts(staffId);
+  //   // }
+  //
+  //   // Apply date filter flag if passed
+  //   if (filterByDate && filterDate != null) {
+  //     isDateFilterActive = true;
+  //   }
+  //
+  //   salesExecutiveEnquiryList.clear();
+  //
+  //   // Firestore query
+  //   Query query = db
+  //       .collection("ENQUIRIES")
+  //       .where("ADDED_BY_ID", isEqualTo: staffId)
+  //       .where("ENQUIRY_STATUS", isEqualTo: status)
+  //       .where("REGION", isEqualTo: region);
+  //
+  //   QuerySnapshot querySnapshot = await query.get();
+  //
+  //   if (querySnapshot.docs.isNotEmpty) {
+  //     // Define default time ranges
+  //     DateTime now = DateTime.now();
+  //     DateTime todayStart = DateTime(now.year, now.month, now.day, 0, 0, 0);
+  //     DateTime todayEnd = DateTime(now.year, now.month, now.day, 23, 59, 59);
+  //     DateTime tomorrowStart = todayStart.add(const Duration(days: 1));
+  //     DateTime tomorrowEnd = todayEnd.add(const Duration(days: 1));
+  //
+  //     // Define selected filter date range
+  //     DateTime? selectedDateStart;
+  //     DateTime? selectedDateEnd;
+  //
+  //     if (filterByDate && filterDate != null) {
+  //       selectedDateStart =
+  //           DateTime(filterDate.year, filterDate.month, filterDate.day, 0, 0, 0);
+  //       selectedDateEnd =
+  //           DateTime(filterDate.year, filterDate.month, filterDate.day, 23, 59, 59);
+  //     }
+  //
+  //     int filteredCount = 0;
+  //
+  //     for (var element in querySnapshot.docs) {
+  //       Map<String, dynamic> map = element.data() as Map<String, dynamic>;
+  //
+  //       DateTime enquiryDate = DateTime.now();
+  //       DateTime followUpDate = DateTime.now();
+  //
+  //       if (map['ENQUIRY_DATE'] != null) {
+  //         enquiryDate = (map['ENQUIRY_DATE'] as Timestamp).toDate();
+  //       }
+  //
+  //       if (map['FOLLOW_UP_DATE'] != null) {
+  //         followUpDate = (map['FOLLOW_UP_DATE'] as Timestamp).toDate();
+  //       }
+  //
+  //       bool includeRecord = true;
+  //
+  //       if (filterByDate && selectedDateStart != null && selectedDateEnd != null) {
+  //         if (status == "FOLLOW_UP") {
+  //           includeRecord = followUpDate.isAfter(selectedDateStart) &&
+  //               followUpDate.isBefore(selectedDateEnd);
+  //         } else {
+  //           includeRecord = enquiryDate.isAfter(selectedDateStart) &&
+  //               enquiryDate.isBefore(selectedDateEnd);
+  //         }
+  //       } else {
+  //         if (status == "FOLLOW_UP") {
+  //           bool isToday = followUpDate.isAfter(todayStart) &&
+  //               followUpDate.isBefore(todayEnd);
+  //           bool isTomorrow = followUpDate.isAfter(tomorrowStart) &&
+  //               followUpDate.isBefore(tomorrowEnd);
+  //           includeRecord = isToday || isTomorrow;
+  //         } else {
+  //           bool isToday = enquiryDate.isAfter(todayStart) &&
+  //               enquiryDate.isBefore(todayEnd);
+  //           bool isTomorrow = enquiryDate.isAfter(tomorrowStart) &&
+  //               enquiryDate.isBefore(tomorrowEnd);
+  //           includeRecord = isToday || isTomorrow;
+  //         }
+  //       }
+  //
+  //       if (includeRecord) {
+  //         filteredCount++;
+  //         salesExecutiveEnquiryList.add(
+  //           EnquiryModel(
+  //             element.id,
+  //             map["CUSTOMER_CATEGORY"] ?? "",
+  //             map["BUILDING_NAME"] ?? "",
+  //             map["BUILDING_ID"] ?? "",
+  //             map["SORT_NUMBER"] ?? 0,
+  //             map["CUSTOMER_NAME"]?.toString() ?? "",
+  //             map["CUSTOMER_PHONE"] ?? "",
+  //             map["CUSTOMER_ID"] ?? "",
+  //             map["ROUTE_NUMBER"] ?? "",
+  //             map["BUILDING_NUMBER"] ?? "",
+  //             map["DND_STATUS"] ?? "",
+  //             map["RECENTLY_ADDED"] ?? "",
+  //             map["VACATION_STATUS"] ?? "",
+  //             map["ENQUIRY_STATUS"] ?? '',
+  //             map["FOLLOWUP_STATUS"] ?? '',
+  //             map["ROOM_NUMBER"] ?? '',
+  //             map["FLOOR"] ?? '',
+  //             map["REQUIRED_BOTTLES"] ?? 0,
+  //             map["DSR_BOTTLES"] ?? 0,
+  //             map["CUSTOMER_PRICE"] ?? 0,
+  //             enquiryDate,
+  //             followUpDate,
+  //             map["WHATSAPP_NUMBER"] ?? "",
+  //             map["DELIVERY_DAY"] ?? "",
+  //             map["EMAIL_ID"] ?? "",
+  //             map["LOCATION"] ?? "",
+  //             map["STREET_NAME"] ?? "",
+  //             map["MAIN_ROAD"] ?? "",
+  //             map["ADDED_BY_NAME"] ?? "",
+  //             "",
+  //             map["LATITUDE"] ?? "",
+  //             map["LONGITUDE"] ?? "", map["ADDED_ADMIN_TYPE"] ??"",map["REGION"]??"",
+  //             map["LAND_MARK"]??"", map["ADDED_BY_NAME"]??"",map["REMARKS"]??"",map["SECTION"]??"",
+  //           ),
+  //         );
+  //       }
+  //     }
+  //
+  //     // Update the appropriate count
+  //     if (status == "SAVED"||status == "FOLLOW_UP") {
+  //       // enquiriesCount = isDateFilterActive ? filteredCount : enquiriesCount;
+  //       enquiriesCount =filteredCount;
+  //
+  //     } else if (status == "SALE") {
+  //       // salesCount = isDateFilterActive ? filteredCount : salesCount;
+  //       salesCount =filteredCount;
+  //     } else if (status == "FOLLOW_UP") {
+  //       // followUpCount = isDateFilterActive ? filteredCount : followUpCount;
+  //       followUpCount = followUpCount;
+  //     }
+  //
+  //     filtersalesExecutiveEnquiryList = salesExecutiveEnquiryList;
+  //     isExecutiveLoading = false;
+  //     notifyListeners();
+  //   } else {
+  //     if (status == "SAVED") {
+  //       enquiriesCount = 0;
+  //     } else if (status == "SALE") {
+  //       salesCount = 0;
+  //     } else if (status == "FOLLOW_UP") {
+  //       followUpCount = 0;
+  //     }
+  //     isExecutiveLoading = false;
+  //     notifyListeners();
+  //   }
+  //
+  //
+  // }
+
 
   Future<void> getSalesExecutiveEnquiry(
-      String staffId,
+      String userId,
       String status,
-      String region, {
+      String regionId, {
         bool filterByDate = false,
         DateTime? filterDate,
       }) async {
     isExecutiveLoading = true;
     notifyListeners();
-
-    // Avoid duplicate fetching when the date filter is not active
-    if (!isDateFilterActive && !filterByDate) {
-      await getExecutiveCounts(staffId);
-    }
-
-    // Apply date filter flag if passed
-    if (filterByDate && filterDate != null) {
-      isDateFilterActive = true;
-    }
-
+print("dfbuybrgrebyue : $filterDate");
     salesExecutiveEnquiryList.clear();
+    salesExecutiveEnquiryList.clear();
+    enquiriesCount=0;
+    DateTime? day =filterDate ?? DateTime.now();
+    DateTime startDate = DateTime(day.year, day.month, day.day);
+    DateTime endDate = startDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+    QuerySnapshot querySnapshot;
+    switch(status){
+      case "FOLLOW_UP":
+        querySnapshot = await db.collection("ENQUIRIES")
+            .where("ADDED_BY_ID", isEqualTo: userId)
+            .where("REGION_ID", isEqualTo: regionId)
+            .where("ENQUIRY_STATUS", whereIn: ['SAVED','FOLLOW_UP'])
+            .where("FOLLOW_UP_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("FOLLOW_UP_DATE", isLessThanOrEqualTo: endDate)
+            .orderBy("FOLLOW_UP_DATE", descending: true)
+            .get();
+        break;
+      case "SAVED":
+        querySnapshot = await db.collection("ENQUIRIES")
+            .where("ADDED_BY_ID", isEqualTo: userId)
+            .where("REGION_ID", isEqualTo: regionId)
+            .where("ENQUIRY_STATUS", whereIn: ['SAVED','FOLLOW_UP'])
+            .where("ENQUIRY_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ENQUIRY_DATE", isLessThanOrEqualTo: endDate)
+            .orderBy("ENQUIRY_DATE", descending: true)
+            .get();
+        break;
+      default:
+        querySnapshot = await db.collection("ENQUIRIES")
+            .where("ADDED_BY_ID", isEqualTo: userId)
+            .where("REGION_ID", isEqualTo: regionId)
+            .where("ENQUIRY_STATUS", isEqualTo: "SALE")
+            .where("SALE_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("SALE_DATE", isLessThanOrEqualTo: endDate)
+            .orderBy("SALE_DATE", descending: true)
+            .get();
+        break;
 
-    // Firestore query
-    Query query = db
-        .collection("ENQUIRIES")
-        .where("ADDED_BY_ID", isEqualTo: staffId)
-        .where("ENQUIRY_STATUS", isEqualTo: status)
-        .where("REGION", isEqualTo: region);
-
-    QuerySnapshot querySnapshot = await query.get();
+    }
 
     if (querySnapshot.docs.isNotEmpty) {
-      // Define default time ranges
-      DateTime now = DateTime.now();
-      DateTime todayStart = DateTime(now.year, now.month, now.day, 0, 0, 0);
-      DateTime todayEnd = DateTime(now.year, now.month, now.day, 23, 59, 59);
-      DateTime tomorrowStart = todayStart.add(const Duration(days: 1));
-      DateTime tomorrowEnd = todayEnd.add(const Duration(days: 1));
-
-      // Define selected filter date range
-      DateTime? selectedDateStart;
-      DateTime? selectedDateEnd;
-
-      if (filterByDate && filterDate != null) {
-        selectedDateStart =
-            DateTime(filterDate.year, filterDate.month, filterDate.day, 0, 0, 0);
-        selectedDateEnd =
-            DateTime(filterDate.year, filterDate.month, filterDate.day, 23, 59, 59);
-      }
-
-      int filteredCount = 0;
-
+      salesExecutiveEnquiryList.clear();
+      salesExecutiveEnquiryList.clear();
+      enquiriesCount=0;
       for (var element in querySnapshot.docs) {
         Map<String, dynamic> map = element.data() as Map<String, dynamic>;
-
         DateTime enquiryDate = DateTime.now();
         DateTime followUpDate = DateTime.now();
 
@@ -1151,97 +1320,58 @@ class SalesManagerMainProvider with ChangeNotifier {
         if (map['FOLLOW_UP_DATE'] != null) {
           followUpDate = (map['FOLLOW_UP_DATE'] as Timestamp).toDate();
         }
+        salesExecutiveEnquiryList.add(
+          EnquiryModel(
+            element.id,
+            map["CUSTOMER_CATEGORY"] ?? "",
+            map["BUILDING_NAME"] ?? "",
+            map["BUILDING_ID"] ?? "",
+            map["SORT_NUMBER"] ?? 0,
+            map["CUSTOMER_NAME"]?.toString() ?? "",
+            map["CUSTOMER_PHONE"] ?? "",
+            map["CUSTOMER_ID"] ?? "",
+            map["ROUTE_NUMBER"] ?? "",
+            map["BUILDING_NUMBER"] ?? "",
+            map["DND_STATUS"] ?? "",
+            map["RECENTLY_ADDED"] ?? "",
+            map["VACATION_STATUS"] ?? "",
+            map["ENQUIRY_STATUS"] ?? '',
+            map["FOLLOWUP_STATUS"] ?? '',
+            map["ROOM_NUMBER"] ?? '',
+            map["FLOOR"] ?? '',
+            map["REQUIRED_BOTTLES"] ?? 0,
+            map["DSR_BOTTLES"] ?? 0,
+            map["CUSTOMER_PRICE"] ?? 0,
+            enquiryDate,
+            followUpDate,
+            map["WHATSAPP_NUMBER"] ?? "",
+            map["DELIVERY_DAY"] ?? "",
+            map["EMAIL_ID"] ?? "",
+            map["LOCATION"] ?? "",
+            map["STREET_NAME"] ?? "",
+            map["MAIN_ROAD"] ?? "",
+            map["ADDED_BY_NAME"] ?? "",
+            "",
+            map["LATITUDE"] ?? 0,
+            map["LONGITUDE"] ?? 0, map["ADDED_ADMIN_TYPE"] ??"",map["REGION"]??"",
+            map["LAND_MARK"]??"", map["ADDED_BY_NAME"]??"",map["REMARKS"]??"",map["SECTION"]??"",
+          ),
+        );
 
-        bool includeRecord = true;
-
-        if (filterByDate && selectedDateStart != null && selectedDateEnd != null) {
-          if (status == "FOLLOW_UP") {
-            includeRecord = followUpDate.isAfter(selectedDateStart) &&
-                followUpDate.isBefore(selectedDateEnd);
-          } else {
-            includeRecord = enquiryDate.isAfter(selectedDateStart) &&
-                enquiryDate.isBefore(selectedDateEnd);
-          }
-        } else {
-          if (status == "FOLLOW_UP") {
-            bool isToday = followUpDate.isAfter(todayStart) &&
-                followUpDate.isBefore(todayEnd);
-            bool isTomorrow = followUpDate.isAfter(tomorrowStart) &&
-                followUpDate.isBefore(tomorrowEnd);
-            includeRecord = isToday || isTomorrow;
-          } else {
-            bool isToday = enquiryDate.isAfter(todayStart) &&
-                enquiryDate.isBefore(todayEnd);
-            bool isTomorrow = enquiryDate.isAfter(tomorrowStart) &&
-                enquiryDate.isBefore(tomorrowEnd);
-            includeRecord = isToday || isTomorrow;
-          }
-        }
-
-        if (includeRecord) {
-          filteredCount++;
-          salesExecutiveEnquiryList.add(
-            EnquiryModel(
-              element.id,
-              map["CUSTOMER_CATEGORY"] ?? "",
-              map["BUILDING_NAME"] ?? "",
-              map["BUILDING_ID"] ?? "",
-              map["SORT_NUMBER"] ?? 0,
-              map["CUSTOMER_NAME"]?.toString() ?? "",
-              map["CUSTOMER_PHONE"] ?? "",
-              map["CUSTOMER_ID"] ?? "",
-              map["ROUTE_NUMBER"] ?? "",
-              map["BUILDING_NUMBER"] ?? "",
-              map["DND_STATUS"] ?? "",
-              map["RECENTLY_ADDED"] ?? "",
-              map["VACATION_STATUS"] ?? "",
-              map["ENQUIRY_STATUS"] ?? '',
-              map["FOLLOWUP_STATUS"] ?? '',
-              map["ROOM_NUMBER"] ?? '',
-              map["FLOOR"] ?? '',
-              map["REQUIRED_BOTTLES"] ?? 0,
-              map["DSR_BOTTLES"] ?? 0,
-              map["CUSTOMER_PRICE"] ?? 0,
-              enquiryDate,
-              followUpDate,
-              map["WHATSAPP_NUMBER"] ?? "",
-              map["DELIVERY_DAY"] ?? "",
-              map["EMAIL_ID"] ?? "",
-              map["LOCATION"] ?? "",
-              map["STREET_NAME"] ?? "",
-              map["MAIN_ROAD"] ?? "",
-              map["ADDED_BY_NAME"] ?? "",
-              "",
-              map["LATITUDE"] ?? "",
-              map["LONGITUDE"] ?? "", map["ADDED_ADMIN_TYPE"] ??"",map["REGION"]??"",
-              map["LAND_MARK"]??"", map["ADDED_BY_NAME"]??"",map["REMARKS"]??"",map["SECTION"]??"",
-            ),
-          );
-        }
-      }
-
-      // Update the appropriate count
-      if (status == "SAVED") {
-        enquiriesCount = isDateFilterActive ? filteredCount : enquiriesCount;
-      } else if (status == "SALE") {
-        salesCount = isDateFilterActive ? filteredCount : salesCount;
-      } else if (status == "FOLLOW_UP") {
-        followUpCount = isDateFilterActive ? filteredCount : followUpCount;
       }
 
       filtersalesExecutiveEnquiryList = salesExecutiveEnquiryList;
+      enquiriesCount =filtersalesExecutiveEnquiryList.length;
+
+      isExecutiveLoading = false;
+      notifyListeners();
     } else {
-      if (status == "SAVED") {
-        enquiriesCount = 0;
-      } else if (status == "SALE") {
-        salesCount = 0;
-      } else if (status == "FOLLOW_UP") {
-        followUpCount = 0;
-      }
+      enquiriesCount=0;
+      isExecutiveLoading = false;
+      notifyListeners();
     }
 
-    isExecutiveLoading = false;
-    notifyListeners();
+
   }
 
 
@@ -1432,13 +1562,15 @@ class SalesManagerMainProvider with ChangeNotifier {
 
   Future<void> getExecutiveCounts(String staffId,
       {bool filterByFollowUpDate = false}) async {
+    salesCount = 0;
+    followUpCount = 0;
+    enquiriesCount = 0;
     String selectedDate = this.selectedDate;
     // Get SALE count
     QuerySnapshot salesSnapshot = await db
         .collection("ENQUIRIES")
         .where("ADDED_BY_ID", isEqualTo: staffId)
         .where("ENQUIRY_STATUS", isEqualTo: "SALE")
-
         .get();
 
     salesCount = salesSnapshot.docs.length;
@@ -1464,12 +1596,7 @@ class SalesManagerMainProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  void resetAllCounts() {
-    salesCount = 0;
-    followUpCount = 0;
-    enquiriesCount = 0;
-    notifyListeners();
-  }
+
 
   /// new Customer.......................
   // select date,...
@@ -3242,7 +3369,6 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
         final routeName = data["ROUTE_NO"] ?? "";
         final regionName = data["REGION_NAME"] ?? "";
 
-        print("Adding route: $routeName with ID: $routeId");
 
         // Add the route to the list
         salesManagerRoutes.add(RoutesForSalesManagerModel(
@@ -3405,7 +3531,6 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
   Map<String, Map<String, int>> routeCustomerCounts = {};
 
   Future<void> getSalesManagerRoutes(String regionId) async {
-    print("Fdddddddddd$regionId");
 
     try {
       // String regionId = currentStaff!.staffRegionId;
@@ -3415,12 +3540,10 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
           .where('REGION_ID', isEqualTo: regionId)
           .get();
 
-
       routesForListing = routesSnapshot.docs
           .map((doc) => doc.data() as Map<String, dynamic>)
           .toList();
       filteredRoutesForListing = List.from(routesForListing);
-
 
       await getCustomerCountsByRouteAndDay(regionId);
 
@@ -4922,9 +5045,8 @@ List<StaffDetailsClass> filteredExecutivesForRoute = [];
           // Avoid adding duplicates even if Firestore returns duplicate docs
           if (!combinedList.any((e) => e.id == focDoc.id)) {
             combinedList.add(combined);
-            print("Added FOC ID: ${focDoc.id}");
           } else {
-            print("Duplicate detected in logic: ${focDoc.id} not added");
+
           }
         }
       } else {

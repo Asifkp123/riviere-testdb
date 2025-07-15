@@ -135,6 +135,7 @@ import 'modals/class.dart';
           unloadedAccessories,
           loadedOthers,
           unloadedOthers,
+          unloadedDamage,
         );
 
         petBottlesToShow = remainingInventory['remainingPetBottles'] as List<Map<String, dynamic>>;

@@ -142,7 +142,7 @@ Widget allContent(BuildContext context, String selectedCity, List<AdminEnquiryMo
                       children: [
                         Text(DateFormat('dd/MM/yyyy HH:mm:a').format(enquiry.enquiryDate),
                             style: GoogleFonts.poppins(
-                                textStyle: TextStyle(fontSize: 16, color: black1111))),
+                                textStyle: TextStyle(fontSize: 13, color: Colors.grey))),
                         sizedBoxHT5,
                         Row(
                           children: [

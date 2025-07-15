@@ -223,36 +223,43 @@ class Transfer extends StatelessWidget {
                         // productId: '',
                       ),
                       sizedBoxHT20,
-                      InkWell(
-                        onTap: value.toggleDropdown,
-                        child: Container(
-                          padding: EdgeInsets.only(bottom: 10),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Text_Widget(
-                                text: "Other Products",
-                                fontSize: font20,
-                                fontweight: wt400,
-                                color: black1111,
-                              ),
-                              InkWell(
-                                onTap: value.toggleDropdown,
-                                child: CircleAvatar(
-                                  backgroundColor: whiteFFFF,
-                                  radius: 15,
-                                  child: Center(
-                                    child: Icon(
-                                      value.isDropdownVisible
-                                          ? Icons.keyboard_arrow_up
-                                          : Icons.keyboard_arrow_down,
-                                      color: black1111,
-                                      weight: 2,
+                      Container(
+                        padding: EdgeInsets.symmetric(vertical: 5),
+                        decoration: BoxDecoration(
+                          color: Colors.grey.withOpacity(0.15),
+                          borderRadius: BorderRadius.circular(23),
+                        ),
+                        child: InkWell(
+                          onTap: value.toggleDropdown,
+                          child: Container(
+                            padding: EdgeInsets.symmetric(horizontal: 12),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text_Widget(
+                                  text: "Other Products",
+                                  fontSize: font20,
+                                  fontweight: wt400,
+                                  color: black1111,
+                                ),
+                                InkWell(
+                                  onTap: value.toggleDropdown,
+                                  child: CircleAvatar(
+                                    backgroundColor: whiteFFFF,
+                                    radius: 15,
+                                    child: Center(
+                                      child: Icon(
+                                        value.isDropdownVisible
+                                            ? Icons.keyboard_arrow_up
+                                            : Icons.keyboard_arrow_down,
+                                        color: black1111,
+                                        weight: 2,
+                                      ),
                                     ),
                                   ),
                                 ),
-                              ),
-                            ],
+                              ],
+                            ),
                           ),
                         ),
                       ),
@@ -332,10 +339,6 @@ class Transfer extends StatelessWidget {
                             ),
                           ],
                         ),
-                      SizedBox(
-                        height: 25,
-                      ),
-                      Divider(),
                       SizedBox(
                         height: 25,
                       ),
@@ -1066,6 +1069,29 @@ class BottleInputWidget extends StatelessWidget {
                     ),
                   ),
                 ),
+                Container(
+                  width: 12,
+                  height: 37,
+                  child: ValueListenableBuilder<TextEditingValue>(
+                    valueListenable: controller ?? TextEditingController(),
+                    builder: (context, value, child) {
+                      return value.text.isNotEmpty
+                          ? IconButton(
+                        padding: EdgeInsets.zero,
+                        constraints: const BoxConstraints.tightFor(width: 24),
+                        icon: const Icon(
+                          Icons.close,
+                          size: 20,
+                          color: Colors.black,
+                        ),
+                        onPressed: () {
+                          controller?.clear();
+                        },
+                      )
+                          : const SizedBox.shrink();
+                    },
+                  ),
+                ),
               ],
             ),
           ),
@@ -1201,6 +1227,29 @@ class ProductsWidget extends StatelessWidget {
                         }
                       },
                     ),
+                  ),
+                ),
+                Container(
+                  width: 12,
+                  height: 37,
+                  child: ValueListenableBuilder<TextEditingValue>(
+                    valueListenable: controller ?? TextEditingController(),
+                    builder: (context, value, child) {
+                      return value.text.isNotEmpty
+                          ? IconButton(
+                        padding: EdgeInsets.zero,
+                        constraints: const BoxConstraints.tightFor(width: 24),
+                        icon: const Icon(
+                          Icons.close,
+                          size: 20,
+                          color: Colors.black,
+                        ),
+                        onPressed: () {
+                          controller?.clear();
+                        },
+                      )
+                          : const SizedBox.shrink();
+                    },
                   ),
                 ),
               ],
