@@ -32,7 +32,7 @@ class _SplashScreenForSalesManagerState extends State<SplashScreenForSalesManage
     authProviderForSE.lockApp();
     authProviderForSE.getAppVersion();
     // 🔹 Delay for 3 seconds then navigate
-    Timer(const Duration(milliseconds: 5000), () {
+    Timer(const Duration(seconds: 3), () {
       authProviderForSM.fixedOtpChecking();
       var user = prefs.getString("phoneNumber");
       if (user == null) {
@@ -53,7 +53,7 @@ class _SplashScreenForSalesManagerState extends State<SplashScreenForSalesManage
         body: Container(
           width: double.infinity,
           height: double.infinity,
-          decoration: BoxDecoration(
+          decoration: const BoxDecoration(
               image: DecorationImage(
                   image: AssetImage('assets/splash.gif'), fit: BoxFit.cover)),
         ));

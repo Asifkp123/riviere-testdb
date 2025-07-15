@@ -492,6 +492,8 @@ print("generate otp $generatedOTP");
       callNextReplacement(SalesManagerNavBarScreen(addedById: staffId,addedByName:
       staffName,addedByPhone: staffPhone,salesmanRegion:staffRegion,sMRegionId: staffRegionId,), context);
   }else{
+      showSnackbar(context, "Sales Manager not exist  ${phoneNumber!}");
+      callNextReplacement(LoginScreenForSalesManager(addedById: '',addedByName:'' ,addedByPhone:'' ,), context);
       debugPrint("Sales Manager not exist  ${phoneNumber!}");
     }
   }

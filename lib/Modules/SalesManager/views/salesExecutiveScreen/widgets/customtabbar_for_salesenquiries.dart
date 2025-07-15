@@ -172,13 +172,13 @@ class _CustomTabbarForSalesExecutiveEnquiriesState extends State<CustomTabbarFor
   String selectedCategory = "Enquiries";
 
   @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      Provider.of<SalesManagerMainProvider>(context, listen: false)
-          .countAllTabsData(widget.staffId);
-    });
-  }
+  // void initState() {
+  //   super.initState();
+  //   WidgetsBinding.instance.addPostFrameCallback((_) {
+  //     Provider.of<SalesManagerMainProvider>(context, listen: false)
+  //         .countAllTabsData(widget.staffId);
+  //   });
+  // }
 
   void selectCategory(String category) {
     setState(() {
@@ -189,6 +189,8 @@ class _CustomTabbarForSalesExecutiveEnquiriesState extends State<CustomTabbarFor
 
   @override
   Widget build(BuildContext context) {
+
+    print("sssssssssssss  : ${widget.SalesCount} ");
     final provider = Provider.of<SalesManagerMainProvider>(context, listen: false);
     DateTime? selectedDate = provider.selectedDateIfAny;
     bool isDateFilterActive = provider.isDateFilterActive;
@@ -216,7 +218,7 @@ class _CustomTabbarForSalesExecutiveEnquiriesState extends State<CustomTabbarFor
                     isSelected: selectedCategory == "Enquiries",
 
                     onTap: () {
-                      value.resetAllCounts();
+
                       selectCategory("Enquiries");
                       print("eddsddffff");
                       value.getSalesExecutiveEnquiry(
@@ -226,7 +228,7 @@ class _CustomTabbarForSalesExecutiveEnquiriesState extends State<CustomTabbarFor
                         filterByDate: isDateFilterActive,
                         filterDate: selectedDate,
                       );
-                      value.clearSelectedDate();
+                      // value.clearSelectedDate();
                     },
                   ),
                 ),
@@ -236,17 +238,19 @@ class _CustomTabbarForSalesExecutiveEnquiriesState extends State<CustomTabbarFor
                     context,
                     title: "Sales",
                     count: widget.SalesCount,
+                    // count: 5,
                     isSelected: selectedCategory == "Sales",
                     onTap: () {
-                      value.resetAllCounts();
+
                       selectCategory("Sales");
                       value.getSalesExecutiveEnquiry(
                         widget.staffId,
                         "SALE",
                         widget.staffRegion,
                         filterByDate: isDateFilterActive,
+                        filterDate: selectedDate,
                       );
-                      value.clearSelectedDate();
+                      // value.clearSelectedDate();
                     },
                   ),
                 ),
@@ -258,7 +262,6 @@ class _CustomTabbarForSalesExecutiveEnquiriesState extends State<CustomTabbarFor
                     count: widget.followUpCount,
                     isSelected: selectedCategory == "Follow-Up",
                     onTap: () {
-                      value.resetAllCounts();
                       selectCategory("Follow-Up");
                       value.getSalesExecutiveEnquiry(
                         widget.staffId,
@@ -267,7 +270,7 @@ class _CustomTabbarForSalesExecutiveEnquiriesState extends State<CustomTabbarFor
                         filterByDate: isDateFilterActive,
                         filterDate: selectedDate,
                       );
-                      value.clearSelectedDate();
+                      // value.clearSelectedDate();
                     },
                   ),
                 ),
@@ -287,11 +290,6 @@ class _CustomTabbarForSalesExecutiveEnquiriesState extends State<CustomTabbarFor
         required VoidCallback onTap,
       }) {
     final provider = Provider.of<SalesManagerMainProvider>(context, listen: true);
-    final displayCount = title == "Enquiries"
-        ? provider.enquiriesCount
-        : title == "Sales"
-        ? provider.salesCount
-        : provider.followUpCount;
 
     return InkWell(
       onTap: onTap,
@@ -311,19 +309,19 @@ class _CustomTabbarForSalesExecutiveEnquiriesState extends State<CustomTabbarFor
                 fontweight: FontWeight.w400,
                 color: isSelected ? Colors.white : Colors.black,
               ),
-              if (isSelected && !provider.isLoading && displayCount > 0) ...[
+              if (isSelected && !provider.isLoading && count > 0) ...[
                 sizedBoxWT10,
                 Container(
                   height: 20,
-                  padding: const EdgeInsets.symmetric(horizontal: 10),
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
                   decoration: BoxDecoration(
                     color: const Color.fromARGB(29, 255, 255, 255),
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: Center(
                     child: Text_Widget(
-                      text: displayCount.toString(),
-                      fontSize: 12,
+                      text: count.toString(),
+                      fontSize: 10,
                       fontweight: FontWeight.w400,
                       color: Colors.white,
                     ),

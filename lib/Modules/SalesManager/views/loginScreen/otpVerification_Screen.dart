@@ -65,10 +65,10 @@ class _OtpVerificationScreenSalesManagerState
   @override
   Widget build(BuildContext context) {
     final defaultPinTheme = PinTheme(
-      width: 56,
-      height: 56,
+      width: 45,
+      height: 45,
       textStyle:
-          TextStyle(fontSize: font16, color: black0000, fontWeight: wt400),
+      TextStyle(fontSize: font16, color: black0000, fontWeight: wt400),
       decoration: BoxDecoration(
         border: Border.all(color: const Color.fromRGBO(234, 239, 243, 1)),
         borderRadius: BorderRadius.circular(25),
@@ -155,31 +155,34 @@ class _OtpVerificationScreenSalesManagerState
                   ),
                   Consumer<AuthProviderForSalesManager>(
                     builder: (context25,authProvider,child) {
-                      return Pinput(
-                        length: 6,
-                        defaultPinTheme: defaultPinTheme,
-                        focusedPinTheme: focusedPinTheme,
-                        submittedPinTheme: submittedPinTheme,
-                        controller: authProvider.otpController,
-                        pinputAutovalidateMode: PinputAutovalidateMode.onSubmit,
-                        showCursor: true,
-                        onCompleted: (pin) {
-                          authProvider.updateOTP(pin);
-                          //authProvider.login(context);
-                        },
-                        onChanged: (pin) {
-                          if (pin.length == 6) {
-                            print("mcjskknvcjsdnvj "+widget.addedByPhone);
-                            if (authProvider.fixedOtpList.contains(widget.addedByPhone)) {
-                              authProvider.checkValueForKey(widget.addedByPhone, pin, context);
-                              print("if work   "+widget.addedByPhone);
-                            } else {
-                              print("else work "+widget.addedByPhone);
-                              authProvider.login(context,widget.addedById,widget.addedByName,widget.addedByPhone,widget.salesmanregion);
-                            }
+                      return Padding(
+                        padding: const EdgeInsets.all(8.0),
+                        child: Pinput(
+                          length: 6,
+                          defaultPinTheme: defaultPinTheme,
+                          focusedPinTheme: focusedPinTheme,
+                          submittedPinTheme: submittedPinTheme,
+                          controller: authProvider.otpController,
+                          pinputAutovalidateMode: PinputAutovalidateMode.onSubmit,
+                          showCursor: true,
+                          onCompleted: (pin) {
                             authProvider.updateOTP(pin);
-                          }
-                        },
+                            //authProvider.login(context);
+                          },
+                          onChanged: (pin) {
+                            if (pin.length == 6) {
+                              print("mcjskknvcjsdnvj "+widget.addedByPhone);
+                              if (authProvider.fixedOtpList.contains(widget.addedByPhone)) {
+                                authProvider.checkValueForKey(widget.addedByPhone, pin, context);
+                                print("if work   "+widget.addedByPhone);
+                              } else {
+                                print("else work "+widget.addedByPhone);
+                                authProvider.login(context,widget.addedById,widget.addedByName,widget.addedByPhone,widget.salesmanregion);
+                              }
+                              authProvider.updateOTP(pin);
+                            }
+                          },
+                        ),
                       );
                     }
                   ),
