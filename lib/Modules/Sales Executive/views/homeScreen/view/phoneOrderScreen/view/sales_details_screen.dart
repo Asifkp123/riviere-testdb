@@ -1556,7 +1556,7 @@ class SalesDetailsScreen extends StatelessWidget {
            if(salesManProvider.selectedPaymentTypes.isNotEmpty||customerData.isCreditCustomer=="YES"){
     // if(salesManProvider.selectedSalePaymentType.isNotEmpty||salesManProvider.isCancelAgreement=="YES"){
          bool isStockSufficient = await salesManProvider.checkStockAndShowAlert(context);
-
+         agreementPro.isGeneratePdf=false;
               if (!isStockSufficient) {
       showStockWarningDialog(
         context: context,

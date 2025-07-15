@@ -9,10 +9,11 @@ import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/testPaginationProvider.dart';
 // import 'dart:html' as html;
-
+import 'dart:async' show unawaited;
 import '../../../Constants/my_functions.dart';
 import '../../Customer App/views/LoginCustomer/Views/Home Screen/Widget/lastListLoginApp.dart';
 import '../../Customer Care (Web)/modalClass/modals.dart';
+import '../../Sales Executive/controller/serviceAgreementControllerForSE.dart';
 import '../../Sales Executive/models/customerDetailsModel.dart';
 import '../controllers/salesManProvider.dart';
 import '../controllers/serviceAgreementController.dart';
@@ -147,15 +148,15 @@ class InvoicePdfExport {
                             pw.SizedBox(height: 5),
                             pw.Text(
                               'Invoice No          : $billId',
-                              style: pw.TextStyle(fontSize: 10, fontWeight: pw.FontWeight.bold),
+                              style: pw.TextStyle(fontSize: 10.2, fontWeight: pw.FontWeight.normal),
                             ),
                             pw.Text(
                               'Payment Mode  : ${salesmanPro.selectedPaymentTypes.join(", ")}',
-                              style: pw.TextStyle(fontSize: 10, fontWeight: pw.FontWeight.bold),
+                              style: pw.TextStyle(fontSize: 10.2, fontWeight: pw.FontWeight.normal),
                             ),
                             pw.Text(
                               'Date & Time       : ${outputDateTimeInvoiceFormat.format(DateTime.now())}',
-                              style: pw.TextStyle(fontSize: 10, fontWeight: pw.FontWeight.bold),
+                              style: pw.TextStyle(fontSize: 10.2, fontWeight: pw.FontWeight.normal),
                             ),
                           ],
                         ),
@@ -239,15 +240,16 @@ class InvoicePdfExport {
         },
       ),
     );
-    ServiceAgreementProviderForSalesMan serviceProvider=Provider.of<ServiceAgreementProviderForSalesMan>(context,listen: false);
-    serviceProvider.isLoadingPdf(false);
-    // Generate random number for the filename
-    var random = Random();
-    int randomNumber = random.nextInt(99);
 
-    // Get the PDF as bytes
+    // Generate random number for the filename
+    final randomNumber = Random().nextInt(99);
     final pdfBytes = await pdf.save();
-    await Printing.sharePdf(bytes: pdfBytes, filename: 'invoice$randomNumber.pdf');
+    ServiceAgreementProviderForSE serviceProvider=Provider.of<ServiceAgreementProviderForSE>(context,listen: false);
+    serviceProvider.isLoadingPdf(false);
+    unawaited(Printing.sharePdf(
+      bytes: pdfBytes,
+      filename: 'invoice$randomNumber.pdf',
+    ));
   }
 
   // Helper method to build the items table
@@ -1479,9 +1481,14 @@ mergedPdf.addPage(
     // === Save and Share ===
     final mergedBytes = await mergedPdf.save();
     final random = Random().nextInt(99);
-    await Printing.sharePdf(bytes: mergedBytes, filename: 'invoice_agreement_$random.pdf');
-    ServiceAgreementProviderForSalesMan serviceProvider=Provider.of<ServiceAgreementProviderForSalesMan>(context,listen: false);
+    ServiceAgreementProviderForSE serviceProvider=Provider.of<ServiceAgreementProviderForSE>(context,listen: false);
     serviceProvider.isLoadingPdf(false);
+    unawaited(Printing.sharePdf(
+      bytes: mergedBytes,
+      filename: 'invoice_agreement_$random.pdf',
+    ));
+
+
   }
 
   static pw.Widget _buildItemsTable(SalesManProvider salesmanPro, CustomerDetailsModel customerData, double totalAmount) {
@@ -2112,11 +2119,12 @@ class ServiceAgreementsPdfExportInDb {
       );
       var random = Random();
       int randomNumber = random.nextInt(99);
-      final pdfBytes = await pdf.save();
-      await Printing.sharePdf(bytes: pdfBytes, filename: 'agreement$randomNumber.pdf');
       SalesManProvider salesManProvider=Provider.of<SalesManProvider>(context,listen: false);
       serviceProvider.isLoadingPdf(false);
       salesManProvider.agreementLoader(false);
+      final pdfBytes = await pdf.save();
+      await Printing.sharePdf(bytes: pdfBytes, filename: 'agreement$randomNumber.pdf');
+
     }catch(e){
       SalesManProvider salesManProvider=Provider.of<SalesManProvider>(context,listen: false);
       salesManProvider.agreementLoader(false);
@@ -2551,10 +2559,11 @@ class ServiceAgreementsPdfExportInDb {
       var random = Random();
       int randomNumber = random.nextInt(99);
       final pdfBytes = await pdf.save();
-      await Printing.sharePdf(bytes: pdfBytes, filename: 'agreement$randomNumber.pdf');
       SalesManProvider salesManProvider=Provider.of<SalesManProvider>(context,listen: false);
       serviceProvider.isLoadingPdf(false);
       salesManProvider.agreementLoader(false);
+      await Printing.sharePdf(bytes: pdfBytes, filename: 'agreement$randomNumber.pdf');
+
     }catch(e){
       SalesManProvider salesManProvider=Provider.of<SalesManProvider>(context,listen: false);
       salesManProvider.agreementLoader(false);
