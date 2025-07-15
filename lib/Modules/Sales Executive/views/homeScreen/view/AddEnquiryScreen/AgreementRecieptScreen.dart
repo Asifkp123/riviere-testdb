@@ -1,7 +1,10 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:pdf/pdf.dart';
+import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
@@ -1120,7 +1123,8 @@ class AgreementReceiptScreenSE extends StatelessWidget {
                 child: Consumer<SalesExecutiveProvider>(
                     builder: (context12, provider, child) {
                    return Consumer<ServiceAgreementProviderForSE>(
-                      builder: (context, seProvider, child) {
+                      builder: (context15, seProvider, child) {
+                  ;
                       return provider.isDownloading
                           ? Container(
                               height: 30,
@@ -1137,36 +1141,155 @@ class AgreementReceiptScreenSE extends StatelessWidget {
                             )
                           : SecondaryButton_Widget(
                         fontSize: 13,
-                              text:seProvider.selectedIndex == 1? "Share Tax Invoice":"Share Agreement",
+                              // text:seProvider.selectedIndex == 1? "Share Tax Invoice":"Share Agreement",
+                              text:"Share",
                               onPressed: () async {
                                 if (provider.isDownloading) {
                                   showCustomSnackBar(context);
                                   return; // Exit if already processing
                                 }
                                 provider.downloadLoaderOn();
-                                  final bool isInvoice = seProvider.selectedIndex == 0;
-                                  final pdfBytes = await (isInvoice
-                                    ?  AgreementPDFGenerator.generateAgreementPDF(  // Static call
-                                    customerName: customerData.customerName,
-                                    address: '${customerData.region}, Route ${customerData.route}, ${customerData.buildingName},${customerData.buildingNumber},',
-                                    buildingName: customerData.buildingName,
-                                    buildingNumber: customerData.buildingNumber,
-                                    floorNumber: customerData.floor,
-                                    roomNumber: customerData.roomNumber,
-                                    phone: customerData.customerPhone,
-                                    email: customerData.email,
-                                    refNo: customerData.customerId.substring(customerData.customerId.length - 3),
-                                    date: provider.outputDateFormat.format(customerData.createdAt!),
-                                    serviceDay: customerData.serviceDay,
-                                    salesExecutive: customerData.serviceDay,
-                                    paymentType: customerData.paymentType.join(", ").toUpperCase(),
-                                    items: agreementItems,
-                                    totalAmount: agreementItems.fold(0.0, (price, item) => price + double.parse(item['amount']) ?? 0.0),
-                                    route: customerData.route,
-                                    billid: docId,
-                                    region: customerData.region, context: context,
-                                  )
-                                      :  InvoicePDFGenerator.generateInvoicePDF(  // Static call
+
+                                final font       = await PdfGoogleFonts.interRegular();
+                                final fontBold   = await PdfGoogleFonts.interBold();
+                                final fontMedium = await PdfGoogleFonts.interMedium();
+                                final logoImage  = (await rootBundle.load('assets/images/Logo.png')).buffer.asUint8List();
+                                final backImage  = (await rootBundle.load('assets/invoice_backside.png')).buffer.asUint8List();
+                                //   final bool isInvoice = seProvider.selectedIndex == 0;
+                                //   final pdfBytes = await (isInvoice
+                                //     ?  AgreementPDFGenerator.generateAgreementPDF(  // Static call
+                                //     customerName: customerData.customerName,
+                                //     address: '${customerData.region}, Route ${customerData.route}, ${customerData.buildingName},${customerData.buildingNumber},',
+                                //     buildingName: customerData.buildingName,
+                                //     buildingNumber: customerData.buildingNumber,
+                                //     floorNumber: customerData.floor,
+                                //     roomNumber: customerData.roomNumber,
+                                //     phone: customerData.customerPhone,
+                                //     email: customerData.email,
+                                //     refNo: customerData.customerId.substring(customerData.customerId.length - 3),
+                                //     date: provider.outputDateFormat.format(customerData.createdAt!),
+                                //     serviceDay: customerData.serviceDay,
+                                //     salesExecutive: customerData.serviceDay,
+                                //     paymentType: customerData.paymentType.join(", ").toUpperCase(),
+                                //     items: agreementItems,
+                                //     totalAmount: agreementItems.fold(0.0, (price, item) => price + double.parse(item['amount']) ?? 0.0),
+                                //     route: customerData.route,
+                                //     billid: docId,
+                                //     region: customerData.region, context: context,
+                                //   )
+                                //       :  InvoicePDFGenerator.generateInvoicePDF(  // Static call
+                                //     customerName: customerData.customerName,
+                                //     address: '${customerData.region}, Route ${customerData.route}, ${customerData.buildingName},${customerData.buildingNumber},',
+                                //     buildingName: customerData.buildingName,
+                                //     buildingNumber: customerData.buildingNumber,
+                                //     floorNumber: customerData.floor,
+                                //     roomNumber: customerData.roomNumber,
+                                //     phone: customerData.customerPhone,
+                                //     email: customerData.email,
+                                //     refNo: customerData.customerId.substring(customerData.customerId.length - 3),
+                                //     date: provider.outputDateFormat.format(customerData.createdAt!),
+                                //     serviceDay: customerData.serviceDay,
+                                //     salesExecutive: customerData.serviceDay,
+                                //     paymentType: customerData.paymentType.join(", ").toUpperCase(),
+                                //     items: items,
+                                //     totalAmount: totalAmount,
+                                //     route: customerData.route,
+                                //     billid: docId,
+                                //     region: customerData.region, context: context,
+                                //   ));
+                                //   var random = Random();
+                                //   int randomNumber = random.nextInt(99);
+                                //   String filename = isInvoice
+                                // ? 'agreement_$randomNumber.pdf'
+                                //       :'invoice_$randomNumber.pdf';
+                                //
+                                // await Printing.sharePdf(bytes: pdfBytes, filename: filename);
+
+                                if(seProvider.isAccessoryGenerated){
+                                  final pdf = pw.Document();
+                                  pdf.addPage(
+                                    pw.Page(
+                                      pageFormat: PdfPageFormat.a4,
+                                      build: (_) => InvoicePDFGenerator.buildPage(
+                                        font: font,
+                                        fontBold: fontBold,
+                                        fontMedium: fontMedium,
+                                        logoImage: logoImage,
+                                        customerName: customerData.customerName,
+                                        address: '${customerData.region}, Route ${customerData.route}, ${customerData.buildingName},${customerData.buildingNumber},',
+                                        buildingName: customerData.buildingName,
+                                        buildingNumber: customerData.buildingNumber,
+                                        floorNumber: customerData.floor,
+                                        roomNumber: customerData.roomNumber,
+                                        phone: customerData.customerPhone,
+                                        email: customerData.email,
+                                        refNo: customerData.customerId.substring(customerData.customerId.length - 3),
+                                        date: provider.outputDateFormat.format(customerData.createdAt!),
+                                        serviceDay: customerData.serviceDay,
+                                        salesExecutive: customerData.serviceDay,
+                                        paymentType: customerData.paymentType.join(", ").toUpperCase(),
+                                        items: items,
+                                        totalAmount: totalAmount,
+                                        route: customerData.route,
+                                        billid: docId,
+                                        region: customerData.region,
+                                      ),
+                                    ),
+                                  );
+                                  pdf.addPage(
+                                    pw.Page(
+                                      pageFormat: PdfPageFormat.a4,
+                                      build: (_) => AgreementPDFGenerator.buildPage(
+                                        font: font,
+                                        fontBold: fontBold,
+                                        fontMedium: fontMedium,
+                                        logoImage: logoImage,
+                                        customerName: customerData.customerName,
+                                        address: '${customerData.region}, Route ${customerData.route}, ${customerData.buildingName},${customerData.buildingNumber},',
+                                        buildingName: customerData.buildingName,
+                                        buildingNumber: customerData.buildingNumber,
+                                        floorNumber: customerData.floor,
+                                        roomNumber: customerData.roomNumber,
+                                        phone: customerData.customerPhone,
+                                        email: customerData.email,
+                                        refNo: customerData.customerId.substring(customerData.customerId.length - 3),
+                                        date: provider.outputDateFormat.format(customerData.createdAt!),
+                                        serviceDay: customerData.serviceDay,
+                                        salesExecutive: customerData.serviceDay,
+                                        paymentType: customerData.paymentType.join(", ").toUpperCase(),
+                                        items: agreementItems,
+                                        totalAmount: agreementItems.fold(0.0, (price, item) => price + double.parse(item['amount']) ?? 0.0),
+                                        route: customerData.route,
+                                        billid: docId,
+                                        region: customerData.region, context: context,
+                                      ),
+                                    ),
+                                  );
+                                  pdf.addPage(
+                                    pw.Page(
+                                      pageFormat: PdfPageFormat.a4,
+                                      build: (pw.Context context) {
+                                        return pw.Container(
+                                          width: double.infinity,
+                                          padding: const pw.EdgeInsets.symmetric(horizontal: 15, vertical: 20),
+                                          decoration: pw.BoxDecoration(
+                                            image: pw.DecorationImage(
+                                              image: pw.MemoryImage(backImage),
+                                              fit: pw.BoxFit.cover,
+                                            ),
+                                          ),
+                                        );
+                                      },
+                                    ),
+                                  );
+
+                                  final mergedBytes = await pdf.save();
+                                  final fileName = 'agreement_invoice_${Random().nextInt(99)}.pdf';
+                                  await Printing.sharePdf(bytes: mergedBytes, filename: fileName);
+                                  provider.downloadLoaderOff();
+                                }
+                                else{
+                                  final pdfBytes = await   InvoicePDFGenerator.generateInvoicePDF(  // Static call
                                     customerName: customerData.customerName,
                                     address: '${customerData.region}, Route ${customerData.route}, ${customerData.buildingName},${customerData.buildingNumber},',
                                     buildingName: customerData.buildingName,
@@ -1185,18 +1308,14 @@ class AgreementReceiptScreenSE extends StatelessWidget {
                                     route: customerData.route,
                                     billid: docId,
                                     region: customerData.region, context: context,
-                                  ));
-                                  var random = Random();
-                                  int randomNumber = random.nextInt(99);
-                                  String filename = isInvoice
-                                ? 'agreement_$randomNumber.pdf'
-                                      :'invoice_$randomNumber.pdf';
-
+                                  );
+                                var random = Random();
+                                int randomNumber = random.nextInt(99);
+                                  String filename = 'invoice_$randomNumber.pdf';
                                 await Printing.sharePdf(bytes: pdfBytes, filename: filename);
-                                  // await Printing.sharePdf(
-                                  //   bytes: pdfBytes,
-                                  //   filename: filename,
-                                  // );
+                                }
+
+
 
 
                               },
