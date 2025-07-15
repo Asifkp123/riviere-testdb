@@ -2490,7 +2490,6 @@ finish(context);
 
   void callTypeSelection(String category) {
     // print(category);
-    print("categorycategorycategorycategory");
     switch (category) {
       case "Call Back":
         selectedCallTypeNotifier.value = "CALL_BACK";

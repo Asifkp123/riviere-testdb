@@ -41,6 +41,9 @@ import '../modalClass/jobRoles.dart';
 import 'activityLogsProvider.dart';
 import 'customer.dart';
 import 'mapProvider.dart';
+import 'package:algolia_helper_flutter/algolia_helper_flutter.dart';
+import 'package:algoliasearch/algoliasearch.dart';
+
 
 
 class CustomerCareWebMainProvider with ChangeNotifier {
@@ -3558,7 +3561,8 @@ print("keywords");
 bool searchLoader=false;
   List<Customer> searchResults = []; // To store search results
 
-    Future<List<Customer>> searchCustomers({
+// Helper method to build filters
+  String? _buildFilters({
     String? nameQuery,
     String? emailQuery,
     String? placeQuery,
@@ -3576,178 +3580,154 @@ bool searchLoader=false;
     String? customerCategoryQuery,
     String? customerIdQuery,
     String? mainRoadQuery,
+  }) {
+    List<String> filters = [];
+    if (nameQuery != null && nameQuery.isNotEmpty) {
+      filters.add('CUSTOMER_NAME:${nameQuery.toLowerCase()}');
+    }
+    if (emailQuery != null && emailQuery.isNotEmpty) {
+      filters.add('EMAIL_ID_LOWERCASE:${emailQuery.toLowerCase()}');
+    }
+    if (placeQuery != null && placeQuery.isNotEmpty) {
+      filters.add('BUILDING_LOCATION_LOWERCASE:${placeQuery.toLowerCase()}');
+    }
+    if (phoneQuery != null && phoneQuery.isNotEmpty) {
+      filters.add('CUSTOMER_PHONE:${phoneQuery.trim()}');
+    }
+    if (streetQuery != null && streetQuery.isNotEmpty) {
+      filters.add('STREET_NAME_LOWERCASE:${streetQuery.toLowerCase()}');
+    }
+    if (buildingQuery != null && buildingQuery.isNotEmpty) {
+      filters.add('BUILDING_NAME_LOWERCASE:${buildingQuery.toLowerCase()}');
+    }
+    if (whatsappQuery != null && whatsappQuery.isNotEmpty) {
+      filters.add('CUSTOMER_WHATSAPP_NUMBERS:${whatsappQuery.trim()}');
+    }
+    if (emiratesQuery != null && emiratesQuery.isNotEmpty) {
+      filters.add('REGION_LOWERCASE:${emiratesQuery.toLowerCase()}');
+    }
+    if (routeQuery != null && routeQuery.isNotEmpty) {
+      filters.add('ROUTE_NUMBER:${routeQuery.trim()}');
+    }
+    if (floorQuery != null && floorQuery.isNotEmpty) {
+      filters.add('FLOOR:${floorQuery.trim()}');
+    }
+    if (roomQuery != null && roomQuery.isNotEmpty) {
+      filters.add('ROOM_NUMBER:${roomQuery.trim()}');
+    }
+    if (landmarkQuery != null && landmarkQuery.isNotEmpty) {
+      filters.add('LAND_MARK_LOWERCASE:${landmarkQuery.toLowerCase()}');
+    }
+    if (serviceDayQuery != null && serviceDayQuery.isNotEmpty) {
+      filters.add('DELIVERY_DAY:${serviceDayQuery.toLowerCase()}');
+    }
+    if (locationNameQuery != null && locationNameQuery.isNotEmpty) {
+      filters.add('LOCATION_LOWERCASE:${locationNameQuery.toLowerCase()}');
+    }
+    if (customerCategoryQuery != null && customerCategoryQuery.isNotEmpty) {
+      filters.add('CUSTOMER_CATEGORY_LOWERCASE:${customerCategoryQuery.toLowerCase()}');
+    }
+    if (customerIdQuery != null && customerIdQuery.isNotEmpty) {
+      filters.add('CUSTOMER_ID:${customerIdQuery.trim()}');
+    }
+    if (mainRoadQuery != null && mainRoadQuery.isNotEmpty) {
+      filters.add('MAIN_ROAD_LOWERCASE:${mainRoadQuery.toLowerCase()}');
+    }
 
+    return filters.isNotEmpty ? filters.join(' AND ') : null;
+  }
+
+  static final SearchClient _client = SearchClient(
+    appId: 'Z1LKBOALVV',
+    apiKey: 'f164031d32ef57a50209bebddca37df1',
+  );
+
+
+// Define this once and listen to it from your UI or call manually in the function
+
+
+  // Initialize Algolia client
+
+  Future<List<Customer>> searchCustomers({
+    String? nameQuery,
+    String? emailQuery,
+    String? placeQuery,
+    String? phoneQuery,
+    String? streetQuery,
+    String? buildingQuery,
+    String? whatsappQuery,
+    String? emiratesQuery,
+    String? routeQuery,
+    String? floorQuery,
+    String? roomQuery,
+    String? landmarkQuery,
+    String? serviceDayQuery,
+    String? locationNameQuery,
+    String? customerCategoryQuery,
+    String? customerIdQuery,
+    String? mainRoadQuery,
   }) async {
-    // Combine all query fields into a single string for trigram search
     final combinedQuery = [
-      nameQuery,
-      emailQuery,
-      placeQuery,
-      phoneQuery,
-      streetQuery,
-      buildingQuery,
-      whatsappQuery,
-      emiratesQuery,
-      routeQuery,
-      floorQuery,
-      roomQuery,
-      landmarkQuery,
-      serviceDayQuery,
-      locationNameQuery,
-      customerCategoryQuery,
-      customerIdQuery,
-      mainRoadQuery,
-    ]
-        .where((q) => q != null && q.isNotEmpty)
-        .join(' ')
-        .toLowerCase()
-        .trim();
+      nameQuery, emailQuery, placeQuery, phoneQuery, streetQuery, buildingQuery,
+      whatsappQuery, emiratesQuery, routeQuery, floorQuery, roomQuery,
+      landmarkQuery, serviceDayQuery, locationNameQuery, customerCategoryQuery,
+      customerIdQuery, mainRoadQuery,
+    ].where((q) => q != null && q.isNotEmpty).join(' ').toLowerCase().trim();
 
     if (combinedQuery.isEmpty) return [];
 
-    try{
-    searchLoader=true;
-    notifyListeners();
+    try {
+      searchLoader = true;
+      notifyListeners();
 
-    // Generate trigrams for the search query
-    // final searchTrigrams = _generate/**/Trigrams(combinedQuery);
+      final searchParams = SearchForHits(
+        indexName: 'customer care advanced search',
+        query: combinedQuery,
+        hitsPerPage: 20,
+        filters: _buildFilters(
+          nameQuery: nameQuery,
+          emailQuery: emailQuery,
+          placeQuery: placeQuery,
+          phoneQuery: phoneQuery,
+          streetQuery: streetQuery,
+          buildingQuery: buildingQuery,
+          whatsappQuery: whatsappQuery,
+          emiratesQuery: emiratesQuery,
+          routeQuery: routeQuery,
+          floorQuery: floorQuery,
+          roomQuery: roomQuery,
+          landmarkQuery: landmarkQuery,
+          serviceDayQuery: serviceDayQuery,
+          locationNameQuery: locationNameQuery,
+          customerCategoryQuery: customerCategoryQuery,
+          customerIdQuery: customerIdQuery,
+          mainRoadQuery: mainRoadQuery,
+        ),
+      );
+      final searchParams1 = SearchForHits(
+        indexName: 'customer care advanced search',
+        query: combinedQuery,
+        hitsPerPage: 20,
+      );
 
-    // Base query using trigrams
-    var query = FirebaseFirestore.instance
-        .collection('CUSTOMERS').limit(20);
+      print(searchParams);
+      final response = await _client.search(
+        searchMethodParams: SearchMethodParams(
+          requests: [searchParams1],
+        ),
+      );
+      print(response.results);
+      print("response.results");
+// This gives you a `List<Map<String, dynamic>>`
+      final hits = response.results.first['hits'] as List;
+      print(hits);
+      searchResults = hits
+          .map((hit) => Customer.fromMap(hit as Map<String, dynamic>))
+          .toList();
 
-
-
-
-
-    // Add field-specific range queries if provided (using lowercase fields where applicable)
-    if (nameQuery != null && nameQuery.isNotEmpty) {
-      query = query
-          .where('CUSTOMER_NAME_LOWERCASE',
-          isGreaterThanOrEqualTo: nameQuery.toLowerCase())
-          .where('CUSTOMER_NAME_LOWERCASE',
-          isLessThanOrEqualTo: nameQuery.toLowerCase() + '\uf8ff');
-    }
-    if (emailQuery != null && emailQuery.isNotEmpty) {
-      query = query
-          .where('EMAIL_ID_LOWERCASE',
-          isGreaterThanOrEqualTo: emailQuery.toLowerCase())
-          .where('EMAIL_ID_LOWERCASE',
-          isLessThanOrEqualTo: emailQuery.toLowerCase() + '\uf8ff');
-    }
-    if (placeQuery != null && placeQuery.isNotEmpty) {
-      query = query
-          .where('BUILDING_LOCATION_LOWERCASE',
-          isGreaterThanOrEqualTo: placeQuery.toLowerCase())
-          .where('BUILDING_LOCATION_LOWERCASE',
-          isLessThanOrEqualTo: placeQuery.toLowerCase() + '\uf8ff');
-    }
-    if (phoneQuery != null && phoneQuery.isNotEmpty) {
-      query = query
-          .where('CUSTOMER_PHONE', isGreaterThanOrEqualTo: phoneQuery.trim())
-          .where('CUSTOMER_PHONE',
-          isLessThanOrEqualTo: phoneQuery.trim() + '\uf8ff');
-    }
-    if (streetQuery != null && streetQuery.isNotEmpty) {
-      query = query
-          .where('STREET_NAME_LOWERCASE',
-          isGreaterThanOrEqualTo: streetQuery.toLowerCase())
-          .where('STREET_NAME_LOWERCASE',
-          isLessThanOrEqualTo: streetQuery.toLowerCase() + '\uf8ff');
-    }
-    if (buildingQuery != null && buildingQuery.isNotEmpty) {
-      query = query
-          .where('BUILDING_NAME_LOWERCASE',
-          isGreaterThanOrEqualTo: buildingQuery.toLowerCase())
-          .where('BUILDING_NAME_LOWERCASE',
-          isLessThanOrEqualTo: buildingQuery.toLowerCase() + '\uf8ff');
-    }
-    if (whatsappQuery != null && whatsappQuery.isNotEmpty) {
-      query = query
-          .where('CUSTOMER_WHATSAPP_NUMBERS', arrayContains: whatsappQuery.trim());
-    }
-    if (emiratesQuery != null && emiratesQuery.isNotEmpty) {
-      query = query
-          .where('REGION_LOWERCASE', isGreaterThanOrEqualTo: emiratesQuery.toLowerCase())
-          .where('REGION_LOWERCASE',
-          isLessThanOrEqualTo: emiratesQuery.toLowerCase() + '\uf8ff');
-    }
-    if (routeQuery != null && routeQuery.isNotEmpty) {
-      print(routeQuery);
-      print("routeQuery");
-      print( routeQuery.trim());
-      query = query
-          .where('ROUTE_NUMBER', isEqualTo: routeQuery);
-          // .where('ROUTE_NUMBER',
-          // isLessThanOrEqualTo: routeQuery.trim() + '\uf8ff');
-    }
-    if (floorQuery != null && floorQuery.isNotEmpty) {
-      query = query
-          .where('FLOOR', isGreaterThanOrEqualTo: floorQuery.trim())
-          .where('FLOOR', isLessThanOrEqualTo: floorQuery.trim() + '\uf8ff');
-    }
-    if (roomQuery != null && roomQuery.isNotEmpty) {
-      query = query
-          .where('ROOM_NUMBER', isGreaterThanOrEqualTo: roomQuery.trim())
-          .where('ROOM_NUMBER',
-          isLessThanOrEqualTo: roomQuery.trim() + '\uf8ff');
-    }
-    if (landmarkQuery != null && landmarkQuery.isNotEmpty) {
-      query = query
-          .where('LAND_MARK_LOWERCASE',
-          isGreaterThanOrEqualTo: landmarkQuery.toLowerCase())
-          .where('LAND_MARK_LOWERCASE',
-          isLessThanOrEqualTo: landmarkQuery.toLowerCase() + '\uf8ff');
-    }
-    if (serviceDayQuery != null && serviceDayQuery.isNotEmpty) {
-      query = query
-          .where('DELIVERY_DAY',
-          isGreaterThanOrEqualTo: serviceDayQuery.toLowerCase())
-          .where('DELIVERY_DAY',
-          isLessThanOrEqualTo: serviceDayQuery.toLowerCase() + '\uf8ff');
-    }
-    if (locationNameQuery != null && locationNameQuery.isNotEmpty) {
-      query = query
-          .where('LOCATION_LOWERCASE',
-          isGreaterThanOrEqualTo: locationNameQuery.toLowerCase())
-          .where('LOCATION_LOWERCASE',
-          isLessThanOrEqualTo: locationNameQuery.toLowerCase() + '\uf8ff');
-    }
-    if (customerCategoryQuery != null && customerCategoryQuery.isNotEmpty) {
-      query = query
-          .where('CUSTOMER_CATEGORY_LOWERCASE',
-          isGreaterThanOrEqualTo: customerCategoryQuery.toLowerCase())
-          .where('CUSTOMER_CATEGORY_LOWERCASE',
-          isLessThanOrEqualTo: customerCategoryQuery.toLowerCase() + '\uf8ff');
-    }
-    if (customerIdQuery != null && customerIdQuery.isNotEmpty) {
-      query = query
-          .where('CUSTOMER_ID', isGreaterThanOrEqualTo: customerIdQuery.trim())
-          .where('CUSTOMER_ID',
-          isLessThanOrEqualTo: customerIdQuery.trim() + '\uf8ff');
-    }
-    if (mainRoadQuery != null && mainRoadQuery.isNotEmpty) {
-      query = query
-          .where('MAIN_ROAD_LOWERCASE',
-          isGreaterThanOrEqualTo: mainRoadQuery.toLowerCase())
-          .where('MAIN_ROAD_LOWERCASE',
-          isLessThanOrEqualTo: mainRoadQuery.toLowerCase() + '\uf8ff');
-    }
-
-    final snapshot = await query.get();
-    print(snapshot.docs.length.toString() + "asdkasdkaksdkddddd1111111111111111");
-    print("snapshot");
-
-
-    searchResults = snapshot.docs
-        .map((doc) => Customer.fromMap(doc.data() as Map<String, dynamic>))
-        .toList();
-
-    return snapshot.docs
-        .map((doc) => Customer.fromMap(doc.data() as Map<String, dynamic>))
-        .toList();
-
-  } catch (e) {
+      print('Algolia hits: ${searchResults.length}');
+      return searchResults;
+    } catch (e) {
       print("Search failed: $e");
       return [];
     } finally {
@@ -3755,6 +3735,197 @@ bool searchLoader=false;
       notifyListeners();
     }
   }
+
+  // static final SearchClient _client = SearchClient(
+  //   appId: 'Z1LKBOALVV',
+  //   apiKey: 'f164031d32ef57a50209bebddca37df1',
+  // );
+
+
+// Define this once and listen to it from your UI or call manually in the function
+
+  //
+  // // Initialize Algolia client
+  // Future<List<Customer>> searchCustomers({
+  //   String? nameQuery,
+  //   String? emailQuery,
+  //   String? placeQuery,
+  //   String? phoneQuery,
+  //   String? streetQuery,
+  //   String? buildingQuery,
+  //   String? whatsappQuery,
+  //   String? emiratesQuery,
+  //   String? routeQuery,
+  //   String? floorQuery,
+  //   String? roomQuery,
+  //   String? landmarkQuery,
+  //   String? serviceDayQuery,
+  //   String? locationNameQuery,
+  //   String? customerCategoryQuery,
+  //   String? customerIdQuery,
+  //   String? mainRoadQuery,
+  // }) async {
+  //   final combinedQuery = [
+  //     nameQuery, emailQuery, placeQuery, phoneQuery, streetQuery, buildingQuery,
+  //     whatsappQuery, emiratesQuery, routeQuery, floorQuery, roomQuery,
+  //     landmarkQuery, serviceDayQuery, locationNameQuery, customerCategoryQuery,
+  //     customerIdQuery, mainRoadQuery,
+  //   ].where((q) => q != null && q.isNotEmpty).join(' ').toLowerCase().trim();
+  //
+  //   if (combinedQuery.isEmpty) {
+  //     print('Empty query, returning empty results');
+  //     return [];
+  //   }
+  //
+  //   try {
+  //     searchLoader = true;
+  //     notifyListeners();
+  //
+  //     final filters = _buildFilters(
+  //       nameQuery: nameQuery,
+  //       emailQuery: emailQuery,
+  //       placeQuery: placeQuery,
+  //       phoneQuery: phoneQuery,
+  //       streetQuery: streetQuery,
+  //       buildingQuery: buildingQuery,
+  //       whatsappQuery: whatsappQuery,
+  //       emiratesQuery: emiratesQuery,
+  //       routeQuery: routeQuery,
+  //       floorQuery: floorQuery,
+  //       roomQuery: roomQuery,
+  //       landmarkQuery: landmarkQuery,
+  //       serviceDayQuery: serviceDayQuery,
+  //       locationNameQuery: locationNameQuery,
+  //       customerCategoryQuery: customerCategoryQuery,
+  //       customerIdQuery: customerIdQuery,
+  //       mainRoadQuery: mainRoadQuery,
+  //     );
+  //     print('Generated filters: $filters');
+  //
+  //     final searchParams = SearchForHits(
+  //       indexName: 'customer care advanced search',
+  //       query: combinedQuery,
+  //       hitsPerPage: 20,
+  //       filters: filters,
+  //     );
+  //
+  //     final searchParamsNoFilters = SearchForHits(
+  //       indexName: 'customer care advanced search',
+  //       query: combinedQuery,
+  //       hitsPerPage: 20,
+  //     );
+  //
+  //     print('Search params (with filters): $searchParams');
+  //     print('Search params (no filters): $searchParamsNoFilters');
+  //
+  //     final response = await _client.search(
+  //       searchMethodParams: SearchMethodParams(
+  //         requests: [searchParams, searchParamsNoFilters],
+  //       ),
+  //     );
+  //
+  //     // Safely cast results to List<Map<String, dynamic>>
+  //     final results = (response.results as List<dynamic>)
+  //         .map((result) => result as Map<String, dynamic>)
+  //         .toList();
+  //
+  //     print('Full response: ${response.toString()}');
+  //     final hitsWithFilters = results[0]['hits'] as List<dynamic>? ?? [];
+  //     final hitsNoFilters = results[1]['hits'] as List<dynamic>? ?? [];
+  //
+  //     print('Hits with filters: $hitsWithFilters');
+  //     print('Hits without filters: $hitsNoFilters');
+  //
+  //     searchResults = hitsWithFilters
+  //         .map((hit) => Customer.fromMap(hit as Map<String, dynamic>))
+  //         .toList();
+  //
+  //     print('Algolia hits (with filters): ${searchResults.length}');
+  //     print('Algolia hits (no filters): ${hitsNoFilters.length}');
+  //     return searchResults;
+  //   } catch (e) {
+  //     print('Search failed: $e');
+  //     return [];
+  //   } finally {
+  //     searchLoader = false;
+  //     notifyListeners();
+  //   }
+  // }
+  // // Helper method to build filters
+  // String? _buildFilters({
+  // String? nameQuery,
+  // String? emailQuery,
+  // String? placeQuery,
+  // String? phoneQuery,
+  // String? streetQuery,
+  // String? buildingQuery,
+  // String? whatsappQuery,
+  // String? emiratesQuery,
+  // String? routeQuery,
+  // String? floorQuery,
+  // String? roomQuery,
+  // String? landmarkQuery,
+  // String? serviceDayQuery,
+  // String? locationNameQuery,
+  // String? customerCategoryQuery,
+  // String? customerIdQuery,
+  // String? mainRoadQuery,
+  // }) {
+  // List<String> filters = [];
+  // if (nameQuery != null && nameQuery.isNotEmpty) {
+  // filters.add('CUSTOMER_NAME:${nameQuery.toLowerCase()}');
+  // }
+  // if (emailQuery != null && emailQuery.isNotEmpty) {
+  // filters.add('EMAIL_ID_LOWERCASE:${emailQuery.toLowerCase()}');
+  // }
+  // if (placeQuery != null && placeQuery.isNotEmpty) {
+  // filters.add('BUILDING_LOCATION_LOWERCASE:${placeQuery.toLowerCase()}');
+  // }
+  // if (phoneQuery != null && phoneQuery.isNotEmpty) {
+  // filters.add('CUSTOMER_PHONE:${phoneQuery.trim()}');
+  // }
+  // if (streetQuery != null && streetQuery.isNotEmpty) {
+  // filters.add('STREET_NAME_LOWERCASE:${streetQuery.toLowerCase()}');
+  // }
+  // if (buildingQuery != null && buildingQuery.isNotEmpty) {
+  // filters.add('BUILDING_NAME_LOWERCASE:${buildingQuery.toLowerCase()}');
+  // }
+  // if (whatsappQuery != null && whatsappQuery.isNotEmpty) {
+  // filters.add('CUSTOMER_WHATSAPP_NUMBERS:${whatsappQuery.trim()}');
+  // }
+  // if (emiratesQuery != null && emiratesQuery.isNotEmpty) {
+  // filters.add('REGION_LOWERCASE:${emiratesQuery.toLowerCase()}');
+  // }
+  // if (routeQuery != null && routeQuery.isNotEmpty) {
+  // filters.add('ROUTE_NUMBER:${routeQuery.trim()}');
+  // }
+  // if (floorQuery != null && floorQuery.isNotEmpty) {
+  // filters.add('FLOOR:${floorQuery.trim()}');
+  // }
+  // if (roomQuery != null && roomQuery.isNotEmpty) {
+  // filters.add('ROOM_NUMBER:${roomQuery.trim()}');
+  // }
+  // if (landmarkQuery != null && landmarkQuery.isNotEmpty) {
+  // filters.add('LAND_MARK_LOWERCASE:${landmarkQuery.toLowerCase()}');
+  // }
+  // if (serviceDayQuery != null && serviceDayQuery.isNotEmpty) {
+  // filters.add('DELIVERY_DAY:${serviceDayQuery.toLowerCase()}');
+  // }
+  // if (locationNameQuery != null && locationNameQuery.isNotEmpty) {
+  // filters.add('LOCATION_LOWERCASE:${locationNameQuery.toLowerCase()}');
+  // }
+  // if (customerCategoryQuery != null && customerCategoryQuery.isNotEmpty) {
+  // filters.add('CUSTOMER_CATEGORY_LOWERCASE:${customerCategoryQuery.toLowerCase()}');
+  // }
+  // if (customerIdQuery != null && customerIdQuery.isNotEmpty) {
+  // filters.add('CUSTOMER_ID:${customerIdQuery.trim()}');
+  // }
+  // if (mainRoadQuery != null && mainRoadQuery.isNotEmpty) {
+  // filters.add('MAIN_ROAD_LOWERCASE:${mainRoadQuery.toLowerCase()}');
+  // }
+  //
+  // return filters.isNotEmpty ? filters.join(' AND ') : null;
+  // }
 
 
   ///for searching
