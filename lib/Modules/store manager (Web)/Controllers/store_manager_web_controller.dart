@@ -10584,5 +10584,92 @@ class StoreManagerWebProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  /// keyboard auto focus...........
+  List<FocusNode> _focusNodes = [];
+  List<TextEditingController> _allControllers = [];
+  int _currentFocusIndex = 0;
+
+  void initializeFocusManagement() {
+    _focusNodes.clear();
+    _allControllers.clear();
+
+    _allControllers.add(loadingFiveGallonBottleController); // Filled
+
+    _allControllers.add(loadedEmptyFiveGallonBottleController); // Empty
+
+    for (var item in loadingList) { // Loaded Other Products
+      if (item.controller != null) {
+        _allControllers.add(item.controller);
+      }
+    }
+
+    _allControllers.add(unloadedFiveGallonBottleController); // Unloaded Filled
+
+    _allControllers.add(unloadedEmptyFiveGallonBottleController); // Unloaded Empty
+
+    for (var item in unloadedList) { // Unloaded Other Products
+      if (item.controller != null) {
+        _allControllers.add(item.controller);
+      }
+    }
+
+    for (int i = 0; i < _allControllers.length; i++) {
+      _focusNodes.add(FocusNode());
+    }
+
+
+    notifyListeners();
+  }
+
+  void moveToNextField(BuildContext context) {
+    if (_currentFocusIndex < _focusNodes.length - 1) {
+      _currentFocusIndex++;
+      _focusNodes[_currentFocusIndex].requestFocus();
+    } else {
+      FocusScope.of(context).unfocus();
+    }
+  }
+
+  void moveToPreviousField() {
+    if (_currentFocusIndex > 0) {
+      _currentFocusIndex--;
+      _focusNodes[_currentFocusIndex].requestFocus();
+    }
+  }
+
+  void setFocusToField(int index) {
+    if (index >= 0 && index < _focusNodes.length) {
+      _currentFocusIndex = index;
+      _focusNodes[index].requestFocus();
+    }
+  }
+
+  void disposeFocusNodes() {
+    for (var node in _focusNodes) {
+      node.dispose();
+    }
+    _focusNodes.clear();
+  }
+
+  void handleEnterKey(BuildContext context) {
+    moveToNextField(context);
+  }
+
+  FocusNode? getFocusNode(int index) {
+    if (index >= 0 && index < _focusNodes.length) {
+      return _focusNodes[index];
+    }
+    return null;
+  }
+
+  void addFocusListener(int index) {
+    if (index >= 0 && index < _focusNodes.length) {
+      _focusNodes[index].addListener(() {
+        if (_focusNodes[index].hasFocus) {
+          _currentFocusIndex = index;
+        }
+      });
+    }
+  }
 }
 
