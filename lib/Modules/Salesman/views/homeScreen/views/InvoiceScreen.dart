@@ -1203,7 +1203,24 @@ class InvoiceScreenForSalesMan extends StatelessWidget {
                     return SecondaryButton_Widget(
                       text: "Share Tax Invoice",
                       onPressed: () async {
-                        if(agreementPro.selectedIndexforinvoice == 1){
+                        // if(agreementPro.selectedIndexforinvoice == 1){
+                        //   InvoicePdfExport.generateAndSharePdf(
+                        //     context: context,
+                        //     customerData: customerData,
+                        //     billId: "${customerData.route}_$billId",
+                        //     salesmanPro: Provider.of<SalesManProvider>(context, listen: false),
+                        //     totalAmount: totalAmount,
+                        //   );
+                        // }
+                        // else{
+                        //   await AgreementPdfExport.generateAndShareAgreementPdf(
+                        //     customerData: customerData,
+                        //     totalAmount: totalAmount,
+                        //     userPhone: userPhone, salesmanPro: Provider.of<SalesManProvider>(context, listen: false), agreementType: salesmanPro.serviceAgreementType(),
+                        //   );
+                        // }
+
+                        if(salesmanPro.isAgreementGenerated){
                           InvoicePdfExport.generateAndSharePdf(
                             context: context,
                             customerData: customerData,
@@ -1211,14 +1228,23 @@ class InvoiceScreenForSalesMan extends StatelessWidget {
                             salesmanPro: Provider.of<SalesManProvider>(context, listen: false),
                             totalAmount: totalAmount,
                           );
-                        }
-                        else{
                           await AgreementPdfExport.generateAndShareAgreementPdf(
                             customerData: customerData,
                             totalAmount: totalAmount,
                             userPhone: userPhone, salesmanPro: Provider.of<SalesManProvider>(context, listen: false), agreementType: salesmanPro.serviceAgreementType(),
                           );
+
+                        }else{
+                          InvoicePdfExport.generateAndSharePdf(
+                            context: context,
+                            customerData: customerData,
+                            billId: "${customerData.route}_$billId",
+                            salesmanPro: Provider.of<SalesManProvider>(context, listen: false),
+                            totalAmount: totalAmount,
+                          );
+
                         }
+
 
                       },
                     );
