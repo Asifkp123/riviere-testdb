@@ -3468,6 +3468,12 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 bool searchLoader=false;
   List<Customer> searchResults = []; // To store search results
 
+
+
+  void clearSearchResults() {
+    searchResults.clear();
+    notifyListeners();
+  }
 // Helper method to build filters
   String? _buildFilters({
     String? nameQuery,
@@ -3505,13 +3511,13 @@ bool searchLoader=false;
       filters.add('STREET_NAME_LOWERCASE:${streetQuery.toLowerCase()}');
     }
     if (buildingQuery != null && buildingQuery.isNotEmpty) {
-      filters.add('BUILDING_NAME_LOWERCASE:${buildingQuery.toLowerCase()}');
+      filters.add('BUILDING_NAME:${buildingQuery.toLowerCase()}');
     }
     if (whatsappQuery != null && whatsappQuery.isNotEmpty) {
       filters.add('CUSTOMER_WHATSAPP_NUMBERS:${whatsappQuery.trim()}');
     }
     if (emiratesQuery != null && emiratesQuery.isNotEmpty) {
-      filters.add('REGION_LOWERCASE:${emiratesQuery.toLowerCase()}');
+      filters.add('REGION:${emiratesQuery.toLowerCase()}');
     }
     if (routeQuery != null && routeQuery.isNotEmpty) {
       filters.add('ROUTE_NUMBER:${routeQuery.trim()}');
