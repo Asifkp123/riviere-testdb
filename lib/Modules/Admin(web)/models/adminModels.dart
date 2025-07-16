@@ -354,7 +354,7 @@ class CustomerDetails {
   final String location;
   final String streetName;
   final String mainRoad;
-  final String mobileNumber;
+  final List<dynamic> mobileNumbers;
   final List<dynamic> whatsappNumber;
   final String buildingName;
   final String buildingNumber;
@@ -377,6 +377,7 @@ class CustomerDetails {
   final String status;
   final String addedAdminType; // Add this property
   final String serviceDay; // Add this property
+  final String mobilenumber; // Add this property
 
   CustomerDetails({
     required this.slNO,
@@ -387,7 +388,7 @@ class CustomerDetails {
     required this.location,
     required this.streetName,
     required this.mainRoad,
-    required this.mobileNumber,
+    required this.mobileNumbers,
     required this.whatsappNumber,
     required this.buildingName,
     required this.buildingNumber,
@@ -410,6 +411,7 @@ class CustomerDetails {
     required this.status,
     required this.addedAdminType,
     required this.serviceDay,
+    required this.mobilenumber,
   });
 }
 class DriverAssignmentDetails {
