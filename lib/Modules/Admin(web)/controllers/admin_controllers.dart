@@ -8517,6 +8517,11 @@ class AdminProvider with ChangeNotifier {
         .get();
     return staffSnapshot.docs.map((doc) {
       final data = doc.data() as Map<String, dynamic>;
+      Uint8List? imageBytes;
+      final base64String = data['STAFF_IMAGE_BASE64'];
+      if (base64String != null && base64String.isNotEmpty) {
+        imageBytes = base64Decode(base64String);
+      }
       return {
         'id': doc.id,
         'name': data['STAFF_NAME'] ?? '',
@@ -8525,6 +8530,9 @@ class AdminProvider with ChangeNotifier {
         'routes': List<String>.from(data['STAFF_ROUTE'] ?? []),
         'empid': data['STAFF_EMPLOYEE_ID'] ?? '',
         'image': data['STAFF_IMAGE'] ?? '',
+        'imageBytes': base64String != null && base64String.isNotEmpty
+            ? base64Decode(base64String)
+            : null,
 
       };
     }).toList();
