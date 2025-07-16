@@ -239,90 +239,90 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
     );
   }
 
-  Future<void> _performSearch() async {
-    final provider = Provider.of<CustomerCareWebMainProvider>(context, listen: false);
-
-    final nameQuery = _customerFormData.customerNameController.text.trim();
-    final emailQuery = _customerFormData.emailController.text.trim();
-    final placeQuery = _customerFormData.locationNameController.text.trim();
-    final phoneQuery = _customerFormData.phoneNumberController.text.trim();
-    final streetQuery = _customerFormData.streetNameController.text.trim();
-    final buildingQuery = _customerFormData.buildingNameController.text.trim();
-    final routeQuery = _customerFormData.routeController.text.trim();
-    final emiratesQuery = _customerFormData.emiratesController.text.trim();
-    final customerIdQuery  = _customerFormData.customerIdController.text.trim();
-
-    if (nameQuery.isEmpty &&
-        emailQuery.isEmpty &&
-        placeQuery.isEmpty &&
-        phoneQuery.isEmpty &&
-        streetQuery.isEmpty &&
-        buildingQuery.isEmpty &&
-        emiratesQuery.isEmpty &&
-        customerIdQuery.isEmpty &&
-        routeQuery.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Please enter at least one field to search.'),
-          backgroundColor: Colors.red,
-        ),
-      );
-      return;
-    }
-
-    List<String> searchCriteria = [];
-    if (nameQuery.isNotEmpty) searchCriteria.add('Name: $nameQuery');
-    if (emailQuery.isNotEmpty) searchCriteria.add('Email: $emailQuery');
-    if (placeQuery.isNotEmpty) searchCriteria.add('Location: $placeQuery');
-    if (phoneQuery.isNotEmpty) searchCriteria.add('Phone: $phoneQuery');
-    if (streetQuery.isNotEmpty) searchCriteria.add('Street: $streetQuery');
-    if (buildingQuery.isNotEmpty) searchCriteria.add('Building: $buildingQuery');
-    if (routeQuery.isNotEmpty) searchCriteria.add('Route: $routeQuery');
-    if (emiratesQuery.isNotEmpty) searchCriteria.add('Emirates: $routeQuery');
-    if (customerIdQuery.isNotEmpty) searchCriteria.add('Customer ID: $routeQuery');
-
-    try {
-      provider.setSearchLoader();
-      final results = await provider.searchCustomers(
-        nameQuery: nameQuery.isNotEmpty ? nameQuery : null,
-        emailQuery: emailQuery.isNotEmpty ? emailQuery : null,
-        placeQuery: placeQuery.isNotEmpty ? placeQuery : null,
-        phoneQuery: phoneQuery.isNotEmpty ? phoneQuery : null,
-        streetQuery: streetQuery.isNotEmpty ? streetQuery : null,
-        buildingQuery: buildingQuery.isNotEmpty ? buildingQuery : null,
-        routeQuery: routeQuery.isNotEmpty ? routeQuery : null,
-        emiratesQuery: emiratesQuery.isNotEmpty ? emiratesQuery : null,
-        customerIdQuery: customerIdQuery.isNotEmpty ? customerIdQuery : null,
-      );
-
-      setState(() {
-        searchResults = results;
-        displayedResultsCount = 10; // Reset pagination on new search
-      });
-
-      if (results.isEmpty) {
-        String criteriaMessage = searchCriteria.isNotEmpty
-            ? 'No data found '
-            : 'No data found for the provided criteria.';
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(criteriaMessage),
-            backgroundColor: Colors.red,
-            duration: Duration(seconds: 5),
-          ),
-        );
-      }
-    } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Error fetching results: $e'),
-          backgroundColor: Colors.red,
-        ),
-      );
-    } finally {
-      provider.setSearchLoaderfalse();
-    }
-  }
+  // Future<void> _performSearch() async {
+  //   final provider = Provider.of<CustomerCareWebMainProvider>(context, listen: false);
+  //
+  //   final nameQuery = _customerFormData.customerNameController.text.trim();
+  //   final emailQuery = _customerFormData.emailController.text.trim();
+  //   final placeQuery = _customerFormData.locationNameController.text.trim();
+  //   final phoneQuery = _customerFormData.phoneNumberController.text.trim();
+  //   final streetQuery = _customerFormData.streetNameController.text.trim();
+  //   final buildingQuery = _customerFormData.buildingNameController.text.trim();
+  //   final routeQuery = _customerFormData.routeController.text.trim();
+  //   final emiratesQuery = _customerFormData.emiratesController.text.trim();
+  //   final customerIdQuery  = _customerFormData.customerIdController.text.trim();
+  //
+  //   if (nameQuery.isEmpty &&
+  //       emailQuery.isEmpty &&
+  //       placeQuery.isEmpty &&
+  //       phoneQuery.isEmpty &&
+  //       streetQuery.isEmpty &&
+  //       buildingQuery.isEmpty &&
+  //       emiratesQuery.isEmpty &&
+  //       customerIdQuery.isEmpty &&
+  //       routeQuery.isEmpty) {
+  //     ScaffoldMessenger.of(context).showSnackBar(
+  //       SnackBar(
+  //         content: Text('Please enter at least one field to search.'),
+  //         backgroundColor: Colors.red,
+  //       ),
+  //     );
+  //     return;
+  //   }
+  //
+  //   List<String> searchCriteria = [];
+  //   if (nameQuery.isNotEmpty) searchCriteria.add('Name: $nameQuery');
+  //   if (emailQuery.isNotEmpty) searchCriteria.add('Email: $emailQuery');
+  //   if (placeQuery.isNotEmpty) searchCriteria.add('Location: $placeQuery');
+  //   if (phoneQuery.isNotEmpty) searchCriteria.add('Phone: $phoneQuery');
+  //   if (streetQuery.isNotEmpty) searchCriteria.add('Street: $streetQuery');
+  //   if (buildingQuery.isNotEmpty) searchCriteria.add('Building: $buildingQuery');
+  //   if (routeQuery.isNotEmpty) searchCriteria.add('Route: $routeQuery');
+  //   if (emiratesQuery.isNotEmpty) searchCriteria.add('Emirates: $routeQuery');
+  //   if (customerIdQuery.isNotEmpty) searchCriteria.add('Customer ID: $routeQuery');
+  //
+  //   try {
+  //     provider.setSearchLoader();
+  //     final results = await provider.searchCustomers(
+  //       nameQuery: nameQuery.isNotEmpty ? nameQuery : null,
+  //       emailQuery: emailQuery.isNotEmpty ? emailQuery : null,
+  //       placeQuery: placeQuery.isNotEmpty ? placeQuery : null,
+  //       phoneQuery: phoneQuery.isNotEmpty ? phoneQuery : null,
+  //       streetQuery: streetQuery.isNotEmpty ? streetQuery : null,
+  //       buildingQuery: buildingQuery.isNotEmpty ? buildingQuery : null,
+  //       routeQuery: routeQuery.isNotEmpty ? routeQuery : null,
+  //       emiratesQuery: emiratesQuery.isNotEmpty ? emiratesQuery : null,
+  //       customerIdQuery: customerIdQuery.isNotEmpty ? customerIdQuery : null,
+  //     );
+  //
+  //     setState(() {
+  //       searchResults = results;
+  //       displayedResultsCount = 10; // Reset pagination on new search
+  //     });
+  //
+  //     if (results.isEmpty) {
+  //       String criteriaMessage = searchCriteria.isNotEmpty
+  //           ? 'No data found '
+  //           : 'No data found for the provided criteria.';
+  //       ScaffoldMessenger.of(context).showSnackBar(
+  //         SnackBar(
+  //           content: Text(criteriaMessage),
+  //           backgroundColor: Colors.red,
+  //           duration: Duration(seconds: 5),
+  //         ),
+  //       );
+  //     }
+  //   } catch (e) {
+  //     ScaffoldMessenger.of(context).showSnackBar(
+  //       SnackBar(
+  //         content: Text('Error fetching results: $e'),
+  //         backgroundColor: Colors.red,
+  //       ),
+  //     );
+  //   } finally {
+  //     provider.setSearchLoaderfalse();
+  //   }
+  // }
 
   @override
   Widget build(BuildContext context) {
@@ -346,7 +346,7 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
           if (isAltPressed) {
             switch (event.logicalKey) {
               case LogicalKeyboardKey.keyS:
-                _performSearch();
+                // _performSearch();
                 break;
               case LogicalKeyboardKey.keyC:
                 _clearFormFields();
@@ -361,7 +361,7 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
           } else if (isCtrlPressed) {
             switch (event.logicalKey) {
               case LogicalKeyboardKey.keyS:
-                _performSearch();
+                // _performSearch();
                 break;
             }
           } else {
@@ -821,7 +821,7 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
                                   ? Center(child: CircularProgressIndicator(color: Colors.blue))
                                   : InkWell(
                                 onTap: () async {
-                                  await _performSearch();
+                                  // await _performSearch();
                                 },
                                 child: Container(
                                   width: width / 2.18,

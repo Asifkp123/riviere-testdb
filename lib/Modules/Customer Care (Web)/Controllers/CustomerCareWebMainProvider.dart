@@ -41,8 +41,7 @@ import '../modalClass/jobRoles.dart';
 import 'activityLogsProvider.dart';
 import 'customer.dart';
 import 'mapProvider.dart';
-import 'package:algolia_helper_flutter/algolia_helper_flutter.dart';
-import 'package:algoliasearch/algoliasearch.dart';
+
 
 
 
@@ -3550,10 +3549,10 @@ bool searchLoader=false;
     return filters.isNotEmpty ? filters.join(' AND ') : null;
   }
 
-  static final SearchClient _client = SearchClient(
-    appId: 'Z1LKBOALVV',
-    apiKey: 'f164031d32ef57a50209bebddca37df1',
-  );
+  // static final SearchClient _client = SearchClient(
+  //   appId: 'Z1LKBOALVV',
+  //   apiKey: 'f164031d32ef57a50209bebddca37df1',
+  // );
 
 
 // Define this once and listen to it from your UI or call manually in the function
@@ -3561,98 +3560,6 @@ bool searchLoader=false;
 
   // Initialize Algolia client
 
-  Future<List<Customer>> searchCustomers({
-    String? nameQuery,
-    String? emailQuery,
-    String? placeQuery,
-    String? phoneQuery,
-    String? streetQuery,
-    String? buildingQuery,
-    String? whatsappQuery,
-    String? emiratesQuery,
-    String? routeQuery,
-    String? floorQuery,
-    String? roomQuery,
-    String? landmarkQuery,
-    String? serviceDayQuery,
-    String? locationNameQuery,
-    String? customerCategoryQuery,
-    String? customerIdQuery,
-    String? mainRoadQuery,
-  }) async {
-    final combinedQuery = [
-      nameQuery, emailQuery, placeQuery, phoneQuery, streetQuery, buildingQuery,
-      whatsappQuery, emiratesQuery, routeQuery, floorQuery, roomQuery,
-      landmarkQuery, serviceDayQuery, locationNameQuery, customerCategoryQuery,
-      customerIdQuery, mainRoadQuery,
-    ].where((q) => q != null && q.isNotEmpty).join(' ').toLowerCase().trim();
-
-    if (combinedQuery.isEmpty) return [];
-
-    try {
-      searchLoader = true;
-      notifyListeners();
-
-      final searchParams = SearchForHits(
-        indexName: 'customer care advanced search',
-        query: combinedQuery,
-        hitsPerPage: 20,
-        filters: _buildFilters(
-          nameQuery: nameQuery,
-          emailQuery: emailQuery,
-          placeQuery: placeQuery,
-          phoneQuery: phoneQuery,
-          streetQuery: streetQuery,
-          buildingQuery: buildingQuery,
-          whatsappQuery: whatsappQuery,
-          emiratesQuery: emiratesQuery,
-          routeQuery: routeQuery,
-          floorQuery: floorQuery,
-          roomQuery: roomQuery,
-          landmarkQuery: landmarkQuery,
-          serviceDayQuery: serviceDayQuery,
-          locationNameQuery: locationNameQuery,
-          customerCategoryQuery: customerCategoryQuery,
-          customerIdQuery: customerIdQuery,
-          mainRoadQuery: mainRoadQuery,
-        ),
-      );
-      final searchParams1 = SearchForHits(
-        indexName: 'customer care advanced search',
-        query: combinedQuery,
-        hitsPerPage: 20,
-      );
-
-      print(searchParams);
-      final response = await _client.search(
-        searchMethodParams: SearchMethodParams(
-          requests: [searchParams1],
-        ),
-      );
-      print(response.results);
-      print("response.results");
-// This gives you a `List<Map<String, dynamic>>`
-      final hits = response.results.first['hits'] as List;
-      print(hits);
-      searchResults = hits
-          .map((hit) => Customer.fromMap(hit as Map<String, dynamic>))
-          .toList();
-
-      print('Algolia hits: ${searchResults.length}');
-      return searchResults;
-    } catch (e) {
-      print("Search failed: $e");
-      return [];
-    } finally {
-      searchLoader = false;
-      notifyListeners();
-    }
-  }
-
-  // static final SearchClient _client = SearchClient(
-  //   appId: 'Z1LKBOALVV',
-  //   apiKey: 'f164031d32ef57a50209bebddca37df1',
-  // );
 
 
 // Define this once and listen to it from your UI or call manually in the function
