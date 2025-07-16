@@ -127,9 +127,13 @@ class CustomerDetailsForAdmin extends StatelessWidget {
           valueColor: greenCB00,
           valueWeight: wt700),
       _buildInfoItem(
-          label: 'Phone Number 1', value: customer!.mobileNumber.toString()),
+        label: 'Phone Number 1',
+        value: customer!.mobileNumbers.isNotEmpty ? customer!.mobileNumbers[0] : 'N/A',
+      ),
       _buildInfoItem(
-          label: 'Phone Number 4', value: customer!.mobileNumber.toString()),
+        label: 'Phone Number 4',
+        value: customer!.mobileNumbers.length > 3 ? customer!.mobileNumbers[3] : 'N/A',
+      ),
     ];
 
     final List<Widget> column1ExpandedItems = [
@@ -150,9 +154,16 @@ class CustomerDetailsForAdmin extends StatelessWidget {
           valueColor: blue8ED0,
           valueWeight: wt700),
       _buildInfoItem(
-          label: 'Phone Number 2', value: customer!.mobileNumber.toString()),
+        label: 'Phone Number 2',
+        value: customer!.mobileNumbers.length > 1 ? customer!.mobileNumbers[1] : 'N/A',
+      ),
+
       _buildInfoItem(
-          label: 'WhatsApp Number', value: customer!.whatsappNumber.toString()),
+        label: 'WhatsApp Number',
+        value: customer!.whatsappNumber.isNotEmpty
+            ? customer!.whatsappNumber.join(', ')
+            : 'N/A',
+      ),
     ];
 
     final List<Widget> column2ExpandedItems = [
@@ -173,7 +184,10 @@ class CustomerDetailsForAdmin extends StatelessWidget {
           valueColor: blue3F9D,
           valueWeight: wt700),
       _buildInfoItem(
-          label: 'Phone Number 3', value: customer!.mobileNumber.toString()),
+        label: 'Phone Number 3',
+        value: customer!.mobileNumbers.length > 2 ? customer!.mobileNumbers[2] : 'N/A',
+      ),
+
       _buildInfoItem(
           label: 'Joined Date', value: customer!.addedDate.toString()),
     ];

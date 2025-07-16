@@ -41,7 +41,8 @@ import '../modalClass/jobRoles.dart';
 import 'activityLogsProvider.dart';
 import 'customer.dart';
 import 'mapProvider.dart';
-
+import 'package:algolia_helper_flutter/algolia_helper_flutter.dart';
+import 'package:algoliasearch/algoliasearch.dart';
 
 
 
@@ -69,6 +70,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     fetchComplaintCategories();
     // fetchTicketImage();
     initRecentSearches();
+    getCustomerStatusCounts();
 
   }
 
@@ -3549,10 +3551,10 @@ bool searchLoader=false;
     return filters.isNotEmpty ? filters.join(' AND ') : null;
   }
 
-  // static final SearchClient _client = SearchClient(
-  //   appId: 'Z1LKBOALVV',
-  //   apiKey: 'f164031d32ef57a50209bebddca37df1',
-  // );
+  static final SearchClient _client = SearchClient(
+    appId: 'Z1LKBOALVV',
+    apiKey: 'f164031d32ef57a50209bebddca37df1',
+  );
 
 
 // Define this once and listen to it from your UI or call manually in the function
@@ -3560,6 +3562,100 @@ bool searchLoader=false;
 
   // Initialize Algolia client
 
+  Future<List<Customer>> searchCustomers({
+    String? nameQuery,
+    String? emailQuery,
+    String? placeQuery,
+    String? phoneQuery,
+    String? streetQuery,
+    String? buildingQuery,
+    String? whatsappQuery,
+    String? emiratesQuery,
+    String? routeQuery,
+    String? floorQuery,
+    String? roomQuery,
+    String? landmarkQuery,
+    String? serviceDayQuery,
+    String? locationNameQuery,
+    String? customerCategoryQuery,
+    String? customerIdQuery,
+    String? mainRoadQuery,
+  }) async {
+    print(serviceDayQuery);
+    print("serviceDayQuery");
+    final combinedQuery = [
+      nameQuery, emailQuery, placeQuery, phoneQuery, streetQuery, buildingQuery,
+      whatsappQuery, emiratesQuery, routeQuery, floorQuery, roomQuery,
+      landmarkQuery, serviceDayQuery, locationNameQuery, customerCategoryQuery,
+      customerIdQuery, mainRoadQuery,
+    ].where((q) => q != null && q.isNotEmpty).join(' ').toLowerCase().trim();
+
+    if (combinedQuery.isEmpty) return [];
+
+    try {
+      searchLoader = true;
+      notifyListeners();
+
+      final searchParams = SearchForHits(
+        indexName: 'customer care advanced search',
+        query: combinedQuery,
+        hitsPerPage: 20,
+        filters: _buildFilters(
+          nameQuery: nameQuery,
+          emailQuery: emailQuery,
+          placeQuery: placeQuery,
+          phoneQuery: phoneQuery,
+          streetQuery: streetQuery,
+          buildingQuery: buildingQuery,
+          whatsappQuery: whatsappQuery,
+          emiratesQuery: emiratesQuery,
+          routeQuery: routeQuery,
+          floorQuery: floorQuery,
+          roomQuery: roomQuery,
+          landmarkQuery: landmarkQuery,
+          serviceDayQuery: serviceDayQuery,
+          locationNameQuery: locationNameQuery,
+          customerCategoryQuery: customerCategoryQuery,
+          customerIdQuery: customerIdQuery,
+          mainRoadQuery: mainRoadQuery,
+        ),
+      );
+      final searchParams1 = SearchForHits(
+        indexName: 'customer care advanced search',
+        query: combinedQuery,
+        hitsPerPage: 20,
+      );
+
+      print(searchParams);
+      final response = await _client.search(
+        searchMethodParams: SearchMethodParams(
+          requests: [searchParams1],
+        ),
+      );
+      print(response.results);
+      print("response.results");
+// This gives you a `List<Map<String, dynamic>>`
+      final hits = response.results.first['hits'] as List;
+      print(hits);
+      searchResults = hits
+          .map((hit) => Customer.fromMap(hit as Map<String, dynamic>))
+          .toList();
+
+      print('Algolia hits: ${searchResults.length}');
+      return searchResults;
+    } catch (e) {
+      print("Search failed: $e");
+      return [];
+    } finally {
+      searchLoader = false;
+      notifyListeners();
+    }
+  }
+
+  // static final SearchClient _client = SearchClient(
+  //   appId: 'Z1LKBOALVV',
+  //   apiKey: 'f164031d32ef57a50209bebddca37df1',
+  // );
 
 
 // Define this once and listen to it from your UI or call manually in the function
@@ -9800,7 +9896,13 @@ print("pro.selectedCustomerID");
       if (snapshot.docs.isNotEmpty) {
         for (var doc in snapshot.docs) {
           Map<String, dynamic> data = doc.data();
-
+          List<dynamic> mobilenumbers = [];
+          if(data['CUSTOMER_PHONE_NUMBERS'] is String){
+            mobilenumbers.add(data['CUSTOMER_PHONE_NUMBERS']);
+          }
+          else if(data['CUSTOMER_PHONE_NUMBERS'] is List){
+            mobilenumbers = data['CUSTOMER_PHONE_NUMBERS'];
+          }
           List<dynamic> whatsapp = [];
           if(data['WHATSAPP_NUMBER'] is String){
             whatsapp.add(data['WHATSAPP_NUMBER']);
@@ -9832,7 +9934,7 @@ print("pro.selectedCustomerID");
               location: data['LOCATION'] ?? '',
               streetName: data['STREET_NAME'] ?? '',
               mainRoad: data['MAIN_ROAD'] ?? '',
-              mobileNumber: data['CUSTOMER_PHONE'] ?? '',
+              mobileNumbers: mobilenumbers,
               whatsappNumber: whatsapp,        //data['WHATSAPP_NUMBER'] ?? '',
               buildingName: data['BUILDING_NAME'] ?? '',
               buildingNumber: data['BUILDING_NUMBER'] ?? '',
@@ -9858,7 +9960,8 @@ print("pro.selectedCustomerID");
               customerType: data['CUSTOMER_CATEGORY'] ?? '',
               status: data['CUSTOMER_STATUS'] ?? '',
               addedAdminType: data['ADDED_ADMIN_TYPE'] ?? '',
-              serviceDay: data['DELIVERY_DAY']?.toString() ??''
+              serviceDay: data['DELIVERY_DAY']?.toString() ??'',
+              mobilenumber: data['CUSTOMER_PHONE']?.toString()??''
           );
           _allCustomers.add(customer);
           // customerList.add(customer);
@@ -10087,6 +10190,29 @@ print("fdgdfgdfiouiooi _selectedStatusForFilterActiveCustomer=$_selectedStatusFo
       notifyListeners();
     }
   }
+  Map<String,int> counts={};
+  Future<void> getCustomerStatusCounts() async {
+    try {
+      final statuses = ['ACTIVE', 'VACATION', 'NOT ACTIVE', 'DEACTIVATED'];
+      final futures = statuses.map((status) => FirebaseFirestore.instance
+          .collection('CUSTOMERS')
+          .where('CUSTOMER_STATUS', isEqualTo: status)
+          .get());
+      final results = await Future.wait(futures);
+
+       counts = results.asMap().map((index, snapshot) => MapEntry(statuses[index], snapshot.size));
+      print('Active Customers: ${counts['ACTIVE']}');
+      print('On Vacation Customers: ${counts['VACATION']}');
+      print('Not Active Customers: ${counts['NOT ACTIVE']}');
+      print('Deactivated Customers: ${counts['DEACTIVATED']}');
+    } catch (e) {
+      print('Error fetching counts: $e');
+    }
+    notifyListeners();
+
+  }
+
+
 
   Future<void> _processCustomers(List<DocumentSnapshot> docs, int pageIndex) async {
     print(pageIndex.toString() + "asdasdasdddddd1111111111111");
@@ -10134,7 +10260,8 @@ print("fdgdfgdfiouiooi _selectedStatusForFilterActiveCustomer=$_selectedStatusFo
           location: data['LOCATION'] ?? '',
           streetName: data['STREET_NAME'] ?? '',
           mainRoad: data['MAIN_ROAD'] ?? '',
-          mobileNumber: data['CUSTOMER_PHONE'] ?? '',
+
+          mobileNumbers: _parseMobile(data['CUSTOMER_PHONE_NUMBERS']),
           whatsappNumber: _parseWhatsapp(data['WHATSAPP_NUMBER']),
           buildingName: data['BUILDING_NAME'] ?? '',
           buildingNumber: data['BUILDING_NUMBER'] ?? '',
@@ -10157,6 +10284,7 @@ print("fdgdfgdfiouiooi _selectedStatusForFilterActiveCustomer=$_selectedStatusFo
           status: status,
           addedAdminType: data['ADDED_ADMIN_TYPE'] ?? '',
           serviceDay: data['DELIVERY_DAY']?.toString() ?? '',
+          mobilenumber: data['CUSTOMER_PHONE'] ?? '',
         );
 
         customerList.add(customer);
@@ -10282,7 +10410,11 @@ print("fdgdfgdfiouiooi _selectedStatusForFilterActiveCustomer=$_selectedStatusFo
     if (val is List) return List<String>.from(val);
     return [];
   }
-
+  List<String> _parseMobile(dynamic val) {
+    if (val is String) return [val];
+    if (val is List) return List<String>.from(val);
+    return [];
+  }
   int _toInt(dynamic val) {
     if (val == null || val.toString().isEmpty) return 0;
     return int.tryParse(val.toString()) ?? 0;
@@ -13461,16 +13593,21 @@ void assignFixedAccessories(BuildContext context, String region) {
       notifyListeners();
     }
   }
-  String selectedDeliveryDay="Monday";
   TextEditingController customerDeliveryDayNameController =
   TextEditingController();
   // day selection drop down........
-  void setDeliveryDayName(String dayName, int index) {
-    if (!['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Saturday', 'Sunday'].contains(dayName)) {
+  String? _selectedDeliveryDay;
+  String? get selectedDeliveryDay => _selectedDeliveryDay;
+
+  void setDeliveryDayName(String? dayName, int index) {
+    if (dayName != null && !['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Saturday', 'Sunday'].contains(dayName)) {
       debugPrint('Invalid delivery day: $dayName');
+      _selectedDeliveryDay = null; // Reset to null for invalid day
+      customerDeliveryDayNameController.text = ''; // Clear controller
+    } else {
+      _selectedDeliveryDay = dayName;
+      customerDeliveryDayNameController.text = dayName ?? ''; // Use empty string if null
     }
-    selectedDeliveryDay = dayName;
-    customerDeliveryDayNameController.text = dayName;
     notifyListeners();
   }
 

@@ -537,7 +537,7 @@ class _CustomerScreenState extends State<CustomerScreen> {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            _buildDetailItem('assets/icons/call.png', customer.mobileNumber),
+            _buildDetailItem('assets/icons/call.png', customer.mobilenumber),
             _buildDetailItem('assets/icons/floor.png', customer.floor),
             _buildDetailItem('assets/images/bed.png', customer.roomNumber),
             _buildDetailItem('assets/images/location.png', customer.region,
@@ -580,7 +580,7 @@ class _CustomerScreenState extends State<CustomerScreen> {
     final List<Map<String, dynamic>> details = [
       {
         'icon': 'assets/icons/call.png',
-        'text': "${customer.mobileNumber}",
+        'text': "${customer.mobilenumber}",
         'isBlue': false
       },
       {
