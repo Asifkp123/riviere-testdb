@@ -3,9 +3,11 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../../Constants/stackedCharts_screen.dart';
 import '../../Sales Executive/models/customerDetailsModel.dart';
 import '../../Salesman/models/serviceAgreement_model.dart';
 import '../modalClass/cancelledDSRModelForSalemanager.dart';
+import '../modalClass/deliveryOrdelModel.dart';
 import '../modalClass/modalClass.dart';
 import '../modelsScreen/percentage_Model.dart';
 import '../views/homeScreen.dart/salesManager_Alert_Screen.dart';
@@ -505,8 +507,14 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
 
 
 
+  bool isRouteProgressLoading = false;
+setRouteProgressLoading(bool value) {
+    isRouteProgressLoading = value;
+    notifyListeners();
+  }
   Future<void> fetchTodayDeliveriesCountProgress(
       String regionId, DateTime startDate, DateTime endDate) async {
+    setRouteProgressLoading(true);
     totalCustomersCount = 0;
     completedCustomersCount = 0;
     cancelledCustomersCount = 0;
@@ -715,8 +723,9 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       }
       _filteredRouteProgressBars = List.from(_routeProgressBarsCount);
       notifyListeners();
-
+      setRouteProgressLoading(false);
     } catch (e) {
+      setRouteProgressLoading(false);
       print('Error fetching route progress: $e');
       // Optionally handle error (e.g., show a snackbar)
     }
@@ -908,8 +917,10 @@ List<int>cancelledProgressItems=[];
   int totalCancelledBuildings = 0;
   int totalDeliveredBuilding = 0;
   int totalPendingBuilding = 0;
+  List<ChartData> buildingOverView = [];
 
   fetchTodayOverView(String regionId,DateTime startDate, DateTime endDate) async {
+    buildingOverView=[];
    totalProgressItems=[];
    deliveredProgressItems=[];
    pendingProgressItems=[];
@@ -984,8 +995,16 @@ List<int>cancelledProgressItems=[];
         }
       }
     }
-    totalDeliveredBuilding=totalDeliveredBuilding+totalCancelledBuildings;
+
+    // totalDeliveredBuilding=totalDeliveredBuilding+totalCancelledBuildings;
     totalPendingBuilding=totalBuildings-totalDeliveredBuilding;
+
+    buildingOverView=[
+      ChartData(
+       delivered: totalDeliveredBuilding, pending: totalPendingBuilding, cancelled: totalCancelledBuildings,
+      ),
+    ];
+
     totalProgressItems=[
       totalCustomersCount,
       totalBottlesCount.toInt(),
@@ -1010,6 +1029,7 @@ List<int>cancelledProgressItems=[];
       totalPhoneOrders-(completedPhoneOrders+cancelledPhoneOrders),0
 
     ];
+
 notifyListeners();
   }
 
