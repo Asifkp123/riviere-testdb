@@ -9896,7 +9896,13 @@ print("pro.selectedCustomerID");
       if (snapshot.docs.isNotEmpty) {
         for (var doc in snapshot.docs) {
           Map<String, dynamic> data = doc.data();
-
+          List<dynamic> mobilenumbers = [];
+          if(data['CUSTOMER_PHONE_NUMBERS'] is String){
+            mobilenumbers.add(data['CUSTOMER_PHONE_NUMBERS']);
+          }
+          else if(data['CUSTOMER_PHONE_NUMBERS'] is List){
+            mobilenumbers = data['CUSTOMER_PHONE_NUMBERS'];
+          }
           List<dynamic> whatsapp = [];
           if(data['WHATSAPP_NUMBER'] is String){
             whatsapp.add(data['WHATSAPP_NUMBER']);
@@ -9928,7 +9934,7 @@ print("pro.selectedCustomerID");
               location: data['LOCATION'] ?? '',
               streetName: data['STREET_NAME'] ?? '',
               mainRoad: data['MAIN_ROAD'] ?? '',
-              mobileNumber: data['CUSTOMER_PHONE'] ?? '',
+              mobileNumbers: mobilenumbers,
               whatsappNumber: whatsapp,        //data['WHATSAPP_NUMBER'] ?? '',
               buildingName: data['BUILDING_NAME'] ?? '',
               buildingNumber: data['BUILDING_NUMBER'] ?? '',
@@ -9954,7 +9960,8 @@ print("pro.selectedCustomerID");
               customerType: data['CUSTOMER_CATEGORY'] ?? '',
               status: data['CUSTOMER_STATUS'] ?? '',
               addedAdminType: data['ADDED_ADMIN_TYPE'] ?? '',
-              serviceDay: data['DELIVERY_DAY']?.toString() ??''
+              serviceDay: data['DELIVERY_DAY']?.toString() ??'',
+              mobilenumber: data['CUSTOMER_PHONE']?.toString()??''
           );
           _allCustomers.add(customer);
           // customerList.add(customer);
@@ -10253,7 +10260,8 @@ print("fdgdfgdfiouiooi _selectedStatusForFilterActiveCustomer=$_selectedStatusFo
           location: data['LOCATION'] ?? '',
           streetName: data['STREET_NAME'] ?? '',
           mainRoad: data['MAIN_ROAD'] ?? '',
-          mobileNumber: data['CUSTOMER_PHONE'] ?? '',
+
+          mobileNumbers: _parseMobile(data['CUSTOMER_PHONE_NUMBERS']),
           whatsappNumber: _parseWhatsapp(data['WHATSAPP_NUMBER']),
           buildingName: data['BUILDING_NAME'] ?? '',
           buildingNumber: data['BUILDING_NUMBER'] ?? '',
@@ -10276,6 +10284,7 @@ print("fdgdfgdfiouiooi _selectedStatusForFilterActiveCustomer=$_selectedStatusFo
           status: status,
           addedAdminType: data['ADDED_ADMIN_TYPE'] ?? '',
           serviceDay: data['DELIVERY_DAY']?.toString() ?? '',
+          mobilenumber: data['CUSTOMER_PHONE'] ?? '',
         );
 
         customerList.add(customer);
@@ -10401,7 +10410,11 @@ print("fdgdfgdfiouiooi _selectedStatusForFilterActiveCustomer=$_selectedStatusFo
     if (val is List) return List<String>.from(val);
     return [];
   }
-
+  List<String> _parseMobile(dynamic val) {
+    if (val is String) return [val];
+    if (val is List) return List<String>.from(val);
+    return [];
+  }
   int _toInt(dynamic val) {
     if (val == null || val.toString().isEmpty) return 0;
     return int.tryParse(val.toString()) ?? 0;

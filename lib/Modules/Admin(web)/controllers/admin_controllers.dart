@@ -6631,13 +6631,18 @@ class AdminProvider with ChangeNotifier {
               mainRoad: data['MAIN_ROAD']?.toString() ?? '',
 
               // Handle list or single number
-              mobileNumber: (data['CUSTOMER_PHONE'] is List)
-                  ? (data['CUSTOMER_PHONE'] as List).join(', ')
-                  : data['CUSTOMER_PHONE']?.toString() ?? '',
+              mobileNumbers: (data['CUSTOMER_PHONE_NUMBERS'] is List)
+                  ? List<String>.from(data['CUSTOMER_PHONE_NUMBERS'])
+                  : (data['CUSTOMER_PHONE_NUMBERS'] != null)
+                  ? [data['CUSTOMER_PHONE_NUMBERS'].toString()]
+                  : [],
 
               whatsappNumber: (data['WHATSAPP_NUMBER'] is List)
-                  ? data['WHATSAPP_NUMBER']
-                  : [data['WHATSAPP_NUMBER']?.toString()],
+                  ? List<String>.from(data['WHATSAPP_NUMBER'])
+                  : (data['WHATSAPP_NUMBER'] != null)
+                  ? [data['WHATSAPP_NUMBER'].toString()]
+                  : [],
+
 
               buildingName: data['BUILDING_NAME']?.toString() ?? '',
               buildingNumber: data['BUILDING_NUMBER']?.toString() ?? '',
@@ -6672,7 +6677,9 @@ class AdminProvider with ChangeNotifier {
               customerType: data['CUSTOMER_CATEGORY']?.toString() ?? '',
               status: data['CUSTOMER_STATUS']?.toString() ?? 'ACTIVE',
               addedAdminType: data['ADDED_ADMIN_TYPE']?.toString() ?? '',
-              serviceDay: data['DELIVERY_DAY']?.toString() ?? ''
+              serviceDay: data['DELIVERY_DAY']?.toString() ?? '',
+              mobilenumber: data['CUSTOMER_PHONE']?.toString() ?? '',
+
           ));
         }
 
@@ -6940,7 +6947,7 @@ class AdminProvider with ChangeNotifier {
             location: oldCustomer.location,
             streetName: streetName,
             mainRoad: mainRoad,
-            mobileNumber: mobileNumber,
+            mobileNumbers: [mobileNumber],
             whatsappNumber: [whatsappNumber],
             buildingName: buildingName,
             buildingNumber: buildingNumber,
@@ -6962,7 +6969,8 @@ class AdminProvider with ChangeNotifier {
             customerType: oldCustomer.customerType,
             status: oldCustomer.status,
             addedAdminType: oldCustomer.addedAdminType,
-            serviceDay: oldCustomer.serviceDay
+            serviceDay: oldCustomer.serviceDay,
+            mobilenumber:mobileNumber
         );
       }
 
@@ -6982,9 +6990,10 @@ class AdminProvider with ChangeNotifier {
 
     query = query.toLowerCase();
     _filteredCustomers = _customersList.where((customer) {
-      return customer.customerName.toLowerCase().contains(query) ||
-          customer.customerId.toLowerCase().contains(query) ||
-          customer.mobileNumber.toLowerCase().contains(query);
+      final lowerQuery = query.toLowerCase();
+      return customer.customerName.toLowerCase().contains(lowerQuery) ||
+          customer.customerId.toLowerCase().contains(lowerQuery) ||
+          customer.mobileNumbers.any((number) => number.toLowerCase().contains(lowerQuery));
     }).toList();
     print(filteredCustomers.length.toString() + "lengthhhhh");
     notifyListeners();
