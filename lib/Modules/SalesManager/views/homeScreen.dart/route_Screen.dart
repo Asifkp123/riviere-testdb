@@ -209,7 +209,7 @@ class SalesManagerRouteScreen extends StatelessWidget {
                 provider.filteredrouteProgressBarsCount.isNotEmpty?
                ListView.separated(
                  separatorBuilder: (BuildContext context, int index) {
-                   return SizedBox(height: 10);
+                   return const SizedBox(height: 10);
                  },
                  itemCount: provider.filteredrouteProgressBarsCount.length,
                  shrinkWrap: true,
