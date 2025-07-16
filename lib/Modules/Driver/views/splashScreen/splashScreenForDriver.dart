@@ -90,7 +90,7 @@ class _SplashScreenForDriverState extends State<SplashScreenForDriver> {
     try {
       final prefs = await SharedPreferences.getInstance();
       // Route1752476705863
-      // prefs.clear();
+      prefs.clear();
       bool splashShown = prefs.getBool('splashShown') ?? false;
       bool isLoggedIn = prefs.getBool('isLoggedIn') ?? false;
       final phone = prefs.getString('staffPhoneNumber');
@@ -123,7 +123,7 @@ class _SplashScreenForDriverState extends State<SplashScreenForDriver> {
       if (mounted) {
         Navigator.of(context).pushAndRemoveUntil(
           MaterialPageRoute(
-            builder: (context) => LoginScreenForDriver(
+            builder: (context) => const LoginScreenForDriver(
               addedById: '',
               addedByName: '',
               addedByPhone: '',

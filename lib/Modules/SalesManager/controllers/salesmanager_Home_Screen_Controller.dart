@@ -722,6 +722,11 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
     }
   }
 
+  bool isLoadingCounts = false;
+  setLoadingCounts(bool value){
+    isLoadingCounts=value;
+    notifyListeners();
+  }
   Future<void> fetchTodayDeliveriesCount(String regionId, DateTime startDate, DateTime endDate) async {
 
      totalCustomersCount=0;
@@ -1144,7 +1149,7 @@ notifyListeners();
     DateTime day = DateTime.now();
     DateTime firstDate = DateTime(day.year, day.month, day.day);
     DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-    print(firstDate.toString() + "Ffffffffffffff" + endDate.toString());
+    print("${firstDate}Ffffffffffffff$endDate");
     try {
       // Fixed CUSTOMER_CARE_LOGS query
       final querySnapshot = await db.collection("CUSTOMER_CARE_LOGS")
