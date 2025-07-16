@@ -1391,8 +1391,15 @@ class RouteDetailScreenForAdmin extends StatelessWidget {
                       mainAxisSpacing: 16,
                       mainAxisExtent: 190),
                   shrinkWrap: true,
-                  itemCount: 2,
+                  itemCount:route.salesExecutiveList.length,
                   itemBuilder: (context, index) {
+                    final person = route.salesExecutiveList[index];
+                    final name = person is Map ? person['name'] ?? person['NAME'] ?? '' : person.toString();
+                    final phone = person is Map ? person['phone'] ?? person['PHONE'] ?? '' : '';
+                    final empid = person is Map ? person['empid'] ?? person['EMAIL'] ?? '' : '';
+                    final routes = person is Map ? (person['routes'] ?? []) : [];
+                    final imageUrl = person['image']; // person is a Map
+
                     return Container(
                       padding: const EdgeInsets.all(8),
                       margin: EdgeInsets.only(bottom: 10),
@@ -1413,13 +1420,19 @@ class RouteDetailScreenForAdmin extends StatelessWidget {
                                   width: 90,
                                   decoration: BoxDecoration(
                                     borderRadius: BorderRadius.circular(17),
-                                    image: DecorationImage(
-                                      image:
-                                          AssetImage("assets/images/Ahsan.png"),
-                                      fit: BoxFit.cover,
-                                    ),
                                   ),
+                                  clipBehavior: Clip.hardEdge,
+                                  child: imageUrl != null && imageUrl.isNotEmpty
+                                      ? Image.network(
+                                    imageUrl,
+                                    fit: BoxFit.cover,
+                                    errorBuilder: (context, error, stackTrace) {
+                                      return Image.asset('assets/images/person3.png', fit: BoxFit.cover);
+                                    },
+                                  )
+                                      : Image.asset('assets/images/person3.png', fit: BoxFit.cover),
                                 ),
+
                                 SizedBox(
                                   width: width / 100,
                                 ),
@@ -1429,7 +1442,7 @@ class RouteDetailScreenForAdmin extends StatelessWidget {
                                         CrossAxisAlignment.start,
                                     children: [
                                       Text_Widget(
-                                        text: "Ahsan Abdullah",
+                                        text:name,
                                         fontSize: 14,
                                         fontweight: FontWeight.w500,
                                         color: black1111,
@@ -1457,7 +1470,7 @@ class RouteDetailScreenForAdmin extends StatelessWidget {
                                                         ),
                                                       ),
                                                       TextSpan(
-                                                        text: "1030",
+                                                        text: empid,
                                                         style:
                                                             GoogleFonts.poppins(
                                                           fontSize: 12,
@@ -1470,15 +1483,15 @@ class RouteDetailScreenForAdmin extends StatelessWidget {
                                                   ),
                                                 ),
                                                 SizedBox(width: width / 192),
-                                                const Text_Widget(
-                                                  text: "055 7483347",
+                                                 Text_Widget(
+                                                  text: phone,
                                                   fontSize: 10,
                                                   fontweight: FontWeight.w400,
                                                   color: grey5454,
                                                 ),
                                                 SizedBox(width: width / 192),
                                                 const Text_Widget(
-                                                  text: "EID 784 9876 12345671",
+                                                  text: "",
                                                   fontSize: 10,
                                                   fontweight: FontWeight.w400,
                                                   color: grey5454,
@@ -1533,7 +1546,7 @@ class RouteDetailScreenForAdmin extends StatelessWidget {
                                     mainAxisAlignment:
                                         MainAxisAlignment.spaceBetween,
                                     children: [
-                                      routeNumbers.length > 1
+                                      routes.length > 1
                                           ? Container(
                                               padding: const EdgeInsets.only(
                                                   top: 1,
@@ -1562,7 +1575,7 @@ class RouteDetailScreenForAdmin extends StatelessWidget {
                                                         Axis.horizontal,
                                                     child: Row(
                                                       children: [
-                                                        ...routeNumbers
+                                                        ...routes
                                                             .map((route) {
                                                           return Padding(
                                                             padding:

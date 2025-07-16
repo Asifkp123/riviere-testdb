@@ -8119,6 +8119,9 @@ class AdminProvider with ChangeNotifier {
   TextEditingController serviceDayController = TextEditingController();
   TextEditingController remarkController = TextEditingController();
 
+
+
+
   ///                    ///
 
   List<AdminViewRoutesModel> filteradminViewRoutesList = [];
@@ -8503,10 +8506,21 @@ class AdminProvider with ChangeNotifier {
         .where('STAFF_REGION_ID', isEqualTo: regionId)
         .where('STAFF_JOB_ROLE', isEqualTo: role)
         .get();
+    return staffSnapshot.docs.map((doc) {
+      final data = doc.data() as Map<String, dynamic>;
+      return {
+        'id': doc.id,
+        'name': data['STAFF_NAME'] ?? '',
+        'phone': data['STAFF_PHONE_NUMBER'] ?? '',
+        'whatsapp': data['STAFF_WHATSAPP_NUMBER'] ?? '',
+        'routes': List<String>.from(data['STAFF_ROUTE'] ?? []),
+        'empid': data['STAFF_EMPLOYEE_ID'] ?? '',
+        'image': data['STAFF_IMAGE'] ?? '',
 
-    return staffSnapshot.docs
-        .map((doc) => (doc.data() as Map<String, dynamic>)['STAFF_NAME'])
-        .toList();
+      };
+    }).toList();
+
+
   }
 
   void filterWithRouteNo(String routeNo) {
@@ -9489,5 +9503,7 @@ class AdminProvider with ChangeNotifier {
 
     }
   }
+
+
 
 }

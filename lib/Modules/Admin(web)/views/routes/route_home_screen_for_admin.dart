@@ -572,7 +572,7 @@ Widget _buildStaffRow(String title, List<dynamic> staffList) {
                   child: Padding(
                     padding: const EdgeInsets.only(left: 8, top: 6, bottom: 6),
                     child: Text_Widget(
-                      text: staffList.map((e) => e.toString()).join(', '),
+                      text: staffList.map((e) => e is Map ? (e['name'] ?? e['NAME'] ?? '') : e.toString()).join(', '),
                       fontSize: 14,
                       fontweight: wt500,
                       color: black0000,
