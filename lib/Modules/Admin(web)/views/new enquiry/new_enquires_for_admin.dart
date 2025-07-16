@@ -350,7 +350,7 @@ class NewEnquiresForAdmin extends StatelessWidget {
                                           borderColor: grey9B9B,
                                           borderRadius: 30,
                                           width: 250,
-                                          label: 'Enquiry',
+                                          label: 'Enquiry By',
                                           textColor: grey5454,
                                           fontSize: 16,
                                           fontWeight: wt400,

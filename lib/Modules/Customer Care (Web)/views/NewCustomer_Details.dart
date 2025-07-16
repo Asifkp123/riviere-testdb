@@ -126,7 +126,7 @@ class NewCustomer_Details extends StatelessWidget {
                                     mainAxisAlignment: MainAxisAlignment.center,
                                     children: [
                                       Text_Widget(
-                                        text: "View More",
+                                        text: "Voerijiew More",
                                         fontSize: font11,
                                         fontweight: wt500,
                                         color: blue3F9D,
