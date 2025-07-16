@@ -3146,7 +3146,7 @@ class StoreManagerWebProvider with ChangeNotifier {
       inventoryProducts.clear();
       quantityControllers.clear();
 
-      var productData = await db.collection("PRODUCTS").where("PRODUCT_CATEGORY_NAME", isNotEqualTo: "Five Gallon Filled Damage Bottle")
+      var productData = await db.collection("PRODUCTS")
           .get();
 
       if (productData.docs.isNotEmpty) {
@@ -10584,92 +10584,305 @@ class StoreManagerWebProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  /// keyboard auto focus...........
-  List<FocusNode> _focusNodes = [];
-  List<TextEditingController> _allControllers = [];
-  int _currentFocusIndex = 0;
 
-  void initializeFocusManagement() {
-    _focusNodes.clear();
-    _allControllers.clear();
+  List<FocusNode> focusNodes = [];
+  int currentFocusIndex = 0;
+  Map<FocusNode, int> focusNodeIndexMap = {};
+  bool isInitialized = false;
 
-    _allControllers.add(loadingFiveGallonBottleController); // Filled
+  List<FocusNode> focusNodesUnloading = [];
+  int currentFocusIndexUnloading = 0;
+  Map<FocusNode, int> focusNodeIndexMapUnloading = {};
+  bool isInitializedUnloading = false;
 
-    _allControllers.add(loadedEmptyFiveGallonBottleController); // Empty
+  void initializeFocusNodes() {
+    if (isInitialized) return;
 
-    for (var item in loadingList) { // Loaded Other Products
-      if (item.controller != null) {
-        _allControllers.add(item.controller);
+    focusNodes.clear();
+    focusNodeIndexMap.clear();
+    currentFocusIndex = 0;
+
+    // Loading section focus nodes
+    focusNodes.add(FocusNode());
+    focusNodes.add(FocusNode());
+
+    // Loading other products
+    if (loadingList.isNotEmpty) {
+      for (int i = 0; i < loadingList.length; i++) {
+        focusNodes.add(FocusNode());
       }
+    } else {
+      print('Warning: loadingList is empty, no focus nodes created for products.');
     }
 
-    _allControllers.add(unloadedFiveGallonBottleController); // Unloaded Filled
+    for (int i = 0; i < focusNodes.length; i++) {
+      focusNodeIndexMap[focusNodes[i]] = i;
+      focusNodes[i].addListener(() {
+        if (focusNodes[i].hasFocus) {
+          currentFocusIndex = i;
+          print('Focus moved to index: $currentFocusIndex (Loading)');
+        }
+      });
+    }
 
-    _allControllers.add(unloadedEmptyFiveGallonBottleController); // Unloaded Empty
+    isInitialized = true;
 
-    for (var item in unloadedList) { // Unloaded Other Products
-      if (item.controller != null) {
-        _allControllers.add(item.controller);
+
+    if (focusNodes.isNotEmpty) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        focusNodes[0].requestFocus();
+      });
+    }
+  }
+
+  void initializeFocusNodesUnloading() {
+    if (isInitializedUnloading) return;
+
+    focusNodesUnloading.clear();
+    focusNodeIndexMapUnloading.clear();
+    currentFocusIndexUnloading = 0;
+
+    // Unloading section focus nodes
+    focusNodesUnloading.add(FocusNode());
+    focusNodesUnloading.add(FocusNode());
+    // Unloading other products
+    if (unloadedList.isNotEmpty) {
+      for (int i = 0; i < unloadedList.length; i++) {
+        focusNodesUnloading.add(FocusNode());
       }
+    } else {
+      print('Warning: unloadedList is empty, no focus nodes created for products.');
     }
 
-    for (int i = 0; i < _allControllers.length; i++) {
-      _focusNodes.add(FocusNode());
+    for (int i = 0; i < focusNodesUnloading.length; i++) {
+      focusNodeIndexMapUnloading[focusNodesUnloading[i]] = i;
+      focusNodesUnloading[i].addListener(() {
+        if (focusNodesUnloading[i].hasFocus) {
+          currentFocusIndexUnloading = i;
+
+        }
+      });
     }
 
+    isInitializedUnloading = true;
+    // if (focusNodesUnloading.isNotEmpty) {
+    //   WidgetsBinding.instance.addPostFrameCallback((_) {
+    //     focusNodesUnloading[0].requestFocus();
+    //   });
+    // }
+  }
+
+  void handleEnterKey({required int fieldIndex}) {
+    int nextIndex = fieldIndex + 1;
+    if (nextIndex < focusNodes.length) {
+      currentFocusIndex = nextIndex;
+      focusNodes[nextIndex].requestFocus();
+    } else {
+      FocusManager.instance.primaryFocus?.unfocus();
+    }
 
     notifyListeners();
   }
 
-  void moveToNextField(BuildContext context) {
-    if (_currentFocusIndex < _focusNodes.length - 1) {
-      _currentFocusIndex++;
-      _focusNodes[_currentFocusIndex].requestFocus();
+  void setFocusToIndex(int index, {bool isUnloading = false}) {
+    if (isUnloading) {
+      if (index >= 0 && index < focusNodesUnloading.length) {
+        currentFocusIndexUnloading = index;
+        focusNodesUnloading[index].requestFocus();
+        print('Focus set to index: $index (Unloading)');
+      } else {
+        print('Invalid focus index: $index (Unloading)');
+      }
     } else {
-      FocusScope.of(context).unfocus();
+      if (index >= 0 && index < focusNodes.length) {
+        currentFocusIndex = index;
+        focusNodes[index].requestFocus();
+        print('Focus set to index: $index (Loading)');
+      } else {
+        print('Invalid focus index: $index (Loading)');
+      }
     }
+    notifyListeners();
+  }
+
+  void moveToNextField() {
+    if (currentFocusIndex < focusNodes.length - 1) {
+      currentFocusIndex++;
+      focusNodes[currentFocusIndex].requestFocus();
+      print('Moving to next field: $currentFocusIndex (Loading)');
+    } else {
+      print('No more fields to move to in Loading section.');
+      FocusManager.instance.primaryFocus?.unfocus();
+    }
+    notifyListeners();
   }
 
   void moveToPreviousField() {
-    if (_currentFocusIndex > 0) {
-      _currentFocusIndex--;
-      _focusNodes[_currentFocusIndex].requestFocus();
+    if (currentFocusIndex > 0) {
+      currentFocusIndex--;
+      focusNodes[currentFocusIndex].requestFocus();
+      print('Moving to previous field: $currentFocusIndex (Loading)');
+    } else {
+      print('Already at first field in Loading section');
     }
+    notifyListeners();
   }
 
-  void setFocusToField(int index) {
-    if (index >= 0 && index < _focusNodes.length) {
-      _currentFocusIndex = index;
-      _focusNodes[index].requestFocus();
+  void moveToNextFieldUnloading() {
+    if (currentFocusIndexUnloading < focusNodesUnloading.length - 1) {
+      currentFocusIndexUnloading++;
+      focusNodesUnloading[currentFocusIndexUnloading].requestFocus();
+      print('Moving to next field: $currentFocusIndexUnloading (Unloading)');
+    } else {
+      print('No more fields to move to in Unloading section.');
+      FocusManager.instance.primaryFocus?.unfocus();
     }
+    notifyListeners();
   }
 
-  void disposeFocusNodes() {
-    for (var node in _focusNodes) {
-      node.dispose();
+  // Move to previous field for Unloading section (unchanged)
+  void moveToPreviousFieldUnloading() {
+    if (currentFocusIndexUnloading > 0) {
+      currentFocusIndexUnloading--;
+      focusNodesUnloading[currentFocusIndexUnloading].requestFocus();
+    } else {
+      print('Already at first field in Unloading section');
     }
-    _focusNodes.clear();
-  }
-
-  void handleEnterKey(BuildContext context) {
-    moveToNextField(context);
+    notifyListeners();
   }
 
   FocusNode? getFocusNode(int index) {
-    if (index >= 0 && index < _focusNodes.length) {
-      return _focusNodes[index];
+    if (index >= 0 && index < focusNodes.length) {
+      return focusNodes[index];
     }
     return null;
   }
 
-  void addFocusListener(int index) {
-    if (index >= 0 && index < _focusNodes.length) {
-      _focusNodes[index].addListener(() {
-        if (_focusNodes[index].hasFocus) {
-          _currentFocusIndex = index;
-        }
-      });
+  FocusNode? getFocusNodeUnloading(int index) {
+    if (index >= 0 && index < focusNodesUnloading.length) {
+      return focusNodesUnloading[index];
     }
+    return null;
   }
+  int getCurrentFocusIndex() {
+    return currentFocusIndex;
+  }
+
+  int getCurrentFocusIndexUnloading() {
+    return currentFocusIndexUnloading;
+  }
+
+  void disposeFocusNodes() {
+    for (var node in focusNodes) {
+      node.dispose();
+    }
+    focusNodes.clear();
+    focusNodeIndexMap.clear();
+  }
+
+  void disposeFocusNodesUnloading() {
+    for (var node in focusNodesUnloading) {
+      node.dispose();
+    }
+    focusNodesUnloading.clear();
+    focusNodeIndexMapUnloading.clear();
+  }
+
+  int getFocusIndexForSection(String section, int index) {
+    int baseIndex = 2; // After Filled and Empty Gallons
+    final petBottles = loadingList.where((item) => item.productCategory == "Pet Bottles").toList();
+    final hotCoolDispensers = loadingList.where((item) => item.subCategoryName == "Hot&CoolDispenser").toList();
+    final miniDispensers = loadingList.where((item) => item.subCategoryName == "MiniWaterDispenser").toList();
+    final manualPumps = loadingList.where((item) => item.subCategoryName == "ManualPump").toList();
+    final bottleRacks = loadingList.where((item) => item.subCategoryName == "BottleRack").toList();
+    final tissues = loadingList.where((item) => item.subCategoryName == "RiviereTissue").toList();
+
+    if (section == "PetBottles") {
+      return baseIndex + index;
+    }
+    baseIndex += petBottles.length;
+    if (section == "Hot&CoolDispenser") {
+      return baseIndex + index;
+    }
+    baseIndex += hotCoolDispensers.length;
+    if (section == "MiniWaterDispenser") {
+      return baseIndex + index;
+    }
+    baseIndex += miniDispensers.length;
+    if (section == "ManualPump") {
+      return baseIndex + index;
+    }
+    baseIndex += manualPumps.length;
+    if (section == "BottleRack") {
+      return baseIndex + index;
+    }
+    baseIndex += bottleRacks.length;
+    if (section == "RiviereTissue") {
+      return baseIndex + index;
+    }
+    baseIndex += tissues.length;
+    if (section == "Others") {
+      return baseIndex + index;
+    }
+    return -1; // Invalid section
+  }
+  int getFocusIndexForSectionUnloading(String section, int index) {
+    int baseIndex = 2;
+    final damageBottles = unloadedList.where((item) => item.productCategory == "Five Gallon Filled Damage Bottle").toList();
+    final petBottles = unloadedList.where((item) => item.productCategory == "Pet Bottles").toList();
+    final hotCoolDispensers = unloadedList.where((item) => item.subCategoryName == "Hot&CoolDispenser").toList();
+    final miniDispensers = unloadedList.where((item) => item.subCategoryName == "MiniWaterDispenser").toList();
+    final manualPumps = unloadedList.where((item) => item.subCategoryName == "ManualPump").toList();
+    final bottleRacks = unloadedList.where((item) => item.subCategoryName == "BottleRack").toList();
+    final tissues = unloadedList.where((item) => item.subCategoryName == "RiviereTissue").toList();
+    final others = unloadedList.where((item) => item.subCategoryName == "Others").toList();
+
+    if (section == "Five Gallon Filled Damage Bottle") {
+      return baseIndex + index;
+    }
+    baseIndex += damageBottles.length;
+    if (section == "PetBottles") {
+      return baseIndex + index;
+    }
+    baseIndex += petBottles.length;
+    if (section == "Hot&CoolDispenser") {
+      return baseIndex + index;
+    }
+    baseIndex += hotCoolDispensers.length;
+    if (section == "MiniWaterDispenser") {
+      return baseIndex + index;
+    }
+    baseIndex += miniDispensers.length;
+    if (section == "ManualPump") {
+      return baseIndex + index;
+    }
+    baseIndex += manualPumps.length;
+    if (section == "BottleRack") {
+      return baseIndex + index;
+    }
+    baseIndex += bottleRacks.length;
+    if (section == "RiviereTissue") {
+      return baseIndex + index;
+    }
+    baseIndex += tissues.length;
+    if (section == "Others") {
+      return baseIndex + index;
+    }
+    return -1; // Invalid section
+  }
+  void handleEnterKeyUnloading({required int fieldIndex}) {
+
+    int nextIndex = fieldIndex + 1;
+
+    if (nextIndex < focusNodesUnloading.length) {
+      currentFocusIndexUnloading = nextIndex;
+      focusNodesUnloading[nextIndex].requestFocus();
+    } else {
+      FocusManager.instance.primaryFocus?.unfocus();
+    }
+
+    notifyListeners();
+  }
+
 }
 

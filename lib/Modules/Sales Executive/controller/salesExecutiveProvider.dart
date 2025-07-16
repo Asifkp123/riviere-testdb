@@ -1869,7 +1869,7 @@ if(fromWhere == "NEW"){
     enquiryCustomerWhatsappCt.text = customerDetails.whatsappNumber;
     enquiryCustomerLocationCt.text = customerDetails.location;
     enquiryCustomerBuildingNameCt.text = customerDetails.buildingName;
-    enquiryCustomerBuildingNumberCt.text = customerDetails.roomNumber;
+    enquiryCustomerBuildingNumberCt.text = customerDetails.buildingNumber;
     enquiryCustomerBuildingIdCt.text = customerDetails.buildingId;
     enquiryCustomerBuildingSectionCt.text = customerDetails.section??"";
     enquiryCustomerStreetCt.text = customerDetails.streetName;
@@ -1926,6 +1926,7 @@ if(fromWhere == "NEW"){
       enquiryCustomerFOCBottleCt.text = customerDetails.focBottlesCount.toString();
 
     }
+    fetchBottlePriceCalculation(customerDetails.requiredBottles.toString());
     notifyListeners();
   }
 
