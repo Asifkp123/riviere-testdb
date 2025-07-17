@@ -484,7 +484,7 @@ print("generate otp $generatedOTP");
 
       smMainPro.productWiseSalesTotalAmount(staffRegionId,firstDate, endDate);
       smMainPro.fetchSalesManagerRoutes(staffRegionId);
-      smMainPro.fetchFOCData(staffRegion);
+      // smMainPro.fetchFOCData(staffRegion);
       smMainPro.fetchEnquiries(staffRegion,firstDate, endDate);
 
       await smMainPro.getBuildingSettings(staffRegionId);

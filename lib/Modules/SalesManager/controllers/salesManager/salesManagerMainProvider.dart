@@ -5306,8 +5306,8 @@ List<StaffDetailsClass> filteredExecutivesForRoute = [];
           .collection('FOC_REQUESTS')
           .where('REGION', isEqualTo: addedRegion)
           .where('STATUS', isEqualTo: status)
-          .where("FOLLOW_UP_DATE", isGreaterThanOrEqualTo: startDate)
-          .where("FOLLOW_UP_DATE", isLessThanOrEqualTo: endDate)
+          .where("REQUEST_DATE", isGreaterThanOrEqualTo: startDate)
+          .where("REQUEST_DATE", isLessThanOrEqualTo: endDate)
           .get();
 
       for (var focDoc in focSnapshot.docs) {
@@ -5318,8 +5318,8 @@ List<StaffDetailsClass> filteredExecutivesForRoute = [];
 
         if (customerId != null) {
           final enquirySnapshot = await db
-              .collection('CUSTOMERS')
-              .where('CUSTOMER_ID', isEqualTo: customerId)
+              .collection('ENQUIRIES')
+              .where('ENQUIRY_ID', isEqualTo: customerId)
               .where('REGION', isEqualTo: addedRegion)
               .limit(1)
               .get();
@@ -5409,6 +5409,7 @@ List<StaffDetailsClass> filteredExecutivesForRoute = [];
   //     print("Error fetching FOC data: $e\n$stack");
   //   }
   // }
+
   Future<void> fetchFOCStatusRouteWiseData(String addedRegion, String status, DateTime startDate, DateTime endDate, String routeNumber) async {
     print('Fetching FOC data with: region=$addedRegion, status=$status, route=$routeNumber, startDate=$startDate, endDate=$endDate');
     _isLoading = true;
@@ -5453,8 +5454,8 @@ List<StaffDetailsClass> filteredExecutivesForRoute = [];
 
           if (customerId != null) {
             final enquirySnapshot = await db
-                .collection('CUSTOMERS')
-                .where('CUSTOMER_ID', isEqualTo: customerId)
+                .collection('ENQUIRIES')
+                .where('ENQUIRY_ID', isEqualTo: customerId)
                 .where('REGION', isEqualTo: addedRegion)
                 .limit(1)
                 .get();
@@ -5489,8 +5490,14 @@ List<StaffDetailsClass> filteredExecutivesForRoute = [];
       notifyListeners();
     }
   }
-  
-  void changeStatusOfFocRequest(String id,String addedbyId,String addedByName,String addedByPhone,BuildContext context,String addedregion){
+  void removeApprovedItem(String itemId) {
+    combinedList.removeWhere((item) => item.id == itemId);
+    originalList.removeWhere((item) => item.id == itemId);
+    countFOC = getFOCCount().toString();
+    notifyListeners();
+  }
+
+  Future<void> changeStatusOfFocRequest(String id,String addedbyId,String addedByName,String addedByPhone,BuildContext context,String addedregion) async {
     print("fvmfvkmfkvmfv");
     db.collection("FOC_REQUESTS").doc(id).update({
       'STATUS':'APPROVED',
@@ -5623,11 +5630,20 @@ List<StaffDetailsClass> filteredExecutivesForRoute = [];
         .where("REGION", isEqualTo: regionId).where('ENQUIRY_STATUS',isEqualTo: 'SAVED')
         .where("ADDED_DATE", isGreaterThanOrEqualTo: startDate)
         .where("ADDED_DATE", isLessThanOrEqualTo: endDate)
+        .orderBy("ADDED_BY_DATE", descending: true)
         .get();
 
     for (var doc in querySnapshot.docs) {
       var map = doc.data() as Map<String, dynamic>;
 print("sssssssssss : ${doc.id} - ${map["CUSTOMER_NAME"]}  ");
+      String customerPhone = "";
+      if (map["CUSTOMER_PHONE"] is String) {
+        customerPhone = map["CUSTOMER_PHONE"] ?? "";
+      } else if (map["CUSTOMER_PHONE"] is List) {
+        customerPhone = (map["CUSTOMER_PHONE"] as List).isNotEmpty
+            ? (map["CUSTOMER_PHONE"] as List).first.toString()
+            : "";
+      }
       enquirySM.add(EnquiryModel(
         doc.id,
         map["CUSTOMER_CATEGORY"] ?? "",
@@ -5635,7 +5651,7 @@ print("sssssssssss : ${doc.id} - ${map["CUSTOMER_NAME"]}  ");
         map["BUILDING_ID"] ?? "",
         map["SORT_NUMBER"] ?? 0,
         map["CUSTOMER_NAME"] ?? "",
-        map["CUSTOMER_PHONE"] ?? "",
+        customerPhone,
         map["CUSTOMER_ID"] ?? "",
         map["ROUTE_NUMBER"] ?? "",
         map["BUILDING_NUMBER"] ?? "",
