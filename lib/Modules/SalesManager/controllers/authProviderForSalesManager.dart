@@ -482,8 +482,7 @@ print("generate otp $generatedOTP");
       smHomePro.updateSelectedDate(day);
       await smHomePro.fetchAllTabsCount(staffId,staffRegionId,firstDate, endDate);
       smMainPro.productWiseSalesTotalAmount(staffRegionId,firstDate, endDate);
-      // smMainPro.fetchSalesManagerRoutes(staffRegionId);
-      // smMainPro.fetchFOCData(staffRegion);
+      smMainPro.fetchFOCData(staffRegionId);
       // smMainPro.fetchEnquiries(staffRegion,firstDate, endDate);
 
       await smMainPro.getBuildingSettings(staffRegionId);
