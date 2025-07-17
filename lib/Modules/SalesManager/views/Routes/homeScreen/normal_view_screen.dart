@@ -21,9 +21,9 @@ Widget normalViewScreen(BuildContext context, String addedById,
     ListView.builder(
       itemCount: managerProvider.filteredRoutesForListing.length,
       itemBuilder: (BuildContext context, int index) {
-        String routeNumber = managerProvider.filteredRoutesForListing[index]['ROUTE_NUMBER'] ??"";
-            // managerProvider.filteredRoutesForListing[index]['ROUTE_NUMBER'] ??
-            // managerProvider.filteredRoutesForListing[index]['ROUTE_NO_NUMBER'] ?? "";
+        String routeNumber = managerProvider.filteredRoutesForListing[index]['ROUTE_NO'] ??"";
+            managerProvider.filteredRoutesForListing[index]['ROUTE_NUMBER'] ??
+            managerProvider.filteredRoutesForListing[index]['ROUTE_NO_NUMBER'] ?? "";
         return _buildRouteCard(routeNumber, context, addedById, addedByName, addedByPhone, addedRegion,'');
       },
     ),

@@ -5605,7 +5605,6 @@ List<StaffDetailsClass> filteredExecutivesForRoute = [];
 
     for (var doc in querySnapshot.docs) {
       var map = doc.data() as Map<String, dynamic>;
-print("sssssssssss : ${doc.id} - ${map["CUSTOMER_NAME"]}  ");
       String customerPhone = "";
       if (map["CUSTOMER_PHONE"] is String) {
         customerPhone = map["CUSTOMER_PHONE"] ?? "";
