@@ -3111,6 +3111,29 @@ String excessToDate="";
   List<ProductDetail> productReportPetBottlesForSm = [];
   List<ProductDetail> productReportAccessoriesForSm = [];
   bool productReportIsLoadingForSm = false;
+  Future<void> deleteProduct(String productId) async {
+    try {
+      QuerySnapshot stockSnapshot =
+      await FirebaseFirestore.instance.collection('STOCKS').get();
+      for (var stockDoc in stockSnapshot.docs) {
+        DocumentReference productRef = FirebaseFirestore.instance
+            .collection('STOCKS')
+            .doc(stockDoc.id)
+            .collection('PRODUCTS')
+            .doc(productId);
+
+        DocumentSnapshot productSnapshot = await productRef.get();
+        if (productSnapshot.exists) {
+          await productRef.delete();
+          print('Product with ID $productId deleted successfully');
+          return;
+        }
+      }
+      print('Product with ID $productId not found');
+    } catch (e) {
+      print('Error deleting product: $e');
+    }
+  }
   Future<void> fetchProductSalesReportForSm({
     required String regionId,
     required DateTime startDate,
@@ -3357,7 +3380,7 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
 
       // Log each document to inspect its data
       for (var doc in querySnapshot.docs) {
-        print("Document data: ${doc.data()}");  // Logs all route data
+        // print("Document data: ${doc.data()}");
       }
 
       // Add each route to the list
