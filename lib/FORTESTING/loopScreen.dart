@@ -831,23 +831,34 @@ Future<void> handleSubCollectionProducts(DocumentReference parentDoc, WriteBatch
 }
 Future<void> deleteProduct(String productId) async {
   try {
-    QuerySnapshot stockSnapshot =
-    await FirebaseFirestore.instance.collection('STOCKS').get();
+    bool productFound = false;
+    QuerySnapshot stockSnapshot = await FirebaseFirestore.instance
+        .collection('STOCKS')
+        .get();
+    WriteBatch batch = FirebaseFirestore.instance.batch();
+
     for (var stockDoc in stockSnapshot.docs) {
-      DocumentReference productRef = FirebaseFirestore.instance
+      QuerySnapshot productQuery = await FirebaseFirestore.instance
           .collection('STOCKS')
           .doc(stockDoc.id)
           .collection('PRODUCTS')
-          .doc(productId);
+          .where('PRODUCT_ID', isEqualTo: productId)
+          .get();
 
-      DocumentSnapshot productSnapshot = await productRef.get();
-      if (productSnapshot.exists) {
-        await productRef.delete();
-        print('Product with ID $productId deleted successfully');
-        return;
+      for (var productDoc in productQuery.docs) {
+        batch.delete(productDoc.reference);
+        productFound = true;
+        print('Product with ID $productId will be deleted from stock ${stockDoc.id}');
       }
     }
-    print('Product with ID $productId not found');
+
+    if (productFound) {
+      await batch.commit();
+      print('All products with ID $productId deleted successfully');
+    } else {
+      print('Product with ID $productId not found in any stock');
+    }
+
   } catch (e) {
     print('Error deleting product: $e');
   }

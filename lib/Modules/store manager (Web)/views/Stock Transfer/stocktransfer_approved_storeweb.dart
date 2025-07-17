@@ -88,7 +88,7 @@ class StocktransferApprovedStoreweb extends StatelessWidget {
                                     )
                                   else
                                     Text_Widget(
-                                      text: "Route No: ${transfer.routeNumber != null && transfer.routeNumber!.isNotEmpty ? transfer.routeNumber : 'N/A'}",
+                                      text: "Route No: ${transfer.transferToRoute != null && transfer.transferToRoute!.isNotEmpty ? transfer.transferToRoute : 'N/A'}",
                                       fontSize: font16,
                                       fontweight: wt500,
                                     ),
@@ -206,7 +206,7 @@ class StocktransferApprovedStoreweb extends StatelessWidget {
                                   else
 
                                     Text_Widget(
-                                      text: "Route No: ${loadedTransfer.routeNumber != null && loadedTransfer.routeNumber!.isNotEmpty ? loadedTransfer.routeNumber : 'N/A'}",
+                                      text: "Route No: ${loadedTransfer.transferToRoute != null && loadedTransfer.transferToRoute!.isNotEmpty ? loadedTransfer.transferToRoute : 'N/A'}",
                                       fontSize: font16,
                                       fontweight: wt500,
                                     ),
@@ -391,7 +391,7 @@ class StocktransferApprovedStoreweb extends StatelessWidget {
                                     )
                                   else
                                     Text_Widget(
-                                      text: "Route No: ${transfer.routeNumber != null && transfer.routeNumber!.isNotEmpty ? transfer.routeNumber : 'N/A'}",
+                                      text: "Route No: ${transfer.transferToRoute != null && transfer.transferToRoute!.isNotEmpty ? transfer.transferToRoute : 'N/A'}",
                                       fontSize: font16,
                                       fontweight: wt500,
                                     ),

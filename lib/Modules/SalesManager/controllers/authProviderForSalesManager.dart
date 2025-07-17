@@ -482,8 +482,9 @@ print("generate otp $generatedOTP");
       smHomePro.updateSelectedDate(day);
       await smHomePro.fetchAllTabsCount(staffId,staffRegionId,firstDate, endDate);
       smMainPro.productWiseSalesTotalAmount(staffRegionId,firstDate, endDate);
-      smMainPro.fetchFOCData(staffRegionId);
-      // smMainPro.fetchEnquiries(staffRegion,firstDate, endDate);
+      smMainPro.fetchSalesManagerRoutes(staffRegionId);
+      // smMainPro.fetchFOCData(staffRegion);
+      smMainPro.fetchEnquiries(staffRegion,firstDate, endDate);
 
       await smMainPro.getBuildingSettings(staffRegionId);
       callNextReplacement(SalesManagerNavBarScreen(addedById: staffId,addedByName:

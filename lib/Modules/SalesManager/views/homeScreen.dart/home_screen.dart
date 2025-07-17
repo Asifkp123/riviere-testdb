@@ -974,14 +974,14 @@ class SalesManagerHomeScreen extends StatelessWidget {
                       builder: (context33,smMainPro,child) {
                         return InkWell(
                           onTap: () {
+                            print("region name "+addedRegion);
                             DateTime day = DateTime.now();
                             DateTime firstDate = DateTime(day.year, day.month, day.day);
                             DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
                             smMainPro.setSalesReportFromDate(day);
                             smMainPro.setSalesReportToDate(day);
-                            smMainPro.fetchProductSalesReportForSm(regionId: regionId, startDate: firstDate, endDate: endDate);
-                            smMainPro.deleteProduct("1752725274793");
-                            callNext(ProductWiseSalesReportScreenForSalesManager(regionId: regionId,), context);
+                            smMainPro.fetchProductSalesReportForSm(regionId: regionId, startDate: firstDate, endDate: endDate,regionName: addedRegion);
+                            callNext(ProductWiseSalesReportScreenForSalesManager(regionId: regionId,regionName: addedRegion,), context);
                           },
                           child: Container(
                             width: width / 2.3,
