@@ -290,8 +290,10 @@ class MainProvider with ChangeNotifier {
   }
 
   void toggleSameAsMobile(bool value) {
+    print(value.toString()+"ssssssss");
     isSameAsMobile = value;
     whatsappNumber = isSameAsMobile ? mobileNumber : '';
+    print(whatsappNumber);
     notifyListeners();
   }
 

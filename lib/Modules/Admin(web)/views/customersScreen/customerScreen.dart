@@ -100,7 +100,7 @@ class _CustomerScreenState extends State<CustomerScreen> {
                     ],
                   ),
                   child: TextField(
-                    controller: dbProvider.searchController,
+                    controller: dbProvider.searchCustomerController,
                     onChanged: (value) {
                       dbProvider.searchCustomers(value);
                     },
@@ -112,7 +112,7 @@ class _CustomerScreenState extends State<CustomerScreen> {
                         padding: EdgeInsets.only(left: 10.0),
                         child: Icon(Icons.search),
                       ),
-                      suffixIcon: dbProvider.searchController.text.isNotEmpty
+                      suffixIcon: dbProvider.searchCustomerController.text.isNotEmpty
                           ? IconButton(
                               icon: const Icon(Icons.clear),
                               onPressed: () {

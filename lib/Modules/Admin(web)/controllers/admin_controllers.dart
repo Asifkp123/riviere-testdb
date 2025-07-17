@@ -4958,6 +4958,7 @@ class AdminProvider with ChangeNotifier {
 
   //Staff Search Controller........
   TextEditingController searchController = TextEditingController();
+  TextEditingController searchCustomerController = TextEditingController();
   TextEditingController searchPhoneOrderController = TextEditingController();
 
   TextEditingController searchControllerProduct = TextEditingController();
@@ -6211,20 +6212,37 @@ class AdminProvider with ChangeNotifier {
   }
 
   List<String> getBuildingNamesForSelectedLocationRouteAndRegion() {
+    print("Fetching building names...");
+    print("Selected Region: $selectedRegionForAddRoute");
+    print("Selected Route: $selectedRouteForAddCustomer");
+    print("Selected Location: $selectedLocation");
+
     if (selectedRegionForAddRoute.isEmpty ||
         selectedRouteForAddCustomer.isEmpty ||
         selectedLocation.isEmpty) {
       return [];
     }
 
+    // Debug each building in the list
+    for (var building in _buildingsList) {
+      print("Building Region: ${building.buldingRegion}");
+      print("Building Route: ${building.route}");
+      print("Building Location: ${building.location}");
+      print("----------");
+    }
+
     return _buildingsList
         .where((building) =>
-    building.buldingRegion == selectedRegionForAddRoute &&
-        building.route == selectedRouteForAddCustomer &&
-        building.location == selectedLocation)
+    building.buldingRegion.trim().toLowerCase() ==
+        selectedRegionForAddRoute.trim().toLowerCase() &&
+        building.route.trim().toLowerCase() ==
+            selectedRouteForAddCustomer.trim().toLowerCase() &&
+        building.location.trim().toLowerCase() ==
+            selectedLocation.trim().toLowerCase())
         .map((building) => building.buildingName)
         .toList();
   }
+
 
   Future<void> getCustomerTypes() async {
     try {
@@ -6461,6 +6479,7 @@ class AdminProvider with ChangeNotifier {
   }
 
   void updateLocation(String newLocation) {
+    print(newLocation+"locationnn");
     _selectedLocation = newLocation;
     _filterBuildings();
     notifyListeners();
@@ -6841,7 +6860,7 @@ class AdminProvider with ChangeNotifier {
         'EXISTING_CUSTOMER': isExistingCustomer ? "YES" : "NO",
         'SAME_AS_MOBILE': whatsappNumber == mobileNumber,
         'WHATSAPP_NUMBER': whatsappNumber,
-        'REGION': _selectedRegionForAddCustomer,
+        'REGION': _selectedRegionForAddRoute,
         'REGION_ID': _getRegionId(_selectedRegionForAddCustomer),
         'ROUTE': _selectedRoute,
         'STREET_NAME': streetName,
@@ -7000,7 +7019,8 @@ class AdminProvider with ChangeNotifier {
   }
 
   void clearSearch() {
-    searchController.clear();
+
+    searchCustomerController.clear();
     _filterCustomers(); // Reset filters
     notifyListeners();
   }
@@ -7023,7 +7043,7 @@ class AdminProvider with ChangeNotifier {
             (data['LATITUDE'] ?? 0.0).toDouble(),
             (data['LONGITUDE'] ?? 0.0).toDouble(),
             data['STREET_NAME'] ?? '',
-            data["ROUTE"] ?? '',
+            data["ROUTE_NUMBER"] ?? '',
             data["LOCATION"] ?? '',
             data["SECTION"] ?? '',
           ));
