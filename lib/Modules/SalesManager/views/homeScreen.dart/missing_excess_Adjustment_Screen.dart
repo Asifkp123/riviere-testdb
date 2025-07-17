@@ -1,5 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_typeahead/flutter_typeahead.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
@@ -75,64 +76,179 @@ class MissingExcessAdjustmentScreen extends StatelessWidget {
 
                   sizedBoxHT15,
                   Consumer<SalesManagerMainProvider>(
-                      builder: (context32,salesManagerPro,child) {
-                       return PopupMenuButton<RoutesForSalesManagerModel>(
-                         position: PopupMenuPosition.under,
-                         color: Colors.white,
-                         child: Container(
-                           width: width,
-                           padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 8),
-                           decoration: BoxDecoration(
-                             color: Colors.white,
-                             border: Border.all(color: Colors.white),
-                             borderRadius: BorderRadius.circular(14),
-                           ),
-                           child:  Row(
-                             mainAxisSize: MainAxisSize.min,
-                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                             children: [
-                               Text(
-                                 salesManagerPro.selectedRoute.isNotEmpty?salesManagerPro.selectedRoute:'Route',
-                                 style: const TextStyle(
-                                   fontSize: 14,
-                                   fontFamily: "Poppins",
-                                   color: Colors.black,
-                                 ),
-                               ),
-                               const Icon(Icons.keyboard_arrow_down), // Dropdown icon
-                             ],
-                           ),
-                         ),
-                         onSelected: (RoutesForSalesManagerModel newValue) {
-                           salesManagerPro.selectRouteNumber(newValue.routeName);
-                           DateTime day = DateTime.now();
-                           DateTime firstDate = DateTime(day.year, day.month, day.day);
-                           DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-                           if(value.selectedRouteCategoryForMissingOrExcessAdjust=="Missing"){
-                             salesManagerPro.fetchMissingProducts(firstDate,endDate,regionId,newValue.routeName);
-                           }else{
-                             salesManagerPro.fetchExcessProducts(firstDate,endDate,regionId,newValue.routeName);
-                           }
-
-                         },
-                         itemBuilder: (BuildContext context58) {
-                           return salesManagerPro.salesManagerRoutes.map<PopupMenuEntry<RoutesForSalesManagerModel>>((RoutesForSalesManagerModel value) {
-                             return PopupMenuItem<RoutesForSalesManagerModel>(
-                               value: value,
-                               child: Text(
-                                 value.routeName,
-                                 style: const TextStyle(
-                                   fontSize: 14,
-                                   fontFamily: "Poppins",
-                                   color: Colors.black,
-                                 ),
-                               ),
-                             );
-                           }).toList();
-                         },
-                       );
-                     }
-                   ),
+                    builder: (context32, salesManagerPro, child) {
+                      return Container(
+                        width: width,
+                        height: 40,
+                        padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 8),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          border: Border.all(color: Colors.white),
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                        child: TypeAheadField<RoutesForSalesManagerModel>(
+                          builder: (context, controller, focusNode) {
+                            // Initialize controller with the selected route
+                            controller.text = salesManagerPro.selectedRoute.isNotEmpty ? salesManagerPro.selectedRoute : '';
+                            return TextField(
+                              controller: controller,
+                              focusNode: focusNode,
+                              style: GoogleFonts.poppins(
+                                fontSize: 14,
+                                color: Colors.black,
+                              ),
+                              decoration: InputDecoration(
+                                hintText: "Route",
+                                hintStyle: GoogleFonts.poppins(
+                                  height: 1.4,
+                                  fontSize: 14,
+                                  color: Colors.black,
+                                ),
+                                border: InputBorder.none,
+                                contentPadding: const EdgeInsets.symmetric(vertical: 8),
+                                suffixIcon: const Icon(Icons.keyboard_arrow_down), // Dropdown icon
+                              ),
+                              // Prevent re-selection of the same route
+                              onTap: () {
+                                // Clear the controller text to allow fresh suggestions
+                                if (controller.text == salesManagerPro.selectedRoute) {
+                                  controller.clear();
+                                }
+                              },
+                            );
+                          },
+                          constraints: const BoxConstraints(maxHeight: 200), // Scrollable suggestion height
+                          decorationBuilder: (context, child) {
+                            return Container(
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                borderRadius: BorderRadius.circular(14),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: Colors.black.withOpacity(0.1),
+                                    spreadRadius: 1,
+                                    blurRadius: 4,
+                                    offset: const Offset(0, 2),
+                                  ),
+                                ],
+                              ),
+                              child: child,
+                            );
+                          },
+                          suggestionsCallback: (pattern) async {
+                            // Return Future<List> for compatibility
+                            return salesManagerPro.salesManagerRoutes
+                                .where((route) => route.routeName.toLowerCase().contains(pattern.toLowerCase()))
+                                .toList();
+                          },
+                          itemBuilder: (context, RoutesForSalesManagerModel suggestion) {
+                            return ListTile(
+                              title: Text(
+                                suggestion.routeName,
+                                style: const TextStyle(
+                                  fontSize: 14,
+                                  fontFamily: "Poppins",
+                                  color: Colors.black,
+                                ),
+                              ),
+                            );
+                          },
+                          onSelected: (RoutesForSalesManagerModel suggestion) {
+                            // Update the selected route
+                            salesManagerPro.selectRouteNumber(suggestion.routeName);
+                            DateTime day = DateTime.now();
+                            DateTime firstDate = DateTime(day.year, day.month, day.day);
+                            DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+                            if (value.selectedRouteCategoryForMissingOrExcessAdjust == "Missing") {
+                              salesManagerPro.fetchMissingProducts(firstDate, endDate, regionId, suggestion.routeName);
+                            } else {
+                              salesManagerPro.fetchExcessProducts(firstDate, endDate, regionId, suggestion.routeName);
+                            }
+                            // Close the suggestions after selection to prevent re-selection
+                            FocusScope.of(context).unfocus();
+                          },
+                          emptyBuilder: (context) => const Padding(
+                            padding: EdgeInsets.all(8.0),
+                            child: Text(
+                              'No routes found',
+                              style: TextStyle(
+                                fontSize: 14,
+                                fontFamily: "Poppins",
+                                color: Colors.black,
+                              ),
+                            ),
+                          ),
+                          // Disable multiple selections explicitly
+                          hideOnEmpty: true,
+                          hideOnError: true,
+                          hideOnLoading: true,
+                          // Ensure suggestions are shown only when typing
+                          // suggestionsController: (controller) {
+                          //   controller.close(); // Close suggestions after selection
+                          // },
+                        ),
+                      );
+                    },
+                  ),
+                  // Consumer<SalesManagerMainProvider>(
+                  //     builder: (context32,salesManagerPro,child) {
+                  //      return PopupMenuButton<RoutesForSalesManagerModel>(
+                  //        position: PopupMenuPosition.under,
+                  //        color: Colors.white,
+                  //        child: Container(
+                  //          width: width,
+                  //          padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 8),
+                  //          decoration: BoxDecoration(
+                  //            color: Colors.white,
+                  //            border: Border.all(color: Colors.white),
+                  //            borderRadius: BorderRadius.circular(14),
+                  //          ),
+                  //          child:  Row(
+                  //            mainAxisSize: MainAxisSize.min,
+                  //            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  //            children: [
+                  //              Text(
+                  //                salesManagerPro.selectedRoute.isNotEmpty?salesManagerPro.selectedRoute:'Route',
+                  //                style: const TextStyle(
+                  //                  fontSize: 14,
+                  //                  fontFamily: "Poppins",
+                  //                  color: Colors.black,
+                  //                ),
+                  //              ),
+                  //              const Icon(Icons.keyboard_arrow_down), // Dropdown icon
+                  //            ],
+                  //          ),
+                  //        ),
+                  //        onSelected: (RoutesForSalesManagerModel newValue) {
+                  //          salesManagerPro.selectRouteNumber(newValue.routeName);
+                  //          DateTime day = DateTime.now();
+                  //          DateTime firstDate = DateTime(day.year, day.month, day.day);
+                  //          DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                  //          if(value.selectedRouteCategoryForMissingOrExcessAdjust=="Missing"){
+                  //            salesManagerPro.fetchMissingProducts(firstDate,endDate,regionId,newValue.routeName);
+                  //          }else{
+                  //            salesManagerPro.fetchExcessProducts(firstDate,endDate,regionId,newValue.routeName);
+                  //          }
+                  //
+                  //        },
+                  //        itemBuilder: (BuildContext context58) {
+                  //          return salesManagerPro.salesManagerRoutes.map<PopupMenuEntry<RoutesForSalesManagerModel>>((RoutesForSalesManagerModel value) {
+                  //            return PopupMenuItem<RoutesForSalesManagerModel>(
+                  //              value: value,
+                  //              child: Text(
+                  //                value.routeName,
+                  //                style: const TextStyle(
+                  //                  fontSize: 14,
+                  //                  fontFamily: "Poppins",
+                  //                  color: Colors.black,
+                  //                ),
+                  //              ),
+                  //            );
+                  //          }).toList();
+                  //        },
+                  //      );
+                  //    }
+                  //  ),
                   const SizedBox(height: 5,),
                   _getContentForSelectedCategoryForMissingOrExcess(value.selectedRouteCategoryForMissingOrExcessAdjust,regionId,context)
 

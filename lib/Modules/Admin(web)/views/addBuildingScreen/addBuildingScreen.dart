@@ -90,7 +90,10 @@ class AddBuildingScreen extends StatelessWidget {
                 padding: const EdgeInsets.all(8.0),
                 child:
                     Consumer<AdminProvider>(builder: (context1, value1, child) {
-                  return value1.buldingDetailsList.isNotEmpty
+
+                  return
+
+                    value1.buldingDetailsList.isNotEmpty
                       ? ListView.separated(
                           shrinkWrap: true,
                           itemBuilder: (context, index) => Container(

@@ -318,7 +318,7 @@ class _SaleExecutiveScreenInfoState extends State<SaleExecutiveScreenInfo> {
                         // value1.selectedCategory != "Sales"
                         //     ?
                         Consumer< SalesManagerMainProvider>(
-                            builder: (context,  managerPro, _) {
+                            builder: (context55,  managerPro, _) {
                                 return Container(
                                     padding:
                                         const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
