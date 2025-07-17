@@ -1341,7 +1341,7 @@ print("dfbuybrgrebyue : $filterDate");
             map["FLOOR"] ?? '',
             map["REQUIRED_BOTTLES"] ?? 0,
             map["DSR_BOTTLES"] ?? 0,
-            map["CUSTOMER_PRICE"] ?? 0,
+            (map["CUSTOMER_PRICE"] ?? 0).toDouble(),
             enquiryDate,
             followUpDate,
             map["WHATSAPP_NUMBER"] ?? "",
@@ -5416,7 +5416,7 @@ List<StaffDetailsClass> filteredExecutivesForRoute = [];
 
     for (var doc in querySnapshot.docs) {
       var map = doc.data() as Map<String, dynamic>;
-
+print("sssssssssss : ${doc.id} - ${map["CUSTOMER_NAME"]}  ");
       enquirySM.add(EnquiryModel(
         doc.id,
         map["CUSTOMER_CATEGORY"] ?? "",
@@ -5437,7 +5437,7 @@ List<StaffDetailsClass> filteredExecutivesForRoute = [];
         map["FLOOR"] ?? "",
         map["DSR_BOTTLES"] ?? 0,
         map["REQUIRED_BOTTLES"] ?? 0,
-        map["CUSTOMER_PRICE"] ?? 0,
+        (map["CUSTOMER_PRICE"] ?? 0).toDouble(),
         (map["ENQUIRY_DATE"] as Timestamp?)?.toDate() ?? DateTime.now(),
         (map["FOLLOW_UP_DATE"] as Timestamp?)?.toDate() ?? DateTime.now(),
         map["WHATSAPP_NUMBER"] ?? "",
@@ -5544,7 +5544,7 @@ List<StaffDetailsClass> filteredExecutivesForRoute = [];
           map["DND_STATUS"]??"",
           orderDate,
           map['FIVE_GALLON_BOTTLE']??0,
-          map["CUSTOMER_PRICE"]??0,
+          (map["CUSTOMER_PRICE"] ?? 0).toDouble(),
           map["REASON"]??'',
           map["CANCELLATION_TYPE"]??'',dateTime,
           map["WHATSAPP_NUMBER"]??"",
@@ -5730,7 +5730,7 @@ List<StaffDetailsClass> filteredExecutivesForRoute = [];
               map["FLOOR"] ?? '',
               map["REQUIRED_BOTTLES"] ?? 0,
               map["DSR_BOTTLES"] ?? 0,
-              map["CUSTOMER_PRICE"] ?? 0,
+              (map["CUSTOMER_PRICE"] ?? 0).toDouble(),
               enquiryDate,
               followUpDate,
               map["WHATSAPP_NUMBER"] ?? "",

@@ -113,24 +113,35 @@ class AdminWebProvider with ChangeNotifier {
         .toList();
 
   }
-  void refresh(BuildContext context) {
+  bool isFetching = false; // Declare this at the controller level
+
+  void refresh(BuildContext context) async {
+    if (isFetching) return; // Prevent re-entry
+    isFetching = true;
+
     selectedEnquiryBy = null;
     selectedExecutiveName = null;
     selectedRoute = null;
-    selectedCityRegion='All';
+    selectedCityRegion = 'All';
     fromEnquiryDate = null;
     toEnquiryDate = null;
     searchController.clear();
-    fetchEnquiries(
+
+    await fetchEnquiries(
       'SAVED',
-      DateTime.now().subtract(Duration(hours: DateTime.now().hour, minutes: DateTime.now().minute, seconds: DateTime.now().second)),
+      DateTime.now().subtract(Duration(
+          hours: DateTime.now().hour,
+          minutes: DateTime.now().minute,
+          seconds: DateTime.now().second)),
       DateTime.now(),
     );
+
     print('Refreshing with selectedCityRegion: $selectedCityRegion');
     notifyListeners();
 
-
+    isFetching = false;
   }
+
   void performSearch({
     required BuildContext context,
     required DateTime fromDate,
@@ -170,6 +181,8 @@ class AdminWebProvider with ChangeNotifier {
   Future<void> downloadFilteredEnquiriesAsExcel() async {
     final excel = Excel.createExcel(); // Create without default sheet
     final customSheet = excel['Sheet1'];
+    print("filterEnquiriesList length: ${filteradminEnquiriesList.length}");
+
 
     // Title row
     customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 0)).value = 'Enquiry Details Report';
@@ -199,7 +212,8 @@ class AdminWebProvider with ChangeNotifier {
 
     // Data rows
     var row = 4;
-    for (var settlement in filterEnquiriesList) {
+    // for (var settlement in filterEnquiriesList) {
+    for (var settlement in filteradminEnquiriesList){
       customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: row)).value =
           DateFormat('dd/MM/yyyy').format(settlement.enquiryDate);
       customSheet.cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: row)).value = settlement.customerName;
@@ -436,21 +450,29 @@ class AdminWebProvider with ChangeNotifier {
       firstDate: DateTime(2000),
       lastDate: DateTime.now(),
     );
+
     if (picked != null) {
       // Normalize picked date to start of day
       picked = DateTime(picked.year, picked.month, picked.day);
+
+      // Validate if picked is after toEnquiryDate
       if (toEnquiryDate != null && picked.isAfter(toEnquiryDate!)) {
-        // ScaffoldMessenger.of(context).showSnackBar(
-        //   const SnackBar(content: Text('From date cannot be after To date')),
-        // );
         return;
       }
+
       fromEnquiryDate = picked;
+
+      // If no toEnquiryDate is set, set it to same date (end of that day)
+      if (toEnquiryDate == null) {
+        toEnquiryDate = DateTime(picked.year, picked.month, picked.day, 23, 59, 59);
+      }
+
       notifyListeners();
+
       fetchEnquiries(
         'SAVED',
         fromEnquiryDate!,
-        toEnquiryDate ?? DateTime.now(),
+        toEnquiryDate!,
       );
     }
   }

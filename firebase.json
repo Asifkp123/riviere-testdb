@@ -31,7 +31,7 @@
       ]
     },
     {
-      "site": "veekshanam",
+      "site": "storemanagerlatest",
       "public": "build/web",
       "ignore": [
         "firebase.json",
