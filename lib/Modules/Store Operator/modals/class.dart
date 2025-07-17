@@ -215,6 +215,8 @@ class TransferModel {
   int? fiveGallonBottle;
   int? emptyFiveGallonBottle;
   List? otherProducts;
+  String? transferToRoute;
+  String? transferToRouteId;
 
   TransferModel({
     this.id,
@@ -235,6 +237,8 @@ class TransferModel {
     this.fiveGallonBottle,
     this.emptyFiveGallonBottle,
     this.otherProducts,
+    this.transferToRoute,
+    this.transferToRouteId,
   });
 
   factory TransferModel.fromJson(Map data) {
@@ -287,6 +291,8 @@ class TransferModel {
         emptyFiveGallonBottle: data['EMPTY_FIVE_GALLON_BOTTLE'] is int ? data['EMPTY_FIVE_GALLON_BOTTLE'] :
         (data['EMPTY_FIVE_GALLON_BOTTLE'] is String ? int.tryParse(data['EMPTY_FIVE_GALLON_BOTTLE']) ?? 0 : 0),
         otherProducts: data['OTHER_PRODUCTS'] ?? [],
+        transferToRoute: data['TRANSFER_TO_ROUTE_NUMBER'] is List ? data['TRANSFER_TO_ROUTE_NUMBER'].first.toString() : data['TRANSFER_TO_ROUTE_NUMBER'] ?? '',
+        transferToRouteId: data['TRANSFER_TO_ROUTE_ID'] is List ? data['TRANSFER_TO_ROUTE_ID'].first.toString() : data['TRANSFER_TO_ROUTE_ID'] ?? '',
       );
     } catch (e, stackTrace) {
       print("Error in TransferModel.fromJson: $e");

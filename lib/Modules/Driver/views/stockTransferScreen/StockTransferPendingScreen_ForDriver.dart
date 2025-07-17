@@ -146,7 +146,7 @@ class StockTransferPendingScreenForDriver extends StatelessWidget {
                       margin: EdgeInsets.symmetric(vertical: 12 ),
                       padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
                       decoration: BoxDecoration(
-                        color: item.addedByType == "Store Operator"
+                        color: item.addedByType == "Store Operator" || item.addedByType == "Store Manager"
                             ? yellowFFEB
                             : const Color(0xFFDBF3FF),
 
@@ -298,7 +298,7 @@ class StockTransferPendingScreenForDriver extends StatelessWidget {
                 return Container(
                   padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
                   decoration: BoxDecoration(
-                    color: item.addedByType == "Store Operator"
+                    color: item.addedByType == "Store Operator" || item.addedByType == "Store Manager"
                         ? yellowFFEB
                         : const Color(0xFFDBF3FF),
                     borderRadius: BorderRadius.circular(16),
@@ -449,7 +449,7 @@ class StockTransferPendingScreenForDriver extends StatelessWidget {
                 return Container(
                   padding:  EdgeInsets.symmetric(vertical: 16, horizontal: 8),
                   decoration: BoxDecoration(
-                    color: item.addedByType == "Store Operator"
+                    color: item.addedByType == "Store Operator" || item.addedByType == "Store Manager"
                         ? yellowFFEB
                         :  Color(0xFFDBF3FF),
                     borderRadius: BorderRadius.circular(16),
