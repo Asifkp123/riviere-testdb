@@ -1644,13 +1644,13 @@ class AdminProvider with ChangeNotifier {
       "BUILDING_ID": buildingId,
       "REGION": _selectedBuildingRegion,
       "REGION_ID": regionId,
-      "ROUTE": _selectedBuildingRoute,
+      "ROUTE_NUMBER": _selectedBuildingRoute,
       "LOCATION": _selectedBuildingLocation,
       "BUILDING_NAME": buildingNameController.text,
       "BUILDING_NUMBER": buildingNumberController.text,
       "LATITUDE": double.tryParse(buildingLatitudeController.text) ?? 0.0,
       "LONGITUDE": double.tryParse(buildingLongitudeController.text) ?? 0.0,
-      "BUILDING_STREET_NAME": buildingStreetNameController.text,
+      "STREET_NAME": buildingStreetNameController.text,
       "ADDED_BY": "Admin",
       "ADDED_DATE": DateTime.now(),
       "SECTION": selectedSection
@@ -1704,7 +1704,7 @@ class AdminProvider with ChangeNotifier {
   Future<void> getBuildingDetails() async {
     var datas = await db
         .collection("BUILDINGS")
-        .orderBy("BUILDING_ID", descending: true)
+        .orderBy("ADDED_DATE", descending: true)
         .get();
 
     if (datas.docs.isNotEmpty) {
@@ -1723,8 +1723,8 @@ class AdminProvider with ChangeNotifier {
           map["BUILDING_NUMBER"] ?? '',
           double.tryParse(map["LATITUDE"].toString()) ?? 0.0,
           double.tryParse(map["LONGITUDE"].toString()) ?? 0.0,
-          map["BUILDING_STREET_NAME"] ?? '',
-          map["ROUTE"] ?? '',
+          map["STREET_NAME"] ?? '',
+          map["ROUTE_NUMBER"] ?? '',
           map["LOCATION"] ?? '',
           map["SECTION"] ?? '',
         ));
