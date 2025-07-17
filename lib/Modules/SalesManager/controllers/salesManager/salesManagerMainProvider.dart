@@ -3322,8 +3322,6 @@ String excessToDate="";
         .get();
 
     totalProductSaleAmount = agg.getSum('GRAND_TOTAL') ?? 0.0;
-
-    print('Total Grand Sale Amount (aggregated): $totalProductSaleAmount');
     notifyListeners();
     return totalProductSaleAmount;
   }
@@ -3595,14 +3593,12 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
 
   Future<void> populateCustomerCounts(String regionId) async {
     try {
-      // --- 2-a  initialise map with every route that exists
+      String today = DateFormat('EEEE').format(DateTime.now());
       routeCustomerCounts = {};
 
       for (final r in routesForListing) {
-        final routeNo = (r['ROUTE_NO'] ??
-            r['ROUTE_NUMBER'] ??
-            r['ROUTE_NO_NUMBER'] ??
-            '')
+        final routeNo = (
+            r['ROUTE_NUMBER'] ?? '')
             .trim();
 
         if (routeNo.isNotEmpty) {
@@ -3617,31 +3613,29 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
         }
       }
 
-      // --- 2-b  read customers once
       final custSnap = await db
           .collection('CUSTOMERS')
           .where('REGION_ID', isEqualTo: regionId)
-          .where('DELIVERY_DAY', isEqualTo: 'Thursday')
+          .where('DELIVERY_DAY', isEqualTo: today)
           .where('CUSTOMER_STATUS', isEqualTo: 'ACTIVE')
           .get();
+      if(custSnap.docs.isNotEmpty) {
+        for (final doc in custSnap.docs) {
+          final data = doc.data();
+          final routeNumber = (data['ROUTE_NUMBER'] ?? '').trim();
+          final deliveryDay = (data['DELIVERY_DAY'] ?? '').trim();
+          final shortDay = convertDayToShortFormat(deliveryDay);
 
-      // --- 2-c  single pass aggregation
-      for (final doc in custSnap.docs) {
-        final data = doc.data();
-        final routeNumber = (data['ROUTE_NUMBER'] ?? '').trim();
-        final deliveryDay = (data['DELIVERY_DAY'] ?? '').trim();
-        final shortDay = convertDayToShortFormat(deliveryDay);
-
-        final routeMap = routeCustomerCounts[routeNumber];
-        if (routeMap != null && routeMap.containsKey(shortDay)) {
-          routeMap[shortDay] = routeMap[shortDay]! + 1;
+          final routeMap = routeCustomerCounts[routeNumber];
+          if (routeMap != null && routeMap.containsKey(shortDay)) {
+            routeMap[shortDay] = routeMap[shortDay]! + 1;
+          }
         }
+        notifyListeners();
       }
 
-      notifyListeners();
     } catch (e) {
       error = 'Error fetching customer counts: $e';
-      notifyListeners();
     }
   }
 
