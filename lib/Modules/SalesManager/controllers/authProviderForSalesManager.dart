@@ -478,7 +478,7 @@ print("generate otp $generatedOTP");
       DateTime firstDate = DateTime(day.year, day.month, day.day);
       DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
       await smHomePro.fetchTodayDeliveriesCount(staffRegionId,firstDate,endDate);
-      // await smMainPro.getSalesManagerRoutes(staffRegionId);
+      await smMainPro.getSalesManagerRoutes(staffRegionId);
       smHomePro.updateSelectedDate(day);
       await smHomePro.fetchAllTabsCount(staffId,staffRegionId,firstDate, endDate);
       smMainPro.productWiseSalesTotalAmount(staffRegionId,firstDate, endDate);
