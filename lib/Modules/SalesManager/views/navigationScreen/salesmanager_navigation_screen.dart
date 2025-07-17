@@ -115,8 +115,10 @@ class SalesManagerNavBarScreen extends StatelessWidget {
                     DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
                     switch (index) {
                       case 0:
-                        sale.fetchEnquiries(salesmanRegion,firstDate,endDate);
-                        sale.fetchFOCData(salesmanRegion);
+                        SalesManagerHomeScreenProvider smHomePro=Provider.of<SalesManagerHomeScreenProvider>(context,listen: false);
+                        smHomePro.updateSelectedDate(day);
+                        sale.fetchEnquiries(sMRegionId,firstDate,endDate);
+                        sale.fetchFOCData(sMRegionId);
                         break;
                       case 1:
                         sale.getSalesManagerRoutes(sMRegionId);

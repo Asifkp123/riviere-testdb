@@ -43,6 +43,19 @@ class SalesManagerMainProvider with ChangeNotifier {
 
   final FirebaseFirestore db = FirebaseFirestore.instance;
 
+  /// home controllers
+  DateTime homeSelectedDate = DateTime.now(); // Define this in your State class
+  DateTime homeCurrentMonth =  DateTime.now();
+
+  setCurrentDate(DateTime selectDate){
+    homeSelectedDate=selectDate;
+    notifyListeners();
+  }
+  setCurrentMonth(DateTime selectDate){
+    homeCurrentMonth=selectDate;
+    notifyListeners();
+  }
+
   // // controllers...........
 
   TextEditingController customerWhatsappController = TextEditingController();
@@ -3297,30 +3310,17 @@ String excessToDate="";
       DateTime startDate,
       DateTime endDate,
       ) async {
-    totalProductSaleAmount = 0.0;
-
-    final billSnapshot = await db
-        .collection("BILLS")
-        .where("REGION_ID", isEqualTo: regionId)
-        .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-        .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+    final agg = await db
+        .collection('BILLS')
+        .where('REGION_ID', isEqualTo: regionId)
+        .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
+        .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
+        .aggregate(sum('GRAND_TOTAL'))   // <- aggregation happens here
         .get();
 
-    if (billSnapshot.docs.isEmpty) {
-      notifyListeners();
-      return totalProductSaleAmount;
-    }
+    totalProductSaleAmount = agg.getSum('GRAND_TOTAL') ?? 0.0;
 
-    totalProductSaleAmount = billSnapshot.docs.fold(0.0, (total, bill) {
-      final billData = bill.data();
-      final dynamic grandTotalRaw = billData["GRAND_TOTAL"];
-      final double grandTotal = grandTotalRaw is num
-          ? grandTotalRaw.toDouble()
-          : double.tryParse(grandTotalRaw.toString()) ?? 0.0;
-      return total + grandTotal;
-    });
-
-    print("Total Grand Sale Amount: $totalProductSaleAmount");
+    print('Total Grand Sale Amount (aggregated): $totalProductSaleAmount');
     notifyListeners();
     return totalProductSaleAmount;
   }
@@ -4115,6 +4115,7 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
 
     notifyListeners();
   }
+
   Future<void> fetchTodayDeliveriesCount(String rote, DateTime startDate, DateTime endDate) async {
     print("DEBUG: Route=$rote, StartDate=$startDate, EndDate=$endDate");
 
