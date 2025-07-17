@@ -1119,7 +1119,7 @@ class ActiveCustomersScreen extends StatelessWidget {
                       customer.customerName,
                       customer.customerId,
                       formattedJoinedDate,
-                      customer.mobileNumber,
+                      customer.mobilenumber,
                       "Monday",
                       customer.weeklyConsumption.toString(),
                       customer.location,

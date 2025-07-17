@@ -125,7 +125,7 @@ requestSendForFocWatchMan(BuildContext context,String addedId,String addedName,S
     focMap["CREDIT_CUSTOMER"] = isCreditCustomer?"YES":"NO";
     focMap["SAME_AS_MOBILE"]=isSameAsMobile;
     List<String> phoneNumbers = customerPhoneControllers.map((controller) => controller.text.trim()).toList();
-    focMap["CUSTOMER_PHONE"]=phoneNumbers.first;
+    focMap["CUSTOMER_PHONE"]=phoneNumbers.first.toString();
     focMap["CUSTOMER_PHONE_NUMBERS"]=phoneNumbers;
     if(isSameAsMobile){
       focMap["WHATSAPP_NUMBER"] = phoneNumbers.first;
@@ -1064,7 +1064,7 @@ if(addedType=="Continue"){
     enquiryMap["NAME_SEARCH"]=enquiryCustomerNameCt.text.toLowerCase();
     List<String> phoneNumbers = customerPhoneControllers
         .map((controller) => controller.text.trim()).toList();
-    enquiryMap["CUSTOMER_PHONE"]=phoneNumbers.first;
+    enquiryMap["CUSTOMER_PHONE"]=phoneNumbers.first.toString();
     enquiryMap["CUSTOMER_PHONE_NUMBERS"]=phoneNumbers;
     enquiryMap["EMAIL_ID"]=enquiryCustomerEmailCt.text;
     enquiryMap["CUSTOMER_BACHELOR"] = isBachelor?"YES":"NO";
@@ -1186,7 +1186,7 @@ if(addedType=="Continue"){
       customerMap["NAME_SEARCH"] = enquiryCustomerNameCt.text.toLowerCase();
       List<String> phoneNumbers = customerPhoneControllers
           .map((controller) => controller.text.trim()).toList();
-      customerMap["CUSTOMER_PHONE"]=phoneNumbers.first;
+      customerMap["CUSTOMER_PHONE"]=phoneNumbers.first.toString();
       customerMap["CUSTOMER_PHONE_NUMBERS"]=phoneNumbers;
       customerMap["EMAIL_ID"] = enquiryCustomerEmailCt.text;
       customerMap["BACHELOR"] = isBachelor?"YES":"NO";
@@ -1398,7 +1398,7 @@ if(fromWhere == "NEW"){
       customerMap["NAME_SEARCH"] = enquiryCustomerNameCt.text.toLowerCase();
       List<String> phoneNumbers = customerPhoneControllers
           .map((controller) => controller.text.trim()).toList();
-      customerMap["CUSTOMER_PHONE"]=phoneNumbers.first;
+      customerMap["CUSTOMER_PHONE"]=phoneNumbers.first.toString();
       customerMap["CUSTOMER_PHONE_NUMBERS"]=phoneNumbers;
       customerMap['SEARCHABLE_FIELD']= [
         enquiryCustomerNameCt.text.toLowerCase(),
@@ -1564,7 +1564,7 @@ if(fromWhere == "NEW"){
     enquiryMap["CUSTOMER_NAME"]=enquiryCustomerNameCt.text;
     List<String> phoneNumbers = customerPhoneControllers
         .map((controller) => controller.text.trim()).toList();
-    enquiryMap["CUSTOMER_PHONE"]=phoneNumbers.first;
+    enquiryMap["CUSTOMER_PHONE"]=phoneNumbers.first.toString();
     enquiryMap["CUSTOMER_PHONE_NUMBERS"]=phoneNumbers;
     enquiryMap["EMAIL_ID"]=enquiryCustomerEmailCt.text;
     enquiryMap["CUSTOMER_BACHELOR"] = isBachelor?"YES":"NO";
@@ -1678,7 +1678,7 @@ if(fromWhere == "NEW"){
       customerMap["NAME_SEARCH"] = enquiryCustomerNameCt.text.toLowerCase();
       List<String> phoneNumbers = customerPhoneControllers
           .map((controller) => controller.text.trim()).toList();
-      customerMap["CUSTOMER_PHONE"]=phoneNumbers.first;
+      customerMap["CUSTOMER_PHONE"]=phoneNumbers.first.toString();
       customerMap["CUSTOMER_PHONE_NUMBERS"]=phoneNumbers;
       customerMap["EMAIL_ID"] = enquiryCustomerEmailCt.text;
       customerMap["BACHELOR"] = isBachelor?"YES":"NO";
@@ -1869,7 +1869,7 @@ if(fromWhere == "NEW"){
     enquiryCustomerWhatsappCt.text = customerDetails.whatsappNumber;
     enquiryCustomerLocationCt.text = customerDetails.location;
     enquiryCustomerBuildingNameCt.text = customerDetails.buildingName;
-    enquiryCustomerBuildingNumberCt.text = customerDetails.roomNumber;
+    enquiryCustomerBuildingNumberCt.text = customerDetails.buildingNumber;
     enquiryCustomerBuildingIdCt.text = customerDetails.buildingId;
     enquiryCustomerBuildingSectionCt.text = customerDetails.section??"";
     enquiryCustomerStreetCt.text = customerDetails.streetName;
@@ -1926,6 +1926,7 @@ if(fromWhere == "NEW"){
       enquiryCustomerFOCBottleCt.text = customerDetails.focBottlesCount.toString();
 
     }
+    fetchBottlePriceCalculation(customerDetails.requiredBottles.toString());
     notifyListeners();
   }
 

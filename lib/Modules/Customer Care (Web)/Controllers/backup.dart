@@ -1570,7 +1570,7 @@ class CustomerCareWebProvider with ChangeNotifier {
           location: data['LOCATION'] ?? '',
           streetName: data['STREET_NAME'] ?? '',
           mainRoad: data['MAIN_ROAD'] ?? '',
-          mobileNumber: data['PHONE'] ?? '',
+          mobileNumbers: data['PHONE'] ?? '',
           whatsappNumber: data['WHATSAPP_NUMBER'] ?? '',
           buildingName: data['BUILDING_NAME'] ?? '',
           buildingNumber: data['BUILDING_NUMBER'] ?? '',
@@ -1592,7 +1592,8 @@ class CustomerCareWebProvider with ChangeNotifier {
           buildingLocation: data['BUILDING_LOCATION'] ?? '',
           customerType: data['CUSTOMER_TYPE'] ?? '',
           status: data['STATUS'] ?? '',
-          serviceDay:data['DELIVERY_DAY']??''
+          serviceDay:data['DELIVERY_DAY']??'',
+          mobilenumber:data['CUSTOMER_PHONE']??''
         );
       }).toList();
 

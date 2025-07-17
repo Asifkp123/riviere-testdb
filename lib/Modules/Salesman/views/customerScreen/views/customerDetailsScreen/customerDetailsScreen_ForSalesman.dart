@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
@@ -86,7 +87,7 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
       body: SingleChildScrollView(
         child: Column(
           children: [
-            Consumer<MainProvider>(builder: (context, value, child) {
+            Consumer<MainProvider>(builder: (context565, value, _) {
               return AnimatedContainer(
                 duration: const Duration(milliseconds: 300),
                 padding:
@@ -622,11 +623,59 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                           fontSize: font14,
                         ),
                         const Spacer(),
+                        // Switch(
+                        //   value: serviceProvider.isDNDEnabled,
+                        //   onChanged: (val) {
+                        //     print(customerData.customerId+"iddd");
+                        //     serviceProvider.toggleDND(val,customerData.customerId);
+                        //   },
+                        //   activeColor: Colors.red,
+                        // ),
+
                         Switch(
                           value: serviceProvider.isDNDEnabled,
-                          onChanged: (val) {
-                            print(customerData.customerId+"iddd");
-                            serviceProvider.toggleDND(val,customerData.customerId);
+                          onChanged: (val) async {
+                            // If the switch is about to turn ON the DND flag
+                            if (val) {
+                              final confirmed = await showDialog<bool>(
+                                context: context,
+                                barrierDismissible: false,
+                                builder: (_) => AlertDialog(
+                                  title:  Text('Enable DND?',style:GoogleFonts.poppins(
+                                      textStyle: TextStyle(
+                                          fontSize: font14,
+                                          fontWeight: wt500,
+                                          color: Colors.black)),),
+                                  content: Text(
+                                      'Are you sure you want to enable DND?',style:GoogleFonts.poppins(
+                                      textStyle: TextStyle(
+                                          fontSize: font14,
+                                          fontWeight: wt400,
+                                          color: Colors.black)),),
+                                  actions: [
+                                    TextButton(
+                                      onPressed: () => Navigator.pop(_, false),
+                                      child:  Text('Cancel',style:GoogleFonts.poppins(
+                                          textStyle: TextStyle(
+                                              fontSize: font15,
+                                              fontWeight: wt400,
+                                              color: Colors.blue))),
+                                    ),
+                                    TextButton(
+                                      onPressed: () => Navigator.pop(_, true),
+                                      child:  Text('Confirm',style:GoogleFonts.poppins(
+                                          textStyle: TextStyle(
+                                              fontSize: font15,
+                                              fontWeight: wt400,
+                                              color: Colors.red))),
+                                    ),
+                                  ],
+                                ),
+                              );
+                              if (confirmed != true) return;
+                            }
+
+                            serviceProvider.toggleDND(val, customerData.customerId);
                           },
                           activeColor: Colors.red,
                         ),
@@ -634,6 +683,7 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                     ),
                   );
                 }),
+
             Consumer<ServiceAgreementProviderForSalesMan>(
                 builder: (context55,serviceProvider, child) {
               return InkWell(
@@ -665,12 +715,12 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                         fontSize: font14,
                       ),
                       const Spacer(),
-                      IconButton(
-                        onPressed: () {},
-                        icon: const Icon(
+                      const Padding(
+                        padding: EdgeInsets.all(8.0),
+                        child: Icon(
                           Icons.navigate_next_outlined,
                         ),
-                      ),
+                      )
                     ],
                   ),
                 ),
@@ -708,26 +758,12 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                           fontSize: font14,
                         ),
                         const Spacer(),
-                        IconButton(
-                          onPressed: () {
-
-                            DateTime day = DateTime.now();
-                            DateTime firstDate = DateTime(day.year, day.month, day.day);
-                            DateTime endDate = DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
-                            customerPro.fetchPhoneOrdersForCustomer(customerData!.customerId,firstDate,endDate);
-                            customerPro.defaultPhoneOrderDate(day);
-                            // customerPro.fetchPhoneOrdersForCustomer("CT1745991290047",firstDate,endDate);
-                            callNext(PhoneOrderScreenForSalesman(customerId:customerData!.customerId,), context);
-                            // Navigator.push(
-                            //   context,
-                            //   MaterialPageRoute(
-                            //       builder: (context) => PhoneOrderScreenCustomer()),
-                            // );
-                          },
-                          icon: const Icon(
+                        const Padding(
+                          padding: EdgeInsets.all(8.0),
+                          child: Icon(
                             Icons.navigate_next_outlined,
                           ),
-                        ),
+                        )
                       ],
                     ),
                   ),
@@ -758,12 +794,12 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                       fontSize: font14,
                     ),
                     const Spacer(),
-                    IconButton(
-                      onPressed: () => showServiceRequestForSMDialog(context,customerData!.customerId,customerData!.customerName,customerData!.customerPhone,customerData!.designation,customerData!.route,addedByName),
-                      icon: const Icon(
+                    const Padding(
+                      padding: EdgeInsets.all(8.0),
+                      child: Icon(
                         Icons.navigate_next_outlined,
                       ),
-                    ),
+                    )
                   ],
                 ),
               ),
@@ -813,14 +849,12 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                         fontSize: font14,
                       ),
                       const Spacer(),
-                      IconButton(
-                        onPressed: () {
-                          showShiftLocationDialog(context);
-                        },
-                        icon: const Icon(
+                      const Padding(
+                        padding: EdgeInsets.all(8.0),
+                        child: Icon(
                           Icons.navigate_next_outlined,
                         ),
-                      ),
+                      )
                     ],
                   ),
                 ),
@@ -857,14 +891,12 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                           fontSize: font14,
                         ),
                         const Spacer(),
-                        IconButton(
-                          onPressed: () {
-                            // showShiftLocationDialog(context);
-                          },
-                          icon: Icon(
+                        const Padding(
+                          padding: EdgeInsets.all(8.0),
+                          child: Icon(
                             Icons.navigate_next_outlined,
                           ),
-                        ),
+                        )
                       ],
                     ),
                   ),
@@ -899,14 +931,12 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                       fontSize: font14,
                     ),
                     const Spacer(),
-                    IconButton(
-                      onPressed: () {
-                        showRegisterComplaintDialog(context);
-                      },
-                      icon: Icon(
+                    const Padding(
+                      padding: EdgeInsets.all(8.0),
+                      child: Icon(
                         Icons.navigate_next_outlined,
                       ),
-                    ),
+                    )
                   ],
                 ),
               ),
