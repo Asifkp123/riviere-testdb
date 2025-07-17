@@ -6859,7 +6859,7 @@ class AdminProvider with ChangeNotifier {
         'BACHELOR': isBachelor ? "YES" : "NO",
         'EXISTING_CUSTOMER': isExistingCustomer ? "YES" : "NO",
         'SAME_AS_MOBILE': whatsappNumber == mobileNumber,
-        'WHATSAPP_NUMBER': whatsappNumber,
+        'WHATSAPP_NUMBER': [whatsappNumber],
         'REGION': _selectedRegionForAddRoute,
         'REGION_ID': _getRegionId(_selectedRegionForAddCustomer),
         'ROUTE': _selectedRoute,

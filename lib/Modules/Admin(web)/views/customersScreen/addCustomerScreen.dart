@@ -882,7 +882,13 @@ class _AddCustomerScreenState extends State<AddCustomerScreen> {
     try {
       final mainProvider = Provider.of<MainProvider>(context, listen: false);
       final databaseProvider = Provider.of<AdminProvider>(context, listen: false);
-
+      if (mainProvider.isSameAsMobile) {
+        databaseProvider.whatsappNumberControllerForAddCustomer.text =
+            databaseProvider.mobileNumberControllerForAddCustomer.text;
+        print("dffdddf: ${databaseProvider.whatsappNumberControllerForAddCustomer.text}");
+      } else {
+        print("dddddd: ${databaseProvider.whatsappNumberControllerForAddCustomer.text}");
+      }
       // Validate form
       final validationResult = CustomerValidator.validateCustomerForm(
         customerType: databaseProvider.selectedCustomerType,
