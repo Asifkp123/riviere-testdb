@@ -598,7 +598,7 @@ class RouteListManager extends StatelessWidget {
                                     provider.fetchDailyFinalProductsDetailsStoreManager(routeNumber: item.routeNumber??'');
                                     value2.showDailyClosingPageSecond(regionId: regionId,route: item.routeNumber ?? "");
                                   } else {
-                                    value2.showRouteBottleStoreWebScreen(routeNumber: item.routeNumber ?? "");
+                                    value2.showRouteBottleStoreWebScreen(executive: false,routeNumber: item.routeNumber ?? "",);
                                   }
                                 },
                                 child: Container(
@@ -1145,18 +1145,20 @@ class ExecutiveListManager extends StatelessWidget {
                             child: InkWell(
                               onTap: () async{
                                 final provider = Provider.of<DashboardScreenProviderForStoreManager>(context, listen: false);
+                                final store = Provider.of<DbProviderForStoreOperator>(context, listen: false);
                                 // print("Selected Executive ID: ${item.transferToExecutiveId}");
-                                // value3.getStoreManagerApprovalPendingExecutive();
+                                value3.fetchDamageDataExe( item.transferToExecutiveId ?? "");
                                 value3.setSelectedExecutiveName(item);
                                 final String executiveName = item.executiveName ?? "";
                                 await value3.fetchExecutiveStocks(item.executiveName??'');
                                 print("Selected Executive Name: $executiveName");
                                 if (status == "Closed") {
-                                  provider.fetchDailyFinalClosingCountsExecutive(executive: executiveName,routeNumber: '');
-                                  provider.fetchDailyFinalProductsDetailsExecutive(executive: executiveName,);
+                                  provider.fetchDailyFinalClosingCountsExecutive(executive: item.transferToExecutiveId ?? "",routeNumber: '');
+                                  provider.fetchDailyFinalProductsDetailsExecutive(executive: item.transferToExecutiveId ?? "",);
                                   value2.showDailyClosingPageSecond(executiveName:executiveName ,regionId: regionId,executive: true);
                                 } else {
-                                  value2.showRouteBottleStoreWebScreen(executive: true,executiveName: executiveName);
+                                  store.getExcessShortageDataExe(item.transferToExecutiveId ?? "");
+                                  value2.showRouteBottleStoreWebScreen(executive: true,executiveName: executiveName,exeId:item.transferToExecutiveId ?? "", );
                                 }
                               },
                               child: Container(

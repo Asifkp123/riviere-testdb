@@ -28,6 +28,7 @@ class LoadedClassStoreManager {
 
 class UnloadedClassStoreManager {
   String productId;
+  TextEditingController? additionalController;
   String productName;
   TextEditingController controller;
   String productCategory;
@@ -38,6 +39,7 @@ class UnloadedClassStoreManager {
 
   UnloadedClassStoreManager({
     this.productId = '',
+    this.additionalController,
     this.productName = '',
     this.productCategory = '',
     this.subCategoryName = '',

@@ -448,6 +448,23 @@ class AdminProvider with ChangeNotifier {
         .doc(id)
         .set(addRegion, SetOptions(merge: true))
         .then((value) async {
+
+      String filledBottleId = "";
+      String emptyBottleId = "";
+      final QuerySnapshot<Map<String, dynamic>> productsSnapshot =
+      await db.collection("PRODUCTS").get();
+
+      for (var doc in productsSnapshot.docs) {
+        final productMap = doc.data();
+        if (productMap["PRODUCT_NAME"] == "Filled Five Gallon Bottle") {
+          filledBottleId = productMap["PRODUCT_ID"];
+        }
+        if (productMap["PRODUCT_NAME"] == "Empty Five Gallon Bottle") {
+          emptyBottleId = productMap["PRODUCT_ID"];
+        }
+      }
+
+
       Map<String, dynamic> stockData = {
         "TYPE": "WAREHOUSE",
         "REGION_NAME": regionName,
@@ -456,6 +473,9 @@ class AdminProvider with ChangeNotifier {
         "TYPE_ID": id,
         "FILLED_FIVE_GALLON_BOTTLE_STOCK": 0,
         "EMPTY_FIVE_GALLON_BOTTLE_STOCK": 0,
+        "FILLED_FIVE_GALLON_BOTTLE_ID": filledBottleId,
+        "EMPTY_FIVE_GALLON_BOTTLE_ID": emptyBottleId,
+        "TOTAL_FILLED_STOCK": 0,
       };
 
       print("Stock data being saved: $stockData");
@@ -483,6 +503,7 @@ class AdminProvider with ChangeNotifier {
             "PRODUCT_CATEGORY_NAME": productMap["PRODUCT_CATEGORY_NAME"],
             "STOCK": 0,
             "MINIMUM_STOCK": 0,
+            "TOTAL_STOCK": 0,
           }, SetOptions(merge: true));
         }
       }
@@ -1915,7 +1936,20 @@ class AdminProvider with ChangeNotifier {
       if (_selectedJobRole == "Salesman") {
         staffDetails["SECTION"] = selectedSection;
       }
+      String filledBottleId = "";
+      String emptyBottleId = "";
+      final QuerySnapshot<Map<String, dynamic>> productsSnapshot =
+      await db.collection("PRODUCTS").get();
 
+      for (var doc in productsSnapshot.docs) {
+        final productMap = doc.data();
+        if (productMap["PRODUCT_NAME"] == "Filled Five Gallon Bottle") {
+          filledBottleId = productMap["PRODUCT_ID"];
+        }
+        if (productMap["PRODUCT_NAME"] == "Empty Five Gallon Bottle") {
+          emptyBottleId = productMap["PRODUCT_ID"];
+        }
+      }
       Map<String, dynamic> stockData = {
         "TYPE": _selectedJobRole,
         "REGION_NAME": _selectedRegion,
@@ -1926,6 +1960,9 @@ class AdminProvider with ChangeNotifier {
         "TYPE_ID": staffId,
         "FILLED_FIVE_GALLON_BOTTLE_STOCK": 0,
         "EMPTY_FIVE_GALLON_BOTTLE_STOCK": 0,
+        "FILLED_FIVE_GALLON_BOTTLE_ID": filledBottleId,
+        "EMPTY_FIVE_GALLON_BOTTLE_ID": emptyBottleId,
+        "TOTAL_FILLED_STOCK": 0,
       };
 
       print(staffId + ' FKJERFMKERJF ');
@@ -1954,6 +1991,7 @@ class AdminProvider with ChangeNotifier {
             "PRODUCT_IMAGE_BASE64": productMap["PRODUCT_IMAGE_BASE64"],
             "STOCK": 0,
             "MINIMUM_STOCK": 0,
+            "TOTAL_STOCK": 0,
           }, SetOptions(merge: true));
         }
       }
@@ -4144,10 +4182,13 @@ class AdminProvider with ChangeNotifier {
           "PRODUCT_ID": productId,
           "PRODUCT_CATEGORY_ID": selectedCategoryId,
           "PRODUCT_CATEGORY_NAME": _selectedCategoryForProducts,
+          "PRODUCT_IMAGE": productImageUrl,
+          "PRODUCT_IMAGE_BASE64": base64CompressedProductImage,
           "STOCK": 0,
+          "MINIMUM_STOCK": 0,
+          "TOTAL_STOCK": 0,
           "LAST_UPDATE": DateTime.now(),
         };
-
         // Batch update stock documents
         final batch = db.batch();
         for (String stockDocId in stockDocIds) {
@@ -4162,7 +4203,6 @@ class AdminProvider with ChangeNotifier {
         }
         await batch.commit();
       } else {
-        // Save to SUBCATEGORY_PRODUCTS collection
         await db
             .collection("SUBCATEGORY_PRODUCTS")
             .doc(productId)
@@ -6266,6 +6306,7 @@ class AdminProvider with ChangeNotifier {
   }
 
   Future<void> addRoute(String addedBy) async {
+    String routeNumber = addNewRouteController.text.trim();
     String routeId = 'Route${DateTime
         .now()
         .millisecondsSinceEpoch
@@ -6283,7 +6324,7 @@ class AdminProvider with ChangeNotifier {
     }
     Map<String, dynamic> RouteData = {
       "ROUTE_ID": routeId,
-      "ROUTE_NO": addNewRouteController.text.trim(),
+      "ROUTE_NO": routeNumber,
       "REGION_NAME": _selectedRegionForAddRoute,
       "REGION_ID": regionId,
       "ROUTE_DESCRIPTION": addNewRouteDescriptionController.text.trim(),
@@ -6292,17 +6333,36 @@ class AdminProvider with ChangeNotifier {
       //"Region_Name": _selectedRegionForAddCustomer,
     };
 
+
+    String filledBottleId = "";
+    String emptyBottleId = "";
+    final QuerySnapshot<Map<String, dynamic>> productsSnapshot =
+    await db.collection("PRODUCTS").get();
+
+    for (var doc in productsSnapshot.docs) {
+      final productMap = doc.data();
+      if (productMap["PRODUCT_NAME"] == "Filled Five Gallon Bottle") {
+        filledBottleId = productMap["PRODUCT_ID"];
+      }
+      if (productMap["PRODUCT_NAME"] == "Empty Five Gallon Bottle") {
+        emptyBottleId = productMap["PRODUCT_ID"];
+      }
+    }
+
     Map<String, dynamic> stockData = {
       "TYPE": "Route",
       "REGION_NAME": _selectedRegionForAddRoute,
       "REGION_ID": regionId,
-      "TYPE_NAME": addNewRouteController.text.trim(),
+      "TYPE_NAME": routeNumber,
       "TYPE_ID": routeId,
       "FILLED_FIVE_GALLON_BOTTLE_STOCK": 0,
       "EMPTY_FIVE_GALLON_BOTTLE_STOCK": 0,
+      "FILLED_FIVE_GALLON_BOTTLE_ID": filledBottleId,
+      "EMPTY_FIVE_GALLON_BOTTLE_ID": emptyBottleId,
+      "TOTAL_FILLED_STOCK": 0,
     };
 
-    db.collection("STOCKS").doc(routeId).set(stockData);
+   await db.collection("STOCKS").doc(routeId).set(stockData);
     try {
       final QuerySnapshot<Map<String, dynamic>> snapshot =
       await db.collection("PRODUCTS").get();
@@ -6324,14 +6384,16 @@ class AdminProvider with ChangeNotifier {
             "PRODUCT_IMAGE": productMap["PRODUCT_IMAGE"],
             "STOCK": 0,
             "MINIMUM_STOCK": 0,
+            "TOTAL_STOCK": 0,
           }, SetOptions(merge: true));
         }
       }
     } catch (e) {
       print("Error adding products to stock: $e");
     }
-    db.collection("ROUTES").doc(routeId).set(RouteData);
+    await db.collection("ROUTES").doc(routeId).set(RouteData);
     getRouteDetails();
+    clearRouteControllers();
     notifyListeners();
   }
 
@@ -6559,6 +6621,7 @@ class AdminProvider with ChangeNotifier {
           final data = doc.data() as Map<String, dynamic>;
 
           _customersList.add(CustomerDetails(
+              slNO:0,
               customerId: doc.id,
               customerName: data['CUSTOMER_NAME']?.toString() ?? '',
               region: data['REGION']?.toString() ?? '',
@@ -6568,13 +6631,18 @@ class AdminProvider with ChangeNotifier {
               mainRoad: data['MAIN_ROAD']?.toString() ?? '',
 
               // Handle list or single number
-              mobileNumber: (data['CUSTOMER_PHONE'] is List)
-                  ? (data['CUSTOMER_PHONE'] as List).join(', ')
-                  : data['CUSTOMER_PHONE']?.toString() ?? '',
+              mobileNumbers: (data['CUSTOMER_PHONE_NUMBERS'] is List)
+                  ? List<String>.from(data['CUSTOMER_PHONE_NUMBERS'])
+                  : (data['CUSTOMER_PHONE_NUMBERS'] != null)
+                  ? [data['CUSTOMER_PHONE_NUMBERS'].toString()]
+                  : [],
 
               whatsappNumber: (data['WHATSAPP_NUMBER'] is List)
-                  ? data['WHATSAPP_NUMBER']
-                  : [data['WHATSAPP_NUMBER']?.toString()],
+                  ? List<String>.from(data['WHATSAPP_NUMBER'])
+                  : (data['WHATSAPP_NUMBER'] != null)
+                  ? [data['WHATSAPP_NUMBER'].toString()]
+                  : [],
+
 
               buildingName: data['BUILDING_NAME']?.toString() ?? '',
               buildingNumber: data['BUILDING_NUMBER']?.toString() ?? '',
@@ -6609,7 +6677,9 @@ class AdminProvider with ChangeNotifier {
               customerType: data['CUSTOMER_CATEGORY']?.toString() ?? '',
               status: data['CUSTOMER_STATUS']?.toString() ?? 'ACTIVE',
               addedAdminType: data['ADDED_ADMIN_TYPE']?.toString() ?? '',
-              serviceDay: data['DELIVERY_DAY']?.toString() ?? ''
+              serviceDay: data['DELIVERY_DAY']?.toString() ?? '',
+              mobilenumber: data['CUSTOMER_PHONE']?.toString() ?? '',
+
           ));
         }
 
@@ -6868,6 +6938,8 @@ class AdminProvider with ChangeNotifier {
       if (index != -1) {
         final oldCustomer = _customersList[index];
         _customersList[index] = CustomerDetails(
+            slNO:0,
+
             customerId: customerId,
             customerName: customerName,
             region: oldCustomer.region,
@@ -6875,7 +6947,7 @@ class AdminProvider with ChangeNotifier {
             location: oldCustomer.location,
             streetName: streetName,
             mainRoad: mainRoad,
-            mobileNumber: mobileNumber,
+            mobileNumbers: [mobileNumber],
             whatsappNumber: [whatsappNumber],
             buildingName: buildingName,
             buildingNumber: buildingNumber,
@@ -6897,7 +6969,8 @@ class AdminProvider with ChangeNotifier {
             customerType: oldCustomer.customerType,
             status: oldCustomer.status,
             addedAdminType: oldCustomer.addedAdminType,
-            serviceDay: oldCustomer.serviceDay
+            serviceDay: oldCustomer.serviceDay,
+            mobilenumber:mobileNumber
         );
       }
 
@@ -6917,9 +6990,10 @@ class AdminProvider with ChangeNotifier {
 
     query = query.toLowerCase();
     _filteredCustomers = _customersList.where((customer) {
-      return customer.customerName.toLowerCase().contains(query) ||
-          customer.customerId.toLowerCase().contains(query) ||
-          customer.mobileNumber.toLowerCase().contains(query);
+      final lowerQuery = query.toLowerCase();
+      return customer.customerName.toLowerCase().contains(lowerQuery) ||
+          customer.customerId.toLowerCase().contains(lowerQuery) ||
+          customer.mobileNumbers.any((number) => number.toLowerCase().contains(lowerQuery));
     }).toList();
     print(filteredCustomers.length.toString() + "lengthhhhh");
     notifyListeners();
@@ -8054,6 +8128,9 @@ class AdminProvider with ChangeNotifier {
   TextEditingController serviceDayController = TextEditingController();
   TextEditingController remarkController = TextEditingController();
 
+
+
+
   ///                    ///
 
   List<AdminViewRoutesModel> filteradminViewRoutesList = [];
@@ -8438,10 +8515,29 @@ class AdminProvider with ChangeNotifier {
         .where('STAFF_REGION_ID', isEqualTo: regionId)
         .where('STAFF_JOB_ROLE', isEqualTo: role)
         .get();
+    return staffSnapshot.docs.map((doc) {
+      final data = doc.data() as Map<String, dynamic>;
+      Uint8List? imageBytes;
+      final base64String = data['STAFF_IMAGE_BASE64'];
+      if (base64String != null && base64String.isNotEmpty) {
+        imageBytes = base64Decode(base64String);
+      }
+      return {
+        'id': doc.id,
+        'name': data['STAFF_NAME'] ?? '',
+        'phone': data['STAFF_PHONE_NUMBER'] ?? '',
+        'whatsapp': data['STAFF_WHATSAPP_NUMBER'] ?? '',
+        'routes': List<String>.from(data['STAFF_ROUTE'] ?? []),
+        'empid': data['STAFF_EMPLOYEE_ID'] ?? '',
+        'image': data['STAFF_IMAGE'] ?? '',
+        'imageBytes': base64String != null && base64String.isNotEmpty
+            ? base64Decode(base64String)
+            : null,
 
-    return staffSnapshot.docs
-        .map((doc) => (doc.data() as Map<String, dynamic>)['STAFF_NAME'])
-        .toList();
+      };
+    }).toList();
+
+
   }
 
   void filterWithRouteNo(String routeNo) {
@@ -9424,5 +9520,7 @@ class AdminProvider with ChangeNotifier {
 
     }
   }
+
+
 
 }

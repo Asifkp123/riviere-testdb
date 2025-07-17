@@ -37,10 +37,15 @@ Widget VacationExecutive(BuildContext context,String addedid,String addedName,St
 
               return   InkWell(
                 onTap: () {
+                  final todayMidnight = DateTime(
+                    DateTime.now().year,
+                    DateTime.now().month,
+                    DateTime.now().day,
+                  );
                   admin.getSalesExecutiveEnquiry(
                     item.staffId,
-                    'SAVED',item.staffRegion,
-                    filterByDate: true, filterDate: DateTime.now(),
+                    'SAVED',item.staffRegionId,
+                    filterByDate: true, filterDate: todayMidnight,
                   );
                   admin.getPhoneOrdersCount(addedid);
                   callNext(SalesExecutiveForVacation(

@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Modules/Salesman/controllers/ServiceRequestControllers.dart';
 import 'package:riviere/Modules/Salesman/views/homeScreen/views/phoneOrderScreen/phoneOrderScreen.dart';
 import 'package:riviere/Modules/Salesman/views/serviceAgreementScreen/views/Service%20Agreement%20For%20PhoneOrder.dart';
 import '../../../../../../Constants/fontSize.dart';
@@ -159,29 +161,34 @@ class PickUpScreen extends StatelessWidget {
                     ),
                   ),
                   sizedBoxWT8,
-                  InkWell(
-                    onTap: () {
-                      Navigator.of(context).pop();
-                      // pickupSuccessAlertDialog(context,addedById,addedByName,addedByPhone);
-                      callNextReplacement(ServiceAgreementForPhoneOrder(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,requestId:requestId,from:"pickup",
-                      request: request,), context);
-                    },
-                    child: Container(
-                      width: width / 2.55,
-                      padding: const EdgeInsets.symmetric(vertical: 10),
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(50),
-                        color: blue2C3F,
-                      ),
-                      child: Center(
-                        child: Text_Widget(
-                          text: 'Continue',
-                          fontSize: font14,
-                          color: whiteFFFF,
-                          fontweight: wt600,
+                    Consumer<Servicerequestcontrollers>(
+                    builder: (context,val,child) {
+                      return InkWell(
+                        onTap: () {
+                          Navigator.of(context).pop();
+                          // pickupSuccessAlertDialog(context,addedById,addedByName,addedByPhone);
+
+                          callNextReplacement(ServiceAgreementForPhoneOrder(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,requestId:requestId,from:"pickup",
+                          request: request,), context);
+                        },
+                        child: Container(
+                          width: width / 2.55,
+                          padding: const EdgeInsets.symmetric(vertical: 10),
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(50),
+                            color: blue2C3F,
+                          ),
+                          child: Center(
+                            child: Text_Widget(
+                              text: 'Continue',
+                              fontSize: font14,
+                              color: whiteFFFF,
+                              fontweight: wt600,
+                            ),
+                          ),
                         ),
-                      ),
-                    ),
+                      );
+                    }
                   ),
                 ],
               ),

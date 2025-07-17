@@ -1658,6 +1658,7 @@ bool isLoadingDailySettlement=false;
         'SALES_BY_CARD_COUNT': salesByCardCount,
         'TOTAL_SALES_AMOUNT': totalSalesAmount,
         'CREATED_AT': now,
+        'STATUS': 'Closed',
       };
       await db.collection('CASHIER_SETTLEMENT').doc(millisEpoch).set(baseData);
 
@@ -1989,7 +1990,8 @@ bool isLoadingDailySettlement=false;
 
     // ✅ Check if a tab already exists for this itemId + category
     final existingIndex = cashierSearchedTabList.indexWhere(
-          (tab) => tab.queryId == key
+          (tab) =>tab.queryItemId == itemId
+          // tab.queryId == key
               // && tab.queryItemId == itemId,
           // (tab) => tab.queryId == key,
     );
@@ -2016,8 +2018,9 @@ bool isLoadingDailySettlement=false;
           addedDate: existingTab.addedDate,
           staffNameList: updatedStaffList,
         );
-        notifyListeners();
+
       }
+      notifyListeners();
       // ✅ No need to add new tab
       return;
     }

@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/showDialogs/addNewCustomer.dart';
 
 import '../../../Models/productModel.dart';
+import '../../Sales Executive/controller/salesExecutiveProvider.dart';
 
 // Widget accessoryProductListWidget(List<ExistingProductModel> existingAccessoriesList, CustomerFormData customerFormData){
 //   return Column(
@@ -58,41 +60,68 @@ Widget accessoryProductListWidget(
     List<ExistingProductModel> existingAccessoriesList,
     CustomerFormData customerFormData,
     ) {
+  print("Rendering accessoryProductListWidget with ${existingAccessoriesList.length} items");
+  print("Accessories: ${existingAccessoriesList.map((p) => '${p.productName}: Sale=${p.productSaleQuantity.text}, Facility=${p.productFacilityQuantity.text}, SalesCount=${p.salesCount}, Plans=${p.plans}, IsSelected=${p.isSelected}').toList()}");
+
   customerFormData.initializeAccessoryFocusNodes(existingAccessoriesList.length);
-  return Column(
-    children: List.generate(existingAccessoriesList.length, (index) {
-      final item = existingAccessoriesList[index];
 
-      final saleFocus = customerFormData.accessorySaleFocusNodes[index];
-      final facilityFocus = customerFormData.accessoryFacilityFocusNodes[index];
-      final nextSaleFocus = index < existingAccessoriesList.length - 1
-          ? customerFormData.accessorySaleFocusNodes[index + 1]
-          : customerFormData.remarkFocus;
+  return Consumer<SalesExecutiveProvider>(
+    builder: (context, salesProvider, child) {
+      print("Consumer rebuilding with ${salesProvider.existingAccessoriesList.length} items");
+      return Column(
+        children: List.generate(existingAccessoriesList.length, (index) {
+          final item = existingAccessoriesList[index];
 
-      return Row(
-        children: [
-          Expanded(
-            child: _buildFormField(
-              controller: item.productSaleQuantity,
-              label: "${item.productName} Sale",
-              hint: "Enter Count",
-              focusNode: saleFocus,
-              nextFocus: facilityFocus,
-            ),
-          ),
-          const SizedBox(width: 8),
-          Expanded(
-            child: _buildFormField(
-              controller: item.productFacilityQuantity,
-              label: "${item.productName} Facility",
-              hint: "Enter Count",
-              focusNode: facilityFocus,
-              nextFocus: nextSaleFocus,
-            ),
-          ),
-        ],
+          final saleFocus = customerFormData.accessorySaleFocusNodes[index];
+          final facilityFocus = customerFormData.accessoryFacilityFocusNodes[index];
+          final nextSaleFocus = index < existingAccessoriesList.length - 1
+              ? customerFormData.accessorySaleFocusNodes[index + 1]
+              : customerFormData.remarkFocus;
+
+          return Row(
+            children: [
+              Expanded(
+                child: _buildFormField(
+                  controller: item.productSaleQuantity,
+                  label: "${item.productName} Sale",
+                  hint: "Enter Count",
+                  focusNode: saleFocus,
+                  nextFocus: facilityFocus,
+                  isNumeric: true,
+                  onChanged: (value) {
+                    final qty = int.tryParse(value) ?? 0;
+                    item.salesCount = qty + (int.tryParse(item.productFacilityQuantity.text) ?? 0);
+                    item.isSelected = item.salesCount > 0;
+                    item.plans = qty > 0 ? 'Sale' : (int.tryParse(item.productFacilityQuantity.text) ?? 0) > 0 ? 'Facility' : '';
+                    print("Updated ${item.productName}: Sale=$value, SalesCount=${item.salesCount}, Plans=${item.plans}, IsSelected=${item.isSelected}");
+                    salesProvider.notifyListeners();
+                  },
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: _buildFormField(
+                  controller: item.productFacilityQuantity,
+                  label: "${item.productName} Facility",
+                  hint: "Enter Count",
+                  focusNode: facilityFocus,
+                  nextFocus: nextSaleFocus,
+                  isNumeric: true,
+                  onChanged: (value) {
+                    final qty = int.tryParse(value) ?? 0;
+                    item.salesCount = (int.tryParse(item.productSaleQuantity.text) ?? 0) + qty;
+                    item.isSelected = item.salesCount > 0;
+                    item.plans = qty > 0 ? 'Facility' : (int.tryParse(item.productSaleQuantity.text) ?? 0) > 0 ? 'Sale' : '';
+                    print("Updated ${item.productName}: Facility=$value, SalesCount=${item.salesCount}, Plans=${item.plans}, IsSelected=${item.isSelected}");
+                    salesProvider.notifyListeners();
+                  },
+                ),
+              ),
+            ],
+          );
+        }),
       );
-    }),
+    },
   );
 }
 

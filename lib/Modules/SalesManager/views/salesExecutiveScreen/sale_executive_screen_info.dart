@@ -111,7 +111,7 @@ class _SaleExecutiveScreenInfoState extends State<SaleExecutiveScreenInfo> {
                       children: [
                         Container(
                           padding: const EdgeInsets.all(8),
-                          margin: EdgeInsets.only(bottom: 10),
+                          margin: const EdgeInsets.only(bottom: 10),
                           decoration: BoxDecoration(
                             color: whiteFFFF,
                             borderRadius: BorderRadius.circular(14),
@@ -257,115 +257,71 @@ class _SaleExecutiveScreenInfoState extends State<SaleExecutiveScreenInfo> {
                               Row(
                                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                 children: [
-                                  widget.staffRoutes.length > 1
-                                      ? Container(
-                                          padding: const EdgeInsets.only(
-                                              top: 1, left: 6, right: 6, bottom: 1),
-                                          decoration: const BoxDecoration(
-                                            borderRadius: BorderRadius.only(
-                                              topRight: Radius.circular(26),
-                                              bottomRight: Radius.circular(26),
-                                            ),
-                                            color: blueDBF3,
-                                          ),
-                                          child: Row(
-                                            children: [
-                                              const Text_Widget(
+                                  Expanded( // ⬅️ Add this to allow horizontal scroll inside
+                                    child: Container(
+                                      padding: const EdgeInsets.all(1),
+                                      decoration: const BoxDecoration(
+                                        borderRadius: BorderRadius.only(
+                                          topRight: Radius.circular(26),
+                                          bottomRight: Radius.circular(26),
+                                        ),
+                                        color: blueDBF3,
+                                      ),
+                                      child: SingleChildScrollView(
+                                        scrollDirection: Axis.horizontal,
+                                        child: Row(
+                                          children: [
+                                            const Padding(
+                                              padding: EdgeInsets.only(left: 6),
+                                              child: Text_Widget(
                                                 text: "In charge Route",
                                                 fontSize: 10,
                                                 fontweight: FontWeight.w400,
                                                 color: blue2C3F,
                                               ),
-                                              sizedBoxWT5,
-                                              SingleChildScrollView(
-                                                scrollDirection: Axis.horizontal,
-                                                child: Row(
-                                                  children: [
-                                                    ...widget.staffRoutes.split(",").map((route) {
-                                                      return Padding(
-                                                        padding: const EdgeInsets.only(
-                                                            left: 5),
-                                                        child: Container(
-                                                          padding: const EdgeInsets
-                                                              .symmetric(
-                                                              horizontal: 10,
-                                                              vertical: 4),
-                                                          decoration: BoxDecoration(
-                                                            color: whiteFFFF,
-                                                            borderRadius:
-                                                                BorderRadius.circular(
-                                                                    18),
-                                                          ),
-                                                          child: Center(
-                                                            child: Text_Widget(
-                                                              text: route,
-                                                              fontSize: 12,
-                                                              fontweight:
-                                                                  FontWeight.w400,
-                                                              color: Colors.black,
-                                                            ),
-                                                          ),
-                                                        ),
-                                                      );
-                                                    }),
-                                                  ],
-                                                ),
-                                              ),
-                                            ],
-                                          ),
-                                        )
-                                      : Container(
-                                          padding: const EdgeInsets.only(
-                                              top: 1, left: 6, right: 6, bottom: 1),
-                                          decoration: const BoxDecoration(
-                                            borderRadius: BorderRadius.only(
-                                              topRight: Radius.circular(26),
-                                              bottomRight: Radius.circular(26),
                                             ),
-                                            color: blueDBF3,
-                                          ),
-                                          child: Row(
-                                            children: [
-                                              const Text_Widget(
-                                                text: "In charge Route",
-                                                fontSize: 10,
-                                                fontweight: FontWeight.w400,
-                                                color: blue2C3F,
-                                              ),
-                                              sizedBoxWT5,
-                                              Container(
-                                                padding: const EdgeInsets.symmetric(
-                                                    horizontal: 10, vertical: 4),
-                                                decoration: BoxDecoration(
-                                                  color: whiteFFFF,
-                                                  borderRadius:
-                                                      BorderRadius.circular(18),
-                                                ),
-                                                child: Center(
-                                                  child: Text_Widget(
-                                                    text: widget.staffRoutes,
-                                                    fontSize: 12,
-                                                    fontweight: FontWeight.w400,
-                                                    color: Colors.black,
+                                            sizedBoxWT5,
+                                            ...widget.staffRoutes.split(",").map((route) {
+                                              return Padding(
+                                                padding: const EdgeInsets.only(left: 5),
+                                                child: Container(
+                                                  padding:
+                                                  const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                                                  decoration: BoxDecoration(
+                                                    color: whiteFFFF,
+                                                    borderRadius: BorderRadius.circular(18),
+                                                  ),
+                                                  child: Center(
+                                                    child: Text_Widget(
+                                                      text: route,
+                                                      fontSize: 12,
+                                                      fontweight: FontWeight.w400,
+                                                      color: Colors.black,
+                                                    ),
                                                   ),
                                                 ),
-                                              ),
-                                            ],
-                                          ),
+                                              );
+                                            }).toList(),
+                                          ],
                                         ),
+                                      ),
+                                    ),
+                                  ),
                                   sizedBoxWT5,
                                 ],
                               )
+
                             ],
                           ),
                         ),
                         sizedBoxHT10,
-                        value1.selectedCategory != "Sales"
-                            ?  Consumer< SalesManagerMainProvider>(
+                        // value1.selectedCategory != "Sales"
+                        //     ?
+                        Consumer< SalesManagerMainProvider>(
                             builder: (context,  managerPro, _) {
                                 return Container(
                                     padding:
-                                        EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+                                        const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
                                     decoration: BoxDecoration(
                                       color: whiteFFFF,
                                       borderRadius: BorderRadius.circular(12),
@@ -402,25 +358,36 @@ class _SaleExecutiveScreenInfoState extends State<SaleExecutiveScreenInfo> {
                                           managerPro.getSalesExecutiveEnquiry(
                                             widget.staffId,
                                             "SAVED",
-                                            widget.staffRegion,
+                                            widget.staffRegionId,
                                             filterByDate: true,
                                             filterDate: date,
                                           );
-                                        } else if (currentCategory == "Follow-Up") {
+                                        }
+                                        else if (currentCategory == "Follow-Up") {
                                           managerPro.getSalesExecutiveEnquiry(
                                             widget.staffId,
                                             "FOLLOW_UP",
-                                            widget.staffRegion,
+                                            widget.staffRegionId,
                                             filterByDate: true,
                                             filterDate: date,
                                           );
+                                        }
+                                        else{
+                                          managerPro.getSalesExecutiveEnquiry(
+                                            widget.staffId,
+                                            "SALE",
+                                            widget.staffRegionId,
+                                            filterByDate: true,
+                                            filterDate: date,
+                                          );
+
                                         }
                                       },
                                     )
                                   );
                               }
-                            )
-                            : SizedBox.shrink(),
+                            ),
+                            // : SizedBox.shrink(),
                         sizedBoxHT10,
                         Container(
                           padding: EdgeInsets.symmetric(horizontal: 10, vertical: 18),
@@ -504,15 +471,17 @@ class _SaleExecutiveScreenInfoState extends State<SaleExecutiveScreenInfo> {
                           ),
                         ),
                         sizedBoxHT12,
-                        CustomTabbarForSalesExecutiveEnquiries(
-                          onCategorySelected: (category) {
-                            value1.onCategorySelected(category);
-                          },
-
-                          EnquiriesCount:sale.enquiriesCount,
-                          followUpCount: sale.followUpCount,
-                          SalesCount: sale.salesCount,
-                         staffId: widget.staffId,staffRegion: widget.staffRegion,
+                        Consumer< SalesManagerMainProvider>(
+                            builder: (context45,  sale, _) {
+                            return CustomTabbarForSalesExecutiveEnquiries(
+                              onCategorySelected: (category) {
+                                value1.onCategorySelected(category);},
+                              EnquiriesCount:sale.enquiriesCount,
+                              followUpCount: sale.enquiriesCount,
+                              SalesCount: sale.enquiriesCount,
+                             staffId: widget.staffId,staffRegion: widget.staffRegionId,
+                            );
+                          }
                         ),
                         sizedBoxHT10,
                         Consumer<SalesManagerMainProvider>(
@@ -847,21 +816,14 @@ class _SaleExecutiveScreenInfoState extends State<SaleExecutiveScreenInfo> {
   Widget EnquiriesTabView() {
     return Consumer2<SalesExecutiveProvider, SalesManagerMainProvider>(
       builder: (context, exe, saleExe, child) {
-
-        final filteredEnquiries = saleExe.filtersalesExecutiveEnquiryList.where((enquiry) {
-          return enquiry.enquiryDate != null &&
-              DateFormat('dd-MM-yyyy').format(enquiry.enquiryDate!) ==
-                  DateFormat('dd-MM-yyyy').format(selectedDate);
-        }).toList();
-
         return
-          filteredEnquiries.isNotEmpty
+          saleExe.filtersalesExecutiveEnquiryList.isNotEmpty
             ? ListView.builder(
           shrinkWrap: true,
-          itemCount: filteredEnquiries.length,
+          itemCount:  saleExe.filtersalesExecutiveEnquiryList.length,
           physics: const NeverScrollableScrollPhysics(),
           itemBuilder: (context, index) {
-            final enquiry = filteredEnquiries[index];
+            final enquiry =  saleExe.filtersalesExecutiveEnquiryList[index];
             return Padding(
               padding: const EdgeInsets.only(bottom: 12),
               child: InkWell(
@@ -987,22 +949,14 @@ class _SaleExecutiveScreenInfoState extends State<SaleExecutiveScreenInfo> {
   Widget SalesTabView() {
     return Consumer2<SalesExecutiveProvider, SalesManagerMainProvider>(
       builder: (context, exe, saleExe, child) {
-        DateTime selectedDate = saleExe.selectedDateAsDateTime; // Convert String to DateTime
 
-        // Filter enquiries based on selectedDate
-        final filteredList = saleExe.filtersalesExecutiveEnquiryList.where((enquiry) {
-          return enquiry.enquiryDate != null &&
-              DateFormat('dd-MM-yyyy').format(enquiry.enquiryDate!) ==
-                  DateFormat('dd-MM-yyyy').format(selectedDate);
-        }).toList();
-
-        return filteredList.isNotEmpty
+        return saleExe.filtersalesExecutiveEnquiryList.isNotEmpty
             ? ListView.builder(
           shrinkWrap: true,
-          itemCount: filteredList.length,
+          itemCount:  saleExe.filtersalesExecutiveEnquiryList.length,
           physics: const NeverScrollableScrollPhysics(),
           itemBuilder: (context, index) {
-            final enquiry = filteredList[index];
+            final enquiry =  saleExe.filtersalesExecutiveEnquiryList[index];
             return Padding(
               padding: const EdgeInsets.only(bottom: 12),
               child: InkWell(
@@ -1061,17 +1015,8 @@ class _SaleExecutiveScreenInfoState extends State<SaleExecutiveScreenInfo> {
   Widget FollowUpTabView() {
     return Consumer2<SalesExecutiveProvider, SalesManagerMainProvider>(
       builder: (context, exe, saleExe, child) {
-        DateTime selectedDate = saleExe
-            .selectedDateAsDateTime; // Convert String to DateTime
 
-        // Filter enquiries based on selectedDate
-        final filteredList = saleExe.filtersalesExecutiveEnquiryList.where((enquiry) {
-          return enquiry.enquiryDate != null &&
-              DateFormat('dd-MM-yyyy').format(enquiry.enquiryDate!) ==
-                  DateFormat('dd-MM-yyyy').format(selectedDate);
-        }).toList();
-
-        return filteredList.isNotEmpty
+        return  saleExe.filtersalesExecutiveEnquiryList.isNotEmpty
             ? ListView.builder(
           shrinkWrap: true,
           itemCount: saleExe.filtersalesExecutiveEnquiryList.length,
@@ -1216,11 +1161,11 @@ class CalenderBox_Widget extends StatelessWidget {
         }
 
         // Load data for selected tab with date filter
-        salesManagerProvider.getSalesExecutiveEnquiry(
-            staffId,
-            status,staffregion,
-            filterByDate: true
-        );
+        // salesManagerProvider.getSalesExecutiveEnquiry(
+        //     staffId,
+        //     status,staffregion,
+        //     filterByDate: true
+        // );
       }
     }
 

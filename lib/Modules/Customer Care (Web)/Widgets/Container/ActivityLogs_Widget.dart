@@ -72,7 +72,8 @@ class ActivityLogs_Widget extends StatelessWidget {
                           ),
                           InkWell(
                             onTap: () {
-                              value.applyInitalActivityLogs("TICKET");
+                              // value.applyInitalActivityLogs("TICKET");
+                              value.applyInitalActivityLogsAll();
                               value.setSecondFilter(0);
 
                               callNext(const Activitylogsscreen(), context);
@@ -101,17 +102,21 @@ class ActivityLogs_Widget extends StatelessWidget {
                       itemCount: value.ThreeitemfilteractivityLogsList.length,
                       itemBuilder: (context, index) {
                         final log = value.ThreeitemfilteractivityLogsList[index];
+                        print(log.callType+"calltype manager");
                         switch (log.callType) {
                           case "PHONEORDER":
                             return _buildPhoneOrderCard(context, log, index, height, width);
                           case "TICKET":
-                            return _buildLogCard(context, log, "Complaint - Service", height, width);
+                            return _buildLogCard(context, log, "Ticket Raised", height, width);
                           case "SHIFT_LOCATION":
                             return _buildLogCard(context, log, "Shift - Location", height, width);
                           case "MARK VACATION":
                             return _buildLogCard(context, log, "Mark Vacation", height, width);
                           case "OTHERCALL":
                             return _buildLogCard(context, log, "Other Call", height, width);
+
+                            case "CALL_BACK":
+                            return _buildLogCard(context, log, "Call Back", height, width);
                           case "NEW CONNECTION":
                             return _buildLogCard(context, log, "New Connection", height, width);
                           case "SERVICE_REQUEST":
@@ -437,6 +442,8 @@ class ActivityLogs_Widget extends StatelessWidget {
   }
 
   Widget _buildLogCard(BuildContext context, ActivityModel log, String title, double height, double width) {
+    print(title+"dfffffff");
+    print(log.calledStatus+"dfffffff");
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 33),
       child: Container(
@@ -477,7 +484,9 @@ class ActivityLogs_Widget extends StatelessWidget {
         ),
         child: Center(
           child: Text_Widget(
-            text: log.customerStatus == "Resolved" ? "Resolved" : log.customerStatus,
+            text: title=="Shift - Location"?log.shiftedStatus:title=="Mark Vacation"?log.vacationStatus:
+            title=="Call Back"?log.calledStatus: title=="Ticket Raised"?log.complaintStatus:
+            log.customerStatus == "Resolved" ? "Resolved" : log.customerStatus,
             fontSize: font10,
             color: greenC759,
             fontweight: wt600,
@@ -491,7 +500,11 @@ class ActivityLogs_Widget extends StatelessWidget {
     mainAxisAlignment: MainAxisAlignment.spaceBetween,
     children: [
     Text_Widget(
-    text: log.complaintBrief,
+    text: title=="Shift - Location"?
+    log.shiftingLocation:title=="Mark Vacation"?
+    log.customerMessage:title=="Ticket Raised"?log.customerMessage:
+    title=="Call Back"?log.customerMessage
+        :log.complaintBrief,
     fontSize: font12,
     fontweight: wt400,
     color: black1111,

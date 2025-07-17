@@ -22,6 +22,12 @@ Widget allContent(BuildContext context, String selectedCity, List<AdminEnquiryMo
   final paginatedData = paginationProvider.getPaginatedEnquiries(enquiries); // Use provided enquiries
   print('Rendering allContent for city: $selectedCity, paginated enquiries: ${paginatedData.length}');
 
+  if (adminPro.isenquiryListLoading) {
+    return const Center(
+      child: CircularProgressIndicator(), // 👈 Loader shows here
+    );
+  }
+
   return Column(
     children: [
       Container(
@@ -31,12 +37,17 @@ Widget allContent(BuildContext context, String selectedCity, List<AdminEnquiryMo
           borderRadius: BorderRadius.circular(8),
           border: Border.all(color: whiteEBEB),
         ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: _buildHeaderItems(MediaQuery.of(context).size.width),
+        child: Consumer<AdminProvider>(
+          builder: (context,value,child) {
+            return Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: _buildHeaderItems(MediaQuery.of(context).size.width),
+            );
+          }
         ),
       ),
       sizedBoxHT10,
+
       paginatedData.isEmpty
           ? const Center(child: Text("No enquiries found for this region"))
           : ListView.builder(
@@ -49,6 +60,7 @@ Widget allContent(BuildContext context, String selectedCity, List<AdminEnquiryMo
             padding: const EdgeInsets.only(bottom: 10),
             child: InkWell(
               onTap: () {
+                print("dfhdkfjdfkgdkf");
                 provider.setSelectedEnquiry(enquiry);
                 provider.showEnquiryDetailScreen();
               },
@@ -120,7 +132,7 @@ Widget allContent(BuildContext context, String selectedCity, List<AdminEnquiryMo
                           sizedBoxHT10,
                           Row(
                             children: [
-                              Text('Enquiry By',
+                              Text('Enquiry -',
                                   style: GoogleFonts.poppins(
                                       textStyle: TextStyle(
                                           fontSize: 16,
@@ -142,7 +154,7 @@ Widget allContent(BuildContext context, String selectedCity, List<AdminEnquiryMo
                       children: [
                         Text(DateFormat('dd/MM/yyyy HH:mm:a').format(enquiry.enquiryDate),
                             style: GoogleFonts.poppins(
-                                textStyle: TextStyle(fontSize: 16, color: black1111))),
+                                textStyle: TextStyle(fontSize: 13, color: Colors.grey))),
                         sizedBoxHT5,
                         Row(
                           children: [

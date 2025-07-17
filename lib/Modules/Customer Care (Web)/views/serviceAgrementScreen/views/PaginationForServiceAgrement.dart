@@ -32,7 +32,7 @@ class PaginationForServiceAgreemenetTaskWidget extends StatelessWidget {
               ),
               const SizedBox(width: 20),
               Row(
-                children: buildPagination(currentPage, totalPages),
+                children: buildPagination(currentPage, totalPages, val),
               ),
               const SizedBox(width: 20),
               InkWell(
@@ -49,7 +49,7 @@ class PaginationForServiceAgreemenetTaskWidget extends StatelessWidget {
     );
   }
 
-  List<Widget> buildPagination(int currentPage, int totalPages) {
+  List<Widget> buildPagination(int currentPage, int totalPages, ServiceAgreementProvider servicePro) {
     List<Widget> widgets = [];
 
     int visiblePages = 5;
@@ -73,34 +73,41 @@ class PaginationForServiceAgreemenetTaskWidget extends StatelessWidget {
     }
 
     if (startPage > 1) {
-      widgets.add(_pageNumber(1, currentPage));
+      widgets.add(_pageNumber(1, currentPage,servicePro));
       if (startPage > 2) {
         widgets.add(_dots());
       }
     }
 
     for (int i = startPage; i <= endPage; i++) {
-      widgets.add(_pageNumber(i, currentPage));
+      widgets.add(_pageNumber(i, currentPage,servicePro));
     }
 
     if (endPage < totalPages) {
       if (endPage < totalPages - 1) {
         widgets.add(_dots());
       }
-      widgets.add(_pageNumber(totalPages, currentPage));
+      widgets.add(_pageNumber(totalPages, currentPage, servicePro));
     }
 
     return widgets;
   }
 
-  Widget _pageNumber(int page, int currentPage) {
+  Widget _pageNumber(int page, int currentPage, ServiceAgreementProvider servicePro) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 4.0),
-      child: Text(
-        page.toString(),
-        style: TextStyle(
-          fontWeight: page == currentPage ? FontWeight.bold : FontWeight.normal,
-          color: page == currentPage ? const Color(0xffEE2724) : Colors.black,
+      child: InkWell(
+        onTap: (){
+          if ((currentPage - 4) <= page && page <= (currentPage + 4)) {
+            servicePro.fetchActivityAtPage(page, callType);
+          }
+        },
+        child: Text(
+          page.toString(),
+          style: TextStyle(
+            fontWeight: page == currentPage ? FontWeight.bold : FontWeight.normal,
+            color: page == currentPage ? const Color(0xffEE2724) : Colors.black,
+          ),
         ),
       ),
     );

@@ -371,7 +371,7 @@ class InventoryScreen extends StatelessWidget {
     'Particular',
     'Loaded',
     'Unloaded',
-    // 'Balance',
+    'Sale',
   ];
 
 
@@ -442,7 +442,8 @@ print("selected product id  : ${selectProduct!.productId}");
 
 
         }
-      } else {
+      }
+      else {
 
         if(selectProduct!.productName=="Filled Five Gallon Bottle"){
           unloadedProduct = transfer.fiveGallonBottle!;
@@ -478,9 +479,13 @@ print("selected product id  : ${selectProduct!.productId}");
       }
 
       String addedType = "";
-      if (transfer.addedByType == "Driver") {
+      if (transfer.transferTo == "Route"||transfer.addedByType=='Driver') {
         addedType = "Route ${transfer.routeNumber!}";
-      } else {
+      }
+      // else  if (transfer.transferTo == "Sales Executive") {
+      //   addedType = transfer.transferToExecutiveId!;
+      // }
+      else {
         addedType = transfer.addedByType!;
       }
 print("loaded product : $loadedProduct");
@@ -493,6 +498,7 @@ print("unloadedProduct product : $unloadedProduct");
         DataCell(Text(addedType)),
         DataCell(Text(loadedProduct.toString())),
         DataCell(Text(unloadedProduct.toString())),
+        DataCell(Text(0.toString())),
       ]);
     }).toList();
   }
@@ -656,7 +662,7 @@ print("unloadedProduct product : $unloadedProduct");
                                     DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
                                     DateTime endDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59, 999);
                                     salesExPro.setStockTransferFromDate(selectedDate);
-                                    salesExPro.fetchStockTransferReport(regionId,userId,firstDate,endDate);
+                                    // salesExPro.fetchStockTransferReport(regionId,userId,firstDate,endDate);
                                   },
                                 );
                               },
@@ -704,7 +710,7 @@ print("unloadedProduct product : $unloadedProduct");
                                         salesExPro.setSelectedFilter('All');
                                         DateTime endDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59, 999);
                                         salesExPro.setStockTransferToDate(selectedDate);
-                                        salesExPro.fetchStockTransferReport(regionId,userId,salesExPro.stockTransferFromDateTime,endDate);
+                                        // salesExPro.fetchStockTransferReport(regionId,userId,salesExPro.stockTransferFromDateTime,endDate);
                                       }else{
                                         showSnackbar(context,"Please select a To Date that is after the From Date");
                                       }
@@ -878,7 +884,7 @@ print("unloadedProduct product : $unloadedProduct");
                                           child: Scrollbar(
                                             child: ListView.builder(
                                               itemCount: salesExPro.salesExecutiveRouteList.length,
-                                              itemBuilder: (context, index) {
+                                              itemBuilder: (context55, index) {
                                                 final routeNumber = salesExPro.salesExecutiveRouteList[index];
                                                 return ListTile(
                                                   title: Text(routeNumber,style:  TextStyle(
@@ -951,7 +957,7 @@ print("unloadedProduct product : $unloadedProduct");
                                     position: PopupMenuPosition.over,
                                     color: Colors.white,
                                     onSelected: (AllProductDetailsModel product) {
-                                      salesExPro.updateProductSelection(product);
+                                      salesExPro.updateProductSelection(product,userId,regionId);
                                       // setState(() {
                                       //   selectedProduct = product;
                                       // });
@@ -983,7 +989,7 @@ print("unloadedProduct product : $unloadedProduct");
                                                     ),),
                                                     onTap: () {
                                                       Navigator.pop(context);
-                                                      salesExPro.updateProductSelection(product);
+                                                      salesExPro.updateProductSelection(product,userId,regionId);
                                                       // setState(() {
                                                       //   selectedProduct = product;
                                                       // });
@@ -1043,7 +1049,7 @@ print("unloadedProduct product : $unloadedProduct");
                               position: PopupMenuPosition.over,
                               color: Colors.white,
                               onSelected: (AllProductDetailsModel product) {
-                                salesExPro.updateProductSelection(product);
+                                salesExPro.updateProductSelection(product,userId,regionId);
                                 // setState(() {
                                 //   selectedProduct = product;
                                 // });
@@ -1075,7 +1081,7 @@ print("unloadedProduct product : $unloadedProduct");
                                               ),),
                                               onTap: () {
                                                 Navigator.pop(context);
-                                                salesExPro.updateProductSelection(product);
+                                                salesExPro.updateProductSelection(product,userId,regionId);
                                                 // setState(() {
                                                 //   selectedProduct = product;
                                                 // });
@@ -1165,72 +1171,7 @@ print("unloadedProduct product : $unloadedProduct");
 }
 
 
-class DateRangeField extends StatelessWidget {
-  final DateTimeRange? selectedRange;
-  final TextEditingController controller;
-  final ValueChanged<DateTimeRange> onRangeSelected;
 
-  const DateRangeField({
-    super.key,
-    required this.selectedRange,
-    required this.controller,
-    required this.onRangeSelected,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final rangeText = selectedRange == null
-        ? ''
-        : "${selectedRange!.start.day}/${selectedRange!.start.month} - ${selectedRange!.end.day}/${selectedRange!.end.month}";
-
-    return TextFormField(
-      controller: controller,
-      readOnly: true,
-      decoration: InputDecoration(
-        labelText: 'Select Date',
-        labelStyle: const TextStyle(color:blue4E9E),
-        enabledBorder: OutlineInputBorder(
-          borderSide: const BorderSide(color:blue4E9E),
-          borderRadius: BorderRadius.circular(12),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderSide: const BorderSide(color: Colors.deepOrange, width: 2),
-          borderRadius: BorderRadius.circular(12),
-        ),
-        prefixIcon: const Icon(Icons.calendar_today, color: blue4E9E),
-      ),
-      onTap: () async {
-        final pickedDate = await showDatePicker(
-          context: context,
-          initialDate: DateTime.now(),
-          firstDate: DateTime(2000),
-          lastDate: DateTime(2100),
-          builder: (context, child) {
-            return Theme(
-              data: Theme.of(context).copyWith(
-                colorScheme: const ColorScheme.light(
-                  primary: blue4E9E, // Header background
-                  onPrimary: Colors.white, // Header text
-                  onSurface: Colors.black, // Body text
-                ),
-                textButtonTheme: TextButtonThemeData(
-                  style: TextButton.styleFrom(
-                    foregroundColor: blue4E9E, // Button text
-                  ),
-                ),
-              ),
-              child: child!,
-            );
-          },
-        );
-
-        if (pickedDate != null) {
-          controller.text = "${pickedDate.day}/${pickedDate.month}/${pickedDate.year}";
-        }
-      },
-    );
-  }
-}
 
 
 

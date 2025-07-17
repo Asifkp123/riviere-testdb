@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/FORTESTING/ProviderForTest/TestProvider.dart';
 
 import '../Modules/Admin(web)/controllers/admin_controllers.dart';
 import 'loopCustomers.dart';
@@ -244,6 +245,7 @@ class _LoopScreenState extends State<LoopScreen> {
         "FLOOR": (i % 2 + 1).toString(),
         "ROOM_NUMBER": "$i" "01",
         "ENQUIRY_STATUS": 'SAVED',
+        "ENQUIRY_DATE": DateTime.now(),
         "ROUTE_ID": 'SAVED',
         "FOLLOWUP_STATUS": 'NOT_VIEWED',
           "RECENTLY_ADDED": 'YES',
@@ -279,10 +281,10 @@ class _LoopScreenState extends State<LoopScreen> {
         '8181', // Pass your current route
         'Dubai', // Pass your current region
         '1739871714485000', // Pass your current region ID
-        'Fasil', // Pass the logged-in user's name
-        '1740480391667', // Pass the logged-in user's ID
-        '9846123123', // Pass the logged-in user's phone
-        'SALESMAN', // Replace with logged-in user's type
+        'testExe', // Pass the logged-in user's name
+        '1750674498325', // Pass the logged-in user's ID
+        '9846142142', // Pass the logged-in user's phone
+        'Sales Executive', // Replace with logged-in user's type
       );
 
       // Success message will be shown by the function itself
@@ -342,7 +344,7 @@ class _LoopScreenState extends State<LoopScreen> {
         .where('SALE_DATE', isLessThanOrEqualTo: Timestamp.fromDate(endOfDay)).get().then((value) async {
       if(value.docs.isNotEmpty){
         for(var element in value.docs){
-          print("dddddddddddddddddd");
+
           // customers_test
          await  firestore.collection("CUSTOMERS").doc(element.id).delete();
         }
@@ -724,21 +726,28 @@ class _LoopScreenState extends State<LoopScreen> {
             ),
           ),
           SizedBox(height: 20,),
-          Center(
-            child: ElevatedButton(
-              style: const ButtonStyle(
-                  backgroundColor:WidgetStatePropertyAll(Color(0xff2BC500))
-              ),
-              onPressed: (){
-                // importCustomerData(context);
-                // loopProductImage();
-                // loopToChangeDeliveryDay();
-                deleteExcelCustomers();
-              },
-              child: const Text('Import customer Data',style: TextStyle(
-                  color: Colors.white,fontWeight: FontWeight.w600,fontSize: 15
-              ),),
-            ),
+          Consumer<ForTestProvider>(
+            builder: (context15,testPro,child) {
+              return Center(
+                child: ElevatedButton(
+                  style: const ButtonStyle(
+                      backgroundColor:WidgetStatePropertyAll(Color(0xff2BC500))
+                  ),
+                  onPressed: (){
+                    // testPro.importCustomerData(context);
+                    // loopProductImage();
+                    // loopToChangeDeliveryDay();
+                    // testPro.updateProductImagesInFirestore();
+                    deleteExcelCustomers();
+                    // resetAllStockValues();
+                    // updateStocksWithBottleIds();
+                  },
+                  child: const Text('Import customer Data',style: TextStyle(
+                      color: Colors.white,fontWeight: FontWeight.w600,fontSize: 15
+                  ),),
+                ),
+              );
+            }
           ),
 
         ],
@@ -746,6 +755,134 @@ class _LoopScreenState extends State<LoopScreen> {
     );
   }
 }
+
+Future<void> removePhoneOrders() async {
+  try {
+    final db = FirebaseFirestore.instance;
+    // Query to find documents where ORDER_TYPE is "PHONE"
+    final querySnapshot = await db
+        .collection("CUSTOMER_CARE_LOGS")
+        .where("CALL_TYPE", isEqualTo: "PHONEORDER")
+        .get();
+
+    // Create a batch to delete all matching documents
+    final batch = db.batch();
+    for (var doc in querySnapshot.docs) {
+      batch.delete(doc.reference);
+    }
+
+    // Commit the batch
+    await batch.commit();
+    print("Successfully deleted ${querySnapshot.docs.length} phone orders");
+  } catch (error) {
+    print("Error deleting phone orders: $error");
+    // Optionally, rethrow or handle the error as needed
+    // throw error;
+  }
+}
+
+Future<void> resetAllStockValues() async {
+  try {
+
+    print("reseting...................... 0");
+    final db = FirebaseFirestore.instance;
+    QuerySnapshot stocksSnapshot = await db
+        .collection('STOCKS')
+        .get();
+    WriteBatch batch =db.batch();
+
+    for (QueryDocumentSnapshot doc in stocksSnapshot.docs) {
+      Map<String, dynamic> resetData = {
+        'TOTAL_FILLED_STOCK': 0,
+        'EMPTY_FIVE_GALLON_BOTTLE_STOCK': 0,
+        'FILLED_FIVE_GALLON_BOTTLE_STOCK': 0,
+      };
+
+      batch.update(doc.reference, resetData);
+
+      await handleSubCollectionProducts(doc.reference, batch);
+    }
+    await batch.commit();
+
+    print('stock values 0 reseted...................');
+
+  } catch (e) {
+    print('Error: $e');
+    throw e;
+  }
+}
+Future<void> handleSubCollectionProducts(DocumentReference parentDoc, WriteBatch batch) async {
+  try {
+    QuerySnapshot productsSnapshot = await parentDoc
+        .collection('PRODUCTS')
+        .get();
+
+    for (QueryDocumentSnapshot productDoc in productsSnapshot.docs) {
+      Map<String, dynamic> productResetData = {
+        'STOCK': 0,
+        'TOTAL_STOCK': 0,
+      };
+
+      batch.update(productDoc.reference, productResetData);
+    }
+  } catch (e) {
+    print('Sub collection error: $e');
+  }
+}
+
+// Future<void> setSearchNeededFiedld() async {
+//
+//
+//
+//   try {
+//     final db = FirebaseFirestore.instance;
+//     db.collection("CUSTOMERS").get().then((value) async {
+//       if(value.docs.isNotEmpty){
+//         for(var element in value.docs){
+//
+//
+//
+//           db.collection("CUSTOMERS").doc(element.id).set({"SEARCH_NEEDED":true},SetOptions(merge: true));
+//         }
+//       }
+//     })
+//   }
+//
+//
+//   catch (e) {
+//     print("Error setting search needed field: $e");
+//   }
+//
+// }
+Future<void> updateStocksWithBottleIds() async {
+  try {
+    final db = FirebaseFirestore.instance;
+    WriteBatch batch = db.batch();
+    final QuerySnapshot<Map<String, dynamic>> stocksSnapshot =
+    await db.collection("STOCKS").get();
+
+    for (var doc in stocksSnapshot.docs) {
+      batch.set(
+        db.collection("STOCKS").doc(doc.id),
+        {
+          'FILLED_FIVE_GALLON_BOTTLE_ID': '1747818474929',
+          'EMPTY_FIVE_GALLON_BOTTLE_ID': '1747818651623',
+        },
+        SetOptions(merge: true),
+      );
+    }
+    await batch.commit();
+    print("All STOCKS documents updated successfully with bottle IDs");
+  } catch (e) {
+    print("Error updating STOCKS documents: $e");
+  }
+}
+
+
+
+
+
+
 
 
 addCouponsToDb(){
@@ -940,7 +1077,7 @@ Future<void> bulkAddEnquiriesToFirestore(
       final docRef = firestore.collection('ENQUIRIES').doc();
 
       // For customers collection, use the CUSTOMER_ID as the document ID
-      final customerRef = firestore.collection('CUSTOMERS').doc(enquiry['CUSTOMER_ID']);
+      // final customerRef = firestore.collection('CUSTOMERS').doc(enquiry['CUSTOMER_ID']);
 print("2333333333333333 : ${depositQuantity+facilityQuantity}");
   // Add data to the batch
       batch.set(docRef, {
@@ -950,22 +1087,23 @@ print("2333333333333333 : ${depositQuantity+facilityQuantity}");
         'REGION_ID': currentRegionId,
         'loggedInUserName': loggedInUserName,
         'loggedInUserId': loggedInUserId,
+        'ADDED_BY_ID': loggedInUserId,
         'loggedInUserPhone': loggedInUserPhone,
         'loggedInUserType': loggedInUserType,
         'timestamp': FieldValue.serverTimestamp(), // Add a timestamp
       });
-
-      batch.set(customerRef, {
-        ...updatedEnquiry, // Spread the updated enquiry data
-        'ROUTE_NUMBER': currentRoute,
-        'REGION': currentRegion,
-        'REGION_ID': currentRegionId,
-        'loggedInUserName': loggedInUserName,
-        'loggedInUserId': loggedInUserId,
-        'loggedInUserPhone': loggedInUserPhone,
-        'loggedInUserType': loggedInUserType,
-        'timestamp': FieldValue.serverTimestamp(), // Add a timestamp
-      });
+      //
+      // batch.set(customerRef, {
+      //   ...updatedEnquiry, // Spread the updated enquiry data
+      //   'ROUTE_NUMBER': currentRoute,
+      //   'REGION': currentRegion,
+      //   'REGION_ID': currentRegionId,
+      //   'loggedInUserName': loggedInUserName,
+      //   'loggedInUserId': loggedInUserId,
+      //   'loggedInUserPhone': loggedInUserPhone,
+      //   'loggedInUserType': loggedInUserType,
+      //   'timestamp': FieldValue.serverTimestamp(), // Add a timestamp
+      // });
     }
 
     // Commit the batch
@@ -998,19 +1136,47 @@ print("2333333333333333 : ${depositQuantity+facilityQuantity}");
   }
 }
 
-deleteExcelCustomers(){
-  final firestore = FirebaseFirestore.instance;
-  // firestore.collection("CUSTOMERS").where('LOOP_NUMBER',isEqualTo: 3).get().then((value) async {
-  firestore.collection("CUSTOMERS").where('DELIVERY_DAY',isEqualTo: "Thursday").where("ROUTE_NUMBER",isEqualTo: "8181").get().then((value) async {
-    if(value.docs.isNotEmpty){
-      for(var element in value.docs){
-        print("element: ");
-        // await firestore.collection("CUSTOMERS").doc(element.id).delete();
-      }
-    }
-  });
 
+
+
+
+Future<void> deleteExcelCustomers() async {
+  final firestore = FirebaseFirestore.instance;
+
+  // Delete CUSTOMERS
+  final customerSnapshot = await firestore
+      .collection("CUSTOMERS")
+      .where("ROUTE_NUMBER", isEqualTo: "201")
+      .get();
+
+  if (customerSnapshot.docs.isNotEmpty) {
+    print("Deleting ${customerSnapshot.docs.length} CUSTOMERS...");
+    await Future.wait(
+      customerSnapshot.docs.map((doc) async {
+        return firestore.collection("CUSTOMERS").doc(doc.id).delete();
+      }),
+    );
+  }
+
+  // Delete SERVICE_AGREEMENTS
+  final agreementSnapshot = await firestore
+      .collection("SERVICE_AGREEMENTS")
+      .where("ROUTE_NUMBER", isEqualTo: "201")
+      .get();
+
+  if (agreementSnapshot.docs.isNotEmpty) {
+    print("Deleting ${agreementSnapshot.docs.length} SERVICE_AGREEMENTS...");
+    await Future.wait(
+      agreementSnapshot.docs.map((doc) async {
+        return firestore.collection("SERVICE_AGREEMENTS").doc(doc.id).delete();
+      }),
+    );
+  }
+
+  print("Deletion complete.");
 }
+
+
 loopProductImage(){
   final firestore = FirebaseFirestore.instance;
   firestore.collection("STOCKS").get().then((value) {
@@ -1030,6 +1196,6 @@ loopProductImage(){
       }
     }
   });
-  
+
   
 }

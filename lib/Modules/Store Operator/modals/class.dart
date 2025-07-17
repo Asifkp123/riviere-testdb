@@ -40,6 +40,7 @@ class LoadedClass {
 
 class UnloadedClass {
   String productId;
+  TextEditingController? additionalController;
   String productName;
   Map<String, RegionPrice>? regionalPrices;
   TextEditingController controller;
@@ -52,6 +53,7 @@ class UnloadedClass {
   String productImage;
   UnloadedClass({
     this.productId = '',
+    this.additionalController,
     this.productName = '',
     this.regionalPrices,
     this.productCategory = '',
@@ -90,6 +92,7 @@ class StockTransferClass {
   String? approvedUserType;
   int? unloadedFiveGallonBottle;
   int? unloadedEmptyFiveGallonBottle;
+  int? saleProductQuantity;
 
   StockTransferClass({
     this.transferToRouteNumber,
@@ -116,6 +119,7 @@ class StockTransferClass {
     this.approvedUserType,
     this.unloadedFiveGallonBottle,
     this.unloadedEmptyFiveGallonBottle,
+     this.saleProductQuantity,
   });
 }
 

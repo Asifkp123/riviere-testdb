@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/Modules/Sales%20Executive/shortageWidgets.dart';
 import 'package:riviere/Modules/Sales%20Executive/views/vehicleStatusScreen/productionDistributionReport.dart';
 import 'package:riviere/Modules/Sales%20Executive/views/vehicleStatusScreen/productionDistributionScreen.dart';
 
@@ -10,10 +11,11 @@ import '../../../../Constants/fontWeights.dart';
 import '../../../../Constants/myColors.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../Driver/Provider/Driver_provider.dart';
+import '../../../Driver/views/homeScreen.dart/homeScreen.dart';
 import '../../../SalesManager/Widgets/showBottomSheet/showBottomSheetSalesManager.dart';
 import '../../../Store Operator/modals/class.dart';
-import '../../Inventory_Screen.dart';
 import '../../controller/salesExecutiveProvider.dart';
+import '../../inventoryNewReport_screen.dart';
 
 class VehicleStatusScreen extends StatelessWidget {
   String userId,region,regionId;
@@ -88,8 +90,7 @@ class VehicleStatusScreen extends StatelessWidget {
 
                     children: [
                       Row(
-                        crossAxisAlignment: CrossAxisAlignment.center,
-                        mainAxisAlignment: MainAxisAlignment.center,
+                        mainAxisAlignment: MainAxisAlignment.start,
                         children: [
                           const Text_Widget(
                             text: "Daily closing status : ",
@@ -106,10 +107,52 @@ class VehicleStatusScreen extends StatelessWidget {
                           sizedBoxWT8,
                         ],
                       ),
-                      SizedBox(
+                      const SizedBox(
                         height: 13,
                       ),
 
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.start,
+                        children: [
+                          Image.asset("assets/icons/shortege_Icon.png",
+                              scale: 2),
+                          const SizedBox(
+                            width: 4,
+                          ),
+                          const Text_Widget(
+                            text: "Shortage",
+                            fontSize: 14,
+                            color: black0000,
+                            fontweight: FontWeight.w500,
+                          )
+                        ],
+                      ),
+                      const SizedBox(
+                        height: 16,
+                      ),
+                      Wrap(
+                        spacing: 5,
+                        runSpacing: 5,
+                        children: Provider.of<SalesExecutiveProvider>(context)
+                            .shortageItems
+                            .map((item) {
+                          return Container(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 10, vertical: 5),
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(8),
+                              color: const Color.fromARGB(255, 255, 232, 229),
+                            ),
+                            child: Text_Widget(
+                              text:
+                              "${item['name']} : ${item['count']}",
+                              fontSize: 14,
+                              color: Colors.black,
+                              fontweight: FontWeight.w500,
+                            ),
+                          );
+                        }).toList(),
+                      ),
 
                     ],
                   ),
@@ -264,7 +307,7 @@ class VehicleStatusScreen extends StatelessWidget {
                                                   FittedBox(
                                                     child: Text_Widget(
                                                       text:
-                                                      '${salesExPro.totalDamagedCount}',
+                                                      '${salesExPro.totalDamagedCountHome}',
                                                       fontSize: font14,
                                                       fontweight: wt600,
                                                       color: whiteFFFF,
@@ -478,6 +521,42 @@ class VehicleStatusScreen extends StatelessWidget {
                     }
                 ),
                 sizedBoxHT15,
+                InkWell(
+                    onTap: () {
+                      callNext(const markExess(), context);
+                    },
+                    child: const ButtonContainer(
+                        ButtonName: 'Mark Shortage or Excess')),
+                const SizedBox(
+                  height: 13,
+                ),
+                InkWell(
+                  onTap: () {
+                    showDialog(
+                      context: context,
+                      builder: (BuildContext context) {
+                        return Dialog(
+                          insetPadding: const EdgeInsets.symmetric(
+                              horizontal: 20, vertical: 24),
+                          child: Container(
+                            height: 300,
+                            decoration: BoxDecoration(
+                              color: whiteF7F7,
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.circular(12),
+                              child: const MarckDamage(),
+                            ),
+                          ),
+                        );
+                      },
+                    );
+                  },
+                  child: const ButtonContainer(ButtonName: 'Mark Damage'),
+                ),
+
+
 
 
 
@@ -605,7 +684,7 @@ class VehicleStatusScreen extends StatelessWidget {
                 //     );
                 //   },
                 // ),
-
+                sizedBoxHT15,
                 Consumer<SalesExecutiveProvider>(
                     builder: (context34,salesExPro,child) {
                     return InkWell(
@@ -615,11 +694,19 @@ class VehicleStatusScreen extends StatelessWidget {
                         DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
                         salesExPro.setStockTransferDatesDefault();
                         salesExPro.selectedFilter="All";
-                        salesExPro.fetchStockTransferReport(regionId,userId,firstDate,endDate);
-                     callNext(InventoryScreen(regionId: regionId, userId:userId,), context);
+                        // salesExPro.fetchStockTransferReport(regionId,userId,firstDate,endDate);
+                     // callNext(InventoryScreen(regionId: regionId, userId:userId,), context);
+                        salesExPro.fetchStockTransferReport(
+                          regionId,
+                          userId,
+                          firstDate,endDate,
+                          salesExPro.selectedProduct,);
+
+                     callNext(InventoryScreenNew(regionId: regionId, userId: userId,), context);
                       },
                       child: Container(
-                        padding: const EdgeInsets.only(left: 15),
+                        height: 49,
+                        padding: const EdgeInsets.only(left: 15,right: 15),
                         decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(8),
                           color: blue8ED0,
@@ -639,12 +726,8 @@ class VehicleStatusScreen extends StatelessWidget {
                               color: whiteFFFF,
                             ),
                             const Spacer(),
-                            IconButton(
-                              onPressed: () {
-                              },
-                              icon: const Icon(Icons.navigate_next_outlined,
-                                  color: whiteFFFF, size: 17),
-                            ),
+                            const Icon(Icons.navigate_next_outlined,
+                                color: whiteFFFF, size: 22),
                           ],
                         ),
                       ),
@@ -708,7 +791,7 @@ class VehicleStatusScreen extends StatelessWidget {
                         saleExPro.selectedExecutive?.staffName="Select Executive";
                         saleExPro.fetchProductDistributionReport(userId,firstDate,endDate);
                         saleExPro.setDistributionDatesDefault();
-                      callNext(ProductionDistributionReport(userId: userId,), context);
+                      callNext(ProductionDistributionReport(userId: userId, regionId: regionId,), context);
                       },
                       child: Container(
                         padding: const EdgeInsets.only(left: 15),
@@ -737,7 +820,7 @@ class VehicleStatusScreen extends StatelessWidget {
                               onPressed: () {
                                 // callNext(ProductionDistributionReport(), context);
                               },
-                              icon: Icon(Icons.navigate_next_outlined,
+                              icon: const Icon(Icons.navigate_next_outlined,
                                   color: blue3F9D, size: 17),
                             ),
                           ],

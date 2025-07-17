@@ -51,9 +51,9 @@ class Sidebar extends StatelessWidget {
                 selectedicon: "assets/storeManager/selectedrout.png",
                 label: 'Route',
                 selected: sidebarProvider.selectedIndex == 0,
-                onTap: ()async {
-                  await value.getStoreManagerApprovalPendingRoute();
-                  await value.getStoreManagerApprovalPendingExecutive();
+                onTap: () {
+                   value.getStoreManagerApprovalPendingRoute();
+                   value.getStoreManagerApprovalPendingExecutive();
                   sidebarProvider.setSelectedIndex(0);
                   sidebarProvider.routeVisible = true;
                 }),
@@ -62,12 +62,10 @@ class Sidebar extends StatelessWidget {
               selectedicon: "assets/storeManager/selectedstocktransfer.png",
               label: 'Stock Transfer',
               selected: sidebarProvider.selectedIndex == 1,
-              onTap: () async{
+              onTap: () {
                 print(' clicked transfer details.....');
-               await value.getPendingTransfer();
-               // await value.getApprovedTransfer();
-               await value. getRegion();
-
+                value.getPendingTransfer();
+                value. getRegion();
                sidebarProvider.setSelectedIndex(1);
                 sidebarProvider.routeVisible = false;
               },
@@ -102,10 +100,10 @@ class Sidebar extends StatelessWidget {
                 selectedicon: "assets/storeManager/selectedcurrentstatus.png",
                 label: 'Current Status',
                 selected: sidebarProvider.selectedIndex == 4,
-                onTap: ()async {
+                onTap: () {
                   sidebarProvider.setSelectedIndex(4);
                   print("clikeddddddddddd");
-                  await value.fetchCurrentStockStatus();
+                   value.fetchCurrentStockStatus();
                 }),
             SidebarItem(
                 unselectedicon:
@@ -116,17 +114,17 @@ class Sidebar extends StatelessWidget {
                 onTap: () {
                   sidebarProvider.setSelectedIndex(5);
                 }),
-            SidebarItem(
-                unselectedicon:
-                "assets/storeManager/deliveryOrder.png",iconSize: 40,
-                selectedicon: "assets/storeManager/vector.png",
-                label: 'Delivery Order',
-                selected: sidebarProvider.selectedIndex == 6,
-                onTap: () {
-                  DateTime today = DateTime.now();
-                  sidebarProvider.setSelectedIndex(6);
-                  value.getDeliveryOrder(today);
-                }),
+            // SidebarItem(
+            //     unselectedicon:
+            //     "assets/storeManager/deliveryOrder.png",iconSize: 40,
+            //     selectedicon: "assets/storeManager/vector.png",
+            //     label: 'Delivery Order',
+            //     selected: sidebarProvider.selectedIndex == 6,
+            //     onTap: () {
+            //       DateTime today = DateTime.now();
+            //       sidebarProvider.setSelectedIndex(6);
+            //       value.getDeliveryOrder(today);
+            //     }),
             SidebarItem(
               showTrailsIcon: true,
                 unselectedicon:

@@ -235,7 +235,7 @@ class AddRoutesScreen extends StatelessWidget {
                                 ));
                           }else{
                           provider.addRoute(addedBy);
-                          provider.clearRouteControllers();
+                          // provider.clearRouteControllers();
                         ScaffoldMessenger.of(
                             context)
                             .showSnackBar(

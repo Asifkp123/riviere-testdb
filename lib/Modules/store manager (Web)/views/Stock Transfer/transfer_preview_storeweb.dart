@@ -35,6 +35,7 @@ class TransferPreviewStoreweb extends StatelessWidget {
     List<Map<String, dynamic>> unloadedPetBottles = [];
     List<Map<String, dynamic>> unloadedAccessories = [];
     List<Map<String, dynamic>> unloadedOthers = [];
+    List<Map<String, dynamic>> unloadedDamage = [];
 
     if (stockProvider.stockTransferData?.otherProducts != null) {
       Map<String, dynamic> otherProducts = stockProvider
@@ -66,6 +67,8 @@ class TransferPreviewStoreweb extends StatelessWidget {
               unloadedPetBottles.add(Map<String, dynamic>.from(product));
             } else if (category == 'Accessories') {
               unloadedAccessories.add(Map<String, dynamic>.from(product));
+            } else if(category == 'Five Gallon Filled Damage Bottle') {
+              unloadedDamage.add(Map<String, dynamic>.from(product));
             } else if (category == 'Others') {
               unloadedOthers.add(Map<String, dynamic>.from(product));
             }
@@ -84,18 +87,19 @@ class TransferPreviewStoreweb extends StatelessWidget {
         (stockDetails?.unloadedEmptyFiveGallonBottle ?? 0) > 0 ||
         unloadedPetBottles.isNotEmpty ||
         unloadedAccessories.isNotEmpty||
-      unloadedOthers.isNotEmpty;
+      unloadedOthers.isNotEmpty||
+    unloadedDamage.isNotEmpty;
 
     List<Map<String, dynamic>> petBottlesToShow = [];
     List<Map<String, dynamic>> accessoriesToShow = [];
-
+    List<Map<String, dynamic>> damageToShow = [];
 
     if (hasLoadedItems && !hasUnloadedItems) {
       petBottlesToShow = loadedPetBottles;
       accessoriesToShow = [...loadedAccessories, ...loadedOthers];
     } else if (!hasLoadedItems && hasUnloadedItems) {
       petBottlesToShow = unloadedPetBottles;
-      accessoriesToShow = [...unloadedAccessories, ...unloadedOthers];
+      accessoriesToShow = [...unloadedAccessories, ...unloadedOthers, ...damageToShow];
     } else if (hasLoadedItems && hasUnloadedItems) {
       Map<String, dynamic> remainingInventory =
           stockProvider.calculateRemainingInventory(
@@ -105,11 +109,13 @@ class TransferPreviewStoreweb extends StatelessWidget {
               loadedAccessories,
               unloadedAccessories,
               loadedOthers,
-              unloadedOthers);
+              unloadedOthers,
+            unloadedDamage,
+          );
 
       petBottlesToShow = remainingInventory['remainingPetBottles'];
-      accessoriesToShow = [...remainingInventory['remainingAccessories'], ...remainingInventory['remainingOthers'],
-      ];
+      accessoriesToShow = [...remainingInventory['remainingAccessories'], ...remainingInventory['remainingOthers']];
+      damageToShow = remainingInventory['remainingDamage'] as List<Map<String, dynamic>>;
       //
       // print("Loaded Pet Bottles: $loadedPetBottles");
       // print(" Unloaded Pet Bottles: $unloadedPetBottles");
@@ -385,7 +391,7 @@ class TransferPreviewStoreweb extends StatelessWidget {
                     ],
                   ),
                 ),
-                if (loadedPetBottles.isNotEmpty)
+                if (loadedPetBottles.isNotEmpty || unloadedPetBottles.isNotEmpty)
                   Row(
                     children: [
                       Padding(
@@ -471,7 +477,7 @@ class TransferPreviewStoreweb extends StatelessWidget {
                                 },
                               )
                             : Container())),
-                if (loadedAccessories.isNotEmpty)
+                if (loadedAccessories.isNotEmpty || unloadedAccessories.isNotEmpty)
                   Row(
                     children: [
                       Padding(
@@ -557,6 +563,115 @@ class TransferPreviewStoreweb extends StatelessWidget {
                                   );
                                 },
                               )
+                            : Container())),
+
+
+                if (unloadedDamage.isNotEmpty)
+                  Row(
+                    children: [
+                      Padding(
+                        padding:
+                        const EdgeInsets.only(left: 15, top: 5, bottom: 5),
+                        child: Text_Widget(
+                          text: 'Damage Products',
+                          fontSize: font16,
+                          fontweight: wt600,
+                          color: black1111,
+                        ),
+                      ),
+                    ],
+                  ),
+                Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 14.0),
+                    child: Container(
+                        child: unloadedDamage.isNotEmpty
+                            ? ListView.builder(
+                          physics: const NeverScrollableScrollPhysics(),
+                          itemCount: unloadedDamage.length,
+                          shrinkWrap: true,
+                          itemBuilder: (BuildContext context, int index) {
+                            final others = unloadedDamage[index];
+                            return Container(
+                              padding: const EdgeInsets.symmetric(
+                                  vertical: 10, horizontal: 10),
+                              margin: EdgeInsets.symmetric(
+                                  horizontal: 3, vertical: 8),
+                              width: width / 1.1,
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(15),
+                                color: whiteFFFF,
+                              ),
+                              child: Row(
+                                children: [
+                                  Container(
+                                    height: 50,
+                                    width: 50,
+                                    margin: EdgeInsets.only(right: 10),
+                                    padding: EdgeInsets.all(3),
+                                    decoration: BoxDecoration(
+                                      borderRadius:
+                                      BorderRadius.circular(10),
+                                      boxShadow: const [
+                                        BoxShadow(
+                                          color: grey0D0D,
+                                          blurRadius: 1,
+                                          spreadRadius: 1,
+                                        ),
+                                      ],
+                                      color: whiteFFFF,
+                                    ),
+                                    child: others['productImage'] != null &&
+                                        others['productImage'].isNotEmpty
+                                        ? Image.network(
+                                      'https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/${others['productImage']}',
+                                      scale: 3,
+                                      errorBuilder: (context, error, stackTrace) => Image.asset(
+                                        'assets/petBottles/petBottle.png',
+                                        scale: 3,
+                                      ),
+                                    )
+                                        : Image.asset(
+                                      'assets/petBottles/petBottle.png',
+                                      scale: 3,
+                                    ),
+                                  ),
+                                  Text_Widget(
+                                    text: others['productName'] ??
+                                        'Unknown',
+                                    fontSize: font14,
+                                  ),
+                                  if (others['productName'] == "Others" &&
+                                      others['remark'] != null &&
+                                      others['remark'].toString().isNotEmpty)
+                                    Padding(
+                                      padding: const EdgeInsets.only(top: 4, left: 15),
+                                      child: Container(
+                                        padding: const EdgeInsets.symmetric(
+                                            horizontal: 8, vertical: 4),
+                                        decoration: BoxDecoration(
+                                          color: Colors.red.withOpacity(0.24),
+                                          borderRadius: BorderRadius.circular(6),
+                                          border: Border.all(color: Colors.grey[300]!),
+                                        ),
+                                        child: Text_Widget(
+                                          text: others['remark'].toString(),
+                                          fontSize: font12,
+                                          color: Colors.black,
+                                        ),
+                                      ),
+                                    ),
+                                  const Spacer(),
+                                  Text_Widget(
+                                    text:
+                                    '${others['quantity'] ?? 0}',
+                                    fontSize: font16,
+                                    fontweight: wt600,
+                                  ),
+                                ],
+                              ),
+                            );
+                          },
+                        )
                             : Container())),
                 sizedBoxHT15,
                 Row(

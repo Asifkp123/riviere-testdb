@@ -473,9 +473,7 @@ print("generate otp $generatedOTP");
       prefs.setString('job_role', staffJobRole);
       SalesManagerMainProvider smMainPro=Provider.of<SalesManagerMainProvider>(context,listen: false);
       SalesManagerHomeScreenProvider smHomePro=Provider.of<SalesManagerHomeScreenProvider>(context,listen: false);
-
-      print(staffRegion+" heeeeee "+staffRegionId);
-
+      print("$staffRegion heeeeee $staffRegionId");
       DateTime day = DateTime.now();
       DateTime firstDate = DateTime(day.year, day.month, day.day);
       DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
@@ -492,6 +490,8 @@ print("generate otp $generatedOTP");
       callNextReplacement(SalesManagerNavBarScreen(addedById: staffId,addedByName:
       staffName,addedByPhone: staffPhone,salesmanRegion:staffRegion,sMRegionId: staffRegionId,), context);
   }else{
+      showSnackbar(context, "Sales Manager not exist  ${phoneNumber!}");
+      callNextReplacement(LoginScreenForSalesManager(addedById: '',addedByName:'' ,addedByPhone:'' ,), context);
       debugPrint("Sales Manager not exist  ${phoneNumber!}");
     }
   }

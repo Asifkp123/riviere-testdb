@@ -7,9 +7,12 @@ import 'package:riviere/Modules/Customer%20Care%20(Web)/views/PendingTasksForCus
 import 'package:riviere/Modules/Customer%20Care%20(Web)/views/PendingTasksForCustomerCare/pending_task_location_task_widget.dart';
 
 import '../../../../Constants/SizedBox.dart';
+import '../../../../Constants/fontWeights.dart';
 import '../../../../Constants/myColors.dart';
 import '../../../../Constants/my_functions.dart';
 import '../../../../Providers/MainProvider.dart';
+import '../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../../Admin(web)/controllers/pagination_provider.dart';
 import '../../Controllers/CustomerCareWebMainProvider.dart';
 import '../../Controllers/pendingTasksProvider.dart';
 import '../ExistingCustomer_Details.dart';
@@ -41,10 +44,10 @@ class _PendingTaskCallBackForCCState extends State<PendingTaskCallBackForCC> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       Provider.of<PendingTasksProvider>(context, listen: false)
           .fetchInitalPendingTasks("CALL_BACK",context);
+
     });
   }
 
-  @override
   Widget build(BuildContext context) {
     final ScrollController verticalScrollController = ScrollController();
     var width=MediaQuery.of(context).size.width;
@@ -59,6 +62,7 @@ class _PendingTaskCallBackForCCState extends State<PendingTaskCallBackForCC> {
     return Flexible(
       fit: FlexFit.tight,
       child: Column(
+mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Flexible(
             fit: FlexFit.tight,
@@ -78,249 +82,254 @@ class _PendingTaskCallBackForCCState extends State<PendingTaskCallBackForCC> {
                   final headings = [
                     "SL.No", "Region", "Route", "Customer Name",
                     "Customer ID", "Phone Number", "Customer Message", "Date", "Time",
-                    "Forwarded By", "Remarks", "Called By", "Date", "Time"
+                    "Forwarded By", "Remarks", "Called By", "Date ", "Time "
                   ];
-
-                  return Row(
-                    children: [
-                      // Main scrollable content
-                      Expanded(
-                        child: SingleChildScrollView(
-                          scrollDirection: Axis.horizontal,
+                  // final paginatedTasks = paginationProvider.getPaginatedPendingtasks(val.filterpendingTaskList);
+                  return SingleChildScrollView(
+                    scrollDirection: Axis.vertical,
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        // Main scrollable content
+                        Expanded(
                           child: SingleChildScrollView(
-                            controller: verticalScrollController,
-                            scrollDirection: Axis.vertical,
-                            child: DataTable(
-                              border: TableBorder.symmetric(
-                                inside: BorderSide(color: Colors.transparent),
-                              ),
-                              columnSpacing: 0,
-                              horizontalMargin: 0,
-                              headingRowColor: MaterialStateProperty.all(blueDDF3),
-                              dataRowColor: MaterialStateProperty.resolveWith<Color?>((Set<MaterialState> states) {
-                                return null; // Use default color
-                              }),
-                              columns: headings.map((heading) => DataColumn(
-                                label: Container(
-                                  width: 150,
-                                  child: Text(
-                                    heading,
-                                    textAlign: TextAlign.center,
-                                    style: GoogleFonts.poppins(
-                                      fontWeight: wt500,
-                                      fontSize: font12,
-                                      color: black1111,
+                            scrollDirection: Axis.horizontal,
+                            child: SingleChildScrollView(
+                              // controller: verticalScrollController,
+                              scrollDirection: Axis.vertical,
+                              child: DataTable(
+                                border: const TableBorder.symmetric(
+                                  inside: BorderSide(color: Colors.transparent),
+                                ),
+                                columnSpacing: 0,
+                                horizontalMargin: 0,
+                                headingRowColor: MaterialStateProperty.all(blueDDF3),
+                                dataRowColor: MaterialStateProperty.resolveWith<Color?>((Set<MaterialState> states) {
+                                  return null; // Use default color
+                                }),
+                                columns: headings.map((heading) => DataColumn(
+                                  label: SizedBox(
+                                    width: 150,
+                                    child: Text(
+                                      heading,
+                                      textAlign: TextAlign.center,
+                                      style: GoogleFonts.poppins(
+                                        fontWeight:heading=='Date '||heading=='Time '?FontWeight.bold:wt500,
+                                        fontSize: font12,
+                                        color: black1111,
+                                      ),
                                     ),
                                   ),
-                                ),
-                              )).toList(),
-                              rows: val.pendingTaskList.asMap().entries.map((entry) {
-                                final i = entry.key;
-                                final task = entry.value;
+                                )).toList(),
+                                rows: val.pendingTaskList.asMap().entries.map((entry) {
+                                  final i = entry.key;
+                                  final task = entry.value;
 
-                                return DataRow(
-                                  color: MaterialStateProperty.all(
-                                    i % 2 == 1 ? whiteF4F4 : whiteFFFF,
-                                  ),
-                                  cells: [
-                                    "${i + 1}",
-                                    task.customerRegion,
-                                    task.customerRoute,
-                                    task.customerName,
-                                    task.customerId,
-                                    task.customerMainPhoneNumber,
-                                    task.customerMessage.isEmpty ? "----------" : task.customerMessage,
-                                    task.date,
-                                    task.time,
-                                    task.agentName,
-                                    task.complaintBrief.isEmpty ? "----------" : task.complaintBrief,
-                                    task.calledBy,
-                                    task.calledDate,
-                                    task.calledTime,
-                                  ].map((cellData) => DataCell(
-                                    InkWell(
-                                      onTap: () async {
-                                        // await carePro.fetchCustomerDetailsNewStructure(task.customerId,context);                                        carePro.fetchCustomerDetailsNewStructure(task.customerPhoneNumber[0],context);
-                                        await carePro.  fetchCustomerDetailsForExistingCus(task.customerId);                                      carePro.fetchCustomerDetailsNewStructure(task.customerPhoneNumber[0],context);
-                                        callNext(
-                                          ExistingCustomer_Details(
-                                            customer:task.customerId,
-                                            region: task.customerRegion,
-                                            customers:[] ,
+                                  return DataRow(
+                                    color: MaterialStateProperty.all(
+                                      i % 2 == 1 ? whiteF4F4 : whiteFFFF,
+                                    ),
+                                    cells: [
+                                      "${i + 1}",
+                                      task.customerRegion,
+                                      task.customerRoute,
+                                      task.customerName,
+                                      task.customerId,
+                                      task.customerMainPhoneNumber,
+                                      task.customerMessage.isEmpty ? "----------" : task.customerMessage,
+                                      task.date,
+                                      task.time,
+                                      task.agentName,
+                                      task.complaintBrief.isEmpty ? "----------" : task.complaintBrief,
+                                      task.calledBy,
+                                      task.calledDate,
+                                      task.calledTime,
+                                    ].map((cellData) => DataCell(
+                                      InkWell(
+                                        onTap: () async {
+                                          print(task.id+"asdasdasddddddddddddddd");
+                                          // await carePro.fetchCustomerDetailsNewStructure(task.customerId,context);                                        carePro.fetchCustomerDetailsNewStructure(task.customerPhoneNumber[0],context);
+                                          await carePro.  fetchCustomerDetailsForExistingCus(task.customerId);                                      carePro.fetchCustomerDetailsNewStructure(task.customerPhoneNumber[0],context);
+                                          callNext(
+                                            ExistingCustomer_Details(
+                                              customer:task.customerId,
+                                              region: task.customerRegion,
+                                              customers:[] ,
 
-                                          ),
-                                          context,
-                                        );
+                                            ),
+                                            context,
+                                          );
 
-print("hvkjdnvkjsdnkj");
-                                      },
-                                      child: Container(
-                                        width: 150,
-                                        child: Text(
-                                          cellData,
-                                          textAlign: TextAlign.center,
-                                          style: GoogleFonts.poppins(
-                                            fontWeight: wt500,
-                                            fontSize: font12,
-                                            color: black1111,
+                    print("hvkjdnvkjsdnkj");
+                                        },
+                                        child: Container(
+                                          width: 150,
+                                          child: Text(
+                                            cellData,
+                                            textAlign: TextAlign.center,
+                                            style: GoogleFonts.poppins(
+                                              fontWeight:i==12||i==13?FontWeight.bold:wt500,
+                                              fontSize: i==12||i==13?14:font12,
+                                              color: black1111,
+                                            ),
                                           ),
                                         ),
                                       ),
-                                    ),
-                                  )).toList(),
-                                );
-                              }).toList(),
+                                    )).toList(),
+                                  );
+                                }).toList(),
+                              ),
                             ),
                           ),
                         ),
-                      ),
 
-                      // Fixed Status column
-                      Container(
-                        width: 130,
-                        decoration: BoxDecoration(
-                          border: Border(left: BorderSide(color: Colors.grey.shade300, width: 1)),
-                        ),
-                        child: SingleChildScrollView(
-                          controller: verticalScrollController,
-                          physics: const NeverScrollableScrollPhysics(),
-                          child: Column(
-                            children: [
-                              // Header
-                              Container(
-                                height: 56, // DataTable header height
-                                width: double.infinity,
-                                decoration: BoxDecoration(color: blueDDF3),
-                                child: Center(
-                                  child: Text(
-                                    "Status",
-                                    style: GoogleFonts.poppins(
-                                      fontWeight: wt500,
-                                      fontSize: font12,
-                                      color: black1111,
+                        // Fixed Status column
+                        Container(
+                          width: 130,
+                          decoration: BoxDecoration(
+                            border: Border(left: BorderSide(color: Colors.grey.shade300, width: 1)),
+                          ),
+                          child: SingleChildScrollView(
+                            controller: verticalScrollController,
+                            physics: const NeverScrollableScrollPhysics(),
+                            child: Column(
+                              children: [
+                                // Header
+                                Container(
+                                  height: 56, // DataTable header height
+                                  width: double.infinity,
+                                  decoration: BoxDecoration(color: blueDDF3),
+                                  child: Center(
+                                    child: Text(
+                                      "Status",
+                                      style: GoogleFonts.poppins(
+                                        fontWeight: wt500,
+                                        fontSize: font12,
+                                        color: black1111,
+                                      ),
                                     ),
                                   ),
                                 ),
-                              ),
-                              // Status cells
-                              for (int i = 0; i < val.pendingTaskList.length; i++)
-                                Container(
-                                  height: 48, // DataTable row height
-                                  width: double.infinity,
-                                  decoration: BoxDecoration(
-                                    color: i % 2 == 1 ? whiteF4F4 : whiteFFFF,
-                                  ),
-                                  child: Center(
-                                    child: Consumer<PendingTasksProvider>(
-                                      builder: (context, value1, child) {
-                                        final task = val.pendingTaskList[i];
-                                        final cell = task.calledStatus;
+                                // Status cells
+                                for (int i = 0; i < val.pendingTaskList.length; i++)
+                                  Container(
+                                    height: 48, // DataTable row height
+                                    width: double.infinity,
+                                    decoration: BoxDecoration(
+                                      color: i % 2 == 1 ? whiteF4F4 : whiteFFFF,
+                                    ),
+                                    child: Center(
+                                      child: Consumer<PendingTasksProvider>(
+                                        builder: (context, value1, child) {
+                                          final task = val.pendingTaskList[i];
+                                          final cell = task.calledStatus;
 
-                                        if (cell == "Pending" || cell == "Completed") {
-                                          return InkWell(
-                                            onTap: () {
-                                              String currentStatus = task.calledStatus;
-                                              String newStatus = currentStatus == "Pending" ? "Completed" : "Pending";
+                                          if (cell == "Pending" || cell == "Completed") {
+                                            return InkWell(
+                                              onTap: () {
+                                                String currentStatus = task.calledStatus;
+                                                String newStatus = currentStatus == "Pending" ? "Completed" : "Pending";
 
-                                              showDialog(
-                                                context: context,
-                                                builder: (context) => AlertDialog(
-                                                  title: const Text("Confirm Status Change"),
-                                                  content: Text("Change status to \"$newStatus\"?"),
-                                                  actions: [
-                                                    TextButton(
-                                                      onPressed: () => Navigator.pop(context),
-                                                      child: const Text("Cancel"),
-                                                    ),
-                                                    TextButton(
-                                                      onPressed: () async {
-                                                        Navigator.pop(context);
+                                                showDialog(
+                                                  context: context,
+                                                  builder: (context) => AlertDialog(
+                                                    title: const Text("Confirm Status Change"),
+                                                    content: Text("Change status to \"$newStatus\"?"),
+                                                    actions: [
+                                                      TextButton(
+                                                        onPressed: () => Navigator.pop(context),
+                                                        child: const Text("Cancel"),
+                                                      ),
+                                                      TextButton(
+                                                        onPressed: () async {
+                                                          Navigator.pop(context);
 
-                                                        await value1.changeCallingStatus(currentStatus, task.id);
+                                                          await value1.changeCallingStatus(currentStatus, task.id);
 
-                                                        ScaffoldMessenger.of(context).showSnackBar(
-                                                          SnackBar(
-                                                            content: const Text("Status changed successfully"),
-                                                            backgroundColor: Colors.green,
-                                                            behavior: SnackBarBehavior.floating,
-                                                            duration: const Duration(seconds: 2),
-                                                          ),
-                                                        );
-                                                      },
-                                                      child: const Text("Confirm"),
-                                                    ),
-                                                  ],
+                                                          ScaffoldMessenger.of(context).showSnackBar(
+                                                            SnackBar(
+                                                              content: const Text("Status changed successfully"),
+                                                              backgroundColor: Colors.green,
+                                                              behavior: SnackBarBehavior.floating,
+                                                              duration: const Duration(seconds: 2),
+                                                            ),
+                                                          );
+                                                        },
+                                                        child: const Text("Confirm"),
+                                                      ),
+                                                    ],
+                                                  ),
+                                                );
+                                              },
+                                              child: Container(
+                                                alignment: Alignment.center,
+                                                margin: const EdgeInsets.symmetric(vertical: 2, horizontal: 3),
+                                                padding: const EdgeInsets.symmetric(vertical: 2, horizontal: 3),
+                                                decoration: BoxDecoration(
+                                                  color: cell == "Pending"
+                                                      ? const Color(0xff008ED0)
+                                                      : const Color(0xFFC7FFC7),
+                                                  borderRadius: BorderRadius.circular(5),
                                                 ),
-                                              );
-                                            },
-                                            child: Container(
+                                                child: Text(
+                                                  cell,
+                                                  style: GoogleFonts.poppins(
+                                                    fontWeight: wt500,
+                                                    fontSize: font12,
+                                                    color: cell == "Pending" ? clF2F2F2 : black1111,
+                                                  ),
+                                                ),
+                                              ),
+                                            );
+                                          } else if (cell == "Called") {
+                                            return Container(
                                               alignment: Alignment.center,
-                                              margin: const EdgeInsets.symmetric(vertical: 2, horizontal: 3),
-                                              padding: const EdgeInsets.symmetric(vertical: 2, horizontal: 3),
+                                              padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 12),
                                               decoration: BoxDecoration(
-                                                color: cell == "Pending"
-                                                    ? const Color(0xff008ED0)
-                                                    : const Color(0xFFC7FFC7),
-                                                borderRadius: BorderRadius.circular(5),
+                                                color: const Color(0xFFADD8E6),
+                                                borderRadius: BorderRadius.circular(18),
                                               ),
                                               child: Text(
                                                 cell,
                                                 style: GoogleFonts.poppins(
                                                   fontWeight: wt500,
                                                   fontSize: font12,
-                                                  color: cell == "Pending" ? clF2F2F2 : black1111,
+                                                  color: black1111,
                                                 ),
                                               ),
-                                            ),
-                                          );
-                                        } else if (cell == "Called") {
-                                          return Container(
-                                            alignment: Alignment.center,
-                                            padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 12),
-                                            decoration: BoxDecoration(
-                                              color: const Color(0xFFADD8E6),
-                                              borderRadius: BorderRadius.circular(18),
-                                            ),
-                                            child: Text(
+                                            );
+                                          } else {
+                                            return Text(
                                               cell,
+                                              textAlign: TextAlign.center,
                                               style: GoogleFonts.poppins(
                                                 fontWeight: wt500,
                                                 fontSize: font12,
                                                 color: black1111,
                                               ),
-                                            ),
-                                          );
-                                        } else {
-                                          return Text(
-                                            cell,
-                                            textAlign: TextAlign.center,
-                                            style: GoogleFonts.poppins(
-                                              fontWeight: wt500,
-                                              fontSize: font12,
-                                              color: black1111,
-                                            ),
-                                          );
-                                        }
-                                      },
+                                            );
+                                          }
+                                        },
+                                      ),
                                     ),
                                   ),
-                                ),
-                  // 🤷🏻‍♀️
+                    // 🤷🏻‍♀️
 
-                            ],
+                              ],
+                            ),
+
                           ),
-
                         ),
-                      ),
 
-                    ],
+                      ],
+                    ),
                   );
                 },
               ),
             ),
           ),
           PaginationForPendingTaskWidget(callType: "CALL_BACK")
-
+       // _buildPagination(context),
         ],
       ),
     );
@@ -1160,3 +1169,102 @@ class NoBouncingScrollBehavior extends ScrollBehavior {
 //     );
 //   }
 // ),
+Widget _buildPagination(BuildContext context) {
+  return Consumer<PaginationProvider>(
+    builder: (context, paginationProvider, child) {
+      final adminController = Provider.of<PendingTasksProvider>(context);
+      final int totalItems = adminController.filterpendingTaskList.length;
+      final int itemsPerPage = 10;
+      final int totalPages = (totalItems / itemsPerPage).ceil();
+      final int currentPage = paginationProvider.currentPage;
+
+      print('Pagination: Total Items: $totalItems, Total Pages: $totalPages, Current Page: $currentPage');
+
+      return Container(
+        constraints: BoxConstraints(
+          maxWidth: MediaQuery.of(context).size.width - 32,
+        ),
+        child: SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              _buildPageButton(
+                icon: Icons.chevron_left,
+                onPressed: currentPage > 1
+                    ? () {
+                  print('Previous button pressed, currentPage: $currentPage');
+                  paginationProvider.previousPage(totalItems: totalItems);
+                }
+                    : null,
+              ),
+              ...List.generate(
+                totalPages > 5 ? 5 : totalPages,
+                    (index) {
+                  int startPage = currentPage > 3 ? currentPage - 2 : 1;
+                  if (startPage + 4 > totalPages) startPage = (totalPages - 4).clamp(1, totalPages);
+                  final pageNumber = startPage + index;
+                  return _buildPageButton(
+                    text: pageNumber.toString(),
+                    isSelected: pageNumber == currentPage,
+                    onPressed: () {
+                      print('Selecting page: $pageNumber');
+                      paginationProvider.setPage(pageNumber, totalItems: totalItems);
+                    },
+                  );
+                },
+              ),
+              _buildPageButton(
+                icon: Icons.chevron_right,
+                onPressed: currentPage < totalPages
+                    ? () {
+                  print('Next button pressed, currentPage: $currentPage, totalPages: $totalPages');
+                  paginationProvider.nextPage(totalItems);
+                }
+                    : null,
+              ),
+            ],
+          ),
+        ),
+      );
+    },
+  );
+}
+
+Widget _buildPageButton({
+  String? text,
+  IconData? icon,
+  bool isSelected = false,
+  VoidCallback? onPressed,
+}) {
+  print('Building page button: text=$text, isSelected=$isSelected');
+  return Padding(
+    padding: const EdgeInsets.symmetric(horizontal: 4.0),
+    child: GestureDetector(
+      onTap: onPressed,
+      child: Container(
+        width: 40,
+        height: 40,
+        decoration: BoxDecoration(
+          color: isSelected ? blue3F9D : whiteFFFF,
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(color: grey9B9B),
+        ),
+        child: Center(
+          child: text != null
+              ? Text_Widget(
+            text: text,
+            fontSize: 16,
+            fontweight: FontWeight.w500,
+            color: isSelected ? whiteFFFF : black1111,
+          )
+              : Icon(
+            icon,
+            color: isSelected ? whiteFFFF : black1111,
+            size: 24,
+          ),
+        ),
+      ),
+    ),
+  );
+}

@@ -56,8 +56,6 @@ class _ActivitiesCustomTabCareWebState
     double baseFontSize = (screenWidth / 1920) * 14;
     double baseIconSize = (screenWidth / 1920) * 20;
     double basePadding = (screenWidth / 1920) * 10;
-
-
     return Scaffold(
       backgroundColor: whiteF4F4,
       body: Padding(
@@ -283,6 +281,7 @@ class _ActivitiesCustomTabCareWebState
                                         ),
                                         TextButton(
                                           onPressed: () {
+
                                             carePro.setActivityAllDateClear();
                                           },
                                           child: const Text("Clear"),
@@ -621,6 +620,10 @@ class _ActivitiesCustomTabCareWebState
                                           shape: const CircleBorder()
                                         ),
                                         onPressed: () {
+
+
+                                            searchController.clear();
+
                                           carePro.resetAndFetchActivities(carePro.tabOptions[ carePro. selectedTabIndex]['tab']);
                                         },
                                         child: Container(

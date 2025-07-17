@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import 'package:month_picker_dialog/month_picker_dialog.dart';
 import 'package:provider/provider.dart';
 
+import '../Modules/Customer Care (Web)/Controllers/CustomerCareWebMainProvider.dart';
 import '../Modules/Sales Executive/models/customerDetailsModel.dart';
 import '../Modules/SalesManager/modalClass/serviceAgreementModelForSalesManager.dart';
 import '../Modules/SalesManager/modelsScreen/percentage_Model.dart';
@@ -804,6 +805,12 @@ class MainProvider with ChangeNotifier {
   void nextPage() {
     if (currentPage < totalPages) {
       currentPage++;
+      notifyListeners();
+    }
+  }
+  void setPage(int page) {
+    if (page >= 1 && page <= totalPages) {
+      currentPage = page;
       notifyListeners();
     }
   }
@@ -2019,6 +2026,7 @@ class MainProvider with ChangeNotifier {
   }
 
   void rePlayCus() {
+
     _selectedCusFromDate = null;
     _selectedCusToDate = null;
     _selectedCusWeek = null;
@@ -2030,6 +2038,7 @@ class MainProvider with ChangeNotifier {
     if (_scrollController.hasClients) {
       _scrollController.jumpTo(0);
     }
+
 
     notifyListeners();
   }
@@ -2725,7 +2734,9 @@ class MainProvider with ChangeNotifier {
 
     setLoading(false);
   }
+
   List<ServiceRequestSalesMan> listServiceRequestSalesMan = [];
+  TextEditingController productnumberController = TextEditingController();
   void onBarcodeScanned(
       String barcode, BuildContext context, String shopID, String userRoute) async {
     print("Scanning barcode...");
@@ -2786,7 +2797,11 @@ class MainProvider with ChangeNotifier {
           mainroad:productData['MAIN_ROAD'] ?? '',
           salesmanName:productData['ADDED_BY_NAME'] ?? '',
           salesexeutiveName:productData['ADDED_BY_NAME'] ?? '',
+          region:productData['REGION'] ?? '' ,
+          customerPrice: (productData['CUSTOMER_PRICE'] as double?) ?? 0.0,
+          deliveryDay: productData['DELIVERY_DAY'] ?? "",
           charges: chargesList,
+
 
         );
 

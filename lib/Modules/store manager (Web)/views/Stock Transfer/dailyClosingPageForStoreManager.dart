@@ -36,7 +36,7 @@ class DailyClosingPageStoreManagerWeb extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final storeProvider = Provider.of<StoreManagerWebProvider>(context);
-
+    print("ExecutiveForClosing: $executive, ExecutiveName: $executiveName");
     final List<String> gallonBottleImg = [
       'assets/bottleFilled_Img.png',
       'assets/bottleEmpty_Img.png'
@@ -151,7 +151,7 @@ class DailyClosingPageStoreManagerWeb extends StatelessWidget {
             builder: (context3,opera,child) {
               return PrimaryButton_Widget(
                   text: "Approve",
-                  onPressed: storeProvider.isUpdating ? null : () => showDialog(
+                  onPressed: () => showDialog(
                     context: context,
                     builder: (context) =>
                         AlertBox_ProcessCompletedForStoreOperator(
@@ -178,8 +178,6 @@ class DailyClosingPageStoreManagerWeb extends StatelessWidget {
                               },
                             );
                             print("cliked.......");
-                            print("Debug: executive value = $executiveName");
-                            print("Debug: routeNumber = $routenumber");
 
                             if (executiveName != null) {
                                 await storeProvider.closedStockTranferExecutive(executiveName!);
@@ -454,18 +452,43 @@ class BottleTrackerTableStoreManagerExe extends StatelessWidget {
           ),
 
 
-          _buildDataRow('Total Loaded', dbprovider.totalLoadedCount.toString()),
-          _buildDataRow('Total Sales', dbprovider.totalSalesCount.toString()),
-          _buildDataRow('Damaged',dbprovider.damagedCount.toString() ),
-          // _buildDataRow('Balance', (dbprovider.totalLoadedCount - dbprovider.totalSalesCount).toString(),),
-          // _buildDataRow('New Agreement', dbprovider.newAgreementCount.toString()),
-          // _buildDataRow('Extra', dbprovider.extraAgreementCount.toString()),
-          // _buildDataRow('Return', dbprovider.returnAgreementCount.toString()),
-          // _buildDataRow('Cancel', dbprovider.cancelAgreementCount.toString()),
-          // _buildDataRow('Loss', dbprovider.lostAgreementCount.toString()),
-          // _buildDataRow('Short', dbprovider.shortageCount.toString()),
-          _buildDataRow('Add',  dbprovider.excessCount.toString()),
-          _buildDataRow('Empty', dbprovider.totalEmptybottleCount.toString()),
+          _buildDataRow('Total Loaded',
+              dbprovider.isLoadingDailyClosingRoute ? 'Loading...' : dbprovider.totalLoadedCount.toString()),
+
+          _buildDataRow('Total Sales',
+              dbprovider.isLoadingDailyClosingRoute ? 'Loading...' : dbprovider.totalSalesCount.toString()),
+
+          _buildDataRow('Damaged',
+              dbprovider.isLoadingDailyClosingRoute ? 'Loading...' : dbprovider.damagedCount.toString()),
+
+          _buildDataRow('Balance',
+              dbprovider.isLoadingDailyClosingRoute ? 'Loading...' : dbprovider.balance.toString()),
+
+          // _buildDataRow('New Agreement',
+          //     dbprovider.isLoadingDailyClosingRoute ? 'Loading...' : dbprovider.newAgreementCount.toString()),
+          //
+          // _buildDataRow('Extra Agreement',
+          //     dbprovider.isLoadingDailyClosingRoute ? 'Loading...' : dbprovider.extraAgreementCount.toString()),
+          //
+          // _buildDataRow('Return Agreement',
+          //     dbprovider.isLoadingDailyClosingRoute ? 'Loading...' : dbprovider.returnAgreementCount.toString()),
+          //
+          // _buildDataRow('Cancel Agreement',
+          //     dbprovider.isLoadingDailyClosingRoute ? 'Loading...' : dbprovider.cancelAgreementCount.toString()),
+          //
+          // _buildDataRow('Loss Agreement',
+          //     dbprovider.isLoadingDailyClosingRoute ? 'Loading...' : dbprovider.lostAgreementCount.toString()),
+
+          _buildDataRow('Short',
+              dbprovider.isLoadingDailyClosingRoute ? 'Loading...' : dbprovider.shortageCount.toString()),
+
+          _buildDataRow('Add',
+              dbprovider.isLoadingDailyClosingRoute ? 'Loading...' : dbprovider.excessCount.toString()),
+
+          _buildDataRow('Empty',
+              dbprovider.isLoadingDailyClosingRoute ? 'Loading...' : dbprovider.totalEmptybottleCount.toString()),
+
+
 
           // Accessory Header
           Container(

@@ -96,24 +96,7 @@ class StatsGridForHeadCashier extends StatelessWidget {
             themeColor: green7100,
           ),
         ),
-        InkWell(
-          onTap: () {
-            final dateProvider = Provider.of<HeadCashierDashboardScreenProvider>(context, listen: false);
-            DateTime firstDate = DateTime(dateProvider.selectedDate.year, dateProvider.selectedDate.month, dateProvider.selectedDate.day);
-            DateTime endDate = DateTime(dateProvider.selectedDate.year, dateProvider.selectedDate.month, dateProvider.selectedDate.day, 23, 59, 59, 999);
-            ;
-            mainprovider.fetchCustomersByPaymentTypeForHeadCashier('LOST',adminRegionId,firstDate,endDate);
-            // mainprovider.fetchSeOrRouteSalesReportForHeadCashier(firstDate,endDate);
-            provider.showPenaltyScreen();
-          },
-          child: StatCardForHeadCashier(
-              icon: "assets/finantialManager/penalty.png",
-              themeColor: red70000,
-              title: 'Bottle Lost',
-              count: mainprovider.totalPenaltyCount.toString(),
-              amount: mainprovider.totalPenalty.toString(),
-              color: Color(0xFFFFF0F0)),
-        ),
+
 
         InkWell(
           onTap: () {
@@ -134,6 +117,25 @@ class StatsGridForHeadCashier extends StatelessWidget {
               count: mainprovider.totalSalesByCorporateCustomersCount.toString(),
               notShowAED: true,
               amount: mainprovider.totalSalesByCorporateCustomers.toString()),
+        ),
+
+        InkWell(
+          onTap: () {
+            final dateProvider = Provider.of<HeadCashierDashboardScreenProvider>(context, listen: false);
+            DateTime firstDate = DateTime(dateProvider.selectedDate.year, dateProvider.selectedDate.month, dateProvider.selectedDate.day);
+            DateTime endDate = DateTime(dateProvider.selectedDate.year, dateProvider.selectedDate.month, dateProvider.selectedDate.day, 23, 59, 59, 999);
+            ;
+            mainprovider.fetchCustomersByPaymentTypeForHeadCashier('LOST',adminRegionId,firstDate,endDate);
+            // mainprovider.fetchSeOrRouteSalesReportForHeadCashier(firstDate,endDate);
+            provider.showPenaltyScreen();
+          },
+          child: StatCardForHeadCashier(
+              icon: "assets/finantialManager/penalty.png",
+              themeColor: red70000,
+              title: 'Bottle Lost',
+              count: mainprovider.totalPenaltyCount.toString(),
+              amount: mainprovider.totalPenalty.toString(),
+              color: Color(0xFFFFF0F0)),
         ),
       ],
     );

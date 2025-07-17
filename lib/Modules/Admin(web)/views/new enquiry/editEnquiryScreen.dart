@@ -1,5 +1,7 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:riviere/Constants/my_functions.dart';
 
 import 'package:riviere/Modules/Admin(web)/widgets/custom_dropdown_for_add_customer.dart';
 
@@ -7,6 +9,7 @@ import '../../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
 import '../../../../Widgets/buttonWidgets/secondaryButton_Widget.dart';
 import '../../../Sales Executive/models/EnquiryModel.dart';
 import '../../controllers/admin_controllers.dart';
+import '../../controllers/admin_web_controller.dart';
 
 class EditEnquiryScreen extends StatefulWidget {
   final String adminName;
@@ -301,7 +304,10 @@ class _EditEnquiryScreenState extends State<EditEnquiryScreen> {
             child: PrimaryButton_Widget(
               focusNode: databaseProvider.enterButtonFocusNode,
               text: 'Save' ,
-              onPressed: () {
+              onPressed: () async {
+                print("ugfiergfuegfh");
+                await saveEditedEnquiry(context, widget.existingEnquiry!);
+                // finish(context);
                 // _submitForm(context);
               },
             ),
@@ -316,4 +322,55 @@ class _EditEnquiryScreenState extends State<EditEnquiryScreen> {
       ),
     );
   }
+
+  Future<void> saveEditedEnquiry(BuildContext context, AdminEnquiryModel enquiry) async {
+    final provider = Provider.of<AdminProvider>(context, listen: false);
+    final providerweb = Provider.of<AdminWebProvider>(context, listen: false);
+    final docID = enquiry.enquiryId;
+
+    final List<String> customerPhones = [];
+    if (provider.phoneNumber1Controller.text.trim().isNotEmpty) customerPhones.add(provider.phoneNumber1Controller.text.trim());
+    if (provider.phoneNumber2Controller.text.trim().isNotEmpty) customerPhones.add(provider.phoneNumber2Controller.text.trim());
+    if (provider.phoneNumber3Controller.text.trim().isNotEmpty) customerPhones.add(provider.phoneNumber3Controller.text.trim());
+    if (provider.phoneNumber4Controller.text.trim().isNotEmpty) customerPhones.add(provider.phoneNumber4Controller.text.trim());
+
+    final dataToUpdate = {
+      'CUSTOMER_NAME': provider.enqcustomerNameController.text.trim(),
+      'CUSTOMER_PHONE': customerPhones,
+      'WHATSAPP_NUMBER': provider.whatsappNumberController.text.trim(),
+      'EMAIL_ID': provider.emailController.text.trim(),
+      'STREET_NAME': provider.streetNameController.text.trim(),
+      'BUILDING_NUMBER': provider.buildingNumbersController.text.trim(),
+      'FLOOR': provider.floorController.text.trim(),
+      'ROOM_NUMBER': provider.roomNumberController.text.trim(),
+      'REQUIRED_BOTTLES': int.tryParse(provider.requiredBottlesController.text.trim()) ?? 0,
+      'CUSTOMER_PRICE': double.tryParse(provider.customerPriceController.text.trim()) ?? 0.0,
+      'CUSTOMER_CATEGORY': provider.customerTypeController.text.trim(),
+      'REGION': provider.regionController.text.trim(),
+      'LOCATION': provider.locationController.text.trim(),
+      'BUILDING_NAME': provider.buildingNamesController.text.trim(),
+      'LAND_MARK': provider.landmarkController.text.trim(),
+      'MAIN_ROAD': provider.mainRoadController.text.trim(),
+      'DELIVERY_DAY': provider.serviceDayController.text.trim(),
+      'REMARKS': provider.remarkController.text.trim(),
+      'LAST_EDITED_AT': FieldValue.serverTimestamp(),
+    };
+
+    try {
+      await FirebaseFirestore.instance.collection('ENQUIRIES').doc(docID).update(dataToUpdate);
+      print('Enquiry $docID updated successfully.');
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("Enquiry updated successfully")));
+      providerweb.fetchEnquiries(
+        'SAVED',
+        DateTime.now().subtract(Duration(hours: DateTime.now().hour, minutes: DateTime.now().minute, seconds: DateTime.now().second)),
+        DateTime.now(),
+      );
+      finish(context);
+
+    } catch (e) {
+      print('Error updating enquiry: $e');
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("Failed to update enquiry")));
+    }
+  }
+
 }

@@ -11,6 +11,7 @@ class EnquiryModel {
   String enquiryId;
   String customerCategory;
   String buildingName;
+  int sortNumber;
   String buildingId;
   String customerName;
   String customerPhone;
@@ -53,6 +54,7 @@ class EnquiryModel {
       this.customerCategory,
       this.buildingName,
       this.buildingId,
+      this.sortNumber,
       this.customerName,
       this.customerPhone,
       this.customerId,
@@ -93,8 +95,8 @@ class EnquiryModel {
     return EnquiryModel(
       "12345",
       "Residence Customer",
-      "1234567890",
       "Dummy Building",
+        "1234567890",3,
       "John Doe",
       "1234567890",
       "CT1740056145380",
@@ -143,7 +145,7 @@ class EnquiryModel {
       order.phoneOrderId,           // enquiryId
       order.customerCategory,       // customerCategory
       order.buildingName,           // buildingName
-      order.buildingId,           // buildingName
+      order.buildingId,0,         // buildingName
       order.customerName,           // customerName
       order.customerPhone,          // customerPhone
       order.customerId,             // customerId
@@ -185,7 +187,7 @@ class EnquiryModel {
         '',           // enquiryId
         order.customerCategory,
         order.buildingName,
-        order.buildingId,
+        order.buildingId,0,
         order.customerName,
         order.customerPhone,
         order.customerId,
@@ -224,7 +226,7 @@ class EnquiryModel {
       order.docId,           // enquiryId
       order.customerCategory,       // customerCategory
       order.buildingName,           // buildingName
-      order.buildingId,           // buildingName
+      order.buildingId,0,           // buildingName
       order.customerName,           // customerName
       order.customerPhone,          // customerPhone
       order.customerId,             // customerId
@@ -260,8 +262,8 @@ class EnquiryModel {
       '',                         // enquiryId (if not available, leave as empty string)
       order.customerCategoryName ?? '',  // customerCategory
       order.customerBuildingName ?? '',  // buildingName
-      order.customerId ?? '',          // buildingId (assuming customerId maps to buildingId)
-      order.customerName ?? '',        // customerName
+      order.customerId ?? '',  0,        // buildingId (assuming customerId maps to buildingId)
+      order.customerName ?? '',   // customerName
       order.customerMobileNumber ?? '', // customerPhone
       order.customerId ?? '',          // customerId
       order.customerRoute ?? '',       // routeNumber
@@ -295,7 +297,8 @@ class EnquiryModel {
       '',                         // enquiryId (if not available, leave as empty string)
       order.customerCategory ?? '',  // customerCategory
       order.buildingName ?? '',  // buildingName
-      order.customerId ?? '',          // buildingId (assuming customerId maps to buildingId)
+      order.buildingId ?? '',0,  // buildingName
+        // buildingId (assuming customerId maps to buildingId)
       order.customerName ?? '',        // customerName
       order.customerPhone ?? '', // customerPhone
       order.customerId ?? '',          // customerId
@@ -334,6 +337,7 @@ class EnquiryModel {
         _parseString(map["CUSTOMER_CATEGORY"]),
         _parseString(map["BUILDING_NAME"]),
         _parseString(map["BUILDING_ID"]),
+        (map["SORT_NUMBER"])??0,
         _parseString(map["CUSTOMER_NAME"]),
         _parseString(map["CUSTOMER_PHONE"]),
         _parseString(map["CUSTOMER_ID"]),
@@ -350,7 +354,7 @@ class EnquiryModel {
         _parseInt(map["DSR_BOTTLES"]),
         _parseDouble(map["CUSTOMER_PRICE"]),
         (map["ENQUIRY_DATE"] as Timestamp?)?.toDate() ?? DateTime.now(),
-        (map["FOLLOWUP_DATE"] as Timestamp?)?.toDate() ?? DateTime.now(),
+        (map["FOLLOW_UP_DATE"] as Timestamp?)?.toDate() ?? DateTime.now(),
         _parseString(map["WHATSAPP_NUMBER"]),
         _parseString(map["DELIVERY_DAY"]),
         _parseString(map["EMAIL_ID"]),
@@ -371,7 +375,7 @@ class EnquiryModel {
       debugPrint('map["CUSTOMER_ID"]: ${map["CUSTOMER_ID"]}');
       debugPrint('EnquiryModel.fromMap error: $e\n$st');
       return EnquiryModel(
-        "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "",
+        "", "", "", "", 0,"", "", "", "", "", "", "", "", "", "", "", "",
         0, 0, 0.0, DateTime.now(), DateTime.now(),
         "", "", "", "", "", "", "", "", 0.0, 0.0,'','','','','',''
       );
@@ -472,7 +476,7 @@ class EnquiryModel {
       "DSR_BOTTLES": dsrBottles,
       "CUSTOMER_PRICE": customerPrice,
       "ENQUIRY_DATE": enquiryDate,
-      "FOLLOWUP_DATE": followUpDate,
+      "FOLLOW_UP_DATE": followUpDate,
     };
   }
 }
@@ -855,7 +859,7 @@ class AdminEnquiryModel {
         _parseInt(map["DSR_BOTTLES"]),
         _parseDouble(map["CUSTOMER_PRICE"]),
         (map["ENQUIRY_DATE"] as Timestamp?)?.toDate() ?? DateTime.now(),
-        (map["FOLLOWUP_DATE"] as Timestamp?)?.toDate() ?? DateTime.now(),
+        (map["FOLLOW_UP_DATE"] as Timestamp?)?.toDate() ?? DateTime.now(),
         _parseString(map["WHATSAPP_NUMBER"]),
         _parseString(map["DELIVERY_DAY"]),
         _parseString(map["EMAIL_ID"]),
@@ -972,7 +976,7 @@ class AdminEnquiryModel {
       "DSR_BOTTLES": dsrBottles,
       "CUSTOMER_PRICE": customerPrice,
       "ENQUIRY_DATE": enquiryDate,
-      "FOLLOWUP_DATE": followUpDate,
+      "FOLLOW_UP_DATE": followUpDate,
     };
   }
 }

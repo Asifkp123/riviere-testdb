@@ -16,6 +16,7 @@ import '../../../../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
 import '../../../../../../Widgets/buttonWidgets/secondaryButton_Widget.dart';
 import '../../../../../../Widgets/textWidget/dropDownButton_Widget.dart';
 import '../../../../../Branch Manager (web)/views/Store/Store Operators/Widget/AddStoreOperatorsAppBar.dart';
+import '../../../../../Customer Care (Web)/Controllers/CustomerCareWebMainProvider.dart';
 import 'TextFromField.dart';
 
 
@@ -261,21 +262,33 @@ class PrimaryButton_Widget_Branch extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ElevatedButton(
-      onPressed:
-      onPressed,
-      style: ElevatedButton.styleFrom(
-        backgroundColor: backgroundColor??blue3F9D,
-        fixedSize: Size(width??177,height??41),
-        shape:shapeBorder,
-      ),
-      child:
-      Text(text,style: GoogleFonts.poppins(
-        textStyle: TextStyle(
-            color: textColor??whiteFFFF,
-            fontWeight: fontweight??wt600,
-            fontSize: fontSize??14),)
-      ),
-    );
+    return
+
+
+      Consumer<CustomerCareWebMainProvider>(
+        builder: (context,value1,child) {
+          return
+            value1.vacationBool?
+
+                CircularProgressIndicator():
+
+            ElevatedButton(
+          onPressed:
+          onPressed,
+          style: ElevatedButton.styleFrom(
+            backgroundColor: backgroundColor??blue3F9D,
+            fixedSize: Size(width??177,height??41),
+            shape:shapeBorder,
+          ),
+          child:
+          Text(text,style: GoogleFonts.poppins(
+            textStyle: TextStyle(
+                color: textColor??whiteFFFF,
+                fontWeight: fontweight??wt600,
+                fontSize: fontSize??14),)
+          ),
+              );
+        }
+      );
   }
 }

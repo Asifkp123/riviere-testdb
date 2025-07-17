@@ -75,6 +75,9 @@ class ActiveCustomersScreen extends StatelessWidget {
                              width: width/5,
                              decoration: BoxDecoration(
                                borderRadius: BorderRadius.circular(26.0),
+                               border: Border.all(color: grey9B9B),
+
+
                                color: whiteFFFF,
                                // boxShadow: [
                                //   BoxShadow(
@@ -85,22 +88,70 @@ class ActiveCustomersScreen extends StatelessWidget {
                                //   ),
                                // ],
                              ),
-                             alignment: Alignment.center,
-                             child: TextField(
-                               controller: provider.searchCustomerCtrl,
-                               onChanged: (value) {
-                                 provider.setSearchQuery(value);
-                               },
-                               decoration: InputDecoration(
-                                 contentPadding: EdgeInsets.symmetric(
-                                     horizontal: 27, vertical: 12),
-                                 suffix: InkWell(
+                             // alignment: Alignment.center,
+                             child: Row(
+                               crossAxisAlignment: CrossAxisAlignment.center,
+                               children: [
+                                 SizedBox(
+                                   width:width/6,
+                                   child: TextField(
+                                     controller: provider.searchCustomerCtrl,
+                                     // onChanged: (value) {
+                                     //   provider.setSearchQuery(value);
+                                     // },
+                                     decoration: InputDecoration(
+                                       contentPadding: EdgeInsets.symmetric(
+                                           horizontal: 27, vertical: 12),
+                                       // suffix: InkWell(
+                                       //   onTap: (){
+                                       //
+                                       //     provider.fetchInitialCustomers();
+                                       //   },
+                                       //   child: Container(
+                                       //     margin: EdgeInsets.only(top: 10),
+                                       //     width: 35,
+                                       //     height: 35,
+                                       //     // padding: EdgeInsets.all(5),
+                                       //     decoration: BoxDecoration(
+                                       //       shape: BoxShape.circle,
+                                       //       color: blue3F9D,
+                                       //     ),
+                                       //     alignment: Alignment.center,
+                                       //     child: const Icon(
+                                       //       Icons.search,
+                                       //       color: Colors.white,
+                                       //     ),
+                                       //   ),
+                                       // ),
+                                       hintText: 'Search by Name and ID',
+                                       hintStyle: TextStyle(
+                                           color: grey9B9B,
+                                           fontSize: 15,
+                                           fontWeight: FontWeight.w400),
+                                       focusedBorder: OutlineInputBorder(
+                                         borderSide: BorderSide(color: Colors.white),
+                                         borderRadius: BorderRadius.circular(26.0),
+                                       ),
+                                       enabledBorder: OutlineInputBorder(
+                                         borderSide: BorderSide(color: Colors.white),
+                                         borderRadius: BorderRadius.circular(26.0),
+                                       ),
+                                       border: OutlineInputBorder(
+                                         borderSide: BorderSide(color: Colors.white),
+                                         borderRadius: BorderRadius.circular(26.0),
+                                       ),
+                                     ),
+                                   ),
+                                 ),
+                                 InkWell(
                                    onTap: (){
-
-                                     provider.fetchInitialCustomers();
-                                   },
+                                     if(provider.searchCustomerCtrl.text.isNotEmpty) {
+                                       provider.setSearchQuery(provider.searchCustomerCtrl.text);
+                                        provider.fetchInitialCustomers();
+                                      }
+                                    },
                                    child: Container(
-                                     margin: EdgeInsets.only(top: 10),
+                                     // margin: EdgeInsets.only(top: 10),
                                      width: 35,
                                      height: 35,
                                      // padding: EdgeInsets.all(5),
@@ -114,25 +165,8 @@ class ActiveCustomersScreen extends StatelessWidget {
                                        color: Colors.white,
                                      ),
                                    ),
-                                 ),
-                                 hintText: 'Search by Name and ID',
-                                 hintStyle: TextStyle(
-                                     color: grey9B9B,
-                                     fontSize: 15,
-                                     fontWeight: FontWeight.w400),
-                                 focusedBorder: OutlineInputBorder(
-                                   borderSide: BorderSide(color: grey9B9B),
-                                   borderRadius: BorderRadius.circular(26.0),
-                                 ),
-                                 enabledBorder: OutlineInputBorder(
-                                   borderSide: BorderSide(color: grey9B9B),
-                                   borderRadius: BorderRadius.circular(26.0),
-                                 ),
-                                 border: OutlineInputBorder(
-                                   borderSide: BorderSide(color: grey9B9B),
-                                   borderRadius: BorderRadius.circular(26.0),
-                                 ),
-                               ),
+                                 )
+                               ],
                              ),
                            ),
                            const SizedBox(width: 10.0),
@@ -385,6 +419,7 @@ class ActiveCustomersScreen extends StatelessWidget {
                            const SizedBox(width: 10.0),
                            InkWell(
                              onTap: () {
+                               provider.setSearchQuery(provider.searchCustomerCtrl.text);
                                // provider.getFilteredCustomers([]);
                                provider.fetchInitialCustomers();
                              }, //extraProvider.searchAgreements(),
@@ -796,7 +831,8 @@ class ActiveCustomersScreen extends StatelessWidget {
                             // sizedBoxHT5,
                             sizedBoxWT15,
                             Text_Widget(
-                              text: categoryProvider.totalCustomers.toString(),
+                              // text: categoryProvider.totalCustomers.toString(),
+                              text: categoryProvider.customerDocCount.toString(),
                               fontSize: width / 98,
                               fontweight: FontWeight.w700,
                               color: blue3F9D,
@@ -826,7 +862,7 @@ class ActiveCustomersScreen extends StatelessWidget {
                             // sizedBoxHT5,
                             sizedBoxWT15,
                             Text_Widget(
-                              text:categoryProvider.activeCustomers.toString(),
+                              text:categoryProvider.counts['ACTIVE'].toString(),
                               fontSize: width / 98,
                               fontweight: FontWeight.w700,
                               color: blue3F9D,
@@ -855,7 +891,8 @@ class ActiveCustomersScreen extends StatelessWidget {
                             // sizedBoxHT5,
                             sizedBoxWT15,
                             Text_Widget(
-                              text: categoryProvider.onVacationCustomers.toString(),
+                              // text: categoryProvider.onVacationCustomers.toString(),
+                              text:categoryProvider.counts['VACATION'].toString(),
                               fontSize: width / 98,
                               fontweight: FontWeight.w700,
                               color: blue3F9D,
@@ -884,7 +921,9 @@ class ActiveCustomersScreen extends StatelessWidget {
                             // sizedBoxHT5,
                             sizedBoxWT15,
                             Text_Widget(
-                              text: categoryProvider.notActiveCustomers.toString(),
+                              // text: categoryProvider.notActiveCustomers.toString(),
+                              text:categoryProvider.counts['NOT ACTIVE'].toString(),
+
                               fontSize: width / 98,
                               fontweight: FontWeight.w700,
                               color: blue3F9D,
@@ -913,7 +952,9 @@ class ActiveCustomersScreen extends StatelessWidget {
                             // sizedBoxHT5,
                             sizedBoxWT15,
                             Text_Widget(
-                              text: categoryProvider.deactivatedCustomers.toString(),
+                              // text: categoryProvider.deactivatedCustomers.toString(),
+                              text:categoryProvider.counts['DEACTIVATED'].toString(),
+
                               fontSize: width / 98,
                               fontweight: FontWeight.w700,
                               color: blue3F9D,
@@ -926,8 +967,8 @@ class ActiveCustomersScreen extends StatelessWidget {
                     InkWell(
                       onTap: () {
                         // Get filtered customers and export to Excel
-                        // final filteredCustomers = provider.getFilteredCustomers();
-                        // provider.exportCustomersToExcel(filteredCustomers);
+                        final filteredCustomers = provider.getFilteredCustomers(provider.customerList);
+                        provider.exportCustomersToExcel(filteredCustomers);
                       },
                       child: Container(
                         height: height / 15,
@@ -1071,13 +1112,14 @@ class ActiveCustomersScreen extends StatelessWidget {
                         : "";
 
                     final List<String> rowData = [
-                      (index + 1).toString(),
+                      // (index + 1).toString(),
+                      customer.slNO.toString(),
                       customer.region,
                       customer.routeNumber,
                       customer.customerName,
                       customer.customerId,
                       formattedJoinedDate,
-                      customer.mobileNumber,
+                      customer.mobilenumber,
                       "Monday",
                       customer.weeklyConsumption.toString(),
                       customer.location,

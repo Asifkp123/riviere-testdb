@@ -80,7 +80,7 @@ class CustomerDetailsScreen extends StatelessWidget {
               _buildActionButton(
                 icon: Icons.phone,
                 color: Colors.green,
-                onPressed: () => _launchUrl('tel:${customer.mobileNumber}'),
+                onPressed: () => _launchUrl('tel:${customer.mobilenumber}'),
               ),
               const SizedBox(width: 10),
               _buildActionButton(
@@ -121,7 +121,7 @@ class CustomerDetailsScreen extends StatelessWidget {
       title: 'Customer Information',
       children: [
         _buildInfoRow('Customer Type', customer.customerType),
-        _buildInfoRow('Mobile', customer.mobileNumber),
+        _buildInfoRow('Mobile', customer.mobilenumber),
         _buildInfoRow('WhatsApp', customer.whatsappNumber[0]),
         _buildInfoRow('Email', customer.email),
         _buildInfoRow('Status', customer.status),

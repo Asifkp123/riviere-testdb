@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math';
 import 'dart:io';
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:http/http.dart' as http;
@@ -418,7 +419,7 @@ userAuthorizedForSE(phoneNumber, context);
         });
         notifyListeners();
       }
-      notifyListeners();
+
     });
 
   }
@@ -509,6 +510,7 @@ userAuthorizedForSE(phoneNumber, context);
            String staffJobRole= map["STAFF_JOB_ROLE"]??"";
             staffEmployeeId= map["STAFF_EMPLOYEE_ID"]??"";
       List<String> staffRouteId = List<String>.from(map["STAFF_ROUTE_ID"] ?? []);
+      List<String> staffRouteForSt = List<String>.from(map["STAFF_ROUTE"] ?? []);
       prefs.setString('userName', staffName);
       prefs.setString('userId', staffId);
       print("id...............$staffId");
@@ -517,7 +519,10 @@ userAuthorizedForSE(phoneNumber, context);
       prefs.setString('region', staffRegion);
       prefs.setString('regionId', staffRegionId);
       prefs.setString('job_role', staffJobRole);
+      await prefs.setStringList('routeId', List<String>.from(map["STAFF_ROUTE_ID"] ?? []));
+      await prefs.setStringList('routeString', List<String>.from(map["STAFF_ROUTE"] ?? []));
       await prefs.setStringList('routeId', staffRouteId);
+      await prefs.setStringList('routeString', staffRouteForSt);
       salesExecutiveRouteList = (map['STAFF_ROUTE'] is List)
           ? List<dynamic>.from(map['STAFF_ROUTE']) : [];
       salesExecutiveProvider.underSalesExecutiveIdList = (map['UNDER_SALES_EXECUTIVE_ID'] is List)
@@ -552,13 +557,14 @@ userAuthorizedForSE(phoneNumber, context);
 
                   // switch(packageName){
                   //  case "com.spine.salesexecutive":
-                     salesExecutiveProvider.fetchSalesExecutiveRoutes(staffId);
+                     salesExecutiveProvider.fetchSalesExecutiveRoutes(staffRegionId);
                      DateTime day = DateTime.now();
                      DateTime firstDate = DateTime(day.year, day.month, day.day);
                      DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
                      salesExecutiveProvider.fetchFiveGallonBottlePrice(staffRegion);
                      salesExecutiveProvider.setHomeFromDate(day);
                      salesExecutiveProvider.setHomeToDate(day);
+                     salesExecutiveProvider.fetchSalesExecutives();
       salesManProvider.fetchCoupons(staffRegionId,);
                      salesExecutiveProvider.fetchEnquiries(staffId,"SAVED",staffRegionId,staffRoute,firstDate,endDate);
                      salesExecutiveProvider.fetchNotificationForSalesExecutive(staffRegionId,staffRoute);
@@ -691,4 +697,79 @@ userAuthorizedForSE(phoneNumber, context);
     });
 
   }
+
+  /// whatsapp otp
+
+  String apiOtpHashCode = "";
+
+  Future<int> sendWhatsappOtp(String mobileNumber) async {
+    final Dio dio = Dio();
+
+    print("Mobile Number: $mobileNumber");
+
+    const String smsUrl = 'https://otpmaxco-395736832032.us-central1.run.app/whatsapp-otp';
+
+    try {
+      final response = await dio.post(
+        smsUrl,
+        data: {
+          "mobileNumber": mobileNumber,
+          "projectName": "RIVIERE",
+        },
+        options: Options(
+          headers: {
+            "Content-Type": "application/json",
+          },
+        ),
+      );
+      apiOtpHashCode = response.data['hashedOtp'] ?? '';
+      print("OTP Sent Successfully: $apiOtpHashCode");
+
+      return response.statusCode ?? 0;
+    } on DioException catch (e) {
+      print("Failed to send OTP: ${e.response?.data ?? e.message}");
+      return e.response?.statusCode ?? 0;
+    } catch (e) {
+      print("Unexpected error: $e");
+      return 0;
+    }
+  }
+
+  Future<int> verifyWhatsappOtp({
+    required String hashedOtp,
+    required String otp,
+  }) async {
+    final Dio dio = Dio();
+
+    const String smsUrl = 'https://otpmaxco-395736832032.us-central1.run.app/verify-otp';
+
+    try {
+      final response = await dio.post(
+        smsUrl,
+        data: {
+          "hashedOtp": hashedOtp,
+          "otp": otp,
+        },
+        options: Options(
+          headers: {
+            "Content-Type": "application/json",
+          },
+        ),
+      );
+
+      print("OTP Verification Response: ${response.data}");
+
+      return response.statusCode ?? 0;
+    } on DioException catch (e) {
+      print("OTP Verification Failed: ${e.response?.data ?? e.message}");
+      return e.response?.statusCode ?? 0;
+    } catch (e) {
+      print("Unexpected error: $e");
+      return 0;
+    }
+  }
+
+
+
+
 }

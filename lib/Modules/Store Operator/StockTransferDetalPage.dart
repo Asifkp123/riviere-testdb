@@ -49,6 +49,7 @@ import 'modals/class.dart';
       List<Map<String, dynamic>> unloadedAccessories = [];
       List<Map<String, dynamic>> loadedOthers = [];
       List<Map<String, dynamic>> unloadedOthers = [];
+      List<Map<String, dynamic>> unloadedDamage = [];
 
       if (stockProvider.stockTransferData?.otherProducts != null) {
         Map<String, dynamic> otherProducts =
@@ -86,6 +87,8 @@ import 'modals/class.dart';
                 unloadedPetBottles.add(productMap);
               } else if (category == 'Accessories') {
                 unloadedAccessories.add(productMap);
+              } else if(category == 'Five Gallon Filled Damage Bottle') {
+                unloadedDamage.add(productMap);
               } else if (category == 'Others') {
                 unloadedOthers.add(productMap);
                 print("Unloaded Others Product: ${productMap['productName']} - Quantity: ${productMap['quantity']}");
@@ -106,11 +109,13 @@ import 'modals/class.dart';
           (stockDetails?.unloadedEmptyFiveGallonBottle ?? 0) > 0 ||
           unloadedPetBottles.isNotEmpty ||
           unloadedAccessories.isNotEmpty ||
-          unloadedOthers.isNotEmpty;
+          unloadedOthers.isNotEmpty||
+      unloadedDamage.isNotEmpty;
 
       List<Map<String, dynamic>> petBottlesToShow = [];
       List<Map<String, dynamic>> accessoriesToShow = [];
       List<Map<String, dynamic>> othersToShow = [];
+      List<Map<String, dynamic>> damageToShow = [];
 
       if (hasLoadedItems && !hasUnloadedItems) {
         petBottlesToShow = loadedPetBottles;
@@ -120,6 +125,7 @@ import 'modals/class.dart';
         petBottlesToShow = unloadedPetBottles;
         accessoriesToShow = unloadedAccessories;
         othersToShow = unloadedOthers;
+        damageToShow = unloadedDamage;
       } else if (hasLoadedItems && hasUnloadedItems) {
         Map<String, dynamic> remainingInventory = stockProvider.calculateRemainingInventory(
           stockDetails,
@@ -129,11 +135,13 @@ import 'modals/class.dart';
           unloadedAccessories,
           loadedOthers,
           unloadedOthers,
+          unloadedDamage,
         );
 
         petBottlesToShow = remainingInventory['remainingPetBottles'] as List<Map<String, dynamic>>;
         accessoriesToShow = remainingInventory['remainingAccessories'] as List<Map<String, dynamic>>;
         othersToShow = remainingInventory['remainingOthers'] as List<Map<String, dynamic>>;
+        damageToShow = remainingInventory['remainingDamage'] as List<Map<String, dynamic>>;
       }
 
       var height = MediaQuery.of(context).size.height;
@@ -622,7 +630,115 @@ import 'modals/class.dart';
                                 );
                               },
                             )
-                        )),
+                        )
+                    ),
+
+                    Row(
+                      children: [
+                        Padding(
+                            padding:
+                            const EdgeInsets.only(left: 15, top: 5, bottom: 5),
+                            child:  damageToShow.isNotEmpty?Text_Widget(
+                              text: 'Damage Products',
+                              fontSize: font16,
+                              fontweight: wt600,
+                              color: black1111,
+                            ):SizedBox()
+                        ),
+                      ],
+                    ),
+                    Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 14.0),
+                        child: Container(
+                            child:
+                            ListView.builder(
+                              physics: const NeverScrollableScrollPhysics(),
+                              itemCount: damageToShow.length,
+                              shrinkWrap: true,
+                              itemBuilder: (BuildContext context, int index) {
+                                final others = damageToShow[index];
+                                return Container(
+                                  padding: const EdgeInsets.symmetric(
+                                      vertical: 10, horizontal: 10),
+                                  margin: EdgeInsets.symmetric(
+                                      horizontal: 3, vertical: 8),
+                                  width: width / 1.1,
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(15),
+                                    color: whiteFFFF,
+                                  ),
+                                  child: Row(
+                                    children: [
+                                      Container(
+                                        height: 50,
+                                        width: 50,
+                                        margin: EdgeInsets.only(right: 10),
+                                        padding: EdgeInsets.all(3),
+                                        decoration: BoxDecoration(
+                                          borderRadius:
+                                          BorderRadius.circular(10),
+                                          boxShadow: const [
+                                            BoxShadow(
+                                              color: grey0D0D,
+                                              blurRadius: 1,
+                                              spreadRadius: 1,
+                                            ),
+                                          ],
+                                          color: whiteFFFF,
+                                        ),
+                                        child: others['productImage'] != null &&
+                                            others['productImage'].isNotEmpty
+                                            ? Image.network(
+                                          others['productImage'],
+                                          scale: 3,
+                                          errorBuilder: (context, error, stackTrace) => Image.asset(
+                                            'assets/icons/package-received.png',
+                                            scale: 3,
+                                          ),
+                                        )
+                                            : Image.asset(
+                                          'assets/icons/package-received.png',
+                                          scale: 3,
+                                        ),
+                                      ),
+                                      Text_Widget(
+                                        text: others['productName'] ?? 'Unknown',
+                                        fontSize: font14,
+                                      ),
+                                      if (others['productName'] == "Others" &&
+                                          others['remark'] != null &&
+                                          others['remark'].toString().isNotEmpty)
+                                        Padding(
+                                          padding: const EdgeInsets.only(top: 4, left: 15),
+                                          child: Container(
+                                            padding: const EdgeInsets.symmetric(
+                                                horizontal: 8, vertical: 4),
+                                            decoration: BoxDecoration(
+                                              color: Colors.red.withOpacity(0.24),
+                                              borderRadius: BorderRadius.circular(6),
+                                              border: Border.all(color: Colors.grey[300]!),
+                                            ),
+                                            child: Text_Widget(
+                                              text: others['remark'].toString(),
+                                              fontSize: font12,
+                                              color: Colors.black,
+                                            ),
+                                          ),
+                                        ),
+                                      const Spacer(),
+                                      Text_Widget(
+                                        text:
+                                        '${others['quantity'] ?? 0}',
+                                        fontSize: font16,
+                                        fontweight: wt600,
+                                      ),
+                                    ],
+                                  ),
+                                );
+                              },
+                            )
+                        )
+                    ),
                   ],
                 ),
               ),

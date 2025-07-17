@@ -481,10 +481,45 @@ class pendingScreenSaleseExecutive extends StatelessWidget {
                               );
                             },
                           ),
+                          value.shortageItems.isEmpty?
+                          SizedBox():
+                          Text_Widget(
+                            text: "Shortage Items ",
+                            fontSize: 15,
+                            color: Colors.black,
+                            fontweight: FontWeight.w500,
+                          ),
+                          sizedBoxHT10,
+                          Provider.of<DbProviderForStoreOperator>(context).shortageItems.isEmpty
+                              ? Text_Widget(
+                            text: "No shortage items available",
+                            fontSize: 14,
+                            color: Colors.grey,
+                            fontweight: FontWeight.w400,
+                          )
+                              : Wrap(
+                            spacing: 5,
+                            runSpacing: 5,
+                            children: Provider.of<DbProviderForStoreOperator>(context)
+                                .shortageItems
+                                .map((item) {
+                              return Container(
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 10, vertical: 5),
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(8),
+                                  color: Color.fromARGB(255, 255, 232, 229),
+                                ),
+                                child: Text_Widget(
+                                  text: "${item['name']} : ${item['count']}",
+                                  fontSize: 14,
+                                  color: Colors.black,
+                                  fontweight: FontWeight.w500,
+                                ),
+                              );
+                            }).toList(),
+                          ),
 
-
-
-                          // Shortagelistsection(),
                           Padding(
                             padding: const EdgeInsets.symmetric(vertical: 10),
                             child: SecondaryButton_Widget(
@@ -519,8 +554,8 @@ class pendingScreenSaleseExecutive extends StatelessWidget {
                               height: height / 16,
                               onPressed: () async {
                                 final provider = Provider.of<DbProviderForStoreOperator>(context, listen: false);
-                                 provider.fetchDailyFinalClosingCountsExecutive(executive: executiveName,routeNumber:executiveName);
-                                 provider.fetchDailyFinalProductsDetailsExecutive(executive: executiveName,regionId:regionId);
+                                 provider.fetchDailyFinalClosingCountsExecutive(executiveId: exeId);
+                                 provider.fetchDailyFinalProductsDetailsExecutive(executiveId: exeId,regionId:regionId);
                                 List<Map<String, dynamic>> fiveGallonLoadingList = [];
                                 if (loadedFiveGallon > 0) {
                                   fiveGallonLoadingList.add({
@@ -586,11 +621,6 @@ class pendingScreenSaleseExecutive extends StatelessWidget {
                                     accessoriesUnloadingList: accessoriesUnloadedCopy
                                 );
 
-                                // Debug prints to verify data before navigation
-                                print("Five Gallon Loading: ${provider.fiveGallonLoadingListt.length}");
-                                print("Five Gallon Unloading: ${provider.fiveGallonUnloadingListt.length}");
-                                print("PET Bottles Loading: ${provider.petBottlesLoadingListt.length}");
-                                print("PET Bottles Unloading: ${provider.petBottlesUnloadingListt.length}");
 
                                 Navigator.push(
                                     context,

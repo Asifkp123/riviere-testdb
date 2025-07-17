@@ -183,7 +183,7 @@ class _SplashScreenForStoreOperatorState extends State {
 
   Future<void> localDB() async {
     prefs = await SharedPreferences.getInstance();
-    // prefs.clear();
+    prefs.clear();
   }
 
   @override

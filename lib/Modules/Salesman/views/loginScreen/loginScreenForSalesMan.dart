@@ -1,3 +1,5 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -120,8 +122,43 @@ class LoginScreenForSalesMan extends StatelessWidget {
               fontSize: 16,
               width: double.infinity,
               height: 50,
+              // onPressed: authProvider.isLoading
+              //     ? null : () {
+              //   if (authProvider.fixedOtpList.contains(authProvider.mobileController.text)){
+              //     callNextReplacement(OtpVerificationScreenSalesMan(phone: authProvider.mobileController.text,), context);
+              //     authProvider.dismissLoginBool();
+              //   }
+              //   else{
+              //     authProvider.sendOTP(context,authProvider.mobileController.text);
+              //   }
+              //       },
               onPressed: authProvider.isLoading
-                  ? null : () {
+                  ? null : () async {
+                try {
+                  final QuerySnapshot adminSnapshot = await FirebaseFirestore.instance
+                      .collection("STAFF_DETAILS")
+                      .where("STAFF_PHONE_NUMBER", isEqualTo: authProvider.mobileController.text)
+                      .where("STAFF_JOB_ROLE", isEqualTo: "Salesman")
+                      .get();
+
+                  if (adminSnapshot.docs.isEmpty) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text("Mobile number not found or You are not a Salesman"),
+                        backgroundColor: Colors.red,
+                      ),
+                    );
+                    return;
+                  }
+                } catch (e) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text("Database error: $e"),
+                      backgroundColor: Colors.red,
+                    ),
+                  );
+                  return;
+                }
                 if (authProvider.fixedOtpList.contains(authProvider.mobileController.text)){
                   callNextReplacement(OtpVerificationScreenSalesMan(phone: authProvider.mobileController.text,), context);
                   authProvider.dismissLoginBool();
@@ -129,7 +166,7 @@ class LoginScreenForSalesMan extends StatelessWidget {
                 else{
                   authProvider.sendOTP(context,authProvider.mobileController.text);
                 }
-                    },
+              },
               child: authProvider.isLoading
                   ? const SizedBox(
                       height: 20,

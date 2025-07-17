@@ -325,6 +325,8 @@ class HomeScreen_Driver extends StatelessWidget {
                                                       crossAxisAlignment:
                                                       CrossAxisAlignment.start,
                                                       children: [
+                                                        driverProvider.istockLoading?
+                                                        Text("Loading...",style: TextStyle(color: Colors.white,fontSize: 12),) :
                                                         FittedBox(
                                                           child: Text_Widget(
                                                             text: '${driverPro.driverCurrentStatus!.filledFiveGallonStock}',
@@ -362,6 +364,8 @@ class HomeScreen_Driver extends StatelessWidget {
                                                       crossAxisAlignment:
                                                       CrossAxisAlignment.start,
                                                       children: [
+                                                        driverProvider.istockLoading?
+                                                        Text("Loading...",style: TextStyle(color: Colors.white,fontSize: 12),) :
                                                         FittedBox(
                                                           child: Text_Widget(
                                                             text: '${driverPro.driverCurrentStatus!.emptyFiveGallonStock}',
@@ -481,6 +485,8 @@ class HomeScreen_Driver extends StatelessWidget {
                                             fontSize: font14,
                                           ),
                                           const Spacer(),
+                                          driverProvider.istockLoading?
+                                              Text("Loading...",style: TextStyle(color: Colors.black,fontSize: 13),) :
                                           Text_Widget(
                                             text: '${petBottle.stock}',
                                             fontSize: font16,
@@ -543,6 +549,8 @@ class HomeScreen_Driver extends StatelessWidget {
                                             fontSize: font14,
                                           ),
                                           const Spacer(),
+                                          driverProvider.istockLoading?
+                                          Text("Loading...",style: TextStyle(color: Colors.black,fontSize: 13),) :
                                           Text_Widget(
                                             text: '${accessory.stock}',
                                             fontSize: font16,
@@ -608,6 +616,8 @@ class HomeScreen_Driver extends StatelessWidget {
                                             fontSize: font14,
                                           ),
                                           const Spacer(),
+                                          driverProvider.istockLoading?
+                                          Text("Loading...",style: TextStyle(color: Colors.black,fontSize: 13),) :
                                           Text_Widget(
                                             text: '${otherItem.stock}',
                                             fontSize: font16,
@@ -636,7 +646,8 @@ class HomeScreen_Driver extends StatelessWidget {
                             callNext(const specialOrderRequest(), context);
                           },
                           child: const ButtonContainer(
-                              ButtonName: 'Special Order Request')),
+                              ButtonName: 'Special Order Request')
+                      ),
                       sizedBoxHT15,
 
                       InkWell(

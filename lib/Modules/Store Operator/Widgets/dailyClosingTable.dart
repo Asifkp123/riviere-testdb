@@ -85,7 +85,7 @@ class BottleTrackerTable extends StatelessWidget {
 
 
       dbprovider.dailyProductSummaryList.isEmpty
-          ? SizedBox(height: 10)
+          ? SizedBox()
           : Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

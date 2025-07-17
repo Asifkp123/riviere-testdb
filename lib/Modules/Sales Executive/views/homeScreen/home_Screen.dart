@@ -74,7 +74,10 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                                 final tomorrowEnd = DateTime(day.year, day.month, day.day,23, 59, 59, 999);
                                 saleExProvider.setHomeFromDate(day);
                                 saleExProvider.setHomeToDate(day);
-                                saleExProvider.fetchEnquiries(userId,"SAVED",regionId,saleExProvider.selectedRoute,firstDate,tomorrowEnd);
+                                if(!saleExProvider.isHomeListLoading){
+                                  saleExProvider.fetchEnquiries(userId,"SAVED",regionId,saleExProvider.selectedRoute,firstDate,tomorrowEnd);
+                                }
+
                               },
                             ),
                           )
@@ -100,7 +103,9 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                                 final tomorrowEnd = DateTime(day.year, day.month, day.day,23, 59, 59, 999);
                                 saleExProvider.setHomeFromDate(day);
                                 saleExProvider.setHomeToDate(day);
-                                saleExProvider.fetchEnquiries(userId,"SAVED",regionId,saleExProvider.selectedRoute,firstDate,tomorrowEnd);
+                                if(!saleExProvider.isHomeListLoading){
+                                  saleExProvider.fetchEnquiries(userId,"SAVED",regionId,saleExProvider.selectedRoute,firstDate,tomorrowEnd);
+                                }
 
                               },
                             ),
@@ -128,7 +133,9 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                                 final tomorrowEnd = DateTime(day.year, day.month, day.day,23, 59, 59, 999);
                                 saleExProvider.setHomeFromDate(day);
                                 saleExProvider.setHomeToDate(day);
-                                saleExProvider.fetchEnquiries(userId,"SALE",regionId,saleExProvider.selectedRoute,firstDate,tomorrowEnd);
+                                if(!saleExProvider.isHomeListLoading){
+                                  saleExProvider.fetchEnquiries(userId,"SALE",regionId,saleExProvider.selectedRoute,firstDate,tomorrowEnd);
+                                }
 
                               },
                             ),
@@ -154,7 +161,9 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                                 final tomorrowEnd = DateTime(day.year, day.month, day.day,23, 59, 59, 999);
                                 saleExProvider.setHomeFromDate(day);
                                 saleExProvider.setHomeToDate(day);
-                                saleExProvider.fetchEnquiries(userId,"SALE",regionId,saleExProvider.selectedRoute,firstDate,tomorrowEnd);
+                                if(!saleExProvider.isHomeListLoading){
+                                  saleExProvider.fetchEnquiries(userId,"SALE",regionId,saleExProvider.selectedRoute,firstDate,tomorrowEnd);
+                                }
 
                               },
                             ),
@@ -183,8 +192,9 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                                 final tomorrowEnd = DateTime(now.year, now.month, now.day,23, 59, 59, 999);
                                 saleExProvider.setHomeFromDate(now);
                                 saleExProvider.setHomeToDate(now);
-                                saleExProvider.fetchEnquiries(userId,"FOLLOW_UP",regionId,saleExProvider.selectedRoute,todayStart,tomorrowEnd);
-
+                                if(!saleExProvider.isHomeListLoading){
+                                  saleExProvider.fetchEnquiries(userId,"FOLLOW_UP",regionId,saleExProvider.selectedRoute,todayStart,tomorrowEnd);
+                                }
                               },
                             ),
                           )
@@ -203,16 +213,18 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                                   ? whiteFFFF
                                   : black0000,
                               onPressed: () {
-
                                 saleExProvider.clearCalenderController();
                                 saleExProvider.setFollowupNotRequired(false);
                                 value.updateTabHome('Follow-Up');
                                 DateTime now = DateTime.now();
                                 final todayStart = DateTime(now.year, now.month, now.day); // Today at 12:00 AM
-                                final tomorrowEnd = DateTime(now.year, now.month, now.day,23, 59, 59, 999);
+                                // final tomorrowEnd = DateTime(now.year, now.month, now.day,23, 59, 59, 999);
+                                final tomorrowEnd = DateTime(now.year, now.month, now.day + 1, 23, 59, 59, 999);
                                 saleExProvider.setHomeFromDate(now);
                                 saleExProvider.setHomeToDate(now);
-                                saleExProvider.fetchEnquiries(userId,"FOLLOW_UP",regionId,saleExProvider.selectedRoute,todayStart,tomorrowEnd);
+                                if(!saleExProvider.isHomeListLoading){
+                                  saleExProvider.fetchEnquiries(userId,"FOLLOW_UP",regionId,saleExProvider.selectedRoute,todayStart,tomorrowEnd);
+                                }
                               },
                             ),
                           ),

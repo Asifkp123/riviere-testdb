@@ -498,6 +498,30 @@ class SalesDetailsScreen extends StatelessWidget {
                                             ],
                                           );
                                         }),
+                                        const Divider(
+                                          color: grey9B9B,
+                                          thickness: 1,
+                                        ),
+                                        Row(
+                                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                          children: [
+                                            Text_Widget(
+                                              text: 'Total Price',
+                                              fontSize: font14,
+                                              fontweight: wt600,
+                                            ),
+                                            Consumer2<SalesManProvider,SalesExecutiveProvider>(
+                                                builder: (context23,salesManPro,saleExPro,child) {
+                                                  return Text_Widget(
+                                                    text:"${item.price*item.salesCount} AED",
+                                                    fontSize: font16,
+                                                    fontweight: wt600,
+                                                    color: blue3F9D,
+                                                  );
+                                                }
+                                            ),
+                                          ],
+                                        )
                                       ],
                                     ),
                                   ),
@@ -779,6 +803,7 @@ class SalesDetailsScreen extends StatelessWidget {
 
                   Consumer<SalesManProvider>(
                     builder: (context56, salesmanPro, child) {
+
                       return
                         // customerData.classification!="Corporate Customer"?
                         customerData.isCreditCustomer!="YES"?
@@ -1531,7 +1556,7 @@ class SalesDetailsScreen extends StatelessWidget {
            if(salesManProvider.selectedPaymentTypes.isNotEmpty||customerData.isCreditCustomer=="YES"){
     // if(salesManProvider.selectedSalePaymentType.isNotEmpty||salesManProvider.isCancelAgreement=="YES"){
          bool isStockSufficient = await salesManProvider.checkStockAndShowAlert(context);
-
+         agreementPro.isGeneratePdf=false;
               if (!isStockSufficient) {
       showStockWarningDialog(
         context: context,
@@ -1543,7 +1568,7 @@ class SalesDetailsScreen extends StatelessWidget {
 
           String key = DateTime.now().microsecondsSinceEpoch.toString();
            salesManProvider.addDailySales(customerData,key,fromWhere,phoneOrderId);
-          salesManProvider.decrementInStocks(staffRouteId!.first,customerData.regionId,customerData.route);
+
           if(salesExPro.localSerialNumbers.isNotEmpty){
             await salesExPro.allSerialNumbersAdd(
               customerId: customerData.customerId,
@@ -1561,6 +1586,7 @@ class SalesDetailsScreen extends StatelessWidget {
           Future.delayed(const Duration(seconds:3), () {
             back(context);
             callNextReplacement(InvoiceScreenForSalesMan(customerData: customerData, billId:key, totalAmount: salesManProvider.salesDetailsGrandTotal,userPhone:addedByPhone, fromWhere: fromWhere, userDesignation: userDesignation,), context);
+            // salesManProvider.decrementInStocks(staffRouteId!.first,customerData.regionId,customerData.route);
           });
 
         },
@@ -1574,7 +1600,7 @@ class SalesDetailsScreen extends StatelessWidget {
 
       String key = DateTime.now().microsecondsSinceEpoch.toString();
       salesManProvider.addDailySales(customerData,key,fromWhere,phoneOrderId);
-      salesManProvider.decrementInStocks(staffRouteId!.first,customerData.regionId,customerData.route);
+
       if(salesExPro.localSerialNumbers.isNotEmpty){
         await salesExPro.allSerialNumbersAdd(
           customerId: customerData.customerId,
@@ -1595,7 +1621,7 @@ class SalesDetailsScreen extends StatelessWidget {
         back(context);
         callNextReplacement(InvoiceScreenForSalesMan(customerData: customerData, billId:key, totalAmount: salesManProvider.salesDetailsGrandTotal,userPhone:addedByPhone, fromWhere: fromWhere, userDesignation: userDesignation,), context);
       });
-
+      // salesManProvider.decrementInStocks(staffRouteId!.first,customerData.regionId,customerData.route);
     }
                                 }else{
                                   salesExPro.showSnackbar(context, "Please select payment type");

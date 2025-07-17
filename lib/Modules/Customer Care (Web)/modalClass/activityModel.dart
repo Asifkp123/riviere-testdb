@@ -231,6 +231,9 @@ class ActivityModel {
   String addedByCustomerType;
   String addedByCustomerName;
   String addedByBuildingName;
+  String vacationStatus;
+  String complaintStatus;
+
 
   ActivityModel(
       this.sl,
@@ -312,7 +315,10 @@ class ActivityModel {
       this.addedByRoute,
       this.addedByCustomerType,
       this.addedByCustomerName,
-      this.addedByBuildingName
+      this.addedByBuildingName,
+      this.vacationStatus,
+      this.complaintStatus,
+
 
 
 
@@ -369,6 +375,9 @@ class ActivityModel {
     print("SHIFTED_STREET_LAT: ${map["SHIFTED_STREET_LAT"]}");
     print("SHIFTED_STREET_LONG: ${map["SHIFTED_STREET_LONG"]}");
     print("SHIFTED_STATUS: ${map["SHIFTED_STATUS"]}");
+    print("VACATION_STATUS: ${map["VACATION_STATUS"]}");
+    print("CALLED_STATUS: ${map["CALLED_STATUS"]}");
+    print("COMPLAINT_STATUS: ${map["COMPLAINT_STATUS"]}");
 
     // Handle CREATED_AT
     String createdAt = "-";
@@ -597,6 +606,7 @@ class ActivityModel {
       bottleRack.toString(),
       hotcoolDispenser.toString(),
       deliveryDate,
+
       map["CUSTOMER_STATUS"]?.toString() ?? "-",
       formattedNextDeliveryDate,
       imageBytes,
@@ -631,6 +641,9 @@ class ActivityModel {
       addedByCustomerType,
       addedByCustomerName,
       addedByBuildingName,
+      map["VACATION_STATUS"]?.toString() ??"-",
+      map["COMPLAINT_STATUS"]?.toString() ??"-",
+
     );
   }
 }

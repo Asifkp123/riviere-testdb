@@ -22,10 +22,15 @@ import 'PaginationForServiceAgrement.dart';
 
 
 
-class NewServiceAgreementScreen extends StatelessWidget {
+class NewServiceAgreementScreen extends StatefulWidget {
   String fromWhere;
   NewServiceAgreementScreen({super.key,required this.fromWhere});
 
+  @override
+  State<NewServiceAgreementScreen> createState() => _NewServiceAgreementScreenState();
+}
+
+class _NewServiceAgreementScreenState extends State<NewServiceAgreementScreen> {
   @override
   Widget build(BuildContext context) {
     final homeProvider = Provider.of<HomeScreenProviderForCC>(context);
@@ -534,9 +539,11 @@ class NewServiceAgreementScreen extends StatelessWidget {
         const SizedBox(height: 5),
         Flexible(
           fit: FlexFit.tight,
-          child: servicePro.isLoadingFetchpendingTask
+          child:
+          servicePro.isLoadingFetchpendingTask
               ? const Center(child: CircularProgressIndicator())
-              : servicePro.pendingTaskList.isEmpty
+              :
+          servicePro.pendingTaskList.isEmpty
               ? const Center(child: Text("No service agreements found"))
               : _buildAgreementsTable(servicePro.pendingTaskList,
               context: context),
@@ -775,56 +782,69 @@ class NewServiceAgreementScreen extends StatelessWidget {
     return TableRow(
       decoration: BoxDecoration(
         borderRadius: BorderRadius.only(
-            topLeft: isHeading ? Radius.circular(10) : Radius.circular(0),
-            topRight: isHeading ? Radius.circular(10) : Radius.circular(0)),
+          topLeft: isHeading ? Radius.circular(10) : Radius.circular(0),
+          topRight: isHeading ? Radius.circular(10) : Radius.circular(0),
+        ),
         color: isHeading ? blueDDF3 : (isOddRow ? whiteF4F4 : whiteFFFF),
       ),
       children: cells.map((cell) {
         Widget content;
-        if (cell == 'Download' && agreement != null) {
-          content = Align(
-            alignment: Alignment.centerLeft,
-            child: InkWell(
-              onTap: () async {
-                try {
-                  if(agreement!=null) {
-                    print("asdkjsdjnaskldkasdlasd");
-                    await ServiceAgreementServiceAgreementPDF.createAndDownloadServiceAgreementPdf(
-                      agreement: agreement!, // Provide agreement type
-                    );
-                  }
-                  // },
 
-                } catch (e) {
-                  print('Error generating PDF: $e');
-                }
-              },
-              child: Container(
-                decoration: BoxDecoration(
-                  color: blue8ED0,
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                alignment: Alignment.center,
-                padding:
-                const EdgeInsets.symmetric(vertical: 6, horizontal: 12),
-                child: Text(
-                  'Download',
-                  textAlign: TextAlign.center,
-                  softWrap: false,
-                  overflow: TextOverflow.ellipsis,
-                  style: GoogleFonts.poppins(
-                    fontWeight: wt500,
-                    fontSize: font12,
-                    color: whiteFFFF,
+        if (cell == 'Download' && agreement != null) {
+          content = Consumer<ServiceAgreementProvider>(
+            builder: (context, servicePro, child) {
+              final isLoading = servicePro.isDownloading(agreement.agreementId);
+
+              return Align(
+                alignment: Alignment.centerLeft,
+                child: InkWell(
+                  onTap: () async {
+                    servicePro.setDownloading(agreement.agreementId, true);
+                    try {
+                      await ServiceAgreementServiceAgreementPDF
+                          .createAndDownloadServiceAgreementPdf(
+                        agreement: agreement,
+                      );
+                    } catch (e) {
+                      print('Error generating PDF: $e');
+                    } finally {
+                      servicePro.setDownloading(agreement.agreementId, false);
+                    }
+                  },
+                  child: Container(
+                    decoration: BoxDecoration(
+                      color: blue8ED0,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    alignment: Alignment.center,
+                    padding:
+                    const EdgeInsets.symmetric(vertical: 6, horizontal: 12),
+                    child: isLoading
+                        ? SizedBox(
+                      width: 16,
+                      height: 16,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: whiteFFFF,
+                      ),
+                    )
+                        : Text(
+                      'Download',
+                      textAlign: TextAlign.center,
+                      softWrap: false,
+                      overflow: TextOverflow.ellipsis,
+                      style: GoogleFonts.poppins(
+                        fontWeight: wt500,
+                        fontSize: font12,
+                        color: whiteFFFF,
+                      ),
+                    ),
                   ),
                 ),
-              ),
-            ),
+              );
+            },
           );
-        }
-
-
-        else {
+        } else {
           content = Container(
             alignment: Alignment.center,
             padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 12),
@@ -841,6 +861,7 @@ class NewServiceAgreementScreen extends StatelessWidget {
             ),
           );
         }
+
         return Padding(
           padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
           child: content,
@@ -848,4 +869,5 @@ class NewServiceAgreementScreen extends StatelessWidget {
       }).toList(),
     );
   }
+
 }

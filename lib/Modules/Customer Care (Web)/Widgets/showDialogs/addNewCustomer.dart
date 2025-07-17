@@ -2729,9 +2729,42 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                         ),
                       ],
                     ),
+                Row(
+                              children: [
+                                Expanded(
+                                  child: _buildFormField(
+                                    controller: log
+                                        .fiveGallonDepositController,
+                                    // _customerFormData
+                                    //     .buildingNumberController,
+                                    label: "Five Gallon Deposit",
+                                    hint: "Enter Count",
+                                    focusNode: _customerFormData
+                                        .fiveGalloneDepositFocusNode,
+                                    nextFocus: _customerFormData
+                                        .fiveGallonFacilityFocusNode,
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
+                                Expanded(
+                                  child: _buildFormField(
+                                    controller: log
+                                        .fiveGallonFacilityController,
+                                    // _customerFormData.floorController,
+                                    label: "Five Gallon Facility",
+                                    hint: "Enter Count",
+                                    focusNode: _customerFormData
+                                        .fiveGallonFacilityFocusNode,
+                                    nextFocus: _customerFormData
+                                        .miniDispenserSaleFocusNode,
+                                  ),
+                                ),
+                              ],
+                            ),
                     Consumer2<CustomerCareWebMainProvider, SalesExecutiveProvider>(
                         builder: (context32, tabProvider, salesPro, child) {
                           print("Selected Index: ${tabProvider.selectedIndex}");
+                          print("Selected existingAccessoriesList: ${salesPro.existingAccessoriesList.length}");
                           return tabProvider.selectedIndex == 1
                               ? accessoryProductListWidget(salesPro.existingAccessoriesList, _customerFormData)
                           ///hard coded product details

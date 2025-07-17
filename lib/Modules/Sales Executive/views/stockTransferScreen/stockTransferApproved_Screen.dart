@@ -148,7 +148,8 @@ class StockTransferApproved_Screen extends StatelessWidget {
         ),
         Consumer<SalesExecutiveProvider>(
           builder: (context12, saleExPro, child) {
-            return ListView.builder(
+            return saleExPro.approveFilterStockTransferList.isNotEmpty?
+              ListView.builder(
               shrinkWrap: true,
               physics: const ScrollPhysics(),
               itemCount: saleExPro.approveFilterStockTransferList.length,
@@ -194,7 +195,9 @@ class StockTransferApproved_Screen extends StatelessWidget {
                                     fontweight: wt500,
                                   ),
                                   Text_Widget(
-                                    text:item.routeNumber.first,
+                                    text: item.transferTo == "Sales Executive"
+                                        ? item.transferToExecutiveName ?? "Executive"
+                                        : item.transferRoute,
                                     fontSize: font16,
                                     fontweight: wt500,
                                   ),
@@ -272,6 +275,21 @@ class StockTransferApproved_Screen extends StatelessWidget {
                   ),
                 );
               },
+            ): SizedBox(
+              height: height/2,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Image.asset("assets/saleExecutive/emptyEnquiryList.png",scale: 1.1,),
+                  Text_Widget(
+                    text: "No Data found",
+                    fontSize: font14,
+                    fontweight: wt500,
+                    color: Colors.black,
+                  ),
+                ],
+              ),
             );
           },
         ),

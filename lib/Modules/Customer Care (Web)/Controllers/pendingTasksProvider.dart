@@ -16,6 +16,7 @@ import '../modalClass/Ticket.dart';
 import '../modalClass/activityModel.dart';
 import '../modalClass/modals.dart';
 import 'CustomerCareWebMainProvider.dart';
+import 'package:universal_html/html.dart' as html;
 
 class PendingTasksProvider with ChangeNotifier {
 
@@ -75,15 +76,17 @@ class PendingTasksProvider with ChangeNotifier {
           }}});
   }
 
-  int pendingTaskPageSize=10 ;
+  int pendingTaskPageSize=8 ;
   DocumentSnapshot? pendingTaskLastDocument;
   List<List<DocumentSnapshot>>pendingTaskPages=[];
-  int pendingTaskCurrentPageIndex=-1;
+  int pendingTaskCurrentPageIndex=1;
   bool isLoadingFetchpendingTask=false;
   int pendingTaskDocCount=0;
   List<ActivityModel>pendingTaskList=[];
   List<ActivityModel> filterpendingTaskList=[];
   final FirebaseFirestore db = FirebaseFirestore.instance;
+
+
 
 
   // Filter variables
@@ -387,7 +390,7 @@ class PendingTasksProvider with ChangeNotifier {
 
   Future<void> fetchInitalPendingTasks(String type, BuildContext context) async {
     // Set some initial filter values
-print("hrer reachedddddd");
+print("hrer reachedddddd calltype= $type");
 
     // Apply the filter and fetch data
     await   applyInitialPendingFilter(type,context);
@@ -404,6 +407,7 @@ print("hrer reachedddddd");
   int existingCustomerCount=0;
   int serviceRequestCount=0;
   int otherCallCount=0;
+  int totalallCount=0;
 
   Future<void> getPendingTasksHeaderCount() async {
     try {
@@ -465,6 +469,10 @@ print("hrer reachedddddd");
       totalCallBackCount = results[7].count!;
       totalCancelledOrdersCount = results[8].count!;
       totalAssignToCallCenterCount = results.take(assignTypes.length).map((r) => r.count ?? 0).reduce((a, b) => a + b);
+      totalallCount=onVacationCount+ticketRaisedCount+otherCallCount+locationShiftedCount+
+          phoneOrdersCount+existingCustomerCount+serviceRequestCount+totalCallBackCount+totalCancelledOrdersCount+totalAssignToCallCenterCount;
+
+      print(totalallCount.toString()+"fdddddddddddddwwwee");
       notifyListeners();
     } catch (e) {
 
@@ -562,7 +570,299 @@ print("hrer reachedddddd");
   //     notifyListeners();
   //   }
   // }
-  Future<void> applyInitialPendingFilter(String callType,BuildContext context) async {
+//   Future<void> applyInitialPendingFilter(String callType, BuildContext context) async {
+//
+//     print("started applyInitialPendingFilter calltype= $callType");
+//     isLoadingFetchpendingTask = true;
+//     notifyListeners();
+//
+//     try {
+//       final prefs = await SharedPreferences.getInstance();
+//       String userID = prefs.getString('id') ?? 'Unknown';
+// print(userID);
+// print("userIDuserIDuserID");
+//       // Base query
+//       var baseQuery = db
+//           .collection("CUSTOMER_CARE_PENDING_TASKS")
+//           .where("CALL_TYPE", isEqualTo: callType);
+//
+//       if (callType == "CALL_BACK") {
+//         print("hreererereree");
+//         baseQuery = baseQuery.where("SPECIFIED_ASSIGNED_ID", isEqualTo: userID);
+//       }
+//
+//       // Filters
+//       if (pendingSearchController.text.isNotEmpty) {
+//         baseQuery = baseQuery.where("SEARCHABLE_FIELD", arrayContainsAny: [pendingSearchController.text]);
+//       }
+//       if (fromDate != null) {
+//         baseQuery = baseQuery.where("CREATED_AT", isGreaterThanOrEqualTo: fromDate);
+//       }
+//       if (toDate != null) {
+//         DateTime endOfDay = DateTime(toDate!.year, toDate!.month, toDate!.day, 23, 59, 59);
+//         baseQuery = baseQuery.where("CREATED_AT", isLessThanOrEqualTo: endOfDay);
+//       }
+//       if (selectedPendingTaskRegion.value != null &&
+//           selectedPendingTaskRegion.value != "Select Region") {
+//         baseQuery = baseQuery.where("REGION", isEqualTo: selectedPendingTaskRegion.value);
+//       }
+//       if (selectedPendingTaskRoute.value != null &&
+//           selectedPendingTaskRoute.value != "Select Route") {
+//         baseQuery = baseQuery.where("ROUTE", isEqualTo: selectedPendingTaskRoute.value);
+//       }
+//
+//       // Count
+//       final countSnap = await baseQuery.count().get();
+//       pendingTaskDocCount = countSnap.count ?? 0;
+//
+//
+//       print("Total documents found with filters: $pendingTaskDocCount");
+//
+//       // First page
+//       var  firstPageQuery = baseQuery
+//           .orderBy("CREATED_AT", descending: true)
+//           .limit(pendingTaskPageSize);
+//
+//       final snapshot = await firstPageQuery.get();
+//
+//       if (snapshot.docs.isNotEmpty) {
+//         print("Fetched ${snapshot.docs.length} documents with initial filters");
+//         pendingTaskPages = [snapshot.docs];
+//         pendingTaskCurrentPageIndex = 0;
+//         pendingTaskLastDocument = snapshot.docs.last;
+//         processFetchedActivities(snapshot.docs);
+//       } else {
+//         pendingTaskPages.clear();
+//         pendingTaskList.clear();
+//         filterpendingTaskList.clear();
+//         pendingTaskCurrentPageIndex = -1;
+//       }
+//     } catch (e) {
+//       print("Error fetching initial pending tasks: $e");
+//     } finally {
+//       isLoadingFetchpendingTask = false;
+//       notifyListeners();
+//     }
+//   }
+  Future<void> applyInitialPendingFilter(String callType, BuildContext context) async {
+    print("Started applyInitialPendingFilter calltype = $callType");
+    isLoadingFetchpendingTask = true;
+    notifyListeners();
+    CustomerCareWebMainProvider pro =
+    Provider.of<CustomerCareWebMainProvider>(context, listen: false);
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      String userID = prefs.getString('id') ?? 'Unknown';
+      print("User ID: $userID");
+
+      // Base query: fetch all documents where CALL_TYPE matches
+      var baseQuery = db
+          .collection("CUSTOMER_CARE_PENDING_TASKS")
+          .where("CALL_TYPE", isEqualTo: callType);
+
+      // Additional filters
+      if (pendingSearchController.text.isNotEmpty) {
+        baseQuery = baseQuery.where(
+          "SEARCHABLE_FIELD",
+          arrayContainsAny: [pendingSearchController.text],
+        );
+      }
+
+      if (fromDate != null) {
+        baseQuery = baseQuery.where("CREATED_AT", isGreaterThanOrEqualTo: fromDate);
+      }
+
+      if (toDate != null) {
+        DateTime endOfDay = DateTime(toDate!.year, toDate!.month, toDate!.day, 23, 59, 59);
+        baseQuery = baseQuery.where("CREATED_AT", isLessThanOrEqualTo: endOfDay);
+      }
+
+      if (selectedPendingTaskRegion.value != null &&
+          selectedPendingTaskRegion.value != "Select Region") {
+        baseQuery = baseQuery.where("REGION", isEqualTo: selectedPendingTaskRegion.value);
+      }
+
+      if (selectedPendingTaskRoute.value != null &&
+          selectedPendingTaskRoute.value != "Select Route") {
+        baseQuery = baseQuery.where("ROUTE", isEqualTo: selectedPendingTaskRoute.value);
+      }
+      if(pro.selectedComplaintType != null && pro.selectedComplaintType != "Complaint"){
+        print(pro.selectedComplaintType);
+        print("pro.selectedComplaintType");
+        baseQuery = baseQuery.where("MAIN_ISSUE_ID", isEqualTo: pro.selectedComplaintType.value?.id!);
+      }
+      if(pro.selectedStatusFilter != null && pro.selectedStatusFilter != "Status" ){
+        print(pro.selectedStatusFilter);
+        print("pro.selectedStatusFilter");
+        baseQuery = baseQuery.where("CALLED_STATUS", isEqualTo: pro.selectedStatusFilter);
+      }
+
+      // Count total documents
+      final countSnap = await baseQuery.count().get();
+      pendingTaskDocCount = countSnap.count ?? 0;
+      print("Total documents found with filters: $pendingTaskDocCount");
+
+      // Get first page of results
+      var firstPageQuery = baseQuery
+          .orderBy("CREATED_AT", descending: true)
+          .limit(pendingTaskPageSize);
+
+      final snapshot = await firstPageQuery.get();
+
+      if (snapshot.docs.isNotEmpty) {
+        print("Fetched ${snapshot.docs.length} documents with initial filters");
+
+        // ✅ Only separate assigned tasks if CALL_TYPE is CALL_BACK
+        List<QueryDocumentSnapshot> userAssignedDocs = [];
+        if (callType == "CALL_BACK") {
+          userAssignedDocs = snapshot.docs
+              .where((doc) =>
+          doc.data().containsKey("SPECIFIED_ASSIGNED_ID") &&
+              doc["SPECIFIED_ASSIGNED_ID"] == userID)
+              .toList();
+
+          print("CALL_BACK assigned to current user: ${userAssignedDocs.length}");
+        }
+
+
+        // Continue with normal flow
+        pendingTaskPages = [snapshot.docs];
+        pendingTaskCurrentPageIndex = 0;
+        pendingTaskLastDocument = snapshot.docs.last;
+        processFetchedActivities(snapshot.docs);
+      } else {
+        print("No documents found.");
+        pendingTaskPages.clear();
+        pendingTaskList.clear();
+        filterpendingTaskList.clear();
+        pendingTaskCurrentPageIndex = -1;
+      }
+    } catch (e) {
+      print("Error fetching initial pending tasks: $e");
+    } finally {
+      isLoadingFetchpendingTask = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> fetchNextActivity(String callType) async {
+    if (pendingTaskCurrentPageIndex + 1 >= (pendingTaskDocCount / pendingTaskPageSize).ceil()) {
+      print("No more pages to fetch. Total pages: ${(pendingTaskDocCount / pendingTaskPageSize).ceil()}");
+      return;
+    }
+
+    isLoadingFetchpendingTask = true;
+    notifyListeners();
+
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      String userID = prefs.getString('id') ?? 'Unknown';
+      print(userID+"FDDFDFFDFFF");
+      var baseQuery = db
+          .collection("CUSTOMER_CARE_PENDING_TASKS")
+          .where("CALL_TYPE", isEqualTo: callType);
+
+      // if (callType == "CALL_BACK") {
+      //   baseQuery = baseQuery.where("SPECIFIED_ASSIGNED_ID", isEqualTo: userID);
+      // }
+
+      if (pendingSearchController.text.isNotEmpty) {
+        baseQuery = baseQuery.where("SEARCHABLE_FIELD", arrayContainsAny: [pendingSearchController.text]);
+      }
+      if (fromDate != null) {
+        baseQuery = baseQuery.where("CREATED_AT", isGreaterThanOrEqualTo: fromDate);
+      }
+      if (toDate != null) {
+        DateTime endOfDay = DateTime(toDate!.year, toDate!.month, toDate!.day, 23, 59, 59);
+        baseQuery = baseQuery.where("CREATED_AT", isLessThanOrEqualTo: endOfDay);
+      }
+      if (selectedPendingTaskRegion.value != null &&
+          selectedPendingTaskRegion.value != "Select Region") {
+        baseQuery = baseQuery.where("REGION", isEqualTo: selectedPendingTaskRegion.value);
+      }
+      if (selectedPendingTaskRoute.value != null &&
+          selectedPendingTaskRoute.value != "Select Route") {
+        baseQuery = baseQuery.where("ROUTE", isEqualTo: selectedPendingTaskRoute.value);
+      }
+
+      var query = baseQuery.orderBy("CREATED_AT", descending: true).limit(pendingTaskPageSize);
+
+      if (pendingTaskLastDocument != null) {
+        print("Fetching after document: ${pendingTaskLastDocument!.id}");
+        query = query.startAfterDocument(pendingTaskLastDocument!);
+      } else {
+        print("Fetching first page");
+      }
+
+      final snapshot = await query.get();
+      print("Query filters: CALL_TYPE=$callType, USER_ID=$userID, SEARCH=${pendingSearchController.text}, "
+          "FROM_DATE=$fromDate, TO_DATE=$toDate, REGION=${selectedPendingTaskRegion.value}, ROUTE=${selectedPendingTaskRoute.value}");
+
+      if (snapshot.docs.isNotEmpty) {
+        print("Fetched ${snapshot.docs.length} documents for page ${pendingTaskPages.length + 1}: ${snapshot.docs.map((doc) => doc.id).toList()}");
+        pendingTaskPages.add(snapshot.docs);
+        pendingTaskLastDocument = snapshot.docs.last;
+        print("Updated last document: ${pendingTaskLastDocument!.id}");
+      } else {
+        print("No documents fetched for page ${pendingTaskPages.length + 1}. Check query filters or Firestore data.");
+      }
+    } catch (e) {
+      print("Error fetching next pending task page: $e");
+    } finally {
+      isLoadingFetchpendingTask = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> fetchActivityAtPage(int pageIndex, String callType) async {
+    print("Requested pageIndex: $pageIndex");
+    print("Current page count: ${pendingTaskPages.length}");
+    final totalPages = (pendingTaskDocCount / pendingTaskPageSize).ceil();
+    if (pageIndex < 0 || pageIndex >= totalPages) {
+      print("Invalid page index: $pageIndex, total pages: $totalPages");
+      return;
+    }
+
+    isLoadingFetchpendingTask = true;
+    notifyListeners();
+
+    // Use cached page if available and not empty
+    if (pageIndex < pendingTaskPages.length && pendingTaskPages[pageIndex].isNotEmpty) {
+      print("Using cached page. Setting current index to $pageIndex");
+      pendingTaskCurrentPageIndex = pageIndex;
+      processFetchedActivities(pendingTaskPages[pageIndex]);
+      isLoadingFetchpendingTask = false;
+      notifyListeners();
+      return;
+    }
+
+    // Clear pages and reset last document if fetching a non-sequential page
+    if (pageIndex < pendingTaskPages.length) {
+      print("Clearing pages for non-sequential fetch to page $pageIndex");
+      pendingTaskPages.clear();
+      pendingTaskLastDocument = null;
+    }
+
+    // Fetch pages up to the requested index
+    for (int i = pendingTaskPages.length; i <= pageIndex; i++) {
+      await fetchNextActivity(callType);
+    }
+
+    // Check if the requested page is available
+    if (pageIndex < pendingTaskPages.length && pendingTaskPages[pageIndex].isNotEmpty) {
+      print("After fetching, setting current index to $pageIndex");
+      pendingTaskCurrentPageIndex = pageIndex;
+      processFetchedActivities(pendingTaskPages[pageIndex]);
+    } else {
+      print("Page $pageIndex not available after fetch or is empty. Current page count: ${pendingTaskPages.length}");
+    }
+
+    isLoadingFetchpendingTask = false;
+    notifyListeners();
+  }
+
+  ///********************************* old pending fetch changed for pagination
+  Future<void> applyInitialPendingFilterOld(String callType,BuildContext context) async {
 
 
     CustomerCareWebMainProvider pro =
@@ -623,8 +923,11 @@ print("hrer reachedddddd");
       if(pro.selectedProductName != null && pro.selectedProductName != "Product"){
         query = query.where("PRODUCTS_IDS", arrayContains: pro.selectedProductName.value?.productId!);
       }
-
+print(pro.selectedComplaintType);
+print("pro.selectedComplaintType");
       if(pro.selectedComplaintType != null && pro.selectedComplaintType != "Complaint"){
+        print(pro.selectedComplaintType);
+        print("pro.selectedComplaintType");
         query = query.where("MAIN_ISSUE_ID", isEqualTo: pro.selectedComplaintType.value?.id!);
       }
 
@@ -748,7 +1051,7 @@ print("hrer reachedddddd");
     }
   }
 
-  Future<void> fetchActivityAtPage(int pageIndex,String callType) async {
+  Future<void> fetchActivityAtPageOld(int pageIndex,String callType) async {
     if (pageIndex < 0 ||
         pageIndex >=
             (pendingTaskDocCount / pendingTaskPageSize).ceil()) {
@@ -831,7 +1134,7 @@ print("hrer reachedddddd");
   //     notifyListeners();
   //   }
   // }
-  Future<void> fetchNextActivity(String callType) async {
+  Future<void> fetchNextActivityOld(String callType) async {
     print("Next activity fetch started");
     print("pendingTaskDocCount: $pendingTaskDocCount");
     print("pendingTaskPageSize: $pendingTaskPageSize");
@@ -952,9 +1255,10 @@ print("hrer reachedddddd");
 
       if (allDocs.isNotEmpty) {
         // Limit to page size and append as new page
-        int startIdx = (currentPage - 1) * pendingTaskPageSize;
-        int endIdx = startIdx + pendingTaskPageSize.clamp(0, allDocs.length - startIdx);
-        List<QueryDocumentSnapshot> pageDocs = allDocs.sublist(startIdx, endIdx);
+        // int startIdx = (currentPage - 1) * pendingTaskPageSize;
+        // int endIdx = startIdx + pendingTaskPageSize.clamp(0, allDocs.length - startIdx);
+        // List<QueryDocumentSnapshot> pageDocs = allDocs.sublist(startIdx, endIdx);
+        List<QueryDocumentSnapshot> pageDocs = allDocs;
         pendingTaskPages.add(pageDocs);
         pendingTaskLastDocument = pageDocs.last;
         pendingTaskCurrentPageIndex++;
@@ -996,18 +1300,40 @@ print("hrer reachedddddd");
     notifyListeners();
   }
 
-  void processFetchedActivities(List<DocumentSnapshot> docs){
+  String convertTo12HourFormat(String time24) {
+    final DateFormat inputFormat = DateFormat("HH:mm");
+    final DateFormat outputFormat = DateFormat("h:mm a");
+    final DateTime dateTime = inputFormat.parse(time24);
+    return outputFormat.format(dateTime);
+  }
+  String convertDate(String inputDate) {
+    final inputFormat = DateFormat('yyyy-MM-dd');
+    final outputFormat = DateFormat('dd-MM-yyyy');
+    final dateTime = inputFormat.parse(inputDate);
+    return outputFormat.format(dateTime);
+  }
+
+  void processFetchedActivities(List<DocumentSnapshot> docs) {
     pendingTaskList.clear();
     filterpendingTaskList.clear();
 
-    // Correctly calculate the start serial number
-    int startSerialNumber = (pendingTaskCurrentPageIndex - 1) * pendingTaskPageSize + 1;
+    print("Processing page $pendingTaskCurrentPageIndex with ${docs.length} documents");
+    int startSerialNumber = pendingTaskCurrentPageIndex * pendingTaskPageSize + 1;
 
-    for(int i=0;i<docs.length;i++){
-      print(i.toString()+"sdcsdfsdcsdc");
+    // Track processed document IDs to avoid duplicates
+    Set<String> processedDocIds = {};
+
+    for (int i = 0; i < docs.length; i++) {
+      if (processedDocIds.contains(docs[i].id)) {
+        print("Skipping duplicate document ID: ${docs[i].id}");
+        continue;
+      }
+      processedDocIds.add(docs[i].id);
+      print("Processing document ${i + 1} of page $pendingTaskCurrentPageIndex, ID: ${docs[i].id}");
       var doc = docs[i];
       Map<String, dynamic> map = doc.data() as Map<String, dynamic>;
 
+      // Rest of the code remains unchanged (date formatting, product processing, etc.)
       String createdAt = "-";
       if (map["CREATED_AT"] != null && map["CREATED_AT"] is Timestamp) {
         createdAt = (map["CREATED_AT"] as Timestamp).toDate().toString();
@@ -1018,150 +1344,77 @@ print("hrer reachedddddd");
           DateTime parsedTime = DateTime.parse("2000-01-01 ${map["TIME"]}");
           formattedTime = DateFormat('hh:mm a').format(parsedTime);
         } catch (e) {
-          formattedTime = map["TIME"]; // Fallback to raw value if parsing fails
+          formattedTime = map["TIME"];
         }
       }
       String formattedDate = "-";
       if (map["DATE"] != null) {
         if (map["DATE"] is Timestamp) {
-          formattedDate = DateFormat('dd-MM-yyyy')
-              .format((map["DATE"] as Timestamp).toDate());
+          formattedDate = DateFormat('dd-MM-yyyy').format((map["DATE"] as Timestamp).toDate());
         } else if (map["DATE"] is String) {
           try {
             DateTime parsedDate = DateTime.parse(map["DATE"]);
             formattedDate = DateFormat('dd-MM-yyyy').format(parsedDate);
           } catch (e) {
-            formattedDate = map["DATE"]; // Fallback if parsing fails
+            formattedDate = map["DATE"];
           }
         }
       }
       String formattedVacationFromDate = "-";
       if (map["VACATION_FROM"] != null) {
         if (map["VACATION_FROM"] is Timestamp) {
-          formattedVacationFromDate = DateFormat('dd-MM-yyyy')
-              .format((map["VACATION_FROM"] as Timestamp).toDate());
+          formattedVacationFromDate = DateFormat('dd-MM-yyyy').format((map["VACATION_FROM"] as Timestamp).toDate());
         } else if (map["VACATION_FROM"] is String) {
           try {
             DateTime parsedDate = DateTime.parse(map["VACATION_FROM"]);
             formattedVacationFromDate = DateFormat('dd-MM-yyyy').format(parsedDate);
           } catch (e) {
-            formattedVacationFromDate = map["VACATION_FROM"]; // Fallback if parsing fails
+            formattedVacationFromDate = map["VACATION_FROM"];
           }
         }
       }
-
- String formattedNextDeliveryDate = "-";
+      String formattedNextDeliveryDate = "-";
       if (map["VACATION_NEXT_DELIVERY_DATE"] != null) {
         if (map["VACATION_NEXT_DELIVERY_DATE"] is Timestamp) {
-          formattedNextDeliveryDate = DateFormat('dd-MM-yyyy')
-              .format((map["VACATION_NEXT_DELIVERY_DATE"] as Timestamp).toDate());
+          formattedNextDeliveryDate = DateFormat('dd-MM-yyyy').format((map["VACATION_NEXT_DELIVERY_DATE"] as Timestamp).toDate());
         } else if (map["VACATION_NEXT_DELIVERY_DATE"] is String) {
           try {
             DateTime parsedDate = DateTime.parse(map["VACATION_NEXT_DELIVERY_DATE"]);
             formattedNextDeliveryDate = DateFormat('dd-MM-yyyy').format(parsedDate);
           } catch (e) {
-            formattedNextDeliveryDate = map["VACATION_NEXT_DELIVERY_DATE"]; // Fallback if parsing fails
+            formattedNextDeliveryDate = map["VACATION_NEXT_DELIVERY_DATE"];
           }
         }
       }
-
-
-
-
-
       String formattedVacationToDate = "-";
       if (map["VACATION_TO"] != null) {
         if (map["VACATION_TO"] is Timestamp) {
-          formattedVacationToDate = DateFormat('dd-MM-yyyy')
-              .format((map["VACATION_TO"] as Timestamp).toDate());
+          formattedVacationToDate = DateFormat('dd-MM-yyyy').format((map["VACATION_TO"] as Timestamp).toDate());
         } else if (map["VACATION_TO"] is String) {
           try {
             DateTime parsedDate = DateTime.parse(map["VACATION_TO"]);
             formattedVacationToDate = DateFormat('dd-MM-yyyy').format(parsedDate);
           } catch (e) {
-            formattedVacationToDate = map["VACATION_TO"]; // Fallback if parsing fails
+            formattedVacationToDate = map["VACATION_TO"];
           }
         }
       }
       String shiftedDate = "-";
       if (map["SHIFTING_DATE"] != null) {
         if (map["SHIFTING_DATE"] is Timestamp) {
-          formattedVacationToDate = DateFormat('dd-MM-yyyy')
-              .format((map["SHIFTING_DATE"] as Timestamp).toDate());
+          shiftedDate = DateFormat('dd-MM-yyyy').format((map["SHIFTING_DATE"] as Timestamp).toDate());
         } else if (map["SHIFTING_DATE"] is String) {
           try {
             DateTime parsedDate = DateTime.parse(map["SHIFTING_DATE"]);
-            formattedVacationToDate = DateFormat('dd-MM-yyyy').format(parsedDate);
+            shiftedDate = DateFormat('dd-MM-yyyy').format(parsedDate);
           } catch (e) {
-            formattedVacationToDate = map["SHIFTING_DATE"]; // Fallback if parsing fails
+            shiftedDate = map["SHIFTING_DATE"];
           }
         }
       }
 
-      // String fiveGallonCount = "";
-      //
-      // if (map != null && map.containsKey("FIVE_GALLON_BOTTLE")) {
-      //   var fiveGallonData = map["FIVE_GALLON_BOTTLE"];
-      //   int bottleCount = fiveGallonData["COUNT"] ?? 0;
-      //
-      //   fiveGallonCount = bottleCount.toString(); // Assign value to fiveGallonCount
-      //   print("Five Gallon Bottle Quantity: $fiveGallonCount");
-      // } else {
-      //   print("No Five Gallon Bottle data found.");
-      // }
-      //
-      // String deliveryDate = "-";
-      // if (map["DELIVARY_DATE"] != null) {
-      //   deliveryDate = map["DELIVARY_DATE"]??"-";
-      // }
-
-      // Counters
-      int newCustomerFiveGallonTotal = 0;
-      int existingCustomerFiveGallonTotal = 0;
-      int newCustomerMiniDispenserTotal = 0;
-      int existingCustomerMiniDispenserTotal = 0;
-      // Get customer status
-      String callType = map["CALL_TYPE"]?.toString().toUpperCase() ?? "EXISTING CUSTOMER";
-
-      // Five Gallon Bottle Count
       int fiveGallonCount = 0;
-      // if (map.containsKey("FIVE_GALLON_BOTTLE")) {
-      //   var fiveGallonData = map["FIVE_GALLON_BOTTLE"];
-      //   fiveGallonCount = int.tryParse(fiveGallonData["TOTAL_COUNT"].toString()) ?? 0;
-      //   if (callType == "NEW CUSTOMER") {
-      //     newCustomerFiveGallonTotal += fiveGallonCount;
-      //   } else {
-      //     existingCustomerFiveGallonTotal += fiveGallonCount;
-      //   }
-      // }
-
       int miniDispenserCount = 0;
-
-      if (map.containsKey("PRODUCTS")) {
-        var products = map["PRODUCTS"];
-        if (products is Map) {
-          products.forEach((key, value) {
-            // Case insensitive check for any product containing "mini" and "dispenser"
-            if (key.toString().toLowerCase().contains("mini") &&
-                key.toString().toLowerCase().contains("dispenser")) {
-              if (value is Map && value.containsKey("QUANTITY")) {
-                var quantity = value["QUANTITY"];
-                miniDispenserCount = int.tryParse(quantity.toString()) ?? 0;
-              }
-            }
-          });
-        }
-      }
-
-
-
-      if (callType == "NEW CUSTOMER") {
-        newCustomerMiniDispenserTotal += miniDispenserCount;
-      } else {
-        existingCustomerMiniDispenserTotal += miniDispenserCount;
-      }
-
-
       int bottleRack = 0;
       int hotcoolDispenser = 0;
 
@@ -1170,45 +1423,27 @@ print("hrer reachedddddd");
         if (products is Map) {
           products.forEach((key, value) {
             String lowerKey = key.toString().toLowerCase();
-
-            // MINI DISPENSER
             if (lowerKey.contains("mini") && lowerKey.contains("dispenser")) {
               if (value is Map && value.containsKey("QUANTITY")) {
-                var quantity = value["QUANTITY"];
-                miniDispenserCount = int.tryParse(quantity.toString()) ?? 0;
+                miniDispenserCount = int.tryParse(value["QUANTITY"].toString()) ?? 0;
               }
-            }
-
-            // HOT AND COOL DISPENSER
-            else if (lowerKey.contains("hot") && lowerKey.contains("cool")) {
+            } else if (lowerKey.contains("hot") && lowerKey.contains("cool")) {
               if (value is Map && value.containsKey("QUANTITY")) {
-                var quantity = value["QUANTITY"];
-                hotcoolDispenser = int.tryParse(quantity.toString()) ?? 0;
+                hotcoolDispenser = int.tryParse(value["QUANTITY"].toString()) ?? 0;
               }
-            }
-
-            // BOTTLE RACK
-            else if (lowerKey.contains("bottle") && lowerKey.contains("rack")) {
+            } else if (lowerKey.contains("bottle") && lowerKey.contains("rack")) {
               if (value is Map && value.containsKey("QUANTITY")) {
-                var quantity = value["QUANTITY"];
-                bottleRack = int.tryParse(quantity.toString()) ?? 0;
+                bottleRack = int.tryParse(value["QUANTITY"].toString()) ?? 0;
               }
             }
           });
         }
       }
-      String deliveryDate = "-";
-      if (map["DELIVERY_DATE"] != null) {
-        deliveryDate = map["DELIVERY_DATE"] ?? "-";
-      }
 
+      String deliveryDate = map["DELIVERY_DATE"]?.toString() ?? "-";
+      bool isUrgentOrder = map["URGENT_ORDER"]?.toString().toLowerCase() == "yes";
 
-      bool isUrgentOrder=false;
-      if(map["URGENT_ORDER"] !=null){
-        isUrgentOrder = map["URGENT_ORDER"]?.toString().toLowerCase() == "yes";
-      }
       List<SelectedProduct> selectedProductsForCC = [];
-
       if (map["PRODUCTS"] != null && map["PRODUCTS"] is Map) {
         Map<String, dynamic> productsMap = Map<String, dynamic>.from(map["PRODUCTS"]);
         productsMap.forEach((productId, productData) {
@@ -1218,26 +1453,14 @@ print("hrer reachedddddd");
         });
       }
 
-
-
-
-
-      dynamic imageData = map["image"];
-
       String? imageUrl;
       Uint8List? imageBytes;
-
-      if (imageData != null) {
-        print("as;alsla;sd;");
-
+      if (map["image"] != null) {
         try {
-          if (imageData is Blob) {
-            print("ASdfsdfsdf");
-            imageBytes = (imageData as Blob).bytes;  // Convert Blob to Uint8List
-          } else if (imageData is String) {
-            print("asfasffsdf");
-
-            imageUrl = imageData;  // It's already a URL
+          if (map["image"] is Blob) {
+            imageBytes = (map["image"] as Blob).bytes;
+          } else if (map["image"] is String) {
+            imageUrl = map["image"];
           }
         } catch (e) {
           print("Error handling image data: $e");
@@ -1247,57 +1470,28 @@ print("hrer reachedddddd");
       String phoneOrderDeliveryDate = "-";
       if (map["PHONE_ORDER_DELIVERY_DATE"] != null) {
         phoneOrderDeliveryDate = (map["PHONE_ORDER_DELIVERY_DATE"] as Timestamp).toDate().toString();
-
-      }
-      String  calledStatus= "";
-      if ( map["CALLED_STATUS"] != null) {
-        calledStatus = map["CALLED_STATUS"] ?? "-";
-      }
-      String  calledBy= "";
-      if ( map["CALLED_BY"] != null) {
-        calledBy = map["CALLED_BY"] ?? "-";
-      }
-  String  calledDate= "";
-      if ( map["CALLED_DATE"] != null) {
-        calledDate = map["CALLED_DATE"] ?? "-";
-      }
-      String  calledTime= "";
-      if ( map["CALLED_TIME"] != null) {
-        calledTime = map["CALLED_TIME"] ?? "-";
       }
 
-
-      String subIssue = "";
-      if (map["SUB_ISSUE"] != null) {
-        subIssue = map["SUB_ISSUE"] ?? "-";
-      }
-      String subDetaiIssue = "";
-      if (map["SUB_DETAILS_ISSUE"] != null) {
-        subDetaiIssue = map["SUB_DETAILS_ISSUE"] ?? "-";
-      }
-
-      String phoneOrderStatus = (map["PHONE_ORDER_STATUS"]?.toString()) ?? "-";
-
-      String phoneOrderPaymentStatus = (map["PHONE_ORDER_PAYMENT_STATUS"]?.toString()) ?? "-";
+      String calledStatus = map["CALLED_STATUS"]?.toString() ?? "-";
+      String calledBy = map["CALLED_BY"]?.toString() ?? "-";
+      String calledDate = map["CALLED_DATE"] != null ? convertDate(map["CALLED_DATE"]) : "-";
+      String calledTime = map["CALLED_TIME"] != null ? convertTo12HourFormat(map["CALLED_TIME"]) : "-";
+      String subIssue = map["SUB_ISSUE"]?.toString() ?? "-";
+      String subDetaiIssue = map["SUB_DETAILS_ISSUE"]?.toString() ?? "-";
+      String phoneOrderStatus = map["PHONE_ORDER_STATUS"]?.toString() ?? "-";
+      String phoneOrderPaymentStatus = map["PHONE_ORDER_PAYMENT_STATUS"]?.toString() ?? "-";
       String shiftedStatus = map["SHIFTED_STATUS"]?.toString() ?? "-";
-
       String addedByRegion = map["ADDED_BY_REGION"]?.toString() ?? "-";
       String addedByRoute = map["ADDED_BY_ROUTE_NUMBER"]?.toString() ?? "-";
       String addedByCustomerType = map["ADDED_BY_CUSTOMER_CATEGORY"]?.toString() ?? "-";
       String addedByCustomerName = map["ADDED_BY_CUSTOMER_NAME"]?.toString() ?? "-";
       String addedByBuildingName = map["ADDED_BY_BUILDING_NAME"]?.toString() ?? "-";
+      String mainIssue = map["MAIN_ISSUE"]?.toString() ?? "-";
 
-      String mainIssue = "";
-      if (map["MAIN_ISSUE"] != null) {
-        mainIssue = map["MAIN_ISSUE"] ?? "-";
-      }
+      DateTime createdAtDateTime = map["CREATED_AT"] is Timestamp
+          ? (map["CREATED_AT"] as Timestamp).toDate()
+          : DateTime.now();
 
-      // Handle CREATED_AT as DateTime
-      DateTime createdAtDateTime = DateTime.now(); // Default to current time if null
-      if (map["CREATED_AT"] != null && map["CREATED_AT"] is Timestamp) {
-        createdAtDateTime = (map["CREATED_AT"] as Timestamp).toDate();
-      }
-      // Safely handle CUSTOMER_PHONE_NUMBERS
       List<dynamic> customerPhoneNumbers = [];
       if (map.containsKey("CUSTOMER_PHONE_NUMBERS")) {
         var phoneNumbers = map["CUSTOMER_PHONE_NUMBERS"];
@@ -1309,100 +1503,101 @@ print("hrer reachedddddd");
       } else {
         print("Warning: CUSTOMER_PHONE_NUMBERS not found for document ${doc.id}");
       }
-      double shiftLocLat =(map["SHIFTED_STREET_LAT"]) ??0;
-      double shiftLocLong =(map["SHIFTED_STREET_LONG"]) ??0;
+
+      double shiftLocLat = map["SHIFTED_STREET_LAT"]?.toDouble() ?? 0;
+      double shiftLocLong = map["SHIFTED_STREET_LONG"]?.toDouble() ?? 0;
 
       pendingTaskList.add(ActivityModel(
-
-          startSerialNumber + i, // Correct serial number calculation
-          doc.id,
-          map["CALL_TYPE"]??"-",
-          map["COMPLAINT_BRIEF"]??"-",
-          createdAt,
-          map["CUSTOMER_ID"]??"-",
-          map["CUSTOMER_MESSAGE"]??"-",
-          map["CUSTOMER_NAME"]??"-",
+        startSerialNumber + i,
+        doc.id,
+        map["CALL_TYPE"]?.toString() ?? "-",
+        map["COMPLAINT_BRIEF"]?.toString() ?? "-",
+        createdAt,
+        map["CUSTOMER_ID"]?.toString() ?? "-",
+        map["CUSTOMER_MESSAGE"]?.toString() ?? "-",
+        map["CUSTOMER_NAME"]?.toString() ?? "-",
         customerPhoneNumbers,
-          map["REGION"]??"-",
-          map["ROUTE_NUMBER"]??"-",
-          formattedDate,
-          map["FORWARDED_BY_ID"]??"-",
-          map["ADDED_BY_NAME"]??"-",
-          map["ISSUE"]??"-",
-          map["ROLE"]??"-",
-          formattedTime,
-          map["BUILDING_NAME"]??"-",
-          map["CUSTOMER_CATEGORY"]??"-",
-          map["DELIVARY_DAY"]??"-",
-          map["FLOOR"]??"-",
-          map["ROOM_NUMBER"]??"-",
-          formattedVacationFromDate,
-          formattedVacationToDate,
-          map["ASSIGNED_TO"]??"-",
-          map["DELIVERY_DAY"]??"-",
-          map["DSR_IN_SHIFT"]??"-",
-          map["LAND_MARK"]??"-",
-          shiftedDate,
-          map["SHIFTED_BUILDING_NAME"]??"-",
-          map["SHIFTED_BUILDING_NUMBER"]??"-",
-          map["SHIFTED_FLOOR"]??"-",
-          map["SHIFTED_LAND_MARK"]??"-",
-          map["SHIFTED_ROOM_NUMBER"]??"-",
-          map["SHIFTED_STREET_NAME"]??"-",
-          map["SHIFTED_REGION"]??"-",
-          map["SHIFTED_ROUTE"]??"-",
-          map["WEEKLY_CONSUMPTION"]??"-",
-          map["LOCATION"]??"-",
-          map["STREET_NAME"]??"-",
-          map["MAIN_ROAD"]??"-",
+        map["REGION"]?.toString() ?? "-",
+        map["ROUTE_NUMBER"]?.toString() ?? "-",
+        formattedDate,
+        map["FORWARDED_BY_ID"]?.toString() ?? "-",
+        map["ADDED_BY_NAME"]?.toString() ?? "-",
+        map["ISSUE"]?.toString() ?? "-",
+        map["ROLE"]?.toString() ?? "-",
+        formattedTime,
+        map["BUILDING_NAME"]?.toString() ?? "-",
+        map["CUSTOMER_CATEGORY"]?.toString() ?? "-",
+        map["DELIVARY_DAY"]?.toString() ?? "-",
+        map["FLOOR"]?.toString() ?? "-",
+        map["ROOM_NUMBER"]?.toString() ?? "-",
+        formattedVacationFromDate,
+        formattedVacationToDate,
+        map["ASSIGNED_TO"]?.toString() ?? "-",
+        map["DELIVERY_DAY"]?.toString() ?? "-",
+        map["DSR_IN_SHIFT"]?.toString() ?? "-",
+        map["LAND_MARK"]?.toString() ?? "-",
+        shiftedDate,
+        map["SHIFTED_BUILDING_NAME"]?.toString() ?? "-",
+        map["SHIFTED_BUILDING_NUMBER"]?.toString() ?? "-",
+        map["SHIFTED_FLOOR"]?.toString() ?? "-",
+        map["SHIFTED_LAND_MARK"]?.toString() ?? "-",
+        map["SHIFTED_ROOM_NUMBER"]?.toString() ?? "-",
+        map["SHIFTED_STREET_NAME"]?.toString() ?? "-",
+        map["SHIFTED_REGION"]?.toString() ?? "-",
+        map["SHIFTED_ROUTE"]?.toString() ?? "-",
+        map["WEEKLY_CONSUMPTION"]?.toString() ?? "-",
+        map["LOCATION"]?.toString() ?? "-",
+        map["STREET_NAME"]?.toString() ?? "-",
+        map["MAIN_ROAD"]?.toString() ?? "-",
         fiveGallonCount.toString(),
         miniDispenserCount.toString(),
         bottleRack.toString(),
         hotcoolDispenser.toString(),
-          deliveryDate,
-          map["COMPLAINT_STATUS"]??"-",
-          formattedNextDeliveryDate,
+        deliveryDate,
+        map["COMPLAINT_STATUS"]?.toString() ?? map["CUSTOMER_STATUS"]?.toString() ?? "-",
+        formattedNextDeliveryDate,
         imageBytes,
-        map["PAYMENT_TYPE"]??"-",
-        map["REQUIRED_BOTTLES"]??0,
-        map["NEW_REGION"]??"-",
-        map["NEW_ROUTE"]??"-",
-        map["NEW_CUSTOMERCATEGORY"]??"-",
-        map["NEW_BUILDINGNAME"]??"-",
-        map["NEW_CUSTOMERNAME"]??"-",
-          selectedProductsForCC,
-          isUrgentOrder,
-          phoneOrderDeliveryDate,
-          calledStatus,
-          calledBy,
-          calledDate,
-          calledTime,
-          subIssue,
-          subDetaiIssue,
-          mainIssue,
-          createdAtDateTime,
-          phoneOrderStatus,
-          phoneOrderPaymentStatus,
-        map["CUSTOMER_PHONE"]??"",
-        map["SHIFTING_LOCATION"]?.toString()??"No Location selected",
-        map["CANCELLATION_REASON"]??"",
+        map["PAYMENT_TYPE"]?.toString() ?? "-",
+        map["REQUIRED_BOTTLES"]?.toInt() ?? 0,
+        map["NEW_REGION"]?.toString() ?? "-",
+        map["NEW_ROUTE"]?.toString() ?? "-",
+        map["NEW_CUSTOMERCATEGORY"]?.toString() ?? "-",
+        map["NEW_BUILDINGNAME"]?.toString() ?? "-",
+        map["NEW_CUSTOMERNAME"]?.toString() ?? "-",
+        selectedProductsForCC,
+        isUrgentOrder,
+        phoneOrderDeliveryDate,
+        calledStatus,
+        calledBy,
+        calledDate,
+        calledTime,
+        subIssue,
+        subDetaiIssue,
+        mainIssue,
+        createdAtDateTime,
+        phoneOrderStatus,
+        phoneOrderPaymentStatus,
+        map["CUSTOMER_PHONE"]?.toString() ?? "",
+        map["SHIFTING_LOCATION"]?.toString() ?? "No Location selected",
+        map["CANCELLATION_REASON"]?.toString() ?? "",
         shiftLocLat,
         shiftLocLong,
-          shiftedStatus,
+        shiftedStatus,
         addedByRegion,
         addedByRoute,
         addedByCustomerType,
         addedByCustomerName,
         addedByBuildingName,
+          map["VACATION_STATUS"]?.toString() ??"",
+          map["COMPLAINT_STATUS"]?.toString() ??"",
 
       ));
-
-      print("act=={$map}");
-      notifyListeners();
     }
+
     filterpendingTaskList = List.from(pendingTaskList);
     notifyListeners();
   }
+
 
   int _pageIndex = 0;
 
@@ -1829,12 +2024,12 @@ print("hrer reachedddddd");
     final List<int> bytes = workbook.saveAsStream();
     workbook.dispose();
 
-    // final blob = html.Blob([bytes]);
-    // final url =   html.Url.createObjectUrlFromBlob(blob);
-    // final anchor = html.AnchorElement(href: url)
-    //   ..setAttribute('download', '${callType}_Report.xlsx')
-    //   ..click();
-    // html.Url.revokeObjectUrl(url);
+    final blob = html.Blob([bytes]);
+    final url =   html.Url.createObjectUrlFromBlob(blob);
+    final anchor = html.AnchorElement(href: url)
+      ..setAttribute('download', '${callType}_Report.xlsx')
+      ..click();
+    html.Url.revokeObjectUrl(url);
   }
   dynamic _getValueByFieldName(ActivityModel model, String fieldName) {
     switch (fieldName) {
@@ -2004,6 +2199,7 @@ finish(context);
     // Define date and time formatters
     final dateFormatter = DateFormat('yyyy-MM-dd'); // e.g., 2025-04-14
     final timeFormatter = DateFormat('HH:mm:ss'); // e.g., 14:30:45
+    final hour12Format = DateFormat('h:mm:ss a'); // e.g., 14:30:45
 
     // Prepare ticketData based on status
     Map<String, dynamic> ticketData = {};
@@ -2017,8 +2213,8 @@ finish(context);
       // Set fields when status is Completed
       ticketData["CALLED_BY"] = calledBYName;
       ticketData["CALLED_BY_ID"] = calledByID;
-      ticketData["CALLED_TIME"] = timeFormatter.format(DateTime.now().toLocal());
-      ticketData["CALLED_DATE"] = dateFormatter.format(DateTime.now().toLocal());
+      ticketData["CALLED_TIME"] = hour12Format.format(DateTime.now().toLocal());
+      ticketData["CALLED_DATE"] = outputDateFormat.format(DateTime.now().toLocal());
       tempCalledBy = calledBYName;
       tempCalledDate = dateFormatter.format(DateTime.now().toLocal());
       tempCalledTime = timeFormatter.format(DateTime.now().toLocal());
@@ -2081,6 +2277,7 @@ finish(context);
     // Define date and time formatters
     final dateFormatter = DateFormat('yyyy-MM-dd'); // e.g., 2025-04-14
     final timeFormatter = DateFormat('HH:mm:ss'); // e.g., 14:30:45
+    final hour12Format = DateFormat('h:mm:ss a'); // e.g., 14:30:45
 
     // Prepare ticketData based on status
     Map<String, dynamic> ticketData = {};
@@ -2095,8 +2292,8 @@ finish(context);
       // Set fields when status is Completed
       ticketData["CALLED_BY"] = calledBYName;
       ticketData["CALLED_BY_ID"] = calledByID;
-      ticketData["CALLED_TIME"] = timeFormatter.format(DateTime.now().toLocal());
-      ticketData["CALLED_DATE"] = dateFormatter.format(DateTime.now().toLocal());
+      ticketData["CALLED_TIME"] = hour12Format.format(DateTime.now().toLocal());
+      ticketData["CALLED_DATE"] = outputDateFormat.format(DateTime.now().toLocal());
       ticketData["COMPLAINT_BRIEF"] = cancelledAlertCT.text;
       tempCalledBy = calledBYName;
       tempCalledDate = dateFormatter.format(DateTime.now().toLocal());
@@ -2245,7 +2442,7 @@ finish(context);
     print("======= RESETTING FILTERS =======");
     pro.selectedProductName.value= null; // Reset selected product name
     pro.selectedComplaintType.value = null;
-
+    pro.setStatusFilter(null);
     // Reset date filters
     fromDate = null;
     toDate = null;
@@ -2293,7 +2490,6 @@ finish(context);
 
   void callTypeSelection(String category) {
     // print(category);
-    print("categorycategorycategorycategory");
     switch (category) {
       case "Call Back":
         selectedCallTypeNotifier.value = "CALL_BACK";
@@ -2350,6 +2546,180 @@ finish(context);
     notifyListeners();
   }
 
+  changeTicketRaisedStatusCount(String newStatus){
+    if (newStatus == "COMPLETED"){
+      ticketRaised_ResolvedCount++;
+      ticketRaised_PendingCount--;
+    }
+    else{
+      ticketRaised_ResolvedCount--;
+      ticketRaised_PendingCount++;
+    }
+    notifyListeners();
+  }
+
+  ///Pending task ticket raised counts
+  int ticketRaised_ResolvedCount = 0;
+  int ticketRaised_PendingCount = 0;
+
+  ///Pending task phone orders counts
+  int phoneOrders_DeliveredCount = 0;
+  int phoneOrders_PendingCount = 0;
+  int phoneOrders_CancelledCount = 0;
+
+  ///Pending task location shifted counts
+  int locationShifted_VerifiedCount = 0;
+  int locationShifted_PendingCount = 0;
+
+  ///Pending task new customer counts
+  int newCustomer_ActiveCount = 0;
+  int newCustomer_PendingCount = 0;
+
+  ///Pending task service request counts
+  int serviceRequest_ResolvedCount = 0;
+  int serviceRequest_PendingCount = 0;
+
+
+  final assignTypes = [
+    'MARK VACATION',       // → onVacationCount
+    'TICKET',              // → ticketRaisedCount
+    'OTHERCALL',           // → otherCallCount
+    'SHIFT_LOCATION',      // → locationShiftedCount
+    'PHONEORDER',          // → phoneOrdersCount
+    'EXISTING CUSTOMER',   // → existingCustomerCount
+    'SERVICE_REQUEST',     // → serviceRequestCount
+  ];
+
+  Future<void> fetchAllPendingTaskTicketRaisedCount() async {
+     ticketRaised_ResolvedCount = 0;
+     ticketRaised_PendingCount = 0;
+
+    final collection = FirebaseFirestore.instance.collection("CUSTOMER_CARE_PENDING_TASKS");
+
+    final completedCountFuture = collection
+        .where("CALL_TYPE", isEqualTo: 'TICKET')
+        .where("COMPLAINT_STATUS", isEqualTo: 'COMPLETED')
+        .count()
+        .get();
+
+    final pendingCountFuture = collection
+        .where("CALL_TYPE", isEqualTo: 'TICKET')
+        .where("COMPLAINT_STATUS", isEqualTo: 'PENDING')
+        .count()
+        .get();
+
+    final results = await Future.wait([completedCountFuture, pendingCountFuture]);
+
+    ticketRaised_ResolvedCount = results[0].count??0;
+    ticketRaised_PendingCount = results[1].count??0;
+    notifyListeners();
+  }
+
+  Future<void> fetchAllPendingTaskPhoneOrderCount() async {
+     phoneOrders_DeliveredCount = 0;
+     phoneOrders_PendingCount = 0;
+     phoneOrders_CancelledCount = 0;
+
+    final collection = FirebaseFirestore.instance.collection("CUSTOMER_CARE_PENDING_TASKS");
+
+     final results = await Future.wait([
+       collection
+           .where("CALL_TYPE", isEqualTo: 'PHONEORDER')
+           .where("PHONE_ORDER_STATUS", isEqualTo: 'COMPLETED')
+           .count()
+           .get(),
+       collection
+           .where("CALL_TYPE", isEqualTo: 'PHONEORDER')
+           .where("PHONE_ORDER_STATUS", isEqualTo: 'PENDING')
+           .count()
+           .get(),
+       collection
+           .where("CALL_TYPE", isEqualTo: 'PHONEORDER')
+           .where("PHONE_ORDER_STATUS", isEqualTo: 'CANCELLED')
+           .count()
+           .get(),
+     ]);
+
+     phoneOrders_DeliveredCount = results[0].count??0;
+     phoneOrders_PendingCount = results[1].count??0;
+     phoneOrders_CancelledCount = results[2].count??0;
+     notifyListeners();
+  }
+
+  Future<void> fetchAllPendingTaskLocationShiftedCount() async {
+     locationShifted_VerifiedCount = 0;
+     locationShifted_PendingCount = 0;
+
+    final collection = FirebaseFirestore.instance.collection("CUSTOMER_CARE_PENDING_TASKS");
+
+    final results = await Future.wait([
+      collection
+          .where("CALL_TYPE", isEqualTo: 'SHIFT_LOCATION')
+          .where("SHIFTED_STATUS", isEqualTo: 'VERIFIED')
+          .count()
+          .get(),
+      collection
+          .where("CALL_TYPE", isEqualTo: 'SHIFT_LOCATION')
+          .where("SHIFTED_STATUS", isEqualTo: 'PENDING')
+          .count()
+          .get(),
+    ]);
+
+     locationShifted_VerifiedCount = results[0].count??0;
+     locationShifted_PendingCount = results[1].count??0;
+
+    notifyListeners();
+  }
+
+  Future<void> fetchAllPendingTaskNewCustomerCount() async {
+     newCustomer_ActiveCount = 0;
+     newCustomer_PendingCount = 0;
+
+    final collection = FirebaseFirestore.instance.collection("CUSTOMER_CARE_PENDING_TASKS");
+
+    final results = await Future.wait([
+      collection
+          .where("CALL_TYPE", isEqualTo: 'NEW CUSTOMER')
+          .where("CUSTOMER_STATUS", isEqualTo: 'ACTIVE')
+          .count()
+          .get(),
+      collection
+          .where("CALL_TYPE", isEqualTo: 'NEW CUSTOMER')
+          .where("CUSTOMER_STATUS", isEqualTo: 'PENDING')
+          .count()
+          .get(),
+    ]);
+
+     newCustomer_ActiveCount = results[0].count??0;
+     newCustomer_PendingCount = results[1].count??0;
+
+    notifyListeners();
+  }
+
+  Future<void> fetchAllPendingServiceRequestCount() async {
+     serviceRequest_ResolvedCount = 0;
+     serviceRequest_PendingCount = 0;
+
+    final collection = FirebaseFirestore.instance.collection("CUSTOMER_CARE_PENDING_TASKS");
+
+    final results = await Future.wait([
+      collection
+          .where("CALL_TYPE", isEqualTo: 'SERVICE_REQUEST')
+          .where("CUSTOMER_STATUS", isEqualTo: 'COMPLETED')
+          .count()
+          .get(),
+      collection
+          .where("CALL_TYPE", isEqualTo: 'SERVICE_REQUEST')
+          .where("CUSTOMER_STATUS", isEqualTo: 'PENDING')
+          .count()
+          .get(),
+    ]);
+
+     serviceRequest_ResolvedCount = results[0].count??0;
+     serviceRequest_PendingCount = results[1].count??0;
+
+    notifyListeners();
+  }
 
 
 }

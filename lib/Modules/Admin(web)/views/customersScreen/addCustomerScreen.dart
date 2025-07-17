@@ -79,7 +79,8 @@ class _AddCustomerScreenState extends State<AddCustomerScreen> {
         databaseProvider.customerNameControllerForAddCustomer.text =
             widget.existingCustomer!.customerName ?? '';
         databaseProvider.mobileNumberControllerForAddCustomer.text =
-            widget.existingCustomer!.mobileNumber ?? '';
+        widget.existingCustomer!.mobileNumbers.isNotEmpty?
+        widget.existingCustomer!.mobileNumbers[0] : '';
         databaseProvider.whatsappNumberControllerForAddCustomer.text =
         widget.existingCustomer!.whatsappNumber.isNotEmpty?
             widget.existingCustomer!.whatsappNumber[0] : '';
@@ -123,7 +124,7 @@ class _AddCustomerScreenState extends State<AddCustomerScreen> {
         mainProvider.isBachelor = widget.existingCustomer!.isBachelor;
         mainProvider.isExistingCustomer =
             widget.existingCustomer!.isExistingCustomer;
-        mainProvider.isSameAsMobile = widget.existingCustomer!.mobileNumber ==
+        mainProvider.isSameAsMobile = widget.existingCustomer!.mobilenumber ==
             widget.existingCustomer!.whatsappNumber;
       });
     }

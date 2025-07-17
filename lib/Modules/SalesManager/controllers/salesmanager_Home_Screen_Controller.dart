@@ -3,9 +3,11 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../../Constants/stackedCharts_screen.dart';
 import '../../Sales Executive/models/customerDetailsModel.dart';
 import '../../Salesman/models/serviceAgreement_model.dart';
 import '../modalClass/cancelledDSRModelForSalemanager.dart';
+import '../modalClass/deliveryOrdelModel.dart';
 import '../modalClass/modalClass.dart';
 import '../modelsScreen/percentage_Model.dart';
 import '../views/homeScreen.dart/salesManager_Alert_Screen.dart';
@@ -505,8 +507,14 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
 
 
 
+  bool isRouteProgressLoading = false;
+setRouteProgressLoading(bool value) {
+    isRouteProgressLoading = value;
+    notifyListeners();
+  }
   Future<void> fetchTodayDeliveriesCountProgress(
       String regionId, DateTime startDate, DateTime endDate) async {
+    setRouteProgressLoading(true);
     totalCustomersCount = 0;
     completedCustomersCount = 0;
     cancelledCustomersCount = 0;
@@ -715,13 +723,19 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       }
       _filteredRouteProgressBars = List.from(_routeProgressBarsCount);
       notifyListeners();
-
+      setRouteProgressLoading(false);
     } catch (e) {
+      setRouteProgressLoading(false);
       print('Error fetching route progress: $e');
       // Optionally handle error (e.g., show a snackbar)
     }
   }
 
+  bool isLoadingCounts = false;
+  setLoadingCounts(bool value){
+    isLoadingCounts=value;
+    notifyListeners();
+  }
   Future<void> fetchTodayDeliveriesCount(String regionId, DateTime startDate, DateTime endDate) async {
 
      totalCustomersCount=0;
@@ -903,8 +917,10 @@ List<int>cancelledProgressItems=[];
   int totalCancelledBuildings = 0;
   int totalDeliveredBuilding = 0;
   int totalPendingBuilding = 0;
+  List<ChartData> buildingOverView = [];
 
   fetchTodayOverView(String regionId,DateTime startDate, DateTime endDate) async {
+    buildingOverView=[];
    totalProgressItems=[];
    deliveredProgressItems=[];
    pendingProgressItems=[];
@@ -979,8 +995,16 @@ List<int>cancelledProgressItems=[];
         }
       }
     }
-    totalDeliveredBuilding=totalDeliveredBuilding+totalCancelledBuildings;
+
+    // totalDeliveredBuilding=totalDeliveredBuilding+totalCancelledBuildings;
     totalPendingBuilding=totalBuildings-totalDeliveredBuilding;
+
+    buildingOverView=[
+      ChartData(
+       delivered: totalDeliveredBuilding, pending: totalPendingBuilding, cancelled: totalCancelledBuildings,
+      ),
+    ];
+
     totalProgressItems=[
       totalCustomersCount,
       totalBottlesCount.toInt(),
@@ -1005,6 +1029,7 @@ List<int>cancelledProgressItems=[];
       totalPhoneOrders-(completedPhoneOrders+cancelledPhoneOrders),0
 
     ];
+
 notifyListeners();
   }
 
@@ -1018,42 +1043,159 @@ notifyListeners();
   int focRequestCount=0;
   int NewEnquiryCount=0;
   int dSRClearenceRequestCount=0;
+//   Future<void> fetchAllTabsCount(
+//       String loginid,
+//       // String addedByRegion,String agreementType
+//       String regionId,String routeNumber,String addedRegion,
+//       ) async {
+//     print("jjjjj" +regionId);
+//     print("jjjxxxxjj" +addedRegion);
+//     print("loginiddddddddddd " +loginid);
+//     DateTime day = DateTime.now();
+//     DateTime firstDate = DateTime(day.year, day.month, day.day);
+//     DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+//      print (firstDate.toString()+"Ffffffffffffff"+endDate.toString());
+//     try {
+//       final aggregateQuery = await db.collection("CUSTOMER_CARE_LOGS")
+//           .where('CALL_TYPE', isNotEqualTo: 'PHONEORDER')
+//           .where("ASSIGNED_STAFF_ID", arrayContains: loginid)
+//
+//       // .where("ASSIGNED_TO", isEqualTo: "Sales Manager")
+//           .where("CUSTOMER_STATUS", isNotEqualTo: "ASSIGNED")
+//           .count()
+//           .get();
+//
+//       taskCount = aggregateQuery.count!;
+//       print("Phone order task count: $taskCount");
+//
+//
+//     final aggregateQueryCancel=  await db.collection('BILLS')
+//           .where("STATUS",isEqualTo:"CANCELLED")
+//           .where("REGION_ID",isEqualTo:addedRegion)
+//           .where("ORDER_TYPE",isEqualTo:"DSR")
+//           .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: firstDate)
+//           .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate).count()
+//         .get();
+//
+//       cancelledDRSCount = aggregateQueryCancel.count!;
+//       print("bill count: $cancelledDRSCount");
+//
+//
+//       Query query = db
+//           .collection('SHORTAGE_OR_EXCESS')
+//           .where("REGION_ID", isEqualTo: addedRegion)
+//           .where("TYPE", isEqualTo: "Shortage")
+//           .where("ADDED_DATE", isGreaterThanOrEqualTo: firstDate)
+//           .where("ADDED_DATE", isLessThanOrEqualTo: endDate);
+//
+//       if (routeNumber != "All") {
+//         query = query.where("ROUTE_NUMBER", arrayContains: routeNumber);
+//       }
+//
+//       final countSnapshot = await query.count().get();
+//       MissingExcessCount = countSnapshot.count ?? 0;
+//
+//       final aggregateQueryfoc =    await db
+//           .collection('FOC_REQUESTS')
+//           .where('REGION', isEqualTo: regionId).where('STATUS',isEqualTo: 'PENDING')
+//         .where("REQUEST_DATE", isGreaterThanOrEqualTo: firstDate)
+//         .where("REQUEST_DATE", isLessThanOrEqualTo: endDate)
+//           .count()
+//           .get();
+//
+//       focRequestCount = aggregateQueryfoc.count!;
+//       print(" foc count: $focRequestCount");
+//
+//
+// final aggregateQueryEnquiry =    await db
+//           .collection("ENQUIRIES")
+//           .where("REGION", isEqualTo: regionId).where('ENQUIRY_STATUS',isEqualTo: 'SAVED')
+//         .where("ADDED_DATE", isGreaterThanOrEqualTo: firstDate)
+//         .where("ADDED_DATE", isLessThanOrEqualTo: endDate)
+//           .count()
+//           .get();
+//
+//       NewEnquiryCount = aggregateQueryEnquiry.count!;
+//       print(" new enquiry count: $NewEnquiryCount");
+//
+//
+//       final collection = db.collection("DSR_CLEARANCE_REQUESTS");
+//
+//       Query query2 = collection
+//           .where('REGION_ID', isEqualTo: addedRegion)
+//           .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+//           .where('ADDED_DATE', isLessThanOrEqualTo: endDate);
+//       print("Fetching CANCELLED DSRs with: REGION_ID=$addedRegion, ORDER_TYPE=DSR, DATE=$firstDate to $endDate");
+//       if (routeNumber != "All") {
+//         query2 = query2.where('ROUTE_NUMBER', isEqualTo: routeNumber);
+//       }
+//
+//       final aggregateQuerySnapshot = await query2.count().get();
+//
+//       dSRClearenceRequestCount = aggregateQuerySnapshot.count ?? 0;
+//
+//       print(" dsr  count: $dSRClearenceRequestCount");
+//
+//
+//
+//       final query3 = db
+//           .collection("SERVICE_AGREEMENTS")
+//           .where("REGION", isEqualTo: regionId)
+//           .where("AGREEMENT_TYPE", isEqualTo: 'NEW')
+//           .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: firstDate)
+//           .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate);
+//
+//       final aggregateSnapshot = await query3.count().get();
+//
+//       serviceAgreementCount = aggregateSnapshot.count ?? 0;
+//       print(" Service Agreement Count: $serviceAgreementCount");
+//
+//
+//       notifyListeners();
+//     } catch (e) {
+//       print("Error fetching phone order task count rrrrrrrrrrr: $e");
+//     }
+//   }
+
   Future<void> fetchAllTabsCount(
       String loginid,
-      // String addedByRegion,String agreementType
-      String regionId,String routeNumber,String addedRegion,
+      String regionId,
+      String routeNumber,
+      String addedRegion,
       ) async {
-    print("jjjjj" +regionId);
-    print("jjjxxxxjj" +addedRegion);
+    print("jjjjj" + regionId);
+    print("jjjxxxxjj" + addedRegion);
+    print("loginiddddddddddd " + loginid);
     DateTime day = DateTime.now();
     DateTime firstDate = DateTime(day.year, day.month, day.day);
     DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-     print (firstDate.toString()+"Ffffffffffffff"+endDate.toString());
+    print("${firstDate}Ffffffffffffff$endDate");
     try {
-      final aggregateQuery = await db.collection("CUSTOMER_CARE_LOGS")
-          .where('CALL_TYPE', isNotEqualTo: 'PHONEORDER')
+      // Fixed CUSTOMER_CARE_LOGS query
+      final querySnapshot = await db.collection("CUSTOMER_CARE_LOGS")
           .where("ASSIGNED_STAFF_ID", arrayContains: loginid)
+          .get();
 
-      // .where("ASSIGNED_TO", isEqualTo: "Sales Manager")
-          .where("CUSTOMER_STATUS", isNotEqualTo: "ASSIGNED")
+      final filteredDocs = querySnapshot.docs.where((doc) {
+        final callType = doc.data()['CALL_TYPE'] ?? '';
+        final customerStatus = doc.data()['CUSTOMER_STATUS'] ?? '';
+        return callType != 'PHONEORDER' && customerStatus != 'ASSIGNED';
+      }).toList();
+
+      taskCount = filteredDocs.length;
+      print("Phone order task count: $taskCount");
+
+      final aggregateQueryCancel = await db.collection('BILLS')
+          .where("STATUS", isEqualTo: "CANCELLED")
+          .where("REGION_ID", isEqualTo: addedRegion)
+          .where("ORDER_TYPE", isEqualTo: "DSR")
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: firstDate)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
           .count()
           .get();
 
-      taskCount = aggregateQuery.count!;
-      print("Phone order task count: $taskCount");
-
-
-    final aggregateQueryCancel=  await db.collection('BILLS')
-          .where("STATUS",isEqualTo:"CANCELLED")
-          .where("REGION_ID",isEqualTo:addedRegion)
-          .where("ORDER_TYPE",isEqualTo:"DSR")
-          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: firstDate)
-          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate).count()
-        .get();
-
       cancelledDRSCount = aggregateQueryCancel.count!;
       print("bill count: $cancelledDRSCount");
-
 
       Query query = db
           .collection('SHORTAGE_OR_EXCESS')
@@ -1069,29 +1211,29 @@ notifyListeners();
       final countSnapshot = await query.count().get();
       MissingExcessCount = countSnapshot.count ?? 0;
 
-      final aggregateQueryfoc =    await db
+      final aggregateQueryfoc = await db
           .collection('FOC_REQUESTS')
-          .where('REGION', isEqualTo: regionId).where('STATUS',isEqualTo: 'PENDING')
-        .where("REQUEST_DATE", isGreaterThanOrEqualTo: firstDate)
-        .where("REQUEST_DATE", isLessThanOrEqualTo: endDate)
+          .where('REGION', isEqualTo: regionId)
+          .where('STATUS', isEqualTo: 'PENDING')
+          .where("REQUEST_DATE", isGreaterThanOrEqualTo: firstDate)
+          .where("REQUEST_DATE", isLessThanOrEqualTo: endDate)
           .count()
           .get();
 
       focRequestCount = aggregateQueryfoc.count!;
       print(" foc count: $focRequestCount");
 
-
-final aggregateQueryEnquiry =    await db
+      final aggregateQueryEnquiry = await db
           .collection("ENQUIRIES")
-          .where("REGION", isEqualTo: regionId).where('ENQUIRY_STATUS',isEqualTo: 'SAVED')
-        .where("ADDED_DATE", isGreaterThanOrEqualTo: firstDate)
-        .where("ADDED_DATE", isLessThanOrEqualTo: endDate)
+          .where("REGION", isEqualTo: regionId)
+          .where('ENQUIRY_STATUS', isEqualTo: 'SAVED')
+          .where("ADDED_DATE", isGreaterThanOrEqualTo: firstDate)
+          .where("ADDED_DATE", isLessThanOrEqualTo: endDate)
           .count()
           .get();
 
       NewEnquiryCount = aggregateQueryEnquiry.count!;
       print(" new enquiry count: $NewEnquiryCount");
-
 
       final collection = db.collection("DSR_CLEARANCE_REQUESTS");
 
@@ -1105,12 +1247,8 @@ final aggregateQueryEnquiry =    await db
       }
 
       final aggregateQuerySnapshot = await query2.count().get();
-
       dSRClearenceRequestCount = aggregateQuerySnapshot.count ?? 0;
-
       print(" dsr  count: $dSRClearenceRequestCount");
-
-
 
       final query3 = db
           .collection("SERVICE_AGREEMENTS")
@@ -1120,17 +1258,14 @@ final aggregateQueryEnquiry =    await db
           .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate);
 
       final aggregateSnapshot = await query3.count().get();
-
       serviceAgreementCount = aggregateSnapshot.count ?? 0;
       print(" Service Agreement Count: $serviceAgreementCount");
 
-
       notifyListeners();
     } catch (e) {
-      print("Error fetching phone order task count: $e");
+      print("Error fetching phone order task count rrrrrrrrrrr: $e");
     }
   }
-
   String _selectedCategory = "New";
 
   String get selectedServiceCategory => _selectedCategory;

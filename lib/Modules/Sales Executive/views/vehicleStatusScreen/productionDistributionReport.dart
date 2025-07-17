@@ -484,8 +484,8 @@ import '../../../../Widgets/textWidget/dropDownButton_Widget.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../models/ProductDistributionReportModel.dart';
 class ProductionDistributionReport extends StatelessWidget {
-  String userId;
-  ProductionDistributionReport({super.key,required this.userId});
+  String userId,regionId;
+  ProductionDistributionReport({super.key,required this.userId,required this.regionId});
 
   List<String> allColumns = [
     'Date Time',
@@ -947,7 +947,7 @@ class ProductionDistributionReport extends StatelessWidget {
                                         position: PopupMenuPosition.over,
                                         color: Colors.white,
                                         onSelected: (AllProductDetailsModel product) {
-                                          salesExPro.updateProductSelection(product);
+                                          salesExPro.updateProductSelection(product,userId,regionId);
                                           // setState(() {
                                           //   selectedProduct = product;
                                           // });
@@ -979,7 +979,7 @@ class ProductionDistributionReport extends StatelessWidget {
                                                         ),),
                                                         onTap: () {
                                                           Navigator.pop(context);
-                                                          salesExPro.updateProductSelection(product);
+                                                          salesExPro.updateProductSelection(product,userId,regionId);
                                                           // setState(() {
                                                           //   selectedProduct = product;
                                                           // });
@@ -1040,7 +1040,7 @@ class ProductionDistributionReport extends StatelessWidget {
                                   position: PopupMenuPosition.over,
                                   color: Colors.white,
                                   onSelected: (AllProductDetailsModel product) {
-                                    salesExPro.updateProductSelection(product);
+                                    salesExPro.updateProductSelection(product,userId,regionId);
                                     // setState(() {
                                     //   selectedProduct = product;
                                     // });
@@ -1072,7 +1072,7 @@ class ProductionDistributionReport extends StatelessWidget {
                                                   ),),
                                                   onTap: () {
                                                     Navigator.pop(context);
-                                                    salesExPro.updateProductSelection(product);
+                                                    salesExPro.updateProductSelection(product,userId,regionId);
                                                     // setState(() {
                                                     //   selectedProduct = product;
                                                     // });

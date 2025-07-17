@@ -48,15 +48,14 @@ class StockTransferScreen_StoreOprator extends StatelessWidget {
 
                               value.getPendingData();
                               value.getApprovedData();
+                              // value.resetAllStockValues();
                             }
                           },
                           indicatorColor: blue8ED0,
                           labelColor: black1111,
                           unselectedLabelColor: black1111,
-                          labelStyle:
-                              TextStyle(fontSize: font22, fontWeight: wt500),
-                          unselectedLabelStyle:
-                              TextStyle(fontSize: font14, fontWeight: wt400),
+                          labelStyle: TextStyle(fontSize: font22, fontWeight: wt500),
+                          unselectedLabelStyle: TextStyle(fontSize: font14, fontWeight: wt400),
                           dividerColor: Colors.transparent,
                           isScrollable: true,
                           tabAlignment: TabAlignment.start,

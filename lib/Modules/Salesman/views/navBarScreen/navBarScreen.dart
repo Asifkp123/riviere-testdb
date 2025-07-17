@@ -504,6 +504,7 @@ class _NavBarScreenForSaleManState extends State<NavBarScreenForSaleMan> {
                       salesReportPro.fetchDashboardReportForSalesman(
                           widget.userId, firstDate, endDate);
                       salesReportPro.selectCategory('Dashboard');
+                      salesManPro.fetchCreditAmount();
                       break;
                     case 2:
                       salesManPro.fetchDailyClosingStatus(widget.regionId,widget.route);

@@ -196,7 +196,8 @@ class FileConverter {
       if (fileExtension == 'csv') {
         String csvContent = utf8.decode(bytes);
         return await _processCsvContent(csvContent, fileName);
-      } else if (fileExtension == 'xlsx' || fileExtension == 'xls') {
+      }
+      else if (fileExtension == 'xlsx' || fileExtension == 'xls') {
         return await _processExcelContent(bytes, fileName);
       } else {
         print("❌ Unsupported file format: $fileExtension");
@@ -237,7 +238,7 @@ class FileConverter {
       int successfulRows = 0;
       int skippedRows = 0;
 
-      for (int i = 1; i < lines.length; i++) {
+      for (int i = 0; i < lines.length; i++) {
         try {
           List<String> values = _parseCsvLine(lines[i]);
 
@@ -265,6 +266,95 @@ class FileConverter {
     }
   }
 
+  // Future<String?> _processExcelContent(Uint8List bytes, String fileName) async {
+  //   try {
+  //     var excel = Excel.decodeBytes(bytes);
+  //
+  //     if (excel.tables.isEmpty) {
+  //       print("❌ No worksheets found in Excel file");
+  //       return null;
+  //     }
+  //
+  //     // Use the first sheet
+  //     String sheetName = excel.tables.keys.first;
+  //     Sheet sheet = excel.tables[sheetName]!;
+  //
+  //     print("📋 Processing worksheet: $sheetName");
+  //     print("📊 Max rows: ${sheet.maxRows}");
+  //
+  //     List<List<String>> allRows = [];
+  //
+  //     // Convert all rows to string lists
+  //     for (int rowIndex = 0; rowIndex < sheet.maxRows; rowIndex++) {
+  //       List<String> rowData = [];
+  //
+  //       // Get the row data
+  //       List<Data?> row = sheet.row(rowIndex);
+  //
+  //       for (int colIndex = 1; colIndex < row.length; colIndex++) {
+  //         String cellValue = '';
+  //         if (row[colIndex] != null && row[colIndex]!.value != null) {
+  //           cellValue = row[colIndex]!.value.toString().trim();
+  //         }
+  //         rowData.add(cellValue);
+  //       }
+  //
+  //       // Only add rows that have at least one non-empty cell
+  //       if (rowData.any((cell) => cell.isNotEmpty)) {
+  //         allRows.add(rowData);
+  //       }
+  //     }
+  //
+  //     if (allRows.isEmpty) {
+  //       print("❌ Excel file appears to be empty");
+  //       return null;
+  //     }
+  //
+  //     print("📋 Found ${allRows.length} non-empty rows in Excel file");
+  //
+  //     // Get headers from first row
+  //     List<String> headers = allRows[0].map((h) => h.trim()).toList();
+  //
+  //     // Remove empty headers from the end
+  //     while (headers.isNotEmpty && headers.last.isEmpty) {
+  //       headers.removeLast();
+  //     }
+  //
+  //     print("📌 Headers found: $headers");
+  //
+  //     // Process data rows
+  //     List<Map<String, dynamic>> jsonList = [];
+  //     int successfulRows = 0;
+  //     int skippedRows = 0;
+  //
+  //     for (int i = 1; i < allRows.length; i++) {
+  //       try {
+  //         List<String> values = allRows[i];
+  //
+  //         // Check if row has any meaningful data
+  //         if (values.take(headers.length).every((v) => v.trim().isEmpty)) {
+  //           skippedRows++;
+  //           continue;
+  //         }
+  //
+  //         Map<String, dynamic> rowData = _createRowData(headers, values, i, fileName);
+  //         jsonList.add(rowData);
+  //         successfulRows++;
+  //
+  //       } catch (e) {
+  //         print("⚠️  Error processing row ${i + 1}: $e");
+  //         skippedRows++;
+  //       }
+  //     }
+  //
+  //     return _finalizeConversion(jsonList, successfulRows, skippedRows, fileName);
+  //
+  //   } catch (e) {
+  //     print("❌ Error processing Excel content: $e");
+  //     print("💡 Make sure the Excel file is not password protected");
+  //     return null;
+  //   }
+  // }
   Future<String?> _processExcelContent(Uint8List bytes, String fileName) async {
     try {
       var excel = Excel.decodeBytes(bytes);
@@ -283,18 +373,28 @@ class FileConverter {
 
       List<List<String>> allRows = [];
 
-      // Convert all rows to string lists
-      for (int rowIndex = 5; rowIndex < sheet.maxRows; rowIndex++) {
+      // Convert all rows to string lists - safer approach
+      for (int rowIndex = 0; rowIndex < sheet.maxRows; rowIndex++) {
         List<String> rowData = [];
 
-        // Get the row data
+        // Get the row first to determine column count
         List<Data?> row = sheet.row(rowIndex);
 
-        for (int colIndex = 1; colIndex < row.length; colIndex++) {
+        // Process each cell in the row
+        for (int colIndex = 0; colIndex < row.length; colIndex++) {
           String cellValue = '';
-          if (row[colIndex] != null && row[colIndex]!.value != null) {
-            cellValue = row[colIndex]!.value.toString().trim();
+
+          // Safely get cell data
+          try {
+            if (row[colIndex] != null && row[colIndex]!.value != null) {
+              cellValue = row[colIndex]!.value.toString().trim();
+            }
+          } catch (e) {
+            // If we can't read the cell, leave it empty
+            print("⚠️  Could not read cell at row $rowIndex, col $colIndex: $e");
+            cellValue = '';
           }
+
           rowData.add(cellValue);
         }
 
@@ -319,7 +419,19 @@ class FileConverter {
         headers.removeLast();
       }
 
+      // Also remove empty headers from the beginning if needed
+      while (headers.isNotEmpty && headers.first.isEmpty) {
+        headers.removeAt(0);
+        // Also remove the first column from all rows
+        for (int i = 0; i < allRows.length; i++) {
+          if (allRows[i].isNotEmpty) {
+            allRows[i].removeAt(0);
+          }
+        }
+      }
+
       print("📌 Headers found: $headers");
+      print("📌 Headers count: ${headers.length}");
 
       // Process data rows
       List<Map<String, dynamic>> jsonList = [];
@@ -328,7 +440,7 @@ class FileConverter {
 
       for (int i = 1; i < allRows.length; i++) {
         try {
-          List<String> values = allRows[i];
+          List<String> values = List<String>.from(allRows[i]);
 
           // Check if row has any meaningful data
           if (values.take(headers.length).every((v) => v.trim().isEmpty)) {
@@ -336,12 +448,32 @@ class FileConverter {
             continue;
           }
 
+          print("📝 Processing row ${i + 1}: values count = ${values.length}, headers count = ${headers.length}");
+
+          // Ensure values list matches headers length EXACTLY
+          if (values.length < headers.length) {
+            // Add empty strings for missing values
+            values.addAll(List.filled(headers.length - values.length, ''));
+          } else if (values.length > headers.length) {
+            // Trim excess values
+            values = values.sublist(0, headers.length);
+          }
+
+          // Double-check the lengths match
+          if (values.length != headers.length) {
+            print("⚠️  Length mismatch after adjustment: values=${values.length}, headers=${headers.length}");
+            skippedRows++;
+            continue;
+          }
+
+          // Now it's safe to call _createRowData
           Map<String, dynamic> rowData = _createRowData(headers, values, i, fileName);
           jsonList.add(rowData);
           successfulRows++;
 
         } catch (e) {
           print("⚠️  Error processing row ${i + 1}: $e");
+          print("⚠️  Stack trace: ${StackTrace.current}");
           skippedRows++;
         }
       }
@@ -350,32 +482,47 @@ class FileConverter {
 
     } catch (e) {
       print("❌ Error processing Excel content: $e");
+      print("❌ Stack trace: ${StackTrace.current}");
       print("💡 Make sure the Excel file is not password protected");
       return null;
     }
   }
 
-  Map<String, dynamic> _createRowData(List<String> headers, List<String> values, int rowIndex, String fileName) {
-    Map<String, dynamic> rowData = {};
+  Map<String, dynamic> _createRowData(
+      List<String> headers,
+      List<String> values,
+      int rowIndex,
+      String fileName,
+      ) {
+    Map<String, dynamic> data = {};
 
-    for (int j = 0; j < headers.length; j++) {
-      String key = headers[j].isNotEmpty ? headers[j] : 'column_$j';
-      String value = j < values.length ? values[j].trim() : '';
-      rowData[key] = value;
+    // Add explicit bounds checking with detailed error info
+    if (headers.length != values.length) {
+      print("❌ CRITICAL: Headers length (${headers.length}) != Values length (${values.length})");
+      print("❌ Headers: $headers");
+      print("❌ Values: $values");
+      throw ArgumentError("Headers and values length mismatch");
     }
 
-    // Add row metadata
-    rowData['_row_number'] = rowIndex;
-    rowData['_source_file'] = fileName;
+    for (int i = 0; i < headers.length; i++) {
+      // This should now be safe since we verified lengths match
+      String value = values[i];
+      data[headers[i]] = value;
+    }
 
-    return rowData;
+    // Optionally add metadata
+    data['rowIndex'] = rowIndex + 1;
+    data['sourceFile'] = fileName;
+
+    return data;
   }
+
 
   String? _finalizeConversion(List<Map<String, dynamic>> jsonList, int successfulRows, int skippedRows, String fileName) {
     // Validate required columns
-    if (jsonList.isNotEmpty) {
-      _validateRequiredColumns(jsonList[0].keys.toList());
-    }
+    // if (jsonList.isNotEmpty) {
+    //   _validateRequiredColumns(jsonList[0].keys.toList());
+    // }
 
     print("✅ Successfully processed $successfulRows rows");
     if (skippedRows > 0) {
@@ -530,387 +677,3 @@ class FileConverter {
 }
 
 
-Future<void> importCustomerData2(BuildContext context) async {
-  // Show loading dialog
-  final db = FirebaseFirestore.instance;
-
-  FileConverter converter = FileConverter();
-
-// Convert any supported file type
-  String? jsonResult = await converter.convertFile();
-
-
-  if (jsonResult != null) {
-    showDialog(
-      context: context,
-      barrierDismissible: false,
-      builder: (context) => const Center(child: CircularProgressIndicator()),
-    );
-    try {
-      List<dynamic> dataList = jsonDecode(jsonResult);
-      int i = 1;
-      for (var data in dataList) {
-        i++;
-        if (data is! Map<String, dynamic>) {
-          print("Invalid data format, skipping");
-          continue;
-        }
-
-        Map<String, dynamic> excelData={};
-        Map<String, dynamic> productsMap = {};
-        String timestamp =( DateTime.now().millisecondsSinceEpoch + i).toString();
-        String? route = (data['ROUTE'] ?? '').toString();
-        String? code = (data['CODE'] ?? '').toString();
-        String? customerName = (data['CUST.NAME'] ?? '').toString();
-        String? customerPhone = (data['MOBILE #'] ?? '').toString();
-        String? buildingNumber = (data['BLD.NO'] ?? '').toString();
-        String? floor = (data['FLR'] ?? '').toString();
-        String? room = (data['ROOM#'] ?? '').toString();
-        int? dsrBottle = (data['BT'] ?? 0);
-        int? depositBottle = (data['BD'] ?? 0);
-        int? facilityBottle = (data['BN'] ?? 0);
-
-        int? minidispensorDeposit = (data['DD'] ?? 0);
-        int? minidispensorFacility = (data['DN'] ?? 0);
-
-        int? coolerDeposit = (data['CD'] ?? 0);
-        int? coolerFacility = (data['CN'] ?? 0);
-
-        int? pumbDeposit = (data['PD'] ?? 0);
-        int? pumbFacility = (data['PN'] ?? 0);
-
-
-        List<ProductModel>dispensorList=[];
-        if(minidispensorDeposit!=0){
-          dispensorList.add( ProductModel("1747819536664",'','Fresh Mini Water Dispenser',
-              350,minidispensorDeposit!,false,'Sale','Accessories',0,0,'Dubai'));
-        }
-        if(minidispensorFacility!=0){
-          dispensorList.add( ProductModel("1747819536664",'','Fresh Mini Water Dispenser',
-              350,minidispensorFacility!,false,'Facility','Accessories',0,0,'Dubai'));
-        }
-
-        List<ProductModel>coolerList=[];
-        if(coolerFacility!=0){
-          coolerList.add( ProductModel("1747819277742",'','Fresh Hot & Cool Dispenser',
-              30,coolerDeposit!,false,'Facility','Accessories',0,0,'Dubai'));
-        }
-        if(coolerDeposit!=0){
-          coolerList.add( ProductModel("1747819277742",'','Fresh Hot & Cool Dispenser',
-              30,coolerDeposit!,false,'Sale','Accessories',0,0,'Dubai'));
-        }
-        List<ProductModel>pumbList=[];
-
-        if(pumbDeposit!=0){
-          pumbList.add( ProductModel("1747819407171",'',' Fresh Manual Pump',
-              15,minidispensorFacility!,false,'Sale','Accessories',0,0,'Dubai'));
-        }
-
-        if(pumbFacility!=0){
-          pumbList.add( ProductModel("1747819407171",'',' Fresh Manual Pump',
-              15,minidispensorFacility!,false,'Facility','Accessories',0,0,'Dubai'));
-        }
-
-        List<ProductModel>productsList=dispensorList+coolerList+pumbList;
-
-        for (var item in productsList) {
-          productsMap[item.productName] = {
-            'PRODUCT_ID': item.productId,
-            'NAME': item.productName,
-            'PRICE': item.price,
-            'IMAGE_URL': item.productImage,
-            'QUANTITY': item.salesCount,
-            'PLAN': item.plans,
-            'CATEGORY': item.productCategory,
-          };
-        }
-
-
-        String? location = (data['LOCAT.'] ?? '');
-        String? buildingName =i % 2 == 0 ? "ABC" : "XYZ" ;
-        String? buildingId =i % 2 == 0 ? "BgqoM5nnHoPTjP1d3B6rP" : "Bif8KdzxZB3QjIfk28Rtj" ;
-        double totalFiveGallonPrice=depositBottle!*20+facilityBottle!*6.5;
-
-
-
-        excelData={
-          "CUSTOMER_ID": "CT$timestamp",
-          "CUSTOMER_NAME": customerName,
-          "CUSTOMER_PHONE":customerPhone,
-          "EMAIL": "user$i@example.com",
-          "BACHELOR": i % 2 == 0 ? "YES" : "NO",
-          "SECTION": i % 2 == 0 ? "Section A" : "Section B",
-          "EXISTING_CUSTOMER": "NO",
-          "SAME_AS_MOBILE": i % 2 == 0 ? "YES" : "NO",
-          "DND_STATUS": i % 2 == 0 ? "YES" : "NO",
-          'DSR_BOTTLES': dsrBottle,
-          'BUILDING_NAME': buildingName,
-          'BUILDING_ID': buildingId,
-          "BUILDING_NUMBER":buildingNumber,
-          "LOCATION": location,
-          "REQUIRED_BOTTLES": dsrBottle,  // Store as integer// Store as integer
-          "FLOOR": floor,
-          "ROOM_NUMBER": room,
-          "ROUTE_NUMBER":'101',
-          "REGION":'Dubai',
-          "REGION_ID":'1739871714485000',
-          "FOLLOWUP_STATUS": 'NOT_VIEWED',
-          "RECENTLY_ADDED": 'YES',
-          "VACATION_STATUS": 'YES',
-          "CUSTOMER_STATUS": 'ACTIVE',
-          "CUSTOMER_PRICE": 6.5,
-          "REMARKS": i % 3 == 0 ? "Existing customer" : "New customer",
-          "DELIVERY_DAY": ["Monday", "Tuesday", "Wednesday", "Friday","Thursday", "Saturday","Sunday"][i % 5],
-          "CUSTOMER_CATEGORY": ["Residence Customer", "Watchman", "Corporate Customer", "Shop"][i % 4], // Fixed index
-       "FIVE_GALLON_BOTTLE":{
-       "DEPOSIT":depositBottle,
-       "FACILITY":facilityBottle,
-       "TOTAL_PRICE":totalFiveGallonPrice,
-        "TOTAL_COUNT":depositBottle+facilityBottle,
-      "DEPOSIT_PRICE":20,
-      "FACILITY_PRICE":6.5,
-  },
-          "PRODUCTS":productsMap,
-        };
-
-        db.collection("TEST_CUST").doc(timestamp).set(excelData);
-
-        print("code:   $code");
-        print("route:   $route");
-
-      }
-    } catch (e) {
-      print("Error processing JSON data: $e");
-    }
-  } else {
-    print("File picking canceled.");
-  }
-
-  // Dismiss loading dialog
-  Navigator.of(context, rootNavigator: true).pop();
-}
-
-Future<void> importCustomerData(BuildContext context) async {
-  final db = FirebaseFirestore.instance;
-  FileConverter converter = FileConverter();
-
-  String? jsonResult = await converter.convertFile();
-
-  if (jsonResult != null) {
-    showDialog(
-      context: context,
-      barrierDismissible: false,
-      builder: (context) => const Center(child: CircularProgressIndicator()),
-    );
-
-    try {
-      List<dynamic> dataList = jsonDecode(jsonResult);
-      int i = 1;
-
-      for (var data in dataList) {
-        i++;
-        if (data is! Map<String, dynamic>) {
-          print("Invalid data format, skipping");
-          continue;
-        }
-
-        Map<String, dynamic> excelData = {};
-        Map<String, dynamic> productsMap = {};
-
-        String timestamp = (DateTime.now().millisecondsSinceEpoch + i).toString();
-        String? route = (data['ROUTE'] ?? '').toString();
-        String? code = (data['CODE'] ?? '').toString();
-        String? customerName = (data['CUST.NAME'] ?? '').toString();
-        String? customerPhone = (data['MOBILE #'] ?? '').toString();
-        String? buildingNumber = (data['BLD.NO'] ?? '').toString();
-        String? floor = (data['FLR'] ?? '').toString();
-        String? room = (data['ROOM#'] ?? '').toString();
-
-        // int depositBottle = (data['BD'] ?? 0).toInt();
-        // int facilityBottle = (data['BN'] ?? 0).toInt();
-        // int dsrBottle = (data['BT'] ?? 0).toInt();
-        //
-        // int minidispensorDeposit = (data['DD'] ?? 0).toInt();
-        // int minidispensorFacility = (data['DN'] ?? 0).toInt();
-        // int coolerDeposit = (data['CD'] ?? 0).toInt();
-        // int coolerFacility = (data['CN'] ?? 0).toInt();
-        // int pumbDeposit = (data['PD'] ?? 0).toInt();
-        // int pumbFacility = (data['PN'] ?? 0).toInt();
-
-
-        int depositBottle = int.tryParse(data['BD'].toString()) ?? 0;
-        int facilityBottle = int.tryParse(data['BN'].toString()) ?? 0;
-        int dsrBottle = int.tryParse(data['BT'].toString()) ?? 0;
-
-        int minidispensorDeposit = int.tryParse(data['DD'].toString()) ?? 0;
-        int minidispensorFacility = int.tryParse(data['DN'].toString()) ?? 0;
-        int coolerDeposit = int.tryParse(data['CD'].toString()) ?? 0;
-        int coolerFacility = int.tryParse(data['CN'].toString()) ?? 0;
-        int pumbDeposit = int.tryParse(data['PD'].toString()) ?? 0;
-        int pumbFacility = int.tryParse(data['PN'].toString()) ?? 0;
-
-        List<ProductModel> productsList = [];
-
-        if (minidispensorDeposit != 0) {
-          productsList.add(ProductModel(
-              "1747819536664", '', 'Fresh Mini Water Dispenser',
-              350, minidispensorDeposit, false, 'Sale', 'Accessories', 0, 0, 'Dubai'));
-        }
-        if (minidispensorFacility != 0) {
-          productsList.add(ProductModel(
-              "1747819536664", '', 'Fresh Mini Water Dispenser',
-              350, minidispensorFacility, false, 'Facility', 'Accessories', 0, 0, 'Dubai'));
-        }
-
-        if (coolerDeposit != 0) {
-          productsList.add(ProductModel(
-              "1747819277742", '', 'Fresh Hot & Cool Dispenser',
-              30, coolerDeposit, false, 'Sale', 'Accessories', 0, 0, 'Dubai'));
-        }
-        if (coolerFacility != 0) {
-          productsList.add(ProductModel(
-              "1747819277742", '', 'Fresh Hot & Cool Dispenser',
-              30, coolerFacility, false, 'Facility', 'Accessories', 0, 0, 'Dubai'));
-        }
-
-        if (pumbDeposit != 0) {
-          productsList.add(ProductModel(
-              "1747819407171", '', ' Fresh Manual Pump',
-              15, pumbDeposit, false, 'Sale', 'Accessories', 0, 0, 'Dubai'));
-        }
-        if (pumbFacility != 0) {
-          productsList.add(ProductModel(
-              "1747819407171", '', ' Fresh Manual Pump',
-              15, pumbFacility, false, 'Facility', 'Accessories', 0, 0, 'Dubai'));
-        }
-
-        for (var item in productsList) {
-          productsMap[item.productName] = {
-            'PRODUCT_ID': item.productId,
-            'NAME': item.productName,
-            'PRICE': item.price,
-            'IMAGE_URL': item.productImage,
-            'QUANTITY': item.salesCount,
-            'PLAN': item.plans,
-            'CATEGORY': item.productCategory,
-          };
-        }
-
-        String? location = data['LOCAT.'] ?? '';
-        String? salesman = data['SUPR'] ?? '';
-        String buildingName ="";
-        String buildingId ="";
-        String section ="";
-        double totalFiveGallonPrice = depositBottle * 20 + facilityBottle * 6.5;
-
-
-        if (salesman == "MUHAMMED NASEEM C") {
-          List<Map<String, String>> naseemBuildings = [
-            {"name": "ABC", "id": "BgqoM5nnHoPTjP1d3B6rP", },
-            {"name": "DEF", "id": "BdqoP2nnHoPTjP1d3B6rY", },
-            {"name": "GHI", "id": "BfqoX7nnHoPTjP1d3B6rZ", },
-            {"name": "JKL", "id": "BzqoM4nnHoPTjP1d3B6rT", },
-            {"name": "MNO", "id": "BxqoQ8nnHoPTjP1d3B6rW", },
-          ];
-
-          var selected = naseemBuildings[i % 5];
-          buildingName = selected["name"]!;
-          buildingId = selected["id"]!;
-          section = "Section A";
-        } else {
-          List<Map<String, String>> buildingOptions = [
-            {"name": "Sunset Residency", "id": "B001"},
-            {"name": "Moonlight Towers", "id": "B002"},
-            {"name": "Palm Heights", "id": "B003"},
-            {"name": "Ocean View", "id": "B004"},
-            {"name": "Golden Sands", "id": "B005"},
-          ];
-
-          var selected = buildingOptions[i % 5];
-          buildingName = selected["name"]!;
-          buildingId = selected["id"]!;
-          section = "Section B";
-        }
-
-
-
-
-        excelData = {
-          "CUSTOMER_ID": "CT$timestamp",
-          "CUSTOMER_NAME": customerName,
-          "CUSTOMER_PHONE": customerPhone,
-          "EMAIL": "user$i@example.com",
-          "BACHELOR": i % 2 == 0 ? "YES" : "NO",
-          "SECTION":section,
-          "EXISTING_CUSTOMER": "NO",
-          "SAME_AS_MOBILE": i % 2 == 0 ? "YES" : "NO",
-          "DND_STATUS": i % 2 == 0 ? "YES" : "NO",
-          "DSR_BOTTLES": dsrBottle,
-          "BUILDING_NAME": buildingName,
-          "BUILDING_ID": buildingId,
-          "BUILDING_NUMBER": buildingNumber,
-          "LOCATION": location,
-          "REQUIRED_BOTTLES": dsrBottle,
-          "FLOOR": floor,
-          "ROOM_NUMBER": room,
-          "ROUTE_NUMBER": '8181',
-          "REGION": 'Dubai',
-          "REGION_ID": '1739871714485000',
-          "FOLLOWUP_STATUS": 'NOT_VIEWED',
-          "RECENTLY_ADDED": 'YES',
-          "VACATION_STATUS": 'YES',
-          "CUSTOMER_STATUS": 'ACTIVE',
-          "CUSTOMER_PRICE": 6.5,
-          "REMARKS": i % 3 == 0 ? "Existing customer" : "New customer",
-          // "DELIVERY_DAY": ["Monday", "Tuesday", "Wednesday", "Friday", "Thursday", "Saturday", "Sunday"][i % 5],
-          "DELIVERY_DAY": 'Thursday',
-          "CUSTOMER_CATEGORY": ["Residence Customer", "Watchman", "Corporate Customer", "Shop"][i % 4],
-          "FIVE_GALLON_BOTTLE": {
-            "DEPOSIT": depositBottle,
-            "FACILITY": facilityBottle,
-            "TOTAL_PRICE": totalFiveGallonPrice,
-            "TOTAL_COUNT": depositBottle + facilityBottle,
-            "DEPOSIT_PRICE": 20,
-            "FACILITY_PRICE": 6.5,
-          },
-          "PRODUCTS": productsMap,
-          "LOOP_TYPE": "EXCEL",
-          "LOOP_NUMBER": 3,
-        };
-
-        await db.collection("CUSTOMERS").doc("CT$timestamp").set(excelData);
-        print("code:   $code");
-        print("route:   $route");
-      }
-    } catch (e) {
-      print("Error processing JSON data: $e");
-    } finally {
-      Navigator.of(context, rootNavigator: true).pop(); // Dismiss dialog in both success/failure
-    }
-  } else {
-    print("File picking canceled.");
-  }
-}
-
-loopToChangeDeliveryDay(){
-  final db = FirebaseFirestore.instance;
-  db.collection("CUSTOMERS").where("LOOP_NUMBER", isEqualTo: 2).get().then((value) {
-    for (var doc in value.docs) {
-      Map<String, dynamic> data = doc.data();
-      String? deliveryDay = data["DELIVERY_DAY"];
-      if (deliveryDay != null && deliveryDay.isNotEmpty) {
-        // Update the delivery day to a new value
-        db.collection("CUSTOMERS").doc(doc.id).update({
-          "DELIVERY_DAY": "Wednesday" // Change to your desired day
-        }).then((_) {
-          print("Updated delivery day for ${data['CUSTOMER_NAME']} to Wednesday");
-        }).catchError((error) {
-          print("Failed to update delivery day: $error");
-        });
-      }
-    }
-  }).catchError((error) {
-    print("Failed to fetch customers: $error");
-  });
-  
-}

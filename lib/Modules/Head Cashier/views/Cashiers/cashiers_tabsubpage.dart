@@ -176,7 +176,7 @@ class CashiersTabsubpage extends StatelessWidget {
                                               borderRadius: BorderRadius.circular(20),
                                             ),
                                             child: Container(
-                                              width: MediaQuery.of(context).size.width * 0.8,
+                                              width: MediaQuery.of(context).size.width * 0.5,
                                               padding: const EdgeInsets.all(18),
                                               child: Column(
                                                 mainAxisSize: MainAxisSize.min,
@@ -271,13 +271,13 @@ class CashiersTabsubpage extends StatelessWidget {
                                                             padding: const EdgeInsets.symmetric(vertical: 12),
                                                             shadowColor: Colors.black.withOpacity(0.2),
                                                             elevation: 4,
-                                                            backgroundColor: Colors.white,
+                                                            backgroundColor: blue3F9D,
                                                           ),
                                                           child: const Text(
                                                             "Edit",
                                                             style: TextStyle(
                                                               fontSize: 14,
-                                                              color: Colors.black,
+                                                              color: Colors.white,
                                                               fontWeight: FontWeight.w500,
                                                             ),
                                                           ),
