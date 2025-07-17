@@ -4554,7 +4554,6 @@ bool searchLoader=false;
             .map((customer) => customer['CUSTOMER_ID']?.toString() ?? '')
             .where((id) => id.isNotEmpty)
             .toList();
-        print("Customer IDs for connection: $customerIds");
 
         for (var i = 0; i < customerIds.length; i += 10) {
           var chunk = customerIds.sublist(
@@ -4600,8 +4599,8 @@ bool searchLoader=false;
           ),
         );
       }
-      print("Fetched customer data length: ${customerDataForNewStructireHome.length}");
-      print("Fetched customer data : ${customerDataForNewStructireHome}");
+      // print("Fetched customer data length: ${customerDataForNewStructireHome.length}");
+      // print("Fetched customer data : ${customerDataForNewStructireHome}");
       notifyListeners();
       return customerDataForNewStructireHome;
     } catch (e) {
@@ -4637,14 +4636,15 @@ bool searchLoader=false;
 
 
 
-  void setCustomerID(String cutomerID,BuildContext context,String region,String routeId,String routeName){
+  Future<void> setCustomerID(String cutomerID,BuildContext context,String region,String routeId,String routeName)async {
     final pro = Provider.of<ActivityLogsProvider>(context, listen: false);
     pro.selectedCustomerID=cutomerID;
     pro.selectedCustomerRegion=region;
     pro.selectedCustomerRouteId=routeId;
     pro.selectedCustomerRouteName=routeName;
-    print( "selected customerid +${pro.selectedCustomerID}");
-    print( "selected customerid +${pro.selectedCustomerRouteId}");
+    print( "selected customeridddddddd +${pro.selectedCustomerID}");
+    print( "selected customeridddddddd12121 +${pro.selectedCustomerRegion}");
+    print( "selected customerid11111111111 +${pro.selectedCustomerRouteId}");
     print( "selected customerid +${pro.selectedCustomerRouteName}");
     notifyListeners();
   }
@@ -5368,7 +5368,7 @@ print("key   $key");
             RegionModel(
                 doc.id, regionData["REGION_NAME"].toString() ?? "", false),
           );
-          print("activity region: ${regionData}");
+          // print("activity region: ${regionData}");
         }
       }
       notifyListeners();
@@ -9476,79 +9476,68 @@ print("pro.selectedCustomerID");
     }
   }
   Future<TicketResult> updateServiceRequest(BuildContext context, String requestId, String customerId) async {
-    print("cjhnvjkcjkjk11111111111");
-    print(requestId);
+    print("Updating service request: $requestId");
     submitServiceRequestloader = true;
     notifyListeners();
-    PendingTasksProvider pendingTasksProvider = Provider.of<PendingTasksProvider>(context, listen: false);
 
-    final pro = Provider.of<ActivityLogsProvider>(context, listen: false);
+    final pendingTasksProvider = Provider.of<PendingTasksProvider>(context, listen: false);
+    Provider.of<ActivityLogsProvider>(context, listen: false);
 
     final selectedJobRoll = jobRollsList.firstWhere(
-          (role) => role.isJobRollSelected == true,
+          (role) => role.isJobRollSelected,
       orElse: () => JobRolls(isJobRollSelected: false, jobRollID: "", jobRollName: 'No Role'),
     );
 
-    String selectedRole = selectedJobRoll.jobRollName;
-    String selectedJobRollID = selectedJobRoll.jobRollID;
-
     try {
-      // Fetch customer data (optional if you already have it in memory)
-
-      // Map<String, dynamic> customerData = customerDoc.data() as Map<String, dynamic>;
-
       final prefs = await SharedPreferences.getInstance();
-      String forwardedById = prefs.getString('id') ?? 'Unknown';
-      String forwardedByName = prefs.getString('user_name') ?? 'Unknown';
-      String designationID = prefs.getString('Designation_id') ?? 'Unknown';
-      String? type = prefs.getString('Designation');
-
-      final ticketData = {
+      final ticketData = <String, Object?>{
         'CUSTOMER_ID': customerId,
-
-        'EDITED_BY_NAME': forwardedByName,
+        'EDITED_BY_NAME': prefs.getString('user_name') ?? 'Unknown',
         'EDITED_BY_DATE': DateTime.now().toLocal().toString().split(' ')[0],
         'EDITED_BY_TIME': DateTime.now().toLocal().toString().split(' ')[1],
-        'FORWARDED_BY_ID': forwardedById,
-        'FORWARDED_BY_NAME': forwardedByName,
+        'FORWARDED_BY_ID': prefs.getString('id') ?? 'Unknown',
+        'FORWARDED_BY_NAME': prefs.getString('user_name') ?? 'Unknown',
         'MAIN_ISSUE': selectedComplaintForComplaintForm,
-        'ROLE': selectedRole,
-        'ASSIGNED_TO': selectedRole,
+        'ROLE': selectedJobRoll.jobRollName,
+        'ASSIGNED_TO': selectedJobRoll.jobRollName,
         'ASSIGNED_STAFF_ID': selectedAgents.map((a) => a.agentID).toList(),
         'COMPLAINT_BRIEF': briefTheComplaintCT.text,
         'CUSTOMER_MESSAGE': messageController.text,
         'UPDATED_AT': FieldValue.serverTimestamp(),
-
-
       };
 
-      // if (compressedImage != null) {
-      //   ticketData['image'] = Blob(compressedImage!);
-      // }
+      // Perform Firestore writes in a batch for efficiency
+      final batch = db.batch();
+      batch.set(db.collection("SERVICE_REQUEST").doc(requestId), ticketData, SetOptions(merge: true));
+      batch.set(db.collection("CUSTOMER_LOGS").doc(requestId), ticketData, SetOptions(merge: true));
 
-      // Update all the same places as in original submit:
-      await db.collection("SERVICE_REQUEST").doc(requestId).set(ticketData, SetOptions(merge: true));
-      await db.collection("CUSTOMER_LOGS").doc(requestId).set(ticketData, SetOptions(merge: true));
-
-      if (designationID == selectedJobRollID) {
-        await db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(requestId).set(ticketData, SetOptions(merge: true));
+      if (prefs.getString('Designation_id') != selectedJobRoll.jobRollID) {
+        final pendingDoc = await db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(requestId).get();
+        if (pendingDoc.exists) {
+          final pendingData = pendingDoc.data() ?? <String, dynamic>{};
+          final mergedData = <String, Object?>{...ticketData, ...pendingData};
+          batch.set(db.collection("CUSTOMER_CARE_LOGS").doc(requestId), mergedData, SetOptions(merge: true));
+          batch.delete(db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(requestId));
+        } else {
+          batch.set(db.collection("CUSTOMER_CARE_LOGS").doc(requestId), ticketData, SetOptions(merge: true));
+        }
       } else {
-        await db.collection("CUSTOMER_CARE_LOGS").doc(requestId).set(ticketData, SetOptions(merge: true));
+        batch.set(db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(requestId), ticketData, SetOptions(merge: true));
       }
 
+      await batch.commit();
       await pendingTasksProvider.fetchInitalPendingTasks("SERVICE_REQUEST", context);
 
       notifyListeners();
       return TicketResult(success: true, message: 'Service request updated successfully');
     } catch (e) {
+      print("Error updating service request: $e");
       return TicketResult(success: false, message: 'Failed to update: $e');
     } finally {
       submitServiceRequestloader = false;
       notifyListeners();
     }
   }
-
-
 
 
   void clearServiceRequest(){
@@ -10279,8 +10268,6 @@ print("fdgdfgdfiouiooi _selectedStatusForFilterActiveCustomer=$_selectedStatusFo
         );
 
         customerList.add(customer);
-        print("00000000000000000000000000000000000000000");
-        print("customer = ${customer.customerName}");
       }
     } catch (e) {
       print('Error processing customers: $e');
@@ -12483,7 +12470,7 @@ print("salesExecutive");
   String? _selectedStatusFilter; // null means "All"
 
   String? get selectedStatusFilter => _selectedStatusFilter;
-  List<String> get availableStatuses => ['Status', 'Pending', 'Completed', 'Called']; // Optional: dynamic statuses
+  List<String> get availableStatuses => ['Status', 'Pending', 'Completed',]; // Optional: dynamic statuses
   void setStatusFilter(String? status) {
     _selectedStatusFilter = status;
     print(_selectedStatusFilter.toString()+"filter status");
@@ -13385,46 +13372,31 @@ void assignFixedAccessories(BuildContext context, String region) {
     notifyListeners();
   }
 
-  Future<bool> submitData(BuildContext context,String documentId) async {
+  Future<bool> submitData(BuildContext context, String documentId) async {
     setIsSubmitting(true);
-
+    PendingTasksProvider pendingTaskPro = Provider.of<PendingTasksProvider>(
+        context, listen: false);
     print("✅ Data fetched successfully");
     try {
       Map<String, dynamic> map = {};
 
-      // Basic Info
-      // map["CALL_TYPE"] = "EXISTING CUSTOMER";
+      final prefs = await SharedPreferences.getInstance();
+      String designationID = prefs.getString('Designation_id') ?? 'Unknown';
+
+      final selectedJobRoll = jobRollsList.isNotEmpty
+          ? jobRollsList.firstWhere(
+            (role) => role.isJobRollSelected,
+        orElse: () => JobRolls(isJobRollSelected: false, jobRollID: '', jobRollName: 'No Role'),
+      )
+          : JobRolls(isJobRollSelected: false, jobRollID: '', jobRollName: 'No Role');
+
+      // Populate map with form data
       map["WEEKLY_CONSUMPTION"] = weeklyConsumptionController.text;
       map["CUSTOMER_NAME"] = customerNameController.text;
       map["CUSTOMER_NAME_LOWERCASE"] = customerNameController.text.toLowerCase();
       map["REMARKS"] = remarkController.text;
       map["CUSTOMER_PRICE"] = bottlePriceController.text;
       map["EMAIL_ID"] = emailController.text;
-
-
-      // Mobile Numbers
-      // if (customerMobileNumbers.isNotEmpty) {
-      //   map["CUSTOMER_PHONE"] = customerMobileNumbers[0]; // primary
-      //   map["CUSTOMER_PHONE_NUMBERS"] = customerMobileNumbers;
-      // }
-      //
-      // // WhatsApp Numbers (from selected index + manual entries)
-      // List<String> allWhatsappNumbers = [];
-      //
-      // for (int index in selectedWhatsAppIndexes) {
-      //   if (index < customerMobileNumbers.length) {
-      //     allWhatsappNumbers.add(customerMobileNumbers[index]);
-      //   }
-      // }
-      //
-      // allWhatsappNumbers.addAll(whatsappNumbers);
-      //
-      // if (allWhatsappNumbers.isNotEmpty) {
-      //   map["CUSTOMER_WHATSAP"] = allWhatsappNumbers[0];
-      //   map["CUSTOMER_WHATSAPP_NUMBERS"] = allWhatsappNumbers;
-      // }
-      print("✅ 3745y87yu8ruiiy");
-      // Address Fields
       map["BUILDING_LOCATION"] = customerBuildingLocation.text;
       map["STREET_NAME"] = streetNameController.text;
       map["MAIN_ROAD"] = mainRoadController.text;
@@ -13435,13 +13407,11 @@ void assignFixedAccessories(BuildContext context, String region) {
       map["CUSTOMER_WHATSAP"] = whatsAppNumberController.text;
       map["CUSTOMER_PHONE"] = mobileNumberController.text;
 
-      // Route, Location, Building Info
       if (selectedRoute != null) map["ROUTE_NUMBER"] = selectedRoute;
       if (_selectedLocations != null) map["LOCATION"] = _selectedLocations;
       if (selectedBuildingName != null) map["BUILDING_NAME"] = selectedBuildingName;
       if (buildingId != null) map["BUILDING_ID"] = buildingId;
 
-      // Five Gallon Bottle Info
       map["FIVE_GALLON_BOTTLE"] = {
         "DEPOSIT": _bottleCountNewForm,
         "DEPOSIT_PRICE": bottlePriceController.text,
@@ -13451,7 +13421,6 @@ void assignFixedAccessories(BuildContext context, String region) {
             (double.tryParse(fiveGallonFacilityController.text) ?? 0.0)),
       };
 
-      // Facility Product: Mini Water Dispenser
       if (miniDispenserFacilityController.text.isNotEmpty) {
         map["PRODUCTS"] = {
           "Mini Water Dispenser": {
@@ -13460,23 +13429,46 @@ void assignFixedAccessories(BuildContext context, String region) {
         };
       }
 
-
-        map["DND_STATUS"] = isDoNotDisturb;
-
-
-      // Update timestamp
+      map["DND_STATUS"] = isDoNotDisturb;
       map["UPDATED_AT"] = FieldValue.serverTimestamp();
       map["UPDATED_BY_DATE_MILLIS"] = DateTime.now().millisecondsSinceEpoch;
 
-      // Submit to Firestore
-      await db
-          .collection("CUSTOMER_CARE_PENDING_TASKS")
-          .doc(documentId)
-          .set(map, SetOptions(merge: true));
+      // Transfer data if designationID != selectedJobRoll.jobRollID
+      if (designationID != selectedJobRoll.jobRollID) {
+        // Fetch data from CUSTOMER_CARE_PENDING_TASKS
+        final pendingDoc = await db
+            .collection("CUSTOMER_CARE_PENDING_TASKS")
+            .doc(documentId)
+            .get();
 
-      print("✅ Data submitted successfully");
-      print("📱 Mobile Numbers: $customerMobileNumbers");
-      // print("💬 WhatsApp Numbers: $allWhatsappNumbers");
+        if (pendingDoc.exists) {
+          final pendingData = pendingDoc.data() ?? {};
+          // Merge pendingData with map
+          map.addAll(pendingData);
+
+          // Write merged data to CUSTOMER_CARE_LOGS
+          await db
+              .collection("CUSTOMER_CARE_LOGS")
+              .doc(documentId)
+              .set(map, SetOptions(merge: true));
+
+          // Delete the document from CUSTOMER_CARE_PENDING_TASKS
+          await db
+              .collection("CUSTOMER_CARE_PENDING_TASKS")
+              .doc(documentId)
+              .delete();
+        } else {
+          // If pending document doesn't exist, write map to CUSTOMER_CARE_LOGS
+          await db
+              .collection("CUSTOMER_CARE_LOGS")
+              .doc(documentId)
+              .set(map, SetOptions(merge: true));
+        }
+      }
+
+      // Fetch updated pending tasks
+      await pendingTaskPro.fetchInitalPendingTasks("NEW CUSTOMER", context);
+
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
@@ -13484,13 +13476,11 @@ void assignFixedAccessories(BuildContext context, String region) {
             backgroundColor: Colors.green,
           ),
         );
-        Navigator.pop(context); // or Navigator.pop(context, true); if expecting result
+        Navigator.pop(context);
       }
 
-
-
       return true;
-    }catch (e) {
+    } catch (e) {
       print("❌ Error submitting data: $e");
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -13505,7 +13495,7 @@ void assignFixedAccessories(BuildContext context, String region) {
       setIsSubmitting(false);
     }
   }
-/// tickets raised status change
+  /// tickets raised status change
   Future<void> updateCustomerCareTicketStatus(
     String docId,
    String newStatus, // Pass the ID of the user making the change

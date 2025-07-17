@@ -2861,6 +2861,12 @@ class MainProvider with ChangeNotifier {
   ];
 
   int selectedFirstTabIndex = 0;
+
+  void selectFirstIndex(int index,String cat) {
+    selectedFirstTabIndex = index;
+    selectedCategoryNotifier.value =cat;
+    notifyListeners();
+  }
   int selectedTabIndex = 0;
 
 

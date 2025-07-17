@@ -51,7 +51,7 @@ class AdminProvider with ChangeNotifier {
     getSuppliers();
     getBuildings();
     getCustomerTypes();
-    getCustomers();
+    // getCustomers();
     fetchJobRoles();
     _filterCustomers();
     getBuildingNamesForSelectedLocationRouteAndRegion();

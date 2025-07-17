@@ -1317,7 +1317,7 @@ print("pro.selectedComplaintType");
     pendingTaskList.clear();
     filterpendingTaskList.clear();
 
-    print("Processing page $pendingTaskCurrentPageIndex with ${docs.length} documents");
+    // print("Processing page $pendingTaskCurrentPageIndex with ${docs.length} documents");
     int startSerialNumber = pendingTaskCurrentPageIndex * pendingTaskPageSize + 1;
 
     // Track processed document IDs to avoid duplicates
@@ -1329,7 +1329,7 @@ print("pro.selectedComplaintType");
         continue;
       }
       processedDocIds.add(docs[i].id);
-      print("Processing document ${i + 1} of page $pendingTaskCurrentPageIndex, ID: ${docs[i].id}");
+      // print("Processing document ${i + 1} of page $pendingTaskCurrentPageIndex, ID: ${docs[i].id}");
       var doc = docs[i];
       Map<String, dynamic> map = doc.data() as Map<String, dynamic>;
 

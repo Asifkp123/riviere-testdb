@@ -69,13 +69,13 @@ class _SearchCustomerWidgetState extends State<SearchCustomerWidget> {
 
       try {
         var customers = await carePro.fetchCustomerDetailsNewStructure(searchText, context);
-        print("Customers fetched: $customers");
+        // print("Customers fetched: $customers");
         if (customers != null && customers.isNotEmpty) {
           String? region = customers.first['REGION']?.toString() ?? '-';
           String? cusID = customers.first['CUSTOMER_ID']?.toString() ?? '-';
-          print("Region: $region, Customer ID: $cusID");
+          print("Regionsss: $region, Customer ID: $cusID");
 
-          carePro.setCustomerID(
+        await  carePro.setCustomerID(
             cusID,
             context,
             (carePro.customers.isNotEmpty ? carePro.customers.first['REGION']?.toString() ?? '-' : '-'),
@@ -92,6 +92,7 @@ class _SearchCustomerWidgetState extends State<SearchCustomerWidget> {
           activityLogPro.getUserName();
           await customerPro.loadInHandProductData(activityLogPro.selectedCustomerID);
           print("Navigating to ExistingCustomer_Details");
+          print(activityLogPro.selectedCustomerRegion);
           callNext(
             ExistingCustomer_Details(
               customer: activityLogPro.selectedCustomerID,

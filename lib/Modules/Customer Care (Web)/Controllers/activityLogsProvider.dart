@@ -74,7 +74,7 @@ class ActivityLogsProvider with ChangeNotifier {
             RegionModel(
                 doc.id, regionData["REGION_NAME"].toString() ?? "", false),
           );
-          print("activity region: ${regionData}");
+          // print("activity region: ${regionData}");
         }
       }
       notifyListeners();
