@@ -3554,21 +3554,18 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
   Map<String, Map<String, int>> routeCustomerCounts = {};
 
   Future<void> getSalesManagerRoutes(String regionId) async {
-
     try {
-      // String regionId = currentStaff!.staffRegionId;
-
-      QuerySnapshot routesSnapshot = await db
+      // 1. fetch routes
+      final routesSnapshot = await db
           .collection('ROUTES')
           .where('REGION_ID', isEqualTo: regionId)
           .get();
 
       routesForListing = routesSnapshot.docs
-          .map((doc) => doc.data() as Map<String, dynamic>)
+          .map((d) => d.data())
           .toList();
       filteredRoutesForListing = List.from(routesForListing);
-
-      await getCustomerCountsByRouteAndDay(regionId);
+      await populateCustomerCounts(regionId);
 
       notifyListeners();
     } catch (e) {
@@ -3593,22 +3590,20 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
     }
   }
 
-  Future getCustomerCountsByRouteAndDay(String regionId) async {
-    print("Fddddddddd");
+  Future<void> populateCustomerCounts(String regionId) async {
     try {
+      // --- 2-a  initialise map with every route that exists
       routeCustomerCounts = {};
 
-      // print("Routes for listing//////////////////////////////////: ${routesForListing.length}");
+      for (final r in routesForListing) {
+        final routeNo = (r['ROUTE_NO'] ??
+            r['ROUTE_NUMBER'] ??
+            r['ROUTE_NO_NUMBER'] ??
+            '')
+            .trim();
 
-      for (var route in routesForListing) {
-        String routeNumber = route['ROUTE_NO'] ??
-            route['ROUTE_NUMBER'] ??
-            route['ROUTE_NO_NUMBER'] ?? "";
-
-        // print("Processing route: $routeNumber");
-
-        if (routeNumber.isNotEmpty) {
-          routeCustomerCounts[routeNumber] = {
+        if (routeNo.isNotEmpty) {
+          routeCustomerCounts[routeNo] = {
             'Sun': 0,
             'Mon': 0,
             'Tue': 0,
@@ -3619,57 +3614,30 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
         }
       }
 
-      // String regionId = currentStaff!.staffRegionId;
-      QuerySnapshot customersSnapshot = await db
+      // --- 2-b  read customers once
+      final custSnap = await db
           .collection('CUSTOMERS')
           .where('REGION_ID', isEqualTo: regionId)
+          .where('DELIVERY_DAY', isEqualTo: 'Thursday')
           .where('CUSTOMER_STATUS', isEqualTo: 'ACTIVE')
-          // .where('ENQUIRY_STATUS',isEqualTo: 'SALE')
           .get();
 
+      // --- 2-c  single pass aggregation
+      for (final doc in custSnap.docs) {
+        final data = doc.data();
+        final routeNumber = (data['ROUTE_NUMBER'] ?? '').trim();
+        final deliveryDay = (data['DELIVERY_DAY'] ?? '').trim();
+        final shortDay = convertDayToShortFormat(deliveryDay);
 
-      for (var customerDoc in customersSnapshot.docs) {
-        Map<String, dynamic> customerData = customerDoc.data() as Map<String, dynamic>;
-
-        String routeNumber = customerData['ROUTE_NUMBER'] ?? '';
-        String deliveryDay = customerData['DELIVERY_DAY'] ?? '';
-
-        routeNumber = routeNumber.trim();
-        deliveryDay = deliveryDay.trim();
-
-        String shortDay = convertDayToShortFormat(deliveryDay);
-
-        if (routeNumber.isNotEmpty &&
-            shortDay.isNotEmpty) {
-          if (!routeCustomerCounts.containsKey(routeNumber)) {
-            routeCustomerCounts[routeNumber] = {
-              'Sun': 0,
-              'Mon': 0,
-              'Tue': 0,
-              'Wed': 0,
-              'Thu': 0,
-              'Sat': 0,
-            };
-          }
-
-          if (routeCustomerCounts[routeNumber]!.containsKey(shortDay)) {
-            routeCustomerCounts[routeNumber]![shortDay] =
-                (routeCustomerCounts[routeNumber]![shortDay] ?? 0) + 1;
-            // print("Updated count for $routeNumber on $shortDay: ${routeCustomerCounts[routeNumber]![shortDay]}");
-          } else {
-            // print("Invalid day: $shortDay");
-          }
-        } else {
-          print("Skipping customer with empty route or invalid day");
+        final routeMap = routeCustomerCounts[routeNumber];
+        if (routeMap != null && routeMap.containsKey(shortDay)) {
+          routeMap[shortDay] = routeMap[shortDay]! + 1;
         }
       }
-
-      // print("Final route counts: $routeCustomerCounts");
 
       notifyListeners();
     } catch (e) {
       error = 'Error fetching customer counts: $e';
-      print("ERROR: $error");
       notifyListeners();
     }
   }
