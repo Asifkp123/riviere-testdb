@@ -40,6 +40,7 @@ class SalesManagerHomeScreen extends StatelessWidget {
   ];
 
 
+  final ScrollController scrollController = ScrollController();
   List<String> listItems = [
     "assets/images/user-group.png",
     "assets/images/waterbottle.png",
@@ -58,22 +59,64 @@ class SalesManagerHomeScreen extends StatelessWidget {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.start,
             children: [
-              Container(
-                padding: const EdgeInsets.only(left: 10, right: 10, bottom: 10),
-                decoration: BoxDecoration(
-                  color: whiteFFFF,
-                  borderRadius: BorderRadius.circular(22),
-                  boxShadow: [
-                    BoxShadow(
-                      color: grey.withOpacity(0.1),
-                      spreadRadius: 0,
-                      blurRadius: 2,
-                      offset: const Offset(0, 0),
-                    ),
-                  ],
-                ),
-                child:  HorizontalCalendar(staffRegionId: regionId,),
+
+              Consumer2< SalesManagerMainProvider,SalesManagerHomeScreenProvider>(
+                  builder: (context55,  managerPro,homePro, _) {
+                    return Container(
+                        padding:
+                        const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+                        decoration: BoxDecoration(
+                          color: whiteFFFF,
+                          borderRadius: BorderRadius.circular(12),
+                          boxShadow: [
+                            BoxShadow(
+                              color: grey.withOpacity(0.1),
+                              spreadRadius: 0,
+                              blurRadius: 2,
+                              offset: const Offset(0, 0),
+                            ),
+                          ],
+                        ),
+                        child:  buildHorizontalCalendar(
+                          context: context,
+                          staffRegion: addedRegion,
+                          selectedDate: managerPro.homeSelectedDate,
+                          currentMonth: managerPro.homeCurrentMonth,
+                          scrollController: scrollController,
+                          onMonthChanged: (DateTime newMonth) {
+                            managerPro.setCurrentMonth(newMonth);
+                            managerPro.setCurrentDate(DateTime(newMonth.year, newMonth.month, 1));
+
+
+                          },
+                          onDateSelected: (DateTime date) async {
+                            // 1. Open the loading overlay
+                            showDialog(
+                              context: context,
+                              barrierDismissible: false,
+                              builder: (_) => Center(
+                                child: Image.asset('assets/loading.gif', scale: 4.5),
+                              ),
+                            );
+
+                            managerPro.setCurrentDate(date);
+                            managerPro.filterSalesExecutiveByDate(date);
+                            homePro.updateSelectedDate(date);
+                            final first = DateTime(date.year, date.month, date.day);
+                            final last  = first.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+                            await homePro.fetchTodayDeliveriesCount(regionId, first, last);
+                            await homePro.fetchAllTabsCount(addedById,regionId,first, last);
+                             managerPro.productWiseSalesTotalAmount(regionId, first, last);
+
+                            // 3. Close the overlay
+                            if (context.mounted) Navigator.of(context).pop();
+                          },
+                        )
+                    );
+                  }
               ),
+
+
               const SizedBox(
                 height: 16,
               ),
@@ -115,7 +158,7 @@ class SalesManagerHomeScreen extends StatelessWidget {
                           DateTime day = DateTime.now();
                           DateTime firstDate = DateTime(day.year, day.month, day.day);
                           DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-                           mainPro.fetchTodayDeliveriesCount(regionId,firstDate,endDate);
+                           // mainPro.fetchTodayDeliveriesCount(regionId,firstDate,endDate);
                           mainPro.fetchTodayDeliveriesCountProgress(regionId,firstDate,endDate);
                           callNext( SalesManagerRouteScreen(addedById: addedById,addedByName: addedByName,addedByPhone: addedByPhone,addedRegion: addedRegion,), context);
                         },
@@ -178,7 +221,7 @@ class SalesManagerHomeScreen extends StatelessWidget {
                                     child: RichText(
                                         text: TextSpan(children: [
                                       TextSpan(
-                                          text: "${outputDateFormat1.format(displayDate)}\n",
+                                          text: "${outputDateFormat1.format(smMainPro.selectedDateForHome!)}\n",
                                           style: GoogleFonts.inter(
                                             color: whiteFFFF,
                                             fontWeight: FontWeight.w400,
@@ -968,7 +1011,7 @@ class SalesManagerHomeScreen extends StatelessWidget {
                       }
                     ),
                   ),
-                  SizedBox(
+                  const SizedBox(
                     width: 13,
                   ),
                   Expanded(
@@ -1045,7 +1088,7 @@ class SalesManagerHomeScreen extends StatelessWidget {
                 children: [
                   Expanded(
                     child: Consumer2<SalesManagerMainProvider,SalesManagerHomeScreenProvider>(
-                        builder: (context,salesManagerPro,smpro,child) {
+                        builder: (context58,salesManagerPro,smpro,child) {
                         return InkWell(
                           onTap: () {
                             print("ggghghhggh");
