@@ -410,36 +410,36 @@ class NewEnquiresForAdmin extends StatelessWidget {
 
                                 // Search Button
                                 // In the NewEnquiresForAdmin widget, update the Search button
-                                Container(
-                                  padding: EdgeInsets.symmetric(
-                                      vertical: 12, horizontal: 15),
-                                  decoration: BoxDecoration(
-                                    color: blue3F9D,
-                                    borderRadius: BorderRadius.circular(27),
-                                  ),
-                                  child: GestureDetector(
-                                    onTap: () {
-                                      final fromDate = adminController
-                                          .fromEnquiryDate ??
-                                          DateTime.now().subtract(Duration(days: 30));
-                                      final toDate = adminController.toEnquiryDate ??
-                                          DateTime.now();
-                                      final selectedRoute = adminController
-                                          .selectedRoute;
-                                      final enquiryBy = adminController
-                                          .selectedEnquiryBy;
-                                      final executiveName = adminController
-                                          .selectedExecutiveName;
-                                      print(fromDate.toString() + toDate.toString());
-                                      adminController.performSearch(
-                                        context: context,
-                                        fromDate: fromDate,
-                                        toDate: toDate,
-                                        selectedRoute: selectedRoute,
-                                        enquiryBy: enquiryBy,
-                                        executiveName: executiveName,
-                                      );
-                                    },
+                                GestureDetector(
+                                  onTap: () {
+                                    final fromDate = adminController
+                                        .fromEnquiryDate ??
+                                        DateTime.now().subtract(Duration(days: 30));
+                                    final toDate = adminController.toEnquiryDate ??
+                                        DateTime.now();
+                                    final selectedRoute = adminController
+                                        .selectedRoute;
+                                    final enquiryBy = adminController
+                                        .selectedEnquiryBy;
+                                    final executiveName = adminController
+                                        .selectedExecutiveName;
+                                    print(fromDate.toString() + toDate.toString());
+                                    adminController.performSearch(
+                                      context: context,
+                                      fromDate: fromDate,
+                                      toDate: toDate,
+                                      selectedRoute: selectedRoute,
+                                      enquiryBy: enquiryBy,
+                                      executiveName: executiveName,
+                                    );
+                                  },
+                                  child: Container(
+                                    padding: EdgeInsets.symmetric(
+                                        vertical: 12, horizontal: 15),
+                                    decoration: BoxDecoration(
+                                      color: blue3F9D,
+                                      borderRadius: BorderRadius.circular(27),
+                                    ),
                                     child: Row(
                                       mainAxisAlignment: MainAxisAlignment.center,
                                       children: [
