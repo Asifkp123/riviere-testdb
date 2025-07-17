@@ -2059,6 +2059,10 @@ notifyAgreementPdf(bool value){
        productsMap[product.productName] = createProductMap(product, customerData.route, key);
      }
 
+     for (var accessory in getSelectedExtraAgreementItems().where((item) => item.isSelected)) {
+       productsMap[accessory.productName] = createProductMap(accessory, customerData.route, key);
+     }
+
      if (productsMap.isNotEmpty) {
        salesMap["PRODUCTS"] = productsMap;
        if(fromWhere=="PHONE_ORDER"){

@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/SalesManager/controllers/salesManager/salesManagerMainProvider.dart';
 import 'package:riviere/Modules/SalesManager/views/Routes/homeScreen/route_details_screen.dart';
+import 'package:syncfusion_flutter_charts/charts.dart';
 
 import '../../../../Constants/fontWeights.dart';
 import '../../../../Constants/myColors.dart';
@@ -208,19 +209,27 @@ class SalesManagerRouteScreen extends StatelessWidget {
               ):
                 provider.filteredrouteProgressBarsCount.isNotEmpty?
                ListView.separated(
-                 separatorBuilder: (BuildContext context, int index) {
+                 separatorBuilder: (BuildContext context1, int index) {
                    return const SizedBox(height: 10);
                  },
                  itemCount: provider.filteredrouteProgressBarsCount.length,
                  shrinkWrap: true,
-                 physics: NeverScrollableScrollPhysics(),
+                 physics: const NeverScrollableScrollPhysics(),
                  itemBuilder: (context, index) {
-                   DateTime day = DateTime.now();
-                   DateTime firstDate = DateTime(day.year, day.month, day.day);
-                   DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+
                    final progressBarItem = provider.filteredrouteProgressBarsCount[index];
+                   final data = <_RouteStatus>[
+                     _RouteStatus(
+                       delivered: progressBarItem.deliveredCount.toDouble(),
+                       cancelled: progressBarItem.cancelledCount.toDouble(),
+                       pending:   progressBarItem.pendingCount.toDouble(),
+                     ),
+                   ];
                    return InkWell(
                      onTap: () {
+                       DateTime day = DateTime.now();
+                       DateTime firstDate = DateTime(day.year, day.month, day.day);
+                       DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
                        smPro.getBuildingsAndFloorsByRoute(progressBarItem.routeNumber);
                        smPro.getExecutivesForRoute(progressBarItem.routeNumber);
                        smPro.salesMenForRouteSelect(progressBarItem.routeNumber);
@@ -278,122 +287,87 @@ class SalesManagerRouteScreen extends StatelessWidget {
                                    ),
                                  ),
                                ),
-                               SizedBox(width: 9),
+                               SizedBox(width: 5),
                                Expanded(
-                                 child: Stack(
-                                   children: [
-                                     Container(
-                                       width: width / 1.5,
-                                       height: 30,
-                                       decoration: BoxDecoration(
-                                         borderRadius: BorderRadius.circular(4),
-                                         color: Colors.grey[300],
+                                 child:SizedBox(
+                                   height: 40,
+                                   // width: width / 1.5,                // keep the same width you used before
+                                   child: SfCartesianChart(
+                                     margin: EdgeInsets.zero,
+                                     plotAreaBorderWidth: 0,
+                                     primaryXAxis: CategoryAxis(isVisible: false),
+                                     primaryYAxis: NumericAxis(isVisible: false, maximum: 100),
+                                     series: <CartesianSeries<dynamic, dynamic>>[
+                                       StackedBar100Series<_RouteStatus, String>(
+                                         dataSource: data,
+                                         xValueMapper: (_RouteStatus d, _) => '',
+                                         yValueMapper: (_RouteStatus d, _) => d.delivered,
+                                         pointColorMapper: (_, __) => green34C7,
+                                         borderRadius: BorderRadius.horizontal(
+                                           left: const Radius.circular(4),
+                                           right: (progressBarItem.cancelledCount == 0 &&
+                                               progressBarItem.pendingCount == 0)
+                                               ? const Radius.circular(4)
+                                               : Radius.zero,
+                                         ),
+                                         dataLabelSettings: DataLabelSettings(
+                                           isVisible: true,
+                                           showZeroValue: false,
+                                           labelPosition: ChartDataLabelPosition.inside,
+                                           textStyle: GoogleFonts.inter(
+                                             color: whiteFFFF,
+                                             fontWeight: FontWeight.w600,
+                                             fontSize: 12,
+                                           ),
+                                         ),
                                        ),
-                                     ),
-                                     Row(
-                                       children: [
-                                         // Delivered Section
-                                         Expanded(
-                                           flex: progressBarItem.flex1,
-                                           child: Container(
-                                             height: 30,
-                                             decoration: BoxDecoration(
-                                               color: green34C7,
-                                               borderRadius: BorderRadius.horizontal(
-                                                 left: Radius.circular(4),
-                                                 right: Radius.circular(
-                                                   progressBarItem.cancelledCount == 0 &&
-                                                       progressBarItem.pendingCount == 0
-                                                       ? 4
-                                                       : 0,
-                                                 ),
-                                               ),
-                                             ),
-                                             child: Align(
-                                               alignment: Alignment.centerLeft,
-                                               child: progressBarItem.deliveredCount != 0
-                                                   ? Padding(
-                                                 padding: const EdgeInsets.only(left: 3),
-                                                 child: Text(
-                                                   "${progressBarItem.deliveredCount}",
-                                                   style: GoogleFonts.inter(
-                                                     color: whiteFFFF,
-                                                     fontWeight: FontWeight.w600,
-                                                     fontSize: 12,
-                                                   ),
-                                                 ),
-                                               )
-                                                   : SizedBox(),
-                                             ),
+                                       StackedBar100Series<_RouteStatus, String>(
+                                         dataSource: data,
+                                         xValueMapper: (_RouteStatus d, _) => '',
+                                         yValueMapper: (_RouteStatus d, _) => d.cancelled,
+                                         pointColorMapper: (_, __) => redFF3B30,
+                                         borderRadius: BorderRadius.zero,
+                                         dataLabelSettings: DataLabelSettings(
+                                           isVisible: true,
+                                           showZeroValue: false,
+                                           labelPosition: ChartDataLabelPosition.inside,
+                                           textStyle: GoogleFonts.inter(
+                                             color: whiteFFFF,
+                                             fontWeight: FontWeight.w600,
+                                             fontSize: 12,
                                            ),
                                          ),
-                                         // Cancelled Section
-                                         Expanded(
-                                           flex: progressBarItem.flex2,
-                                           child: Container(
-                                             height: 30,
-                                             color: redFF3B30,
-                                             child: Align(
-                                               alignment: Alignment.centerLeft,
-                                               child: progressBarItem.cancelledCount != 0
-                                                   ? Padding(
-                                                 padding: const EdgeInsets.only(left: 3),
-                                                 child: Text(
-                                                   "${progressBarItem.cancelledCount}",
-                                                   style: GoogleFonts.inter(
-                                                     color: whiteFFFF,
-                                                     fontWeight: FontWeight.w600,
-                                                     fontSize: 12,
-                                                   ),
-                                                 ),
-                                               )
-                                                   : SizedBox(),
-                                             ),
+                                       ),
+                                       StackedBar100Series<_RouteStatus, String>(
+                                         dataSource: data,
+                                         xValueMapper: (_RouteStatus d, _) => '',
+                                         yValueMapper: (_RouteStatus d, _) => d.pending,
+                                         pointColorMapper: (_, __) => blue32AD,
+                                         borderRadius: BorderRadius.horizontal(
+                                           right: const Radius.circular(4),
+                                           left: (progressBarItem.deliveredCount == 0 &&
+                                               progressBarItem.cancelledCount == 0)
+                                               ? const Radius.circular(4)
+                                               : Radius.zero,
+                                         ),
+                                         dataLabelSettings: DataLabelSettings(
+                                           isVisible: true,
+                                           showZeroValue: false,
+                                           labelPosition: ChartDataLabelPosition.inside,
+                                           textStyle: GoogleFonts.inter(
+                                             color: whiteFFFF,
+                                             fontWeight: FontWeight.w600,
+                                             fontSize: 12,
                                            ),
                                          ),
-                                         // Pending Section
-                                         Expanded(
-                                           flex: progressBarItem.flex3,
-                                           child: Container(
-                                             height: 30,
-                                             decoration: BoxDecoration(
-                                               color: blue32AD,
-                                               borderRadius: BorderRadius.horizontal(
-                                                 right: Radius.circular(4),
-                                                 left: Radius.circular(
-                                                   progressBarItem.deliveredCount == 0 &&
-                                                       progressBarItem.cancelledCount == 0
-                                                       ? 4
-                                                       : 0,
-                                                 ),
-                                               ),
-                                             ),
-                                             child: Align(
-                                               alignment: Alignment.centerLeft,
-                                               child: progressBarItem.pendingCount != 0
-                                                   ? Padding(
-                                                 padding: const EdgeInsets.only(left: 3),
-                                                 child: Text(
-                                                   "${progressBarItem.pendingCount}",
-                                                   style: GoogleFonts.inter(
-                                                     color: whiteFFFF,
-                                                     fontWeight: FontWeight.w600,
-                                                     fontSize: 12,
-                                                   ),
-                                                 ),
-                                               )
-                                                   : SizedBox(),
-                                             ),
-                                           ),
-                                         ),
-                                       ],
-                                     ),
-                                   ],
+                                       ),
+                                     ],
+                                   ),
                                  ),
                                ),
-                               SizedBox(width: 5),
+                               const SizedBox(width: 5),
                                Container(
-                                 padding: EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+                                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
                                  decoration: BoxDecoration(
                                    borderRadius: BorderRadius.circular(5),
                                    color: blueDBF3,
@@ -428,4 +402,14 @@ class SalesManagerRouteScreen extends StatelessWidget {
       ),
     );
   }
+}
+class _RouteStatus {
+  _RouteStatus({
+    required this.delivered,
+    required this.cancelled,
+    required this.pending,
+  });
+  final double delivered;
+  final double cancelled;
+  final double pending;
 }

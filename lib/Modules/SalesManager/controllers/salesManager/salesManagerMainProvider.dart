@@ -43,6 +43,19 @@ class SalesManagerMainProvider with ChangeNotifier {
 
   final FirebaseFirestore db = FirebaseFirestore.instance;
 
+  /// home controllers
+  DateTime homeSelectedDate = DateTime.now(); // Define this in your State class
+  DateTime homeCurrentMonth =  DateTime.now();
+
+  setCurrentDate(DateTime selectDate){
+    homeSelectedDate=selectDate;
+    notifyListeners();
+  }
+  setCurrentMonth(DateTime selectDate){
+    homeCurrentMonth=selectDate;
+    notifyListeners();
+  }
+
   // // controllers...........
 
   TextEditingController customerWhatsappController = TextEditingController();
@@ -3114,6 +3127,29 @@ String excessToDate="";
   List<ProductDetail> productReportPetBottlesForSm = [];
   List<ProductDetail> productReportAccessoriesForSm = [];
   bool productReportIsLoadingForSm = false;
+  Future<void> deleteProduct(String productId) async {
+    try {
+      QuerySnapshot stockSnapshot =
+      await FirebaseFirestore.instance.collection('STOCKS').get();
+      for (var stockDoc in stockSnapshot.docs) {
+        DocumentReference productRef = FirebaseFirestore.instance
+            .collection('STOCKS')
+            .doc(stockDoc.id)
+            .collection('PRODUCTS')
+            .doc(productId);
+
+        DocumentSnapshot productSnapshot = await productRef.get();
+        if (productSnapshot.exists) {
+          await productRef.delete();
+          print('Product with ID $productId deleted successfully');
+          return;
+        }
+      }
+      print('Product with ID $productId not found');
+    } catch (e) {
+      print('Error deleting product: $e');
+    }
+  }
   Future<void> fetchProductSalesReportForSm({
     required String regionId,
     required DateTime startDate,
@@ -3277,30 +3313,17 @@ String excessToDate="";
       DateTime startDate,
       DateTime endDate,
       ) async {
-    totalProductSaleAmount = 0.0;
-
-    final billSnapshot = await db
-        .collection("BILLS")
-        .where("REGION_ID", isEqualTo: regionId)
-        .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-        .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+    final agg = await db
+        .collection('BILLS')
+        .where('REGION_ID', isEqualTo: regionId)
+        .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
+        .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
+        .aggregate(sum('GRAND_TOTAL'))   // <- aggregation happens here
         .get();
 
-    if (billSnapshot.docs.isEmpty) {
-      notifyListeners();
-      return totalProductSaleAmount;
-    }
+    totalProductSaleAmount = agg.getSum('GRAND_TOTAL') ?? 0.0;
 
-    totalProductSaleAmount = billSnapshot.docs.fold(0.0, (total, bill) {
-      final billData = bill.data();
-      final dynamic grandTotalRaw = billData["GRAND_TOTAL"];
-      final double grandTotal = grandTotalRaw is num
-          ? grandTotalRaw.toDouble()
-          : double.tryParse(grandTotalRaw.toString()) ?? 0.0;
-      return total + grandTotal;
-    });
-
-    print("Total Grand Sale Amount: $totalProductSaleAmount");
+    print('Total Grand Sale Amount (aggregated): $totalProductSaleAmount');
     notifyListeners();
     return totalProductSaleAmount;
   }
@@ -3360,7 +3383,7 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
 
       // Log each document to inspect its data
       for (var doc in querySnapshot.docs) {
-        print("Document data: ${doc.data()}");  // Logs all route data
+        // print("Document data: ${doc.data()}");
       }
 
       // Add each route to the list
@@ -3603,7 +3626,8 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
       QuerySnapshot customersSnapshot = await db
           .collection('CUSTOMERS')
           .where('REGION_ID', isEqualTo: regionId)
-          .where('CUSTOMER_STATUS', isEqualTo: 'ACTIVE').where('ENQUIRY_STATUS',isEqualTo: 'SALE')
+          .where('CUSTOMER_STATUS', isEqualTo: 'ACTIVE')
+          // .where('ENQUIRY_STATUS',isEqualTo: 'SALE')
           .get();
 
 
@@ -4094,6 +4118,7 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
 
     notifyListeners();
   }
+
   Future<void> fetchTodayDeliveriesCount(String rote, DateTime startDate, DateTime endDate) async {
     print("DEBUG: Route=$rote, StartDate=$startDate, EndDate=$endDate");
 
@@ -5412,7 +5437,7 @@ List<StaffDetailsClass> filteredExecutivesForRoute = [];
 
     QuerySnapshot querySnapshot = await db
         .collection("ENQUIRIES")
-        .where("REGION", isEqualTo: regionId).where('ENQUIRY_STATUS',isEqualTo: 'SAVED')
+        .where("REGION_ID", isEqualTo: regionId).where('ENQUIRY_STATUS',isEqualTo: 'SAVED')
         .where("ADDED_DATE", isGreaterThanOrEqualTo: startDate)
         .where("ADDED_DATE", isLessThanOrEqualTo: endDate)
         .get();

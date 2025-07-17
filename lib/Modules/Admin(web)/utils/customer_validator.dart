@@ -26,17 +26,21 @@ class CustomerValidator {
       return ValidationResult(false, 'Building name is required');
 
     // Mobile number validation
+
     if (mobileNumber.isEmpty) {
       return ValidationResult(false, 'Mobile number is required');
-    } else if (!RegExp(r'^[0-9]{10}$').hasMatch(mobileNumber)) {
+    } else if (!RegExp(r'^[0-9-]+$').hasMatch(mobileNumber)) {
       return ValidationResult(false, 'Invalid mobile number format');
     }
 
-    // WhatsApp number validation
+// WhatsApp number validation
     if (whatsappNumber.isNotEmpty &&
-        !RegExp(r'^[0-9]{10}$').hasMatch(whatsappNumber)) {
+        !RegExp(r'^[0-9-]+$').hasMatch(whatsappNumber)) {
       return ValidationResult(false, 'Invalid WhatsApp number format');
     }
+
+    // WhatsApp number validation
+
 
     // Email validation
     if (email.isNotEmpty &&

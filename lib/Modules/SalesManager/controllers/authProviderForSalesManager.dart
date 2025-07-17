@@ -478,15 +478,14 @@ print("generate otp $generatedOTP");
       DateTime firstDate = DateTime(day.year, day.month, day.day);
       DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
       await smHomePro.fetchTodayDeliveriesCount(staffRegionId,firstDate,endDate);
-      await smMainPro.getSalesManagerRoutes(staffRegionId);
-
-      await smHomePro.fetchAllTabsCount(staffId,staffRegion,"All",staffRegionId);
-
+      // await smMainPro.getSalesManagerRoutes(staffRegionId);
+      smHomePro.updateSelectedDate(day);
+      await smHomePro.fetchAllTabsCount(staffId,staffRegionId,firstDate, endDate);
       smMainPro.productWiseSalesTotalAmount(staffRegionId,firstDate, endDate);
-      smMainPro.fetchSalesManagerRoutes(staffRegionId);
-      smMainPro.fetchFOCData(staffRegion);
-      smMainPro.fetchEnquiries(staffRegion,firstDate, endDate);
-      // await smMainPro.getBuildingSettings(staffRegionId);
+      smMainPro.fetchFOCData(staffRegionId);
+      // smMainPro.fetchEnquiries(staffRegion,firstDate, endDate);
+
+      await smMainPro.getBuildingSettings(staffRegionId);
       callNextReplacement(SalesManagerNavBarScreen(addedById: staffId,addedByName:
       staffName,addedByPhone: staffPhone,salesmanRegion:staffRegion,sMRegionId: staffRegionId,), context);
   }else{

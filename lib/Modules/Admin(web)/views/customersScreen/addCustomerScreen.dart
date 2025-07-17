@@ -79,8 +79,10 @@ class _AddCustomerScreenState extends State<AddCustomerScreen> {
         databaseProvider.customerNameControllerForAddCustomer.text =
             widget.existingCustomer!.customerName ?? '';
         databaseProvider.mobileNumberControllerForAddCustomer.text =
-        widget.existingCustomer!.mobileNumbers.isNotEmpty?
-        widget.existingCustomer!.mobileNumbers[0] : '';
+        widget.existingCustomer!.mobileNumbers.isNotEmpty
+            ? widget.existingCustomer!.mobileNumbers[0]
+            : widget.existingCustomer!.mobilenumber;
+
         databaseProvider.whatsappNumberControllerForAddCustomer.text =
         widget.existingCustomer!.whatsappNumber.isNotEmpty?
             widget.existingCustomer!.whatsappNumber[0] : '';
@@ -364,17 +366,19 @@ class _AddCustomerScreenState extends State<AddCustomerScreen> {
                       Expanded(
                         child: Consumer<AdminProvider>(
                           builder: (context, databaseProvider, child) {
-                            print(databaseProvider.selectedRegionForAddCustomer +
-                                "ddddddddd");
+                            print(databaseProvider.selectedRegionForAddRoute +
+                                "dddddddd regiond");
                             final routes = databaseProvider.getRouteNumbersForRegion(
-                                databaseProvider.selectedRegionForAddCustomer ??
+                                databaseProvider.selectedRegionForAddRoute ??
                                     '');
                             return KeyboardAutocompleteTextField(
+                              key: ValueKey(databaseProvider.selectedRouteForAddCustomer), // 🔁 Forces rebuild
                               width: MediaQuery.of(context).size.width / 3,
                               options: routes,
                               title: 'Route',
-                              hintText:
-                              ' ${databaseProvider.selectedRouteForAddCustomer.isEmpty ? 'Select Route' : databaseProvider.selectedRouteForAddCustomer}',
+                              hintText: databaseProvider.selectedRouteForAddCustomer.isEmpty
+                                  ? 'Select Route'
+                                  : databaseProvider.selectedRouteForAddCustomer,
                               dropdownHeight: 250,
                               focusNode: databaseProvider.routeFocusNode,
                               nextFocusNode: databaseProvider.locationFocusNode,
@@ -383,6 +387,7 @@ class _AddCustomerScreenState extends State<AddCustomerScreen> {
                                 databaseProvider.updateRouteForAddCustomer(selection);
                               },
                             );
+
                           },
                         ),
                       ),
@@ -696,7 +701,7 @@ class _AddCustomerScreenState extends State<AddCustomerScreen> {
                                       .mobileNumberControllerForAddCustomer
                                       : adminProvider
                                       .whatsappNumberControllerForAddCustomer,
-                                  'WhatsApp Number',
+                                         'WhatsApp Number',
                                   '',
                                   databaseProvider.whatsappNumberFocus,
                                   databaseProvider.emailFocus,
@@ -707,14 +712,14 @@ class _AddCustomerScreenState extends State<AddCustomerScreen> {
                                 child: Consumer<AdminProvider>(
                                   builder: (context, adminProvider, child) {
                                     final buildings = databaseProvider
-                                        .getBuildingNamesForSelectedLocationRouteAndRegion();
+                                        .getBuildingNamesForSelectedLocationRouteAndRegion( );
                                     print(
-                                        'Selected Region: ${databaseProvider.selectedRegionForAddCustomer}');
+                                        'Selected Regionssss: ${databaseProvider.selectedRegionForAddRoute}');
                                     print(
-                                        'Selected Route: ${databaseProvider.selectedRouteForAddCustomer}');
+                                        'Selected Routessss: ${databaseProvider.selectedRouteForAddCustomer}');
                                     print(
-                                        'Selected Location: ${databaseProvider.selectedLocation}');
-                                    print('Available Building: $buildings');
+                                        'Selected Locationssss: ${databaseProvider.selectedLocation}');
+                                    print('Available Buildingsss: $buildings');
                                     return KeyboardAutocompleteTextField(
                                       width: MediaQuery.of(context).size.width / 3,
                                       options: buildings,
@@ -856,6 +861,7 @@ class _AddCustomerScreenState extends State<AddCustomerScreen> {
                           focusNode: databaseProvider.enterButtonFocusNode,
                           text: widget.isEditing ? 'Update' : 'Submit',
                           onPressed: () {
+                            print(databaseProvider.selectedRegionForAddCustomer+"dzzzzzzzzzz");
                             _submitForm(context);
                           },
                         ),
@@ -876,7 +882,13 @@ class _AddCustomerScreenState extends State<AddCustomerScreen> {
     try {
       final mainProvider = Provider.of<MainProvider>(context, listen: false);
       final databaseProvider = Provider.of<AdminProvider>(context, listen: false);
-
+      if (mainProvider.isSameAsMobile) {
+        databaseProvider.whatsappNumberControllerForAddCustomer.text =
+            databaseProvider.mobileNumberControllerForAddCustomer.text;
+        print("dffdddf: ${databaseProvider.whatsappNumberControllerForAddCustomer.text}");
+      } else {
+        print("dddddd: ${databaseProvider.whatsappNumberControllerForAddCustomer.text}");
+      }
       // Validate form
       final validationResult = CustomerValidator.validateCustomerForm(
         customerType: databaseProvider.selectedCustomerType,
@@ -998,7 +1010,9 @@ class _AddCustomerScreenState extends State<AddCustomerScreen> {
           backgroundColor: Colors.red,
         ),
       );
-    }
+      print('${e}sssddssddsdsdssdwerror');
+
+      }
   }
 
 
