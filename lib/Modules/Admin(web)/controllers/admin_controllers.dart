@@ -63,6 +63,7 @@ class AdminProvider with ChangeNotifier {
     fetchCustomersReport();
     fetchRegionsFromFirestore();
     fetchAndAddSalesExecutiveNames();
+    getAllregions();
 
 
     // Initialize FocusNodes
@@ -295,7 +296,20 @@ class AdminProvider with ChangeNotifier {
       notifyListeners();
     }
   }
+  List<String> regions = [];
+  Future<void> getAllregions() async {
+    try {
+      // Access the 'regions' collection in Firestore
+      QuerySnapshot snapshot = await FirebaseFirestore.instance.collection('REGIONS').get();
+      regions = snapshot.docs.map((doc) => doc['REGION_NAME'] as String).toList();
 
+    } catch (e) {
+      print('Error fetching regions: $e');
+      regions = []; // Fallback to empty list on error
+
+    }
+    notifyListeners();
+  }
   ///route
 
   String _selectedRouteCategoryForMissingOrExcessAdjust = "Missing";

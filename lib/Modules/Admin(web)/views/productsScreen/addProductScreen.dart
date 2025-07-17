@@ -43,8 +43,8 @@ class AddProductScreen extends StatelessWidget {
             title: 'Add Product',
             onBackPressed: () {
               // provider.backToPreviousScreen();
-              addValue.backToPreviousPage();
-              // back(context);
+              // addValue.backToPreviousPage();
+              back(context);
             },
             fontSize: 16,
             fontWeight: wt600,

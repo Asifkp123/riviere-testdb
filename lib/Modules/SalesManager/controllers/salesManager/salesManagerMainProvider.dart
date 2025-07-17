@@ -2779,10 +2779,11 @@ print("dfbuybrgrebyue : $filterDate");
 
 
   List<CancelledDsrModelForSalesManager>cancelledDsrList=[];
-
+bool cancelledDsrLoader=false;
   fetchCancelledDsr(DateTime startDate, DateTime endDate, String regionId) async {
     print("Fetching for region: $regionId");
     print("${startDate}selecteddate: $endDate");
+    cancelledDsrLoader = true;
     cancelledDsrList.clear();
 
     final querySnapshot = await db.collection('BILLS')
@@ -2835,6 +2836,7 @@ print("dfbuybrgrebyue : $filterDate");
     }
 
     print("Total cancelled DSRs: ${cancelledDsrList.length}");
+    cancelledDsrLoader = false;
     notifyListeners();
   }
 
@@ -2842,7 +2844,7 @@ print("dfbuybrgrebyue : $filterDate");
     print("Fetching for region: $regionId");
     print(startDate.toString()+"selecteddate: $endDate");
     cancelledDsrList.clear();
-
+    cancelledDsrLoader = true;
     final querySnapshot = await db.collection('BILLS')
         .where("STATUS", isEqualTo: "CANCELLED")
         .where("REGION_ID", isEqualTo: regionId)
@@ -2894,6 +2896,7 @@ print("dfbuybrgrebyue : $filterDate");
     }
 
     print("Total cancelled DSRs: ${cancelledDsrList.length}");
+    cancelledDsrLoader = false;
     notifyListeners();
   }
   List<MissingAndExcessModel>missingProductsList=[];
