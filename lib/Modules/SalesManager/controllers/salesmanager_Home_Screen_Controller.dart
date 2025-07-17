@@ -1495,11 +1495,60 @@ notifyListeners();
   //     notifyListeners();
   //   }
   // }
+  Future<void> CheckServiceAgreementsForSalesMan({
+    DateTime? selectedDate, // Optional date, defaults to today
+    String? route, // Optional route, defaults to a default route number
+    String? agreementType,
+    String? staffId,
+  }) async {
+    // Clear the existing list of service agreements
+    serviceAgreementsBySalesMan.clear();
 
+    // Set default date to today if not provided
+    DateTime effectiveDate = selectedDate ?? DateTime.now();
+
+    // Set default route number if not provided
+    String effectiveRoute = route ??
+        "DEFAULT_ROUTE"; // Replace with your default route number
+
+    // Define start and end of the day for the selected date
+    DateTime startOfDay = DateTime(
+        effectiveDate.year, effectiveDate.month, effectiveDate.day, 0, 0, 0);
+    DateTime endOfDay = DateTime(
+        effectiveDate.year, effectiveDate.month, effectiveDate.day, 23, 59, 59);
+
+    // Convert to Firestore timestamps
+    Timestamp startTimestamp = Timestamp.fromDate(startOfDay);
+    Timestamp endTimestamp = Timestamp.fromDate(endOfDay);
+
+    try {
+      // Build Firestore query
+      Query query = db.collection("SERVICE_AGREEMENTS")
+          // .where("ADDED_ADMIN_TYPE", whereIn: ["SALES EXECUTIVE", "SALESMAN"])
+          .where("ROUTE_NUMBER", isEqualTo: "8181")
+          .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startTimestamp)
+          .where('ADDED_BY_DATE', isLessThanOrEqualTo: endTimestamp);
+
+      // Execute query
+      QuerySnapshot billQuerySnapshot = await query.get();
+
+      // Count the number of service agreements
+      int agreementCount = billQuerySnapshot.docs.length;
+
+      // Print the count
+      print("Number of service agreements for route $effectiveRoute on "
+          "${effectiveDate.toString().split(' ')[0]}: $agreementCount");
+
+      // // Optionally store agreements in the list if needed
+      // serviceAgreementsBySalesMan.addAll(billQuerySnapshot.docs);
+    } catch (e) {
+      print("Error fetching service agreements: $e");
+    }
+  }
   Future<void> fetchServiceAgreementsForSalesMan(DateTime selectedDate,
       String route, {String? agreementType, String? staffId}) async {
     serviceAgreementsBySalesMan.clear();
-
+    serviceAgreementsCount = 0;
     DateTime startOfDay = DateTime(
         selectedDate.year, selectedDate.month, selectedDate.day, 0, 0, 0);
     DateTime endOfDay = DateTime(

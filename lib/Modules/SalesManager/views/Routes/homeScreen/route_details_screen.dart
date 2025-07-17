@@ -261,7 +261,9 @@ class RouteDetailsScreen extends StatelessWidget {
                 InkWell(
                   onTap: () async{
                     print("Route Number for clik : $routeNumber");
+
                     final managerProviderServive = Provider.of<SalesManagerHomeScreenProvider>(context, listen: false);
+                    // managerProviderServive.CheckServiceAgreementsForSalesMan(route: "8181",selectedDate: DateTime.now(),);
                     await managerProviderServive.fetchServiceAgreementsForSalesMan(
                         DateTime.now(),
                         routeNumber,
