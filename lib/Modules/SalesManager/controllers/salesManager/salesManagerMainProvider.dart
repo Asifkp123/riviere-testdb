@@ -3600,7 +3600,8 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
       QuerySnapshot customersSnapshot = await db
           .collection('CUSTOMERS')
           .where('REGION_ID', isEqualTo: regionId)
-          .where('CUSTOMER_STATUS', isEqualTo: 'ACTIVE').where('ENQUIRY_STATUS',isEqualTo: 'SALE')
+          .where('CUSTOMER_STATUS', isEqualTo: 'ACTIVE')
+          // .where('ENQUIRY_STATUS',isEqualTo: 'SALE')
           .get();
 
 
