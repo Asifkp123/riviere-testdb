@@ -4242,6 +4242,7 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
 
  /// Building Settings......
 
+
   List<CustomerModel> buildingSettingsList = [];
   Future<void> getBuildingSettings(String routeNumber) async {
     try {
@@ -4432,18 +4433,20 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
   String sectionASalesmanName = '';
   String sectionBSalesmanName = '';
 
-  Future<void> getSalesmen() async {
+  Future<void> getSalesmen(String routeNumber) async {
     try {
       SharedPreferences prefs = await SharedPreferences.getInstance();
       String regionId = prefs.getString('regionId') ?? '';
       String routeId = prefs.getString('routeId') ?? '';
 
       print("Querying with regionId: $regionId");
+      print("Querying with routeNumber: $routeNumber");
 
       QuerySnapshot querySnapshot = await db
           .collection('STAFF_DETAILS')
           .where('STAFF_JOB_ROLE', isEqualTo: 'Salesman')
           .where('STAFF_REGION_ID', isEqualTo: regionId)
+          .where('STAFF_ROUTE', arrayContains: routeNumber)
           .where('SECTION', whereIn: ['Section A', 'Section B'])
           .get();
 

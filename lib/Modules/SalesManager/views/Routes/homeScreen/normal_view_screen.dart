@@ -21,9 +21,9 @@ Widget normalViewScreen(BuildContext context, String addedById,
     ListView.builder(
       itemCount: managerProvider.filteredRoutesForListing.length,
       itemBuilder: (BuildContext context, int index) {
-        String routeNumber = managerProvider.filteredRoutesForListing[index]['ROUTE_NO'] ??
-            managerProvider.filteredRoutesForListing[index]['ROUTE_NUMBER'] ??
-            managerProvider.filteredRoutesForListing[index]['ROUTE_NO_NUMBER'] ?? "";
+        String routeNumber = managerProvider.filteredRoutesForListing[index]['ROUTE_NUMBER'] ??"";
+            // managerProvider.filteredRoutesForListing[index]['ROUTE_NUMBER'] ??
+            // managerProvider.filteredRoutesForListing[index]['ROUTE_NO_NUMBER'] ?? "";
         return _buildRouteCard(routeNumber, context, addedById, addedByName, addedByPhone, addedRegion,'');
       },
     ),
@@ -60,14 +60,12 @@ Widget _buildRouteCard(String routeNumber, BuildContext context, String addedByI
           managerProvider.getExecutivesForRoute(routeNumber),
           managerProvider.salesMenForRouteSelect(routeNumber),
           managerProvider.driverForRouteSelect(routeNumber),
-          managerProvider.getBuildingSettings(routeNumber),
-          managerProvider.getSalesmen(),
+          managerProvider.getSalesmen(routeNumber),
           managerProviderServive.fetchServiceAgreementsForSalesMan(DateTime.now(), routeNumber),
         ]);
         // print("Starting fetchTodayDeliveriesCount...");
 
         await managerProvider.fetchTodayDeliveriesCount(routeNumber, firstDate, endDate);
-
 
         // print("AFTER COMPLETION - Building counts: Total=${managerProvider.totalBuildings}, " +
         //     "Delivered=${managerProvider.totalDeliveredBuilding}, " +
@@ -84,7 +82,6 @@ Widget _buildRouteCard(String routeNumber, BuildContext context, String addedByI
 
 
       Navigator.of(context).pop();
-
 
         callNext(RouteDetailsScreen(
           addedById: addedById,
