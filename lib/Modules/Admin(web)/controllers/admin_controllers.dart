@@ -17,6 +17,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Modules/Admin(web)/controllers/pagination_provider.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:developer';
@@ -51,7 +52,7 @@ class AdminProvider with ChangeNotifier {
     getSuppliers();
     getBuildings();
     getCustomerTypes();
-    getCustomers();
+    // getCustomers();
     fetchJobRoles();
     _filterCustomers();
     getBuildingNamesForSelectedLocationRouteAndRegion();
@@ -8640,6 +8641,7 @@ class AdminProvider with ChangeNotifier {
   DateTime? fromFOCDate;
   DateTime? toFOCDate;
   String selectedCategoryfordate = 'Pending';
+  TextEditingController searchControllerFOC = TextEditingController();
   void setSelectedCategoryfordate(String category) {
     selectedCategoryfordate = category;
     filterFOCByDate(isPending: category == 'Pending');
@@ -8655,7 +8657,7 @@ class AdminProvider with ChangeNotifier {
     );
     if (picked != null) {
       fromFOCDate = DateTime(picked.year, picked.month, picked.day);
-      applyFOCDateFilter();
+      applyFOCDateFilter(context);
     }
   }
 
@@ -8674,33 +8676,87 @@ class AdminProvider with ChangeNotifier {
         return;
       }
       toFOCDate = DateTime(picked.year, picked.month, picked.day);
-      applyFOCDateFilter();
+      applyFOCDateFilter(context);
     }
   }
 
-  void applyFOCDateFilter() {
+  void applyFOCDateFilter(BuildContext context) {
     filterFOCByDate(isPending: selectedCategoryfordate == 'Pending');
   }
 
   void filterFOCByDate({required bool isPending}) {
-    final listToFilter = isPending ? adminPendingFocDetailsList : adminApprovedFocDetailsList;
-    final fromDate = fromFOCDate ?? DateTime(2000);
-    final toDate = toFOCDate ?? DateTime(2101);
+    final list = isPending ? adminPendingFocDetailsList : adminApprovedFocDetailsList;
 
-    final filteredList = listToFilter.where((order) {
-      if (order.requestDate == null) return false;
-      final orderDate = DateTime(order.requestDate!.year, order.requestDate!.month, order.requestDate!.day);
-      return !orderDate.isBefore(fromDate) && !orderDate.isAfter(toDate);
+    if (fromFOCDate == null || toFOCDate == null) {
+      // If no date is selected, show all
+      isPending
+          ? filteradminPendingFocDetailsList = List.from(list)
+          : filteradminApprovedFocDetailsList = List.from(list);
+      notifyListeners();
+      return;
+    }
+
+    // Normalize from (start of day) and to (end of day)
+    final start = DateTime(fromFOCDate!.year, fromFOCDate!.month, fromFOCDate!.day);
+    final end = DateTime(toFOCDate!.year, toFOCDate!.month, toFOCDate!.day, 23, 59, 59, 999);
+
+    final filtered = list.where((item) {
+      final requestDate = DateTime.fromMillisecondsSinceEpoch(item.requestDateMilli!);
+
+      return requestDate.isAfter(start.subtract(const Duration(milliseconds: 1))) &&
+          requestDate.isBefore(end.add(const Duration(milliseconds: 1)));
     }).toList();
 
     if (isPending) {
-      filteradminPendingFocDetailsList = filteredList;
+      filteradminPendingFocDetailsList = filtered;
     } else {
-      filteradminApprovedFocDetailsList = filteredList;
+      filteradminApprovedFocDetailsList = filtered;
+    }
+    print(filteradminApprovedFocDetailsList.length.toString()+"countt1");
+
+    notifyListeners();
+  }
+  void searchFOCList(String query) {
+    final lowerQuery = query.toLowerCase();
+    bool _focSearchMatch(FOCCModelAdmin item, String query) {
+      return (item.customerName?.toLowerCase().contains(query) ?? false) ||
+          (item.roomNumber?.toLowerCase().contains(query) ?? false) ||
+          (item.buildingName?.toLowerCase().contains(query) ?? false) ||
+          (item.customerPhone?.toLowerCase().contains(query) ?? false) ||
+          (item.remarks?.toLowerCase().contains(query) ?? false);
+    }
+    if (selectedCategoryfordate == 'Pending') {
+      filteradminPendingFocDetailsList = adminPendingFocDetailsList.where((item) {
+        return _focSearchMatch(item, lowerQuery);
+      }).toList();
+    } else {
+      filteradminApprovedFocDetailsList = adminApprovedFocDetailsList.where((item) {
+        return _focSearchMatch(item, lowerQuery);
+      }).toList();
     }
 
     notifyListeners();
   }
+  void resetFoc() {
+    print('Resetting FOC filters');
+
+    // Clear dates
+    fromFOCDate = null;
+    toFOCDate = null;
+
+    // Clear search field
+    searchControllerFOC.clear();
+
+    // Reset filtered list based on selected category
+    if (selectedCategoryfordate == 'Pending') {
+      filteradminPendingFocDetailsList = List.from(adminPendingFocDetailsList);
+    } else {
+      filteradminApprovedFocDetailsList = List.from(adminApprovedFocDetailsList);
+    }
+
+    notifyListeners();
+  }
+
   Future<void> downloadFilteredPendingFOCAsExcel() async {
     final excel = Excel.createExcel(); // Create without default sheet
     final customSheet = excel['Sheet1'];
@@ -8904,7 +8960,7 @@ class AdminProvider with ChangeNotifier {
     try {
       // Query FOC_REQUESTS collection with date filter
       final querySnapshot = await FirebaseFirestore.instance
-          .collection("FOC_REQUESTS").where('STATUS', isEqualTo: 'PENDING')
+          .collection("FOC_REQUESTS").where('STATUS', isEqualTo: 'PENDING').orderBy('REQUEST_DATE',descending: true)
       // .where('REQUEST_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(firstDate))
       // .where('REQUEST_DATE', isLessThanOrEqualTo: Timestamp.fromDate(endDate))
           .get();
@@ -8962,7 +9018,7 @@ class AdminProvider with ChangeNotifier {
     try {
       // Query FOC_REQUESTS collection with date filter
       final querySnapshot = await FirebaseFirestore.instance
-          .collection("FOC_REQUESTS").where('STATUS', isEqualTo: 'APPROVED')
+          .collection("FOC_REQUESTS").where('STATUS', isEqualTo: 'APPROVED').orderBy('APPROVED_TIME',descending: true)
       // .where('REQUEST_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(firstDate))
       // .where('REQUEST_DATE', isLessThanOrEqualTo: Timestamp.fromDate(endDate))
           .get();
@@ -9454,7 +9510,7 @@ class AdminProvider with ChangeNotifier {
     searchControllerforCustomerReport.clear();
     dsrbottlecontroller.clear();
 
-    fetchCustomersReport();
+    // fetchCustomersReport();
     print('Refreshing with selectedCityRegion: $selectedRegionForCustomerReport');
     notifyListeners();
   }

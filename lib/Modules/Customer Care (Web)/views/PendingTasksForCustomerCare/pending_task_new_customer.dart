@@ -1230,50 +1230,52 @@ class _PendingTaskExistingCustomerState extends State<PendingTaskNewCustomer> {
                                                                     ),
                                                                   ),
                                                                 ),
-                                                                InkWell(
-                                                                  onTap: (){
-                                                                    val.fetchDataForEdit(context,activity.id);
-                                                                    print(activity.id+"trestttttttttt");
-                                                                    val.fetchBottlePriceCalculation(val.bottlePriceController.text);
 
 
-                                                                    Navigator.push(
-                                                                      context,
-                                                                      MaterialPageRoute(
-                                                                        builder: (context) =>  CustomerFormScreen(id: activity.id,from: "New",isEditing: true,
-                                                                            existingMobileNumbers: val.fetchedMobileNumbers,
-                                                                            existingWhatsAppIndexes: {}, // First mobile number is WhatsApp
-                                                                            existingManualWhatsApp:val.fetchedWhatsAppNumbers),
-                                                                      ),
-                                                                    );
-                                                                  },
-                                                                  child: TableCell(
-                                                                    child: Container(
-                                                                      alignment: Alignment.centerLeft,
-                                                                      height: height / 15,
-                                                                      child: Container(
-                                                                        width: width / 18,
-                                                                        height: height / 26,
-                                                                        decoration:
-                                                                        BoxDecoration(
-                                                                          color:
-                                                                          Colors.greenAccent,
-                                                                          borderRadius:
-                                                                          BorderRadius
-                                                                              .circular(8),
+                                                                  TableCell(
+                                                                    child: InkWell( onTap: (){
+                                                                      val.fetchDataForEdit(context,activity.id);
+                                                                      print(activity.id+"trestttttttttt");
+                                                                      val.fetchBottlePriceCalculation(val.bottlePriceController.text);
+
+
+                                                                      Navigator.push(
+                                                                        context,
+                                                                        MaterialPageRoute(
+                                                                          builder: (context) =>  CustomerFormScreen(id: activity.id,from: "New",isEditing: true,
+                                                                              existingMobileNumbers: val.fetchedMobileNumbers,
+                                                                              existingWhatsAppIndexes: {}, // First mobile number is WhatsApp
+                                                                              existingManualWhatsApp:val.fetchedWhatsAppNumbers),
                                                                         ),
-                                                                        child: Center(
-                                                                          child: Text_Widget(
-                                                                            text: "Edit",
-                                                                            fontSize:
-                                                                            width / 135,
-                                                                            color: Colors.white,
+                                                                      );
+                                                                    },
+                                                                      child: Container(
+                                                                        alignment: Alignment.centerLeft,
+                                                                        height: height / 15,
+                                                                        child: Container(
+                                                                          width: width / 18,
+                                                                          height: height / 26,
+                                                                          decoration:
+                                                                          BoxDecoration(
+                                                                            color:
+                                                                            Colors.greenAccent,
+                                                                            borderRadius:
+                                                                            BorderRadius
+                                                                                .circular(8),
+                                                                          ),
+                                                                          child: Center(
+                                                                            child: Text_Widget(
+                                                                              text: "Edit",
+                                                                              fontSize:
+                                                                              width / 135,
+                                                                              color: Colors.white,
+                                                                            ),
                                                                           ),
                                                                         ),
                                                                       ),
                                                                     ),
                                                                   ),
-                                                                ),
+
                                                               ],
                                                             );
                                                           }),

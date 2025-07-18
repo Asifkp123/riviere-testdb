@@ -1183,7 +1183,6 @@ class _PendingTaskExistingCustomerState extends State<PendingTaskExistingCustome
                                                                   value. fetchBottlePriceCalculation("0");
                                                                   // value.assignFixedAccessories(context, value.regionList.first.regionName);
                                                                 await value.fetchDataForEdit(context, activity.id);
-                                                                print("Fetching data for edit33333333333333333: fetchedMobileNumbers=${value.fetchedMobileNumbers}");
 
                                                                   Navigator.push(
                                                                       context,
