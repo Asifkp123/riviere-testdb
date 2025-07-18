@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../Constants/stackedCharts_screen.dart';
@@ -1499,7 +1500,8 @@ notifyListeners();
   Future<void> fetchServiceAgreementsForSalesMan(DateTime selectedDate,
       String route, {String? agreementType, String? staffId}) async {
     serviceAgreementsBySalesMan.clear();
-
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    String regionId = prefs.getString('regionId') ?? '';
     DateTime startOfDay = DateTime(
         selectedDate.year, selectedDate.month, selectedDate.day, 0, 0, 0);
     DateTime endOfDay = DateTime(
@@ -1515,6 +1517,7 @@ notifyListeners();
           .where('ADDED_DATE', isGreaterThanOrEqualTo: startTimestamp)
           .where('ADDED_DATE', isLessThanOrEqualTo: endTimestamp)
           .where('ROUTE_NUMBER', isEqualTo: route)
+          .where('REGION_ID', isEqualTo: regionId)
           .orderBy('ADDED_DATE', descending: true)
           .get();
 

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/SalesManager/controllers/salesManager/salesManagerMainProvider.dart';
@@ -167,7 +168,7 @@ class SalesManagerRouteScreen extends StatelessWidget {
                       ],
                     ),
                   ),
-                  SizedBox(
+                  const SizedBox(
                     width: 10,
                   ),
                   SizedBox(
@@ -177,7 +178,7 @@ class SalesManagerRouteScreen extends StatelessWidget {
                         Container(
                           height: 12,
                           width: 12,
-                          decoration: BoxDecoration(
+                          decoration: const BoxDecoration(
                             shape: BoxShape.circle,
                             color: redFF3B30,
                           ),
@@ -196,7 +197,7 @@ class SalesManagerRouteScreen extends StatelessWidget {
                   ),
                 ],
               ),
-              SizedBox(
+              const SizedBox(
                 height: 12,
               ),
           Consumer2<SalesManagerHomeScreenProvider,SalesManagerMainProvider>(
@@ -230,11 +231,12 @@ class SalesManagerRouteScreen extends StatelessWidget {
                        DateTime day = DateTime.now();
                        DateTime firstDate = DateTime(day.year, day.month, day.day);
                        DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-                       smPro.getBuildingsAndFloorsByRoute(progressBarItem.routeNumber);
+                       final today = DateFormat('EEEE').format(day);
+                       smPro.getBuildingsAndFloorsByRoute(progressBarItem.routeNumber,today);
                        smPro.getExecutivesForRoute(progressBarItem.routeNumber);
                        smPro.salesMenForRouteSelect(progressBarItem.routeNumber);
                        smPro.driverForRouteSelect(progressBarItem.routeNumber);
-                       smPro.getBuildingSettings(progressBarItem.routeNumber);
+                       // smPro.getBuildingSettings(progressBarItem.routeNumber);
                        smPro.fetchTodayDeliveriesCount(progressBarItem.routeNumber, firstDate, endDate);
                        smPro.getSalesmen(progressBarItem.routeNumber);
                        provider.fetchServiceAgreementsForSalesMan(DateTime.now(), progressBarItem.routeNumber);

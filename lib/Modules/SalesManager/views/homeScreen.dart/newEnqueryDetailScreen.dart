@@ -26,6 +26,7 @@ class Newenquerydetailscreen extends StatelessWidget {
   ];
   @override
   Widget build(BuildContext context) {
+    var height = MediaQuery.of(context).size.height;
     return Scaffold(
       backgroundColor: whiteF4F4,
       appBar: Appbar_Widget(
@@ -38,9 +39,11 @@ class Newenquerydetailscreen extends StatelessWidget {
         child: ListView(
           children: [
             Consumer<SalesManagerMainProvider>(
-                builder: (context, val, child) {
+                builder: (context58, val, child) {
                   if (val.isEnquiryLoading) {
-                    return const Center(child: CircularProgressIndicator());
+                    return  SizedBox(
+                      height: height/2.5,
+                      child:Image.asset('assets/loading.gif', scale: 4.5),);
                   }
 
                   List<EnquiryModel> enquiryList = val.filteredEnquirySM;
@@ -106,13 +109,13 @@ class EnqueryDetailCard extends StatelessWidget {
                     Padding(
                         padding: const EdgeInsets.symmetric(vertical: 3),
                         child: customerType == "Residence Customer"
-                            ? Icon(
+                            ? const Icon(
                                 CupertinoIcons.person,
                                 color: Colors
                                     .blue, // Replace with your blue3F9D color
                                 size: 13,
                               )
-                            : customerType == "Corparate Customer"
+                            : customerType == "Corporate Customer"
                                 ? Image.asset(
                                     "assets/icons/corporate.png",
                                     scale: 2.5,

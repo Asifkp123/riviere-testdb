@@ -7948,6 +7948,7 @@ class AdminProvider with ChangeNotifier {
     selectedStatusNew = status.toUpperCase().trim(); // important
     _selectedRouteNoPhoneOrder = '';
     // filterPhoneOrdersByCityAndStatus();
+    filterPhoneOrders();
     notifyListeners(); // combined filter
   }
 
@@ -7956,7 +7957,7 @@ class AdminProvider with ChangeNotifier {
     selectedCityIndex = index;
     selectedCitys = city.trim(); // important
     _selectedRouteNoPhoneOrder = '';
-    filterPhoneOrdersByCityAndStatus();
+    filterPhoneOrders();
     notifyListeners(); // combined filter
   }
 
@@ -8024,8 +8025,8 @@ class AdminProvider with ChangeNotifier {
   void filterPhoneOrders() {
     filterAdminPhoneOrdersList = adminPhoneOrdersList.where((order) {
       print(order.region + "djgdlkfj");
-      final cityMatch = selectedCity == "All" ||
-          order.region.toLowerCase() == selectedCity.toLowerCase();
+      final cityMatch = selectedCitys == "All" ||
+          order.region.toLowerCase() == selectedCitys.toLowerCase();
       final statusMatch = order.phoneOrderStatus.toLowerCase() ==
           selectedStatus.toLowerCase();
       return cityMatch && statusMatch;
@@ -8225,15 +8226,16 @@ class AdminProvider with ChangeNotifier {
               String,
               dynamic>;
           String regionIdFromDoc = routeData['REGION_ID'];
+          String routeno = routeData['ROUTE_NO'];
 
           DateTime addedDate = routeData['ADDED_DATE'] != null
               ? (routeData['ADDED_DATE'] as Timestamp).toDate()
               : DateTime.now();
 
           final results = await Future.wait([
-            getStaffNamesByRole(regionIdFromDoc, 'Driver'),
-            getStaffNamesByRole(regionIdFromDoc, 'Salesman'),
-            getStaffNamesByRole(regionIdFromDoc, 'Sales Executive'),
+            getStaffNamesByRole(regionIdFromDoc, 'Driver',routeno),
+            getStaffNamesByRole(regionIdFromDoc, 'Salesman',routeno),
+            getStaffNamesByRole(regionIdFromDoc, 'Sales Executive',routeno),
           ]);
 
           adminViewRoutesList.add(AdminViewRoutesModel(
@@ -8420,15 +8422,16 @@ class AdminProvider with ChangeNotifier {
     for (var doc in docs) {
       Map<String, dynamic> routeData = doc.data() as Map<String, dynamic>;
       String regionIdFromDoc = routeData['REGION_ID'];
+      String routeno = routeData['ROUTE_NO'];
 
       DateTime addedDate = routeData['ADDED_DATE'] != null
           ? (routeData['ADDED_DATE'] as Timestamp).toDate()
           : DateTime.now();
 
       final results = await Future.wait([
-        getStaffNamesByRole(regionIdFromDoc, 'Driver'),
-        getStaffNamesByRole(regionIdFromDoc, 'Salesman'),
-        getStaffNamesByRole(regionIdFromDoc, 'Sales Executive'),
+        getStaffNamesByRole(regionIdFromDoc, 'Driver',routeno),
+        getStaffNamesByRole(regionIdFromDoc, 'Salesman',routeno),
+        getStaffNamesByRole(regionIdFromDoc, 'Sales Executive',routeno),
       ]);
 
       adminViewRoutesList.add(AdminViewRoutesModel(
@@ -8553,10 +8556,10 @@ class AdminProvider with ChangeNotifier {
 
 
   Future<List<dynamic>> getStaffNamesByRole(String regionId,
-      String role) async {
+      String role,String routeno) async {
     final staffSnapshot = await db
         .collection('STAFF_DETAILS')
-        .where('STAFF_REGION_ID', isEqualTo: regionId)
+        .where('STAFF_REGION_ID', isEqualTo: regionId).where('STAFF_ROUTE',arrayContains: routeno)
         .where('STAFF_JOB_ROLE', isEqualTo: role)
         .get();
     return staffSnapshot.docs.map((doc) {

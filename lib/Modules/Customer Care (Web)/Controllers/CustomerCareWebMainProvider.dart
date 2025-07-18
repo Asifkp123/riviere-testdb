@@ -38,6 +38,7 @@ import '../modalClass/Ticket.dart';
 import '../modalClass/activityModel.dart';
 import '../modalClass/customerSearch.dart';
 import '../modalClass/jobRoles.dart';
+import '../views/widgets/customerFormData.dart';
 import 'activityLogsProvider.dart';
 import 'customer.dart';
 import 'mapProvider.dart';
@@ -58,7 +59,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     // getCustomerPhoneOrder();
     // fetchData();
     // getCustomerStatusCounts();
-    // getAllProducts("");
+    getAllProducts("");
 
     fetchAllProducts();
     fetchRegions();

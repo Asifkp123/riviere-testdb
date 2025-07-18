@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
@@ -36,7 +37,7 @@ class BuildingSettings extends StatelessWidget {
                         padding: EdgeInsets.symmetric(horizontal: 30, vertical: 1.5),
                       ),
                       sizedBoxWT3,
-                      CircleAvatar(
+                      const CircleAvatar(
                         backgroundColor: blue56CF,
                         radius: 2,
                       ),
@@ -58,7 +59,7 @@ class BuildingSettings extends StatelessWidget {
                         color: orange770A,
                       ),
                       sizedBoxWT3,
-                      CircleAvatar(
+                      const CircleAvatar(
                         backgroundColor: orange770A,
                         radius: 2,
                       ),
@@ -94,7 +95,11 @@ class BuildingSettings extends StatelessWidget {
               ),
               sizedBoxHT20,
               Expanded(
-                child: ListView.builder(
+                child: provider.isLoadingForBuildingSettings
+                    ?  Image.asset('assets/loading.gif', scale: 4.5)
+                    : provider.buildingSettingsList.isEmpty
+                        ? Center(child: Text("No Buildings Found",style: GoogleFonts.poppins(fontSize: 15,color: Colors.grey,fontWeight: FontWeight.w500),))
+                        : ListView.builder(
                   itemCount: provider.buildingSettingsList.length,
                   itemBuilder: (context, index) {
                     final building = provider.buildingSettingsList[index];
