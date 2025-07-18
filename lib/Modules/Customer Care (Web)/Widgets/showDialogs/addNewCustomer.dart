@@ -2513,8 +2513,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
 
 
 
-                              SizedBox(height: 1,),
-                              Text(
+                              const SizedBox(height: 1,),
                               const Text(
                                 "Location",
                                 style: TextStyle(
@@ -2523,7 +2522,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                   color: Color(0xFF545454),
                                 ),
                               ),
-                              SizedBox(height: 2,),
+                              const SizedBox(height: 2,),
                               Consumer<CustomerCareWebMainProvider>(
                                 builder: (context, locValue, child) {
                                   final routeValue = Provider.of<CustomerCareWebMainProvider>(context, listen: false);
@@ -2739,6 +2738,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                   ],
                                 ),
                               ),
+
                             ],
                           ),
                         ),

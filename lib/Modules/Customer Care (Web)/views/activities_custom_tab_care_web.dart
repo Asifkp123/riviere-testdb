@@ -594,7 +594,7 @@ class _ActivitiesCustomTabCareWebState
                                           width: 80,
                                           height: 40,
                                           decoration: BoxDecoration(
-                                            color: blue3F9D,
+                                            color: carePro.isActivityFilterActive?blue3F9D:Colors.grey,
                                             borderRadius: BorderRadius.circular(28),
                                             // boxShadow: [
                                             //   BoxShadow(color: Colors.black.withOpacity(0.1), blurRadius: 4, offset: const Offset(0, 2)),

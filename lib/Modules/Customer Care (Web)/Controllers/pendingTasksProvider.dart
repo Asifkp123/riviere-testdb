@@ -388,6 +388,8 @@ class PendingTasksProvider with ChangeNotifier {
   //   }
   // }
 
+  bool isPendingTskFilterActive = false;
+
   Future<void> fetchInitalPendingTasks(String type, BuildContext context) async {
     // Set some initial filter values
 print("hrer reachedddddd calltype= $type");
@@ -666,35 +668,42 @@ print("hrer reachedddddd calltype= $type");
           "SEARCHABLE_FIELD",
           arrayContainsAny: [pendingSearchController.text],
         );
+        isPendingTskFilterActive = true;
       }
 
       if (fromDate != null) {
         baseQuery = baseQuery.where("CREATED_AT", isGreaterThanOrEqualTo: fromDate);
+        isPendingTskFilterActive = true;
       }
 
       if (toDate != null) {
         DateTime endOfDay = DateTime(toDate!.year, toDate!.month, toDate!.day, 23, 59, 59);
         baseQuery = baseQuery.where("CREATED_AT", isLessThanOrEqualTo: endOfDay);
+        isPendingTskFilterActive = true;
       }
 
       if (selectedPendingTaskRegion.value != null &&
           selectedPendingTaskRegion.value != "Select Region") {
         baseQuery = baseQuery.where("REGION", isEqualTo: selectedPendingTaskRegion.value);
+        isPendingTskFilterActive = true;
       }
 
       if (selectedPendingTaskRoute.value != null &&
           selectedPendingTaskRoute.value != "Select Route") {
-        baseQuery = baseQuery.where("ROUTE", isEqualTo: selectedPendingTaskRoute.value);
+        baseQuery = baseQuery.where("ROUTE_NUMBER", isEqualTo: selectedPendingTaskRoute.value);
+        isPendingTskFilterActive = true;
       }
-      if(pro.selectedComplaintType != null && pro.selectedComplaintType != "Complaint"){
+      if(pro.selectedComplaintType.value != null && pro.selectedComplaintType.value?.name != "Complaint"){
         print(pro.selectedComplaintType);
         print("pro.selectedComplaintType");
         baseQuery = baseQuery.where("MAIN_ISSUE_ID", isEqualTo: pro.selectedComplaintType.value?.id!);
+        isPendingTskFilterActive = true;
       }
       if(pro.selectedStatusFilter != null && pro.selectedStatusFilter != "Status" ){
         print(pro.selectedStatusFilter);
         print("pro.selectedStatusFilter");
         baseQuery = baseQuery.where("CALLED_STATUS", isEqualTo: pro.selectedStatusFilter);
+        isPendingTskFilterActive = true;
       }
 
       // Count total documents
@@ -2448,7 +2457,7 @@ finish(context);
     toDate = null;
     selectedWeek = "Select Week";
     selectedMonth = "Select Month";
-
+    isPendingTskFilterActive = false;
     // Reset region and route selections
     if (selectedPendingTaskRegion != null) {
       selectedPendingTaskRegion.value = null;
