@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:riviere/Modules/Sales%20Executive/controller/salesExecutiveProvider.dart';
 
 import '../../../Constants/my_functions.dart';
 import '../../../Widgets/textWidget/texts_Widget.dart';
@@ -59,6 +60,7 @@ class _SearchCustomerWidgetState extends State<SearchCustomerWidget> {
       CustomerCareWebMainProvider carePro,
       ActivityLogsProvider activityLogPro,
       CustomerDetailsProvider customerPro,
+      SalesExecutiveProvider salesProvider,
       ) async {
     print("handleSearch called with input: $searchText");
     if (searchText.isNotEmpty) {
@@ -95,6 +97,8 @@ class _SearchCustomerWidgetState extends State<SearchCustomerWidget> {
           activityLogPro.applyInitalActivityLogs("");
           activityLogPro.fetchLastThreeActivityLogs(activityLogPro.selectedCustomerID);
           activityLogPro.getUserName();
+          salesProvider.fetchPetBottlesAndAccessories(carePro.regionList[0].regionName);
+
           await customerPro.loadInHandProductData(activityLogPro.selectedCustomerID);
           print("Navigating to ExistingCustomer_Details");
           print(activityLogPro.selectedCustomerRegion);
@@ -159,8 +163,8 @@ class _SearchCustomerWidgetState extends State<SearchCustomerWidget> {
     const FontWeight wt800 = FontWeight.w800;
     const Widget sizedBoxWT3 = SizedBox(width: 3);
 
-    return Consumer4<CustomerCareWebMainProvider, PendingTasksProvider, ActivityLogsProvider, CustomerDetailsProvider>(
-      builder: (context, carePro, pendingTasksPro, activityLogPro,custPro, child) {
+    return Consumer5<CustomerCareWebMainProvider, PendingTasksProvider, ActivityLogsProvider, CustomerDetailsProvider,SalesExecutiveProvider>(
+      builder: (context, carePro, pendingTasksPro, activityLogPro,custPro,salesProvider, child) {
         return Container(
           height: height / 12,
           width: width / 2.35,
@@ -189,13 +193,16 @@ class _SearchCustomerWidgetState extends State<SearchCustomerWidget> {
                       ),
                       border: InputBorder.none,
                     ),
-                    onFieldSubmitted: (value) => handleSearch(context, value, carePro, activityLogPro, custPro),
+                    onFieldSubmitted: (value) => handleSearch(context, value, carePro, activityLogPro, custPro,salesProvider),
                   ),
                 ),
                 Consumer<CustomerDetailsProvider>(
                   builder: (context, customerPro, child) {
                     return InkWell(
-                      onTap: () => handleSearch(context, carePro.searchController.text, carePro, activityLogPro, customerPro),
+                      onTap: () => handleSearch(context, carePro.searchController.text, carePro, activityLogPro, customerPro,
+                          salesProvider
+
+                      ),
                       child: carePro.isLoadingCustomerData
                           ? const CircularProgressIndicator(color: Colors.black)
                           : Container(

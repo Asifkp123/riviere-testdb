@@ -949,6 +949,7 @@ class _HomeScreen_CustomerCareState extends State<HomeScreen_CustomerCare> {
                 activityLogPro.fetchLastThreeActivityLogs(activityLogPro.selectedCustomerID);
                 activityLogPro.getUserName();
                 carePro.getGreetingMessage();
+                carePro.assignFixedAccessories( context,activityLogPro.selectedCustomerRegion);
 
                 callNext(
                 ExistingCustomer_Details(
