@@ -85,7 +85,7 @@ class FOCCModelAdmin {
   final String? customerLat;
   final String? customerLong;
   final String? focStatus;
-
+  final int? requestDateMilli;
   FOCCModelAdmin({
     this.id,
     this.addedByName,
@@ -109,6 +109,7 @@ class FOCCModelAdmin {
     this.customerLat,
     this.customerLong,
     this.focStatus,
+    this.requestDateMilli,
   });
 
   factory FOCCModelAdmin.fromData({
@@ -143,6 +144,7 @@ class FOCCModelAdmin {
       customerLat: enquiryData?['LATITUDE']?.toString(),
       customerLong: enquiryData?['LONGITUDE']?.toString(),
       focStatus: enquiryData?['STATUS']?.toString(),
+      requestDateMilli: enquiryData?['REQUEST_DATE_MILLI']??0,
     );
   }
 

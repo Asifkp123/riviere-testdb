@@ -177,7 +177,7 @@ class _SearchCustomerWidgetState extends State<SearchCustomerWidget> {
                   child: TextFormField(
                     controller: carePro.searchController,
                     focusNode: _focusNode,
-                    style: const TextStyle(fontSize: font16, fontWeight: wt800, color: grey5454),
+                    style: TextStyle(fontSize: font16, fontWeight: wt800, color: Colors.black),
                     decoration: InputDecoration(
                       contentPadding: const EdgeInsets.symmetric(horizontal: 5),
                       hintText: carePro.isTyping ? "" : "Mobile Number or CustomerID",

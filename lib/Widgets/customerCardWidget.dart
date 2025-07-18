@@ -122,7 +122,7 @@ class CustomerCardWidget extends StatelessWidget {
                           ),
                           sizedBoxWT5,
                           Text_Widget(
-                            text:enquiry.enquiryStatus=="SAVED"?enquiry.requiredBottles.toString():enquiry.dsrBottles.toString(),
+                            text:(enquiry.enquiryStatus=="SAVED"||enquiry.enquiryStatus=="FOLLOW_UP")?enquiry.requiredBottles.toString():enquiry.dsrBottles.toString(),
                             fontSize: font16,
                             color: whiteFFFF,
                             fontweight: wt600,

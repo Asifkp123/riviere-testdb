@@ -1,5 +1,6 @@
 
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/SalesManager/views/Routes/homeScreen/route_details_screen.dart';
@@ -93,15 +94,6 @@ Widget _buildDataTable(
     String addedByName,
     String addedByPhone,
     String addedRegion) {
-  DateTime day = DateTime.now();
-  DateTime firstDate = DateTime(day.year, day.month, day.day);
-  DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-  final managerProvider = Provider.of<SalesManagerMainProvider>(context, listen: false);
-  final managerProviderService = Provider.of<SalesManagerHomeScreenProvider>(context, listen: false);
-
-  // Debug: Log the routenumber data
-  print("Route data: $routenumber");
-
   return SingleChildScrollView(
     scrollDirection: Axis.horizontal,
     child: DataTable(
@@ -121,8 +113,13 @@ Widget _buildDataTable(
             return DataCell(
               InkWell(
                 onTap: () async {
+                  DateTime day = DateTime.now();
+                  DateTime firstDate = DateTime(day.year, day.month, day.day);
+                  DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                  final managerProvider = Provider.of<SalesManagerMainProvider>(context, listen: false);
+                  final managerProviderService = Provider.of<SalesManagerHomeScreenProvider>(context, listen: false);
                   print("Tapped on route: $routeNumber, cell: $cellData, row: $index");
-
+                  final today = DateFormat('EEEE').format(day);
                   final navigator = Navigator.of(context);
 
                   showDialog(
@@ -141,15 +138,15 @@ Widget _buildDataTable(
 
                   try {
                     await Future.wait<void>([
-                      managerProvider.getBuildingsAndFloorsByRoute(routeNumber),
+                      managerProvider.getBuildingsAndFloorsByRoute(routeNumber,today),
                       managerProvider.getExecutivesForRoute(routeNumber),
                       managerProvider.salesMenForRouteSelect(routeNumber),
                       managerProvider.driverForRouteSelect(routeNumber),
-                      managerProvider.getBuildingSettings(routeNumber),
+                      // managerProvider.getBuildingSettings(routeNumber,today),
                       managerProvider.getSalesmen(routeNumber),
                       managerProviderService.fetchServiceAgreementsForSalesMan(DateTime.now(), routeNumber),
+                      managerProvider.fetchTodayDeliveriesCount(routeNumber, firstDate, endDate)
                     ]);
-                    await managerProvider.fetchTodayDeliveriesCount(routeNumber, firstDate, endDate);
                   } catch (e, stackTrace) {
                     print('Error for route $routeNumber: $e');
                     print(stackTrace);

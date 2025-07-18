@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
@@ -465,13 +467,15 @@ List<String> cityItems =[
   'Al Ain',
   'Dubai'
 ];
+Timer? _debounce;
   
   @override
   Widget build(BuildContext context) {
     final width = MediaQuery.of(context).size.width;
     final adminController = Provider.of<AdminProvider>(context);
     final dateProvider = Provider.of<AdminProvider>(context);
-
+    final selectedCategory = Provider.of<AdminWebProvider>(context);
+    final paginationProvider = Provider.of<PaginationProvider>(context);
     return Scaffold(
       backgroundColor: whiteFFFF,
       body: Container(
@@ -568,80 +572,53 @@ List<String> cityItems =[
                   children: [
                     Row(
                       children: [
-                        SizedBox(
-                          height: 41,
-                          child: Consumer<AdminProvider>(
-                              builder: (context,adminProvider,child) {
-                                return ListView.builder(
-                                  scrollDirection: Axis.horizontal,
-                                  itemCount: cityItems.length,
-                                  shrinkWrap: true,
-                                  itemBuilder: (BuildContext context, int index) {
-                                    final bool isSelected = adminProvider.selectedCityIndex == index;
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: FilterButtonsForAdmin(
+                    unSelectedColor: whiteFFFF,
+                    borderColor: grey9B9B,
+                    unSelectedTextColor: grey5454,
+                    items: [
+                      // Add 'All' filter item first
+                      FilterItem(
+                        name: 'All',
+                        count: adminController.adminPhoneOrdersList.length,
+                      ),
+                      // Generate filter items from regionList with route counts
+                      ...dateProvider.regionList.map((region) {
+                        final int count = adminController.adminPhoneOrdersList
+                            .where((enq) => enq.region?.trim() == region.regionName)
+                            .length;
 
-                                    final String city = cityItems[index];
-                                    var width = MediaQuery.of(context).size.width;
+                        return FilterItem(
+                          name: region.regionName,
+                          count: count,
+                        );
+                      }).toList(),
+                    ],
+                    onItemSelected: (item) {
+                      if (_debounce?.isActive ?? false) _debounce?.cancel();
 
-                                    return GestureDetector(
-                                      onTap: () {
-                                        // adminProvider
-                                        //     .filterPhoneOrdersByStatus( status);
-                                        adminProvider.setSelectedCityIndex(index, city);
-
-                                      },
-                                      child: Padding(
-                                        padding: EdgeInsets.only(right: width / 80),
-                                        child: Container(
-                                          height: 41,
-                                          padding: EdgeInsets.symmetric(horizontal: width / 80),
-                                          decoration: BoxDecoration(
-                                            borderRadius: BorderRadius.circular(30),
-                                            boxShadow: const [
-                                              BoxShadow(
-                                                color: Color(0x1A000000),
-                                                offset: Offset(0, 4),
-                                                blurRadius: 10,
-                                                spreadRadius: -2,
-                                              ),
-                                              BoxShadow(
-                                                color: Color(0x33000000),
-                                                offset: Offset(0, 4),
-                                                blurRadius: 10,
-                                                spreadRadius: -2,
-                                              ),
-                                            ],
-                                            border: Border.all(
-                                              color: isSelected ? blue3F9D : Colors.grey,
-                                              // color:  Colors.grey,
-                                              width: 1,
-                                            ),
-                                            color: isSelected ? blue3F9D : Colors.white,
-                                            // color:  blue3F9D,
-                                          ),
-                                          child: Row(
-                                            children: [
-                                              Center(
-                                                child: Text(
-                                                  cityItems[index],
-                                                  style: GoogleFonts.poppins(
-                                                    fontSize: 15,
-                                                    color: isSelected ? Colors.white :Colors.black87 ,
-                                                    // color:Colors.black87,
-                                                    fontWeight: FontWeight.w400,
-                                                  ),
-                                                ),
-                                              ),
-                                              
-                                            ],
-                                          ),
-                                        ),
-                                      ),
-                                    );
-                                  },
-                                );
-                              }
+                      _debounce = Timer(const Duration(milliseconds: 500), () {
+                        final index = [
+                          FilterItem(
+                            name: 'All',
+                            count: adminController.adminPhoneOrdersList.length,
                           ),
-                        ),
+                          ...dateProvider.regionList.map((region) {
+                            final int count = adminController.adminPhoneOrdersList
+                                .where((enq) => enq.region?.trim() == region.regionName)
+                                .length;
+                            return FilterItem(name: region.regionName, count: count);
+                          })
+                        ].indexWhere((e) => e.name == item.name); // Find index
+
+                        adminController.setSelectedCityIndex(index, item.name);
+                      });
+                    },
+                  ),
+                ),
+
                         // Align(
                         //   alignment: Alignment.centerLeft,
                         //   child: FilterButtonsForAdmin(
@@ -733,7 +710,7 @@ List<String> cityItems =[
                                               ? DateFormat('dd/MM/yyyy').format(
                                                   dateProvider.fromPhoneOrderDate!)
                                               : 'From Date',
-                                          fontSize: width / 100.83,
+                                          fontSize: width / 110.83,
                                           fontweight: wt400,
                                           color: grey5454,
                                         ),
@@ -793,7 +770,7 @@ List<String> cityItems =[
                                               ? DateFormat('dd/MM/yyyy')
                                                   .format(dateProvider.toPhoneOrderDate!)
                                               : 'To Date',
-                                          fontSize: width / 100.83,
+                                          fontSize: width / 110.83,
                                           fontweight: wt400,
                                           color: grey5454,
                                         ),
@@ -815,8 +792,8 @@ List<String> cityItems =[
                     sizedBoxHT20,
                     // Status filters and download button row
                     Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      crossAxisAlignment: CrossAxisAlignment.end,
+                      // mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      // crossAxisAlignment: CrossAxisAlignment.end,
                       children: [
                     SizedBox(
                     height: 41,
@@ -909,7 +886,8 @@ List<String> cityItems =[
                           //     ),
                           //   ],
                           // ),
-                        const SizedBox(width: 100),
+                        Spacer(),
+
                         InkWell(
                           onTap: (){
                             adminController.refresh(context);
@@ -997,7 +975,10 @@ List<String> cityItems =[
                 SingleChildScrollView(
                     child: Consumer<AdminProvider>(
                       builder: (context,value,child) {
-                        return Column(
+                        final paginatedPhoneOrder = paginationProvider.getPaginatedPhoneorders( value.filterAdminPhoneOrdersList);
+                        return
+
+                          Column(
                           children: [
                             Container(
                               padding: const EdgeInsets.all(8),
@@ -1012,14 +993,15 @@ List<String> cityItems =[
                               ),
                             ),
                             sizedBoxHT10,
-                            value.filterAdminPhoneOrdersList.isEmpty?
+
+                            paginatedPhoneOrder.isEmpty?
                                 Center(child: Text("No data found")):
                             ListView.builder(
                               shrinkWrap: true,
                               physics: const NeverScrollableScrollPhysics(),
-                              itemCount: value.filterAdminPhoneOrdersList.length,
+                              itemCount: paginatedPhoneOrder.length,
                               itemBuilder: (context, index) {
-                                final order = value.filterAdminPhoneOrdersList[index];
+                                final order = paginatedPhoneOrder[index];
                                 Color containerColor;
                                 String imagePath;
                                 Color textColor;
@@ -1583,24 +1565,24 @@ List<String> cityItems =[
                                               },
                                             ),
                                             sizedBoxHT10,
-                                            Row(
-                                              children: [
-                                                Image.asset(
-                                                  'assets/mapButton.png',
-                                                  scale: 3,
-                                                ),
-                                                sizedBoxWT8,
-                                                Image.asset(
-                                                  'assets/whatsAppButton.png',
-                                                  scale: 3,
-                                                ),
-                                                sizedBoxWT8,
-                                                Image.asset(
-                                                  'assets/callButton.png',
-                                                  scale: 3,
-                                                ),
-                                              ],
-                                            ),
+                                            // Row(
+                                            //   children: [
+                                            //     Image.asset(
+                                            //       'assets/mapButton.png',
+                                            //       scale: 3,
+                                            //     ),
+                                            //     sizedBoxWT8,
+                                            //     Image.asset(
+                                            //       'assets/whatsAppButton.png',
+                                            //       scale: 3,
+                                            //     ),
+                                            //     sizedBoxWT8,
+                                            //     Image.asset(
+                                            //       'assets/callButton.png',
+                                            //       scale: 3,
+                                            //     ),
+                                            //   ],
+                                            // ),
                                             sizedBoxHT10,
                                             Text(DateFormat('dd/MM/yyyy hh:mm a').format(order.dateTime),
                                                 style: GoogleFonts.poppins(
@@ -1663,6 +1645,7 @@ List<String> cityItems =[
   }
 
   Widget otherContentForPhoneOrders(BuildContext context, int index) {
+
     switch (index) {
       case 0:
         return allPendingContentForPhoneOrders(context);
