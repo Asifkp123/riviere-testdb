@@ -295,26 +295,7 @@ class RouteDetailScreenForAdmin extends StatelessWidget {
                                               )),
                                         ])),
                                       ),
-                                      SizedBox(
-                                        //width: width / 4.7,
-                                        child: RichText(
-                                            text: TextSpan(children: [
-                                          TextSpan(
-                                              text: "Region \n",
-                                              style: GoogleFonts.inter(
-                                                color: whiteFFFF,
-                                                fontWeight: FontWeight.w400,
-                                                fontSize: 14,
-                                              )),
-                                          TextSpan(
-                                              text: route.regionName,
-                                              style: GoogleFonts.inter(
-                                                color: whiteFFFF,
-                                                fontWeight: FontWeight.w700,
-                                                fontSize: 14,
-                                              )),
-                                        ])),
-                                      ),
+
                                       SizedBox(
                                         //width: width / 4.7,
                                         child: RichText(
@@ -683,11 +664,11 @@ class RouteDetailScreenForAdmin extends StatelessWidget {
                           ),
                           Container(
                             width: width,
-                            padding:  EdgeInsets.symmetric(
-                                horizontal: 8, vertical: 10),
+                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
                             decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(6),
-                                color: whiteFFFF),
+                              borderRadius: BorderRadius.circular(6),
+                              color: whiteFFFF,
+                            ),
                             child: Row(
                               children: [
                                 SizedBox(
@@ -695,55 +676,84 @@ class RouteDetailScreenForAdmin extends StatelessWidget {
                                   child: Column(
                                     children: [
                                       Image.asset(
-                                        color:blue2C3F,
-                                        "assets/images/buildings.png", scale:4,),
-                                      const SizedBox(height: 3,),
-                                      Text('Building',
+                                        color: blue2C3F,
+                                        "assets/images/buildings.png",
+                                        scale: 4,
+                                      ),
+                                      const SizedBox(height: 3),
+                                      Text(
+                                        'Building',
                                         style: GoogleFonts.inter(
                                           color: grey5454,
-                                          fontWeight:
-                                          FontWeight.w500,
+                                          fontWeight: FontWeight.w500,
                                           fontSize: 9.5,
                                         ),
                                         maxLines: 1,
                                       ),
                                     ],
-                                  )
-                                  ,
+                                  ),
                                 ),
-                                const SizedBox(
-                                  width: 10,
-                                ),
-                                MultiSegmentLinearIndicatorCustom(
-                                  width: MediaQuery.of(context).size.width * .35,
-
-                                  lineHeight: 22.0,
-                                  barRadius: const Radius.circular(4.0),
-                                  animation: true,
-                                  animationDuration: 1000,
-                                  curve: Curves.easeInOut,
-                                  animateFromLastPercent: false,
-                                  segments: [
-                                    SegmentLinearIndicatorCustom(percent:provider.totalDeliveredBuilding/100.toDouble(), color: green34C7, originalCount: provider.totalDeliveredBuilding.toDouble()),
-                                    SegmentLinearIndicatorCustom(percent:provider.totalPendingBuilding/100.toDouble(), color: blue32AD, originalCount:provider.totalPendingBuilding.toDouble()),
-                                  ],
-                                ),
-                                const SizedBox(
-                                  width: 5,
-                                ),
-                                Container(
-                                  padding: const EdgeInsets.symmetric(
-                                      horizontal: 8, vertical: 5),
-                                  decoration: BoxDecoration(
+                                const SizedBox(width: 10),
+                                // Show only the count if both delivered and pending are zero
+                                provider.totalDeliveredBuilding == 0 && provider.totalPendingBuilding == 0
+                                    ? Expanded(
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+                                    decoration: BoxDecoration(
                                       borderRadius: BorderRadius.circular(5),
-                                      color: blueDBF3),
-                                  child: Text(provider.totalBuildings.toString(),
+                                      color: blueDBF3,
+                                    ),
+                                    child: Text(
+                                      provider.totalBuildings.toString(),
                                       style: GoogleFonts.inter(
                                         color: black1111,
                                         fontWeight: FontWeight.w500,
                                         fontSize: 12,
-                                      )),
+                                      ),
+                                    ),
+                                  ),
                                 )
+                                    : Row(
+                                  children: [
+                                    MultiSegmentLinearIndicatorCustom(
+                                      width: MediaQuery.of(context).size.width * 0.35,
+                                      lineHeight: 22.0,
+                                      barRadius: const Radius.circular(4.0),
+                                      animation: true,
+                                      animationDuration: 1000,
+                                      curve: Curves.easeInOut,
+                                      animateFromLastPercent: false,
+                                      segments: [
+                                        SegmentLinearIndicatorCustom(
+                                          percent: provider.totalDeliveredBuilding / 100.toDouble(),
+                                          color: green34C7,
+                                          originalCount: provider.totalDeliveredBuilding.toDouble(),
+                                        ),
+                                        SegmentLinearIndicatorCustom(
+                                          percent: provider.totalPendingBuilding / 100.toDouble(),
+                                          color: blue32AD,
+                                          originalCount: provider.totalPendingBuilding.toDouble(),
+                                        ),
+                                      ],
+                                    ),
+                                    const SizedBox(width: 5),
+                                    Container(
+                                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+                                      decoration: BoxDecoration(
+                                        borderRadius: BorderRadius.circular(5),
+                                        color: blueDBF3,
+                                      ),
+                                      child: Text(
+                                        provider.totalBuildings.toString(),
+                                        style: GoogleFonts.inter(
+                                          color: black1111,
+                                          fontWeight: FontWeight.w500,
+                                          fontSize: 12,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
                               ],
                             ),
                           ),
@@ -1026,24 +1036,29 @@ class RouteDetailScreenForAdmin extends StatelessWidget {
                           // ),
                           Consumer<DashboardScreenProviderForAdmin>(
                             builder: (context58, provider, child) {
-                              return provider.pendingProgressItems.isNotEmpty&&provider.cancelledProgressItems.isNotEmpty&&provider.deliveredProgressItems.isNotEmpty?
-                              ListView.separated(
+                              return provider.pendingProgressItems.isNotEmpty &&
+                                  provider.cancelledProgressItems.isNotEmpty &&
+                                  provider.deliveredProgressItems.isNotEmpty
+                                  ? ListView.separated(
                                 separatorBuilder: (BuildContext context58, int index) {
-                                  return const SizedBox(
-                                    height: 10,
-                                  );
+                                  return const SizedBox(height: 10);
                                 },
                                 itemCount: productType.length,
                                 shrinkWrap: true,
                                 physics: const NeverScrollableScrollPhysics(),
                                 itemBuilder: (context58, index) {
+                                  // Check if all progress items at this index are zero
+                                  final isAllZero = provider.deliveredProgressItems[index] == 0 &&
+                                      provider.cancelledProgressItems[index] == 0 &&
+                                      provider.pendingProgressItems[index] == 0;
+
                                   return Container(
                                     width: width,
-                                    padding: const EdgeInsets.symmetric(
-                                        horizontal: 8, vertical: 10),
+                                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
                                     decoration: BoxDecoration(
-                                        borderRadius: BorderRadius.circular(6),
-                                        color: whiteFFFF),
+                                      borderRadius: BorderRadius.circular(6),
+                                      color: whiteFFFF,
+                                    ),
                                     child: Row(
                                       children: [
                                         SizedBox(
@@ -1051,10 +1066,13 @@ class RouteDetailScreenForAdmin extends StatelessWidget {
                                           child: Column(
                                             children: [
                                               Image.asset(
-                                                color:blue2C3F,
-                                                listItems[index], scale:3.9,),
-                                              const SizedBox(height: 3,),
-                                              Text(productType[index],
+                                                color: blue2C3F,
+                                                listItems[index],
+                                                scale: 3.9,
+                                              ),
+                                              const SizedBox(height: 3),
+                                              Text(
+                                                productType[index],
                                                 style: GoogleFonts.inter(
                                                   color: grey5454,
                                                   fontWeight: FontWeight.w500,
@@ -1063,49 +1081,91 @@ class RouteDetailScreenForAdmin extends StatelessWidget {
                                                 maxLines: 1,
                                               ),
                                             ],
-                                          )
-                                          ,
+                                          ),
                                         ),
-                                        const SizedBox(
-                                          width: 10,
-                                        ),
-                                        MultiSegmentLinearIndicatorCustom(
-                                          width: MediaQuery.of(context).size.width * .35,
-                                          lineHeight: 22.0,
-                                          barRadius: const Radius.circular(4.0),
-                                          animation: true,
-                                          animationDuration: 1000,
-                                          curve: Curves.easeInOut,
-                                          animateFromLastPercent: false,
-                                          segments: [
-                                            SegmentLinearIndicatorCustom(percent:provider.deliveredProgressItems[index]/100.toDouble(), color: green34C7, originalCount: provider.deliveredProgressItems[index].toDouble()),
-                                            SegmentLinearIndicatorCustom(percent:provider.cancelledProgressItems[index]/100.toDouble(), color: Colors.red.shade400, originalCount: provider.cancelledProgressItems[index].toDouble()),
-                                            SegmentLinearIndicatorCustom(percent:provider.pendingProgressItems[index]/100.toDouble(), color: blue32AD, originalCount: provider.pendingProgressItems[index].toDouble()),
-                                          ],
-                                        ),
-
-                                        const SizedBox(
-                                          width: 5,
-                                        ),
-                                        Container(
-                                          // height: 10,
-                                          padding: const EdgeInsets.symmetric(
-                                              horizontal: 8, vertical: 5),
-                                          decoration: BoxDecoration(
+                                        const SizedBox(width: 10),
+                                        // Show only count if all progress values are zero
+                                        isAllZero
+                                            ? Expanded(
+                                          child: Container(
+                                            padding: const EdgeInsets.symmetric(
+                                                horizontal: 8, vertical: 5),
+                                            decoration: BoxDecoration(
                                               borderRadius: BorderRadius.circular(5),
-                                              color: blueDBF3),
-                                          child: Text(provider.totalProgressItems[index].toString(),
+                                              color: blueDBF3,
+                                            ),
+                                            child: Text(
+                                              provider.totalProgressItems[index].toString(),
                                               style: GoogleFonts.inter(
                                                 color: black1111,
                                                 fontWeight: FontWeight.w500,
                                                 fontSize: 12,
-                                              )),
+                                              ),
+                                            ),
+                                          ),
                                         )
+                                            : Row(
+                                          children: [
+                                            MultiSegmentLinearIndicatorCustom(
+                                              width: MediaQuery.of(context).size.width * 0.35,
+                                              lineHeight: 22.0,
+                                              barRadius: const Radius.circular(4.0),
+                                              animation: true,
+                                              animationDuration: 1000,
+                                              curve: Curves.easeInOut,
+                                              animateFromLastPercent: false,
+                                              segments: [
+                                                SegmentLinearIndicatorCustom(
+                                                  percent: provider.deliveredProgressItems[index] /
+                                                      100.toDouble(),
+                                                  color: green34C7,
+                                                  originalCount: provider
+                                                      .deliveredProgressItems[index]
+                                                      .toDouble(),
+                                                ),
+                                                SegmentLinearIndicatorCustom(
+                                                  percent: provider.cancelledProgressItems[index] /
+                                                      100.toDouble(),
+                                                  color: Colors.red.shade400,
+                                                  originalCount: provider
+                                                      .cancelledProgressItems[index]
+                                                      .toDouble(),
+                                                ),
+                                                SegmentLinearIndicatorCustom(
+                                                  percent: provider.pendingProgressItems[index] /
+                                                      100.toDouble(),
+                                                  color: blue32AD,
+                                                  originalCount: provider
+                                                      .pendingProgressItems[index]
+                                                      .toDouble(),
+                                                ),
+                                              ],
+                                            ),
+                                            const SizedBox(width: 5),
+                                            Container(
+                                              padding: const EdgeInsets.symmetric(
+                                                  horizontal: 8, vertical: 5),
+                                              decoration: BoxDecoration(
+                                                borderRadius: BorderRadius.circular(5),
+                                                color: blueDBF3,
+                                              ),
+                                              child: Text(
+                                                provider.totalProgressItems[index].toString(),
+                                                style: GoogleFonts.inter(
+                                                  color: black1111,
+                                                  fontWeight: FontWeight.w500,
+                                                  fontSize: 12,
+                                                ),
+                                              ),
+                                            ),
+                                          ],
+                                        ),
                                       ],
                                     ),
                                   );
                                 },
-                              ): Image.asset('assets/loading.gif', scale: 4.5,);
+                              )
+                                  : Image.asset('assets/loading.gif', scale: 4.5);
                             },
                           ),
                           const SizedBox(
@@ -1549,147 +1609,84 @@ class RouteDetailScreenForAdmin extends StatelessWidget {
                             Row(
                               children: [
                                 Expanded(
-                                  child: Row(
-                                    mainAxisAlignment:
-                                        MainAxisAlignment.spaceBetween,
-                                    children: [
-                                      routes.length > 1
-                                          ? Container(
-                                              padding: const EdgeInsets.only(
-                                                  top: 1,
-                                                  left: 6,
-                                                  right: 6,
-                                                  bottom: 1),
-                                              decoration: const BoxDecoration(
-                                                borderRadius: BorderRadius.only(
-                                                  topRight: Radius.circular(26),
-                                                  bottomRight:
-                                                      Radius.circular(26),
-                                                ),
-                                                color: blueDBF3,
-                                              ),
-                                              child: Row(
-                                                children: [
-                                                  const Text_Widget(
-                                                    text: "In charge Route",
-                                                    fontSize: 10,
-                                                    fontweight: FontWeight.w400,
-                                                    color: blue2C3F,
-                                                  ),
-                                                  sizedBoxWT5,
-                                                  SingleChildScrollView(
-                                                    scrollDirection:
-                                                        Axis.horizontal,
-                                                    child: Row(
-                                                      children: [
-                                                        ...routes
-                                                            .map((route) {
-                                                          return Padding(
-                                                            padding:
-                                                                const EdgeInsets
-                                                                    .only(
-                                                                    left: 5),
-                                                            child: Container(
-                                                              padding:
-                                                                  const EdgeInsets
-                                                                      .symmetric(
-                                                                      horizontal:
-                                                                          10,
-                                                                      vertical:
-                                                                          4),
-                                                              decoration:
-                                                                  BoxDecoration(
-                                                                color:
-                                                                    whiteFFFF,
-                                                                borderRadius:
-                                                                    BorderRadius
-                                                                        .circular(
-                                                                            18),
-                                                              ),
-                                                              child: Center(
-                                                                child:
-                                                                    Text_Widget(
-                                                                  text: route,
-                                                                  fontSize: 12,
-                                                                  fontweight:
-                                                                      FontWeight
-                                                                          .w400,
-                                                                  color: Colors
-                                                                      .black,
-                                                                ),
-                                                              ),
-                                                            ),
-                                                          );
-                                                        }),
-                                                      ],
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(vertical: 1, horizontal: 6),
+                                    decoration: const BoxDecoration(
+                                      borderRadius: BorderRadius.only(
+                                        topRight: Radius.circular(26),
+                                        bottomRight: Radius.circular(26),
+                                      ),
+                                      color: blueDBF3,
+                                    ),
+                                    child: Row(
+                                      children: [
+                                        const Text_Widget(
+                                          text: "In charge Route",
+                                          fontSize: 10,
+                                          fontweight: FontWeight.w400,
+                                          color: blue2C3F,
+                                        ),
+                                        sizedBoxWT5,
+                                        Expanded(
+                                          child: routes.isNotEmpty && routes.length > 1
+                                              ? SingleChildScrollView(
+                                            scrollDirection: Axis.horizontal,
+                                            child: Row(
+                                              children: (routes as List<String>).map<Widget>((route) {
+                                                return Padding(
+                                                  padding: const EdgeInsets.only(left: 5),
+                                                  child: Container(
+                                                    padding: const EdgeInsets.symmetric(
+                                                      horizontal: 10,
+                                                      vertical: 4,
                                                     ),
-                                                  ),
-                                                ],
-                                              ),
-                                            )
-                                          : Container(
-                                              padding: const EdgeInsets.only(
-                                                  top: 1,
-                                                  left: 6,
-                                                  right: 6,
-                                                  bottom: 1),
-                                              decoration: const BoxDecoration(
-                                                borderRadius: BorderRadius.only(
-                                                  topRight: Radius.circular(26),
-                                                  bottomRight:
-                                                      Radius.circular(26),
-                                                ),
-                                                color: blueDBF3,
-                                              ),
-                                              child: Row(
-                                                children: [
-                                                  const Text_Widget(
-                                                    text: "In charge Route",
-                                                    fontSize: 10,
-                                                    fontweight: FontWeight.w400,
-                                                    color: blue2C3F,
-                                                  ),
-                                                  sizedBoxWT5,
-                                                  Container(
-                                                    padding: const EdgeInsets
-                                                        .symmetric(
-                                                        horizontal: 10,
-                                                        vertical: 4),
                                                     decoration: BoxDecoration(
                                                       color: whiteFFFF,
-                                                      borderRadius:
-                                                          BorderRadius.circular(
-                                                              18),
+                                                      borderRadius: BorderRadius.circular(18),
                                                     ),
-                                                    child: Center(
-                                                      child: Text_Widget(
-                                                        text: routeNumbers[0],
-                                                        fontSize: 12,
-                                                        fontweight:
-                                                            FontWeight.w400,
-                                                        color: Colors.black,
-                                                      ),
+                                                    child: Text_Widget(
+                                                      text: route,
+                                                      fontSize: 12,
+                                                      fontweight: FontWeight.w400,
+                                                      color: Colors.black,
                                                     ),
                                                   ),
-                                                ],
-                                              ),
+                                                );
+                                              }).toList(),
                                             ),
-                                      sizedBoxWT5,
-                                    ],
+                                          )
+                                              : Container(
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: 10,
+                                              vertical: 4,
+                                            ),
+                                            decoration: BoxDecoration(
+                                              color: whiteFFFF,
+                                              borderRadius: BorderRadius.circular(18),
+                                            ),
+                                            child: Text_Widget(
+                                              text: routes.isNotEmpty ? routes[0] : "No Route",
+                                              fontSize: 12,
+                                              fontweight: FontWeight.w400,
+                                              color: Colors.black,
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
                                   ),
                                 ),
-                                // Row(
-                                //   children: [
-                                //     Image.asset(
-                                //       'assets/whatsAppButton.png',
-                                //       scale: 2.8,
-                                //     ),
-                                //     SizedBox(width: width / 192),
-                                //     Image.asset(
-                                //       'assets/callButton.png',
-                                //       scale: 2.8,
-                                //     ),
-                                //   ],
+                                // Uncomment if you want to reintroduce WhatsApp and call buttons
+                                // sizedBoxWT5,
+                                // SizedBox(
+                                //   width: 80, // Fixed width to prevent overflow
+                                //   child: Row(
+                                //     children: [
+                                //       Image.asset('assets/whatsAppButton.png', scale: 2.8),
+                                //       SizedBox(width: width / 192),
+                                //       Image.asset('assets/callButton.png', scale: 2.8),
+                                //     ],
+                                //   ),
                                 // ),
                               ],
                             )
