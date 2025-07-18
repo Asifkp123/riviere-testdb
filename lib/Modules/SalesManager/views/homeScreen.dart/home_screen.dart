@@ -843,8 +843,8 @@ class SalesManagerHomeScreen extends StatelessWidget {
                               DateTime endDate = DateTime(now.year, now.month, now.day, 23, 59, 59, 999);
 
                               // Optionally, fetch data before navigation
-                              await mainpro.fetchServiceAgreementsForSalesManager(
-                                addedRegion,
+                               mainpro.fetchServiceAgreementsForSalesManager(
+                                regionId,
                                 mainpro.selectedCategory.toUpperCase(),
                                 firstDate,
                                 endDate,

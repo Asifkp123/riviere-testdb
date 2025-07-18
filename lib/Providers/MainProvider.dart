@@ -2588,7 +2588,7 @@ class MainProvider with ChangeNotifier {
       // Fetch service agreements
       final billQuerySnapshot = await FirebaseFirestore.instance
           .collection("SERVICE_AGREEMENTS")
-          .where("REGION", isEqualTo: addedByRegion)
+          .where("REGION_ID", isEqualTo: addedByRegion)
           .where("AGREEMENT_TYPE", isEqualTo: agreementType)
           .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
           .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
