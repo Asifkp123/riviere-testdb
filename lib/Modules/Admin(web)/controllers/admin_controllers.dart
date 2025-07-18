@@ -7948,6 +7948,7 @@ class AdminProvider with ChangeNotifier {
     selectedStatusNew = status.toUpperCase().trim(); // important
     _selectedRouteNoPhoneOrder = '';
     // filterPhoneOrdersByCityAndStatus();
+    filterPhoneOrders();
     notifyListeners(); // combined filter
   }
 
@@ -7956,7 +7957,7 @@ class AdminProvider with ChangeNotifier {
     selectedCityIndex = index;
     selectedCitys = city.trim(); // important
     _selectedRouteNoPhoneOrder = '';
-    filterPhoneOrdersByCityAndStatus();
+    filterPhoneOrders();
     notifyListeners(); // combined filter
   }
 
@@ -8024,8 +8025,8 @@ class AdminProvider with ChangeNotifier {
   void filterPhoneOrders() {
     filterAdminPhoneOrdersList = adminPhoneOrdersList.where((order) {
       print(order.region + "djgdlkfj");
-      final cityMatch = selectedCity == "All" ||
-          order.region.toLowerCase() == selectedCity.toLowerCase();
+      final cityMatch = selectedCitys == "All" ||
+          order.region.toLowerCase() == selectedCitys.toLowerCase();
       final statusMatch = order.phoneOrderStatus.toLowerCase() ==
           selectedStatus.toLowerCase();
       return cityMatch && statusMatch;
