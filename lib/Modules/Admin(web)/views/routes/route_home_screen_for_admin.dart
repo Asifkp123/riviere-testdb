@@ -98,7 +98,7 @@ class RouteHomeScreenForAdmin extends StatelessWidget {
                     child:  TextField(
                       controller: adminProvider.searchController,
                       onChanged: (value) {
-                        adminProvider.searchRouteList(value); // Call search function on text change
+
                       },
                       textAlign: TextAlign.start,
                       textAlignVertical: TextAlignVertical.center,
