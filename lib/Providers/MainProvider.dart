@@ -2528,11 +2528,11 @@ class MainProvider with ChangeNotifier {
   }
   List<String> regionRoutes = ['ALL'];
   String? selectedRoute;
-  Future<List<String>> fetchRoutesForRegion(String addedByRegion) async {
+  Future<List<String>> fetchRoutesForRegion(String addedByRegionID) async {
     try {
       final querySnapshot = await FirebaseFirestore.instance
           .collection('SERVICE_AGREEMENTS')
-          .where('REGION', isEqualTo: addedByRegion)
+          .where('REGION_ID', isEqualTo: addedByRegionID)
           .get();
 
       final routes = <String>{};
@@ -2544,10 +2544,10 @@ class MainProvider with ChangeNotifier {
       }
 
       final routeList = routes.toList()..sort();
-      print('Fetched routes for region $addedByRegion: $routeList');
+      print('Fetched routes for region $addedByRegionID: $routeList');
       return routeList.isNotEmpty ? routeList : ['No Routes Available'];
     } catch (e) {
-      print('Error fetching routes for region $addedByRegion: $e');
+      print('Error fetching routes for region $addedByRegionID: $e');
       return ['Error Fetching Routes'];
     }
   }
