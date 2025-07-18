@@ -70,7 +70,8 @@ class FOCCombinedModel {
       requestDate: (focData['REQUEST_DATE'] is Timestamp)
           ? _formatDate((focData['REQUEST_DATE'] as Timestamp).toDate())
           : null,
-      routeNumber: focData['ROUTE_NUMBER'] as String?,
+      routeNumber: focData['ROUTE_NUMBER'] as String? ??
+          enquiryData?['ROUTE_NUMBER'] as String?,
       customerId: focData['CUSTOMER_ID'] as String?,
       status: focData['STATUS'] as String?,
 
@@ -78,7 +79,7 @@ class FOCCombinedModel {
       buildingName: enquiryData?['BUILDING_NAME'] as String?,
       roomNumber: enquiryData?['ROOM_NUMBER'] as String?,
       customerName: enquiryData?['CUSTOMER_NAME'] as String?,
-      customerPhone: enquiryData?['WHATSAPP_NUMBER'] as String?, // You may change to CUSTOMER_PHONE if needed
+      customerPhone: enquiryData?['WHATSAPP_NUMBER'] as String?,
       price: enquiryData?['CUSTOMER_PRICE']?.toString(),
       floorNumber: enquiryData?['FLOOR']?.toString(),
       customerCategory: enquiryData?['CUSTOMER_CATEGORY']?.toString(),

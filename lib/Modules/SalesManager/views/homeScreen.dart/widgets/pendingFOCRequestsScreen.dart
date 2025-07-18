@@ -68,6 +68,7 @@ class _PendingFocRequestsScreenState extends State<PendingFocRequestsScreen> {
     return Container(
       child: ListView(
         children: [
+          sizedBoxHT10,
           Consumer<SalesManagerMainProvider>(
             builder: (context32, salesManagerPro, child) {
               return PopupMenuButton<RoutesForSalesManagerModel>(
@@ -146,9 +147,9 @@ class _PendingFocRequestsScreenState extends State<PendingFocRequestsScreen> {
             },
           ),
 
-          const SizedBox(height: 5),
+          sizedBoxHT10,
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 15),
+            padding: const EdgeInsets.symmetric(horizontal: 2),
             child: Row(
               children: [
                 Consumer2<SalesManagerMainProvider, SalesManagerHomeScreenProvider>(
@@ -277,7 +278,7 @@ class _PendingFocRequestsScreenState extends State<PendingFocRequestsScreen> {
               ],
             ),
           ),
-          const SizedBox(height: 5),
+          const SizedBox(height: 9),
           Consumer<SalesManagerMainProvider>(
             builder: (context, val, child) {
               if (val.isLoading) {
@@ -436,6 +437,8 @@ class FOCRequestedPendingDetailCard extends StatelessWidget {
             price: customerType.price.toString(),
             customerlat: customerType.customerLat.toString(),
             customerlong: customerType.customerLong.toString(),
+            routenumber:customerType.routeNumber,
+
           ),
           sizedBoxHT8,
           Row(
@@ -486,8 +489,7 @@ class FOCRequestedPendingDetailCard extends StatelessWidget {
                   return Expanded(
                     child: InkWell(
                       onTap: () async {
-                        print("elblknilejbgvkuerrhg" +customerType.id.toString());
-                        print("kajfnja" +id);
+
                         DateTime startDate = salesManagerPro.salesReportFromDateTime ?? DateTime.utc(2025, 1, 1);
                         DateTime endDate = salesManagerPro.salesReportToDateTime ?? DateTime.utc(2025, 12, 31, 23, 59, 59, 999);
                         focProvider.toggleApprovalStatus(index);
@@ -495,7 +497,8 @@ class FOCRequestedPendingDetailCard extends StatelessWidget {
                         assignSuccessAlertDialog(context, addedId, addedByName, addedByPhone);
                         await Future.delayed(const Duration(seconds: 2));
                         salesManagerPro.changeStatusOfFocRequest(id,addedId, addedByName, addedByPhone,context,addedRegion);
-                        salesManagerPro.fetchFOCStatusWiseData(addedRegion,'PENDING',startDate,endDate);
+                        salesManagerPro.removeApprovedItem(id);
+                        // salesManagerPro.fetchFOCStatusWiseData(addedRegion,'PENDING',startDate,endDate);
                         back(context);
                       },
                       child: Consumer<SalesManagerHomeScreenProvider>(
@@ -966,29 +969,6 @@ class CustomerCardWidgetForSalesManager extends StatelessWidget {
                                   ),
                                   const SizedBox(width: 2),
                                   Text_Widget(
-                                    text: floor ?? '',
-                                    fontSize: font14,
-                                    fontweight: wt500,
-                                  ),
-                                ],
-                              ),
-                            ),
-                            const SizedBox(width: 10),
-                            Container(
-                              padding: const EdgeInsets.symmetric(vertical: 5, horizontal: 8),
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(42),
-                                color: const Color.fromARGB(125, 244, 244, 245),
-                              ),
-                              child: Row(
-                                children: [
-                                  const Icon(
-                                    Icons.route,
-                                    color: black0000,
-                                    size: 14,
-                                  ),
-                                  const SizedBox(width: 2),
-                                  Text_Widget(
                                     text: routenumber ?? "0",
                                     fontSize: font14,
                                     fontweight: wt500,
@@ -996,6 +976,29 @@ class CustomerCardWidgetForSalesManager extends StatelessWidget {
                                 ],
                               ),
                             ),
+                            // const SizedBox(width: 10),
+                            // Container(
+                            //   padding: const EdgeInsets.symmetric(vertical: 5, horizontal: 8),
+                            //   decoration: BoxDecoration(
+                            //     borderRadius: BorderRadius.circular(42),
+                            //     color: const Color.fromARGB(125, 244, 244, 245),
+                            //   ),
+                            //   child: Row(
+                            //     children: [
+                            //       const Icon(
+                            //         Icons.route,
+                            //         color: black0000,
+                            //         size: 14,
+                            //       ),
+                            //       const SizedBox(width: 2),
+                            //       Text_Widget(
+                            //         text: routenumber ?? "0",
+                            //         fontSize: font14,
+                            //         fontweight: wt500,
+                            //       ),
+                            //     ],
+                            //   ),
+                            // ),
                           ],
                         ),
                       ),

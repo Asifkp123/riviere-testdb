@@ -7898,8 +7898,8 @@ class StoreManagerWebProvider with ChangeNotifier {
             .doc(LdocumentId);
 
         batch.set(loadedTransferRef, {
-          "ROUTE_NUMBER": currentRoute,
-          "ROUTE_ID": selectedRouteId,
+          "ROUTE_NUMBER":  currentStaffDetails?.staffRoute,
+          "ROUTE_ID": currentStaffDetails?.staffRouteId,
           "REGION_NAME": currentStaffDetails?.staffRegion,
           "REGION_ID": currentStaffDetails?.staffRegionId,
           "TRANSFER_TYPE": "LOADED",
@@ -7927,6 +7927,8 @@ class StoreManagerWebProvider with ChangeNotifier {
           "APPROVED_USER_TYPE": '',
           if (staffType == 'Sales Executive') "SALES_EXECUTIVE_NAME": selectedExecutive,
           if (staffType == 'Sales Executive') "SALES_EXECUTIVE_ID": selectedExecutiveId,
+          if (staffType == 'Route') "TRANSFER_TO_ROUTE_NUMBER": currentRoute,
+          if (staffType == 'Route') "TRANSFER_TO_ROUTE_ID": currentRouteId,
         });
       }
 
@@ -7937,8 +7939,8 @@ class StoreManagerWebProvider with ChangeNotifier {
 
 
         batch.set(unloadedTransferRef, {
-          "ROUTE_NUMBER": currentRoute,
-          "ROUTE_ID": currentRouteId,
+          "ROUTE_NUMBER":  currentStaffDetails?.staffRoute,
+          "ROUTE_ID": currentStaffDetails?.staffRouteId,
           "REGION_NAME": currentStaffDetails?.staffRegion ?? '',
           "REGION_ID": currentStaffDetails?.staffRegionId ?? '',
           "TRANSFER_TYPE": "UNLOADED",
@@ -7965,6 +7967,8 @@ class StoreManagerWebProvider with ChangeNotifier {
           "APPROVED_USER_TYPE": '',
           if (staffType == 'Sales Executive') "SALES_EXECUTIVE_NAME": selectedExecutive,
           if (staffType == 'Sales Executive') "SALES_EXECUTIVE_ID": selectedExecutiveId,
+          if (staffType == 'Route') "TRANSFER_TO_ROUTE_NUMBER": currentRoute,
+          if (staffType == 'Route') "TRANSFER_TO_ROUTE_ID": currentRouteId,
         });
       }
 
