@@ -1597,6 +1597,7 @@ List<DsrClearanceRequestsModelForSM>dsrClearanceRequestsList=[];
 List<DsrClearanceRequestsModelForSM>filterDsrClearanceRequestsList=[];
 
   String dsrClearReqToDate="";
+
   dsrClearReqTodDate(DateTime date){
     dsrClearReqToDate=DateFormat('dd-MM-yyyy').format(date);
     notifyListeners();
