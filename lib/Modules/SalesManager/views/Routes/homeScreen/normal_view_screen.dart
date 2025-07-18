@@ -1,6 +1,7 @@
 
 
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/myColors.dart';
@@ -32,13 +33,17 @@ Widget normalViewScreen(BuildContext context, String addedById,
 
 Widget _buildRouteCard(String routeNumber, BuildContext context, String addedById,
     String addedByName, String addedByPhone, String addedRegion,String regionId) {
-  final managerProvider = Provider.of<SalesManagerMainProvider>(context, listen: false);
-  final managerProviderServive = Provider.of<SalesManagerHomeScreenProvider>(context, listen: false);
-  DateTime day = DateTime.now();
-  DateTime firstDate = DateTime(day.year, day.month, day.day);
-  DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+
   return InkWell(
     onTap: () async {
+      final managerProvider = Provider.of<SalesManagerMainProvider>(context, listen: false);
+      final managerProviderServive = Provider.of<SalesManagerHomeScreenProvider>(context, listen: false);
+      DateTime day = DateTime.now();
+      DateTime firstDate = DateTime(day.year, day.month, day.day);
+      DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+      final today = DateFormat('EEEE').format(day);
+      managerProvider.setRouteCurrentMonth(day);
+      managerProvider.setRouteCurrentDate(day);
       showDialog(
         context: context,
         barrierDismissible: false,
@@ -56,7 +61,7 @@ Widget _buildRouteCard(String routeNumber, BuildContext context, String addedByI
 
       try {
         await Future.wait<void>([
-          managerProvider.getBuildingsAndFloorsByRoute(routeNumber),
+          managerProvider.getBuildingsAndFloorsByRoute(routeNumber,today),
           managerProvider.getExecutivesForRoute(routeNumber),
           managerProvider.salesMenForRouteSelect(routeNumber),
           managerProvider.driverForRouteSelect(routeNumber),
@@ -64,13 +69,6 @@ Widget _buildRouteCard(String routeNumber, BuildContext context, String addedByI
           managerProviderServive.fetchServiceAgreementsForSalesMan(DateTime.now(), routeNumber),
           managerProvider.fetchTodayDeliveriesCount(routeNumber, firstDate, endDate),
         ]);
-        // print("Starting fetchTodayDeliveriesCount...");
-
-        // print("AFTER COMPLETION - Building counts: Total=${managerProvider.totalBuildings}, " +
-        //     "Delivered=${managerProvider.totalDeliveredBuilding}, " +
-        //     "Pending=${managerProvider.totalPendingBuilding}");
-
-
 
       } catch (e, stackTrace) {
         print('Error in parallel fetching: $e');

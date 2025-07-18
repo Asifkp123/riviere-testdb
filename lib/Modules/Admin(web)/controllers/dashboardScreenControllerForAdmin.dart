@@ -806,10 +806,6 @@ int showCustomerIndex = 0;
     await fetchTodayOverView(rote, startDate, endDate);
 
     await fetchPetBottlesOverview(rote);
-    print("DEBUG: Total Customers: $totalCustomersCount");
-    print("DEBUG: Completed Bills Query Count: ${billQuerySnapshot.docs.length}");
-    print("DEBUG: Completed IDs: $billCustomerIds");
-    print("DEBUG: FilteredCustomers: ${filteredCustomers.length}");
 
     notifyListeners();
   }

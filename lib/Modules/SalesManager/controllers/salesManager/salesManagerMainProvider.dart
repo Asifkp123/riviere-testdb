@@ -24,6 +24,7 @@ import '../../modalClass/MissingAndExcessModel.dart';
 import '../../modalClass/SalesManagerPhoneOrderModel.dart';
 import '../../modalClass/buildingdetailsfrorSM.dart';
 import '../../modalClass/cancelledDSRModelForSalemanager.dart';
+import '../../modalClass/deliveryOrdelModel.dart';
 import '../../modalClass/modalClass.dart';
 import '../../modalClass/staffModel.dart';
 import '../../modelsScreen/percentage_Model.dart';
@@ -53,6 +54,20 @@ class SalesManagerMainProvider with ChangeNotifier {
   }
   setCurrentMonth(DateTime selectDate){
     homeCurrentMonth=selectDate;
+    notifyListeners();
+  }
+
+  /// route deepdive controllers...........
+
+  DateTime routeSelectedDate = DateTime.now(); // Define this in your State class
+  DateTime routeCurrentMonth =  DateTime.now();
+
+  setRouteCurrentDate(DateTime selectDate){
+    routeSelectedDate=selectDate;
+    notifyListeners();
+  }
+  setRouteCurrentMonth(DateTime selectDate){
+    routeCurrentMonth=selectDate;
     notifyListeners();
   }
 
@@ -4145,9 +4160,9 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
     }
     notifyListeners();
   }
-
+  List<ChartData> buildingOverViewFromRoute = [];
   fetchTodayOverView(String route,DateTime startDate, DateTime endDate) async {
-
+    buildingOverViewFromRoute = [];
     totalCancelledBottles=0;
     totalBuildings = 0;
     totalCancelledBuildings = 0;
@@ -4220,8 +4235,14 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
         }
       }
     }
-    totalDeliveredBuilding=totalDeliveredBuilding+totalCancelledBuildings;
+
     totalPendingBuilding=totalBuildings-totalDeliveredBuilding;
+    buildingOverViewFromRoute =[
+      ChartData(
+        delivered: totalDeliveredBuilding, pending: totalPendingBuilding, cancelled: totalCancelledBuildings,
+      ),
+    ];
+
     totalProgressItems=[
       totalCustomersCount,
       totalBottlesCount.toInt(),
@@ -4420,10 +4441,6 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
     await fetchTodayOverView(rote, startDate, endDate);
 
     await fetchPetBottlesOverview(rote);
-    print("DEBUG: Total Customers: $totalCustomersCount");
-    print("DEBUG: Completed Bills Query Count: ${billQuerySnapshot.docs.length}");
-    print("DEBUG: Completed IDs: $billCustomerIds");
-    print("DEBUG: FilteredCustomers: ${filteredCustomers.length}");
 
     notifyListeners();
   }
@@ -4443,7 +4460,7 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
     isLoadingForBuildingSettings = value;
     notifyListeners();
   }
-  Future<void> getBuildingSettings(String routeNumber) async {
+  Future<void> getBuildingSettings(String routeNumber,String deliveryDay) async {
     setLoadingForBuildingSettings(true);
     try {
       SharedPreferences prefs = await SharedPreferences.getInstance();
@@ -4459,6 +4476,7 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
           .collection('CUSTOMERS')
           .where('REGION_ID', isEqualTo: regionId)
           .where('ROUTE_NUMBER', isEqualTo: routeNumber)
+          .where('DELIVERY_DAY', isEqualTo: deliveryDay)
           .where('CUSTOMER_STATUS', isEqualTo: 'ACTIVE')
           .get();
 
@@ -4719,7 +4737,7 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
   List<CustomerModel> buildingNames = [];
   Map<String, List<CustomerModel>> floorsByBuilding = {};
 
-  Future<void> getBuildingsAndFloorsByRoute(String routeNumber) async {
+  Future<void> getBuildingsAndFloorsByRoute(String routeNumber,String deliveryDay) async {
     try {
 
       buildingNames.clear();
@@ -4737,6 +4755,7 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
           .collection('CUSTOMERS')
           .where('REGION_ID', isEqualTo: regionId)
           .where('ROUTE_NUMBER', isEqualTo: routeNumber)
+          .where('DELIVERY_DAY', isEqualTo:deliveryDay)
           .get();
 
       Map<String, CustomerModel> uniqueBuildingsMap = {};
@@ -5641,8 +5660,8 @@ List<StaffDetailsClass> filteredExecutivesForRoute = [];
         map["FOLLOWUP_STATUS"] ?? "",
         map["ROOM_NUMBER"] ?? "",
         map["FLOOR"] ?? "",
-        map["DSR_BOTTLES"] ?? 0,
         map["REQUIRED_BOTTLES"] ?? 0,
+        map["DSR_BOTTLES"] ?? 0,
         (map["CUSTOMER_PRICE"] ?? 0).toDouble(),
         (map["ENQUIRY_DATE"] as Timestamp?)?.toDate() ?? DateTime.now(),
         (map["FOLLOW_UP_DATE"] as Timestamp?)?.toDate() ?? DateTime.now(),
@@ -5681,7 +5700,7 @@ List<StaffDetailsClass> filteredExecutivesForRoute = [];
     DateTime now =DateTime.now();
     DateTime firstDate = DateTime(now.year, now.month,now.day);
     DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
-    final querySnapshot;
+    final QuerySnapshot<Map<String, dynamic>> querySnapshot;
     switch(orderStatus){
       case "PENDING":
         querySnapshot= await db.collection("PHONE_ORDERS").where("ROUTE_NUMBER",isEqualTo:routeNumber)
