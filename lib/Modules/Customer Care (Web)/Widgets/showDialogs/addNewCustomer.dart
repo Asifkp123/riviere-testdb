@@ -2763,8 +2763,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                             ),
                     Consumer2<CustomerCareWebMainProvider, SalesExecutiveProvider>(
                         builder: (context32, tabProvider, salesPro, child) {
-                          print("Selected Index: ${tabProvider.selectedIndex}");
-                          print("Selected existingAccessoriesList: ${salesPro.existingAccessoriesList.length}");
+
                           return tabProvider.selectedIndex == 1
                               ? accessoryProductListWidget(salesPro.existingAccessoriesList, _customerFormData)
                           ///hard coded product details
