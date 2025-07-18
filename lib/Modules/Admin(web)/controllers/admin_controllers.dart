@@ -7861,7 +7861,7 @@ class AdminProvider with ChangeNotifier {
 
       querySnapshot = await db
           .collection("PHONE_ORDERS")
-      // .where("PHONE_ORDER_STATUS", isEqualTo: 'PENDING')
+      .where("PHONE_ORDER_STATUS", isEqualTo: 'PENDING')
       // .where(dateField, isGreaterThanOrEqualTo: firstDate)
       // .where(dateField, isLessThanOrEqualTo: endDate)
       // .orderBy(dateField, descending: true)
@@ -7872,13 +7872,22 @@ class AdminProvider with ChangeNotifier {
       for (var element in querySnapshot.docs) {
         Map<dynamic, dynamic> map = element.data();
 
-        DateTime orderDate = map['ORDER_BY_DATE'] != null
-            ? (map['ORDER_BY_DATE'] as Timestamp).toDate()
+        DateTime orderDate = map['ADDED_DATE'] != null
+            ? (map['ADDED_DATE'] as Timestamp).toDate()
             : DateTime.now();
 
-        DateTime dateTime = map[dateField] != null
-            ? (map[dateField] as Timestamp).toDate()
+        DateTime dateTime = map['ADDED_DATE'] != null
+            ? (map['ADDED_DATE'] as Timestamp).toDate()
             : DateTime.now();
+        double customerPrice = 0.0;
+        var price = map["CUSTOMER_PRICE"];
+        if (price is int) {
+          customerPrice = price.toDouble();
+        } else if (price is double) {
+          customerPrice = price;
+        } else if (price is String) {
+          customerPrice = double.tryParse(price) ?? 0.0;
+        }
 
         adminPhoneOrdersList.add(PhoneOrderModelAdmin(
           map["PHONE_ORDER_ID"] ?? "",
@@ -7900,7 +7909,7 @@ class AdminProvider with ChangeNotifier {
           map["DND_STATUS"] ?? "",
           orderDate,
           map['FIVE_GALLON_BOTTLE'] ?? 0,
-          (map["CUSTOMER_PRICE"] ?? 0).toDouble(),
+          customerPrice,
           map["REASON"] ?? '',
           map["CANCELLATION_TYPE"] ?? '',
           dateTime,
@@ -7921,7 +7930,7 @@ class AdminProvider with ChangeNotifier {
       filterAdminPhoneOrdersList = adminPhoneOrdersList;
       print("Final list count: ${adminPhoneOrdersList.length}");
     } catch (e) {
-      print("Error in admin fetch: $e");
+      print("Error in admin fetcssssh: $e");
     }
 
     isLoadingPhoneOrder = false;

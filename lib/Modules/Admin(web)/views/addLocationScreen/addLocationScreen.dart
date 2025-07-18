@@ -113,7 +113,7 @@ class AddLocationScreen extends StatelessWidget {
                             //       count: value.locationsModelList.length),
                             // ],
                             onItemSelected: (item) {
-
+                              print('Selected Region: ${item.name}');
                               values.setSelectedLocRegions(item.name,context);
                               values.searchLocations();// Re-filter after updating selected regions
                             },
