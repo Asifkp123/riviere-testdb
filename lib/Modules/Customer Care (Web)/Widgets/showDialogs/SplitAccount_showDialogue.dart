@@ -26,6 +26,7 @@ import '../../../Sales Executive/controller/salesExecutiveProvider.dart';
 import '../../../Store Operator/modals/staffDetails.dart';
 import '../../Controllers/activityLogsProvider.dart';
 import '../../Controllers/mapProvider.dart';
+import '../../views/widgets/customerFormData.dart';
 import '../AssignCheckBoxForCustomer.dart';
 import '../product_accessory_count_list_widget.dart';
 
@@ -1541,85 +1542,6 @@ class _SplitAccountScreenState extends State<SplitAccountScreen> {
   }
 }
 
-class CustomerFormData {
-  final FocusNode customerTypeFocusNode = FocusNode();
-  final FocusNode fiveGalloneDepositFocusNode = FocusNode();
-  final FocusNode fiveGallonFacilityFocusNode = FocusNode();
-  final FocusNode miniDispenserSaleFocusNode = FocusNode();
-  final FocusNode miniDispenserFacilityFocusNode = FocusNode();
-  final FocusNode bottleRackSaleFocusNode = FocusNode();
-  final FocusNode bottleRackFacilityFocusNode = FocusNode();
-  final FocusNode hotCoolSaleFocusNode = FocusNode();
-  final FocusNode hotCoolFacilityFocusNode = FocusNode();
-  final FocusNode manualPumpSaleFocusNode = FocusNode();
-  final FocusNode manualPumpFacilityFocusNode = FocusNode();
-  final FocusNode numberofDispenserFocus = FocusNode();
-  final FocusNode routeFocus = FocusNode();
-  final FocusNode locationFocus = FocusNode();
-  final FocusNode buildingLocationFocus = FocusNode();
-  final FocusNode customerNameFocus = FocusNode();
-  final FocusNode customerfocFocus = FocusNode();
-  final FocusNode mainRoadFocus = FocusNode();
-  final FocusNode mobileNumberFocus = FocusNode();
-  final FocusNode focFocus = FocusNode();
-  final FocusNode whatsappNumberFocus = FocusNode();
-  final FocusNode emailFocus = FocusNode();
-  final FocusNode streetNameFocus = FocusNode();
-  final FocusNode landmarkFocus = FocusNode();
-  final FocusNode buildingNameFocus = FocusNode();
-  final FocusNode buildingNumberFocus = FocusNode();
-  final FocusNode floorFocus = FocusNode();
-  final FocusNode roomNumberFocus = FocusNode();
-  final FocusNode currentSupplierFocus = FocusNode();
-  final FocusNode currentWeeklyConsumptionFocus = FocusNode();
-  final FocusNode weeklyConsumptionFocus = FocusNode();
-  final FocusNode bottlePrizeFocus = FocusNode();
-  final FocusNode remarkFocus = FocusNode();
-  List<FocusNode> accessorySaleFocusNodes = [];
-  List<FocusNode> accessoryFacilityFocusNodes = [];
-
-  void initializeAccessoryFocusNodes(int length) {
-    accessorySaleFocusNodes = List.generate(length, (_) => FocusNode());
-    accessoryFacilityFocusNodes = List.generate(length, (_) => FocusNode());
-  }
-
-  void dispose() {
-    accessorySaleFocusNodes = [];
-    accessoryFacilityFocusNodes = [];
-    fiveGalloneDepositFocusNode.dispose();
-    fiveGallonFacilityFocusNode.dispose();
-    miniDispenserSaleFocusNode.dispose();
-    miniDispenserFacilityFocusNode.dispose();
-    bottleRackSaleFocusNode.dispose();
-    bottleRackFacilityFocusNode.dispose();
-    hotCoolSaleFocusNode.dispose();
-    hotCoolFacilityFocusNode.dispose();
-    manualPumpSaleFocusNode.dispose();
-    manualPumpFacilityFocusNode.dispose();
-    locationFocus.dispose();
-    mainRoadFocus.dispose();
-    numberofDispenserFocus.dispose();
-    buildingLocationFocus.dispose();
-
-    routeFocus.dispose();
-    customerNameFocus.dispose();
-    customerTypeFocusNode.dispose();
-    mobileNumberFocus.dispose();
-    whatsappNumberFocus.dispose();
-    emailFocus.dispose();
-    streetNameFocus.dispose();
-    landmarkFocus.dispose();
-    buildingNameFocus.dispose();
-    buildingNumberFocus.dispose();
-    floorFocus.dispose();
-    roomNumberFocus.dispose();
-    currentSupplierFocus.dispose();
-    currentWeeklyConsumptionFocus.dispose();
-    weeklyConsumptionFocus.dispose();
-    bottlePrizeFocus.dispose();
-    remarkFocus.dispose();
-  }
-}
 
 class MobileNumberForm extends StatefulWidget {
   final Function(List<String>, Set<int>, [List<String>]) onNumbersChanged;

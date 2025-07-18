@@ -24,8 +24,10 @@ import '../../Controllers/CustomerCareWebMainProvider.dart';
 import '../../Controllers/mapProvider.dart';
 import '../../Controllers/pendingTasksProvider.dart';
 import '../../Widgets/AddotherProduct_DropDown.dart';
+import '../../Widgets/AssignCheckBoxForCustomer.dart';
 import '../../Widgets/product_accessory_count_list_widget.dart';
 import '../../Widgets/showDialogs/addNewCustomer.dart';
+import '../widgets/customerFormData.dart';
 
 class CustomerFormScreen extends StatefulWidget {
   String id,from;
@@ -1060,6 +1062,22 @@ class _CustomerFormScreenState extends State<CustomerFormScreen> {
                                 ),
                               ),
                             ),
+
+
+
+                            const Assigncheckboxforcustomer(),
+                            Consumer<CustomerCareWebMainProvider>(
+                                builder: (context1, provider, child) {
+                                  return Align(
+                                      alignment: Alignment.bottomLeft,
+                                      child: Text( provider.selectedAgents.map((a) => a.agentName).join(', ')));
+                                }
+                            ),
+                            const SizedBox(height: 16),
+
+
+
+
                             const SizedBox(
                               height: 8,
                             ),

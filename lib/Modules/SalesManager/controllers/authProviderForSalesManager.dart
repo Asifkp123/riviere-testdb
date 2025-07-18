@@ -487,9 +487,10 @@ print("generate otp $generatedOTP");
       smMainPro.productWiseSalesTotalAmount(staffRegionId,firstDate, endDate);
       smMainPro.fetchSalesManagerRoutes(staffRegionId);
       // smMainPro.fetchFOCData(staffRegion);
-      smMainPro.fetchEnquiries(staffRegion,firstDate, endDate);
-
-      await smMainPro.getBuildingSettings(staffRegionId);
+      // smMainPro.fetchEnquiries(staffRegion,firstDate, endDate);
+      smMainPro.setCurrentDate(day);
+      smMainPro.setCurrentMonth(day);
+      // await smMainPro.getBuildingSettings(staffRegionId);
       callNextReplacement(SalesManagerNavBarScreen(addedById: staffId,addedByName:
       staffName,addedByPhone: staffPhone,salesmanRegion:staffRegion,sMRegionId: staffRegionId,), context);
   }else{

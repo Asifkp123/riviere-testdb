@@ -36,7 +36,7 @@ class Approvedfocrequestsscreen extends StatelessWidget {
           ?  Center(
         child: CircularProgressIndicator(),
       ):
-
+      paginatedEnquiries.isNotEmpty?
         ListView.builder(
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
@@ -132,20 +132,20 @@ class Approvedfocrequestsscreen extends StatelessWidget {
                                   ),
                                 ),
                                 sizedBoxHT25,
-                                Row(
-                                  children: [
-                                    Image.asset(
-                                      'assets/mapButton.png',
-                                      scale: 2.5,
-                                    ),
-                                    sizedBoxWT8,
-                                    Image.asset(
-                                      'assets/whatsAppButton.png',
-                                      scale: 2.5,
-                                    ),
-
-                                  ],
-                                ),
+                                // Row(
+                                //   children: [
+                                //     Image.asset(
+                                //       'assets/mapButton.png',
+                                //       scale: 2.5,
+                                //     ),
+                                //     sizedBoxWT8,
+                                //     Image.asset(
+                                //       'assets/whatsAppButton.png',
+                                //       scale: 2.5,
+                                //     ),
+                                //
+                                //   ],
+                                // ),
                               ],
                             ),
                           ],
@@ -223,12 +223,7 @@ class Approvedfocrequestsscreen extends StatelessWidget {
                                                     fontSize: 16,
                                                     fontweight: wt500,
                                                   ),
-                                                  sizedBoxWT15,
-                                                  Text_Widget(
-                                                    text: item.addedByName??"",
-                                                    fontSize: 16,
-                                                    fontweight: wt400,
-                                                  ),
+
                                                 ],
                                               ),
                                             )
@@ -279,11 +274,11 @@ class Approvedfocrequestsscreen extends StatelessWidget {
                   ),
                 ),
               );
-            }),
+            }):Center(child: Text("No data found")),
         sizedBoxHT3,
         Padding(
             padding: const EdgeInsets.only(top: 10),
-            child: _buildPagination(context)
+            child:paginatedEnquiries.isNotEmpty? _buildPagination(context):SizedBox()
         ),
       ],
     );

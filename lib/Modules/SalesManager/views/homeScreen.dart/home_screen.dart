@@ -59,7 +59,6 @@ class SalesManagerHomeScreen extends StatelessWidget {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.start,
             children: [
-
               Consumer2< SalesManagerMainProvider,SalesManagerHomeScreenProvider>(
                   builder: (context55,  managerPro,homePro, _) {
                     return Container(
@@ -115,8 +114,6 @@ class SalesManagerHomeScreen extends StatelessWidget {
                     );
                   }
               ),
-
-
               const SizedBox(
                 height: 16,
               ),
@@ -505,7 +502,8 @@ class SalesManagerHomeScreen extends StatelessWidget {
                                 ),
                                 StackedBar100Series<ChartData, String>(
                                   color: blue32AD,
-                                  borderRadius: const BorderRadius.horizontal(right: Radius.circular(4)),
+                                  borderRadius:  BorderRadius.horizontal(right: const Radius.circular(4),left: Radius.circular(
+                                      provider.totalDeliveredBuilding!=0?0:4)),
                                   dataSource: provider.buildingOverView,
                                   xValueMapper: (ChartData data, _) => '',
                                   yValueMapper: (ChartData data, _) =>
@@ -845,8 +843,8 @@ class SalesManagerHomeScreen extends StatelessWidget {
                               DateTime endDate = DateTime(now.year, now.month, now.day, 23, 59, 59, 999);
 
                               // Optionally, fetch data before navigation
-                              await mainpro.fetchServiceAgreementsForSalesManager(
-                                addedRegion,
+                               mainpro.fetchServiceAgreementsForSalesManager(
+                                regionId,
                                 mainpro.selectedCategory.toUpperCase(),
                                 firstDate,
                                 endDate,
@@ -1108,7 +1106,6 @@ class SalesManagerHomeScreen extends StatelessWidget {
                         builder: (context58,salesManagerPro,smpro,child) {
                         return InkWell(
                           onTap: () {
-                            print("ggghghhggh");
                             DateTime day = DateTime.now();
                             DateTime firstDate = DateTime(day.year, day.month, day.day);
                             DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));

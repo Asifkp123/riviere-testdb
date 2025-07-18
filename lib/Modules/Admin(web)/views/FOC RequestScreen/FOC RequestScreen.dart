@@ -182,8 +182,76 @@ class FOCRequestScreen extends StatelessWidget {
                             ),
                           ),
                           sizedBoxWT10,
+                          Consumer<AdminProvider>(
+                              builder: (context1, value1, child) {
+                                return Container(
+                                  width: 210,
+                                  height: 50,
+                                  decoration: BoxDecoration(
+                                    color: whiteFFFF,
+                                    border: Border.all(color: grey9B9B),
+                                    borderRadius: BorderRadius.circular(30),
+                                    boxShadow: const [
+                                      BoxShadow(
+                                        color: Color(0x1A000000),
+                                        offset: Offset(0, 4),
+                                        blurRadius: 10,
+                                        spreadRadius: -2,
+                                      ),
+                                      BoxShadow(
+                                        color: Color(0x33000000),
+                                        offset: Offset(0, 4),
+                                        blurRadius: 10,
+                                        spreadRadius: -2,
+                                      ),
+                                    ],
+                                  ),
+                                  child: TextField(
+                                    controller: value1.searchControllerFOC,
+                                    onChanged: (value) {
+                                      print('Search input changed: $value');
+                                      value1.searchFOCList(value); // Call search function on text change
+                                    },
+                                    // textAlign: TextAlign.start,
+                                    // textAlignVertical: TextAlignVertical.center,
+                                    decoration: InputDecoration(
+                                      contentPadding: const EdgeInsets.symmetric(vertical: 15),
+                                      hintText: "Search here",
 
+                                      hintStyle: TextStyle(color: grey5454,fontSize: 16,fontWeight: wt400),
+                                      border: InputBorder.none,
+                                      prefixIcon: const Icon(Icons.search, color: black1111),
+                                    ),
+                                  ),
+                                );
+                              }
+                          ),
+                          sizedBoxWT10,
+                          // Reset Button
+                          GestureDetector(
+                            onTap: () {
+                              print("Tapped on the reset button ");
+                              val.resetFoc();
+
+                            },
+                            child: Container(
+                              height: 45,
+                              width: 45,
+                              decoration: BoxDecoration(
+                                border: Border.all(color: grey5454),
+                                borderRadius: BorderRadius.circular(30),
+                                color: whiteFFFF,
+                              ),
+                              child: Center(
+                                  child: Icon(
+                                    Icons.replay,
+                                    color: black0000,
+                                    size: 30,
+                                  )),
+                            ),
+                          ),
                           // Download Button
+                          sizedBoxWT10,
                           InkWell(
 
                               onTap: () {
