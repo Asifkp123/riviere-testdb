@@ -3,9 +3,11 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../../Constants/stackedCharts_screen.dart';
 import '../../Sales Executive/models/customerDetailsModel.dart';
 import '../../Salesman/models/serviceAgreement_model.dart';
 import '../modalClass/cancelledDSRModelForSalemanager.dart';
+import '../modalClass/deliveryOrdelModel.dart';
 import '../modalClass/modalClass.dart';
 import '../modelsScreen/percentage_Model.dart';
 import '../views/homeScreen.dart/salesManager_Alert_Screen.dart';
@@ -444,9 +446,9 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
   /// home screen over view
 
   int totalPetBottles = 0;
- fetchPetBottlesOverview(String regionId) async {
+ fetchPetBottlesOverview(String regionId,DateTime startDate) async {
    totalPetBottles = 0;
-    final String today = DateFormat('EEEE').format(DateTime.now());
+    final String today = DateFormat('EEEE').format(startDate);
     final querySnap = await db
         .collection('CUSTOMERS')
         .where('REGION_ID', isEqualTo: regionId)
@@ -505,8 +507,14 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
 
 
 
+  bool isRouteProgressLoading = false;
+setRouteProgressLoading(bool value) {
+    isRouteProgressLoading = value;
+    notifyListeners();
+  }
   Future<void> fetchTodayDeliveriesCountProgress(
       String regionId, DateTime startDate, DateTime endDate) async {
+    setRouteProgressLoading(true);
     totalCustomersCount = 0;
     completedCustomersCount = 0;
     cancelledCustomersCount = 0;
@@ -715,160 +723,112 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       }
       _filteredRouteProgressBars = List.from(_routeProgressBarsCount);
       notifyListeners();
-
+      setRouteProgressLoading(false);
     } catch (e) {
+      setRouteProgressLoading(false);
       print('Error fetching route progress: $e');
       // Optionally handle error (e.g., show a snackbar)
     }
   }
 
-  Future<void> fetchTodayDeliveriesCount(String regionId, DateTime startDate, DateTime endDate) async {
+  bool isLoadingCounts = false;
+  setLoadingCounts(bool value){
+    isLoadingCounts=value;
+    notifyListeners();
+  }
 
-     totalCustomersCount=0;
-     completedCustomersCount=0;
-     cancelledCustomersCount=0;
-     totalBottlesCount=0;
-     totalCompletedBottlesCount=0;
-     totalCancelledBottlesCount=0;
-      totalPhoneOrders=0;
-      completedPhoneOrders=0;
-      cancelledPhoneOrders=0;
+  Future<void> fetchTodayDeliveriesCount(
+      String regionId,
+      DateTime startDate,
+      DateTime endDate,
+      ) async {
+    // ---------- reset ----------
+    totalCustomersCount = 0;
+    completedCustomersCount = 0;
+    cancelledCustomersCount = 0;
+    totalBottlesCount = 0;
+    totalCompletedBottlesCount = 0;
+    totalCancelledBottlesCount = 0;
+    totalPhoneOrders = 0;
+    completedPhoneOrders = 0;
+    cancelledPhoneOrders = 0;
 
-      print(startDate.toString()+" hhhhhh "+regionId);
-    String today = DateFormat('EEEE').format(startDate);
+    final today = DateFormat('EEEE').format(startDate);
 
-    // String today2 = DateFormat('EEEE').format(startDate);
-    //  print(today.toString()+" hhhhhh "+today2.toString());
+    // ---------- 1st network round ----------
+    final custSnap = await db
+        .collection('CUSTOMERS')
+        .where('REGION_ID', isEqualTo: regionId)
+        .where('DELIVERY_DAY', isEqualTo: today)
+        .where('CUSTOMER_STATUS', isEqualTo: 'ACTIVE')
+        .get();
 
-     final results = await Future.wait([
-      db.collection('CUSTOMERS')
-          .where("REGION_ID", isEqualTo: regionId)
-          .where("DELIVERY_DAY", isEqualTo: today)
-          .where("CUSTOMER_STATUS", isEqualTo: "ACTIVE")
-          .count()
-          .get(),
-      db.collection('CUSTOMERS')
-          .where("REGION_ID", isEqualTo: regionId)
-          .where("DELIVERY_DAY", isEqualTo: today)
-          .where("CUSTOMER_STATUS", isEqualTo: "ACTIVE")
-          .aggregate(sum('DSR_BOTTLES'))
-          .get(),
+    // ---------- 2nd network round ----------
+    final billSnap = await db
+        .collection('BILLS')
+        .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
+        .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
+        .where('REGION_ID', isEqualTo: regionId)
+        .get();
 
-      // Query 3: Get customers for today
-      db.collection('CUSTOMERS')
-          .where("REGION_ID", isEqualTo: regionId)
-          .where("CUSTOMER_STATUS", isEqualTo: "ACTIVE")
-          .where("DELIVERY_DAY", isEqualTo: today)
-          .get(),
+    // ---------- 3rd network round ----------
+    final phoneSnap = await db
+        .collection('PHONE_ORDERS')
+        .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
+        .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+        .where('REGION_ID', isEqualTo: regionId)
+        .get();
 
-      // Query 4: Get bills for date range
-      db.collection("BILLS")
-          .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
-          .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
-          .where("STATUS", isEqualTo: "COMPLETED")
-          .where("REGION_ID", isEqualTo: regionId)
-          .get(),
+    // ---------- build helper maps ----------
+    final custById = {
+      for (final d in custSnap.docs) d.id: d.data()..['id'] = d.id,
+    };
 
-      // Query 5: Get completed bottles count
-      db.collection("BILLS")
-          .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
-          .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
-          .where("STATUS", isEqualTo: "COMPLETED")
-          .where("REGION_ID", isEqualTo: regionId)
-          .aggregate(sum('DSR_BOTTLES'))
-          .get(),
+    int sum(List<QueryDocumentSnapshot> docs, String field) => docs
+        .fold<int>(0, (p, e) => p + ((e[field] as int?) ?? 0));
 
-      db.collection("BILLS")
-          .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
-          .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
-          .where("STATUS", isEqualTo: "CANCELLED")
-          .where("REGION_ID", isEqualTo: regionId)
-          .get(),
+    // ---------- CUSTOMERS ----------
+    totalCustomersCount = custSnap.docs.length;
+    totalBottlesCount =
+        custSnap.docs.fold<int>(0, (p, e) => p + ((e['DSR_BOTTLES'] as int?) ?? 0)).toDouble();
 
-      // Query 7: Get cancelled bottles count
-      db.collection("BILLS")
-          .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
-          .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
-          .where("STATUS", isEqualTo: "CANCELLED")
-          .where("REGION_ID", isEqualTo: regionId)
-          .aggregate(sum('DSR_BOTTLES'))
-          .get(),
-      db.collection("PHONE_ORDERS")
-          .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
-          .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
-          .where("REGION_ID", isEqualTo: regionId)
-          .count()
-          .get(),
-      db.collection("PHONE_ORDERS")
-          .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
-          .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
-          .where("REGION_ID", isEqualTo: regionId)
-          .where("PHONE_ORDER_STATUS", isEqualTo: "COMPLETED")
-          .count()
-          .get(),
-      db.collection("PHONE_ORDERS")
-          .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
-          .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
-          .where("REGION_ID", isEqualTo: regionId)
-          .where("PHONE_ORDER_STATUS", isEqualTo: "CANCELLED")
-          .count()
-          .get(),
+    // ---------- BILLS ----------
+    final completedBills =
+    billSnap.docs.where((b) => b['STATUS'] == 'COMPLETED').toList();
+    final cancelledBills =
+    billSnap.docs.where((b) => b['STATUS'] == 'CANCELLED').toList();
 
-    ]);
+    final completedCustIds = completedBills
+        .map((b) => (b['CUSTOMER_ID'] as String?) ?? '')
+        .where((id) => id.isNotEmpty)
+        .toSet();
 
-    // Extract results with proper casting
-    final customersCount = results[0] as AggregateQuerySnapshot;
-    final totalBottleQuery = results[1] as AggregateQuerySnapshot;
-    final querySnapshot = results[2] as QuerySnapshot;
-    final billQuerySnapshot = results[3] as QuerySnapshot;
-    final billCompletedBottleQuery = results[4] as AggregateQuerySnapshot;
-    final cancelBillQuerySnapshot = results[5] as QuerySnapshot;
-    final cancelBillCancelledBottleQuery = results[6] as AggregateQuerySnapshot;
-    final totalPhoneOrderCount = results[7] as AggregateQuerySnapshot;
-    final completedPhoneOrderCount = results[8] as AggregateQuerySnapshot;
-    final cancelledPhoneOrderCount = results[9] as AggregateQuerySnapshot;
-     totalPhoneOrders=totalPhoneOrderCount.count??0;
-     completedPhoneOrders=completedPhoneOrderCount.count??0;
-     cancelledPhoneOrders=cancelledPhoneOrderCount.count??0;
-    // Process results
-    totalCustomersCount = customersCount.count ?? 0;
-    totalBottlesCount = totalBottleQuery.getSum('DSR_BOTTLES') ?? 0;
+    final cancelledCustIds = cancelledBills
+        .map((b) => (b['CUSTOMER_ID'] as String?) ?? '')
+        .where((id) => id.isNotEmpty)
+        .toSet();
 
-    List<Map<String, dynamic>> rawData = querySnapshot.docs.map((doc) {
-      Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
-      data['id'] = doc.id;
-      return data;
-    }).toList();
+    completedCustomersCount =
+        custById.keys.where(completedCustIds.contains).length;
+    totalCompletedBottlesCount = sum(completedBills, 'DSR_BOTTLES').toDouble();
 
-    List<String> billCustomerIds = billQuerySnapshot.docs.map((doc) {
-      Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
-      return (data["CUSTOMER_ID"] ?? "").toString();
-    }).where((id) => id.isNotEmpty).toList();
+    cancelledCustomersCount =
+        custById.keys.where(cancelledCustIds.contains).length;
+    totalCancelledBottlesCount = sum(cancelledBills, 'DSR_BOTTLES').toDouble();
 
-    List<Map<String, dynamic>> filteredCustomers = rawData
-        .where((customerData) => billCustomerIds.contains((customerData["CUSTOMER_ID"] ?? "").toString()))
-        .toList();
-/// cancelled
-    List<Map<String, dynamic>> cancelRawData = querySnapshot.docs.map((doc) {
-      Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
-      data['id'] = doc.id;
-      return data;
-    }).toList();
-    List<String> cancelBillCustomerIds = cancelBillQuerySnapshot.docs.map((doc) {
-      Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
-      return (data["CUSTOMER_ID"] ?? "").toString();
-    }).where((id) => id.isNotEmpty).toList();
-    List<Map<String, dynamic>> cancelFilteredCustomers = cancelRawData
-        .where((customerData) => cancelBillCustomerIds.contains((customerData["CUSTOMER_ID"] ?? "").toString()))
-        .toList();
-    completedCustomersCount = filteredCustomers.length;
-    totalCompletedBottlesCount = billCompletedBottleQuery.getSum('DSR_BOTTLES') ?? 0;
-    cancelledCustomersCount = cancelFilteredCustomers.length;
-    totalCancelledBottlesCount = cancelBillCancelledBottleQuery.getSum('DSR_BOTTLES') ?? 0;
-     await updatePercentage();
+    // ---------- PHONE ORDERS ----------
+    totalPhoneOrders = phoneSnap.docs.length;
+    completedPhoneOrders = phoneSnap.docs
+        .where((p) => p['PHONE_ORDER_STATUS'] == 'COMPLETED')
+        .length;
+    cancelledPhoneOrders = phoneSnap.docs
+        .where((p) => p['PHONE_ORDER_STATUS'] == 'CANCELLED')
+        .length;
 
-   await fetchTodayOverView(regionId,startDate,endDate);
-     await fetchPetBottlesOverview(regionId);
+    // ---------- downstream ----------
+    await updatePercentage();
+    await fetchTodayOverView(regionId, startDate, endDate);
+    await fetchPetBottlesOverview(regionId, startDate);
     notifyListeners();
   }
 
@@ -903,8 +863,10 @@ List<int>cancelledProgressItems=[];
   int totalCancelledBuildings = 0;
   int totalDeliveredBuilding = 0;
   int totalPendingBuilding = 0;
+  List<ChartData> buildingOverView = [];
 
   fetchTodayOverView(String regionId,DateTime startDate, DateTime endDate) async {
+    buildingOverView=[];
    totalProgressItems=[];
    deliveredProgressItems=[];
    pendingProgressItems=[];
@@ -979,8 +941,16 @@ List<int>cancelledProgressItems=[];
         }
       }
     }
-    totalDeliveredBuilding=totalDeliveredBuilding+totalCancelledBuildings;
+
+    // totalDeliveredBuilding=totalDeliveredBuilding+totalCancelledBuildings;
     totalPendingBuilding=totalBuildings-totalDeliveredBuilding;
+
+    buildingOverView=[
+      ChartData(
+       delivered: totalDeliveredBuilding, pending: totalPendingBuilding, cancelled: totalCancelledBuildings,
+      ),
+    ];
+
     totalProgressItems=[
       totalCustomersCount,
       totalBottlesCount.toInt(),
@@ -1005,6 +975,7 @@ List<int>cancelledProgressItems=[];
       totalPhoneOrders-(completedPhoneOrders+cancelledPhoneOrders),0
 
     ];
+
 notifyListeners();
   }
 
@@ -1134,111 +1105,123 @@ notifyListeners();
 
   Future<void> fetchAllTabsCount(
       String loginid,
-      String regionId,
-      String routeNumber,
-      String addedRegion,
+      String regionId,DateTime firstDate, DateTime endDate,
       ) async {
-    print("jjjjj" + regionId);
-    print("jjjxxxxjj" + addedRegion);
-    print("loginiddddddddddd " + loginid);
-    DateTime day = DateTime.now();
-    DateTime firstDate = DateTime(day.year, day.month, day.day);
-    DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-    print(firstDate.toString() + "Ffffffffffffff" + endDate.toString());
+    // reset counters
+    taskCount = 0;
+    NewEnquiryCount = 0;
+    cancelledDRSCount = 0;
+    MissingExcessCount = 0;
+    focRequestCount = 0;
+    dSRClearenceRequestCount = 0;
+    serviceAgreementCount = 0;
+
+    /// Helper that adds the common date-range filters.
+    Query<T> applyDateRange<T>(Query<T> q, String dateField) => q
+        .where(dateField, isGreaterThanOrEqualTo: firstDate)
+        .where(dateField, isLessThanOrEqualTo: endDate);
+
     try {
-      // Fixed CUSTOMER_CARE_LOGS query
-      final querySnapshot = await db.collection("CUSTOMER_CARE_LOGS")
-          .where("ASSIGNED_STAFF_ID", arrayContains: loginid)
-          .get();
+      // 1) CUSTOMER_CARE_LOGS  -----------------------------------------------
+      final taskFuture = () async {
+        final snap = await db
+            .collection('CUSTOMER_CARE_LOGS')
+            .where('ASSIGNED_STAFF_ID', arrayContains: loginid)
+            .get();
 
-      final filteredDocs = querySnapshot.docs.where((doc) {
-        final callType = doc.data()['CALL_TYPE'] ?? '';
-        final customerStatus = doc.data()['CUSTOMER_STATUS'] ?? '';
-        return callType != 'PHONEORDER' && customerStatus != 'ASSIGNED';
-      }).toList();
+        return snap.docs
+            .where((doc) =>
+        (doc.data()['CALL_TYPE'] ?? '') != 'PHONEORDER' &&
+            (doc.data()['CUSTOMER_STATUS'] ?? '') != 'ASSIGNED')
+            .length;
+      }();
 
-      taskCount = filteredDocs.length;
-      print("Phone order task count: $taskCount");
+      // 2) CANCELLED BILLS  ---------------------------------------------------
+      final cancelledFuture = applyDateRange(
+        db
+            .collection('BILLS')
+            .where('STATUS', isEqualTo: 'CANCELLED')
+            .where('REGION_ID', isEqualTo: regionId)
+            .where('ORDER_TYPE', isEqualTo: 'DSR'),
+        'ADDED_BY_DATE',
+      ).count().get().then((r) => r.count ?? 0);
 
-      final aggregateQueryCancel = await db.collection('BILLS')
-          .where("STATUS", isEqualTo: "CANCELLED")
-          .where("REGION_ID", isEqualTo: addedRegion)
-          .where("ORDER_TYPE", isEqualTo: "DSR")
-          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: firstDate)
-          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
-          .count()
-          .get();
+      // 3) SHORTAGE  ----------------------------------------------------------
+      final shortageFuture = applyDateRange(
+        db
+            .collection('SHORTAGE_OR_EXCESS')
+            .where('REGION_ID', isEqualTo: regionId)
+            .where('TYPE', isEqualTo: 'Shortage'),
+        'ADDED_DATE',
+      ).count().get().then((r) => r.count ?? 0);
 
-      cancelledDRSCount = aggregateQueryCancel.count!;
-      print("bill count: $cancelledDRSCount");
+      // 4) FOC REQUESTS  ------------------------------------------------------
+      final focFuture = applyDateRange(
+        db
+            .collection('FOC_REQUESTS')
+            .where('REGION_ID', isEqualTo: regionId)
+            .where('STATUS', isEqualTo: 'PENDING'),
+        'REQUEST_DATE',
+      ).count().get().then((r) => r.count ?? 0);
 
-      Query query = db
-          .collection('SHORTAGE_OR_EXCESS')
-          .where("REGION_ID", isEqualTo: addedRegion)
-          .where("TYPE", isEqualTo: "Shortage")
-          .where("ADDED_DATE", isGreaterThanOrEqualTo: firstDate)
-          .where("ADDED_DATE", isLessThanOrEqualTo: endDate);
+      // 5) ENQUIRIES  ---------------------------------------------------------
+      final enquiryFuture = applyDateRange(
+        db
+            .collection('ENQUIRIES')
+            .where('REGION_ID', isEqualTo: regionId)
+            .where('ENQUIRY_STATUS', isEqualTo: 'SAVED'),
+        'ADDED_DATE',
+      ).count().get().then((r) => r.count ?? 0);
 
-      if (routeNumber != "All") {
-        query = query.where("ROUTE_NUMBER", arrayContains: routeNumber);
-      }
+      // 6) DSR CLEARANCE  -----------------------------------------------------
+      final dsrFuture = applyDateRange(
+        db
+            .collection('DSR_CLEARANCE_REQUESTS')
+            .where('REGION_ID', isEqualTo: regionId),
+        'ADDED_DATE',
+      ).count().get().then((r) => r.count ?? 0);
 
-      final countSnapshot = await query.count().get();
-      MissingExcessCount = countSnapshot.count ?? 0;
+      // 7) SERVICE AGREEMENTS  ------------------------------------------------
+      final saFuture = applyDateRange(
+        db
+            .collection('SERVICE_AGREEMENTS')
+            .where('REGION_ID', isEqualTo: regionId)
+            .where('AGREEMENT_TYPE', isEqualTo: 'NEW'),
+        'ADDED_BY_DATE',
+      ).count().get().then((r) => r.count ?? 0);
 
-      final aggregateQueryfoc = await db
-          .collection('FOC_REQUESTS')
-          .where('REGION', isEqualTo: regionId)
-          .where('STATUS', isEqualTo: 'PENDING')
-          .where("REQUEST_DATE", isGreaterThanOrEqualTo: firstDate)
-          .where("REQUEST_DATE", isLessThanOrEqualTo: endDate)
-          .count()
-          .get();
+      // ------------------------------------------------------------------
+      // Fire all in parallel and destructure the record
+      // ------------------------------------------------------------------
+      final (
+      task,
+      cancelled,
+      shortage,
+      foc,
+      enquiry,
+      dsr,
+      sa,
+      ) = await (
+      taskFuture,
+      cancelledFuture,
+      shortageFuture,
+      focFuture,
+      enquiryFuture,
+      dsrFuture,
+      saFuture,
+      ).wait; // Dart 3 syntax; same as Future.wait([...])
 
-      focRequestCount = aggregateQueryfoc.count!;
-      print(" foc count: $focRequestCount");
-
-      final aggregateQueryEnquiry = await db
-          .collection("ENQUIRIES")
-          .where("REGION", isEqualTo: regionId)
-          .where('ENQUIRY_STATUS', isEqualTo: 'SAVED')
-          .where("ADDED_DATE", isGreaterThanOrEqualTo: firstDate)
-          .where("ADDED_DATE", isLessThanOrEqualTo: endDate)
-          .count()
-          .get();
-
-      NewEnquiryCount = aggregateQueryEnquiry.count!;
-      print(" new enquiry count: $NewEnquiryCount");
-
-      final collection = db.collection("DSR_CLEARANCE_REQUESTS");
-
-      Query query2 = collection
-          .where('REGION_ID', isEqualTo: addedRegion)
-          .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
-          .where('ADDED_DATE', isLessThanOrEqualTo: endDate);
-      print("Fetching CANCELLED DSRs with: REGION_ID=$addedRegion, ORDER_TYPE=DSR, DATE=$firstDate to $endDate");
-      if (routeNumber != "All") {
-        query2 = query2.where('ROUTE_NUMBER', isEqualTo: routeNumber);
-      }
-
-      final aggregateQuerySnapshot = await query2.count().get();
-      dSRClearenceRequestCount = aggregateQuerySnapshot.count ?? 0;
-      print(" dsr  count: $dSRClearenceRequestCount");
-
-      final query3 = db
-          .collection("SERVICE_AGREEMENTS")
-          .where("REGION", isEqualTo: regionId)
-          .where("AGREEMENT_TYPE", isEqualTo: 'NEW')
-          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: firstDate)
-          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate);
-
-      final aggregateSnapshot = await query3.count().get();
-      serviceAgreementCount = aggregateSnapshot.count ?? 0;
-      print(" Service Agreement Count: $serviceAgreementCount");
+      taskCount = task;
+      cancelledDRSCount = cancelled;
+      MissingExcessCount = shortage;
+      focRequestCount = foc;
+      NewEnquiryCount = enquiry;
+      dSRClearenceRequestCount = dsr;
+      serviceAgreementCount = sa;
 
       notifyListeners();
-    } catch (e) {
-      print("Error fetching phone order task count rrrrrrrrrrr: $e");
+    } catch (e, st) {
+      print('Error fetching tab counts: $e\n$st');
     }
   }
   String _selectedCategory = "New";

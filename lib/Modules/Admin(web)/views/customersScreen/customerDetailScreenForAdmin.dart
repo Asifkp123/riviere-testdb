@@ -128,8 +128,11 @@ class CustomerDetailsForAdmin extends StatelessWidget {
           valueWeight: wt700),
       _buildInfoItem(
         label: 'Phone Number 1',
-        value: customer!.mobileNumbers.isNotEmpty ? customer!.mobileNumbers[0] : 'N/A',
+        value: customer!.mobileNumbers.isNotEmpty
+            ? customer!.mobileNumbers[0]
+            : (customer!.mobilenumber.isNotEmpty ? customer!.mobilenumber : 'N/A'),
       ),
+
       _buildInfoItem(
         label: 'Phone Number 4',
         value: customer!.mobileNumbers.length > 3 ? customer!.mobileNumbers[3] : 'N/A',

@@ -152,19 +152,33 @@ class AdminWebProvider with ChangeNotifier {
     String? enquiryBy,
     String? executiveName,
   }) {
+    // Normalize input parameters
+    final normalizedRoute = selectedRoute?.trim();
+    final normalizedEnquiryBy = enquiryBy?.toLowerCase().trim();
+    final normalizedExecutiveName = executiveName?.trim();
+
+    print('Search Parameters:');
+    print('  Selected Route: $normalizedRoute');
+    print('  Selected Enquiry By: $normalizedEnquiryBy');
+    print('  Selected Executive Name: $normalizedExecutiveName');
+
     // Step 1: Filter the main list based on selected conditions
     final filteredList = adminenquiriesList.where((enquiry) {
-      final matchesRoute = selectedRoute == null || selectedRoute.isEmpty || enquiry.route == selectedRoute;
-      final matchesEnquiryBy = enquiryBy == null || enquiryBy.isEmpty || enquiry.addedType == enquiryBy;
-      final matchesExecutiveName = executiveName == null || executiveName.isEmpty || enquiry.addedBy == executiveName;
+      final matchesRoute = normalizedRoute == null || normalizedRoute.isEmpty || enquiry.route == normalizedRoute;
+      final matchesEnquiryBy = normalizedEnquiryBy == null || normalizedEnquiryBy.isEmpty ||
+          enquiry.addedType.toLowerCase().trim() == normalizedEnquiryBy;
+      final matchesExecutiveName = normalizedExecutiveName == null || normalizedExecutiveName.isEmpty ||
+          enquiry.addedBy == normalizedExecutiveName;
       final enquiryDate = enquiry.enquiryDate;
       final matchesDate = enquiryDate.isAfter(fromDate.subtract(const Duration(days: 1))) &&
           enquiryDate.isBefore(toDate.add(const Duration(days: 1)));
 
-      print('Checking Enquiry:');
-      print('  Route Match: ${matchesRoute ? "✔" : "✘"} (Selected: $selectedRoute, Found: ${enquiry.route})');
-      print('  Enquiry By Match: ${matchesEnquiryBy ? "✔" : "✘"} (Selected: $enquiryBy, Found: ${enquiry.addedType})');
-      print('  Executive Match: ${matchesExecutiveName ? "✔" : "✘"} (Selected: $executiveName, Found: ${enquiry.salesman})');
+      // Enhanced debugging output
+      print('Checking Enquiry: ${enquiry.toString()}');
+      print('  Route Match: ${matchesRoute ? "✔" : "✘"} (Selected: $normalizedRoute, Found: ${enquiry.route})');
+      print('  Enquiry By Match: ${matchesEnquiryBy ? "✔" : "✘"} (Selected: $normalizedEnquiryBy, Found: ${enquiry.addedType})');
+      print('  Executive Match: ${matchesExecutiveName ? "✔" : "✘"} (Selected: $normalizedExecutiveName, Found: ${enquiry.addedBy})');
+      print('  Date Match: ${matchesDate ? "✔" : "✘"} (Enquiry Date: $enquiryDate, From: $fromDate, To: $toDate)');
 
       return matchesRoute && matchesEnquiryBy && matchesExecutiveName && matchesDate;
     }).toList();

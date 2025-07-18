@@ -13,7 +13,9 @@ import '../Widgets/textWidget/texts_Widget.dart';
 import 'fontSize.dart';
 import 'fontWeights.dart';
 import 'myColors.dart';
-
+void hideKeyboard(context) {
+  FocusScope.of(context).requestFocus(FocusNode());
+}
 callNext(var className, var context) {
   Navigator.push(context, MaterialPageRoute(builder: (context) => className),
   );

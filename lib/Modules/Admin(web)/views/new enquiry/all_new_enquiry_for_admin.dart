@@ -156,27 +156,27 @@ Widget allContent(BuildContext context, String selectedCity, List<AdminEnquiryMo
                             style: GoogleFonts.poppins(
                                 textStyle: TextStyle(fontSize: 13, color: Colors.grey))),
                         sizedBoxHT5,
-                        Row(
-                          children: [
-                            InkWell(
-                                onTap:(){
-                                  launchMaps(enquiry.customerLat,enquiry.customerLong);
-                                },
-                                child: Image.asset('assets/mapButton.png', scale: 3)),
-                            sizedBoxWT8,
-                            InkWell(
-                                onTap:(){
-                                  whatsappLaunch(number: enquiry.whatsappNumber, message: '');
-                                },child: Image.asset('assets/whatsAppButton.png', scale: 3)),
-                            sizedBoxWT8,
-                            InkWell(
-                                onTap:(){
-                                  // Convert List<String> to String for phone call
-                                  String phoneNumber = enquiry.customerPhone.isNotEmpty ? enquiry.customerPhone[0] : '';
-                                  launchUrl(Uri.parse("tel://$phoneNumber"));
-                                },child: Image.asset('assets/callButton.png', scale: 3)),
-                          ],
-                        ),
+                        // Row(
+                        //   children: [
+                        //     InkWell(
+                        //         onTap:(){
+                        //           launchMaps(enquiry.customerLat,enquiry.customerLong);
+                        //         },
+                        //         child: Image.asset('assets/mapButton.png', scale: 3)),
+                        //     sizedBoxWT8,
+                        //     InkWell(
+                        //         onTap:(){
+                        //           whatsappLaunch(number: enquiry.whatsappNumber, message: '');
+                        //         },child: Image.asset('assets/whatsAppButton.png', scale: 3)),
+                        //     sizedBoxWT8,
+                        //     InkWell(
+                        //         onTap:(){
+                        //           // Convert List<String> to String for phone call
+                        //           String phoneNumber = enquiry.customerPhone.isNotEmpty ? enquiry.customerPhone[0] : '';
+                        //           launchUrl(Uri.parse("tel://$phoneNumber"));
+                        //         },child: Image.asset('assets/callButton.png', scale: 3)),
+                        //   ],
+                        // ),
                         sizedBoxHT20,
                         Text_Widget(
                           text: enquiry.addedType,

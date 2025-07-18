@@ -53,3 +53,15 @@ class DeliveryOrder {
     required this.date,
   });
 }
+
+class ChartData {
+  final int delivered;
+  final int pending;
+  final int cancelled;
+
+  ChartData({
+    required this.delivered,
+    required this.pending,
+    required this.cancelled,
+  });
+}

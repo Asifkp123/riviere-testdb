@@ -63,6 +63,7 @@ class AdminProvider with ChangeNotifier {
     fetchCustomersReport();
     fetchRegionsFromFirestore();
     fetchAndAddSalesExecutiveNames();
+    getAllregions();
 
 
     // Initialize FocusNodes
@@ -295,7 +296,20 @@ class AdminProvider with ChangeNotifier {
       notifyListeners();
     }
   }
+  List<String> regions = [];
+  Future<void> getAllregions() async {
+    try {
+      // Access the 'regions' collection in Firestore
+      QuerySnapshot snapshot = await FirebaseFirestore.instance.collection('REGIONS').get();
+      regions = snapshot.docs.map((doc) => doc['REGION_NAME'] as String).toList();
 
+    } catch (e) {
+      print('Error fetching regions: $e');
+      regions = []; // Fallback to empty list on error
+
+    }
+    notifyListeners();
+  }
   ///route
 
   String _selectedRouteCategoryForMissingOrExcessAdjust = "Missing";
@@ -1644,13 +1658,13 @@ class AdminProvider with ChangeNotifier {
       "BUILDING_ID": buildingId,
       "REGION": _selectedBuildingRegion,
       "REGION_ID": regionId,
-      "ROUTE": _selectedBuildingRoute,
+      "ROUTE_NUMBER": _selectedBuildingRoute,
       "LOCATION": _selectedBuildingLocation,
       "BUILDING_NAME": buildingNameController.text,
       "BUILDING_NUMBER": buildingNumberController.text,
       "LATITUDE": double.tryParse(buildingLatitudeController.text) ?? 0.0,
       "LONGITUDE": double.tryParse(buildingLongitudeController.text) ?? 0.0,
-      "BUILDING_STREET_NAME": buildingStreetNameController.text,
+      "STREET_NAME": buildingStreetNameController.text,
       "ADDED_BY": "Admin",
       "ADDED_DATE": DateTime.now(),
       "SECTION": selectedSection
@@ -1704,7 +1718,7 @@ class AdminProvider with ChangeNotifier {
   Future<void> getBuildingDetails() async {
     var datas = await db
         .collection("BUILDINGS")
-        .orderBy("BUILDING_ID", descending: true)
+        .orderBy("ADDED_DATE", descending: true)
         .get();
 
     if (datas.docs.isNotEmpty) {
@@ -1723,8 +1737,8 @@ class AdminProvider with ChangeNotifier {
           map["BUILDING_NUMBER"] ?? '',
           double.tryParse(map["LATITUDE"].toString()) ?? 0.0,
           double.tryParse(map["LONGITUDE"].toString()) ?? 0.0,
-          map["BUILDING_STREET_NAME"] ?? '',
-          map["ROUTE"] ?? '',
+          map["STREET_NAME"] ?? '',
+          map["ROUTE_NUMBER"] ?? '',
           map["LOCATION"] ?? '',
           map["SECTION"] ?? '',
         ));
@@ -5264,6 +5278,7 @@ class AdminProvider with ChangeNotifier {
 
   //Staff Search Controller........
   TextEditingController searchController = TextEditingController();
+  TextEditingController searchCustomerController = TextEditingController();
   TextEditingController searchPhoneOrderController = TextEditingController();
 
   TextEditingController searchControllerProduct = TextEditingController();
@@ -6517,20 +6532,37 @@ class AdminProvider with ChangeNotifier {
   }
 
   List<String> getBuildingNamesForSelectedLocationRouteAndRegion() {
+    print("Fetching building names...");
+    print("Selected Region: $selectedRegionForAddRoute");
+    print("Selected Route: $selectedRouteForAddCustomer");
+    print("Selected Location: $selectedLocation");
+
     if (selectedRegionForAddRoute.isEmpty ||
         selectedRouteForAddCustomer.isEmpty ||
         selectedLocation.isEmpty) {
       return [];
     }
 
+    // Debug each building in the list
+    for (var building in _buildingsList) {
+      print("Building Region: ${building.buldingRegion}");
+      print("Building Route: ${building.route}");
+      print("Building Location: ${building.location}");
+      print("----------");
+    }
+
     return _buildingsList
         .where((building) =>
-    building.buldingRegion == selectedRegionForAddRoute &&
-        building.route == selectedRouteForAddCustomer &&
-        building.location == selectedLocation)
+    building.buldingRegion.trim().toLowerCase() ==
+        selectedRegionForAddRoute.trim().toLowerCase() &&
+        building.route.trim().toLowerCase() ==
+            selectedRouteForAddCustomer.trim().toLowerCase() &&
+        building.location.trim().toLowerCase() ==
+            selectedLocation.trim().toLowerCase())
         .map((building) => building.buildingName)
         .toList();
   }
+
 
   Future<void> getCustomerTypes() async {
     try {
@@ -6767,6 +6799,7 @@ class AdminProvider with ChangeNotifier {
   }
 
   void updateLocation(String newLocation) {
+    print(newLocation+"locationnn");
     _selectedLocation = newLocation;
     _filterBuildings();
     notifyListeners();
@@ -7146,8 +7179,8 @@ class AdminProvider with ChangeNotifier {
         'BACHELOR': isBachelor ? "YES" : "NO",
         'EXISTING_CUSTOMER': isExistingCustomer ? "YES" : "NO",
         'SAME_AS_MOBILE': whatsappNumber == mobileNumber,
-        'WHATSAPP_NUMBER': whatsappNumber,
-        'REGION': _selectedRegionForAddCustomer,
+        'WHATSAPP_NUMBER': [whatsappNumber],
+        'REGION': _selectedRegionForAddRoute,
         'REGION_ID': _getRegionId(_selectedRegionForAddCustomer),
         'ROUTE': _selectedRoute,
         'STREET_NAME': streetName,
@@ -7306,7 +7339,8 @@ class AdminProvider with ChangeNotifier {
   }
 
   void clearSearch() {
-    searchController.clear();
+
+    searchCustomerController.clear();
     _filterCustomers(); // Reset filters
     notifyListeners();
   }
@@ -7329,7 +7363,7 @@ class AdminProvider with ChangeNotifier {
             (data['LATITUDE'] ?? 0.0).toDouble(),
             (data['LONGITUDE'] ?? 0.0).toDouble(),
             data['STREET_NAME'] ?? '',
-            data["ROUTE"] ?? '',
+            data["ROUTE_NUMBER"] ?? '',
             data["LOCATION"] ?? '',
             data["SECTION"] ?? '',
           ));
