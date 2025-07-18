@@ -6,55 +6,6 @@ import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/showDialogs/addN
 import '../../../Models/productModel.dart';
 import '../../Sales Executive/controller/salesExecutiveProvider.dart';
 
-// Widget accessoryProductListWidget(List<ExistingProductModel> existingAccessoriesList, CustomerFormData customerFormData){
-//   return Column(
-//     children: List.generate(existingAccessoriesList.length, (index) {
-//       final item = existingAccessoriesList[index];
-//
-// // Create unique focus nodes for sale and facility if not already assigned
-//       final saleFocus = FocusNode();
-//       final facilityFocus = FocusNode();
-//
-// // Determine next focus node or null if it's the last item
-//       final nextSaleFocus = index < existingAccessoriesList.length - 1
-//           ? FocusNode()
-//           : customerFormData.remarkFocus;
-//
-//       return Row(
-//         children: [
-//           Expanded(
-//             child: _buildFormField(
-//               controller: item.productSaleQuantity,
-//               label: "${item.productName} Sale",
-//               hint: "Enter Count",
-//               focusNode: saleFocus,
-//               nextFocus: facilityFocus,
-//               onEditingComplete: () {
-// // Optional: Perform actions when editing complete
-// // Example: log.addProduct(item, "Sale");
-//               },
-//             ),
-//           ),
-//           const SizedBox(width: 8),
-//           Expanded(
-//             child: _buildFormField(
-//               controller: item.productFacilityQuantity,
-//               label: "${item.productName} Facility",
-//               hint: "Enter Count",
-//               focusNode: facilityFocus,
-//               nextFocus: nextSaleFocus,
-//               onEditingComplete: () {
-// // Optional: Perform actions when editing complete
-// // Example: log.addProduct(item, "Facility");
-//               },
-//             ),
-//           ),
-//         ],
-//       );
-//     }),
-//   );
-//
-// }
 
 Widget accessoryProductListWidget(
     List<ExistingProductModel> existingAccessoriesList,

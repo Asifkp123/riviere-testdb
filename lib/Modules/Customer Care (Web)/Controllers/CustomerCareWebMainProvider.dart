@@ -52,25 +52,26 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     getCustomerTypes();
     getRegionsForAdmin();
     getRouteDetails();
-    getCustomerData();
-    fetchInitialCustomers();
-    getCustomerPhoneOrder();
-    fetchData();
+    /// asif commented
+    // getCustomerData();
+    // fetchInitialCustomers();
+    // getCustomerPhoneOrder();
+    // fetchData();
+    // getCustomerStatusCounts();
+    // getAllProducts("");
+
     fetchAllProducts();
     fetchRegions();
-    fetchData();
     getOffersForCC();
     getComplaintCategory();
     fetchJobRoles();
     _generateDateRangesForCurrentMonth();
     fetchComplaintTypes();
     getRegionsForAddNewCustomer();
-    getAllProducts("");
     fetchPhoneOrderJobRoles();
     fetchComplaintCategories();
     // fetchTicketImage();
     initRecentSearches();
-    getCustomerStatusCounts();
 
   }
 
@@ -7914,14 +7915,12 @@ void setEditTicketLoading(bool value) {
 
   Future<List<ServiceAgreementModel>> fetchServiceAgreementsByType(String type,
       {String? customerId}) async {
-    print("return");
     try {
       // Build the query with conditional filtering
       firestore.Query query = db
           .collection("SERVICE_AGREEMENTS")
           .where("AGREEMENT_TYPE", isEqualTo: type);
 
-      print("return1");
       if (customerId?.isNotEmpty ?? false) {
         query = query.where("CUSTOMER_ID", isEqualTo: customerId);
         print("return2");
@@ -8001,7 +8000,6 @@ void setEditTicketLoading(bool value) {
 
   Future<List<ServiceAgreementModel>> fetchReturnAgreements(
       {String? customerId}) {
-    print("returndfndfnr");
     return fetchServiceAgreementsByType("RETURN", customerId: customerId);
   }
 

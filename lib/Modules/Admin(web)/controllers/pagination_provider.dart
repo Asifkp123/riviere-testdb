@@ -100,7 +100,20 @@ class PaginationProvider extends ChangeNotifier {
     print('Slicing from startIndex: $startIndex to endIndex: $endIndex');
     return enquiries.sublist(startIndex, endIndex);
   }
-
+  List<PhoneOrderModelAdmin> getPaginatedPhoneorders(List<PhoneOrderModelAdmin> phoneorders) {
+    print('getPaginatedphoneorders: Current Page: $_currentPage, Items per Page: $_itemsPerPage, phoneorders Length: ${phoneorders.length}');
+    if (phoneorders.isEmpty) {
+      return [];
+    }
+    final startIndex = (_currentPage - 1) * _itemsPerPage;
+    if (startIndex >= phoneorders.length) {
+      print('startIndex ($startIndex) exceeds enquiries length, returning empty list');
+      return   phoneorders.take(_itemsPerPage).toList();
+    }
+    final endIndex = math.min(startIndex + _itemsPerPage, phoneorders.length);
+    print('Slicing from startIndex: $startIndex to endIndex: $endIndex');
+    return phoneorders.sublist(startIndex, endIndex);
+  }
   List<CustomerDetails> getPaginatedCustomers(List<CustomerDetails> customers) {
     print('getPaginatedEnquiries: Current Page: $_currentPage, Items per Page: $_itemsPerPage, Enquiries Length: ${customers.length}');
 
