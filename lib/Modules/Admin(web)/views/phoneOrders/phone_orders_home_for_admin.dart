@@ -631,7 +631,7 @@ List<String> cityItems =[
                                                   ),
                                                 ),
                                               ),
-                                              
+
                                             ],
                                           ),
                                         ),
@@ -1583,24 +1583,24 @@ List<String> cityItems =[
                                               },
                                             ),
                                             sizedBoxHT10,
-                                            Row(
-                                              children: [
-                                                Image.asset(
-                                                  'assets/mapButton.png',
-                                                  scale: 3,
-                                                ),
-                                                sizedBoxWT8,
-                                                Image.asset(
-                                                  'assets/whatsAppButton.png',
-                                                  scale: 3,
-                                                ),
-                                                sizedBoxWT8,
-                                                Image.asset(
-                                                  'assets/callButton.png',
-                                                  scale: 3,
-                                                ),
-                                              ],
-                                            ),
+                                            // Row(
+                                            //   children: [
+                                            //     Image.asset(
+                                            //       'assets/mapButton.png',
+                                            //       scale: 3,
+                                            //     ),
+                                            //     sizedBoxWT8,
+                                            //     Image.asset(
+                                            //       'assets/whatsAppButton.png',
+                                            //       scale: 3,
+                                            //     ),
+                                            //     sizedBoxWT8,
+                                            //     Image.asset(
+                                            //       'assets/callButton.png',
+                                            //       scale: 3,
+                                            //     ),
+                                            //   ],
+                                            // ),
                                             sizedBoxHT10,
                                             Text(DateFormat('dd/MM/yyyy hh:mm a').format(order.dateTime),
                                                 style: GoogleFonts.poppins(

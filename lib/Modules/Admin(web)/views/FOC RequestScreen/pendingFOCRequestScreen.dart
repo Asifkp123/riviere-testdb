@@ -44,7 +44,8 @@ class Pendingfocrequestscreen extends StatelessWidget {
             ? const Center(
           child: CircularProgressIndicator(),
         ):
-        ListView.builder(
+       paginatedEnquiries.isNotEmpty?
+       ListView.builder(
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
             itemCount: paginatedEnquiries.length,
@@ -384,11 +385,11 @@ class Pendingfocrequestscreen extends StatelessWidget {
                   ),
                 ),
               );
-            }),
+            }):Center(child: Text("No data found"),),
         sizedBoxHT3,
         Padding(
             padding: const EdgeInsets.only(top: 10),
-            child: _buildPagination(context)
+            child:  paginatedEnquiries.isNotEmpty?  _buildPagination(context):SizedBox()
         ),
       ],
     );

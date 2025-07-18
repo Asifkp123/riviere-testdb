@@ -249,7 +249,8 @@ class AddRoutesScreen extends StatelessWidget {
                                   .floating,
                               backgroundColor:
                               Colors.green,
-                            ));}}))
+                            ));
+                          provider.clearRouteControllers();}}))
                   ],
                 );
               }
