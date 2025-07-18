@@ -1019,7 +1019,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
       },
 
       child: Scaffold(
-        backgroundColor: const Color(0xFFF8FAFC),
+        backgroundColor: const Color(0xFFF4F4F4),
         body: SafeArea(
           child: SingleChildScrollView(
             child: Padding(
@@ -1685,7 +1685,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                   log.updateMobileNumbers(mobileNumbers, whatsappIndexes, manualWhatsappNumbers);
                                 },
                               ),
-                              const SizedBox(height: 16),
+                              const SizedBox(height: 13),
                               // Consumer<CustomerCareWebMainProvider>(
                               //   builder: (context, locValue, child) {
                               //     final selectedRoute = locValue.routeNo;
@@ -1977,6 +1977,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                   color: Color(0xFF545454),
                                 ),
                               ),
+                              SizedBox(height: 3,),
                               Consumer<CustomerCareWebMainProvider>(
                                   builder: (context,routeValue,child) {
                                     print("2222222222222222222222222222");
@@ -2009,7 +2010,8 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                       );
                                   }
                               ),
-                              sizedBoxHT15,
+
+                                SizedBox(height: 14,),
                                 // Consumer<CustomerCareWebMainProvider>(
                                 //     builder: (context, nValue, child) {
                                 //       final selectedBuildingNAme =
@@ -2097,6 +2099,15 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                 //             );
                                 //           });
                                 //     }),
+                              Text(
+                                "Building Name",
+                                style: const TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w500,
+                                  color: Color(0xFF545454),
+                                ),
+                              ),
+                              SizedBox(height: 3,),
                               Consumer<CustomerCareWebMainProvider>(
                                 builder: (context, nValue, child) {
                                   bool isLocationSelected = nValue.locationController.text.isNotEmpty;
@@ -2148,7 +2159,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                   );
                                 },
                               ),
-                              SizedBox(height: 15),
+                              SizedBox(height: 27),
                               Consumer<MapProvider>(
                                 builder: (context12,mapPro, child) {
                                   return _buildFormField(
@@ -2182,7 +2193,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                   );
                                 }
                               ),
-                              SizedBox(height: 15,),
+                              SizedBox(height: 17,),
                               Row(
                                 children: [
                                   Expanded(
@@ -2273,6 +2284,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                       child: Column(
                                         crossAxisAlignment: CrossAxisAlignment.start,
                                         children: [
+                                          SizedBox(height:1),
                                           Consumer<CustomerCareWebMainProvider>(
                                             builder: (context, pro, child) {
                                               return Text(
@@ -2363,7 +2375,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
 
                             children: [
                               Padding(
-                                padding: const EdgeInsets.only(left: 8),
+                                padding: const EdgeInsets.only(left: 4),
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
@@ -2501,6 +2513,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
 
 
 
+                              SizedBox(height: 1,),
                               Text(
                                 "Location",
                                 style: const TextStyle(
@@ -2509,6 +2522,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                   color: Color(0xFF545454),
                                 ),
                               ),
+                              SizedBox(height: 2,),
                               Consumer<CustomerCareWebMainProvider>(
                                 builder: (context, locValue, child) {
                                   final routeValue = Provider.of<CustomerCareWebMainProvider>(context, listen: false);
@@ -2650,7 +2664,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                               //   ],
                               // ),
                               //
-                              SizedBox(height: 15,),
+                              SizedBox(height: 12,),
                               _buildFormField(
                                 controller: log.buildingNumberController,
                                 // _customerFormData
@@ -2663,7 +2677,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                 nextFocus: _customerFormData.floorFocus,
                               ),
 
-                              SizedBox(height: 15,),
+                              SizedBox(height: 16,),
                               _buildFormField(
                                 controller: log.streetNameController,
                                 // _customerFormData.streetNameController,
@@ -2672,7 +2686,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                 focusNode: _customerFormData.streetNameFocus,
                                 nextFocus: _customerFormData.mainRoadFocus,
                               ),
-                              SizedBox(height: 15,),
+                              SizedBox(height: 17,),
                               Container(
                                 height: 50,
                                 margin:
@@ -4104,125 +4118,122 @@ class _MobileNumberFormState extends State<MobileNumberForm> {
     bool isRequired = false,
     VoidCallback? onAddPressed,
   }) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Padding(
-            padding: const EdgeInsets.only(left: 4, bottom: 5),
-            child: Row(
-              children: [
-                Text(
-                  label,
-                  style: const TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w500,
-                    color: Color(0xFF545454),
-                  ),
-                ),if (isRequired)
-                  const Text(
-                    ' *',
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: Colors.red,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-
-              ],
-            ),
-          ),
-          const SizedBox(height: 4),
-          Row(
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(left: 4, bottom: 3),
+          child: Row(
             children: [
-              Expanded(
-                child: Container(
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(12),
+              Text(
+                label,
+                style: const TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w500,
+                  color: Color(0xFF545454),
+                ),
+              ),if (isRequired)
+                const Text(
+                  ' *',
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: Colors.red,
+                    fontWeight: FontWeight.bold,
                   ),
-                  child: TextFormField(
-                    controller: controller,
-                    focusNode: focusNode,
-                    keyboardType: TextInputType.phone,
-                    inputFormatters: [
-                      LengthLimitingTextInputFormatter(10),
-                      FilteringTextInputFormatter.digitsOnly,
-                    ],
-                    onChanged: (value) {
-                      setState(() {
-                        if (controller == _whatsappController && value.isNotEmpty) {
-                          lastSelectedWhatsAppNumber = null; // Manual entry takes precedence
-                        }
-                      });
-                    },
-                    style: const TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w400,
-                        fontFamily: 'Google Poppins'
+                ),
+
+            ],
+          ),
+        ),
+        const SizedBox(height: 2),
+        Row(
+          children: [
+            Expanded(
+              child: Container(
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: TextFormField(
+                  controller: controller,
+                  focusNode: focusNode,
+                  keyboardType: TextInputType.phone,
+                  inputFormatters: [
+                    LengthLimitingTextInputFormatter(10),
+                    FilteringTextInputFormatter.digitsOnly,
+                  ],
+                  onChanged: (value) {
+                    setState(() {
+                      if (controller == _whatsappController && value.isNotEmpty) {
+                        lastSelectedWhatsAppNumber = null; // Manual entry takes precedence
+                      }
+                    });
+                  },
+                  style: const TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w400,
+                      fontFamily: 'Google Poppins'
+                  ),
+                  decoration: InputDecoration(
+                    hoverColor: Colors.white,
+                    hintText: hint,
+                    hintStyle: TextStyle(
+                      fontSize: 13,
+                      color: Colors.grey[400],
+                      fontFamily: 'Google Poppins',
                     ),
-                    decoration: InputDecoration(
-                      hoverColor: Colors.white,
-                      hintText: hint,
-                      hintStyle: TextStyle(
-                        fontSize: 13,
-                        color: Colors.grey[400],
-                        fontFamily: 'Google Poppins',
-                      ),
-                      suffixIcon: controller.text.isNotEmpty
-                          ? IconButton(
-                        icon: const Icon(Icons.close),
-                        onPressed: () {
-                          controller.clear();
-                          setState(() {
-                            lastSelectedWhatsAppNumber = null;
-                          });
-                        },
-                      )
-                          : null,
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
-                        borderSide: BorderSide.none,
-                      ),
-                      contentPadding: const EdgeInsets.symmetric(
-                          horizontal: 16, vertical: 14),
-                      filled: true,
-                      fillColor: Colors.white,
+                    suffixIcon: controller.text.isNotEmpty
+                        ? IconButton(
+                      icon: const Icon(Icons.close),
+                      onPressed: () {
+                        controller.clear();
+                        setState(() {
+                          lastSelectedWhatsAppNumber = null;
+                        });
+                      },
+                    )
+                        : null,
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                      borderSide: BorderSide.none,
                     ),
+                    contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 16, vertical: 13),
+                    filled: true,
+                    fillColor: Colors.white,
                   ),
                 ),
               ),
-              if (label != 'WhatsApp Number') // Hide add button for WhatsApp field
-                const SizedBox(width: 10),
-              if (label != 'WhatsApp Number') // Hide add button for WhatsApp field
-                Container(
-                  height: 48,
-                  width: 48,
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    shape: BoxShape.circle,
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withOpacity(0.15),
-                        offset: const Offset(0, 3),
-                        blurRadius: 6,
-                      ),
-                    ],
-                  ),
-                  child: IconButton(
-                    icon: const Icon(
-                      Icons.add,
-                      color: Colors.black,
-                      size: 20,
+            ),
+            if (label != 'WhatsApp Number') // Hide add button for WhatsApp field
+              const SizedBox(width: 10),
+            if (label != 'WhatsApp Number') // Hide add button for WhatsApp field
+              Container(
+                height: 48,
+                width: 48,
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  shape: BoxShape.circle,
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.15),
+                      offset: const Offset(0, 3),
+                      blurRadius: 6,
                     ),
-                    onPressed: onAddPressed,
-                  ),
+                  ],
                 ),
-            ],
-          ),
-        ],
-      ),
+                child: IconButton(
+                  icon: const Icon(
+                    Icons.add,
+                    color: Colors.black,
+                    size: 20,
+                  ),
+                  onPressed: onAddPressed,
+                ),
+              ),
+          ],
+        ),
+      ],
     );
   }
 
