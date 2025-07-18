@@ -3468,8 +3468,12 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
 bool searchLoader=false;
   List<Customer> searchResults = []; // To store search results
+  int loadMoreCount = 10; // To track how many times load more has been called
 
-
+  void increaseLoadMoreCount() {
+    loadMoreCount+= 10;
+    notifyListeners();
+  }
 
   void clearSearchResults() {
     searchResults.clear();
@@ -3595,11 +3599,12 @@ bool searchLoader=false;
     try {
       searchLoader = true;
       notifyListeners();
-
+print(loadMoreCount);
+print("loadMoreCount");
       final searchParams = SearchForHits(
         indexName: 'customer care advanced search',
         query: combinedQuery,
-        hitsPerPage: 20,
+        hitsPerPage: loadMoreCount,
         filters: _buildFilters(
           nameQuery: nameQuery,
           emailQuery: emailQuery,
@@ -3623,7 +3628,7 @@ bool searchLoader=false;
       final searchParams1 = SearchForHits(
         indexName: 'customer care advanced search',
         query: combinedQuery,
-        hitsPerPage: 20,
+        hitsPerPage: loadMoreCount,
       );
 
       print(searchParams);
@@ -11784,43 +11789,61 @@ print("fdgdfgdfiouiooi _selectedStatusForFilterActiveCustomer=$_selectedStatusFo
 
       for (var doc in snapshot.docs) {
         NewProduct product = NewProduct.fromFirestore(
-            doc.data() as Map<String, dynamic>, doc.id);
+          doc.data() as Map<String, dynamic>,
+          doc.id,
+        );
+
         switch (product.productCategoryName.toLowerCase()) {
           case 'coupons':
             couponsListNew.add(product);
-            allProductNames.add(ProductSelection(productId: product.productId, productName: product.productName));
+            allProductNames.add(ProductSelection(
+              productId: product.productId,
+              productName: product.productName,
+            ));
             break;
           case 'accessories':
             accessoriesListNew.add(product);
-            allProductNames.add(ProductSelection(productId: product.productId, productName: product.productName));
+            allProductNames.add(ProductSelection(
+              productId: product.productId,
+              productName: product.productName,
+            ));
             break;
           case 'pet bottles':
             petBottlesListNew.add(product);
-            allProductNames.add(ProductSelection(productId: product.productId, productName: product.productName));
+            allProductNames.add(ProductSelection(
+              productId: product.productId,
+              productName: product.productName,
+            ));
             break;
           case 'five gallon bottle':
             fiveGallonListNew.add(product);
-            allProductNames.add(ProductSelection(productId: product.productId, productName: product.productName));
-            print(product.productName+"nameeeeeee");
-            // For example, using a default region key or first available price
+            allProductNames.add(ProductSelection(
+              productId: product.productId,
+              productName: product.productName,
+            ));
+
             String price = '0';
             if (product.productPrices.isNotEmpty) {
-              // Example: Use first available price or specify a region key
-              // Replace 'default' with actual region key or logic to select region
-              ProductPrice? selectedPrice = product.productPrices[religion] ??
-                  product.productPrices.values.first;
+              ProductPrice? selectedPrice =
+                  product.productPrices[religion] ?? product.productPrices.values.first;
               price = selectedPrice.price.toString();
             }
+
             selectedProductsForCC.add(SelectedProduct(
               productID: doc.id,
               productName: product.productName,
               productCategory: product.productCategoryName,
               price: price,
-              quantity: 1.0, // Default quantity
+              quantity: 1.0,
             ));
             break;
         }
       }
+
+      // ❌ Remove product named "Empty Five Gallon Bottle"
+      selectedProductsForCC.removeWhere(
+            (product) => product.productName.trim().toLowerCase() == 'empty five gallon bottle',
+      );
 
     } catch (e) {
       print('Error fetching products: $e');

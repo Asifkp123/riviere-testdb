@@ -577,6 +577,7 @@ class _HomeScreen_CustomerCareState extends State<HomeScreen_CustomerCare> {
                                 children: [
                                   InkWell(
                                     onTap: () {
+                                      carePro.loadMoreCount=10;
                                       callNext(const AdvancedSearch(), context);
                                     },
                                     child: Container(

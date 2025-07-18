@@ -9420,7 +9420,7 @@ class AdminProvider with ChangeNotifier {
     searchControllerforCustomerReport.clear();
     dsrbottlecontroller.clear();
 
-    fetchCustomersReport();
+    // fetchCustomersReport();
     print('Refreshing with selectedCityRegion: $selectedRegionForCustomerReport');
     notifyListeners();
   }

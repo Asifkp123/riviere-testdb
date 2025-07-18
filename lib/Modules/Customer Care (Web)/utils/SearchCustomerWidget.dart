@@ -58,7 +58,7 @@ class _SearchCustomerWidgetState extends State<SearchCustomerWidget> {
       String searchText,
       CustomerCareWebMainProvider carePro,
       ActivityLogsProvider activityLogPro,
-      CustomerDetailsProvider customerPro, // Assuming CustomerDetailsProvider is the type
+      CustomerDetailsProvider customerPro,
       ) async {
     print("handleSearch called with input: $searchText");
     if (searchText.isNotEmpty) {
@@ -69,18 +69,23 @@ class _SearchCustomerWidgetState extends State<SearchCustomerWidget> {
 
       try {
         var customers = await carePro.fetchCustomerDetailsNewStructure(searchText, context);
+        print(customers);
         // print("Customers fetched: $customers");
         if (customers != null && customers.isNotEmpty) {
           String? region = customers.first['REGION']?.toString() ?? '-';
           String? cusID = customers.first['CUSTOMER_ID']?.toString() ?? '-';
-          print("Regionsss: $region, Customer ID: $cusID");
+          String? routID = customers.first['ROUTE_ID']?.toString() ?? '-';
+          String? routNumber = customers.first['ROUTE_NUMBER']?.toString() ?? '-';
+          // String? cusID = customers.first['CUSTOMER_ID']?.toString() ?? '-';
+          print("Regionsss: $routID, Customer ID: $cusID");
+          print("ROUTE_NUMBEReeeeeeeeeeeeeeee: $routID, Customer ID: $routNumber");
 
         await  carePro.setCustomerID(
             cusID,
             context,
-            (carePro.customers.isNotEmpty ? carePro.customers.first['REGION']?.toString() ?? '-' : '-'),
-            (carePro.customers.isNotEmpty ? carePro.customers.first['ROUTE_ID']?.toString() ?? '-' : '-'),
-            (carePro.customers.isNotEmpty ? carePro.customers.first['ROUTE_NUMBER']?.toString() ?? '-' : '-'),
+            (region.isNotEmpty ? region ?? '-' : '-'),
+            (routID.isNotEmpty ? routID ?? '-' : '-'),
+            (routNumber.isNotEmpty ?routNumber ?? '-' : '-'),
           );
 
           print("Customer ID set: ${activityLogPro.selectedCustomerID}");
