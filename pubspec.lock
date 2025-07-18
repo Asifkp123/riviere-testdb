@@ -426,7 +426,7 @@ packages:
     source: hosted
     version: "2.6.2"
   file_selector_windows:
-    dependency: transitive
+    dependency: "direct main"
     description:
       name: file_selector_windows
       sha256: "320fcfb6f33caa90f0b58380489fc5ac05d99ee94b61aa96ec2bff0ba81d3c2b"
@@ -857,7 +857,7 @@ packages:
     source: hosted
     version: "4.1.3"
   geolocator_windows:
-    dependency: transitive
+    dependency: "direct main"
     description:
       name: geolocator_windows
       sha256: "175435404d20278ffd220de83c2ca293b73db95eafbdc8131fe8609be1421eb6"

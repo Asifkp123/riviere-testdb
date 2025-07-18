@@ -58,7 +58,7 @@ class _SearchCustomerWidgetState extends State<SearchCustomerWidget> {
       String searchText,
       CustomerCareWebMainProvider carePro,
       ActivityLogsProvider activityLogPro,
-      CustomerDetailsProvider customerPro, // Assuming CustomerDetailsProvider is the type
+      CustomerDetailsProvider customerPro,
       ) async {
     print("handleSearch called with input: $searchText");
     if (searchText.isNotEmpty) {
@@ -69,18 +69,23 @@ class _SearchCustomerWidgetState extends State<SearchCustomerWidget> {
 
       try {
         var customers = await carePro.fetchCustomerDetailsNewStructure(searchText, context);
-        print("Customers fetched: $customers");
+        print(customers);
+        // print("Customers fetched: $customers");
         if (customers != null && customers.isNotEmpty) {
           String? region = customers.first['REGION']?.toString() ?? '-';
           String? cusID = customers.first['CUSTOMER_ID']?.toString() ?? '-';
-          print("Region: $region, Customer ID: $cusID");
+          String? routID = customers.first['ROUTE_ID']?.toString() ?? '-';
+          String? routNumber = customers.first['ROUTE_NUMBER']?.toString() ?? '-';
+          // String? cusID = customers.first['CUSTOMER_ID']?.toString() ?? '-';
+          print("Regionsss: $routID, Customer ID: $cusID");
+          print("ROUTE_NUMBEReeeeeeeeeeeeeeee: $routID, Customer ID: $routNumber");
 
-          carePro.setCustomerID(
+        await  carePro.setCustomerID(
             cusID,
             context,
-            (carePro.customers.isNotEmpty ? carePro.customers.first['REGION']?.toString() ?? '-' : '-'),
-            (carePro.customers.isNotEmpty ? carePro.customers.first['ROUTE_ID']?.toString() ?? '-' : '-'),
-            (carePro.customers.isNotEmpty ? carePro.customers.first['ROUTE_NUMBER']?.toString() ?? '-' : '-'),
+            (region.isNotEmpty ? region ?? '-' : '-'),
+            (routID.isNotEmpty ? routID ?? '-' : '-'),
+            (routNumber.isNotEmpty ?routNumber ?? '-' : '-'),
           );
 
           print("Customer ID set: ${activityLogPro.selectedCustomerID}");
@@ -92,6 +97,7 @@ class _SearchCustomerWidgetState extends State<SearchCustomerWidget> {
           activityLogPro.getUserName();
           await customerPro.loadInHandProductData(activityLogPro.selectedCustomerID);
           print("Navigating to ExistingCustomer_Details");
+          print(activityLogPro.selectedCustomerRegion);
           callNext(
             ExistingCustomer_Details(
               customer: activityLogPro.selectedCustomerID,
@@ -171,7 +177,7 @@ class _SearchCustomerWidgetState extends State<SearchCustomerWidget> {
                   child: TextFormField(
                     controller: carePro.searchController,
                     focusNode: _focusNode,
-                    style: const TextStyle(fontSize: font16, fontWeight: wt800, color: grey5454),
+                    style: TextStyle(fontSize: font16, fontWeight: wt800, color: Colors.black),
                     decoration: InputDecoration(
                       contentPadding: const EdgeInsets.symmetric(horizontal: 5),
                       hintText: carePro.isTyping ? "" : "Mobile Number or CustomerID",

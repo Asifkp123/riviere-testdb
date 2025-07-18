@@ -197,7 +197,7 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
           ),
           Container(
             decoration: BoxDecoration(
-              color: Color(0xFFFF4F4F4),
+              color: const Color(0xFFFF4F4F4),
               borderRadius: BorderRadius.circular(12),
               boxShadow: [
                 BoxShadow(
@@ -269,7 +269,7 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
         roomNumberQuery.isEmpty &&
         routeQuery.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
+        const SnackBar(
           content: Text('Please enter at least one field to search.'),
           backgroundColor: Colors.red,
         ),
@@ -321,7 +321,7 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
           SnackBar(
             content: Text(criteriaMessage),
             backgroundColor: Colors.red,
-            duration: Duration(seconds: 5),
+            duration: const Duration(seconds: 5),
           ),
         );
       }
@@ -347,7 +347,18 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
       autofocus: true,
       focusNode: formFocusNode,
       onKeyEvent: (KeyEvent event) {
+
+        print(event.logicalKey);
+
+
         if (event is KeyDownEvent) {
+          print(event.logicalKey);
+          print("event.logicalKey");
+          if (event.logicalKey == LogicalKeyboardKey.enter){
+            print("enter entered");
+            _performSearch();
+          }
+
           if (event.logicalKey == LogicalKeyboardKey.altLeft ||
               event.logicalKey == LogicalKeyboardKey.altRight) {
             isAltPressed = true;
@@ -800,7 +811,7 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
                                   height: 50,
                                   decoration: BoxDecoration(
                                     boxShadow: [
-                                      BoxShadow(
+                                      const BoxShadow(
                                         color: Colors.black12,
                                         blurStyle: BlurStyle.outer,
                                         blurRadius: 5,
@@ -834,7 +845,7 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
                           Consumer<CustomerCareWebMainProvider>(
                             builder: (context, value, child) {
                               return value.searchLoader
-                                  ? Center(child: CircularProgressIndicator(color: Colors.blue))
+                                  ? const Center(child: CircularProgressIndicator(color: Colors.blue))
                                   : InkWell(
                                 onTap: () async {
                                   await _performSearch();
@@ -845,7 +856,7 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
                                   decoration: BoxDecoration(
                                     color: blue3F9D,
                                     boxShadow: [
-                                      BoxShadow(
+                                      const BoxShadow(
                                         color: Colors.black12,
                                         blurStyle: BlurStyle.outer,
                                         blurRadius: 5,
@@ -909,8 +920,8 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
                               childAspectRatio: 0.12,
                               mainAxisExtent: 450,
                             ),
-                            itemCount: carePro.searchResults.length > displayedResultsCount
-                                ? displayedResultsCount
+                            itemCount: carePro.searchResults.length > carePro.loadMoreCount
+                                ? carePro.loadMoreCount
                                 : carePro.searchResults.length,
                             itemBuilder: (context, index) {
                               final customer = carePro.searchResults[index];
@@ -952,18 +963,67 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
                               );
                             },
                           ),
-                          if (carePro.searchResults.length > displayedResultsCount)
-                            Padding(
-                              padding: const EdgeInsets.symmetric(vertical: 16),
-                              child: ElevatedButton(
-                                onPressed: () {
-                                  setState(() {
-                                    displayedResultsCount += 10; // Load next 10 results
-                                  });
-                                },
-                                child: const Text("Load More"),
+
+
+
+                          carePro.searchLoader? const Center(child: CircularProgressIndicator(color: Colors.blue)):
+
+
+
+                    InkWell(
+                      onTap: () {
+                        carePro.increaseLoadMoreCount();
+                        _performSearch();
+                      },
+                      child: Center(
+                        child:
+                          carePro.searchResults.length >= carePro.loadMoreCount?
+                      Container(
+                          height: 50,
+                          width: 150,
+                          // padding: const EdgeInsets.symmetric(horizontal: 12),
+                          decoration: BoxDecoration(
+                            color: blue3F9D,
+                            borderRadius: BorderRadius.circular(12),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withOpacity(0.1),
+                                blurRadius: 4,
+                                offset: const Offset(0, 2),
                               ),
-                            ),
+                              BoxShadow(
+                                color: Colors.black.withOpacity(0.2),
+                                blurRadius: 6,
+                                spreadRadius: -0.25,
+                                offset: const Offset(0, 4),
+                              ),
+                            ],
+                          ),
+                          child: const Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+
+                              Text_Widget(
+                                text: "Load More",
+                                fontSize: 12,
+                                fontweight: FontWeight.w500,
+                                color: Colors.white,
+                              ),
+                            ],
+                          ),
+                        ):const SizedBox(),
+                      ),
+                    )
+                            // Padding(
+                            //   padding: const EdgeInsets.symmetric(vertical: 16),
+                            //   child: ElevatedButton(
+                            //     onPressed: () {
+                            //
+                            //
+                            //     },
+                            //     child: const Text("Load More"),
+                            //   ),
+                            // ),
                         ],
                       )
                           : Center(
