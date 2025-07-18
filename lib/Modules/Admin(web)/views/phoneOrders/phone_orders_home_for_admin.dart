@@ -475,6 +475,7 @@ Timer? _debounce;
     final adminController = Provider.of<AdminProvider>(context);
     final dateProvider = Provider.of<AdminProvider>(context);
     final selectedCategory = Provider.of<AdminWebProvider>(context);
+    final paginationProvider = Provider.of<PaginationProvider>(context);
     return Scaffold(
       backgroundColor: whiteFFFF,
       body: Container(
@@ -709,7 +710,7 @@ Timer? _debounce;
                                               ? DateFormat('dd/MM/yyyy').format(
                                                   dateProvider.fromPhoneOrderDate!)
                                               : 'From Date',
-                                          fontSize: width / 100.83,
+                                          fontSize: width / 110.83,
                                           fontweight: wt400,
                                           color: grey5454,
                                         ),
@@ -769,7 +770,7 @@ Timer? _debounce;
                                               ? DateFormat('dd/MM/yyyy')
                                                   .format(dateProvider.toPhoneOrderDate!)
                                               : 'To Date',
-                                          fontSize: width / 100.83,
+                                          fontSize: width / 110.83,
                                           fontweight: wt400,
                                           color: grey5454,
                                         ),
@@ -791,8 +792,8 @@ Timer? _debounce;
                     sizedBoxHT20,
                     // Status filters and download button row
                     Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      crossAxisAlignment: CrossAxisAlignment.end,
+                      // mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      // crossAxisAlignment: CrossAxisAlignment.end,
                       children: [
                     SizedBox(
                     height: 41,
@@ -885,7 +886,8 @@ Timer? _debounce;
                           //     ),
                           //   ],
                           // ),
-                        const SizedBox(width: 100),
+                        Spacer(),
+
                         InkWell(
                           onTap: (){
                             adminController.refresh(context);
@@ -973,7 +975,10 @@ Timer? _debounce;
                 SingleChildScrollView(
                     child: Consumer<AdminProvider>(
                       builder: (context,value,child) {
-                        return Column(
+                        final paginatedPhoneOrder = paginationProvider.getPaginatedPhoneorders( value.filterAdminPhoneOrdersList);
+                        return
+
+                          Column(
                           children: [
                             Container(
                               padding: const EdgeInsets.all(8),
@@ -988,14 +993,15 @@ Timer? _debounce;
                               ),
                             ),
                             sizedBoxHT10,
-                            value.filterAdminPhoneOrdersList.isEmpty?
+
+                            paginatedPhoneOrder.isEmpty?
                                 Center(child: Text("No data found")):
                             ListView.builder(
                               shrinkWrap: true,
                               physics: const NeverScrollableScrollPhysics(),
-                              itemCount: value.filterAdminPhoneOrdersList.length,
+                              itemCount: paginatedPhoneOrder.length,
                               itemBuilder: (context, index) {
-                                final order = value.filterAdminPhoneOrdersList[index];
+                                final order = paginatedPhoneOrder[index];
                                 Color containerColor;
                                 String imagePath;
                                 Color textColor;
@@ -1639,6 +1645,7 @@ Timer? _debounce;
   }
 
   Widget otherContentForPhoneOrders(BuildContext context, int index) {
+
     switch (index) {
       case 0:
         return allPendingContentForPhoneOrders(context);
