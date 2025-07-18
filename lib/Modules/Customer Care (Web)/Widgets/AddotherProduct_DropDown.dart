@@ -17,6 +17,8 @@ class AddOtherProductDropDown extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    print(region);
+    print("regionregion");
     var height = MediaQuery
         .of(context)
         .size

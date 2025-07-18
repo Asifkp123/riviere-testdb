@@ -16,7 +16,8 @@ import '../../controllers/salesManager/salesManagerMainProvider.dart';
 
 class ProductWiseSalesReportScreenForSalesManager extends StatelessWidget {
   String regionId;
-  ProductWiseSalesReportScreenForSalesManager({super.key,required this.regionId});
+  String regionName;
+  ProductWiseSalesReportScreenForSalesManager({super.key,required this.regionId,required this.regionName});
   @override
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
@@ -57,7 +58,7 @@ class ProductWiseSalesReportScreenForSalesManager extends StatelessWidget {
                                     DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
                                     DateTime endDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59, 999);
                                     smMainPro.setSalesReportFromDate(selectedDate);
-                                    smMainPro.fetchProductSalesReportForSm(regionId: regionId, startDate: firstDate, endDate: endDate);
+                                    smMainPro.fetchProductSalesReportForSm(regionId: regionId, startDate: firstDate, endDate: endDate,regionName: regionName);
                                   },
                                 );
                               },
@@ -102,7 +103,7 @@ class ProductWiseSalesReportScreenForSalesManager extends StatelessWidget {
                                       if (!selectedDate.isBefore(smMainPro.salesReportFromDateTime!)) {
                                         DateTime endDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59, 999);
                                         smMainPro.setSalesReportToDate(selectedDate);
-                                        smMainPro.fetchProductSalesReportForSm(regionId: regionId, startDate: smMainPro.salesReportFromDateTime!, endDate: endDate);
+                                        smMainPro.fetchProductSalesReportForSm(regionId: regionId, startDate: smMainPro.salesReportFromDateTime!, endDate: endDate,regionName: regionName);
                                       }else{
                                         showSnackbar(context,"Please select a To Date that is after the From Date");
                                       }
@@ -164,7 +165,7 @@ class ProductWiseSalesReportScreenForSalesManager extends StatelessWidget {
                               return ProductStatusCard(
                                   text: "5 Gallon Bottle",
                                   productImage: 'assets/bottle_Img.png',
-                                  count: salesReportPro.fiveGallonBottleCountForSm.toInt(), total: salesReportPro.fiveGallonBottleCountForSm*6.5,
+                                  count: salesReportPro.fiveGallonBottleCountForSm.toInt(), total: salesReportPro.fiveGallonBottleCountForSm*salesReportPro.fiveGallonPriceForSm,
                               );
                             }
                         ),

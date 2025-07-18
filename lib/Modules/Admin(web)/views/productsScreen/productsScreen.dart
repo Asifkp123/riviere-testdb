@@ -261,7 +261,8 @@ class ProductScreen extends StatelessWidget {
               sizedBoxHT8,
               SizedBox(
                   height: 220,
-                  child: proValue.fiveGallonList.isNotEmpty
+                  child:
+                  proValue.fiveGallonList.isNotEmpty
                       ? ListView.separated(
                           itemCount: proValue.fiveGallonList.length,
                           shrinkWrap: true,
@@ -386,7 +387,7 @@ class ProductScreen extends StatelessWidget {
                             width: 16,
                           ),
                         )
-                      : Text("No data")),
+                      : Center(child: Text("No data"))),
               sizedBoxHT16,
               Text_Widget(
                 text: 'Pet Bottle',
@@ -397,7 +398,7 @@ class ProductScreen extends StatelessWidget {
               sizedBoxHT8,
               SizedBox(
                   height: 220,
-                  child: proValue.petBottlesList.isNotEmpty
+                  child:proValue.petBottlesList.isNotEmpty
                       ? ListView.separated(
                           itemCount: proValue.petBottlesList.length,
                           shrinkWrap: true,
@@ -471,7 +472,7 @@ class ProductScreen extends StatelessWidget {
                             width: 16,
                           ),
                         )
-                      : Text("No data")),
+                      : Center(child: Text("No data"))),
               sizedBoxHT16,
               Text_Widget(
                 text: 'Accessories',
@@ -676,7 +677,7 @@ class ProductScreen extends StatelessWidget {
                             width: 16,
                           ),
                         )
-                      : Text("No data")),
+                      : Center(child: Text("No data"))),
 
               // Row(
               //   children: [

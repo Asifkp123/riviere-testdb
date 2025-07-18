@@ -146,7 +146,7 @@ Widget _buildDataTable(
                       managerProvider.salesMenForRouteSelect(routeNumber),
                       managerProvider.driverForRouteSelect(routeNumber),
                       managerProvider.getBuildingSettings(routeNumber),
-                      managerProvider.getSalesmen(),
+                      managerProvider.getSalesmen(routeNumber),
                       managerProviderService.fetchServiceAgreementsForSalesMan(DateTime.now(), routeNumber),
                     ]);
                     await managerProvider.fetchTodayDeliveriesCount(routeNumber, firstDate, endDate);

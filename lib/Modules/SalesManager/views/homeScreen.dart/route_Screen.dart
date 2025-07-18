@@ -236,7 +236,7 @@ class SalesManagerRouteScreen extends StatelessWidget {
                        smPro.driverForRouteSelect(progressBarItem.routeNumber);
                        smPro.getBuildingSettings(progressBarItem.routeNumber);
                        smPro.fetchTodayDeliveriesCount(progressBarItem.routeNumber, firstDate, endDate);
-                       smPro.getSalesmen();
+                       smPro.getSalesmen(progressBarItem.routeNumber);
                        provider.fetchServiceAgreementsForSalesMan(DateTime.now(), progressBarItem.routeNumber);
                        // smPro.getSalesmen(progressBarItem.routeI);
                        callNext(
