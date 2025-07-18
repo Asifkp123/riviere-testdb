@@ -59,7 +59,6 @@ class SalesManagerHomeScreen extends StatelessWidget {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.start,
             children: [
-
               Consumer2< SalesManagerMainProvider,SalesManagerHomeScreenProvider>(
                   builder: (context55,  managerPro,homePro, _) {
                     return Container(
@@ -115,8 +114,6 @@ class SalesManagerHomeScreen extends StatelessWidget {
                     );
                   }
               ),
-
-
               const SizedBox(
                 height: 16,
               ),
@@ -488,7 +485,6 @@ class SalesManagerHomeScreen extends StatelessWidget {
                               series: <CartesianSeries>[
                                 StackedBar100Series<ChartData, String>(
                                   color: green34C7,
-                                  borderRadius: const BorderRadius.horizontal(left: Radius.circular(4)),
                                   dataSource: provider.buildingOverView,
                                   xValueMapper: (ChartData data, _) => '',
                                   yValueMapper: (ChartData data, _) =>
@@ -505,7 +501,7 @@ class SalesManagerHomeScreen extends StatelessWidget {
                                 ),
                                 StackedBar100Series<ChartData, String>(
                                   color: blue32AD,
-                                  borderRadius: const BorderRadius.horizontal(right: Radius.circular(4)),
+                                  borderRadius: const BorderRadius.horizontal(left: Radius.circular(4)),
                                   dataSource: provider.buildingOverView,
                                   xValueMapper: (ChartData data, _) => '',
                                   yValueMapper: (ChartData data, _) =>

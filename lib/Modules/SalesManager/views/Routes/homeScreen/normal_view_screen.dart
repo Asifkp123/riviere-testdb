@@ -17,7 +17,7 @@ Widget normalViewScreen(BuildContext context, String addedById,
   return Padding(
     padding: const EdgeInsets.symmetric(horizontal: 3),
     child:managerProvider.filteredRoutesForListing.isEmpty?
-        Text('No routes available'):
+        const Text('No routes available'):
     ListView.builder(
       itemCount: managerProvider.filteredRoutesForListing.length,
       itemBuilder: (BuildContext context, int index) {
@@ -62,10 +62,9 @@ Widget _buildRouteCard(String routeNumber, BuildContext context, String addedByI
           managerProvider.driverForRouteSelect(routeNumber),
           managerProvider.getSalesmen(routeNumber),
           managerProviderServive.fetchServiceAgreementsForSalesMan(DateTime.now(), routeNumber),
+          managerProvider.fetchTodayDeliveriesCount(routeNumber, firstDate, endDate),
         ]);
         // print("Starting fetchTodayDeliveriesCount...");
-
-        await managerProvider.fetchTodayDeliveriesCount(routeNumber, firstDate, endDate);
 
         // print("AFTER COMPLETION - Building counts: Total=${managerProvider.totalBuildings}, " +
         //     "Delivered=${managerProvider.totalDeliveredBuilding}, " +

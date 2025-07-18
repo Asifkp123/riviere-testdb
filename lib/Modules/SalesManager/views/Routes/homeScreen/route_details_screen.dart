@@ -53,8 +53,8 @@ class RouteDetailsScreen extends StatelessWidget {
     required this.regionId,
   });
 
+  final ScrollController scrollController = ScrollController();
   @override
-
   Widget build(BuildContext context) {
     List<String> productType = [
       'Customers',
@@ -70,6 +70,7 @@ class RouteDetailsScreen extends StatelessWidget {
     ];
     var width = MediaQuery.of(context).size.width;
     final managerProvider = Provider.of<SalesManagerMainProvider>(context, listen: false);
+
     return Scaffold(
       backgroundColor: whiteF4F4,
       appBar: const Appbar_Widget(
@@ -83,11 +84,67 @@ class RouteDetailsScreen extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
             sliver: SliverList(
               delegate: SliverChildListDelegate([
+                Consumer2< SalesManagerMainProvider,SalesManagerHomeScreenProvider>(
+                    builder: (context55,  managerPro,homePro, _) {
+                      return Container(
+                          padding:
+                          const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+                          decoration: BoxDecoration(
+                            color: whiteFFFF,
+                            borderRadius: BorderRadius.circular(12),
+                            boxShadow: [
+                              BoxShadow(
+                                color: grey.withOpacity(0.1),
+                                spreadRadius: 0,
+                                blurRadius: 2,
+                                offset: const Offset(0, 0),
+                              ),
+                            ],
+                          ),
+                          child:  buildHorizontalCalendar(
+                            context: context,
+                            staffRegion: addedRegion,
+                            selectedDate: managerPro.homeSelectedDate,
+                            currentMonth: managerPro.homeCurrentMonth,
+                            scrollController: scrollController,
+                            onMonthChanged: (DateTime newMonth) {
+                              managerPro.setCurrentMonth(newMonth);
+                              managerPro.setCurrentDate(DateTime(newMonth.year, newMonth.month, 1));
 
-                _buildOptimizedSection(
-                  child: _buildCalendarContainer(),
-                  bottomPadding: 10,
+
+                            },
+                            onDateSelected: (DateTime date) async {
+                              // 1. Open the loading overlay
+                              showDialog(
+                                context: context,
+                                barrierDismissible: false,
+                                builder: (_) => Center(
+                                  child: Image.asset('assets/loading.gif', scale: 4.5),
+                                ),
+                              );
+
+                              managerPro.setCurrentDate(date);
+                              managerPro.filterSalesExecutiveByDate(date);
+                              homePro.updateSelectedDate(date);
+                              final first = DateTime(date.year, date.month, date.day);
+                              final last  = first.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+                              await homePro.fetchTodayDeliveriesCount(regionId, first, last);
+                              await homePro.fetchAllTabsCount(addedById,regionId,first, last);
+                              managerPro.productWiseSalesTotalAmount(regionId, first, last);
+
+                              // 3. Close the overlay
+                              if (context.mounted) Navigator.of(context).pop();
+                            },
+                          )
+                      );
+                    }
                 ),
+
+                // _buildOptimizedSection(
+                //   child: _buildCalendarContainer(),
+                //   bottomPadding: 10,
+                // ),
+
                 _buildOptimizedSection(
                   child: _buildTodayOverviewTitle(),
                   bottomPadding: 10,
