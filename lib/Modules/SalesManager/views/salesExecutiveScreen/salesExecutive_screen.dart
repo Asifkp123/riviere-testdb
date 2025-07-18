@@ -32,11 +32,6 @@ class SalesManagerSalesExecutiveScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final admin = Provider.of<SalesManagerMainProvider>(context,listen: false);
 
-    // WidgetsBinding.instance.addPostFrameCallback((_) {
-    //   if (admin.salesExecutiveListAcitve.isEmpty) {
-    //     admin.getAllStaffActive("Ajman", "Sales Executive");
-    //   }
-    // });
     final mprovider = Provider.of<MainProvider>(context);
     final selectedCategory = mprovider.selectedCategoryExecutive;
     var width = MediaQuery

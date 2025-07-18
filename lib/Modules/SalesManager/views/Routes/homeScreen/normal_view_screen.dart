@@ -21,17 +21,18 @@ Widget normalViewScreen(BuildContext context, String addedById,
     ListView.builder(
       itemCount: managerProvider.filteredRoutesForListing.length,
       itemBuilder: (BuildContext context, int index) {
+        String routeId = managerProvider.filteredRoutesForListing[index]['ROUTE_ID'] ?? "";
         String routeNumber = managerProvider.filteredRoutesForListing[index]['ROUTE_NO'] ??"";
             managerProvider.filteredRoutesForListing[index]['ROUTE_NUMBER'] ??
             managerProvider.filteredRoutesForListing[index]['ROUTE_NO_NUMBER'] ?? "";
-        return _buildRouteCard(routeNumber, context, addedById, addedByName, addedByPhone, addedRegion,'');
+        return _buildRouteCard(routeNumber, context, addedById, addedByName, addedByPhone, addedRegion,'',routeId);
       },
     ),
   );
 }
 
 Widget _buildRouteCard(String routeNumber, BuildContext context, String addedById,
-    String addedByName, String addedByPhone, String addedRegion,String regionId) {
+    String addedByName, String addedByPhone, String addedRegion,String regionId,String routeId) {
   final managerProvider = Provider.of<SalesManagerMainProvider>(context, listen: false);
   final managerProviderServive = Provider.of<SalesManagerHomeScreenProvider>(context, listen: false);
   DateTime day = DateTime.now();
@@ -39,6 +40,7 @@ Widget _buildRouteCard(String routeNumber, BuildContext context, String addedByI
   DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
   return InkWell(
     onTap: () async {
+      print("Route ID: $routeId");
       showDialog(
         context: context,
         barrierDismissible: false,
@@ -90,6 +92,7 @@ Widget _buildRouteCard(String routeNumber, BuildContext context, String addedByI
           addedRegion: addedRegion,
           routeNumber: routeNumber,
           regionId: regionId,
+          routeId: routeId,
         ), context);
       },
     child: Container(

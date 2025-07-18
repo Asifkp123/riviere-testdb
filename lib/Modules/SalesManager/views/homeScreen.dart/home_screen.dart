@@ -1171,7 +1171,7 @@ class SalesManagerHomeScreen extends StatelessWidget {
                               DateTime firstDate = DateTime(day.year, day.month, day.day);
                               DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
                               salesHomePro.dsrClearReqControllers();
-                              // salesHomePro.fetchDsrClearanceRequests(firstDate,endDate,"PENDING",regionId,"All");
+                              salesHomePro.fetchDsrClearanceRequests(firstDate,endDate,"PENDING",regionId,"All");
                               // salesHomePro.fetchDsrClearanceRequests(firstDate,endDate,"REQUESTED",regionId,"All");
                               callNext(DsrClearanceScreenForSM(regionId: regionId,addedbyid: addedById,addedbyname: addedByName,), context);
                             },

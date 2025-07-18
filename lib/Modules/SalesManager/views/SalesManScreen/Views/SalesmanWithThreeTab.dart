@@ -52,6 +52,7 @@ class SalesmanDetailsWithThreeTab extends StatefulWidget {
   final String status;
   final String staffLatitude;
   final String staffLongitude;
+   String? routeId;
    SalesmanDetailsWithThreeTab({super.key,
      required this.staffName,
      required this.staffEMPID,
@@ -61,7 +62,13 @@ class SalesmanDetailsWithThreeTab extends StatefulWidget {
      required this.staffImage,
      required this.staffId,
      required this.status,
-     required this.addedById,required this.addedByName,required this.addedByPhone,required this.staffLatitude,required this.staffLongitude,required this.addedRegion
+     required this.addedById,
+     required this.addedByName,
+     required this.addedByPhone,
+     required this.staffLatitude,
+     required this.staffLongitude,
+     required this.addedRegion,
+     this.routeId
    });
 
   @override
@@ -828,13 +835,14 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
                           builder: (context11,value11,child) {
                             return InkWell(
                               onTap: () async{
-                                print("routeeeeeeeeeeeeeeeeeeeeeee"+widget.staffRoutes);
-                                int damagedCount = await value11.fetchDamagedBottlesCount(widget.staffRoutes);
-                                print("damaged count"+damagedCount.toString());
+                                value11.fetchSalesMenStatus(widget.routeId??'');
+                                value11.getDamageDataHome(widget.routeId??'');
+                                value11.fetchDailyClosingStatus(widget.routeId??'');
                                 callNext(VehicleStatusForSalesMen(
                                   addedByName: '',addedById: "staffId",
-                                  addedByPhone: '',userRoute:widget.staffRoutes,regionId:
-                                "staffRegionId",damagedCount:damagedCount
+                                  addedByPhone: '',
+                                  userRoute:widget.staffRoutes,
+                                  regionId: "staffRegionId",
                                 ),
                                     context);
                               },

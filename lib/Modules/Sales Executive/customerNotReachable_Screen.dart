@@ -336,6 +336,7 @@ class CustomerInactive_Screen extends StatelessWidget {
                           salesExPro.clearPickUpControllers();
                           salesExPro.getCustomerDetails(item.customerId).then((customerDetailsModel) {
                             if (customerDetailsModel != null) {
+                              print("Customer Details: ${customerDetailsModel.customerName}");
                               // callNext(CustomerDetailsScreen(data: customerDetailsModel), context);
                               callNext(InActiveCustomerDetailScreen(data: customerDetailsModel), context);
                             } else {

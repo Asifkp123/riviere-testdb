@@ -21,7 +21,10 @@ class transferReportDriver extends StatelessWidget {
   String addedByPhone;
   String userRoute;
   String regionId;
-  transferReportDriver({super.key,required this.addedById,required this.addedByName,required this.addedByPhone,required this.userRoute,required this.regionId});
+  transferReportDriver({
+    super.key,required this.addedById,
+    required this.addedByName,
+    required this.addedByPhone,required this.userRoute,required this.regionId});
 
   List<String> allColumns = [
     'Date',
@@ -164,7 +167,7 @@ class transferReportDriver extends StatelessWidget {
                     );
 
                   case 'Route':
-                    rowData = provider.prepareRouteData(filteredTransfers);
+                    rowData = provider.prepareRouteData(filteredTransfers,);
 
                     if (rowData.isEmpty) {
                       return Center(child: Text('No data available'));
@@ -561,7 +564,7 @@ class _RouteSelectionWidgetState extends State<RouteSelectionWidget> {
         // Use the staffId and regionId passed from constructor
         if (widget.staffId.isNotEmpty && widget.regionId.isNotEmpty) {
           // Call a new method that loads routes based on staffId and regionId
-          provider.loadRoutesForStaffAndRegion(widget.staffId, widget.regionId);
+          provider.loadRoutesForStaffAndRegion(widget.regionId);
           _routesLoaded = true;
         }
       }
