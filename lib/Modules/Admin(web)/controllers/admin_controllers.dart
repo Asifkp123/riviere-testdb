@@ -52,7 +52,7 @@ class AdminProvider with ChangeNotifier {
     getSuppliers();
     getBuildings();
     getCustomerTypes();
-    getCustomers();
+    // getCustomers();
     fetchJobRoles();
     _filterCustomers();
     getBuildingNamesForSelectedLocationRouteAndRegion();
@@ -9510,7 +9510,7 @@ class AdminProvider with ChangeNotifier {
     searchControllerforCustomerReport.clear();
     dsrbottlecontroller.clear();
 
-    fetchCustomersReport();
+    // fetchCustomersReport();
     print('Refreshing with selectedCityRegion: $selectedRegionForCustomerReport');
     notifyListeners();
   }

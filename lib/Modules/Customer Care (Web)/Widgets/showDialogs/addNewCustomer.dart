@@ -321,7 +321,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                 if (isNumeric)
                   FilteringTextInputFormatter.digitsOnly, // Allow only numbers
               ],
-              style: TextStyle(
+              style: const TextStyle(
                 fontSize: 15,
                 fontFamily: 'Google Poppins',
               ),
@@ -1250,7 +1250,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                           nextFocus:
                                           _customerFormData.focFocus,
                                           isRequired: true,
-                                          keyboardType: TextInputType.number):SizedBox();
+                                          keyboardType: TextInputType.number):const SizedBox();
                                   }
                               ),
 
@@ -1969,9 +1969,9 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                               //   },
                               // ),
 
-                              Text(
+                              const Text(
                                 "Route",
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 12,
                                   fontWeight: FontWeight.w500,
                                   color: Color(0xFF545454),
@@ -1985,7 +1985,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                     return
 
 
-                                      routeValue. routesLoading? CircularProgressIndicator():
+                                      routeValue. routesLoading? const CircularProgressIndicator():
                                       KeyboardAutocompleteTextFieldNewForRoute(
                                         hint: 'Select Route',
                                         nextFocusNode: _customerFormData.locationFocus,
@@ -2148,7 +2148,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                   );
                                 },
                               ),
-                              SizedBox(height: 15),
+                              const SizedBox(height: 15),
                               Consumer<MapProvider>(
                                 builder: (context12,mapPro, child) {
                                   return _buildFormField(
@@ -2182,7 +2182,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                   );
                                 }
                               ),
-                              SizedBox(height: 15,),
+                              const SizedBox(height: 15,),
                               Row(
                                 children: [
                                   Expanded(
@@ -2198,13 +2198,13 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                           child: Column(
                                             crossAxisAlignment: CrossAxisAlignment.start,
                                             children: [
-                                              Padding(
-                                                padding: const EdgeInsets.only(left: 4, bottom: 4),
+                                              const Padding(
+                                                padding: EdgeInsets.only(left: 4, bottom: 4),
                                                 child: Row(
                                                   children: [
                                                     Text(
                                                       'Weekly Consumption',
-                                                      style: const TextStyle(
+                                                      style: TextStyle(
                                                         fontSize: 12,
                                                         fontWeight: FontWeight.w500,
                                                         color: Color(0xFF545454),
@@ -2278,7 +2278,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                               return Text(
                                                 "Bottle Price ",
                                                 style: GoogleFonts.poppins(
-                                                  textStyle: TextStyle(
+                                                  textStyle: const TextStyle(
                                                     color: Color(0xFF545454), // grey5454
                                                     fontSize: 12, // font13
                                                     fontWeight: FontWeight.w400, // wt400
@@ -2294,7 +2294,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                               return Text(
                                                 '${pro.enquiryBottlePrice == 0 ? pro.waterPrice : pro.bottlePriceController.text.toString()} AED',
                                                 style: GoogleFonts.poppins(
-                                                  textStyle: TextStyle(
+                                                  textStyle: const TextStyle(
                                                     color: Color(0xFF000000), // black0000
                                                     fontSize: 14.5, // font13
                                                     fontWeight: FontWeight.w400, // wt400
@@ -2501,9 +2501,9 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
 
 
 
-                              Text(
+                              const Text(
                                 "Location",
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 12,
                                   fontWeight: FontWeight.w500,
                                   color: Color(0xFF545454),
@@ -2650,7 +2650,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                               //   ],
                               // ),
                               //
-                              SizedBox(height: 15,),
+                              const SizedBox(height: 15,),
                               _buildFormField(
                                 controller: log.buildingNumberController,
                                 // _customerFormData
@@ -2663,7 +2663,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                 nextFocus: _customerFormData.floorFocus,
                               ),
 
-                              SizedBox(height: 15,),
+                              const SizedBox(height: 15,),
                               _buildFormField(
                                 controller: log.streetNameController,
                                 // _customerFormData.streetNameController,
@@ -2672,7 +2672,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                 focusNode: _customerFormData.streetNameFocus,
                                 nextFocus: _customerFormData.mainRoadFocus,
                               ),
-                              SizedBox(height: 15,),
+                              const SizedBox(height: 15,),
                               Container(
                                 height: 50,
                                 margin:
@@ -3473,7 +3473,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                   BoxShadow(
                                     color: Colors.black.withOpacity(0.1),
                                     blurRadius: 4,
-                                    offset: Offset(0, 2),
+                                    offset: const Offset(0, 2),
                                   ),
                                 ],
                               ),
@@ -5331,7 +5331,7 @@ Widget _buildCategory(
                           width: 36,
                           decoration: BoxDecoration(
                               boxShadow: [
-                                BoxShadow(
+                                const BoxShadow(
                                     color: Colors.grey,
                                     blurRadius: 2,
                                     blurStyle: BlurStyle.outer
