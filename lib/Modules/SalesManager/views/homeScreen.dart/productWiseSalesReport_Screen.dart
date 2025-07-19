@@ -151,6 +151,8 @@ class ProductWiseSalesReportScreenForSalesManager extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         sizedBoxHT10,
+                        salesReportPro.fiveGallonBottleCountForSm > 0
+                            ?
                         Padding(
                             padding: const EdgeInsets.only(left: 10),
                             child: Text_Widget(
@@ -158,7 +160,7 @@ class ProductWiseSalesReportScreenForSalesManager extends StatelessWidget {
                               fontSize: font13,
                               fontweight: wt600,
                               color: black1111,
-                            )),
+                            )):SizedBox.shrink(),
                         sizedBoxHT10,
                         Consumer<SalesManagerMainProvider >(
                             builder: (context23,salesReportPro,child) {
@@ -169,6 +171,8 @@ class ProductWiseSalesReportScreenForSalesManager extends StatelessWidget {
                               );
                             }
                         ),
+                        salesReportPro.productReportPetBottlesForSm.isNotEmpty
+                            ?
                         Padding(
                           padding: const EdgeInsets.only(left: 10.0,top: 10),
                           child: Text(
@@ -176,8 +180,10 @@ class ProductWiseSalesReportScreenForSalesManager extends StatelessWidget {
                             style: TextStyle(
                                 fontWeight: wt600, fontSize: font13, color: black1111),
                           ),
-                        ),
+                        ):SizedBox.shrink(),
                         sizedBoxHT5,
+                        salesReportPro.productReportPetBottlesForSm.isNotEmpty
+                            ?
                         Consumer<SalesManagerMainProvider>(
                             builder: (context23,salesReportPro,child) {
                               return ListView.builder(
@@ -196,7 +202,9 @@ class ProductWiseSalesReportScreenForSalesManager extends StatelessWidget {
                                 },
                               );
                             }
-                        ),
+                        ):SizedBox.shrink(),
+                        salesReportPro.productReportAccessoriesForSm.isNotEmpty
+                            ?
                         Padding(
                           padding: const EdgeInsets.only(left: 10.0,top: 10),
                           child: Text(
@@ -204,8 +212,10 @@ class ProductWiseSalesReportScreenForSalesManager extends StatelessWidget {
                             style: TextStyle(
                                 fontWeight: wt600, fontSize: font13, color: black1111),
                           ),
-                        ),
+                        ):SizedBox.shrink(),
                         const SizedBox(height: 5),
+                        salesReportPro.productReportAccessoriesForSm.isNotEmpty
+                            ?
                         Consumer<SalesManagerMainProvider>(
                             builder: (context23,salesReportPro,child) {
                               return ListView.builder(
@@ -224,7 +234,7 @@ class ProductWiseSalesReportScreenForSalesManager extends StatelessWidget {
                                 },
                               );
                             }
-                        ),
+                        ):SizedBox.shrink(),
                       ],
                     ):Center(child: Image.asset('assets/loading.gif', scale: 4.5,))  ;
                   }

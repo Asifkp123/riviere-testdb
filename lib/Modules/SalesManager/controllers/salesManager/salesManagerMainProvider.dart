@@ -3443,10 +3443,9 @@ String excessToDate="";
         }
       }
 
-      // Step 6: Update final lists
       productReportPetBottlesForSm.addAll(petBottlesMap.values.where((item) => item.count > 0));
       productReportAccessoriesForSm.addAll(accessoriesMap.values.where((item) => item.count > 0));
-      //
+
       // print("Final Results:");
       // print("Five Gallon Bottles: $fiveGallonBottleCountForSm bottles");
       // print("Five Gallon Total Value: ${fiveGallonBottleCountForSm * fiveGallonPrice}");
@@ -5328,6 +5327,7 @@ List<StaffDetailsClass> filteredExecutivesForRoute = [];
           .where('STATUS', isEqualTo: status)
           .where("REQUEST_DATE", isGreaterThanOrEqualTo: startDate)
           .where("REQUEST_DATE", isLessThanOrEqualTo: endDate)
+          .orderBy("REQUEST_DATE", descending: true)
           .get();
 
       for (var focDoc in focSnapshot.docs) {
@@ -5430,7 +5430,8 @@ List<StaffDetailsClass> filteredExecutivesForRoute = [];
   //   }
   // }
 
-  Future<void> fetchFOCStatusRouteWiseData(String addedRegion, String status, DateTime startDate, DateTime endDate, String routeNumber) async {
+  Future<void> fetchFOCStatusRouteWiseData(String addedRegion, String status,
+      DateTime startDate, DateTime endDate, String routeNumber) async {
     print('Fetching FOC data with: region=$addedRegion, status=$status, route=$routeNumber, startDate=$startDate, endDate=$endDate');
     _isLoading = true;
     notifyListeners();
@@ -5510,21 +5511,36 @@ List<StaffDetailsClass> filteredExecutivesForRoute = [];
       notifyListeners();
     }
   }
-  void removeApprovedItem(String itemId) {
+
+
+  Future<void> removeApprovedItem(String itemId) async {
     combinedList.removeWhere((item) => item.id == itemId);
     originalList.removeWhere((item) => item.id == itemId);
     countFOC = getFOCCount().toString();
     notifyListeners();
   }
 
-  Future<void> changeStatusOfFocRequest(String id,String addedbyId,String addedByName,String addedByPhone,BuildContext context,String addedregion) async {
+
+
+  Future<void> changeStatusOfFocRequest(
+      String id,
+      String addedbyId,
+      String addedByName,
+      String addedByPhone,
+      BuildContext context,
+      String addedregion,
+      int incrementValue,
+      int currentRequiredBottles
+      ) async {
     print("fvmfvkmfkvmfv");
+    int finalBottleCount = currentRequiredBottles + incrementValue;
     db.collection("FOC_REQUESTS").doc(id).update({
       'STATUS':'APPROVED',
       'ADDED_BY_ID':addedbyId,
       'ADDED_BY_NAME':addedByName,
       'ADDED_BY_PHONE':addedByPhone,
       'APPROVED_TIME':DateTime.now(),
+      'NUMBER_OF_BOTTLES': finalBottleCount,
     },);
 
   }

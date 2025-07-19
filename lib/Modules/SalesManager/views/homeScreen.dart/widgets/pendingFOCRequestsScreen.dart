@@ -345,7 +345,7 @@ class FOCRequestedPendingDetailCard extends StatelessWidget {
     final focProvider = Provider.of<SalesManagerHomeScreenProvider>(context);
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
-    bool isApproved = focProvider.getApprovalStatus(index);
+    bool isApproved = focProvider.getApprovalStatus(id);
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 15),
@@ -445,7 +445,9 @@ class FOCRequestedPendingDetailCard extends StatelessWidget {
             children: [
               Expanded(
                 child:
-                Consumer<RouteProvider>(builder: (context1, value1, child) {
+                Consumer<RouteProvider>(
+                    builder: (context1, value1, child) {
+                      int updatedBottleCount = value1.valuesMissingCountFoc[index];
                   return Row(
                     mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                     children: [
@@ -484,56 +486,75 @@ class FOCRequestedPendingDetailCard extends StatelessWidget {
                 }),
               ),
               sizedBoxWT8,
-              Consumer<SalesManagerMainProvider>(
-                  builder: (context32,salesManagerPro,child) {
-                  return Expanded(
-                    child: InkWell(
-                      onTap: () async {
+              Consumer<RouteProvider>(
+                  builder: (context, routeProvider, child) {
+                    int incrementValue = routeProvider.valuesMissingCountFoc[index];
+                    int currentRequiredBottles = int.tryParse(customerType.numberOfBottles.toString()) ?? 0;
+                  return Consumer<SalesManagerMainProvider>(
+                      builder: (context32,salesManagerPro,child) {
+                      return Expanded(
+                        child: InkWell(
+                          onTap: () async {
 
-                        DateTime startDate = salesManagerPro.salesReportFromDateTime ?? DateTime.utc(2025, 1, 1);
-                        DateTime endDate = salesManagerPro.salesReportToDateTime ?? DateTime.utc(2025, 12, 31, 23, 59, 59, 999);
-                        focProvider.toggleApprovalStatus(index);
-                        await Future.delayed(const Duration(seconds: 1));
-                        assignSuccessAlertDialog(context, addedId, addedByName, addedByPhone);
-                        await Future.delayed(const Duration(seconds: 2));
-                        salesManagerPro.changeStatusOfFocRequest(id,addedId, addedByName, addedByPhone,context,addedRegion);
-                        salesManagerPro.removeApprovedItem(id);
-                        // salesManagerPro.fetchFOCStatusWiseData(addedRegion,'PENDING',startDate,endDate);
-                        back(context);
-                      },
-                      child: Consumer<SalesManagerHomeScreenProvider>(
-                        builder: (context, focProvider, child) {
+                            DateTime startDate = salesManagerPro.salesReportFromDateTime ?? DateTime.utc(2025, 1, 1);
+                            DateTime endDate = salesManagerPro.salesReportToDateTime ?? DateTime.utc(2025, 12, 31, 23, 59, 59, 999);
+                            focProvider.toggleApprovalStatus(id);
+                            await Future.delayed(const Duration(seconds: 1));
+                            assignSuccessAlertDialog(context, addedId, addedByName, addedByPhone);
+                            await Future.delayed(const Duration(seconds: 2));
+                            await salesManagerPro.changeStatusOfFocRequest(
+                                id,
+                                addedId,
+                                addedByName,
+                                addedByPhone,
+                                context,
+                                addedRegion,
+                                incrementValue,
+                                currentRequiredBottles
+                            );
+                            await salesManagerPro.removeApprovedItem(id);
+                            routeProvider.resetIncrementValue(index);
+                            focProvider.clearApprovalStatus(id);
 
-                          bool isApproved = focProvider.getApprovalStatus(index);
-                          final isPending= status=='PENDING';
+                            // routeProvider.clearIncrementValue(index);
+                            // salesManagerPro.fetchFOCStatusWiseData(addedRegion,'PENDING',startDate,endDate);
+                            back(context);
+                          },
+                          child: Consumer<SalesManagerHomeScreenProvider>(
+                            builder: (context, focProvider, child) {
 
-                          return Ink(
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(vertical: 10),
-                              decoration: BoxDecoration(
-                                color: isApproved
-                                    ? const Color(0xDBF3FF)
-                                    : blue8ED0,
-                                borderRadius: BorderRadius.circular(23),
-                              ),
-                              child: Center(
-                                child: Text_Widget(
-                                  text
-                                      : isApproved
-                                      ? "Approved"
-                                      : "Approve",
-                                  fontSize: 16,
-                                  fontweight: wt500,
-                                  color: isApproved
-                                      ? const Color(0xFF2C3F9D)
-                                      : Colors.white,
+                              bool isApproved = focProvider.getApprovalStatus(id);
+                              final isPending= status=='PENDING';
+
+                              return Ink(
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(vertical: 10),
+                                  decoration: BoxDecoration(
+                                    color: isApproved
+                                        ? const Color(0xDBF3FF)
+                                        : blue8ED0,
+                                    borderRadius: BorderRadius.circular(23),
+                                  ),
+                                  child: Center(
+                                    child: Text_Widget(
+                                      text
+                                          : isApproved
+                                          ? "Approved"
+                                          : "Approve",
+                                      fontSize: 16,
+                                      fontweight: wt500,
+                                      color: isApproved
+                                          ? const Color(0xFF2C3F9D)
+                                          : Colors.white,
+                                    ),
+                                  ),
                                 ),
-                              ),
-                            ),
-                          );
-                        },
-                      ),
-                    ),
+                              );
+                            },
+                          ),
+                        ),
+                      );
+                    }
                   );
                 }
               ),
