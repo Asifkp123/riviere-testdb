@@ -34,16 +34,17 @@ Widget normalViewScreen(BuildContext context, String addedById,
 
 Widget _buildRouteCard(String routeNumber, BuildContext context, String addedById,
     String addedByName, String addedByPhone, String addedRegion,String regionId,String routeId) {
-  final managerProvider = Provider.of<SalesManagerMainProvider>(context, listen: false);
-  final managerProviderServive = Provider.of<SalesManagerHomeScreenProvider>(context, listen: false);
-  DateTime day = DateTime.now();
-  DateTime firstDate = DateTime(day.year, day.month, day.day);
-  DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-  final today = DateFormat('EEEE').format(day);
-  managerProvider.setRouteCurrentMonth(day);
-  managerProvider.setRouteCurrentDate(day);
+
   return InkWell(
     onTap: () async {
+      final managerProvider = Provider.of<SalesManagerMainProvider>(context, listen: false);
+      final managerProviderServive = Provider.of<SalesManagerHomeScreenProvider>(context, listen: false);
+      DateTime day = DateTime.now();
+      DateTime firstDate = DateTime(day.year, day.month, day.day);
+      DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+      final today = DateFormat('EEEE').format(day);
+      managerProvider.setRouteCurrentMonth(day);
+      managerProvider.setRouteCurrentDate(day);
       print("Route ID: $routeId");
       showDialog(
         context: context,

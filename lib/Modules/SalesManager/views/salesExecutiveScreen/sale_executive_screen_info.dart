@@ -991,6 +991,31 @@ class _SaleExecutiveScreenInfoState extends State<SaleExecutiveScreenInfo> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
+                      Container(
+                        width: 150,
+                        padding: const EdgeInsets.all(8),
+                        decoration: BoxDecoration(
+                          color: blueF3FF,
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        child: Row(
+                          children: [
+                            const Icon(
+                              Icons.person_2_outlined,
+                              color: blue3F9D,
+                              size: 12,
+                            ),
+                            Padding(
+                              padding: const EdgeInsets.only(left: 2),
+                              child: Text_Widget(
+                                text: enquiry.customerCategory,
+                                fontSize: font10,
+                                color: blue3F9D,
+                              ),
+                            )
+                          ],
+                        ),
+                      ),
                       Row(
                         children: [
                           Image.asset(
@@ -1048,7 +1073,7 @@ class _SaleExecutiveScreenInfoState extends State<SaleExecutiveScreenInfo> {
                   ), context);
                 },
                 child: Container(
-                  padding: EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
                   decoration: BoxDecoration(
                     color: whiteFFFF,
                     borderRadius: BorderRadius.circular(14),
@@ -1056,6 +1081,31 @@ class _SaleExecutiveScreenInfoState extends State<SaleExecutiveScreenInfo> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
+                      Container(
+                        width: 150,
+                        padding: const EdgeInsets.all(8),
+                        decoration: BoxDecoration(
+                          color: blueF3FF,
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        child: Row(
+                          children: [
+                            const Icon(
+                              Icons.person_2_outlined,
+                              color: blue3F9D,
+                              size: 12,
+                            ),
+                            Padding(
+                              padding: const EdgeInsets.only(left: 2),
+                              child: Text_Widget(
+                                text: enquiry.customerCategory,
+                                fontSize: font10,
+                                color: blue3F9D,
+                              ),
+                            )
+                          ],
+                        ),
+                      ),
                       Row(
                         children: [
                           Image.asset(

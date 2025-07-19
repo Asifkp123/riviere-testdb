@@ -35,11 +35,11 @@ class SalesManagerMainProvider with ChangeNotifier {
 
   SalesManagerMainProvider() {
     getAllProductsNameForReport();
-    getCustomersDetailsSalesManager('');
-    getCustomersDetailsSalesManagerInactive('');
-    getAddCustomerCategory();
-    fetchShiftLocationRequests();
-    fetchAssignedShiftLocationRequests();
+    // getCustomersDetailsSalesManager('');
+    // getCustomersDetailsSalesManagerInactive('');
+    // getAddCustomerCategory();
+    // fetchShiftLocationRequests();
+    // fetchAssignedShiftLocationRequests();
   }
 
   final FirebaseFirestore db = FirebaseFirestore.instance;

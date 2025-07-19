@@ -97,7 +97,7 @@ class AddRoutesScreen extends StatelessWidget {
                               ),
                             ),
                             items:
-                                categoryProvider.regionList.map((region) {
+                                categoryProvider.regionModelList.map((region) {
                               return DropdownMenuItem<String>(
                                 value: region.regionName,
                                 child: Padding(

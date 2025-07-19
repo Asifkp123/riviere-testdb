@@ -15,8 +15,39 @@
           "destination": "/index.html"
         }
       ]
-    },{
+    },
+    {
       "site": "riviere-customercarelatest",
+      "public": "build/web",
+      "ignore": [
+        "firebase.json",
+        "**/.*",
+        "**/node_modules/**"
+      ],
+      "rewrites": [
+        {
+          "source": "**",
+          "destination": "/index.html"
+        }
+      ]
+    },
+    {
+      "site": "headcashier-riviere",
+      "public": "build/web",
+      "ignore": [
+        "firebase.json",
+        "**/.*",
+        "**/node_modules/**"
+      ],
+      "rewrites": [
+        {
+          "source": "**",
+          "destination": "/index.html"
+        }
+      ]
+    },
+    {
+      "site": "rivierecashier",
       "public": "build/web",
       "ignore": [
         "firebase.json",

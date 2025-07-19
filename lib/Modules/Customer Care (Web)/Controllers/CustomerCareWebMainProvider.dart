@@ -802,22 +802,27 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
 
 
-
   String _selectedCustomerType = '';
-
-  String get selectedCustomerType => _selectedCustomerType;
-
-  void updateCustomerType(String customerType) {
-    _selectedCustomerType = customerType;
-    print(_selectedCustomerType);
-    print("_selectedCustomerType");
-    notifyListeners();
-  }
-
   List<CustomerTypeModel> _customerTypes = [];
 
+  String get selectedCustomerType => _selectedCustomerType;
   List<String> get customerTypeNames =>
       _customerTypes.map((type) => type.custName).toList();
+
+  void updateCustomerType(String? customerType) {
+    _selectedCustomerType = customerType ?? '';
+    print('Updated _selectedCustomerType: $_selectedCustomerType');
+    // Validate that _selectedCustomerType is in customerTypeNames
+    if (_selectedCustomerType.isNotEmpty &&
+        !customerTypeNames.contains(_selectedCustomerType)) {
+      _selectedCustomerType = '';
+    }
+    notifyListeners();
+  }
+  // List<CustomerTypeModel> _customerTypes = [];
+  //
+  // List<String> get customerTypeNames =>
+  //     _customerTypes.map((type) => type.custName).toList();
 
   Future<void> getCustomerTypes() async {
     try {
@@ -3589,6 +3594,7 @@ print("filtersfilters");
     String? customerCategoryQuery,
     String? customerIdQuery,
     String? mainRoadQuery,
+
   }) async {
     print(serviceDayQuery);
     print("serviceDayQuery");
