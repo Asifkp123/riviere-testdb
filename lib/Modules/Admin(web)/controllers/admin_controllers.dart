@@ -692,6 +692,7 @@ class AdminProvider with ChangeNotifier {
       regionModelList.removeWhere((region) => region.regionId == regionId);
 
       await getRegionsForAdmin();
+      Navigator.pop(context);
       notifyListeners();
     }
     notifyListeners();
