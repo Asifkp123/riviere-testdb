@@ -156,6 +156,8 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
   void _clearFormFields() {
     _customerFormData.clearAll();
     _customerMessageController.clear();
+    print("asdasdasdaewd");
+    clearProValues(context);
     setState(() {
       searchResults.clear();
       displayedResultsCount = 10; // Reset pagination
@@ -259,6 +261,7 @@ print("_customerFormData.whatsappNumberController.text");
     final roomNumberQuery    = _customerFormData.roomNumberController.text.trim();
     final landmarkQuery    = _customerFormData.landMarkController.text.trim();
     final whatsappNumberQuery    = _customerFormData.whatsappNumberController.text.trim();
+    final customerCategoryQuery    = _customerFormData.customerCategoryController.text.trim();
 print(whatsappNumberQuery+"aslsllslslsslslls");
     if (nameQuery.isEmpty &&
         emailQuery.isEmpty &&
@@ -273,6 +276,7 @@ print(whatsappNumberQuery+"aslsllslslsslslls");
         roomNumberQuery.isEmpty &&
         landmarkQuery.isEmpty &&
         whatsappNumberQuery.isEmpty &&
+        customerCategoryQuery.isEmpty &&
         routeQuery.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
@@ -298,6 +302,7 @@ print(whatsappNumberQuery+"aslsllslslsslslls");
     if (roomNumberQuery.isNotEmpty) searchCriteria.add(' Room Number: $roomNumberQuery');
     if (landmarkQuery.isNotEmpty) searchCriteria.add(' Landmark: $landmarkQuery');
     if (whatsappNumberQuery.isNotEmpty) searchCriteria.add(' whatsapp Number: $whatsappNumberQuery');
+    if (customerCategoryQuery.isNotEmpty) searchCriteria.add(' Customer Category: $customerCategoryQuery');
 
     try {
       provider.setSearchLoader();
@@ -316,6 +321,8 @@ print(whatsappNumberQuery+"aslsllslslsslslls");
             roomQuery: roomNumberQuery.isNotEmpty ? roomNumberQuery : null,
             landmarkQuery: landmarkQuery.isNotEmpty ? landmarkQuery : null,
             whatsappQuery: whatsappNumberQuery.isNotEmpty ? whatsappNumberQuery : null,
+            customerCategoryQuery: customerCategoryQuery.isNotEmpty ? customerCategoryQuery : null,
+
       );
 
       setState(() {
@@ -499,13 +506,21 @@ print(whatsappNumberQuery+"aslsllslslsslslls");
                             child: Column(
                               children: [
                                 _buildFormField(
-                                  controller: _customerFormData.phoneNumberController,
-                                  label: "Phone Number",
-                                  hint: "Enter phone number",
-                                  focusNode: _customerFormData.phoneNumberFocus,
-                                  nextFocus: _customerFormData.whatsappNumberFocus,
+                                  controller: _customerFormData.customerNameController,
+                                  label: "Customer Name",
+                                  hint: "Enter customer name",
+                                  focusNode: _customerFormData.customerNameFocus,
+                                  nextFocus: _customerFormData.routeFocus,
                                   isRequired: true,
-                                  keyboardType: TextInputType.phone,
+                                  width: formWidth,
+                                ),
+                                _buildFormField(
+                                  controller: _customerFormData.routeController,
+                                  label: "Route",
+                                  hint: "Select route",
+                                  focusNode: _customerFormData.routeFocus,
+                                  nextFocus: _customerFormData.buildingNameSecondFocus,
+                                  isRequired: true,
                                   width: formWidth,
                                 ),
                                 _buildFormField(
@@ -527,6 +542,97 @@ print(whatsappNumberQuery+"aslsllslslsslslls");
                                 //   keyboardType: TextInputType.number,
                                 //   width: formWidth,
                                 // ),
+                                Row(
+                                  children: [
+                                    Expanded(
+                                      child: _buildFormField(
+                                        controller: _customerFormData.locationNameController,
+                                        label: "Location Name",
+                                        hint: "Enter location",
+                                        focusNode: _customerFormData.locationNameFocus,
+                                        nextFocus: _customerFormData.customerPrizeFocus,
+                                        isRequired: true,
+                                        width: (formWidth - 10) / 2,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                // _buildFormField(
+                                //   controller: _customerFormData.customerCategoryController,
+                                //   label: "Customer Category",
+                                //   hint: "Select category",
+                                //   focusNode: _customerFormData.customerCategoryFocus,
+                                //   nextFocus: _customerFormData.streetNameFocus,
+                                //   isRequired: true,
+                                //   width: formWidth,
+                                // ),
+
+                                _buildFormField(
+                                  controller: _customerFormData.mainRoadController,
+                                  label: "Main Road",
+                                  hint: "Enter main road",
+                                  focusNode: _customerFormData.mainRoadFocus,
+                                  nextFocus: _customerFormData.salesManFocus,
+                                  isRequired: true,
+                                  width: formWidth,
+                                ),
+
+                                SizedBox(height: 10,),
+
+
+                              ],
+                            ),
+                          ),
+                          sizedBoxWT15,
+                          Expanded(
+                            child: Column(
+                              children: [
+                                _buildFormField(
+                                  controller: _customerFormData.phoneNumberController,
+                                  label: "Phone Number",
+                                  hint: "Enter phone number",
+                                  focusNode: _customerFormData.phoneNumberFocus,
+                                  nextFocus: _customerFormData.whatsappNumberFocus,
+                                  isRequired: true,
+                                  keyboardType: TextInputType.phone,
+                                  width: formWidth,
+                                ),
+                                _buildFormField(
+                                  controller: _customerFormData.whatsappNumberController,
+                                  label: "Whatsapp Number",
+                                  hint: "Enter whatsapp number",
+                                  focusNode: _customerFormData.whatsappNumberFocus,
+                                  nextFocus: _customerFormData.buildingNameFocus,
+                                  isRequired: true,
+                                  keyboardType: TextInputType.phone,
+                                  width: formWidth,
+                                ),
+                                // _buildFormField(
+                                //   controller: _customerFormData.serviceDayController,
+                                //   label: "Service Day",
+                                //   hint: "Select day",
+                                //   focusNode: _customerFormData.serviceDayFocus,
+                                //   nextFocus: _customerFormData.weeklyConsumptionFocus,
+                                //   isRequired: true,
+                                //   width: formWidth,
+                                // ),
+
+                                Row(
+                                  children: [
+                                    Expanded(
+                                      child: _buildFormField(
+                                        controller: _customerFormData.landMarkController,
+                                        label: "Land Mark",
+                                        hint: "Enter landmark",
+                                        focusNode: _customerFormData.landMarkFocus,
+                                        nextFocus: _customerFormData.locationNameFocus,
+                                        isRequired: true,
+                                        width: (formWidth - 10) / 2,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+
                                 _buildFormField(
                                   controller: _customerFormData.emailController,
                                   label: "Email",
@@ -538,20 +644,10 @@ print(whatsappNumberQuery+"aslsllslslsslslls");
                                   // width: (formWidth - 10) / 2,
                                   width: formWidth,
                                 ),
-                                // _buildFormField(
-                                //   controller: _customerFormData.customerCategoryController,
-                                //   label: "Customer Category",
-                                //   hint: "Select category",
-                                //   focusNode: _customerFormData.customerCategoryFocus,
-                                //   nextFocus: _customerFormData.streetNameFocus,
-                                //   isRequired: true,
-                                //   width: formWidth,
-                                // ),
                                 Column(
                                   children: [
                                     const Padding(
-                                      padding: EdgeInsets.only(
-                                          left: 4, bottom: 4),
+                                      padding: EdgeInsets.only(left: 4, bottom: 4),
                                       child: Row(
                                         children: [
                                           Text(
@@ -562,73 +658,95 @@ print(whatsappNumberQuery+"aslsllslslsslslls");
                                               color: Color(0xFF545454),
                                             ),
                                           ),
-
-                                          Text(
-                                            ' *',
-                                            style: TextStyle(
-                                              fontSize: 12,
-                                              color: Colors.red,
-                                              fontWeight: FontWeight.bold,
-                                            ),
-                                          ),
                                         ],
                                       ),
                                     ),
-                                    Consumer<CustomerCareWebMainProvider>(builder:
-                                        (context, databaseProvider, child) {
-                                      return
-                                        Container(
-                                          decoration: BoxDecoration(
-                                          color: const Color(0xFFFF4F4F4),
-                                          borderRadius: BorderRadius.circular(12),
-                                          boxShadow: [
-                                          BoxShadow(
-                                          color: Colors.black.withOpacity(0.1),
-                                          offset: const Offset(0, 4),
-                                          blurRadius: 8,
-                                          spreadRadius: -1,
-                                          ),
+                                    Consumer<CustomerCareWebMainProvider>(
+                                      builder: (context, databaseProvider, child) {
+                                        print('Rebuilding dropdown with selected: ${databaseProvider.selectedCustomerType}');
+                                        print('Customer type names: ${databaseProvider.customerTypeNames}');
+                                        return Row(
+                                          children: [
+                                            Expanded(
+                                              flex: 4,
+                                              child: Container(
+                                                decoration: BoxDecoration(
+                                                  color: const Color(0xFFFF4F4F4),
+                                                  borderRadius: BorderRadius.circular(12),
+                                                  boxShadow: [
+                                                    BoxShadow(
+                                                      color: Colors.black.withOpacity(0.1),
+                                                      offset: const Offset(0, 4),
+                                                      blurRadius: 8,
+                                                      spreadRadius: -1,
+                                                    ),
+                                                  ],
+                                                ),
+                                                child: CustomDropdownForAddCustomer(
+                                                  backgroundColor: const Color(0xFFFF4F4F4),
+                                                  showShadow: false,
+                                                  width: double.infinity,
+                                                  borderColor: Colors.white, // Assuming whiteFFFF is Colors.white
+                                                  borderRadius: 12,
+                                                  title: 'Customer Type',
+                                                  showTitle: false,
+                                                  hintText: 'Customer Type',
+                                                  hintTextWeight: FontWeight.w400,
+                                                  hintTextSize: 13,
+                                                  hintTextColor: Colors.grey[400],
+                                                  titleStyle: const TextStyle(
+                                                    fontSize: 13,
+                                                    fontWeight: FontWeight.w400,
+                                                    fontFamily: 'Google Poppins',
+                                                  ),
+                                                  focusNode: _customerFormData.customerTypeFocusNode,
+                                                  nextFocusNode: _customerFormData.customerNameFocus,
+                                                  options: databaseProvider.customerTypeNames.isEmpty
+                                                      ? ['No options available']
+                                                      : databaseProvider.customerTypeNames,
+                                                  value: databaseProvider.selectedCustomerType.isEmpty
+                                                      ? null
+                                                      : databaseProvider.selectedCustomerType,
+                                                  onSelected: (String? selected) {
+                                                    databaseProvider.updateCustomerType(selected);
+                                                    _customerFormData.customerCategoryController.text = selected ?? '';
+                                                  },
+                                                ),
+                                              ),
+                                            ),
+                                            Expanded(
+                                              flex: 1,
+                                              child: Container(
+                                                height: 48,
+                                                width: 48,
+                                                decoration: BoxDecoration(
+                                                  color: Colors.white,
+                                                  shape: BoxShape.circle,
+                                                  boxShadow: [
+                                                    BoxShadow(
+                                                      color: Colors.black.withOpacity(0.15),
+                                                      offset: const Offset(0, 3),
+                                                      blurRadius: 6,
+                                                    ),
+                                                  ],
+                                                ),
+                                                child: IconButton(
+                                                  icon: const Icon(
+                                                    Icons.close,
+                                                    color: Colors.black,
+                                                    size: 20,
+                                                  ),
+                                                  onPressed: () {
+                                                    databaseProvider.updateCustomerType(null);
+                                                  },
+                                                ),
+                                              ),
+                                            ),
                                           ],
-                                          ),
-                                          child:
-                                        CustomDropdownForAddCustomer(
-                                        showShadow: false,
-                                        width: double.infinity,
-                                        borderColor: whiteFFFF, borderRadius: 12,
-                                        title: 'Customer Type',
-                                        showTitle: false,
-                                        hintText: 'Customer Type',
-                                        hintTextWeight: FontWeight.w400,
-                                        hintTextSize: 13,
-                                        hintTextColor: Colors.grey[400],
-                                        titleStyle: const TextStyle(
-                                            fontSize: 13,
-                                            fontWeight: FontWeight.w400,
-                                            fontFamily: 'Google Poppins'
-                                        ),
-                                        focusNode: _customerFormData.customerTypeFocusNode,
-                                        nextFocusNode:
-                                        _customerFormData.customerNameFocus,
-                                        options: databaseProvider.customerTypeNames, // Changed this line
-                                        onSelected: (String? selected) {
-                                          if (selected != null) {
-                                            databaseProvider
-                                                .updateCustomerType(selected);
-                                          }
-                                        },
-                                      ));
-                                    }),
+                                        );
+                                      },
+                                    ),
                                   ],
-                                ),
-
-                                _buildFormField(
-                                  controller: _customerFormData.mainRoadController,
-                                  label: "Main Road",
-                                  hint: "Enter main road",
-                                  focusNode: _customerFormData.mainRoadFocus,
-                                  nextFocus: _customerFormData.salesManFocus,
-                                  isRequired: true,
-                                  width: formWidth,
                                 ),
                               ],
                             ),
@@ -637,16 +755,34 @@ print(whatsappNumberQuery+"aslsllslslsslslls");
                           Expanded(
                             child: Column(
                               children: [
-                                _buildFormField(
-                                  controller: _customerFormData.whatsappNumberController,
-                                  label: "Whatsapp Number",
-                                  hint: "Enter whatsapp number",
-                                  focusNode: _customerFormData.whatsappNumberFocus,
-                                  nextFocus: _customerFormData.buildingNameFocus,
-                                  isRequired: true,
-                                  keyboardType: TextInputType.phone,
-                                  width: formWidth,
-                                ),
+                                // Row(
+                                //   children: [
+                                //     Expanded(
+                                //       child:
+                                      _buildFormField(
+                                        controller: _customerFormData.emiratesController,
+                                        label: "Region",
+                                        hint: "Select Region",
+                                        focusNode: _customerFormData.emiratesFocus,
+                                        nextFocus: _customerFormData.routeFocus,
+                                        isRequired: true,
+                                        width: formWidth,
+                                      ),
+                                    // ),
+                                //     const SizedBox(width: 10),
+                                //     Expanded(
+                                //       child: _buildFormField(
+                                //         controller: _customerFormData.routeController,
+                                //         label: "Route",
+                                //         hint: "Select route",
+                                //         focusNode: _customerFormData.routeFocus,
+                                //         nextFocus: _customerFormData.buildingNameSecondFocus,
+                                //         isRequired: true,
+                                //         width: (formWidth - 10) / 2,
+                                //       ),
+                                //     ),
+                                //   ],
+                                // ),
                                 Row(
                                   children: [
                                     Expanded(
@@ -676,17 +812,7 @@ print(whatsappNumberQuery+"aslsllslslsslslls");
                                     ),
                                   ],
                                 ),
-                                // _buildFormField(
-                                //   controller: _customerFormData.serviceDayController,
-                                //   label: "Service Day",
-                                //   hint: "Select day",
-                                //   focusNode: _customerFormData.serviceDayFocus,
-                                //   nextFocus: _customerFormData.weeklyConsumptionFocus,
-                                //   isRequired: true,
-                                //   width: formWidth,
-                                // ),
-
-                                buildDeliveryDayDropdown(_customerFormData.serviceDayController),
+                                buildDeliveryDayDropdown(context,_customerFormData.serviceDayController),
 
                                 _buildFormField(
                                   controller: _customerFormData.customerIdController,
@@ -706,103 +832,31 @@ print(whatsappNumberQuery+"aslsllslslsslslls");
                                   isRequired: true,
                                   width: formWidth,
                                 ),
-                              ],
-                            ),
-                          ),
-                          sizedBoxWT15,
-                          Expanded(
-                            child: Column(
-                              children: [
-                                Row(
-                                  children: [
-                                    Expanded(
-                                      child: _buildFormField(
-                                        controller: _customerFormData.emiratesController,
-                                        label: "Region",
-                                        hint: "Select Region",
-                                        focusNode: _customerFormData.emiratesFocus,
-                                        nextFocus: _customerFormData.routeFocus,
-                                        isRequired: true,
-                                        width: (formWidth - 10) / 2,
-                                      ),
-                                    ),
-                                    const SizedBox(width: 10),
-                                    Expanded(
-                                      child: _buildFormField(
-                                        controller: _customerFormData.routeController,
-                                        label: "Route",
-                                        hint: "Select route",
-                                        focusNode: _customerFormData.routeFocus,
-                                        nextFocus: _customerFormData.buildingNameSecondFocus,
-                                        isRequired: true,
-                                        width: (formWidth - 10) / 2,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                                Row(
-                                  children: [
-                                    Expanded(
-                                      child: _buildFormField(
-                                        controller: _customerFormData.landMarkController,
-                                        label: "Land Mark",
-                                        hint: "Enter landmark",
-                                        focusNode: _customerFormData.landMarkFocus,
-                                        nextFocus: _customerFormData.locationNameFocus,
-                                        isRequired: true,
-                                        width: (formWidth - 10) / 2,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                                Row(
-                                  children: [
-                                    Expanded(
-                                      child: _buildFormField(
-                                        controller: _customerFormData.locationNameController,
-                                        label: "Location Name",
-                                        hint: "Enter location",
-                                        focusNode: _customerFormData.locationNameFocus,
-                                        nextFocus: _customerFormData.customerPrizeFocus,
-                                        isRequired: true,
-                                        width: (formWidth - 10) / 2,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                                _buildFormField(
-                                  controller: _customerFormData.nextServiceDateController,
-                                  label: "Next Service Date",
-                                  hint: "Select date",
-                                  focusNode: _customerFormData.nextServiceDateFocus,
-                                  nextFocus: _customerFormData.customerNameFocus,
-                                  isRequired: true,
-                                  readOnly: true,
-                                  onTap: () {
-                                    showDatePicker(
-                                      context: context,
-                                      initialDate: DateTime.now(),
-                                      firstDate: DateTime.now(),
-                                      lastDate: DateTime.now().add(const Duration(days: 365)),
-                                    ).then((selectedDate) {
-                                      if (selectedDate != null) {
-                                        _customerFormData.nextServiceDateController.text =
-                                        "${selectedDate.day}/${selectedDate.month}/${selectedDate.year}";
-                                      }
-                                    });
-                                  },
-                                  suffix: const Icon(Icons.calendar_today, size: 18),
-                                  width: formWidth,
-                                ),
-                                _buildFormField(
-                                  controller: _customerFormData.customerNameController,
-                                  label: "Customer Name",
-                                  hint: "Enter customer name",
-                                  focusNode: _customerFormData.customerNameFocus,
-                                  nextFocus: _customerFormData.emailFocus,
-                                  isRequired: true,
-                                  width: formWidth,
-                                ),
+                                // _buildFormField(
+                                //   controller: _customerFormData.nextServiceDateController,
+                                //   label: "Next Service Date",
+                                //   hint: "Select date",
+                                //   focusNode: _customerFormData.nextServiceDateFocus,
+                                //   nextFocus: _customerFormData.customerNameFocus,
+                                //   isRequired: true,
+                                //   readOnly: true,
+                                //   onTap: () {
+                                //     showDatePicker(
+                                //       context: context,
+                                //       initialDate: DateTime.now(),
+                                //       firstDate: DateTime.now(),
+                                //       lastDate: DateTime.now().add(const Duration(days: 365)),
+                                //     ).then((selectedDate) {
+                                //       if (selectedDate != null) {
+                                //         _customerFormData.nextServiceDateController.text =
+                                //         "${selectedDate.day}/${selectedDate.month}/${selectedDate.year}";
+                                //       }
+                                //     });
+                                //   },
+                                //   suffix: const Icon(Icons.calendar_today, size: 18),
+                                //   width: formWidth,
+                                // ),
+
                                 // Row(
                                 //   children: [
                                 //     Expanded(
@@ -888,6 +942,9 @@ print(whatsappNumberQuery+"aslsllslslsslslls");
                                 onTap: () {
                                   _customerFormData.clearAll();
                                   careProvider . clearSearchResults();
+                                  clearProValues(context);
+                                  careProvider.setDeliveryDayName(null, -1); // Reset to null to show hint
+                                  ();
                                   _customerMessageController.clear();
                                 },
                                 child: Container(
@@ -1284,9 +1341,22 @@ class CustomerFormData {
     joinedDateController.clear();
     previousSupplierController.clear();
     previousWeeklyConsumptionController.clear();
+    serviceDayController.clear();
   }
 }
-Widget buildDeliveryDayDropdown(TextEditingController serviceDayController) {
+
+
+  void clearProValues(  BuildContext context) {
+
+  final provider = Provider.of<CustomerCareWebMainProvider>(context, listen: false);
+
+  provider.customerDeliveryDayNameController.clear();
+  provider.updateCustomerType(null);
+
+
+  provider.notifyListeners();
+  }
+Widget buildDeliveryDayDropdown(BuildContext context,TextEditingController serviceDayController) {
   List<String> defaultDays = [
     'Monday',
     'Tuesday',
@@ -1316,66 +1386,104 @@ Widget buildDeliveryDayDropdown(TextEditingController serviceDayController) {
             ],
           ),
         ),
-        Container(
-          decoration: BoxDecoration(
-            color: const Color(0xFFFF4F4F4),
-            borderRadius: BorderRadius.circular(12),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withOpacity(0.04),
-                blurRadius: 4,
-                offset: const Offset(0, 2),
-              ),
-            ],
-          ),
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: Consumer<CustomerCareWebMainProvider>(
-            builder: (context, provider, child) {
-              // Ensure selectedDay is valid; if not, reset to null
-              if (provider.selectedDeliveryDay != null &&
-                  !defaultDays.contains(provider.selectedDeliveryDay)) {
-                provider.setDeliveryDayName(null, -1); // Reset to null to show hint
-              }
-
-              return DropdownButtonHideUnderline(
-                child: DropdownButton<String>(
-                  value: provider.selectedDeliveryDay,
-                  isExpanded: true,
-                  hint: Text(
-                    'Select Delivery Day',
-                    style: GoogleFonts.poppins(
-                      fontSize: 13,
-                      color: Colors.grey[400],
+        Row(
+          children: [
+            Expanded(
+              flex: 5,
+              child: Container(
+                decoration: BoxDecoration(
+                  color: const Color(0xFFFF4F4F4),
+                  borderRadius: BorderRadius.circular(12),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.04),
+                      blurRadius: 4,
+                      offset: const Offset(0, 2),
                     ),
-                  ),
-                  icon: const Icon(Icons.keyboard_arrow_down),
-                  style: GoogleFonts.poppins(
-                    fontSize: 14,
-                    color: const Color(0xFF545454),
-                  ),
-                  items: defaultDays.map((String day) {
-                    return DropdownMenuItem<String>(
-                      value: day,
-                      child: Text(
-                        day,
+                  ],
+                ),
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: Consumer<CustomerCareWebMainProvider>(
+                  builder: (context, provider, child) {
+                    // Ensure selectedDay is valid; if not, reset to null
+                    if (provider.selectedDeliveryDay != null &&
+                        !defaultDays.contains(provider.selectedDeliveryDay)) {
+                      provider.setDeliveryDayName(null, -1); // Reset to null to show hint
+                    }
+
+                    return DropdownButtonHideUnderline(
+                      child: DropdownButton<String>(
+                        value: provider.selectedDeliveryDay,
+                        isExpanded: true,
+                        hint: Text(
+                          'Select Delivery Day',
+                          style: GoogleFonts.poppins(
+                            fontSize: 13,
+                            color: Colors.grey[400],
+                          ),
+                        ),
+                        icon: const Icon(Icons.keyboard_arrow_down),
                         style: GoogleFonts.poppins(
                           fontSize: 14,
-                          fontWeight: FontWeight.w400,
+                          color: const Color(0xFF545454),
                         ),
+                        items: defaultDays.map((String day) {
+                          return DropdownMenuItem<String>(
+                            value: day,
+                            child: Text(
+                              day,
+                              style: GoogleFonts.poppins(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w400,
+                              ),
+                            ),
+                          );
+                        }).toList(),
+                        onChanged: (String? newValue) {
+                          if (newValue != null) {
+                            int index = defaultDays.indexOf(newValue);
+                            provider.setDeliveryDayName(newValue, index);
+                            serviceDayController.text = newValue; // Update the controller
+                          }
+                        },
                       ),
                     );
-                  }).toList(),
-                  onChanged: (String? newValue) {
-                    if (newValue != null) {
-                      int index = defaultDays.indexOf(newValue);
-                      provider.setDeliveryDayName(newValue, index);
-                      serviceDayController.text = newValue; // Update the controller
-                    }
                   },
                 ),
-              );
-            },
-          ),
+              ),
+            ),
+            Expanded(
+              flex: 1,
+              child: Container(
+                height: 48,
+                width: 48,
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  shape: BoxShape.circle,
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.15),
+                      offset: const Offset(0, 3),
+                      blurRadius: 6,
+                    ),
+                  ],
+                ),
+                child: IconButton(
+                  icon: const Icon(
+                    Icons.close,
+                    color: Colors.black,
+                    size: 20,
+                  ),
+                  onPressed: () {
+                    // Access the provider and clear the selected day
+                    final provider = Provider.of<CustomerCareWebMainProvider>(context, listen: false);
+                    provider.setDeliveryDayName(null, -1); // Reset to null to show hint
+                    serviceDayController.clear(); // Clear the controller text
+                  },
+                ),
+              ),
+            ),
+          ],
         ),
       ],
     ),
