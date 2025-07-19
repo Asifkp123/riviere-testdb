@@ -181,7 +181,7 @@ class BuildingTile extends StatelessWidget {
                                         );
                                       },
                                     ),
-                                    const SizedBox(width: 8),
+                                    const SizedBox(width: 5),
                                     Container(
                                       height: 31,
                                       width: 31,

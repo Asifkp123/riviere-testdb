@@ -19,7 +19,33 @@ class NewEnqueryCustomerDetailScreen extends StatelessWidget {
    NewEnqueryCustomerDetailScreen({
     super.key,required this.enquiry,required this.addedRegion
   });
+  String calculateNextServiceDate() {
+    try {
+      DateTime now = DateTime.now();
+      String serviceDayLower = enquiry.serviceDay.toLowerCase();
+      Map<String, int> dayMap = {
+        'monday': 1,
+        'tuesday': 2,
+        'wednesday': 3,
+        'thursday': 4,
+        'friday': 5,
+        'saturday': 6,
+        'sunday': 7,
+      };
 
+      int? targetWeekday = dayMap[serviceDayLower];
+      if (targetWeekday == null) {
+        return "Invalid service day";
+      }
+      int currentWeekday = now.weekday;
+      int daysUntilTarget = (targetWeekday - currentWeekday) % 7;
+      if (daysUntilTarget == 0) daysUntilTarget = 7;
+      DateTime nextServiceDate = now.add(Duration(days: daysUntilTarget));
+      return "${nextServiceDate.day.toString().padLeft(2, '0')}/${nextServiceDate.month.toString().padLeft(2, '0')}/${nextServiceDate.year}";
+    } catch (e) {
+      return "Date calculation error";
+    }
+  }
   @override
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
@@ -129,20 +155,20 @@ class NewEnqueryCustomerDetailScreen extends StatelessWidget {
                         ],
                       ),
 
-                      sizedBoxHT10,
+
                       Row(
                         children: [
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text_Widget(
-                                  text: "Five Gallon Bottle Prize",
-                                  color: grey9B9B,
-                                  fontSize: font12),
-                              sizedBoxHT5,
-                              Text_Widget(text: "6.5 AED", fontSize: font14),
-                            ],
-                          ),
+                          // Column(
+                          //   crossAxisAlignment: CrossAxisAlignment.start,
+                          //   children: [
+                          //     Text_Widget(
+                          //         text: "Five Gallon Bottle Prize",
+                          //         color: grey9B9B,
+                          //         fontSize: font12),
+                          //     sizedBoxHT5,
+                          //     Text_Widget(text: "6.5 AED", fontSize: font14),
+                          //   ],
+                          // ),
                           Expanded(
                             child: Consumer<RouteProvider>(
                               builder: (context1,value1,child) {
@@ -280,12 +306,12 @@ class NewEnqueryCustomerDetailScreen extends StatelessWidget {
                                       children: [
                                         sizedBoxHT10,
                                         Text_Widget(
-                                            text: "Bottle Price",
+                                            text: "Customer Price",
                                             color: grey9B9B,
                                             fontSize: font12),
                                         sizedBoxHT5,
                                         Text_Widget(
-                                            text: "6.5 AED", fontSize: font14),
+                                            text: enquiry.customerPrice.toString(), fontSize: font14),
                                       ],
                                     ),
                                   ),
@@ -344,7 +370,7 @@ class NewEnqueryCustomerDetailScreen extends StatelessWidget {
                                             fontSize: font12),
                                         sizedBoxHT5,
                                         Text_Widget(
-                                            text: "12/12/2024", fontSize: font14),
+                                            text:calculateNextServiceDate(), fontSize: font14),
                                       ],
                                     ),
                                   ),

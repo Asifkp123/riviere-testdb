@@ -3443,10 +3443,9 @@ String excessToDate="";
         }
       }
 
-      // Step 6: Update final lists
       productReportPetBottlesForSm.addAll(petBottlesMap.values.where((item) => item.count > 0));
       productReportAccessoriesForSm.addAll(accessoriesMap.values.where((item) => item.count > 0));
-      //
+
       // print("Final Results:");
       // print("Five Gallon Bottles: $fiveGallonBottleCountForSm bottles");
       // print("Five Gallon Total Value: ${fiveGallonBottleCountForSm * fiveGallonPrice}");
@@ -5328,6 +5327,7 @@ List<StaffDetailsClass> filteredExecutivesForRoute = [];
           .where('STATUS', isEqualTo: status)
           .where("REQUEST_DATE", isGreaterThanOrEqualTo: startDate)
           .where("REQUEST_DATE", isLessThanOrEqualTo: endDate)
+          .orderBy("REQUEST_DATE", descending: true)
           .get();
 
       for (var focDoc in focSnapshot.docs) {
@@ -5430,7 +5430,8 @@ List<StaffDetailsClass> filteredExecutivesForRoute = [];
   //   }
   // }
 
-  Future<void> fetchFOCStatusRouteWiseData(String addedRegion, String status, DateTime startDate, DateTime endDate, String routeNumber) async {
+  Future<void> fetchFOCStatusRouteWiseData(String addedRegion, String status,
+      DateTime startDate, DateTime endDate, String routeNumber) async {
     print('Fetching FOC data with: region=$addedRegion, status=$status, route=$routeNumber, startDate=$startDate, endDate=$endDate');
     _isLoading = true;
     notifyListeners();
@@ -5510,21 +5511,36 @@ List<StaffDetailsClass> filteredExecutivesForRoute = [];
       notifyListeners();
     }
   }
-  void removeApprovedItem(String itemId) {
+
+
+  Future<void> removeApprovedItem(String itemId) async {
     combinedList.removeWhere((item) => item.id == itemId);
     originalList.removeWhere((item) => item.id == itemId);
     countFOC = getFOCCount().toString();
     notifyListeners();
   }
 
-  Future<void> changeStatusOfFocRequest(String id,String addedbyId,String addedByName,String addedByPhone,BuildContext context,String addedregion) async {
+
+
+  Future<void> changeStatusOfFocRequest(
+      String id,
+      String addedbyId,
+      String addedByName,
+      String addedByPhone,
+      BuildContext context,
+      String addedregion,
+      int incrementValue,
+      int currentRequiredBottles
+      ) async {
     print("fvmfvkmfkvmfv");
+    int finalBottleCount = currentRequiredBottles + incrementValue;
     db.collection("FOC_REQUESTS").doc(id).update({
       'STATUS':'APPROVED',
       'ADDED_BY_ID':addedbyId,
       'ADDED_BY_NAME':addedByName,
       'ADDED_BY_PHONE':addedByPhone,
       'APPROVED_TIME':DateTime.now(),
+      'NUMBER_OF_BOTTLES': finalBottleCount,
     },);
 
   }
@@ -7842,17 +7858,18 @@ List<StaffDetailsClass> filteredExecutivesForRoute = [];
     notifyListeners();
   }
 
-  fetchDailyClosingStatus(String routeId) async {
+  fetchDailyClosingStatus(String routeId,String regionId,) async {
     dailyClosingStatus = "No Status";
     DateTime now = DateTime.now();
     DateTime firstDate = DateTime(now.year, now.month, now.day);
     DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
 
     try {
-      final query = await db.collection("DAILY_CLOSING")
-          .where("ADDED_ROUTE_ID", isEqualTo: routeId)
-          .where("ADDED_DATE", isGreaterThanOrEqualTo: firstDate)
-          .where("ADDED_DATE", isLessThanOrEqualTo: endDate)
+      final query=await db.collection("DAILY_CLOSING")
+          .where("APPROVED_BY_REGION_ID",isEqualTo: regionId)
+          .where("APPROVED_ROUTE_NUMBER",isEqualTo: routeNumber)
+          .where("ADDED_BY_DATE",isGreaterThanOrEqualTo: firstDate)
+          .where("ADDED_BY_DATE",isLessThanOrEqualTo: endDate)
           .get();
 
       if (query.docs.isNotEmpty) {
@@ -7905,7 +7922,7 @@ List<StaffDetailsClass> filteredExecutivesForRoute = [];
 
       // SharedPreferences prefs = await SharedPreferences.getInstance();
       // String? routeId = prefs.getStringList('routeId');
-      print("Route Id.....: $routeId");
+      print("Route Number.....: $routeId");
       // Await the document snapshot properly
       DocumentSnapshot stockSnapshot = await db.collection("STOCKS").doc(routeId).get();
       if (!stockSnapshot.exists) {

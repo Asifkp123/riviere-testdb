@@ -1150,8 +1150,10 @@ class ExecutiveListManager extends StatelessWidget {
                                 value3.fetchDamageDataExe( item.transferToExecutiveId ?? "");
                                 value3.setSelectedExecutiveName(item);
                                 final String executiveName = item.executiveName ?? "";
-                                await value3.fetchExecutiveStocks(item.executiveName??'');
+                                final String executiveId = item.transferToExecutiveId ?? "";
+                                await value3.fetchExecutiveStocks(executiveId);
                                 print("Selected Executive Name: $executiveName");
+                                print("Selected Executive Id: $executiveId");
                                 if (status == "Closed") {
                                   provider.fetchDailyFinalClosingCountsExecutive(executive: item.transferToExecutiveId ?? "",routeNumber: '');
                                   provider.fetchDailyFinalProductsDetailsExecutive(executive: item.transferToExecutiveId ?? "",);

@@ -38,7 +38,7 @@ import '../modalClass/Ticket.dart';
 import '../modalClass/activityModel.dart';
 import '../modalClass/customerSearch.dart';
 import '../modalClass/jobRoles.dart';
-import '../views/widgets/customerFormData.dart';
+import '../views/AdvancedSearch.dart';
 import 'activityLogsProvider.dart';
 import 'customer.dart';
 import 'mapProvider.dart';
@@ -60,7 +60,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     // fetchData();
     // getCustomerStatusCounts();
     getAllProducts("");
-
+    getGreetingMessage();
     fetchAllProducts();
     fetchRegions();
     getOffersForCC();
@@ -3648,8 +3648,8 @@ print("loadMoreCount");
           requests: [searchParams1],
         ),
       );
-      print(response.results);
-      print("response.results");
+      // print(response.results);
+      // print("response.results");
 // This gives you a `List<Map<String, dynamic>>`
       final hits = response.results.first['hits'] as List;
       print(hits);
@@ -4564,6 +4564,12 @@ print("loadMoreCount");
             .whereType<Map<String, dynamic>>()
             .toList();
       }
+      else{
+        loadMoreCount=10;
+
+        callNext(const AdvancedSearch(), context);
+      }
+
 
       if (customerDataForNewStructireHome.isNotEmpty) {
         List<String> customerIds = customerDataForNewStructireHome

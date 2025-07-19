@@ -4400,9 +4400,6 @@ class DriverProvider with ChangeNotifier {
   Future<DriverStock?> getDriverStockHome(String routeId) async {
     try {
 
-      // SharedPreferences prefs = await SharedPreferences.getInstance();
-      // String? routeId = prefs.getStringList('routeId');
-      print("Route Number.....: $routeId");
       // Await the document snapshot properly
       DocumentSnapshot stockSnapshot = await db.collection("STOCKS").doc(routeId).get();
       if (!stockSnapshot.exists) {
@@ -6162,6 +6159,7 @@ class DriverProvider with ChangeNotifier {
 
   Future<void> getDamageDataHome() async {
     try {
+      _totalDamagedCountHome = 0;
       int totalFilledDamage = 0;
       int totalEmptyDamage = 0;
 
