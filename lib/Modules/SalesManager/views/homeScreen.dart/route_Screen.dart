@@ -18,7 +18,8 @@ class SalesManagerRouteScreen extends StatelessWidget {
   String addedByName;
   String addedByPhone;
   String addedRegion;
-   SalesManagerRouteScreen({super.key,required this.addedById,required this.addedByName,required this.addedByPhone,required this.addedRegion});
+  String addedRegionId;
+   SalesManagerRouteScreen({super.key,required this.addedById,required this.addedByName,required this.addedByPhone,required this.addedRegion,required this.addedRegionId});
 
   @override
   Widget build(BuildContext context) {
@@ -237,7 +238,7 @@ class SalesManagerRouteScreen extends StatelessWidget {
                        smPro.salesMenForRouteSelect(progressBarItem.routeNumber);
                        smPro.driverForRouteSelect(progressBarItem.routeNumber);
                        // smPro.getBuildingSettings(progressBarItem.routeNumber);
-                       smPro.fetchTodayDeliveriesCount(progressBarItem.routeNumber, firstDate, endDate);
+                       smPro.fetchTodayDeliveriesCount(addedRegionId,progressBarItem.routeNumber, firstDate, endDate);
                        smPro.getSalesmen(progressBarItem.routeNumber);
                        provider.fetchServiceAgreementsForSalesMan(DateTime.now(), progressBarItem.routeNumber);
                        // smPro.getSalesmen(progressBarItem.routeI);

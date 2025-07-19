@@ -13,7 +13,7 @@ import '../../../controllers/salesmanager_Home_Screen_Controller.dart';
 import 'route_details_screen.dart';
 
 Widget normalViewScreen(BuildContext context, String addedById,
-    String addedByName, String addedByPhone, String addedRegion) {
+    String addedByName, String addedByPhone, String addedRegion,String addedRegionId) {
   final managerProvider = Provider.of<SalesManagerMainProvider>(context);
   return Padding(
     padding: const EdgeInsets.symmetric(horizontal: 3),
@@ -25,7 +25,7 @@ Widget normalViewScreen(BuildContext context, String addedById,
         String routeNumber = managerProvider.filteredRoutesForListing[index]['ROUTE_NO'] ??"";
             managerProvider.filteredRoutesForListing[index]['ROUTE_NUMBER'] ??
             managerProvider.filteredRoutesForListing[index]['ROUTE_NO_NUMBER'] ?? "";
-        return _buildRouteCard(routeNumber, context, addedById, addedByName, addedByPhone, addedRegion,'');
+        return _buildRouteCard(routeNumber, context, addedById, addedByName, addedByPhone, addedRegion,addedRegionId);
       },
     ),
   );
@@ -67,7 +67,7 @@ Widget _buildRouteCard(String routeNumber, BuildContext context, String addedByI
           managerProvider.driverForRouteSelect(routeNumber),
           managerProvider.getSalesmen(routeNumber),
           managerProviderServive.fetchServiceAgreementsForSalesMan(DateTime.now(), routeNumber),
-          managerProvider.fetchTodayDeliveriesCount(routeNumber, firstDate, endDate),
+          managerProvider.fetchTodayDeliveriesCount(regionId,routeNumber, firstDate, endDate),
         ]);
 
       } catch (e, stackTrace) {
