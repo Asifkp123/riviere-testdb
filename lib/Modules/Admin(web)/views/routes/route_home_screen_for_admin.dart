@@ -470,27 +470,21 @@ Widget abuDhabiContent(BuildContext context) {
 
 
 
-             try {
-               await Future.wait<void>([
-
-                 provider.fetchServiceAgreementsForSalesManager(routeData.regionName, routeData.routeNo,firstDate,endDate),
-               ]);
-               // print("Starting fetchTodayDeliveriesCount...");
-
-               await provider.fetchTodayDeliveriesCount(routeData.routeNo, firstDate, endDate);
-               await adminProvider. getbuildingsnames(routeData.routeNo,routeData.regionID);
 
 
-
-
-             } catch (e, stackTrace) {
-               print('Error in parallel fetching: $e');
-               print(stackTrace);
-             } finally {
-
-             }
-
+               //   provider.fetchServiceAgreementsForSalesManager(routeData.regionName, routeData.routeNo,firstDate,endDate);
+               //
+               // // print("Starting fetchTodayDeliveriesCount...");
+               //
+               //  provider.fetchTodayDeliveriesCount(routeData.routeNo, firstDate, endDate);
+               //  adminProvider. getbuildingsnames(routeData.routeNo,routeData.regionID);
               provider.showRouteScreen(routeData);
+
+
+
+
+
+
 
           },
             child: Padding(

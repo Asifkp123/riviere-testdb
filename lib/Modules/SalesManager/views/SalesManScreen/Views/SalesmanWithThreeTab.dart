@@ -42,6 +42,7 @@ class SalesmanDetailsWithThreeTab extends StatefulWidget {
   String addedByName;
   String addedByPhone;
   String addedRegion;
+  String staffRegionId;
   final String staffName;
   final String staffEMPID;
   final String staffPhoneNumber;
@@ -68,6 +69,7 @@ class SalesmanDetailsWithThreeTab extends StatefulWidget {
      required this.staffLatitude,
      required this.staffLongitude,
      required this.addedRegion,
+     required this.staffRegionId,
      this.routeId
    });
 
@@ -346,20 +348,20 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
                                                           .spaceBetween,
                                                   children: [
                                                     sizedBoxWT5,
-                                                    InkWell(
-                                                      onTap: () {
-                                                        print('map Button clicked');
-                                                        final double latitude = double.tryParse(widget.staffLatitude.toString()) ?? 0.0;
-                                                        final double longitude = double.tryParse(widget.staffLongitude.toString()) ?? 0.0;
-
-                                                        launchMaps(latitude, longitude);
-
-                                                      },
-                                                      child: Image.asset(
-                                                        'assets/mapButton.png',
-                                                        scale: 2.9,
-                                                      ),
-                                                    ),
+                                                    // InkWell(
+                                                    //   onTap: () {
+                                                    //     print('map Button clicked');
+                                                    //     final double latitude = double.tryParse(widget.staffLatitude.toString()) ?? 0.0;
+                                                    //     final double longitude = double.tryParse(widget.staffLongitude.toString()) ?? 0.0;
+                                                    //
+                                                    //     launchMaps(latitude, longitude);
+                                                    //
+                                                    //   },
+                                                    //   child: Image.asset(
+                                                    //     'assets/mapButton.png',
+                                                    //     scale: 2.9,
+                                                    //   ),
+                                                    // ),
                                                     //sizedBoxWT5,
                                                     InkWell(
                                                       onTap: () {
@@ -835,14 +837,14 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
                           builder: (context11,value11,child) {
                             return InkWell(
                               onTap: () async{
-                                value11.fetchSalesMenStatus(widget.routeId??'');
+                                // value11.fetchSalesMenStatus(widget.routeId??'');
                                 value11.getDamageDataHome(widget.routeId??'');
-                                value11.fetchDailyClosingStatus(widget.routeId??'');
+                                value11.fetchDailyClosingStatus(widget.routeId??'',widget.staffRegionId);
                                 callNext(VehicleStatusForSalesMen(
-                                  addedByName: '',addedById: "staffId",
-                                  addedByPhone: '',
+                                  addedByName:widget.addedByName,addedById:widget.addedById,
+                                  addedByPhone: widget.addedByPhone,
                                   userRoute:widget.staffRoutes,
-                                  regionId: "staffRegionId",
+                                  regionId: widget.staffRegionId,routeId:widget.routeId??'' ,
                                 ),
                                     context);
                               },
@@ -852,7 +854,7 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
                                   "assets/icons/vehicleStatus_icon.png",
                                   scale: 2,
                                 ),
-                                label: "Vehicle\Status",
+                                label: "Vehicle\n Status",
                               ),
 
                             );

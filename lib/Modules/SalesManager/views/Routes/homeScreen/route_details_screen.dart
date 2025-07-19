@@ -75,8 +75,8 @@ class RouteDetailsScreen extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: whiteF4F4,
-      appBar: const Appbar_Widget(
-        title: 'Route',
+      appBar:  Appbar_Widget(
+        title: 'Route $routeNumber',
         fontSize: 16,
         fontWeight: FontWeight.w600,
       ),
@@ -669,7 +669,7 @@ class RouteDetailsScreen extends StatelessWidget {
                     addedByPhone: addedByPhone,
                     addedByName: addedByName,
                     addedById: addedById,addedRegion: addedRegion,
-                    routeId: routeId,
+                    routeId: routeId, staffRegionId: executive.staffRegionId,
                   ), context);
                 },
 

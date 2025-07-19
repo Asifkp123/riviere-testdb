@@ -7926,7 +7926,7 @@ class StoreManagerWebProvider with ChangeNotifier {
           "APPROVED_BY": '',
           "APPROVED_USER_TYPE": '',
           if (staffType == 'Sales Executive') "SALES_EXECUTIVE_NAME": selectedExecutive,
-          if (staffType == 'Sales Executive') "SALES_EXECUTIVE_ID": selectedExecutiveId,
+          if (staffType == 'Sales Executive') "TRANSFER_TO_EXECUTIVE_ID": selectedExecutiveId,
           if (staffType == 'Route') "TRANSFER_TO_ROUTE_NUMBER": currentRoute,
           if (staffType == 'Route') "TRANSFER_TO_ROUTE_ID": currentRouteId,
         });
@@ -7966,7 +7966,7 @@ class StoreManagerWebProvider with ChangeNotifier {
           "APPROVED_BY": '',
           "APPROVED_USER_TYPE": '',
           if (staffType == 'Sales Executive') "SALES_EXECUTIVE_NAME": selectedExecutive,
-          if (staffType == 'Sales Executive') "SALES_EXECUTIVE_ID": selectedExecutiveId,
+          if (staffType == 'Sales Executive') "TRANSFER_TO_EXECUTIVE_ID": selectedExecutiveId,
           if (staffType == 'Route') "TRANSFER_TO_ROUTE_NUMBER": currentRoute,
           if (staffType == 'Route') "TRANSFER_TO_ROUTE_ID": currentRouteId,
         });
@@ -8927,7 +8927,7 @@ class StoreManagerWebProvider with ChangeNotifier {
       QuerySnapshot stockSnapshot = await FirebaseFirestore.instance
           .collection("STOCKS")
           .where('TYPE', isEqualTo:"Sales Executive")
-          .where('TYPE_NAME', isEqualTo: executivId)
+          .where('TYPE_ID', isEqualTo: executivId)
           .where('REGION_ID', isEqualTo: staffRegionId)
           .get();
 
