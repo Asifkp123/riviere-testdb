@@ -62,7 +62,7 @@ class AdminProvider with ChangeNotifier {
     fetchAllPendingFOCForAdmin();
     fetchAllApprovedFOCForAdmin();
     getZonesForAdmin();
-    fetchCustomersReport();
+    // fetchCustomersReport();
     fetchRegionsFromFirestore();
     fetchAndAddSalesExecutiveNames();
     getAllregions();
@@ -9270,7 +9270,7 @@ class AdminProvider with ChangeNotifier {
       QuerySnapshot customerSnapshot = await db.collection("CUSTOMERS").get();
 
       if (customerSnapshot.docs.isNotEmpty) {
-        print("Customer documents found: ${customerSnapshot.docs.length}");
+        print("Customer documents fo3und: ${customerSnapshot.docs.length}");
 
         for (var element in customerSnapshot.docs) {
           try {
