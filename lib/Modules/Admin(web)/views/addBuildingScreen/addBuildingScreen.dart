@@ -735,7 +735,20 @@ class CreateBuildingScreen extends StatelessWidget {
                                         context,
                                         categoryProvider.selectedBuildingRegion)
                                     : [];
-
+                                if (filteredRoutes.isEmpty) {
+                                  return DropdownButtonHideUnderline(
+                                    child: DropdownButton<String>(
+                                      value: null,
+                                      hint: Text("No Route Found"),
+                                      items: [],
+                                      onChanged: null, // Disable the dropdown
+                                      icon: Icon(
+                                        Icons.keyboard_arrow_down_outlined,
+                                        color: Colors.black,
+                                      ),
+                                    ),
+                                  );
+                                }
                                 return DropdownButtonHideUnderline(
                                   child: DropdownButton<String>(
                                     value: categoryProvider
@@ -863,7 +876,20 @@ class CreateBuildingScreen extends StatelessWidget {
                                   Future.microtask(() => categoryProvider
                                       .updateBuildingLocation(''));
                                 }
-
+                                if (filteredLocations.isEmpty) {
+                                  return DropdownButtonHideUnderline(
+                                    child: DropdownButton<String>(
+                                      value: null,
+                                      hint: Text("No Location Found"),
+                                      items: [],
+                                      onChanged: null, // Disable the dropdown
+                                      icon: Icon(
+                                        Icons.keyboard_arrow_down_outlined,
+                                        color: Colors.black,
+                                      ),
+                                    ),
+                                  );
+                                }
                                 return DropdownButtonHideUnderline(
                                   child: DropdownButton<String>(
                                     value: categoryProvider
