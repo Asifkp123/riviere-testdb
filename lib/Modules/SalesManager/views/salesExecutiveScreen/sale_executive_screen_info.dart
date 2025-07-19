@@ -33,6 +33,7 @@ import '../../controllers/salesmanager_Home_Screen_Controller.dart';
 import '../Customers/widgets/searchWidgetWithAutoComplete.dart';
 import '../Routes/homeScreen/edit_salesExecutive_for_route.dart';
 import '../SalesManScreen/Views/SalesmanWithThreeTab.dart';
+import '../homeScreen.dart/newEnqueryCustomerDetailScreen.dart';
 import 'Customers/Customers_salesexecutive.dart';
 import 'customerDetailScreenForSalesExective.dart';
 import 'widgets/customtabbar_for_salesenquiries.dart';
@@ -835,21 +836,22 @@ class _SaleExecutiveScreenInfoState extends State<SaleExecutiveScreenInfo> {
           shrinkWrap: true,
           itemCount:  saleExe.filtersalesExecutiveEnquiryList.length,
           physics: const NeverScrollableScrollPhysics(),
-          itemBuilder: (context, index) {
+          itemBuilder: (context25, index) {
             final enquiry =  saleExe.filtersalesExecutiveEnquiryList[index];
             return Padding(
               padding: const EdgeInsets.only(bottom: 12),
               child: InkWell(
                 onTap: () async {
-                  String enquiryId = enquiry.enquiryId ?? '';
-                  CustomerDetailsModel? customerDetails =
-                  await exe.getCustomerDetailsFromEnquiries(enquiryId);
-                  callNext(
-                    CustomerDetailScreenForSalesExecutive3TabInfo(
-                      customer: customerDetails!,
-                    ),
-                    context,
-                  );
+                  callNext(NewEnqueryCustomerDetailScreen(enquiry: enquiry,addedRegion: widget.staffRegion,), context);
+                  // String enquiryId = enquiry.enquiryId ?? '';
+                  // CustomerDetailsModel? customerDetails =
+                  // await exe.getCustomerDetailsFromEnquiries(enquiryId);
+                  // callNext(
+                  //   CustomerDetailScreenForSalesExecutive3TabInfo(
+                  //     customer: customerDetails!,
+                  //   ),
+                  //   context,
+                  // );
                 },
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
@@ -1074,12 +1076,13 @@ class _SaleExecutiveScreenInfoState extends State<SaleExecutiveScreenInfo> {
               padding: const EdgeInsets.only(bottom: 12),
               child: InkWell(
                 onTap: () async {
-                  String enquiryId = enquiry.enquiryId ?? '';
-                  CustomerDetailsModel? customerDetails = await exe
-                      .getCustomerDetailsFromEnquiries(enquiryId);
-                  callNext(CustomerDetailScreenForSalesExecutive3TabInfo(
-                    customer: customerDetails!,
-                  ), context);
+                  callNext(NewEnqueryCustomerDetailScreen(enquiry: enquiry,addedRegion: widget.staffRegion,), context);
+                  // String enquiryId = enquiry.enquiryId ?? '';
+                  // CustomerDetailsModel? customerDetails = await exe
+                  //     .getCustomerDetailsFromEnquiries(enquiryId);
+                  // callNext(CustomerDetailScreenForSalesExecutive3TabInfo(
+                  //   customer: customerDetails!,
+                  // ), context);
                 },
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
