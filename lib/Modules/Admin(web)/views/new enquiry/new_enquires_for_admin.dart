@@ -43,6 +43,8 @@ class NewEnquiresForAdmin extends StatelessWidget {
     final selectedCategory = Provider.of<AdminWebProvider>(context);
     final dateProvider = Provider.of<AdminProvider>(context);
     final pagePro = Provider.of<PaginationProvider>(context);
+
+
     return Scaffold(
       backgroundColor: whiteFFFF,
       body: Column(
@@ -111,21 +113,22 @@ class NewEnquiresForAdmin extends StatelessWidget {
                                     borderColor: grey9B9B,
                                     unSelectedTextColor: grey5454,
                                     items: [
-                                      FilterItem(name: 'All',
-                                          count: adminController.adminenquiriesList
-                                              .length),
-                                      FilterItem(name: 'Abu Dhabi',
-                                          count: adminController.adminenquiriesList
-                                              .length),
-                                      FilterItem(name: 'Dubai',
-                                          count: adminController.adminenquiriesList
-                                              .length),
-                                      FilterItem(name: 'Ajman',
-                                          count: adminController.adminenquiriesList
-                                              .length),
-                                      FilterItem(name: 'Al Ain',
-                                          count: adminController.adminenquiriesList
-                                              .length),
+                                      // Add 'All' filter item first
+                                      FilterItem(
+                                        name: 'All',
+                                        count: adminController.adminenquiriesList.length,
+                                      ),
+                                      // Generate filter items from regionList with route counts
+                                      ...dateProvider.regionList.map((region) {
+                                        final int count = adminController.adminenquiriesList
+                                            .where((enq) => enq.region?.trim() == region.regionName)
+                                            .length;
+
+                                        return FilterItem(
+                                          name: region.regionName,
+                                          count: count,
+                                        );
+                                      }).toList(),
                                     ],
                                     onItemSelected: (item) {
                                       if (_debounce?.isActive ?? false) _debounce?.cancel();
@@ -133,11 +136,11 @@ class NewEnquiresForAdmin extends StatelessWidget {
                                       _debounce = Timer(const Duration(milliseconds: 500), () {
                                         selectedCategory.setSelectedCity(item.name);
                                       });
-
                                     },
                                   ),
                                 ),
                               ),
+
                               Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [

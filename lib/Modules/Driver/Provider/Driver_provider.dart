@@ -33,10 +33,10 @@ class DriverProvider with ChangeNotifier {
     getAllProductsNameForReport();
     reloadStockTransferDataLists();
     getExcessShortageData();
-    fetchDriverDailyClosingStatus();
     fetchNotifications();
     getSpecialOrders();
     getDamageDataHome();
+    fetchDailyClosingStatus();
   }
 
 
@@ -4206,7 +4206,6 @@ class DriverProvider with ChangeNotifier {
   }
 
 // get the storeOperator added transfer data in driver................
-  String dailyClosingStatus = "No Status";
 
   // Future<Map<String, List<StockTransferClass>>> getStoreOperatorAddedStockTransfer() async {
   //   List<StockTransferClass> loadedOnlyList = [];
@@ -4546,59 +4545,37 @@ class DriverProvider with ChangeNotifier {
       return null;
     }
   }
-  String _dailyClosingStatus = "No Status";
+  String dailyClosingStatus = "No Status";
 
-  String get dailyClosingStatusss => _dailyClosingStatus;
+  fetchDailyClosingStatus() async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    String? routeId = prefs.getString('routeId');
+    print("Route id.....: $routeId");
+    dailyClosingStatus = "No Status";
+    DateTime now = DateTime.now();
+    DateTime firstDate = DateTime(now.year, now.month, now.day);
+    DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
 
-  Future<void> fetchDriverDailyClosingStatus() async {
     try {
-      SharedPreferences prefs = await SharedPreferences.getInstance();
-      String? routeNumber = prefs.getString('route');
-      String? regionId = prefs.getString('regionId');
-
-      if (routeNumber == null || routeNumber.isEmpty || regionId == null || regionId.isEmpty) {
-
-        _dailyClosingStatus = "No Status";
-        notifyListeners();
-        return;
-      }
-      DateTime day = DateTime.now();
-      DateTime firstDate = DateTime(day.year, day.month, day.day);
-      DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
-
-      QuerySnapshot snapshot = await FirebaseFirestore.instance
-          .collection("STOCK_TRANSFER")
-          .where('ROUTE_NUMBER', isEqualTo: routeNumber)
-          .where('REGION_ID', isEqualTo: regionId)
-          .where('TRANSFER_STATUS', isEqualTo: 'Approved')
-          .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
-          .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+      final query = await db.collection("DAILY_CLOSING")
+          .where("ADDED_ROUTE_ID", isEqualTo: routeId)
+          .where("ADDED_DATE", isGreaterThanOrEqualTo: firstDate)
+          .where("ADDED_DATE", isLessThanOrEqualTo: endDate)
           .get();
 
-      // Check if any documents are returned
-      if (snapshot.docs.isEmpty) {
-        _dailyClosingStatus = "No Status";
-        notifyListeners();
-        return;
+      if (query.docs.isNotEmpty) {
+        Map<String, dynamic> map = query.docs.first.data();
+        dailyClosingStatus = map["STATUS"] ?? "No Status";
+        print("Daily closing status found: $dailyClosingStatus");
+      } else {
+        dailyClosingStatus ="No Status";
+        print("No daily closing data found for route: $routeId");
       }
 
-
-      for (var doc in snapshot.docs) {
-        Map<String, dynamic>? data = doc.data() as Map<String, dynamic>?;
-        if (data != null && data.containsKey('DAILY_CLOSING_STATUS')) {
-          _dailyClosingStatus = data['DAILY_CLOSING_STATUS'] ?? "No Status";
-          notifyListeners();
-          break;
-        }
-      }
-
-
-      snapshot.docs.forEach((doc) {
-      });
-    } catch (e, stackTrace) {
-      print("Error fetching DAILY_CLOSING_STATUS: $e");
-      print(stackTrace);
-      _dailyClosingStatus = "Error";
+      notifyListeners();
+    } catch (e) {
+      print('Error fetching daily closing status: $e');
+      dailyClosingStatus = "Error";
       notifyListeners();
     }
   }

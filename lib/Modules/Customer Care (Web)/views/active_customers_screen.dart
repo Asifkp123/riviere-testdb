@@ -428,7 +428,7 @@ class ActiveCustomersScreen extends StatelessWidget {
                                width: 150,
                                // padding: EdgeInsets.symmetric(vertical: 12),
                                decoration: BoxDecoration(
-                                   color: blue3F9D,
+                                   color: provider.isActiveCustomerFilterBool?blue3F9D:clr818181,
                                    borderRadius: BorderRadius.circular(27)),
                                alignment: Alignment.center,
                                child: Row(

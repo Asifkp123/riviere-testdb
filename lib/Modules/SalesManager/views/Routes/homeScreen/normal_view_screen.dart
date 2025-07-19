@@ -1,6 +1,7 @@
 
 
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/myColors.dart';
@@ -17,28 +18,33 @@ Widget normalViewScreen(BuildContext context, String addedById,
   return Padding(
     padding: const EdgeInsets.symmetric(horizontal: 3),
     child:managerProvider.filteredRoutesForListing.isEmpty?
-        Text('No routes available'):
+        const Text('No routes available'):
     ListView.builder(
       itemCount: managerProvider.filteredRoutesForListing.length,
       itemBuilder: (BuildContext context, int index) {
+        String routeId = managerProvider.filteredRoutesForListing[index]['ROUTE_ID'] ?? "";
         String routeNumber = managerProvider.filteredRoutesForListing[index]['ROUTE_NO'] ??"";
             managerProvider.filteredRoutesForListing[index]['ROUTE_NUMBER'] ??
             managerProvider.filteredRoutesForListing[index]['ROUTE_NO_NUMBER'] ?? "";
-        return _buildRouteCard(routeNumber, context, addedById, addedByName, addedByPhone, addedRegion,'');
+        return _buildRouteCard(routeNumber, context, addedById, addedByName, addedByPhone, addedRegion,'',routeId);
       },
     ),
   );
 }
 
 Widget _buildRouteCard(String routeNumber, BuildContext context, String addedById,
-    String addedByName, String addedByPhone, String addedRegion,String regionId) {
+    String addedByName, String addedByPhone, String addedRegion,String regionId,String routeId) {
   final managerProvider = Provider.of<SalesManagerMainProvider>(context, listen: false);
   final managerProviderServive = Provider.of<SalesManagerHomeScreenProvider>(context, listen: false);
   DateTime day = DateTime.now();
   DateTime firstDate = DateTime(day.year, day.month, day.day);
   DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+  final today = DateFormat('EEEE').format(day);
+  managerProvider.setRouteCurrentMonth(day);
+  managerProvider.setRouteCurrentDate(day);
   return InkWell(
     onTap: () async {
+      print("Route ID: $routeId");
       showDialog(
         context: context,
         barrierDismissible: false,
@@ -56,22 +62,14 @@ Widget _buildRouteCard(String routeNumber, BuildContext context, String addedByI
 
       try {
         await Future.wait<void>([
-          managerProvider.getBuildingsAndFloorsByRoute(routeNumber),
+          managerProvider.getBuildingsAndFloorsByRoute(routeNumber,today),
           managerProvider.getExecutivesForRoute(routeNumber),
           managerProvider.salesMenForRouteSelect(routeNumber),
           managerProvider.driverForRouteSelect(routeNumber),
           managerProvider.getSalesmen(routeNumber),
           managerProviderServive.fetchServiceAgreementsForSalesMan(DateTime.now(), routeNumber),
+          managerProvider.fetchTodayDeliveriesCount(routeNumber, firstDate, endDate),
         ]);
-        // print("Starting fetchTodayDeliveriesCount...");
-
-        await managerProvider.fetchTodayDeliveriesCount(routeNumber, firstDate, endDate);
-
-        // print("AFTER COMPLETION - Building counts: Total=${managerProvider.totalBuildings}, " +
-        //     "Delivered=${managerProvider.totalDeliveredBuilding}, " +
-        //     "Pending=${managerProvider.totalPendingBuilding}");
-
-
 
       } catch (e, stackTrace) {
         print('Error in parallel fetching: $e');
@@ -90,6 +88,7 @@ Widget _buildRouteCard(String routeNumber, BuildContext context, String addedByI
           addedRegion: addedRegion,
           routeNumber: routeNumber,
           regionId: regionId,
+          routeId: routeId,
         ), context);
       },
     child: Container(

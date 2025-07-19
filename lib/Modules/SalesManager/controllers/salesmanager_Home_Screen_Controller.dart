@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../Constants/stackedCharts_screen.dart';
@@ -30,6 +31,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
   String dsrClearanceTabHome = "Pending";
   void updateDsrClearanceHome(String item) {
     dsrClearanceTabHome = item;
+    dsrClearReqControllers();
     notifyListeners();
   }
 
@@ -1499,7 +1501,8 @@ notifyListeners();
   Future<void> fetchServiceAgreementsForSalesMan(DateTime selectedDate,
       String route, {String? agreementType, String? staffId}) async {
     serviceAgreementsBySalesMan.clear();
-
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    String regionId = prefs.getString('regionId') ?? '';
     DateTime startOfDay = DateTime(
         selectedDate.year, selectedDate.month, selectedDate.day, 0, 0, 0);
     DateTime endOfDay = DateTime(
@@ -1515,6 +1518,7 @@ notifyListeners();
           .where('ADDED_DATE', isGreaterThanOrEqualTo: startTimestamp)
           .where('ADDED_DATE', isLessThanOrEqualTo: endTimestamp)
           .where('ROUTE_NUMBER', isEqualTo: route)
+          .where('REGION_ID', isEqualTo: regionId)
           .orderBy('ADDED_DATE', descending: true)
           .get();
 
@@ -1593,6 +1597,7 @@ List<DsrClearanceRequestsModelForSM>dsrClearanceRequestsList=[];
 List<DsrClearanceRequestsModelForSM>filterDsrClearanceRequestsList=[];
 
   String dsrClearReqToDate="";
+
   dsrClearReqTodDate(DateTime date){
     dsrClearReqToDate=DateFormat('dd-MM-yyyy').format(date);
     notifyListeners();
@@ -1625,7 +1630,6 @@ List<DsrClearanceRequestsModelForSM>filterDsrClearanceRequestsList=[];
     print("testtttt");
     print(status + "status");
 
-    // Clear previous data
     dsrClearanceRequestsList.clear();
     filterDsrClearanceRequestsList.clear();
 
@@ -1634,13 +1638,17 @@ List<DsrClearanceRequestsModelForSM>filterDsrClearanceRequestsList=[];
         .where('REGION_ID', isEqualTo: regionId)
         .where('STATUS', isEqualTo: status)
         .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
-        .where('ADDED_DATE', isLessThanOrEqualTo: endDate).get()
+        .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+        .orderBy('ADDED_DATE', descending: true)
+        .get()
         : await db.collection("DSR_CLEARANCE_REQUESTS")
         .where('REGION_ID', isEqualTo: regionId)
         .where('ROUTE_NUMBER', isEqualTo: routeNumber)
         .where('STATUS', isEqualTo: status)
         .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
-        .where('ADDED_DATE', isLessThanOrEqualTo: endDate).get();
+        .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+        .orderBy('ADDED_DATE', descending: true)
+        .get();
 
     // Process and store fetched data
     if (querySnapshot.docs.isNotEmpty) {

@@ -26,11 +26,14 @@ class _ServiceAgreementWidgetState extends State<ServiceAgreementWidget> {
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      context
-          .read<CustomerCareWebProvider>()
-          .loadCustomerAgreements(widget.customerId);
-    });
+    if(widget.customerId != null && widget.customerId.isNotEmpty){
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        context
+            .read<CustomerCareWebProvider>()
+            .loadCustomerAgreements(widget.customerId);
+      });
+    }
+
   }
 
   Color _getAgreementTypeColor(String type) {

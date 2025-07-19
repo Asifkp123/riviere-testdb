@@ -44,6 +44,7 @@ class RouteDetailsScreen extends StatelessWidget {
   String addedRegion;
   String routeNumber;
   String regionId;
+  String? routeId;
   RouteDetailsScreen({
     super.key,required this.addedById,
     required this.addedByName,
@@ -51,10 +52,11 @@ class RouteDetailsScreen extends StatelessWidget {
     required this.addedRegion,
     required this.routeNumber,
     required this.regionId,
+     this.routeId,
   });
 
+  final ScrollController scrollController = ScrollController();
   @override
-
   Widget build(BuildContext context) {
     List<String> productType = [
       'Customers',
@@ -70,6 +72,7 @@ class RouteDetailsScreen extends StatelessWidget {
     ];
     var width = MediaQuery.of(context).size.width;
     final managerProvider = Provider.of<SalesManagerMainProvider>(context, listen: false);
+
     return Scaffold(
       backgroundColor: whiteF4F4,
       appBar: const Appbar_Widget(
@@ -83,11 +86,76 @@ class RouteDetailsScreen extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
             sliver: SliverList(
               delegate: SliverChildListDelegate([
+                Consumer2< SalesManagerMainProvider,SalesManagerHomeScreenProvider>(
+                    builder: (context55,  managerPro,homePro, _) {
+                      return Container(
+                          padding:
+                          const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+                          decoration: BoxDecoration(
+                            color: whiteFFFF,
+                            borderRadius: BorderRadius.circular(12),
+                            boxShadow: [
+                              BoxShadow(
+                                color: grey.withOpacity(0.1),
+                                spreadRadius: 0,
+                                blurRadius: 2,
+                                offset: const Offset(0, 0),
+                              ),
+                            ],
+                          ),
+                          child:  buildHorizontalCalendar(
+                            context: context,
+                            staffRegion: addedRegion,
+                            selectedDate: managerPro.routeSelectedDate,
+                            currentMonth: managerPro.routeCurrentMonth,
+                            scrollController: scrollController,
+                            onMonthChanged: (DateTime newMonth) {
+                              managerPro.setRouteCurrentMonth(newMonth);
+                              managerPro.setRouteCurrentDate(DateTime(newMonth.year, newMonth.month, 1));
+                            },
+                            onDateSelected: (DateTime date) async {
+                              final managerProviderServive = Provider.of<SalesManagerHomeScreenProvider>(context, listen: false);
+                              // 1. Open the loading overlay
+                              final today = DateFormat('EEEE').format(date);
+                              showDialog(
+                                context: context,
+                                barrierDismissible: false,
+                                builder: (_) => Center(
+                                  child: Image.asset('assets/loading.gif', scale: 4.5),
+                                ),
+                              );
 
-                _buildOptimizedSection(
-                  child: _buildCalendarContainer(),
-                  bottomPadding: 10,
+                              managerPro.setRouteCurrentDate(date);
+                              // managerPro.filterSalesExecutiveByDate(date);
+                              // homePro.updateSelectedDate(date);
+                              final first = DateTime(date.year, date.month, date.day);
+                              final last  = first.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+
+                              try {
+                                await Future.wait<void>([
+                                managerProviderServive.fetchServiceAgreementsForSalesMan(first, routeNumber),
+                                managerProvider.fetchTodayDeliveriesCount(routeNumber, first, last),
+                                managerProvider.getBuildingsAndFloorsByRoute(routeNumber,today),
+
+                              ]);
+                              } catch (e, stackTrace) {
+                                print('Error in parallel fetching: $e');
+                                print(stackTrace);
+                              }
+
+                              // 3. Close the overlay
+                              if (context.mounted) Navigator.of(context).pop();
+                            },
+                          )
+                      );
+                    }
                 ),
+
+                // _buildOptimizedSection(
+                //   child: _buildCalendarContainer(),
+                //   bottomPadding: 10,
+                // ),
+
                 _buildOptimizedSection(
                   child: _buildTodayOverviewTitle(),
                   bottomPadding: 10,
@@ -133,18 +201,54 @@ class RouteDetailsScreen extends StatelessWidget {
                             const SizedBox(
                               width: 10,
                             ),
-                            MultiSegmentLinearIndicatorCustom(
+                            SizedBox(
                               width: MediaQuery.of(context).size.width * .56,
-                              lineHeight: 22.0,
-                              barRadius: const Radius.circular(4.0),
-                              animation: true,
-                              animationDuration: 1000,
-                              curve: Curves.easeInOut,
-                              animateFromLastPercent: false,
-                              segments: [
-                                SegmentLinearIndicatorCustom(percent:provider.totalDeliveredBuilding/100.toDouble(), color: green34C7, originalCount: provider.totalDeliveredBuilding.toDouble()),
-                                SegmentLinearIndicatorCustom(percent:provider.totalPendingBuilding/100.toDouble(), color: blue32AD, originalCount:provider.totalPendingBuilding.toDouble()),
-                              ],
+                              height: 33,
+                              child: SfCartesianChart(
+                                  margin: EdgeInsets.zero,
+                                  plotAreaBorderWidth: 0,
+                                  primaryXAxis: const CategoryAxis(isVisible: false),
+                                  primaryYAxis: const NumericAxis(isVisible: false, maximum: 100),
+                                  series: <CartesianSeries>[
+                                    StackedBar100Series<ChartData, String>(
+                                      color: green34C7,
+                                      borderRadius: const BorderRadius.horizontal(left: Radius.circular(4)),
+                                      dataSource: provider.buildingOverViewFromRoute,
+                                      xValueMapper: (ChartData data, _) => '',
+                                      yValueMapper: (ChartData data, _) =>
+                                      data.delivered == 0 ? null : data.delivered,   // null hides the segment & label
+                                      dataLabelSettings: DataLabelSettings(
+                                        isVisible: provider.totalDeliveredBuilding!=0,
+                                        labelPosition: ChartDataLabelPosition.inside,
+                                        textStyle: GoogleFonts.inter(
+                                          color: whiteFFFF,
+                                          fontWeight: FontWeight.w600,
+                                          fontSize: 12,
+                                        ),
+                                      ),
+                                    ),
+                                    StackedBar100Series<ChartData, String>(
+                                      color: blue32AD,
+                                      borderRadius:  BorderRadius.horizontal(right: const Radius.circular(4),left: Radius.circular(
+                                          provider.totalDeliveredBuilding!=0?0:4)),
+                                      dataSource: provider.buildingOverViewFromRoute,
+                                      xValueMapper: (ChartData data, _) => '',
+                                      yValueMapper: (ChartData data, _) =>
+                                      data.pending == 0 ? null : data.pending,
+                                      dataLabelSettings: DataLabelSettings(
+                                        showZeroValue: false,
+                                        isVisible: provider.totalPendingBuilding!=0,
+                                        labelPosition: ChartDataLabelPosition.inside,
+                                        textStyle: GoogleFonts.inter(
+                                          color: whiteFFFF,
+                                          fontWeight: FontWeight.w600,
+                                          fontSize: 12,
+                                        ),
+                                      ),
+                                    ),
+
+                                  ]
+                              ),
                             ),
 
                             const SizedBox(
@@ -169,90 +273,6 @@ class RouteDetailsScreen extends StatelessWidget {
                     }
                 ),
                 sizedBoxHT10,
-                // Consumer<SalesManagerMainProvider>(
-                //   builder: (context58, provider, child) {
-                //     return provider.pendingProgressItems.isNotEmpty&&provider.cancelledProgressItems.isNotEmpty&&provider.deliveredProgressItems.isNotEmpty?
-                //     ListView.separated(
-                //       separatorBuilder: (BuildContext context58, int index) {
-                //         return const SizedBox(
-                //           height: 10,
-                //         );
-                //       },
-                //       itemCount: productType.length,
-                //       shrinkWrap: true,
-                //       physics: const NeverScrollableScrollPhysics(),
-                //       itemBuilder: (context58, index) {
-                //         return Container(
-                //           width: width,
-                //           padding: const EdgeInsets.symmetric(
-                //               horizontal: 8, vertical: 10),
-                //           decoration: BoxDecoration(
-                //               borderRadius: BorderRadius.circular(6),
-                //               color: whiteFFFF),
-                //           child: Row(
-                //             children: [
-                //               SizedBox(
-                //                 width: 53,
-                //                 child: Column(
-                //                   children: [
-                //                     Image.asset(
-                //                       color:blue2C3F,
-                //                       listItems[index], scale:3.9,),
-                //                     const SizedBox(height: 3,),
-                //                     Text(productType[index],
-                //                       style: GoogleFonts.inter(
-                //                         color: grey5454,
-                //                         fontWeight: FontWeight.w500,
-                //                         fontSize: 7.34,
-                //                       ),
-                //                       maxLines: 1,
-                //                     ),
-                //                   ],
-                //                 )
-                //                 ,
-                //               ),
-                //               const SizedBox(
-                //                 width: 10,
-                //               ),
-                //               MultiSegmentLinearIndicatorCustom(
-                //                 width: MediaQuery.of(context).size.width * .56,
-                //                 lineHeight: 22.0,
-                //                 barRadius: const Radius.circular(4.0),
-                //                 animation: true,
-                //                 animationDuration: 1000,
-                //                 curve: Curves.easeInOut,
-                //                 animateFromLastPercent: false,
-                //                 segments: [
-                //                   SegmentLinearIndicatorCustom(percent:provider.deliveredProgressItems[index]/100.toDouble(), color: green34C7, originalCount: provider.deliveredProgressItems[index].toDouble()),
-                //                   SegmentLinearIndicatorCustom(percent:provider.cancelledProgressItems[index]/100.toDouble(), color: Colors.red.shade400, originalCount: provider.cancelledProgressItems[index].toDouble()),
-                //                   SegmentLinearIndicatorCustom(percent:provider.pendingProgressItems[index]/100.toDouble(), color: blue32AD, originalCount: provider.pendingProgressItems[index].toDouble()),
-                //                 ],
-                //               ),
-                //
-                //               const SizedBox(
-                //                 width: 5,
-                //               ),
-                //               Container(
-                //                 // height: 10,
-                //                 padding: const EdgeInsets.symmetric(
-                //                     horizontal: 8, vertical: 5),
-                //                 decoration: BoxDecoration(
-                //                     borderRadius: BorderRadius.circular(5),
-                //                     color: blueDBF3),
-                //                 child: Text(provider.totalProgressItems[index].toString(),
-                //                     style: GoogleFonts.inter(
-                //                       color: black1111,
-                //                       fontWeight: FontWeight.w500,
-                //                       fontSize: 12,
-                //                     )),
-                //               )
-                //             ],
-                //           ),
-                //         );
-                //       },
-                //     ): Image.asset('assets/loading.gif', scale: 4.5,);
-                //   },
-                // ),
 
                 Consumer<SalesManagerMainProvider>(
                   builder: (context, provider, _) {
@@ -496,11 +516,16 @@ class RouteDetailsScreen extends StatelessWidget {
                   child: _buildDriverContent(context,),
                 ),
                 sizedBoxHT10,
-                _buildBuildingTitleHeader(
-                    title: 'Buildings',
-                    onTap: () {
-                      managerProvider.getBuildingSettings(routeNumber);
-                      callNext( BuildingSettings(), context); }
+                Consumer<SalesManagerMainProvider>(
+                  builder: (context15, managerProvider, _) {
+                    return _buildBuildingTitleHeader(
+                        title: 'Buildings',
+                        onTap: () {
+                          final today = DateFormat('EEEE').format(managerProvider.routeSelectedDate);
+                          managerProvider.getBuildingSettings(routeNumber,today);
+                          callNext( BuildingSettings(), context); }
+                    );
+                  }
                 ),
                 sizedBoxHT20,
                 BuildingWithFloorsCardList(addedByPhone: '',addedById: '',addedByName: '',region: addedRegion,regionId: '',),
@@ -643,6 +668,7 @@ class RouteDetailsScreen extends StatelessWidget {
                     addedByPhone: addedByPhone,
                     addedByName: addedByName,
                     addedById: addedById,addedRegion: addedRegion,
+                    routeId: routeId,
                   ), context);
                 },
 

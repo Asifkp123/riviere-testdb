@@ -206,7 +206,9 @@ class InActiveCustomerDetailScreen extends StatelessWidget {
                               text: 'InActive from', fontSize: font10),
                           sizedBoxHT3,
                           Text_Widget(
-                            text: outputDateFormat1.format(data!.inActiveDate!),
+                            text: data?.inActiveDate != null
+                                ? outputDateFormat1.format(data!.inActiveDate!)
+                                : "No Date",
                             fontSize: font14,
                             fontweight: wt600,
                             color: red30000,
