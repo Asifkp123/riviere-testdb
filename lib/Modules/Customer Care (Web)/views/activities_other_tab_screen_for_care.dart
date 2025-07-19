@@ -7,6 +7,7 @@ import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/CustomerCareWebMainProvider.dart';
+import 'package:riviere/Modules/Customer%20Care%20(Web)/views/widgets/count_card.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import '../../Customer Care Manager(web)/widgets/widget_for_customer_care_manager.dart';
 import '../Widgets/paginationForCustomerCare/paginationForCustomerCare.dart';
@@ -33,36 +34,39 @@ class ActivitiesOtherTabScreenForCare extends StatelessWidget {
 
           return Column(
             children: [
-              sizedBoxHT16,
+              sizedBoxHT8,
               Consumer<CustomerCareWebMainProvider>(
                 builder: (context, val, child) {
                   return Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Container(
-                        height: height / 12.5,
-                        width: width /1.2,
-                        decoration: BoxDecoration(color: blueF3FF, borderRadius: BorderRadius.circular(8)),
-                        child: Padding(
-                          padding: const EdgeInsets.all(5),
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text_Widget(text: "Total", fontSize: width / 138, fontweight: FontWeight.w500),
-                              sizedBoxHT5,
-                              Text_Widget(text: val.activityDocCount.toString(), fontSize: width / 98, fontweight: FontWeight.w700, color: blue3F9D),
-                            ],
-                          ),
-                        ),
+                      // Container(
+                      //   height: height / 12.5,
+                      //   width: width /1.2,
+                      //   decoration: BoxDecoration(color: blueF3FF, borderRadius: BorderRadius.circular(8)),
+                      //   child: Padding(
+                      //     padding: const EdgeInsets.all(5),
+                      //     child: Column(
+                      //       mainAxisAlignment: MainAxisAlignment.center,
+                      //       crossAxisAlignment: CrossAxisAlignment.start,
+                      //       children: [
+                      //         Text_Widget(text: "Total", fontSize: width / 138, fontweight: FontWeight.w500),
+                      //         sizedBoxHT5,
+                      //         Text_Widget(text: val.activityDocCount.toString(), fontSize: width / 98, fontweight: FontWeight.w700, color: blue3F9D),
+                      //       ],
+                      //     ),
+                      //   ),
+                      // ),
+                      CountCard(
+                        title: "Total",
+                        value: val.activityDocCount.toString(),
                       ),
-                      sizedBoxWT5,
                       InkWell(
                         onTap: () {
                           val.exportActivityReportToExcel("OTHERCALL");
                         },
                         child: Container(
-                          height: height / 12.5,
+                          height: height / 16.5,
                           width: width / 7.5,
                           decoration: BoxDecoration(
                             color: blue3F9D,
@@ -100,7 +104,7 @@ class ActivitiesOtherTabScreenForCare extends StatelessWidget {
                   );
                 },
               ),
-              sizedBoxHT20,
+              sizedBoxHT8,
               Flexible(
                 fit: FlexFit.tight,
                 child: Container(

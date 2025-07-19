@@ -104,11 +104,11 @@ class _PendingTasksHomeForCustomerCareState extends State<PendingTasksHomeForCus
 
 
             return Padding(
-              padding: EdgeInsets.all(standardPadding),
+              padding: EdgeInsets.symmetric(horizontal:standardPadding),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  sizedBoxHT10,
+                  // sizedBoxHT10,
                   // Header container
                   Container(
                     height: standardHeightForHeadLine,

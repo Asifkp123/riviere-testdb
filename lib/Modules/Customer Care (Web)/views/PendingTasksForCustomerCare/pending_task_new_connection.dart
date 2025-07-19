@@ -552,15 +552,15 @@ class _PendingTaskNewConnectionState extends State<PendingTaskNewConnection> {
                   //     )
                   //   ],
                   // ),
-                  sizedBoxHT16,
+                  sizedBoxHT8,
                   Consumer<PendingTasksProvider>(
                       builder: (context,val,child) {
 
                         return Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             Container(
-                              height: height / 12.5,
-                              width: width /1.2,
+                              height: height / 16.5,
+                              width: width /2.3,
                               decoration: BoxDecoration(
                                   color: blueF3FF,
                                   borderRadius: BorderRadius.circular(8)
@@ -623,7 +623,7 @@ class _PendingTaskNewConnectionState extends State<PendingTaskNewConnection> {
                                 val.exportActivityReportToExcel("NEW_CONNECTION",);
                               },
                               child: Container(
-                                height: height / 12.5,
+                                height: height / 16.5,
                                 width: width / 7.5,
                                 decoration: BoxDecoration(
                                   color: blue3F9D,
@@ -661,7 +661,7 @@ class _PendingTaskNewConnectionState extends State<PendingTaskNewConnection> {
                         );
                       }
                   ),
-                  sizedBoxHT20,
+                  sizedBoxHT8,
                   Flexible(
                     fit: FlexFit.tight,
                     child: Container(

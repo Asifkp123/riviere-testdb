@@ -580,7 +580,7 @@ class _PhoneordersForAssignedtabsState extends State<PhoneordersForAssignedtabs>
                 //     );
                 //   },
                 // ),
-                sizedBoxHT16,
+                sizedBoxHT8,
                 Consumer<PendingTasksProvider>(
                   builder: (context, value, child) {
                     // Calculate counts from pendingTaskList
@@ -604,7 +604,7 @@ class _PhoneordersForAssignedtabsState extends State<PhoneordersForAssignedtabs>
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Container(
-                          height: height / 12.5,
+                          height: height / 16.5,
                           width: width / 5.8,
                           decoration: BoxDecoration(
                               color: blueF3FF,
@@ -632,7 +632,7 @@ class _PhoneordersForAssignedtabsState extends State<PhoneordersForAssignedtabs>
                         ),
                         sizedBoxWT5,
                         Container(
-                          height: height / 12.5,
+                          height: height / 16.5,
                           width: width / 5.8,
                           decoration: BoxDecoration(
                               color: blueF3FF,
@@ -661,7 +661,7 @@ class _PhoneordersForAssignedtabsState extends State<PhoneordersForAssignedtabs>
                         ),
                         sizedBoxWT5,
                         Container(
-                          height: height / 12.5,
+                          height: height / 16.5,
                           width: width / 4.8,
                           decoration: BoxDecoration(
                               color: blueF3FF,
@@ -690,7 +690,7 @@ class _PhoneordersForAssignedtabsState extends State<PhoneordersForAssignedtabs>
                         ),
                         sizedBoxWT5,
                         Container(
-                          height: height / 12.5,
+                          height: height / 16.5,
                           width: width / 5.8,
                           decoration: BoxDecoration(
                               color: blueF3FF,
@@ -723,7 +723,7 @@ class _PhoneordersForAssignedtabsState extends State<PhoneordersForAssignedtabs>
                             value.exportActivityReportToExcel("PHONEORDER");
                           },
                           child: Container(
-                            height: height / 12.5,
+                            height: height / 16.5,
                             width: width / 8.5,
                             decoration: BoxDecoration(
                               color: blue3F9D,
@@ -759,7 +759,7 @@ class _PhoneordersForAssignedtabsState extends State<PhoneordersForAssignedtabs>
                     );
                   },
                 ),
-                sizedBoxHT20,
+                sizedBoxHT8,
                 Flexible(
                   fit: FlexFit.tight,
                   child: Container(
