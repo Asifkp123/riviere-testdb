@@ -7842,17 +7842,18 @@ List<StaffDetailsClass> filteredExecutivesForRoute = [];
     notifyListeners();
   }
 
-  fetchDailyClosingStatus(String routeId) async {
+  fetchDailyClosingStatus(String routeId,String regionId,) async {
     dailyClosingStatus = "No Status";
     DateTime now = DateTime.now();
     DateTime firstDate = DateTime(now.year, now.month, now.day);
     DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
 
     try {
-      final query = await db.collection("DAILY_CLOSING")
-          .where("ADDED_ROUTE_ID", isEqualTo: routeId)
-          .where("ADDED_DATE", isGreaterThanOrEqualTo: firstDate)
-          .where("ADDED_DATE", isLessThanOrEqualTo: endDate)
+      final query=await db.collection("DAILY_CLOSING")
+          .where("APPROVED_BY_REGION_ID",isEqualTo: regionId)
+          .where("APPROVED_ROUTE_NUMBER",isEqualTo: routeNumber)
+          .where("ADDED_BY_DATE",isGreaterThanOrEqualTo: firstDate)
+          .where("ADDED_BY_DATE",isLessThanOrEqualTo: endDate)
           .get();
 
       if (query.docs.isNotEmpty) {
@@ -7905,7 +7906,7 @@ List<StaffDetailsClass> filteredExecutivesForRoute = [];
 
       // SharedPreferences prefs = await SharedPreferences.getInstance();
       // String? routeId = prefs.getStringList('routeId');
-      print("Route Id.....: $routeId");
+      print("Route Number.....: $routeId");
       // Await the document snapshot properly
       DocumentSnapshot stockSnapshot = await db.collection("STOCKS").doc(routeId).get();
       if (!stockSnapshot.exists) {
