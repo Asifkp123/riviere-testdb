@@ -198,6 +198,7 @@ class PendingMissingAdjustmentScreen extends StatelessWidget {
                 physics: const NeverScrollableScrollPhysics(),
                 shrinkWrap: true,
                 itemBuilder: (context, index) {
+                  var missingDoc=value.missingProductsList[index];
                   return Padding(
                     padding: const EdgeInsets.only(bottom: 10),
                     child: Container(
@@ -227,7 +228,7 @@ class PendingMissingAdjustmentScreen extends StatelessWidget {
                                         ),
                                         sizedBoxWT5,
                                         Text_Widget(
-                                          text: 'Dubai',
+                                          text: missingDoc.routeNumber,
                                           fontSize: 14,
                                           fontweight: wt600,
                                           color: black1111,
@@ -244,7 +245,7 @@ class PendingMissingAdjustmentScreen extends StatelessWidget {
                                         ),
                                         sizedBoxWT5,
                                         Text_Widget(
-                                          text: 'Route 109',
+                                          text: missingDoc.routeNumber,
                                           fontSize: 14,
                                           fontweight: wt600,
                                           color: black1111,

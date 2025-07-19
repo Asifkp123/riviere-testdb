@@ -501,13 +501,13 @@ Widget abuDhabiContent(BuildContext context) {
                             _buildInfoItem(
                               icon: 'assets/icons/buildingblackicon.png',
                               label: 'Buildings',
-                              value: 'buildings',
+                              value: routeData.buildingCountList.length.toString(),
                               width: width,
                             ),
                             _buildInfoItem(
                               icon: 'assets/icons/personWithCircle.png',
                               label: 'Customers',
-                              value: 'customers',
+                              value: routeData.customersCountList.length.toString(),
                               width: width,
                             ),
                             const Spacer(),

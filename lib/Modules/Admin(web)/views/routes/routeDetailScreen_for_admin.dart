@@ -99,7 +99,7 @@ class _RouteDetailScreenForAdminState extends State<RouteDetailScreenForAdmin> {
                       iconSize: width / 60,
                     ),
                     Text_Widget(
-                      text: 'Route',
+                      text:widget.route.routeNo+" Route" ,
                       fontSize: width / 87,
                       fontweight: wt500,
                     ),

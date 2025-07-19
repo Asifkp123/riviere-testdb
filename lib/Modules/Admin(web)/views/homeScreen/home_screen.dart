@@ -162,8 +162,17 @@ class _HomeScreenForAdminState extends State<HomeScreenForAdmin> {
         DateTime firstDate = DateTime(day.year, day.month, day.day);
         DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
 
-        sidebarProvider.fetchMissingProducts(firstDate,endDate,'',"All");
+        // sidebarProvider.fetchMissingProducts(firstDate,endDate,'',"All");
+        sidebarProvider.fetchMissingProducts();
 
+
+      });
+    }
+    if (sidebarProvider.selectedIndex == 16) {
+      WidgetsBinding.instance.addPostFrameCallback((_) async {
+        print("Navigated to add routes");
+
+adminProvider.getRegionsForAddRoute();
 
       });
     }

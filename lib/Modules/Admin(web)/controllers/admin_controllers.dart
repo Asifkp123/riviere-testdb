@@ -8872,7 +8872,9 @@ class AdminProvider with ChangeNotifier {
             getStaffNamesByRole(regionIdFromDoc, 'Driver',routeno),
             getStaffNamesByRole(regionIdFromDoc, 'Salesman',routeno),
             getStaffNamesByRole(regionIdFromDoc, 'Sales Executive',routeno),
-            getbuildingsnames(routeno,regionIdFromDoc)
+            getbuildingsnames(routeno,regionIdFromDoc),
+            getbuildingList(regionIdFromDoc,routeno),
+            getCustomersList(regionIdFromDoc,routeno),
           ]);
 
           adminViewRoutesList.add(AdminViewRoutesModel(
@@ -8886,7 +8888,9 @@ class AdminProvider with ChangeNotifier {
             results[0],
             results[1],
             results[2],
-            results[3]
+            results[3],
+            results[4],
+            results[5],
           ));
 
           filteradminViewRoutesList = adminViewRoutesList;
@@ -9071,7 +9075,9 @@ class AdminProvider with ChangeNotifier {
         getStaffNamesByRole(regionIdFromDoc, 'Driver',routeno),
         getStaffNamesByRole(regionIdFromDoc, 'Salesman',routeno),
         getStaffNamesByRole(regionIdFromDoc, 'Sales Executive',routeno),
-        getbuildingsnames(routeno,regionIdFromDoc)
+        getbuildingsnames(routeno,regionIdFromDoc),
+        getbuildingList(regionIdFromDoc,routeno),
+        getCustomersList(regionIdFromDoc,routeno),
       ]);
 
       adminViewRoutesList.add(AdminViewRoutesModel(
@@ -9085,7 +9091,9 @@ class AdminProvider with ChangeNotifier {
         results[0],
         results[1],
         results[2],
-        results[3]
+        results[3],
+        results[4],
+        results[5],
       ));
     }
 
@@ -9237,6 +9245,47 @@ class AdminProvider with ChangeNotifier {
         'imageBytes': base64String != null && base64String.isNotEmpty
             ? base64Decode(base64String)
             : null,
+
+      };
+    }).toList();
+
+
+  }
+
+  Future<List<dynamic>> getbuildingList(String regionId,String routeno) async {
+    final buildingSnapshot = await db
+        .collection('BUILDINGS')
+        .where('REGION_ID', isEqualTo: regionId).where('ROUTE_NUMBER',isEqualTo:  routeno)
+
+        .get();
+    return buildingSnapshot.docs.map((doc) {
+      final data = doc.data() as Map<String, dynamic>;
+      Uint8List? imageBytes;
+
+      return {
+        'id': doc.id,
+        'name': data['BUILDING_NAME'] ?? '',
+
+
+      };
+    }).toList();
+
+
+  }
+  Future<List<dynamic>> getCustomersList(String regionId,String routeno) async {
+    final buildingSnapshot = await db
+        .collection('CUSTOMERS')
+        .where('REGION_ID', isEqualTo: regionId).where('ROUTE_NUMBER',isEqualTo:  routeno)
+
+        .get();
+    return buildingSnapshot.docs.map((doc) {
+      final data = doc.data() as Map<String, dynamic>;
+      Uint8List? imageBytes;
+
+      return {
+        'id': doc.id,
+        'name': data['CUSTOMER_NAME'] ?? '',
+
 
       };
     }).toList();

@@ -934,7 +934,8 @@ int showCustomerIndex = 0;
   List<MissingAndExcessModel>missingProductsList=[];
   int totalMissingRequestsCount=0;
   int totalCompanyAdjustedCount=0;
-  Future<void> fetchMissingProducts(DateTime startDate, DateTime endDate, String regionId,String routeNumber) async {
+  // Future<void> fetchMissingProducts(DateTime startDate, DateTime endDate) async {
+  Future<void> fetchMissingProducts() async {
     print("nvkjdvjkdmvkdm");
     totalMissingRequestsCount=0;
     totalCompanyAdjustedCount=0;
@@ -943,35 +944,28 @@ int showCustomerIndex = 0;
       var querySnapshot;
       final results = await Future.wait([
         db.collection('SHORTAGE_OR_EXCESS')
-            .where("REGION_ID", isEqualTo: regionId)
+            // .where("REGION_ID", isEqualTo: regionId)
             .where("TYPE", isEqualTo: "Shortage")
             .count().get(),
         db.collection('SHORTAGE_OR_EXCESS')
-            .where("REGION_ID", isEqualTo: regionId)
+            // .where("REGION_ID", isEqualTo: regionId)
             .where("ORDER_STATUS", isEqualTo: "IN_REVIEW")
             .count().get(),
       ]);
       totalMissingRequestsCount = results[0].count ?? 0;
       totalCompanyAdjustedCount = results[1].count ?? 0;
       notifyListeners();
-      if(routeNumber=="All"){
+
+
         querySnapshot = await db
             .collection('SHORTAGE_OR_EXCESS')
-            .where("REGION_ID", isEqualTo: regionId)
-            .where("TYPE", isEqualTo: "Shortage")
-            .where("ADDED_DATE", isGreaterThanOrEqualTo: startDate)
-            .where("ADDED_DATE", isLessThanOrEqualTo: endDate)
+            // .where("REGION_ID", isEqualTo: regionId)
+            .where("TYPE", isEqualTo: 'Shortage')..where("ORDER_STATUS", isEqualTo: "IN_REVIEW")
+            // .where("ROUTE_NUMBER",arrayContains:routeNumber)
+            // .where("ADDED_DATE", isGreaterThanOrEqualTo: startDate)
+            // .where("ADDED_DATE", isLessThanOrEqualTo: endDate)
             .get();
-      }else{
-        querySnapshot = await db
-            .collection('SHORTAGE_OR_EXCESS')
-            .where("REGION_ID", isEqualTo: regionId)
-            .where("TYPE", isEqualTo: 'Shortage')
-            .where("ROUTE_NUMBER",arrayContains:routeNumber)
-            .where("ADDED_DATE", isGreaterThanOrEqualTo: startDate)
-            .where("ADDED_DATE", isLessThanOrEqualTo: endDate)
-            .get();
-      }
+
       for (final doc in querySnapshot.docs) {
         final data = doc.data();
         String routeNumber = '';
@@ -1016,6 +1010,7 @@ int showCustomerIndex = 0;
           ),
         );
       }
+      print("missingProductsList $missingProductsList");
       notifyListeners();
     } catch (e, stacktrace) {
       debugPrint('🔥 Error in fetchMissingAndExcess: $e');
