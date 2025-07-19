@@ -243,7 +243,8 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
 
   Future<void> _performSearch() async {
     final provider = Provider.of<CustomerCareWebMainProvider>(context, listen: false);
-
+print(_customerFormData.whatsappNumberController.text);
+print("_customerFormData.whatsappNumberController.text");
     final nameQuery = _customerFormData.customerNameController.text.trim();
     final emailQuery = _customerFormData.emailController.text.trim();
     final placeQuery = _customerFormData.locationNameController.text.trim();
@@ -257,7 +258,8 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
     final serviceDayQuery  = _customerFormData.serviceDayController.text.trim();
     final roomNumberQuery    = _customerFormData.roomNumberController.text.trim();
     final landmarkQuery    = _customerFormData.landMarkController.text.trim();
-
+    final whatsappNumberQuery    = _customerFormData.whatsappNumberController.text.trim();
+print(whatsappNumberQuery+"aslsllslslsslslls");
     if (nameQuery.isEmpty &&
         emailQuery.isEmpty &&
         placeQuery.isEmpty &&
@@ -270,6 +272,7 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
         serviceDayQuery.isEmpty &&
         roomNumberQuery.isEmpty &&
         landmarkQuery.isEmpty &&
+        whatsappNumberQuery.isEmpty &&
         routeQuery.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
@@ -294,6 +297,7 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
     if (serviceDayQuery.isNotEmpty) searchCriteria.add(' service day: $serviceDayQuery');
     if (roomNumberQuery.isNotEmpty) searchCriteria.add(' Room Number: $roomNumberQuery');
     if (landmarkQuery.isNotEmpty) searchCriteria.add(' Landmark: $landmarkQuery');
+    if (whatsappNumberQuery.isNotEmpty) searchCriteria.add(' whatsapp Number: $whatsappNumberQuery');
 
     try {
       provider.setSearchLoader();
@@ -311,6 +315,7 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
         serviceDayQuery: serviceDayQuery.isNotEmpty ? serviceDayQuery : null,
             roomQuery: roomNumberQuery.isNotEmpty ? roomNumberQuery : null,
             landmarkQuery: landmarkQuery.isNotEmpty ? landmarkQuery : null,
+            whatsappQuery: whatsappNumberQuery.isNotEmpty ? whatsappNumberQuery : null,
       );
 
       setState(() {
@@ -1301,7 +1306,7 @@ Widget buildDeliveryDayDropdown(TextEditingController serviceDayController) {
           child: Row(
             children: [
               Text(
-                'Delivery Day',
+                'Select Day',
                 style: GoogleFonts.poppins(
                   fontSize: 12,
                   fontWeight: FontWeight.w500,
