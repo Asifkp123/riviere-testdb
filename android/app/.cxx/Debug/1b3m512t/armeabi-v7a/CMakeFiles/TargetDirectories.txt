@@ -1,0 +1,2 @@
+D:/riviere/android/app/.cxx/Debug/1b3m512t/armeabi-v7a/CMakeFiles/edit_cache.dir
+D:/riviere/android/app/.cxx/Debug/1b3m512t/armeabi-v7a/CMakeFiles/rebuild_cache.dir

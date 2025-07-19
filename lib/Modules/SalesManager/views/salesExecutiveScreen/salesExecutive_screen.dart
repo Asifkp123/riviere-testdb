@@ -58,7 +58,7 @@ class SalesManagerSalesExecutiveScreen extends StatelessWidget {
                   sizedBoxHT15,
                   SalesExecutiveSearchBarForSalesManagerSalesExecutives(
                     customersListSalesExecutive: admin.salesExecutiveListAcitve,
-                    label: "Search Name EMP ID",
+                    label: "Search Name ,EMP ID",
                     textColor: grey9B9B,
                     onCustomerSelected: (salseExicutive) {
                       admin.getPhoneOrdersCount(addedById);
