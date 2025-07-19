@@ -148,17 +148,27 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  Map<int, bool> approvalStatus = {};
+  // Map<int, bool> approvalStatus = {};
+  Map<String, bool> approvalStatus = {};
 
-  void toggleApprovalStatus(int index) {
-    approvalStatus[index] = !(approvalStatus[index] ?? false);
+  // void toggleApprovalStatus(int index) {
+  //   approvalStatus[index] = !(approvalStatus[index] ?? false);
+  //   notifyListeners();
+  // }
+  void toggleApprovalStatus(String documentId) {
+    approvalStatus[documentId] = !(approvalStatus[documentId] ?? false);
     notifyListeners();
   }
-
-  bool getApprovalStatus(int index) {
-    return approvalStatus[index] ?? false;
+  // bool getApprovalStatus(int index) {
+  //   return approvalStatus[index] ?? false;
+  // }
+  bool getApprovalStatus(String documentId) {
+    return approvalStatus[documentId] ?? false;
   }
-
+  void clearApprovalStatus(String documentId) {
+    approvalStatus.remove(documentId);
+    notifyListeners();
+  }
   // whatsApp Navigation Function
 
   Future<void> launchWhatsApp() async {

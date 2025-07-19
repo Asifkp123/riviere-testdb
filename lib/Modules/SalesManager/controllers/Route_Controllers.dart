@@ -234,7 +234,12 @@ class RouteProvider with ChangeNotifier {
     }
     notifyListeners();
   }
-
+  void resetIncrementValue(int index) {
+    if (index >= 0 && index < valuesMissingCountFoc.length) {
+      valuesMissingCountFoc[index] = 0;
+      notifyListeners();
+    }
+  }
 
   List<bool> isSelected = List.generate(5, (_) => false);
 
