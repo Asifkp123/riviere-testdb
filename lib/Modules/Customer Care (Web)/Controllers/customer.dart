@@ -18,6 +18,7 @@ class Customer {
   final String? custWhatsppNumber;
   final String? deliveryDay;
   final String? building_numbert;
+  final double? customer_price;
 
   Customer({
     required this.id,
@@ -39,6 +40,7 @@ class Customer {
     this.custWhatsppNumber,
     this.deliveryDay,
     this.building_numbert,
+    this.customer_price,
   });
 
   factory Customer.fromMap(Map<String, dynamic> map) {
@@ -59,9 +61,12 @@ class Customer {
       customer_status: map['CUSTOMER_STATUS'],
       route_number: map['ROUTE_NUMBER'],
       weekly_consumption: map['WEEKLY_CONSUMPTION'],
-      custWhatsppNumber: map['CUSTOMER_WHATSAP'],
+      custWhatsppNumber: map['WHATSAPP_NUMBER'],
       deliveryDay: map['DELIVERY_DAY'],
       building_numbert: map['BUILDING_NUMBER'],
+      customer_price: map['CUSTOMER_PRICE'],
+
+
     );
   }
 
@@ -86,6 +91,7 @@ class Customer {
       "CUSTOMER_WHATSAP":custWhatsppNumber,
       "DELIVERY_DAY":deliveryDay,
       "BUILDING_NUMBER": building_numbert,
+      "CUSTOMER_PRICE": customer_price,
 
     };
   }
