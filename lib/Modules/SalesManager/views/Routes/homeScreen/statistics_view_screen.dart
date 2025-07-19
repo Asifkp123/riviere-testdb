@@ -12,7 +12,7 @@ import '../../../controllers/salesManager/salesManagerMainProvider.dart';
 import '../../../controllers/salesmanager_Home_Screen_Controller.dart';
 
 Widget statisticsViewScreen(BuildContext context, String addedById,
-    String addedByName, String addedByPhone, String addedRegion) {
+    String addedByName, String addedByPhone, String addedRegion,String regionId) {
   final managerProvider = Provider.of<SalesManagerMainProvider>(context);
   List<String> allColumns = [
     'Route', 'Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Sat'
@@ -50,7 +50,7 @@ Widget statisticsViewScreen(BuildContext context, String addedById,
     SingleChildScrollView(
     child: Column(
       children: [
-        _buildDataTable(allColumns, allRows, context,addedById,addedByName,addedByPhone,addedRegion),
+        _buildDataTable(allColumns, allRows, context,addedById,addedByName,addedByPhone,addedRegion,regionId),
       ],
     ),
   );
@@ -93,7 +93,9 @@ Widget _buildDataTable(
     String addedById,
     String addedByName,
     String addedByPhone,
-    String addedRegion) {
+    String addedRegion,
+    String regionId
+    ) {
   return SingleChildScrollView(
     scrollDirection: Axis.horizontal,
     child: DataTable(
@@ -145,7 +147,7 @@ Widget _buildDataTable(
                       // managerProvider.getBuildingSettings(routeNumber,today),
                       managerProvider.getSalesmen(routeNumber),
                       managerProviderService.fetchServiceAgreementsForSalesMan(DateTime.now(), routeNumber),
-                      managerProvider.fetchTodayDeliveriesCount(routeNumber, firstDate, endDate)
+                      managerProvider.fetchTodayDeliveriesCount(regionId,routeNumber, firstDate, endDate)
                     ]);
                   } catch (e, stackTrace) {
                     print('Error for route $routeNumber: $e');

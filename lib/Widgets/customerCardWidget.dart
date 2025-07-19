@@ -335,7 +335,7 @@ class CustomerCardWidgetSalesManagerSalesExecutiveEnquiry extends StatelessWidge
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     return Consumer<SalesManagerMainProvider>(builder: (context48, value, child) {
-      print("Customer Name: ${items.customerName}");
+
       return Padding(
         padding: const EdgeInsets.only(top: 10.0),
         child: Row(
@@ -360,14 +360,14 @@ class CustomerCardWidgetSalesManagerSalesExecutiveEnquiry extends StatelessWidge
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           Text_Widget(
-                            text:provider.currentCategoryId=="Residence Customer"?
+                            text:items.customerCategory=="Residence Customer"?
                             'Room':'Floor',
                             fontSize: font14,
                             color: whiteFFFF,
                             fontweight: wt500,
                           ),
                           Text_Widget(
-                            text: provider.currentCategoryId=="Residence Customer"?items.buildingNumber.toString():items.floor.toString(),
+                            text: items.customerCategory=="Residence Customer"?items.roomNumber.toString():items.floor.toString(),
                             fontSize: 20,
                             fontweight: wt700,
                             color: whiteFFFF,

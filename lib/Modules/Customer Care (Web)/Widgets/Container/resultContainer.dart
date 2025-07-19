@@ -223,12 +223,12 @@ class resultContainerWidget extends StatelessWidget {
                           fontweight: wt400,
                           color: grey9B9B,
                         ),
-                        // Text_Widget(
-                        //   text: "${customer.bottlePrice ?? '0'} AED",
-                        //   fontSize: font14,
-                        //   fontweight: wt700,
-                        //   color: blue3F9D,
-                        // ),
+                        Text_Widget(
+                          text: "${customer.customer_price ?? '0'} AED",
+                          fontSize: font14,
+                          fontweight: wt700,
+                          color: blue3F9D,
+                        ),
                         sizedBoxHT15,
                         Text_Widget(
                           text: "Emirates",

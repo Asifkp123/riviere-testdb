@@ -3521,7 +3521,9 @@ bool searchLoader=false;
       filters.add('BUILDING_NAME:${buildingQuery.toLowerCase()}');
     }
     if (whatsappQuery != null && whatsappQuery.isNotEmpty) {
-      filters.add('CUSTOMER_WHATSAPP_NUMBERS:${whatsappQuery.trim()}');
+      print(whatsappQuery);
+      print("whatsappQuery");
+      filters.add('WHATSAPP_NUMBER:${whatsappQuery.trim()}');
     }
     if (emiratesQuery != null && emiratesQuery.isNotEmpty) {
       filters.add('REGION:${emiratesQuery.toLowerCase()}');
@@ -3536,7 +3538,7 @@ bool searchLoader=false;
       filters.add('ROOM_NUMBER:${roomQuery.trim()}');
     }
     if (landmarkQuery != null && landmarkQuery.isNotEmpty) {
-      filters.add('LAND_MARK_LOWERCASE:${landmarkQuery.toLowerCase()}');
+      filters.add('LANDMARK:${landmarkQuery.toLowerCase()}');
     }
     if (serviceDayQuery != null && serviceDayQuery.isNotEmpty) {
       filters.add('DELIVERY_DAY:${serviceDayQuery.toLowerCase()}');
@@ -3553,7 +3555,8 @@ bool searchLoader=false;
     if (mainRoadQuery != null && mainRoadQuery.isNotEmpty) {
       filters.add('MAIN_ROAD_LOWERCASE:${mainRoadQuery.toLowerCase()}');
     }
-
+print(filters);
+print("filtersfilters");
     return filters.isNotEmpty ? filters.join(' AND ') : null;
   }
 
