@@ -20,6 +20,7 @@ import '../../../../Widgets/calendarWidgets/horizontalCalender_Widget.dart';
 import '../../../../Widgets/customerCardWidget.dart';
 import '../../../../Widgets/searchBar_Widget.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../../Sales Executive/inventoryNewReport_screen.dart';
 import '../../../Sales Executive/models/EnquiryModel.dart';
 import '../../../Sales Executive/models/customerDetailsModel.dart';
 import '../../../Salesman/controllers/saleReportScreenController.dart';
@@ -422,21 +423,28 @@ class _SaleExecutiveScreenInfoState extends State<SaleExecutiveScreenInfo> {
                                   );
                                 }
                               ),
-                              _buildColumn(
-                                "Transfer\nReport",
-                                "assets/images/forward.png",
-                                width / 7.5,
-                                context,
-                                () {
-                                  final stock = Provider.of<SalesManagerMainProvider>(context, listen: false);
-                                  Navigator.push(
-                                      context,
-                                      MaterialPageRoute(
-                                          builder: (_) =>
-                                              StockTransferexecutive_SalesManager(
-                                                addedByName: '',addedById: widget.staffName,
-                                                addedByPhone: '',userRoute: '',regionId: widget.staffRegionId,
-                                              )));
+                              Consumer<SalesExecutiveProvider>(
+                                  builder: (context34,salesExPro,child) {
+                                  return _buildColumn(
+                                    "Transfer\nReport",
+                                    "assets/images/forward.png",
+                                    width / 7.5,
+                                    context,
+                                    () {
+                                      DateTime day=DateTime.now();
+                                      DateTime firstDate = DateTime(day.year, day.month, day.day);
+                                      DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                                      salesExPro.setStockTransferDatesDefault();
+                                      salesExPro.selectedFilter="All";
+                                      salesExPro.fetchStockTransferReport(
+                                        widget.staffRegionId,
+                                        widget.staffId,
+                                        firstDate,endDate,
+                                        salesExPro.selectedProduct,);
+                                      final stock = Provider.of<SalesManagerMainProvider>(context, listen: false);
+                                      callNext(InventoryScreenNew(regionId: widget.staffRegionId, userId: widget.staffId,), context);
+                                    }
+                                  );
                                 }
                               ),
                               _buildColumn(
@@ -444,12 +452,15 @@ class _SaleExecutiveScreenInfoState extends State<SaleExecutiveScreenInfo> {
                                 "assets/images/bar_chart_4_bars.png",
                                 width / 7.5,
                                 context,
-                                () => Navigator.push(context,
-                                    MaterialPageRoute(builder: (_) => VehicleStatus(
-                                      addedByName: '',addedById: widget.staffName,
-                                      addedByPhone: '',userRoute: '',regionId: widget.staffRegionId,isExecutive: true,
-                                    )
-                                    )),
+                                  (){
+                                  value.fetchSalesExeStatus(widget.staffId,);
+                                  value.fetchDailyClosingStatusExecutive(widget.staffId,);
+                                        Navigator.push(context,
+                                        MaterialPageRoute(builder: (_) => VehicleStatus(
+                                          addedByName: '',addedById: widget.staffName,
+                                          addedByPhone: '',userRoute: '',regionId: widget.staffRegionId,isExecutive: true,
+                                        )));
+                                  }
                               ),
                               _buildColumn(
                                 "Referrals",

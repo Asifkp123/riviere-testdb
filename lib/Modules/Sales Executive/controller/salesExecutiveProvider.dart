@@ -3379,6 +3379,7 @@ fetchCustomers(var startDate,var endDate,String fromWhere,String userId,String r
   filterCustomersList.clear();
   searchAllCustomersList.clear();
   debugPrint("iiiiiiiiiiii "+userId);
+  debugPrint("iiiiiiiiiiii  route "+route);
   QuerySnapshot querySnapshot;
   switch(fromWhere){
     case "Referral":
@@ -3435,8 +3436,8 @@ fetchCustomers(var startDate,var endDate,String fromWhere,String userId,String r
           map["STREET_NAME"]??"",
           map["MAIN_ROAD"]??"",
           map["ADDED_BY_NAME"]??"",
-          "", map["LATITUDE"]??"",
-          map["LONGITUDE"]??"", map["ADDED_ADMIN_TYPE"] ??"",map["REGION"]??"",
+          "", map["LATITUDE"]??0,
+          map["LONGITUDE"]??0, map["ADDED_ADMIN_TYPE"] ??"",map["REGION"]??"",
           map["LAND_MARK"]??"", map["ADDED_BY_NAME"]??"",map["REMARKS"]??"",map["SECTION"]??"",
         ));
       }
@@ -4404,6 +4405,7 @@ loadSalesReport(bool value){
       String? userId = prefs.getString('userId');
       String? userName = prefs.getString('userName');
       String? regionId = prefs.getString('regionId');
+      print("User ID: $userId, User Name: $userName, Region ID: $regionId");
       stockTransferSubscription?.cancel();
       stockTransferSubscription2?.cancel();
 
@@ -4433,7 +4435,7 @@ loadSalesReport(bool value){
           .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
           .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
           .where('TRANSFER_TO', isEqualTo: "Sales Executive")
-          .where('SALES_EXECUTIVE_ID', isEqualTo: userId)
+          .where('TRANSFER_TO_EXECUTIVE_ID', isEqualTo: userId)
           .orderBy('ADDED_DATE', descending: true)
           .snapshots()
           .listen((QuerySnapshot querySnapshot) {
@@ -5543,7 +5545,7 @@ loadSalesReport(bool value){
     try {
       Query query = db
           .collection('DAILY_CLOSING')
-          .where('CLOSED_BY_REGION_ID', isEqualTo: regionID)
+          // .where('CLOSED_BY_REGION_ID', isEqualTo: regionID)
           .where('ADDED_EXECUTIVE_ID', isEqualTo: id)
           .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
           .where('ADDED_DATE', isLessThanOrEqualTo: Timestamp.fromDate(endOfDay));

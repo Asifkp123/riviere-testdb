@@ -188,7 +188,15 @@ class StockTransferexecutive_SalesManager extends StatelessWidget {
   String addedByPhone;
   String userRoute;
   String regionId;
-  StockTransferexecutive_SalesManager({super.key,required this.addedById,required this.addedByName,required this.addedByPhone,required this.userRoute,required this.regionId});
+  String? staffId;
+  StockTransferexecutive_SalesManager({
+    super.key,required this.addedById,
+    required this.addedByName,
+    required this.addedByPhone,
+    required this.userRoute,
+    required this.regionId,
+    this.staffId
+  });
 
   List<String> allColumns = [
     'Date',
@@ -259,7 +267,7 @@ class StockTransferexecutive_SalesManager extends StatelessWidget {
     return Consumer<SalesManagerMainProvider>(
         builder: (context, providerState, child) {
           provider.selectedFilter = filter;
-          final stockTransfersFuture = provider.fetchStockTransferData(addedById,regionId);
+          final stockTransfersFuture = provider.fetchStockTransferData(staffId??'',regionId);
 
           return FutureBuilder<List<StockTransferClass>>(
               future: stockTransfersFuture,
@@ -311,10 +319,9 @@ class StockTransferexecutive_SalesManager extends StatelessWidget {
 
                 switch (filter) {
                   case 'All':
-                    List<List<String>> routeRows = provider.prepareRouteData(filteredTransfers);
-                    List<List<String>> executiveRows = provider.prepareExecutiveData(filteredTransfers);
+                    List<List<String>> routeRows = provider.fetchAllReport(filteredTransfers,staffId??'');
 
-                    rowData = [...routeRows, ...executiveRows];
+                    rowData = [...routeRows,];
 
                     if (rowData.isEmpty) {
                       return Center(child: Text('No data available'));
@@ -331,7 +338,7 @@ class StockTransferexecutive_SalesManager extends StatelessWidget {
                     );
 
                   case 'Route':
-                    rowData = provider.prepareRouteData(filteredTransfers);
+                    rowData = provider.prepareRouteDataExecutive(filteredTransfers,staffId??'');
 
                     if (rowData.isEmpty) {
                       return Center(child: Text('No data available'));
@@ -344,10 +351,10 @@ class StockTransferexecutive_SalesManager extends StatelessWidget {
                     ]);
 
                   case 'Warehouse':  // Added the Warehouse case
-                    List<List<String>> routeRows = provider.prepareRouteData(filteredTransfers);
-                    List<List<String>> executiveRows = provider.prepareExecutiveData(filteredTransfers);
+                    List<List<String>> routeRows = provider.warehouseReport(filteredTransfers,staffId??'');
+                    // List<List<String>> executiveRows = provider.prepareExecutiveData(filteredTransfers);
 
-                    rowData = [...routeRows, ...executiveRows];
+                    rowData = [...routeRows,];
 
                     // Check if warehouse data is empty
                     if (rowData.isEmpty) {
@@ -725,10 +732,8 @@ class _RouteSelectionWidgetState extends State<RouteSelectionWidget> {
       if (!_routesLoaded) {
         final provider = Provider.of<SalesManagerMainProvider>(context, listen: false);
 
-        // Use the staffId and regionId passed from constructor
         if (widget.staffId.isNotEmpty && widget.regionId.isNotEmpty) {
-          // Call a new method that loads routes based on staffId and regionId
-          provider.loadRoutesForStaffAndRegion(widget.staffId, widget.regionId);
+          provider.loadRoutesForStaffAndRegion(widget.regionId);
           _routesLoaded = true;
         }
       }
