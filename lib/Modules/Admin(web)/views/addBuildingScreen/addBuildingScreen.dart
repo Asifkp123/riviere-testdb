@@ -722,58 +722,56 @@ class CreateBuildingScreen extends StatelessWidget {
                           Container(
                             padding: EdgeInsets.symmetric(horizontal: 10),
                             decoration: BoxDecoration(
-                                color: greyEBEB,
-                                borderRadius: BorderRadius.circular(10)),
+                              color: greyEBEB,
+                              borderRadius: BorderRadius.circular(10),
+                            ),
                             height: 50,
                             width: 400,
                             child: Consumer<AdminProvider>(
                               builder: (context, categoryProvider, child) {
                                 // Get filtered routes for the selected region
-                                List<String> filteredRoutes = categoryProvider
-                                        .selectedBuildingRegion.isNotEmpty
-                                    ? categoryProvider.getRoutesByRegion(
-                                        context,
-                                        categoryProvider.selectedBuildingRegion)
+                                List<String> filteredRoutes = categoryProvider.selectedBuildingRegion.isNotEmpty
+                                    ? categoryProvider.getRoutesByRegion(context, categoryProvider.selectedBuildingRegion)
                                     : [];
-                                if (filteredRoutes.isEmpty) {
-                                  return DropdownButtonHideUnderline(
-                                    child: DropdownButton<String>(
-                                      value: null,
-                                      hint: Text("No Route Found"),
-                                      items: [],
-                                      onChanged: null, // Disable the dropdown
-                                      icon: Icon(
-                                        Icons.keyboard_arrow_down_outlined,
-                                        color: Colors.black,
-                                      ),
-                                    ),
-                                  );
-                                }
+
                                 return DropdownButtonHideUnderline(
                                   child: DropdownButton<String>(
-                                    value: categoryProvider
-                                            .selectedBuildingRoute.isNotEmpty
+                                    value: categoryProvider.selectedBuildingRoute.isNotEmpty &&
+                                        filteredRoutes.contains(categoryProvider.selectedBuildingRoute)
                                         ? categoryProvider.selectedBuildingRoute
                                         : null,
                                     hint: Text("Select Route"),
-                                    items: filteredRoutes.map((route) {
+                                    items: filteredRoutes.isEmpty
+                                        ? [
+                                      DropdownMenuItem<String>(
+                                        value: null,
+                                        enabled: false, // Disable interaction with this item
+                                        child: Text(
+                                          "No Route Found",
+                                          style: TextStyle(fontSize: 16, color: Colors.black54),
+                                        ),
+                                      ),
+                                    ]
+                                        : filteredRoutes.map((route) {
                                       return DropdownMenuItem<String>(
                                         value: route,
-                                        child: Text(route,
-                                            style: TextStyle(
-                                                fontSize: 16,
-                                                color: Colors.black)),
+                                        child: Text(
+                                          route,
+                                          style: TextStyle(fontSize: 16, color: Colors.black),
+                                        ),
                                       );
                                     }).toList(),
                                     onChanged: (value) {
-                                      print("eeeeeeee");
-                                      categoryProvider.updateBuildingRoute(
-                                        value!,
-                                      );
+                                      if (!filteredRoutes.isEmpty && value != null) {
+                                        print("Selected route: $value");
+                                        categoryProvider.updateBuildingRoute(value);
+                                      }
+                                      // Do nothing if filteredRoutes is empty or value is null
                                     },
                                     icon: Icon(
-                                        Icons.keyboard_arrow_down_outlined,
-                                        color: Colors.black),
+                                      Icons.keyboard_arrow_down_outlined,
+                                      color: Colors.black,
+                                    ),
                                   ),
                                 );
                               },
@@ -849,78 +847,63 @@ class CreateBuildingScreen extends StatelessWidget {
                           Container(
                             padding: EdgeInsets.symmetric(horizontal: 10),
                             decoration: BoxDecoration(
-                                color: greyEBEB,
-                                borderRadius: BorderRadius.circular(10)),
+                              color: greyEBEB,
+                              borderRadius: BorderRadius.circular(10),
+                            ),
                             height: 50,
                             width: 400,
                             child: Consumer<AdminProvider>(
                               builder: (context, categoryProvider, child) {
                                 // Get filtered locations for the selected route
-                                List<String> filteredLocations =
-                                    categoryProvider
-                                            .selectedBuildingRoute.isNotEmpty
-                                        ? categoryProvider.getLocationByRoute(
-                                            context,
-                                            categoryProvider
-                                                .selectedBuildingRoute)
-                                        : [];
+                                List<String> filteredLocations = categoryProvider.selectedBuildingRoute.isNotEmpty
+                                    ? categoryProvider.getLocationByRoute(context, categoryProvider.selectedBuildingRoute)
+                                    : [];
 
                                 // Reset the selected location if the route changes and the current location isn't in the new list
-                                if (categoryProvider
-                                        .selectedBuildingRoute.isNotEmpty &&
-                                    categoryProvider
-                                        .selectedBuildingLocation.isNotEmpty &&
-                                    !filteredLocations.contains(categoryProvider
-                                        .selectedBuildingLocation)) {
-                                  // Use Future.microtask to avoid rebuilding during build
-                                  Future.microtask(() => categoryProvider
-                                      .updateBuildingLocation(''));
+                                if (categoryProvider.selectedBuildingRoute.isNotEmpty &&
+                                    categoryProvider.selectedBuildingLocation.isNotEmpty &&
+                                    !filteredLocations.contains(categoryProvider.selectedBuildingLocation)) {
+                                  Future.microtask(() => categoryProvider.updateBuildingLocation(''));
                                 }
-                                if (filteredLocations.isEmpty) {
-                                  return DropdownButtonHideUnderline(
-                                    child: DropdownButton<String>(
-                                      value: null,
-                                      hint: Text("No Location Found"),
-                                      items: [],
-                                      onChanged: null, // Disable the dropdown
-                                      icon: Icon(
-                                        Icons.keyboard_arrow_down_outlined,
-                                        color: Colors.black,
-                                      ),
-                                    ),
-                                  );
-                                }
+
                                 return DropdownButtonHideUnderline(
                                   child: DropdownButton<String>(
-                                    value: categoryProvider
-                                                .selectedBuildingLocation
-                                                .isNotEmpty &&
-                                            filteredLocations.contains(
-                                                categoryProvider
-                                                    .selectedBuildingLocation)
-                                        ? categoryProvider
-                                            .selectedBuildingLocation
+                                    value: categoryProvider.selectedBuildingLocation.isNotEmpty &&
+                                        filteredLocations.contains(categoryProvider.selectedBuildingLocation)
+                                        ? categoryProvider.selectedBuildingLocation
                                         : null,
-                                    hint: Text(
-                                        "Select Location"), // "Select Location" in Malayalam
-                                    items: filteredLocations.map((location) {
+                                    hint: Text("Select Location"), // "Select Location" in Malayalam
+                                    items: filteredLocations.isEmpty
+                                        ? [
+                                      DropdownMenuItem<String>(
+                                        value: null,
+                                        enabled: false, // Disable interaction with this item
+                                        child: Text(
+                                          "No Location Found",
+                                          style: TextStyle(fontSize: 16, color: Colors.black54),
+                                        ),
+                                      ),
+                                    ]
+                                        : filteredLocations.map((location) {
                                       return DropdownMenuItem<String>(
                                         value: location,
-                                        child: Text(location,
-                                            style: TextStyle(
-                                                fontSize: 16,
-                                                color: Colors.black)),
+                                        child: Text(
+                                          location,
+                                          style: TextStyle(fontSize: 16, color: Colors.black),
+                                        ),
                                       );
                                     }).toList(),
                                     onChanged: (value) {
-                                      if (value != null) {
-                                        categoryProvider
-                                            .updateBuildingLocation(value);
+                                      if (!filteredLocations.isEmpty && value != null) {
+                                        print("Selected location: $value");
+                                        categoryProvider.updateBuildingLocation(value);
                                       }
+                                      // Do nothing if filteredLocations is empty or value is null
                                     },
                                     icon: Icon(
-                                        Icons.keyboard_arrow_down_outlined,
-                                        color: Colors.black),
+                                      Icons.keyboard_arrow_down_outlined,
+                                      color: Colors.black,
+                                    ),
                                   ),
                                 );
                               },
