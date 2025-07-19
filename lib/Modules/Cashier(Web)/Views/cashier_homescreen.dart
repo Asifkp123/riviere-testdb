@@ -1710,7 +1710,7 @@ class CashierHomeScreen extends StatelessWidget {
                                                       showSalesSubmitDialog(context,cashierPro.receiveAmountCt.text.toString(),
                                                           cashierPro.salesPendingAmount.toString());
                                                     }else{
-                                                      showSnackbar(context, "Dialy Closing Not Done Yet");
+                                                      showSnackbar(context, "Daily Closing Not Done Yet");
                                                     }
 
 

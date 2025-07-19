@@ -44,9 +44,7 @@ class PendingOrderDetailCard extends StatelessWidget {
       builder: (context12,salesmanPro,salesmanHomePro,child) {
         return InkWell(
           onTap: () async {
-            final prefs = await SharedPreferences.getInstance();
-            List<String>? staffRouteId = prefs.getStringList('routeId');
-            salesmanPro.checkStockAvailable(staffRouteId!.first);
+
             if (salesmanPro.customerDetailsLoading) {
               showCustomSnackBar(context);
               return;
@@ -66,9 +64,7 @@ class PendingOrderDetailCard extends StatelessWidget {
                   salesmanPro.notifyAgreementPdf(false);
                   var customerDetailsModel = await salesmanPro.getCustomerDetails(items.customerId);
                   if (customerDetailsModel != null) {
-                    final prefs = await SharedPreferences.getInstance();
-                    List<String>? staffRouteId = prefs.getStringList('routeId');
-                    salesmanPro.checkStockAvailable(staffRouteId!.first);
+                    salesmanPro.checkStockAvailable(customerDetailsModel.routeId);
                     salesExecutivePro.clearQrControllers();
                     salesmanPro.showOtherProducts(customerDetailsModel);
                     salesmanPro.salesDetailsGrandTotalSum(customerDetailsModel);
@@ -195,7 +191,7 @@ class PendingOrderDetailCard extends StatelessWidget {
                         Padding(
                           padding: const EdgeInsets.only(left: 8),
                           child: SizedBox(
-                            width: width*.76,
+                            width: width*.74,
                             child: Text_Widget(
                               text: items.buildingName,
                               fontSize: font14,

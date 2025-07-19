@@ -9,7 +9,9 @@ import 'package:riviere/Widgets/appbarWidgets/appbar_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
+import '../../../SalesManager/Widgets/custom_autocomplete_search.dart';
 import '../../widgets/alertBox/confirmDeleteBox.dart';
+import '../../widgets/filter_buttons_for_admin.dart';
 
 class AddBuildingScreen extends StatelessWidget {
   AddBuildingScreen({super.key});
@@ -45,31 +47,6 @@ class AddBuildingScreen extends StatelessWidget {
                     fontweight: wt500,
                   ),
                   Spacer(),
-                  Container(
-                    padding: EdgeInsets.all(8),
-                    decoration: BoxDecoration(
-                      color: blueF3FF,
-                      borderRadius: BorderRadius.circular(24),
-                    ),
-                    child: Row(
-                      children: [
-                        Text_Widget(
-                          text: 'Total Building',
-                          fontSize: 14,
-                          fontweight: wt500,
-                        ),
-                        SizedBox(
-                          width: 15,
-                        ),
-                        Text_Widget(
-                          text: values.buldingDetailsList.length.toString(),
-                          fontSize: 14,
-                          fontweight: wt600,
-                        ),
-                      ],
-                    ),
-                  ),
-                  sizedBoxWT15,
                   Consumer<AdminProvider>(builder: (context1, value1, child) {
                     return PrimaryButton_Widget(
                       text: 'Add Building',
@@ -85,15 +62,227 @@ class AddBuildingScreen extends StatelessWidget {
                 ],
               ),
             ),
+            Container(
+              padding: const EdgeInsets.all(16),
+              decoration: const BoxDecoration(
+                color: whiteFFFF,
+                boxShadow: [
+                  BoxShadow(
+                    color: Color(0x1A000000),
+                    offset: Offset(1, 4),
+                    blurRadius: 15,
+                    spreadRadius: 0,
+                  ),
+                ],
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.start,
+                children: [
+                  SizedBox(
+                    width: 800,
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: Consumer<AdminProvider>(
+                          builder: (context, value, child) {
+                        return FilterButtonsForAdmin(
+                          unSelectedColor: whiteFFFF,
+                          borderColor: grey9B9B,
+                          unSelectedTextColor: grey5454,
+                          items: [
+                            ///  "All" Button: Displays Total Count
+                            FilterItem(
+                                name: "All",
+                                count: value.filteredbuldingDetailsList.length),
+
+                            ///  Region Buttons: Shows Actual Count per Region
+                            ...value.buildingregionCounts.entries.map(
+                              (entry) {
+                                return FilterItem(
+                                    name: entry.key, count: entry.value);
+                              },
+                            ).toList(),
+                          ],
+
+                          // items: [
+                          //   FilterItem(name: 'All',
+                          //       count: value.locationsModelList.length
+                          //           ),
+                          //   FilterItem(name: 'Abu Dhabi',
+                          //       count: value.locationsModelList.length),
+                          //   FilterItem(name: 'Dubai',
+                          //       count: value.locationsModelList.length),
+                          //   FilterItem(name: 'Ajman',
+                          //       count: value.locationsModelList.length),
+                          //   FilterItem(name: 'Al Ain',
+                          //       count: value.locationsModelList.length),
+                          // ],
+                          onItemSelected: (item) {
+                            print('Selected Region: ${item.name}');
+                            values.setSelectedBuildingRegions(
+                                item.name, context);
+                            values
+                                .searchBuilding(); // Re-filter after updating selected regions
+                          },
+                        );
+                      }),
+                    ),
+                  ),
+                  sizedBoxWT5,
+                  SizedBox(
+                    width: 200,
+                    child: Consumer<AdminProvider>(
+                        builder: (context1, rValue, child) {
+                      return SizedBox(
+                        width: 200,
+                        child: Consumer<AdminProvider>(
+                          builder: (context1, rValue, child) {
+                            final routes = rValue
+                                .getRouteNumbers(
+                                    context1, rValue.selectedRegions)
+                                .toSet()
+                                .toList();
+                            return CustomDropdown(
+                              title: "",
+                              hintText: "Select Routes",
+                              options: routes,
+                              onSelected: (String? selection) {
+                                if (selection != null) {
+                                  print("Selected Route: $selection");
+                                  rValue.setSelectedBuildingRoutes(selection);
+                                }
+                              },
+                              borderRadius: 30,
+                              borderColor: grey9B9B,
+                              showShadow: true,
+                              showTitle: false,
+                              value: rValue.selectedBuildingRoute.isEmpty
+                                  ? null
+                                  : rValue
+                                      .selectedBuildingRoute, // Set to null if no route is selected
+                            );
+                          },
+                        ),
+                      );
+                    }),
+                  ),
+
+                  Spacer(),
+                  //serach buttton
+                  GestureDetector(
+                    onTap: () {
+                      print("Tapped on the search button ");
+                      values.searchBuilding();
+                    },
+                    child: Container(
+                      padding: EdgeInsets.symmetric(horizontal: 18),
+                      height: 45,
+                      decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(30),
+                          color: blue3F9D),
+                      child: Center(
+                          child: Row(
+                        children: [
+                          Icon(
+                            Icons.search,
+                            color: whiteFFFF,
+                            size: 18,
+                          ),
+                          sizedBoxWT10,
+                          Text_Widget(
+                            text: 'Search',
+                            fontSize: 14,
+                            fontweight: wt500,
+                            color: whiteFFFF,
+                          ),
+                        ],
+                      )),
+                    ),
+                  ),
+                  sizedBoxWT10,
+                  // Reset Button
+                  GestureDetector(
+                    onTap: () {
+                      print("Tapped on the reset button ");
+                      values.resetBuildingSelection();
+                    },
+                    child: Container(
+                      height: 45,
+                      width: 45,
+                      decoration: BoxDecoration(
+                        border: Border.all(color: grey5454),
+                        borderRadius: BorderRadius.circular(30),
+                        color: whiteFFFF,
+                      ),
+                      child: Center(
+                          child: Icon(
+                        Icons.replay,
+                        color: black0000,
+                        size: 30,
+                      )),
+                    ),
+                  ),
+                ],
+              ),
+            ),
             Expanded(
               child: Padding(
                 padding: const EdgeInsets.all(8.0),
                 child:
                     Consumer<AdminProvider>(builder: (context1, value1, child) {
+                  bool hasbuildings = value1.selectedBuildRoute.isEmpty ||
+                      value1.filteredbuldingDetailsList.any((build) =>
+                      build.route == value1.selectedBuildRoute &&
+                          (value1.selectedRegions.contains(build.buldingRegion) ||
+                              value1.selectedRegions.contains("All")));
 
-                  return
-
-                    value1.buldingDetailsList.isNotEmpty
+                  if (!hasbuildings && value1.selectedBuildRoute.isNotEmpty) {
+                    // Show no locations message in a container that looks like a list item
+                    return Container(
+                      padding: EdgeInsets.all(16),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(15),
+                        color: whiteFFFF,
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.grey.withOpacity(0.1),
+                            spreadRadius: 2,
+                            blurRadius: 2,
+                            offset: const Offset(0, 1),
+                          ),
+                        ],
+                      ),
+                      child: Center(
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Text_Widget(
+                                    text: 'No buildings found!',
+                                    fontSize: 16,
+                                    fontweight: wt500,
+                                    textAlign: TextAlign.center,
+                                    color: grey5454,
+                                  ),
+                                  sizedBoxHT5,
+                                  Text_Widget(
+                                    text:
+                                        'No buildins available for the selected route and region.',
+                                    fontSize: 14,
+                                    fontweight: wt400,
+                                    textAlign: TextAlign.center,
+                                    color: grey9B9B,
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    );
+                  }
+                  return value1.filteredbuldingDetailsList.isNotEmpty
                       ? ListView.separated(
                           shrinkWrap: true,
                           itemBuilder: (context, index) => Container(
@@ -137,7 +326,8 @@ class AddBuildingScreen extends StatelessWidget {
                                               Expanded(
                                                 child: Text_Widget(
                                                   text: value1
-                                                      .buldingDetailsList[index]
+                                                      .filteredbuldingDetailsList[
+                                                          index]
                                                       .buldingRegion,
                                                   fontSize: 16,
                                                   fontweight: wt500,
@@ -169,7 +359,7 @@ class AddBuildingScreen extends StatelessWidget {
                                                   children: [
                                                     Text_Widget(
                                                       text: value1
-                                                          .buldingDetailsList[
+                                                          .filteredbuldingDetailsList[
                                                               index]
                                                           .buildingNumber,
                                                       fontSize: 16,
@@ -179,31 +369,26 @@ class AddBuildingScreen extends StatelessWidget {
                                                     InkWell(
                                                       onTap: () async {
                                                         final building = value1
-                                                                .buldingDetailsList[
+                                                                .filteredbuldingDetailsList[
                                                             index];
-
 
                                                         value1.updateBuildingRegion(
                                                             building
                                                                 .buldingRegion);
 
-
                                                         value1
                                                             .updateBuildingRoute(
                                                                 building.route);
 
-                                                       
                                                         await value1
                                                             .loadLocationsForRoute(
                                                                 building.route);
 
-                                                       
                                                         value1
                                                             .updateBuildingLocation(
                                                                 building
                                                                     .location);
 
-                                                       
                                                         value1.buildingNameController
                                                                 .text =
                                                             building
@@ -227,7 +412,6 @@ class AddBuildingScreen extends StatelessWidget {
                                                             building
                                                                 .buildingStreetName;
 
-
                                                         callNext(
                                                             UpdateBuildings(
                                                               buildingId: building
@@ -245,8 +429,8 @@ class AddBuildingScreen extends StatelessWidget {
                                                                 vertical: 5),
                                                         decoration:
                                                             BoxDecoration(
-                                                          color: Colors
-                                                              .white, // Fill color white
+                                                          color: Colors.white,
+                                                          // Fill color white
                                                           borderRadius:
                                                               BorderRadius
                                                                   .circular(30),
@@ -297,7 +481,8 @@ class AddBuildingScreen extends StatelessWidget {
                                               Expanded(
                                                 child: Text_Widget(
                                                   text: value1
-                                                      .buldingDetailsList[index]
+                                                      .filteredbuldingDetailsList[
+                                                          index]
                                                       .route,
                                                   fontSize: 16,
                                                   fontweight: wt500,
@@ -329,7 +514,7 @@ class AddBuildingScreen extends StatelessWidget {
                                                   children: [
                                                     Text_Widget(
                                                       text: value1
-                                                          .buldingDetailsList[
+                                                          .filteredbuldingDetailsList[
                                                               index]
                                                           .buildingLatitude
                                                           .toString(),
@@ -347,7 +532,7 @@ class AddBuildingScreen extends StatelessWidget {
                                                           okText: "Delete",
                                                           onOkPressed: () {
                                                             final building =
-                                                                value1.buldingDetailsList[
+                                                                value1.filteredbuldingDetailsList[
                                                                     index];
                                                             value1.deletedBuildings(
                                                                 building
@@ -415,7 +600,8 @@ class AddBuildingScreen extends StatelessWidget {
                                               Expanded(
                                                 child: Text_Widget(
                                                   text: value1
-                                                      .buldingDetailsList[index]
+                                                      .filteredbuldingDetailsList[
+                                                          index]
                                                       .location,
                                                   fontSize: 16,
                                                   fontweight: wt500,
@@ -447,7 +633,7 @@ class AddBuildingScreen extends StatelessWidget {
                                                   children: [
                                                     Text_Widget(
                                                       text: value1
-                                                          .buldingDetailsList[
+                                                          .filteredbuldingDetailsList[
                                                               index]
                                                           .buildingLongitude
                                                           .toString(),
@@ -486,7 +672,8 @@ class AddBuildingScreen extends StatelessWidget {
                                               Expanded(
                                                 child: Text_Widget(
                                                   text: value1
-                                                      .buldingDetailsList[index]
+                                                      .filteredbuldingDetailsList[
+                                                          index]
                                                       .buildingName,
                                                   fontSize: 16,
                                                   fontweight: wt500,
@@ -524,7 +711,8 @@ class AddBuildingScreen extends StatelessWidget {
                                               Expanded(
                                                 child: Text_Widget(
                                                   text: value1
-                                                      .buldingDetailsList[index]
+                                                      .filteredbuldingDetailsList[
+                                                          index]
                                                       .buildingStreetName,
                                                   fontSize: 16,
                                                   fontweight: wt500,
@@ -539,10 +727,10 @@ class AddBuildingScreen extends StatelessWidget {
                                 ),
                               ),
                           separatorBuilder: (context, index) => sizedBoxHT10,
-                          itemCount: value1.buldingDetailsList.length)
+                          itemCount: value1.filteredbuldingDetailsList.length)
                       : Center(
                           child: Text(
-                            "List is Empty",
+                            "No buildings found",
                             style: TextStyle(
                               color: Colors.black,
                               fontSize: 23,
@@ -730,41 +918,55 @@ class CreateBuildingScreen extends StatelessWidget {
                             child: Consumer<AdminProvider>(
                               builder: (context, categoryProvider, child) {
                                 // Get filtered routes for the selected region
-                                List<String> filteredRoutes = categoryProvider.selectedBuildingRegion.isNotEmpty
-                                    ? categoryProvider.getRoutesByRegion(context, categoryProvider.selectedBuildingRegion)
+                                List<String> filteredRoutes = categoryProvider
+                                        .selectedBuildingRegion.isNotEmpty
+                                    ? categoryProvider.getRoutesByRegion(
+                                        context,
+                                        categoryProvider.selectedBuildingRegion)
                                     : [];
 
                                 return DropdownButtonHideUnderline(
                                   child: DropdownButton<String>(
-                                    value: categoryProvider.selectedBuildingRoute.isNotEmpty &&
-                                        filteredRoutes.contains(categoryProvider.selectedBuildingRoute)
+                                    value: categoryProvider
+                                                .selectedBuildingRoute
+                                                .isNotEmpty &&
+                                            filteredRoutes.contains(
+                                                categoryProvider
+                                                    .selectedBuildingRoute)
                                         ? categoryProvider.selectedBuildingRoute
                                         : null,
                                     hint: Text("Select Route"),
                                     items: filteredRoutes.isEmpty
                                         ? [
-                                      DropdownMenuItem<String>(
-                                        value: null,
-                                        enabled: false, // Disable interaction with this item
-                                        child: Text(
-                                          "No Route Found",
-                                          style: TextStyle(fontSize: 16, color: Colors.black54),
-                                        ),
-                                      ),
-                                    ]
+                                            DropdownMenuItem<String>(
+                                              value: null,
+                                              enabled: false,
+                                              // Disable interaction with this item
+                                              child: Text(
+                                                "No Route Found",
+                                                style: TextStyle(
+                                                    fontSize: 16,
+                                                    color: Colors.black54),
+                                              ),
+                                            ),
+                                          ]
                                         : filteredRoutes.map((route) {
-                                      return DropdownMenuItem<String>(
-                                        value: route,
-                                        child: Text(
-                                          route,
-                                          style: TextStyle(fontSize: 16, color: Colors.black),
-                                        ),
-                                      );
-                                    }).toList(),
+                                            return DropdownMenuItem<String>(
+                                              value: route,
+                                              child: Text(
+                                                route,
+                                                style: TextStyle(
+                                                    fontSize: 16,
+                                                    color: Colors.black),
+                                              ),
+                                            );
+                                          }).toList(),
                                     onChanged: (value) {
-                                      if (!filteredRoutes.isEmpty && value != null) {
+                                      if (!filteredRoutes.isEmpty &&
+                                          value != null) {
                                         print("Selected route: $value");
-                                        categoryProvider.updateBuildingRoute(value);
+                                        categoryProvider
+                                            .updateBuildingRoute(value);
                                       }
                                       // Do nothing if filteredRoutes is empty or value is null
                                     },
@@ -855,48 +1057,70 @@ class CreateBuildingScreen extends StatelessWidget {
                             child: Consumer<AdminProvider>(
                               builder: (context, categoryProvider, child) {
                                 // Get filtered locations for the selected route
-                                List<String> filteredLocations = categoryProvider.selectedBuildingRoute.isNotEmpty
-                                    ? categoryProvider.getLocationByRoute(context, categoryProvider.selectedBuildingRoute)
-                                    : [];
+                                List<String> filteredLocations =
+                                    categoryProvider
+                                            .selectedBuildingRoute.isNotEmpty
+                                        ? categoryProvider.getLocationByRoute(
+                                            context,
+                                            categoryProvider
+                                                .selectedBuildingRoute)
+                                        : [];
 
                                 // Reset the selected location if the route changes and the current location isn't in the new list
-                                if (categoryProvider.selectedBuildingRoute.isNotEmpty &&
-                                    categoryProvider.selectedBuildingLocation.isNotEmpty &&
-                                    !filteredLocations.contains(categoryProvider.selectedBuildingLocation)) {
-                                  Future.microtask(() => categoryProvider.updateBuildingLocation(''));
+                                if (categoryProvider
+                                        .selectedBuildingRoute.isNotEmpty &&
+                                    categoryProvider
+                                        .selectedBuildingLocation.isNotEmpty &&
+                                    !filteredLocations.contains(categoryProvider
+                                        .selectedBuildingLocation)) {
+                                  Future.microtask(() => categoryProvider
+                                      .updateBuildingLocation(''));
                                 }
 
                                 return DropdownButtonHideUnderline(
                                   child: DropdownButton<String>(
-                                    value: categoryProvider.selectedBuildingLocation.isNotEmpty &&
-                                        filteredLocations.contains(categoryProvider.selectedBuildingLocation)
-                                        ? categoryProvider.selectedBuildingLocation
+                                    value: categoryProvider
+                                                .selectedBuildingLocation
+                                                .isNotEmpty &&
+                                            filteredLocations.contains(
+                                                categoryProvider
+                                                    .selectedBuildingLocation)
+                                        ? categoryProvider
+                                            .selectedBuildingLocation
                                         : null,
-                                    hint: Text("Select Location"), // "Select Location" in Malayalam
+                                    hint: Text("Select Location"),
+                                    // "Select Location" in Malayalam
                                     items: filteredLocations.isEmpty
                                         ? [
-                                      DropdownMenuItem<String>(
-                                        value: null,
-                                        enabled: false, // Disable interaction with this item
-                                        child: Text(
-                                          "No Location Found",
-                                          style: TextStyle(fontSize: 16, color: Colors.black54),
-                                        ),
-                                      ),
-                                    ]
+                                            DropdownMenuItem<String>(
+                                              value: null,
+                                              enabled: false,
+                                              // Disable interaction with this item
+                                              child: Text(
+                                                "No Location Found",
+                                                style: TextStyle(
+                                                    fontSize: 16,
+                                                    color: Colors.black54),
+                                              ),
+                                            ),
+                                          ]
                                         : filteredLocations.map((location) {
-                                      return DropdownMenuItem<String>(
-                                        value: location,
-                                        child: Text(
-                                          location,
-                                          style: TextStyle(fontSize: 16, color: Colors.black),
-                                        ),
-                                      );
-                                    }).toList(),
+                                            return DropdownMenuItem<String>(
+                                              value: location,
+                                              child: Text(
+                                                location,
+                                                style: TextStyle(
+                                                    fontSize: 16,
+                                                    color: Colors.black),
+                                              ),
+                                            );
+                                          }).toList(),
                                     onChanged: (value) {
-                                      if (!filteredLocations.isEmpty && value != null) {
+                                      if (!filteredLocations.isEmpty &&
+                                          value != null) {
                                         print("Selected location: $value");
-                                        categoryProvider.updateBuildingLocation(value);
+                                        categoryProvider
+                                            .updateBuildingLocation(value);
                                       }
                                       // Do nothing if filteredLocations is empty or value is null
                                     },
@@ -1067,7 +1291,8 @@ class CreateBuildingScreen extends StatelessWidget {
                           height: 59,
                           width: double.infinity,
                           margin: EdgeInsets.symmetric(horizontal: 4),
-                          padding: EdgeInsets.symmetric(horizontal: 3, vertical: 8),
+                          padding:
+                              EdgeInsets.symmetric(horizontal: 3, vertical: 8),
                           decoration: BoxDecoration(
                             color: greyEBEB,
                             borderRadius: BorderRadius.circular(14),
@@ -1086,7 +1311,8 @@ class CreateBuildingScreen extends StatelessWidget {
                                   value: section,
                                   child: Text(
                                     section,
-                                    style: TextStyle(fontSize: 16, color: Colors.black),
+                                    style: TextStyle(
+                                        fontSize: 16, color: Colors.black),
                                   ),
                                 );
                               }).toList(),
@@ -1160,6 +1386,7 @@ class CreateBuildingScreen extends StatelessWidget {
 class UpdateBuildings extends StatelessWidget {
   final String buildingId;
   final String buildingRegion;
+
   UpdateBuildings({
     super.key,
     required this.buildingId,

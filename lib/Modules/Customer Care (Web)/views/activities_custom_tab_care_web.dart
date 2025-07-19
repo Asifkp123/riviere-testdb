@@ -90,7 +90,7 @@ class _ActivitiesCustomTabCareWebState
             }
             return Column(
               children: [
-                sizedBoxHT16,
+                sizedBoxHT3,
                 // Updated Filter Bar
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),

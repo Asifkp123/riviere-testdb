@@ -190,7 +190,6 @@ class _CustomTabbarForSalesExecutiveEnquiriesState extends State<CustomTabbarFor
   @override
   Widget build(BuildContext context) {
 
-    print("sssssssssssss  : ${widget.SalesCount} ");
     final provider = Provider.of<SalesManagerMainProvider>(context, listen: false);
     DateTime? selectedDate = provider.selectedDateIfAny;
     bool isDateFilterActive = provider.isDateFilterActive;

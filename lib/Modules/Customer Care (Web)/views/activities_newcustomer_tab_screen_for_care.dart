@@ -5,6 +5,7 @@ import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/CustomerCareWebMainProvider.dart';
+import 'package:riviere/Modules/Customer%20Care%20(Web)/views/widgets/count_card.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 import '../Widgets/paginationForCustomerCare/paginationForCustomerCare.dart';
@@ -33,7 +34,7 @@ class ActivitiesNewcustomerTabScreenForCare extends StatelessWidget {
         builder: (context, provider, child) {
           return Column(
             children: [
-              sizedBoxHT16,
+              sizedBoxHT8,
               Consumer<CustomerCareWebMainProvider>(
                 builder: (context, value, child) {
                   int activeCustomerCount = value.activityList
@@ -42,135 +43,196 @@ class ActivitiesNewcustomerTabScreenForCare extends StatelessWidget {
                       .length;
                   int pendingCount =
                       value.activityList.length - activeCustomerCount;
-                  return Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Container(
-                        height: height / 12.5,
-                        width: width / 3.8,
-                        decoration: BoxDecoration(
-                            color: blueF3FF,
-                            borderRadius: BorderRadius.circular(8)),
-                        child: Padding(
-                          padding: const EdgeInsets.only(bottom: 5,top: 5,left: 10),
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text_Widget(
-                                  text: "Total Enquiries",
-                                  fontSize: width / 138,
-                                  fontweight: FontWeight.w500),
-                              sizedBoxHT5,
-                              Text_Widget(
-                                  text: value.activityDocCount.toString(),
-                                  fontSize: width / 98,
-                                  fontweight: FontWeight.w700,
-                                  color: blue3F9D),
-                            ],
+                  return
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        CountCard2(
+                          title: "Total Enquiries",
+                          // value: provider.activityList.length.toString(),
+                          value: value.activityDocCount.toString(),
+
+                        ),
+                        CountCard2(
+                          title: "Active",
+                          // value: provider.resolvedCount.toString(),
+                          value: value.newCustomer_ActiveCount.toString(),
+                        ),
+                        CountCard2(
+                          title: "Pending",
+                          value: value.newCustomer_PendingCount.toString(),
+                        ),
+                        InkWell(
+                          onTap: () {
+                            value.exportActivityReportToExcel("NEW CUSTOMER");
+                          },
+                          child: Container(
+                            height: height / 16.5,
+                            width: width / 7.5,
+                            decoration: BoxDecoration(
+                              color: blue3F9D,
+                              borderRadius: BorderRadius.circular(28),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.black.withOpacity(0.1),
+                                  blurRadius: 4,
+                                  offset: const Offset(0, 2),
+                                ),
+                                BoxShadow(
+                                  color: Colors.black.withOpacity(0.2),
+                                  blurRadius: 6,
+                                  spreadRadius: -0.25,
+                                  offset: const Offset(0, 4),
+                                ),
+                              ],
+                            ),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Image.asset("assets/images/excel icon.png",
+                                    scale: 4.5),
+                                sizedBoxWT5,
+                                Text_Widget(
+                                  text: "Download",
+                                  fontSize: width / 108,
+                                  fontweight: wt500,
+                                  color: Colors.white,
+                                ),
+                              ],
+                            ),
                           ),
                         ),
-                      ),
-                      sizedBoxWT5,
-                      Container(
-                        height: height / 12.5,
-                        width: width / 3.8,
-                        decoration: BoxDecoration(
-                            color: blueF3FF,
-                            borderRadius: BorderRadius.circular(8)),
-                        child: Padding(
-                          padding: const EdgeInsets.only(bottom: 5,top: 5,left: 10),
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text_Widget(
-                                  text: "Active",
-                                  fontSize: width / 138,
-                                  fontweight: FontWeight.w500),
-                              sizedBoxHT5,
-                              Text_Widget(
-                                  text: value.newCustomer_ActiveCount.toString(),
-                                  fontSize: width / 98,
-                                  fontweight: FontWeight.w700,
-                                  color: blue3F9D),
-                            ],
-                          ),
-                        ),
-                      ),
-                      sizedBoxWT5,
-                      Container(
-                        height: height / 12.5,
-                        width: width / 3.8,
-                        decoration: BoxDecoration(
-                            color: blueF3FF,
-                            borderRadius: BorderRadius.circular(8)),
-                        child: Padding(
-                          padding: const EdgeInsets.only(bottom: 5,top: 5,left: 10),
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text_Widget(
-                                  text: "Pending",
-                                  fontSize: width / 138,
-                                  fontweight: FontWeight.w500),
-                              sizedBoxHT5,
-                              Text_Widget(
-                                  text: value.newCustomer_PendingCount.toString(),
-                                  fontSize: width / 98,
-                                  fontweight: FontWeight.w700,
-                                  color: blue3F9D),
-                            ],
-                          ),
-                        ),
-                      ),
-                      sizedBoxWT5,
-                      InkWell(
-                        onTap: () {
-                          value.exportActivityReportToExcel("NEW CUSTOMER");
-                        },
-                        child: Container(
-                          height: height / 12.5,
-                          width: width / 7.5,
-                          decoration: BoxDecoration(
-                            color: blue3F9D,
-                            borderRadius: BorderRadius.circular(28),
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.black.withOpacity(0.1),
-                                blurRadius: 4,
-                                offset: const Offset(0, 2),
-                              ),
-                              BoxShadow(
-                                color: Colors.black.withOpacity(0.2),
-                                blurRadius: 6,
-                                spreadRadius: -0.25,
-                                offset: const Offset(0, 4),
-                              ),
-                            ],
-                          ),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Image.asset("assets/images/excel icon.png",
-                                  scale: 4.5),
-                              sizedBoxWT5,
-                              Text_Widget(
-                                text: "Download",
-                                fontSize: width / 108,
-                                fontweight: wt500,
-                                color: Colors.white,
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ],
-                  );
+                      ],
+                    );
+                  //   Row(
+                  //   mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  //   children: [
+                  //     Container(
+                  //       height: height / 12.5,
+                  //       width: width / 3.8,
+                  //       decoration: BoxDecoration(
+                  //           color: blueF3FF,
+                  //           borderRadius: BorderRadius.circular(8)),
+                  //       child: Padding(
+                  //         padding: const EdgeInsets.only(bottom: 5,top: 5,left: 10),
+                  //         child: Column(
+                  //           mainAxisAlignment: MainAxisAlignment.center,
+                  //           crossAxisAlignment: CrossAxisAlignment.start,
+                  //           children: [
+                  //             Text_Widget(
+                  //                 text: "Total Enquiries",
+                  //                 fontSize: width / 138,
+                  //                 fontweight: FontWeight.w500),
+                  //             sizedBoxHT5,
+                  //             Text_Widget(
+                  //                 text: value.activityDocCount.toString(),
+                  //                 fontSize: width / 98,
+                  //                 fontweight: FontWeight.w700,
+                  //                 color: blue3F9D),
+                  //           ],
+                  //         ),
+                  //       ),
+                  //     ),
+                  //     sizedBoxWT5,
+                  //     Container(
+                  //       height: height / 12.5,
+                  //       width: width / 3.8,
+                  //       decoration: BoxDecoration(
+                  //           color: blueF3FF,
+                  //           borderRadius: BorderRadius.circular(8)),
+                  //       child: Padding(
+                  //         padding: const EdgeInsets.only(bottom: 5,top: 5,left: 10),
+                  //         child: Column(
+                  //           mainAxisAlignment: MainAxisAlignment.center,
+                  //           crossAxisAlignment: CrossAxisAlignment.start,
+                  //           children: [
+                  //             Text_Widget(
+                  //                 text: "Active",
+                  //                 fontSize: width / 138,
+                  //                 fontweight: FontWeight.w500),
+                  //             sizedBoxHT5,
+                  //             Text_Widget(
+                  //                 text: value.newCustomer_ActiveCount.toString(),
+                  //                 fontSize: width / 98,
+                  //                 fontweight: FontWeight.w700,
+                  //                 color: blue3F9D),
+                  //           ],
+                  //         ),
+                  //       ),
+                  //     ),
+                  //     sizedBoxWT5,
+                  //     Container(
+                  //       height: height / 12.5,
+                  //       width: width / 3.8,
+                  //       decoration: BoxDecoration(
+                  //           color: blueF3FF,
+                  //           borderRadius: BorderRadius.circular(8)),
+                  //       child: Padding(
+                  //         padding: const EdgeInsets.only(bottom: 5,top: 5,left: 10),
+                  //         child: Column(
+                  //           mainAxisAlignment: MainAxisAlignment.center,
+                  //           crossAxisAlignment: CrossAxisAlignment.start,
+                  //           children: [
+                  //             Text_Widget(
+                  //                 text: "Pending",
+                  //                 fontSize: width / 138,
+                  //                 fontweight: FontWeight.w500),
+                  //             sizedBoxHT5,
+                  //             Text_Widget(
+                  //                 text: value.newCustomer_PendingCount.toString(),
+                  //                 fontSize: width / 98,
+                  //                 fontweight: FontWeight.w700,
+                  //                 color: blue3F9D),
+                  //           ],
+                  //         ),
+                  //       ),
+                  //     ),
+                  //     sizedBoxWT5,
+                  //     InkWell(
+                  //       onTap: () {
+                  //         value.exportActivityReportToExcel("NEW CUSTOMER");
+                  //       },
+                  //       child: Container(
+                  //         height: height / 12.5,
+                  //         width: width / 7.5,
+                  //         decoration: BoxDecoration(
+                  //           color: blue3F9D,
+                  //           borderRadius: BorderRadius.circular(28),
+                  //           boxShadow: [
+                  //             BoxShadow(
+                  //               color: Colors.black.withOpacity(0.1),
+                  //               blurRadius: 4,
+                  //               offset: const Offset(0, 2),
+                  //             ),
+                  //             BoxShadow(
+                  //               color: Colors.black.withOpacity(0.2),
+                  //               blurRadius: 6,
+                  //               spreadRadius: -0.25,
+                  //               offset: const Offset(0, 4),
+                  //             ),
+                  //           ],
+                  //         ),
+                  //         child: Row(
+                  //           mainAxisAlignment: MainAxisAlignment.center,
+                  //           children: [
+                  //             Image.asset("assets/images/excel icon.png",
+                  //                 scale: 4.5),
+                  //             sizedBoxWT5,
+                  //             Text_Widget(
+                  //               text: "Download",
+                  //               fontSize: width / 108,
+                  //               fontweight: wt500,
+                  //               color: Colors.white,
+                  //             ),
+                  //           ],
+                  //         ),
+                  //       ),
+                  //     ),
+                  //   ],
+                  // );
                 },
               ),
-              sizedBoxHT20,
+              sizedBoxHT8,
               Flexible(
                 fit: FlexFit.tight,
                 child: Container(

@@ -169,7 +169,7 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
         context: context,
         builder: (BuildContext dialogContext) {
           return _buildOptimizedRouteChangeDialog(
-              dialogContext, widget.staffId,widget.staffRoutes);
+              dialogContext, widget.staffId,widget.staffRoutes,widget.addedRegion);
         },
       );
     }
@@ -217,7 +217,6 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
                                     ? Icon(Icons.account_circle, size: width / 6, color: Colors.grey)
                                     : null,
                               ),
-
                               Expanded(
                                 child: Padding(
                                   padding: const EdgeInsets.all(8.0),
@@ -302,8 +301,9 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
                                               children: [
                                                 GestureDetector(
                                                   onTap: () {
-                                                    showChangeRouteDialog(
-                                                        context);
+
+
+                                                    showChangeRouteDialog(context);
                                                   },
                                                   child: Container(
                                                     width: 97,
@@ -473,7 +473,7 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
                                     ),
                                   ),
                                 ),
-                              ).toList(),
+                              ),
                           ],
                         ),
                       ),
@@ -1129,7 +1129,7 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
     }
   }
 }
-AlertDialog _buildOptimizedRouteChangeDialog(BuildContext context,String id,String route) {
+AlertDialog _buildOptimizedRouteChangeDialog(BuildContext context,String id,String route,String region,) {
   return AlertDialog(
     backgroundColor: whiteF4F4,
     insetPadding: const EdgeInsets.symmetric(horizontal: 10),
@@ -1140,13 +1140,14 @@ AlertDialog _buildOptimizedRouteChangeDialog(BuildContext context,String id,Stri
       width: 400,
       padding: const EdgeInsets.symmetric(vertical: 1),
       child: Consumer<SalesManagerMainProvider>(
-          builder: (context, value, child) {
+          builder: (context58, value, child) {
             return Column(
               mainAxisSize: MainAxisSize.min,
               children: [
+
                 CustomDropDownButton(
                   items: value.routeNumberChange,
-                  initialValue: value.changeroutes,
+                  // initialValue: value.changeroutes,
                   onChanged: (selected) {
                     if (selected != null) {
                       value.setChangeRoutes(selected);
@@ -1184,13 +1185,13 @@ AlertDialog _buildOptimizedRouteChangeDialog(BuildContext context,String id,Stri
                           await value.updateStaffRoute(staffId: id);
                           back(context);
                           back(context);
-
-                          value.getExecutivesForRoute(route);
-                          value.salesMenForRouteSelect(route);
-                          value.driverForRouteSelect(route);
+                          value.getActiveAndVacationCount(region, "Salesman");
+                          // value.getExecutivesForRoute(route);
+                          // value.salesMenForRouteSelect(route);
+                          // value.driverForRouteSelect(route);
 
                           back(context);
-                          ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
                               backgroundColor:Colors.green,content: Text('Route updated')));
                         },
 
