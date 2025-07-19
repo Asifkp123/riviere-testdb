@@ -33,7 +33,8 @@ String addedByPhone,String addedRegion) {
                 padding: const EdgeInsets.only(bottom: 12),
                 child: InkWell(
                   onTap: () {
-                    callNext(VacationedSalesManDetailsScreen(addedByName: addedByName,addedByPhone: addedByPhone,addedById: addedById,addedRegion: addedRegion,  staffName: item.staffName,
+                    callNext(VacationedSalesManDetailsScreen(addedByName: addedByName,addedByPhone: addedByPhone,
+                      addedById: addedById,addedRegion: addedRegion,  staffName: item.staffName,
                       staffImage: item.staffImage,
                       staffPhoneNumber: item.staffPhoneNumber,
                       staffRoutes: item.staffRoute.join(", "),
@@ -44,7 +45,7 @@ String addedByPhone,String addedRegion) {
                       staffLatitude: item.stafflatitude,
                       staffLongitude: item.stafflongitude,
                     startdate: item.vacationFrom,
-                    endDate: item.vacationTo,), context);
+                    endDate: item.vacationTo,routeId:item.staffRouteId.first,staffRegionId: item.staffRegionId,), context);
                   },
                   child: Container(
                     padding: const EdgeInsets.all(8),

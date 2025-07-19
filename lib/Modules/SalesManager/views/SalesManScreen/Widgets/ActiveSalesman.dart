@@ -65,7 +65,7 @@ Widget ActiveSalesman(BuildContext context, String addedById,String addedByName,
                           addedById: addedById,
                           addedByPhone: addedByPhone,
                           addedByName: addedByName,
-                          addedRegion: addedRegion,
+                          addedRegion: addedRegion, staffRegionId: item.staffRegionId,routeId: item.staffRouteId.first,
                         ),
                         context,
                       );
