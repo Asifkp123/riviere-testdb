@@ -356,7 +356,7 @@ class NavBarScreen_Driver extends StatelessWidget {
                   currentIndex: value.selectedIndex,
                   // onTap: driverProvider.setSelectedIndex,
                   onTap: (index){
-                    value.fetchDriverDailyClosingStatus();
+                    value.fetchDailyClosingStatus();
                     value.fetchDriverStatus(userRouteId);
                     value.setSelectedIndex(index);
                     switch(index){

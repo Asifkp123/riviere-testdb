@@ -13,7 +13,7 @@ import '../../../controllers/salesmanager_Home_Screen_Controller.dart';
 import 'route_details_screen.dart';
 
 Widget normalViewScreen(BuildContext context, String addedById,
-    String addedByName, String addedByPhone, String addedRegion) {
+    String addedByName, String addedByPhone, String addedRegion,String addedRegionId) {
   final managerProvider = Provider.of<SalesManagerMainProvider>(context);
   return Padding(
     padding: const EdgeInsets.symmetric(horizontal: 3),
@@ -22,17 +22,18 @@ Widget normalViewScreen(BuildContext context, String addedById,
     ListView.builder(
       itemCount: managerProvider.filteredRoutesForListing.length,
       itemBuilder: (BuildContext context, int index) {
+        String routeId = managerProvider.filteredRoutesForListing[index]['ROUTE_ID'] ?? "";
         String routeNumber = managerProvider.filteredRoutesForListing[index]['ROUTE_NO'] ??"";
             managerProvider.filteredRoutesForListing[index]['ROUTE_NUMBER'] ??
             managerProvider.filteredRoutesForListing[index]['ROUTE_NO_NUMBER'] ?? "";
-        return _buildRouteCard(routeNumber, context, addedById, addedByName, addedByPhone, addedRegion,'');
+        return _buildRouteCard(routeNumber, context, addedById, addedByName, addedByPhone, addedRegion,addedRegionId,routeId);
       },
     ),
   );
 }
 
 Widget _buildRouteCard(String routeNumber, BuildContext context, String addedById,
-    String addedByName, String addedByPhone, String addedRegion,String regionId) {
+    String addedByName, String addedByPhone, String addedRegion,String regionId,String routeId) {
 
   return InkWell(
     onTap: () async {
@@ -44,6 +45,7 @@ Widget _buildRouteCard(String routeNumber, BuildContext context, String addedByI
       final today = DateFormat('EEEE').format(day);
       managerProvider.setRouteCurrentMonth(day);
       managerProvider.setRouteCurrentDate(day);
+      print("Route ID: $routeId");
       showDialog(
         context: context,
         barrierDismissible: false,
@@ -58,7 +60,6 @@ Widget _buildRouteCard(String routeNumber, BuildContext context, String addedByI
         },
       );
 
-
       try {
         await Future.wait<void>([
           managerProvider.getBuildingsAndFloorsByRoute(routeNumber,today),
@@ -67,7 +68,7 @@ Widget _buildRouteCard(String routeNumber, BuildContext context, String addedByI
           managerProvider.driverForRouteSelect(routeNumber),
           managerProvider.getSalesmen(routeNumber),
           managerProviderServive.fetchServiceAgreementsForSalesMan(DateTime.now(), routeNumber),
-          managerProvider.fetchTodayDeliveriesCount(routeNumber, firstDate, endDate),
+          managerProvider.fetchTodayDeliveriesCount(regionId,routeNumber, firstDate, endDate),
         ]);
 
       } catch (e, stackTrace) {
@@ -87,6 +88,7 @@ Widget _buildRouteCard(String routeNumber, BuildContext context, String addedByI
           addedRegion: addedRegion,
           routeNumber: routeNumber,
           regionId: regionId,
+          routeId: routeId,
         ), context);
       },
     child: Container(
@@ -226,4 +228,44 @@ Widget _buildDataColumn(String text) {
       ),
     ],
   );
+}
+
+
+class RouteCache {
+  static final RouteCache _i = RouteCache._();
+  factory RouteCache() => _i;
+  RouteCache._();
+
+  final Map<String, Future<void>> _futures = {};
+
+  Future<void> loadOnce(
+      String routeNumber,
+      String regionId,
+      BuildContext context,
+      ) =>
+      _futures.putIfAbsent(
+        routeNumber,
+            () => _realLoad(routeNumber, regionId, context),
+      );
+
+  Future<void> _realLoad(String r, String id, BuildContext c) async {
+    final p1 = c.read<SalesManagerMainProvider>();
+    final p2 = c.read<SalesManagerHomeScreenProvider>();
+    final day   = DateTime.now();
+    final first = DateTime(day.year, day.month, day.day);
+    final last  = first.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+    final today = DateFormat('EEEE').format(day);
+    p1.setRouteCurrentMonth(day);
+    p1.setRouteCurrentDate(day);
+    await Future.wait([
+      p1.fetchTodayDeliveriesCount(id, r, first, last),
+      p1.getBuildingsAndFloorsByRoute(r, today),
+      p1.getExecutivesForRoute(r),
+      p1.salesMenForRouteSelect(r),
+      p1.driverForRouteSelect(r),
+      p1.getSalesmen(r),
+      p2.fetchServiceAgreementsForSalesMan(day, r),
+
+    ]);
+  }
 }

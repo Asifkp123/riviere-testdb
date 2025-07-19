@@ -3289,6 +3289,21 @@ List<InformationModelForSalesman>informationListForSaleMan=[];
      }
    }
 
+   loopRouteId() async {
+     final query=await db.collection("CUSTOMERS").where("ROUTE_NUMBER",isEqualTo: "8181").get();
+     if(query.docs.isNotEmpty){
+
+        for(var element in query.docs){
+          final map=element.data();
+          print("Route ID: ${map['ROUTE_ID']}");
+       await db.collection("CUSTOMERS").doc(element.id).update({
+          "ROUTE_ID":'Route1750674302724'
+        });
+        }
+     }
+
+   }
+
    Future<bool> checkStockAndShowAlert(BuildContext context) async {
 
      // petBottlesWithTissueList.add(

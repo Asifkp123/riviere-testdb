@@ -43,52 +43,6 @@ class HomeScreen_Driver extends StatelessWidget {
     required this.userDesignation,
   });
 
-  final List<Map<String, dynamic>> items = const [
-    {'label': 'Five Gallon Bottle', 'count': '2'},
-    {'label': 'Mini Water Dispenser', 'count': '3'},
-    {'label': '500 ML Bottle', 'count': '5'},
-  ];
-
-  List<String> PetBottlesImages = [
-    "assets/petBottles/petBottle.png",
-    "assets/petBottles/petBottle.png",
-    "assets/petBottles/petBottle.png",
-    "assets/petBottles/petBottle.png",
-  ];
-  List PetNames = [
-    "220 ml x 1 Carton",
-    "330 ml x 24 Pcs",
-    "500 ml x 24 Pcs",
-    "1.5 Ltr x 12 Pcs",
-  ];
-  List count = [
-    "4",
-    "3",
-    '20',
-    "10",
-  ];
-  List<double> scales = [
-    3,
-    2.6,
-    2.3,
-    1,
-  ];
-  List<String> accessories = [
-    "assets/hot&Cool Dispenser.png",
-    "assets/miniwaterdispenser.png",
-    "assets/manual pump.png",
-    "assets/Tissue.png",
-    "assets/bottleRak.png",
-  ];
-  List assecName = [
-    "Hot&Cool Dispenser",
-    "Mini Water Dispenser",
-    "Manual Pump",
-    "Tissue 1x5 150 Doubly ply",
-    "Bottle Rak",
-  ];
-  List countAcce = ["4", "3", '20', "10", "10"];
-
   @override
   Widget build(BuildContext context) {
     int phoneOrderCount = 11;
@@ -124,7 +78,7 @@ class HomeScreen_Driver extends StatelessWidget {
                                   fontweight: FontWeight.w400,
                                 ),
                                 Text_Widget(
-                                  text: driver.dailyClosingStatusss,
+                                  text: driver.dailyClosingStatus,
                                   fontSize: 14,
                                   color: orange9500,
                                   fontweight: FontWeight.w400,

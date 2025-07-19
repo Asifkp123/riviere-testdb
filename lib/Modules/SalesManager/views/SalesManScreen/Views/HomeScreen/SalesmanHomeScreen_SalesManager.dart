@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/myColors.dart';
@@ -12,6 +13,8 @@ import 'package:riviere/Modules/SalesManager/views/drivers/widgets/driversTabbar
 import 'package:riviere/Providers/MainProvider.dart';
 import 'package:riviere/Widgets/searchBar_Widget.dart';
 
+import '../../../../../../Constants/fontSize.dart';
+import '../../../../../../Constants/fontWeights.dart';
 import '../../../Customers/widgets/searchWidgetWithAutoComplete.dart';
 
 class SalesmanHomeScreen_SalesManager extends StatelessWidget {
@@ -20,7 +23,8 @@ class SalesmanHomeScreen_SalesManager extends StatelessWidget {
   String addedByPhone;
   String addedRegion;
    SalesmanHomeScreen_SalesManager({super.key,required this.addedById,required this.addedByName,required this.addedByPhone,required this.addedRegion});
-
+  final TextEditingController _controller = TextEditingController();
+  final FocusNode _focusNode = FocusNode();
   @override
   Widget build(BuildContext context) {
     final admin = Provider.of<SalesManagerMainProvider>(context, listen: false);
@@ -36,8 +40,7 @@ class SalesmanHomeScreen_SalesManager extends StatelessWidget {
       backgroundColor: whiteF4F4,
       body: Consumer<SalesManagerMainProvider>(
         builder: (context1,admin,child) {
-          return Consumer<MainProvider>(builder: (context, value, child) {
-            String selected = value.selectedSalesMenCategory;
+          return Consumer<MainProvider>(builder: (context4, value, child) {
             return Padding(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
               child: SingleChildScrollView(
@@ -45,53 +48,92 @@ class SalesmanHomeScreen_SalesManager extends StatelessWidget {
                   children: [
                     SalesMenTabBar(
                       categories: const ["Active", "Vacation"],
-                      selectedCategory: selected,
+                      selectedCategory: value.selectedSalesMenCategory,
                       onCategorySelected: (category) {
                         value.setSalesMenCategory(category);
+                        admin.clearSalesmanList(category);
+                        _controller.clear();
+                        FocusScope.of(context).unfocus();
                       },
                       onTabIndexChanged: (index) {
                         value.setPageIndex;
                       },
                     ),
                     sizedBoxHT10,
-
                     Consumer<SalesManagerMainProvider>(
-                        builder: (context, salesVal, child) {
-                        return SalesMenSearchBarForSalesManager(
-                          staffListSalesMen: admin.salesMenList,
-                          label: "Search Name EMP ID",
-                          textColor: grey9B9B,
-                                  onSearchChanged: (query) {
-                       print('Search Bar Input: $query'); // Debug
-                           salesVal.searchSalesForSalesManagerCustomers(
-                         query,
-                             selected == "Active",
-                        );
-                      },
-            onCustomerSelected: (salseMen) {
-                            print("werftgyhuj");
-                            // Navigate to customer details page when selected
-                            callNext(SalesmanDetailsWithThreeTab(
-                              staffEMPID: salseMen.staffEmployeeId ?? '',
-                              staffEID: salseMen.staffEmiratesId??'',
-                              staffPhoneNumber: salseMen.staffPhoneNumber??'',
-                              staffImage: salseMen.staffImage??'',
-                              staffName: salseMen.staffName??'',
-                              staffRoutes: salseMen.staffRoute.join(",")??"",
-                              staffId: salseMen.staffId??'',
-                              status: salseMen.staffPhoneNumber??"",
-                              staffLatitude:salseMen.stafflatitude??"",
-                              staffLongitude:salseMen.stafflongitude??"",
-                              addedByPhone: addedByPhone,
-                              addedByName: addedByName,
-                              addedById: addedById,addedRegion: addedRegion,
-                            ), context);
-                          },
+                        builder: (context85, salesVal, child) {
+                        return  SizedBox(
+                          height:  50,
+                          width: width,
+                          child: TextField(
+                            controller: _controller,
+                            focusNode: _focusNode,
+                            onChanged: (s) {
+                              salesVal.searchSalesmanForSM(
+                                s,
+                                value.selectedSalesMenCategory,
+                              );
+                            },
+                            decoration: InputDecoration(
+                              contentPadding: const EdgeInsets.only(bottom: 11),
+                              filled: true,
+                              fillColor: whiteFFFF,
+                              hintText: 'Search Name,EMP ID',
+                              hintStyle: GoogleFonts.poppins(
+                                textStyle: TextStyle(
+                                  fontSize: font14,
+                                  fontWeight: wt400,
+                                  color: grey5454,
+                                ),
+                              ),
+                              prefixIcon: const Icon(
+                                Icons.search,
+                                color: black0000,
+                              ),
+                              suffixIcon: _controller.text.isNotEmpty
+                                  ? IconButton(
+                                  icon: const Icon(Icons.clear),
+                                  onPressed:() {
+                                    _controller.clear();
+                                    FocusScope.of(context).unfocus();
+                                    salesVal.clearSalesmanList(value.selectedSalesMenCategory);
+                                  }
+                              )
+                                  : null,
+                              border: OutlineInputBorder(
+                                borderSide: const BorderSide(
+                                  color: greyDEDEDE,
+                                  width: 1.0,
+                                ),
+                                borderRadius: BorderRadius.circular(
+                                  (12),
+                                ),
+                              ),
+                              enabledBorder: OutlineInputBorder(
+                                borderSide: const BorderSide(
+                                  color:greyDEDEDE,
+                                  width: 1.0,
+                                ),
+                                borderRadius: BorderRadius.circular(
+                                  (12),
+                                ),
+                              ),
+                              focusedBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(12),
+                                borderSide: const BorderSide(
+                                  color:greyDEDEDE,
+                                  width: 1,
+                                ),
+                              ),
+                            ),
+                          ),
                         );
                       }
                     ),
+
+
                     sizedBoxHT10,
-                    _getContentForSelectedCategory(selected, context,addedById,addedByName,addedByPhone),
+                    _getContentForSelectedCategory(value.selectedSalesMenCategory, context,addedById,addedByName,addedByPhone),
                   ],
                 ),
               ),

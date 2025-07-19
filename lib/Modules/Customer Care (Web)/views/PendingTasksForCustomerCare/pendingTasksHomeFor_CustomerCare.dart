@@ -1136,7 +1136,7 @@ class _PendingTasksHomeForCustomerCareState extends State<PendingTasksHomeForCus
                                         width: 100,
                                         height: 40,
                                         decoration: BoxDecoration(
-                                          color: myColors.blue3F9D,
+                                          color: carePro.isPendingTskFilterActive?myColors.blue3F9D:myColors.clr818181,
                                           borderRadius: BorderRadius.circular(28),
                                           // boxShadow: [
                                           //   BoxShadow(color: Colors.black.withOpacity(0.1), blurRadius: 4, offset: const Offset(0, 2)),

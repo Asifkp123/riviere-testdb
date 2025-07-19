@@ -451,7 +451,7 @@ class Driverview extends StatelessWidget {
                         builder: (context2, value, child) {
                           return  FutureBuilder<DriverStock?>(
                               future: value.getDriverStockHome(staffRouteId),
-                              builder: (context, snapshot) {
+                              builder: (context13, snapshot) {
                                 if (snapshot.connectionState == ConnectionState.waiting) {
                                   return const Center(child: CircularProgressIndicator());
                                 }
@@ -667,8 +667,8 @@ class Driverview extends StatelessWidget {
                                                   ],
                                                   color: whiteFFFF,
                                                 ),
-                                                child: Image.asset(PetBottlesImages[index],
-                                                    scale: scales[index]),
+                                                // child: Image.asset(PetBottlesImages[index], scale: scales[index]),
+                                                child: Image.network(petBottle.productImage, scale: 3),
                                               ),
                                               Text_Widget(
                                                 text: petBottle.name,
@@ -733,8 +733,9 @@ class Driverview extends StatelessWidget {
                                                   color: whiteFFFF,
                                                 ),
                                                 child: Image(
-                                                  image:
-                                                  AssetImage(PetBottlesImages[index]),
+                                                  // image: AssetImage(PetBottlesImages[index]
+                                                  image: NetworkImage(accessory.productImage
+                                                  ),
                                                 ),
                                               ),
                                               Text_Widget(

@@ -5,6 +5,8 @@ import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/SalesManager/views/SalesManScreen/Widgets/vacationedSalesManDetailsScreen.dart';
 
 import '../../../../../Constants/SizedBox.dart';
+import '../../../../../Constants/fontSize.dart';
+import '../../../../../Constants/fontWeights.dart';
 import '../../../../../Constants/myColors.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../controllers/Salesman/salesmanController_SalesManager.dart';
@@ -22,18 +24,21 @@ String addedByPhone,String addedRegion) {
       builder: (context1,sales,salesmanBySmPro,child) {
       return Column(
         children: [
+          sales.isLoadingStaff? Image.asset('assets/loading.gif', scale: 4.5,):
+          sales.filterSalesExecutiveListVacation.isNotEmpty?
           ListView.builder(
             shrinkWrap: true,
-            itemCount: sales.salesExecutiveListVacation.length,
+            itemCount: sales.filterSalesExecutiveListVacation.length,
             physics: const NeverScrollableScrollPhysics(),
             itemBuilder: (context68, index) {
               final managerProviderServive = Provider.of<SalesManagerHomeScreenProvider>(context, listen: false);
-              final item = sales.salesExecutiveListVacation[index];
+              final item = sales.filterSalesExecutiveListVacation[index];
               return Padding(
                 padding: const EdgeInsets.only(bottom: 12),
                 child: InkWell(
                   onTap: () {
-                    callNext(VacationedSalesManDetailsScreen(addedByName: addedByName,addedByPhone: addedByPhone,addedById: addedById,addedRegion: addedRegion,  staffName: item.staffName,
+                    callNext(VacationedSalesManDetailsScreen(addedByName: addedByName,addedByPhone: addedByPhone,
+                      addedById: addedById,addedRegion: addedRegion,  staffName: item.staffName,
                       staffImage: item.staffImage,
                       staffPhoneNumber: item.staffPhoneNumber,
                       staffRoutes: item.staffRoute.join(", "),
@@ -44,7 +49,7 @@ String addedByPhone,String addedRegion) {
                       staffLatitude: item.stafflatitude,
                       staffLongitude: item.stafflongitude,
                     startdate: item.vacationFrom,
-                    endDate: item.vacationTo,), context);
+                    endDate: item.vacationTo,routeId:item.staffRouteId.first,staffRegionId: item.staffRegionId,), context);
                   },
                   child: Container(
                     padding: const EdgeInsets.all(8),
@@ -217,6 +222,21 @@ String addedByPhone,String addedRegion) {
                 ),
               );
             },
+          ):SizedBox(
+            height: height/2,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Image.asset("assets/saleExecutive/emptyCustomerLIst.png",scale: 1.1,),
+                Text_Widget(
+                  text: "No salesman found",
+                  fontSize: font14,
+                  fontweight: wt500,
+                  color: Colors.black,
+                ),
+              ],
+            ),
           )
         ],
       );

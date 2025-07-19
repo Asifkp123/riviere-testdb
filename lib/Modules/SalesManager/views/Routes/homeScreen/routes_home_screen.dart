@@ -19,7 +19,8 @@ class RoutesHomeScreen extends StatelessWidget {
   String addedByName;
   String addedByPhone;
   String addedRegion;
-   RoutesHomeScreen({super.key,required this.addedById,required this.addedByName,required this.addedByPhone,required this.addedRegion});
+  String addedRegionId;
+   RoutesHomeScreen({super.key,required this.addedById,required this.addedByName,required this.addedByPhone,required this.addedRegion,required this.addedRegionId});
   @override
   Widget build(BuildContext context) {
     final managerProvider = Provider.of<SalesManagerMainProvider>(context);
@@ -77,9 +78,9 @@ class RoutesHomeScreen extends StatelessWidget {
   Widget _getContentForSelectedCategory(String category, BuildContext context) {
     switch (category) {
       case "Normal View":
-        return normalViewScreen(context,addedById,addedByName,addedByPhone,addedRegion);
+        return normalViewScreen(context,addedById,addedByName,addedByPhone,addedRegion,addedRegionId);
       case "Table View":
-        return statisticsViewScreen(context,addedById,addedByName,addedByPhone,addedRegion);
+        return statisticsViewScreen(context,addedById,addedByName,addedByPhone,addedRegion,addedRegionId);
       default:
         return const Center(child: Text("No Data Available"));
     }

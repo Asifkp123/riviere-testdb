@@ -38,6 +38,7 @@ import '../modalClass/Ticket.dart';
 import '../modalClass/activityModel.dart';
 import '../modalClass/customerSearch.dart';
 import '../modalClass/jobRoles.dart';
+import '../views/AdvancedSearch.dart';
 import 'activityLogsProvider.dart';
 import 'customer.dart';
 import 'mapProvider.dart';
@@ -58,8 +59,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     // getCustomerPhoneOrder();
     // fetchData();
     // getCustomerStatusCounts();
-    // getAllProducts("");
-
+    getAllProducts("");
+    getGreetingMessage();
     fetchAllProducts();
     fetchRegions();
     getOffersForCC();
@@ -801,22 +802,27 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
 
 
-
   String _selectedCustomerType = '';
-
-  String get selectedCustomerType => _selectedCustomerType;
-
-  void updateCustomerType(String customerType) {
-    _selectedCustomerType = customerType;
-    print(_selectedCustomerType);
-    print("_selectedCustomerType");
-    notifyListeners();
-  }
-
   List<CustomerTypeModel> _customerTypes = [];
 
+  String get selectedCustomerType => _selectedCustomerType;
   List<String> get customerTypeNames =>
       _customerTypes.map((type) => type.custName).toList();
+
+  void updateCustomerType(String? customerType) {
+    _selectedCustomerType = customerType ?? '';
+    print('Updated _selectedCustomerType: $_selectedCustomerType');
+    // Validate that _selectedCustomerType is in customerTypeNames
+    if (_selectedCustomerType.isNotEmpty &&
+        !customerTypeNames.contains(_selectedCustomerType)) {
+      _selectedCustomerType = '';
+    }
+    notifyListeners();
+  }
+  // List<CustomerTypeModel> _customerTypes = [];
+  //
+  // List<String> get customerTypeNames =>
+  //     _customerTypes.map((type) => type.custName).toList();
 
   Future<void> getCustomerTypes() async {
     try {
@@ -3520,7 +3526,9 @@ bool searchLoader=false;
       filters.add('BUILDING_NAME:${buildingQuery.toLowerCase()}');
     }
     if (whatsappQuery != null && whatsappQuery.isNotEmpty) {
-      filters.add('CUSTOMER_WHATSAPP_NUMBERS:${whatsappQuery.trim()}');
+      print(whatsappQuery);
+      print("whatsappQuery");
+      filters.add('WHATSAPP_NUMBER:${whatsappQuery.trim()}');
     }
     if (emiratesQuery != null && emiratesQuery.isNotEmpty) {
       filters.add('REGION:${emiratesQuery.toLowerCase()}');
@@ -3535,7 +3543,7 @@ bool searchLoader=false;
       filters.add('ROOM_NUMBER:${roomQuery.trim()}');
     }
     if (landmarkQuery != null && landmarkQuery.isNotEmpty) {
-      filters.add('LAND_MARK_LOWERCASE:${landmarkQuery.toLowerCase()}');
+      filters.add('LANDMARK:${landmarkQuery.toLowerCase()}');
     }
     if (serviceDayQuery != null && serviceDayQuery.isNotEmpty) {
       filters.add('DELIVERY_DAY:${serviceDayQuery.toLowerCase()}');
@@ -3552,7 +3560,8 @@ bool searchLoader=false;
     if (mainRoadQuery != null && mainRoadQuery.isNotEmpty) {
       filters.add('MAIN_ROAD_LOWERCASE:${mainRoadQuery.toLowerCase()}');
     }
-
+print(filters);
+print("filtersfilters");
     return filters.isNotEmpty ? filters.join(' AND ') : null;
   }
 
@@ -3585,6 +3594,7 @@ bool searchLoader=false;
     String? customerCategoryQuery,
     String? customerIdQuery,
     String? mainRoadQuery,
+
   }) async {
     print(serviceDayQuery);
     print("serviceDayQuery");
@@ -3638,8 +3648,8 @@ print("loadMoreCount");
           requests: [searchParams1],
         ),
       );
-      print(response.results);
-      print("response.results");
+      // print(response.results);
+      // print("response.results");
 // This gives you a `List<Map<String, dynamic>>`
       final hits = response.results.first['hits'] as List;
       print(hits);
@@ -4554,6 +4564,12 @@ print("loadMoreCount");
             .whereType<Map<String, dynamic>>()
             .toList();
       }
+      else{
+        loadMoreCount=10;
+
+        callNext(const AdvancedSearch(), context);
+      }
+
 
       if (customerDataForNewStructireHome.isNotEmpty) {
         List<String> customerIds = customerDataForNewStructireHome
@@ -5525,6 +5541,7 @@ print("key   $key");
   ValueNotifier<String?> SelectedNewStatus =
   ValueNotifier<String?>("Select Status");
 
+  bool isActivityFilterActive = false;
   Future<void> applyInitialActivityFilter(String callType) async {
 
     print("Applying initial pending filter for call type: $callType");
@@ -5541,43 +5558,52 @@ print("key   $key");
 
       if (activitySearchController.text.isNotEmpty) {
         baseQuery = baseQuery.where("SEARCHABLE_FIELD", arrayContainsAny: [activitySearchController.text]);
+        isActivityFilterActive = true;
       }
 
-      if(selectedProductName != null && selectedProductName != "Product"){
+      if(selectedProductName.value != null && selectedProductName.value?.productName != "Product"){
         baseQuery = baseQuery.where("PRODUCTS_IDS", arrayContains: selectedProductName.value?.productId!);
+        isActivityFilterActive = true;
+
       }
 
-      if(selectedComplaintType != null && selectedComplaintType != "Complaint"){
+      if(selectedComplaintType.value != null && selectedComplaintType.value?.name != "Complaint"){
         print(selectedComplaintType.value?.id!);
         print("selectedComplaintType.value?.id!");
         baseQuery = baseQuery.where("MAIN_ISSUE_ID", isEqualTo: selectedComplaintType.value?.id!);
+        isActivityFilterActive = true;
       }
 
       if (fromDate != null) {
         baseQuery = baseQuery.where("CREATED_AT", isGreaterThanOrEqualTo: fromDate);
+        isActivityFilterActive = true;
       }
 
       if (toDate != null) {
         DateTime endOfDay = DateTime(toDate!.year, toDate!.month, toDate!.day, 23, 59, 59);
         baseQuery = baseQuery.where("CREATED_AT", isLessThanOrEqualTo: endOfDay);
+        isActivityFilterActive = true;
       }
 
       if (selectedActivityRegionn != null &&
           selectedActivityRegionn!.isNotEmpty &&
           selectedActivityRegionn != "Select Region") {
         baseQuery = baseQuery.where("REGION", isEqualTo: selectedActivityRegionn);
+        isActivityFilterActive = true;
       }
 
       if (selectedActivityRoute.value != null &&
           selectedActivityRoute.value!.isNotEmpty &&
           selectedActivityRoute.value != "Select Route") {
         baseQuery = baseQuery.where("ROUTE", isEqualTo: selectedActivityRoute.value);
+        isActivityFilterActive = true;
       }
       if (callType == "TICKET" || callType == "SERVICE_REQUEST") {
 
         if (selectedActivityComplaint.value != null) {
           baseQuery = baseQuery.where("ISSUE",
               isEqualTo: selectedActivityComplaint.value);
+          isActivityFilterActive = true;
         }
       }
       if (callType == "NEW CUSTOMER") {
@@ -5586,6 +5612,7 @@ print("key   $key");
             SelectedNewStatus.value!.isNotEmpty) {
           baseQuery = baseQuery.where("CUSTOMER_STATUS",
               isEqualTo: SelectedNewStatus.value);
+          isActivityFilterActive = true;
         }
       }
 
@@ -5633,6 +5660,7 @@ print("key   $key");
   void resetActivityFilters() {
     print("======= RESETTING FILTERS =======");
     selectedProductName.value = null;
+    selectedProductName.value?.productName = "Product";
     selectedProductName = ValueNotifier<ProductSelection?>(null);
     selectedComplaintType.value = null;
     // Reset date filters
@@ -5643,6 +5671,7 @@ print("key   $key");
     searchController.clear();
     // Reset region and route selections
     selectedActivityRegion.value = null;
+    selectedActivityRegionn = "Select Region";
     selectedActivityRoute.value = null;
     routeList.clear();
 
@@ -5684,6 +5713,8 @@ print("key   $key");
     print(callType+"asdasdasdads");
     resetActivityFilters();
     fetchInitalActivities(callType);
+    isActivityFilterActive = false;
+    notifyListeners();
   }
 
   Future<void> fetchActivityAtPage(int pageIndex, String callType) async {
@@ -8278,6 +8309,7 @@ void setEditTicketLoading(bool value) {
     _searchQuery = null;
     _selectedRegion = 'Selected Region';
     _selectedRoute = 'Selected Route';
+    isActiveCustomerFilterBool = false;
     notifyListeners();
     fetchData();
   }
@@ -10023,6 +10055,7 @@ print("pro.selectedCustomerID");
 
   // List<ActivityModel> filterActivityList = [];
 
+  bool isActiveCustomerFilterBool = false;
   Future<void> fetchInitialCustomers() async {
     _isLoading = true;
     notifyListeners();
@@ -10034,19 +10067,23 @@ print("pro.selectedCustomerID");
       if (query.isNotEmpty) {
         print("dfsdfgdfghdfghfdghf $_searchQuery");
         baseQuery = baseQuery.where('SEARCHABLE_FIELD', arrayContains: query);
+        isActiveCustomerFilterBool = true;
       }
 
       if (selectedCustomerRegion.isNotEmpty && selectedCustomerRegion != "Select Region") {
         baseQuery = baseQuery.where("REGION", isEqualTo: selectedCustomerRegion);
+        isActiveCustomerFilterBool = true;
       }
 
       if (selectedCustomerRoute.isNotEmpty && selectedCustomerRoute != "Select Route") {
         baseQuery = baseQuery.where("ROUTE_NUMBER", isEqualTo: selectedCustomerRoute);
+        isActiveCustomerFilterBool = true;
       }
 
       if (_selectedStatusForFilterActiveCustomer != null &&
           _selectedStatusForFilterActiveCustomer != 'Selected Status') {
         baseQuery = baseQuery.where("CUSTOMER_STATUS", isEqualTo: _selectedStatusForFilterActiveCustomer);
+        isActiveCustomerFilterBool = true;
       }
 
       print(" selectedFromDate $selectedFromDate    selectedToDate $selectedToDate ");
@@ -10055,6 +10092,7 @@ print("pro.selectedCustomerID");
         baseQuery = baseQuery
             .where('ADDED_DATE', isGreaterThanOrEqualTo: selectedFromDate)
             .where('ADDED_DATE', isLessThanOrEqualTo: selectedToDate!.add(Duration(days: 1)));
+        isActiveCustomerFilterBool = true;
       }
 
 

@@ -65,7 +65,7 @@ Widget missingViewScreen(BuildContext context,String regionId) {
                           child:Row(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              Text_Widget(text:salesManagerPro.excessFromDate.isNotEmpty?salesManagerPro.excessFromDate:"From Date", fontSize: font13),
+                              Text_Widget(text:salesManagerPro.missingFromDate.isNotEmpty?salesManagerPro.missingFromDate:"From Date", fontSize: font13),
                               const SizedBox(width: 7,),
                               const Icon(Icons.calendar_month_outlined,color: violet3F9D,)
                             ],
@@ -115,7 +115,7 @@ Widget missingViewScreen(BuildContext context,String regionId) {
                       child:Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          Text_Widget(text:salesManagerPro.excessToDate.isNotEmpty?salesManagerPro.excessToDate:"To Date", fontSize: font13),
+                          Text_Widget(text:salesManagerPro.missingToDate.isNotEmpty?salesManagerPro.missingToDate:"To Date", fontSize: font13),
                           const SizedBox(width: 7,),
                           const Icon(Icons.calendar_month_outlined,color: violet3F9D,)
                         ],
@@ -477,6 +477,7 @@ Widget excessViewScreen(BuildContext context,String regionId) {
                           initialDate:DateTime.now() ,
                           iconColor: blue3F9D,
                           onDateSelected: (DateTime selectedDate) async {
+
                             DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
                             DateTime endDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59, 999);
                             salesManagerPro.setExcessFromDate(selectedDate);
