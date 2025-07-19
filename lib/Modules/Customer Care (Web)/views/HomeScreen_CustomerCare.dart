@@ -939,23 +939,37 @@ class _HomeScreen_CustomerCareState extends State<HomeScreen_CustomerCare> {
 
                             return InkWell(
                               onTap: () async {
-                                print(' CODE IS HERE HERE HERE ......  ...  ');
 
                                 carePro.customers  = (await carePro.fetchCustomerDetailsNewStructure(customer.customerPhone,context1))!;
-                                print(carePro.customers.toString()+' NFRJKFNKERJN ');
                 if (carePro.customers  != null) {
-                String? region = carePro.customers .first['REGION']; // Use first customer's region
-                String? cusID = carePro.customers .first['CUSTOMER_ID'];
+                print("asdwwwqwqwd11111111");
+                print("asdwwwqwqwd22222222");
+                // print(carePro.customers .first['CUSTOMER_ID']);
+                // print(carePro.customers.first['REGION']);
+                //   print(carePro.customers.first['ROUTE_ID']);
+                // print(carePro.customers .first['ROUTE_NUMBER']);
+                String? region =carePro. customers.first['REGION']?.toString() ?? '-';
+                String? cusID = carePro.customers.first['CUSTOMER_ID']?.toString() ?? '-';
+                String? routID = carePro.customers.first['ROUTE_ID']?.toString() ?? '-';
+                String? routNumber = carePro.customers.first['ROUTE_NUMBER']?.toString() ?? '-';
                 carePro.getAllProducts(region);
-                carePro.setCustomerID(carePro.customers .first['CUSTOMER_ID'], context, carePro.customers.first['REGION'],
-                  carePro.customers.first['ROUTE_ID'],carePro.customers .first['ROUTE_NUMBER'],);
 
+                carePro.setCustomerID(cusID, context, region,
+                  routID,routNumber,);
+
+                print("asdwwwqwqwd33333333");
 
                 activityLogPro.applyInitalActivityLogs("");
+                print("asdwwwqwqwd4444444444");
+
                 activityLogPro.fetchLastThreeActivityLogs(activityLogPro.selectedCustomerID);
+                print("asdwwwqwqwd5555555555");
+
                 activityLogPro.getUserName();
-                carePro.getGreetingMessage();
+                print("asdwwwqwqwd666666");
+
                 carePro.assignFixedAccessories( context,activityLogPro.selectedCustomerRegion);
+                print("asdwwwqwqwd777777777");
 
                 callNext(
                 ExistingCustomer_Details(

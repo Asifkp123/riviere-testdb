@@ -34,16 +34,17 @@ Widget normalViewScreen(BuildContext context, String addedById,
 
 Widget _buildRouteCard(String routeNumber, BuildContext context, String addedById,
     String addedByName, String addedByPhone, String addedRegion,String regionId,String routeId) {
-  final managerProvider = Provider.of<SalesManagerMainProvider>(context, listen: false);
-  final managerProviderServive = Provider.of<SalesManagerHomeScreenProvider>(context, listen: false);
-  DateTime day = DateTime.now();
-  DateTime firstDate = DateTime(day.year, day.month, day.day);
-  DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-  final today = DateFormat('EEEE').format(day);
-  managerProvider.setRouteCurrentMonth(day);
-  managerProvider.setRouteCurrentDate(day);
+
   return InkWell(
     onTap: () async {
+      final managerProvider = Provider.of<SalesManagerMainProvider>(context, listen: false);
+      final managerProviderServive = Provider.of<SalesManagerHomeScreenProvider>(context, listen: false);
+      DateTime day = DateTime.now();
+      DateTime firstDate = DateTime(day.year, day.month, day.day);
+      DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+      final today = DateFormat('EEEE').format(day);
+      managerProvider.setRouteCurrentMonth(day);
+      managerProvider.setRouteCurrentDate(day);
       print("Route ID: $routeId");
       showDialog(
         context: context,
@@ -58,7 +59,6 @@ Widget _buildRouteCard(String routeNumber, BuildContext context, String addedByI
           );
         },
       );
-
 
       try {
         await Future.wait<void>([
@@ -228,4 +228,44 @@ Widget _buildDataColumn(String text) {
       ),
     ],
   );
+}
+
+
+class RouteCache {
+  static final RouteCache _i = RouteCache._();
+  factory RouteCache() => _i;
+  RouteCache._();
+
+  final Map<String, Future<void>> _futures = {};
+
+  Future<void> loadOnce(
+      String routeNumber,
+      String regionId,
+      BuildContext context,
+      ) =>
+      _futures.putIfAbsent(
+        routeNumber,
+            () => _realLoad(routeNumber, regionId, context),
+      );
+
+  Future<void> _realLoad(String r, String id, BuildContext c) async {
+    final p1 = c.read<SalesManagerMainProvider>();
+    final p2 = c.read<SalesManagerHomeScreenProvider>();
+    final day   = DateTime.now();
+    final first = DateTime(day.year, day.month, day.day);
+    final last  = first.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+    final today = DateFormat('EEEE').format(day);
+    p1.setRouteCurrentMonth(day);
+    p1.setRouteCurrentDate(day);
+    await Future.wait([
+      p1.fetchTodayDeliveriesCount(id, r, first, last),
+      p1.getBuildingsAndFloorsByRoute(r, today),
+      p1.getExecutivesForRoute(r),
+      p1.salesMenForRouteSelect(r),
+      p1.driverForRouteSelect(r),
+      p1.getSalesmen(r),
+      p2.fetchServiceAgreementsForSalesMan(day, r),
+
+    ]);
+  }
 }
