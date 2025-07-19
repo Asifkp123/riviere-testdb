@@ -171,6 +171,20 @@ class PaginationProvider extends ChangeNotifier {
     print('Slicing from startIndex: $startIndex to endIndex: $endIndex');
     return focapprovedrequests.sublist(startIndex, endIndex);
   }
+  List<LocationsModel> getPaginatedLocation(List<LocationsModel> filteredLocationsModelList) {
+    print('getPaginatedLocations: Current Page: $_currentPage, Items per Page: $_itemsPerPage, Locations Length: ${filteredLocationsModelList.length}');
+    if (filteredLocationsModelList.isEmpty) {
+      return [];
+    }
+    final startIndex = (_currentPage - 1) * _itemsPerPage;
+    if (startIndex >= filteredLocationsModelList.length) {
+      print('startIndex ($startIndex) exceeds locationsss length, returning empty list');
+      return   filteredLocationsModelList.take(_itemsPerPage).toList();
+    }
+    final endIndex = math.min(startIndex + _itemsPerPage, filteredLocationsModelList.length);
+    print('Slicing from startIndex: $startIndex to endIndex: $endIndex');
+    return filteredLocationsModelList.sublist(startIndex, endIndex);
+  }
   List<T> getPaginatedData<T>(List<T> items) {
     final startIndex = (_currentPage - 1) * _itemsPerPage;
     final endIndex = startIndex + _itemsPerPage;
