@@ -26,6 +26,7 @@ import '../../../Providers/MainProvider.dart';
 import '../../Customer Care (Web)/modalClass/Ticket.dart';
 import '../../Sales Executive/models/routessModel.dart';
 import '../../SalesManager/modalClass/modalClass.dart';
+import '../../SalesManager/modelsScreen/percentage_Model.dart';
 import '../models/RoutesModel.dart';
 import '../models/adminModels.dart';
 import '../models/phoneOrderModel.dart';
@@ -8236,6 +8237,7 @@ class AdminProvider with ChangeNotifier {
             getStaffNamesByRole(regionIdFromDoc, 'Driver',routeno),
             getStaffNamesByRole(regionIdFromDoc, 'Salesman',routeno),
             getStaffNamesByRole(regionIdFromDoc, 'Sales Executive',routeno),
+            getbuildingsnames(routeno,regionIdFromDoc)
           ]);
 
           adminViewRoutesList.add(AdminViewRoutesModel(
@@ -8249,6 +8251,7 @@ class AdminProvider with ChangeNotifier {
             results[0],
             results[1],
             results[2],
+            results[3]
           ));
 
           filteradminViewRoutesList = adminViewRoutesList;
@@ -8432,6 +8435,7 @@ class AdminProvider with ChangeNotifier {
         getStaffNamesByRole(regionIdFromDoc, 'Driver',routeno),
         getStaffNamesByRole(regionIdFromDoc, 'Salesman',routeno),
         getStaffNamesByRole(regionIdFromDoc, 'Sales Executive',routeno),
+        getbuildingsnames(routeno,regionIdFromDoc)
       ]);
 
       adminViewRoutesList.add(AdminViewRoutesModel(
@@ -8445,6 +8449,7 @@ class AdminProvider with ChangeNotifier {
         results[0],
         results[1],
         results[2],
+        results[3]
       ));
     }
 
@@ -8586,6 +8591,75 @@ class AdminProvider with ChangeNotifier {
 
 
   }
+  List<CustomerModel> buildingNames = [];
+  Map<String, List<CustomerModel>> floorsByBuilding = {};
+
+  Future<List<CustomerModel>> getbuildingsnames(String routeno, String regionId) async {
+    try {
+      buildingNames.clear();
+      floorsByBuilding.clear();
+
+      if (regionId.isEmpty) {
+        print('Region ID is empty');
+        notifyListeners();
+        return [];
+      }
+
+      QuerySnapshot customersSnapshot = await db
+          .collection('CUSTOMERS')
+          .where('REGION_ID', isEqualTo: regionId)
+          .where('ROUTE_NUMBER', isEqualTo: routeno)
+          .get();
+
+      Map<String, CustomerModel> uniqueBuildingsMap = {};
+
+      for (var doc in customersSnapshot.docs) {
+        try {
+          Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+          CustomerModel customer = CustomerModel.fromJson(data);
+
+          String buildingId = customer.buildingId ?? '';
+
+          if (!uniqueBuildingsMap.containsKey(buildingId)) {
+            uniqueBuildingsMap[buildingId] = customer;
+
+            if (!floorsByBuilding.containsKey(buildingId)) {
+              floorsByBuilding[buildingId] = [];
+            }
+          }
+
+          floorsByBuilding[buildingId]!.add(customer);
+        } catch (e) {
+          print('Error processing customer: $e');
+        }
+      }
+
+      buildingNames = uniqueBuildingsMap.values.toList();
+
+      if (buildingNames.isNotEmpty) {
+        print('Building Names List:');
+        buildingNames.forEach((customer) {
+          print('Building ID: ${customer.buildingId ?? 'N/A'}, Building Name: ${customer.buildingName ?? 'N/A'}');
+        });
+      } else {
+        print('No building names found.');
+      }
+
+      notifyListeners();
+      return buildingNames;
+    } catch (e) {
+      print('Error fetching buildings: $e');
+      notifyListeners();
+      return [];
+    }
+  }
+
+  int getTotalDSRBottlesForBuilding(String buildingId) {
+    List<CustomerModel> customers = floorsByBuilding[buildingId] ?? [];
+    return customers.fold(0, (sum, customer) => sum + (customer.dsrBottles ?? 0));
+  }
+
+
 
   void filterWithRouteNo(String routeNo) {
     filteradminViewRoutesList =
@@ -9177,7 +9251,11 @@ class AdminProvider with ChangeNotifier {
               followUpDate = (map['SALE_DATE'] as Timestamp).toDate();
             }
 
-
+            String getStringValue(dynamic value, {bool isPhone = false}) {
+              if (value is String) return isPhone ? value.replaceAll(RegExp(r'[^0-9]'), '') : value;
+              if (value is List) return value.isNotEmpty ? (isPhone ? value[0].toString().replaceAll(RegExp(r'[^0-9]'), '') : value[0].toString()) : '';
+              return isPhone ? value?.toString().replaceAll(RegExp(r'[^0-9]'), '') ?? '' : value?.toString() ?? '';
+            }
             // 4. Count data from preloaded bill groups
             final counts = _calculateBillCounts(groupedBills[customerId] ?? []);
 
@@ -9187,7 +9265,7 @@ class AdminProvider with ChangeNotifier {
               map["BUILDING_NAME"] ?? "",
               map["BUILDING_ID"] ?? "",
               map["CUSTOMER_NAME"] ?? "",
-              map["CUSTOMER_PHONE"] ?? "",
+              getStringValue(map["CUSTOMER_PHONE"], isPhone: true),
               customerId,
               map["ROUTE_NUMBER"] ?? "",
               map["BUILDING_NUMBER"] ?? "",

@@ -157,7 +157,7 @@ class SalesManagerHomeScreen extends StatelessWidget {
                           DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
                            // mainPro.fetchTodayDeliveriesCount(regionId,firstDate,endDate);
                           mainPro.fetchTodayDeliveriesCountProgress(regionId,firstDate,endDate);
-                          callNext( SalesManagerRouteScreen(addedById: addedById,addedByName: addedByName,addedByPhone: addedByPhone,addedRegion: addedRegion,), context);
+                          callNext( SalesManagerRouteScreen(addedById: addedById,addedByName: addedByName,addedByPhone: addedByPhone,addedRegion: addedRegion, addedRegionId: regionId,), context);
                         },
                         child: SizedBox(
                           // height: height / 8,
@@ -492,11 +492,11 @@ class SalesManagerHomeScreen extends StatelessWidget {
                                   data.delivered == 0 ? null : data.delivered,   // null hides the segment & label
                                   dataLabelSettings: DataLabelSettings(
                                     isVisible: provider.totalDeliveredBuilding!=0,
-                                    labelPosition: ChartDataLabelPosition.inside,
+                                    labelPosition: ChartDataLabelPosition.outside,
                                     textStyle: GoogleFonts.inter(
                                       color: whiteFFFF,
                                       fontWeight: FontWeight.w600,
-                                      fontSize: 12,
+                                      fontSize: 10,
                                     ),
                                   ),
                                 ),
@@ -511,11 +511,11 @@ class SalesManagerHomeScreen extends StatelessWidget {
                                   dataLabelSettings: DataLabelSettings(
                                     showZeroValue: false,
                                     isVisible: provider.totalPendingBuilding!=0,
-                                    labelPosition: ChartDataLabelPosition.inside,
+                                    labelPosition: ChartDataLabelPosition.outside,
                                     textStyle: GoogleFonts.inter(
                                       color: whiteFFFF,
                                       fontWeight: FontWeight.w600,
-                                      fontSize: 12,
+                                      fontSize: 10,
                                     ),
                                   ),
                                 ),
@@ -546,7 +546,7 @@ class SalesManagerHomeScreen extends StatelessWidget {
                 }
               ),
               Consumer<SalesManagerHomeScreenProvider>(
-                builder: (context, provider, _) {
+                builder: (context15, provider, _) {
                   if (provider.pendingProgressItems.isEmpty ||
                       provider.cancelledProgressItems.isEmpty ||
                       provider.deliveredProgressItems.isEmpty) {
@@ -572,6 +572,7 @@ class SalesManagerHomeScreen extends StatelessWidget {
                         ),
                       ];
 
+                      // print("chartData  ${chartData[index].delivered} ${chartData[index].cancelled} ${chartData[index].pending}");
                       return Container(
                         width: width,
                         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
@@ -609,25 +610,28 @@ class SalesManagerHomeScreen extends StatelessWidget {
                               child: SfCartesianChart(
                                 margin: EdgeInsets.zero,
                                 plotAreaBorderWidth: 0,
-                                primaryXAxis: const CategoryAxis(isVisible: false),
-                                primaryYAxis: const NumericAxis(isVisible: false, maximum: 100),
+                                primaryXAxis: const CategoryAxis(isVisible: false,),
+                                primaryYAxis: const NumericAxis(isVisible: false,maximum: 100,),
                                 series: <CartesianSeries>[
                                   // delivered
                                   StackedBar100Series<ChartData, String>(
                                     dataSource: chartData,
-                                    xValueMapper: (ChartData d, _) => '',
+                                  // width: 0.8,
+                                  xValueMapper: (ChartData d, _) => '',
                                     yValueMapper: (ChartData d, _) => d.delivered,
                                     pointColorMapper: (_, __) => green34C7,
                                     borderRadius: const BorderRadius.horizontal(
-                                        left: Radius.circular(4)),
+                                        left: Radius.circular(4),
+                                    ),
                                     dataLabelSettings: DataLabelSettings(
                                       isVisible: true,
                                       showZeroValue: false,
-                                      labelPosition: ChartDataLabelPosition.inside,
+                                      labelPosition: ChartDataLabelPosition.outside,   // ← outside
+                                      labelAlignment: ChartDataLabelAlignment.middle,
                                       textStyle: GoogleFonts.inter(
                                         color: whiteFFFF,
                                         fontWeight: FontWeight.w600,
-                                        fontSize: 12,
+                                        fontSize: 8,
                                       ),
                                     ),
                                   ),
@@ -640,12 +644,15 @@ class SalesManagerHomeScreen extends StatelessWidget {
                                     dataLabelSettings: DataLabelSettings(
                                       isVisible: true,
                                       showZeroValue: false,
-                                      labelPosition: ChartDataLabelPosition.inside,
+
+                                      labelPosition: ChartDataLabelPosition.outside,   // ← outside
+                                      labelAlignment: ChartDataLabelAlignment.middle,
                                       textStyle: GoogleFonts.inter(
                                         color: whiteFFFF,
                                         fontWeight: FontWeight.w600,
-                                        fontSize: 12,
+                                        fontSize: 8,
                                       ),
+
                                     ),
                                   ),
                                   // pending
@@ -659,11 +666,12 @@ class SalesManagerHomeScreen extends StatelessWidget {
                                     dataLabelSettings: DataLabelSettings(
                                       isVisible: true,
                                       showZeroValue: false,
-                                      labelPosition: ChartDataLabelPosition.inside,
+                                      labelPosition: ChartDataLabelPosition.outside,   // ← outside
+                                      labelAlignment: ChartDataLabelAlignment.middle,
                                       textStyle: GoogleFonts.inter(
                                         color: whiteFFFF,
                                         fontWeight: FontWeight.w600,
-                                        fontSize: 12,
+                                        fontSize: 8,
                                       ),
                                     ),
                                   ),
@@ -910,9 +918,11 @@ class SalesManagerHomeScreen extends StatelessWidget {
                         builder: (context32,salesManagerPro,smPro,child) {
                         return InkWell(
                           onTap: () {
+                            MainProvider mainPro = Provider.of<MainProvider>(context, listen: false);
                             DateTime day = DateTime.now();
                             DateTime firstDate = DateTime(day.year, day.month, day.day);
                             DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                            mainPro.setRouteCategoryForMissingOrExcessAdjust("Missing");
                             salesManagerPro.fetchMissingProducts(firstDate,endDate,regionId,"All");
                             salesManagerPro.fetchExcessProducts(firstDate,endDate,regionId,'All');
                             callNext(MissingExcessAdjustmentScreen(regionId: regionId,), context);
@@ -938,7 +948,7 @@ class SalesManagerHomeScreen extends StatelessWidget {
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Text(
-                                smPro.  MissingExcessCount.toString(),
+                                smPro. missingExcessCount.toString(),
                                         style: GoogleFonts.inter(
                                           color: black1111,
                                           fontWeight: FontWeight.w600,
@@ -1106,7 +1116,8 @@ class SalesManagerHomeScreen extends StatelessWidget {
                         builder: (context58,salesManagerPro,smpro,child) {
                         return InkWell(
                           onTap: () {
-                            DateTime day = DateTime.now();
+                            DateTime day = salesManagerPro.homeSelectedDate;
+
                             DateTime firstDate = DateTime(day.year, day.month, day.day);
                             DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
                               salesManagerPro.fetchEnquiries(regionId,firstDate,endDate);
@@ -1135,7 +1146,7 @@ class SalesManagerHomeScreen extends StatelessWidget {
                                   children: [
                                     Text(
                                       // salesManagerPro.countString,
-                                        smpro.NewEnquiryCount.toString(),
+                                        smpro.newEnquiryCount.toString(),
                                         style: GoogleFonts.inter(
                                           color: black1111,
                                           fontWeight: FontWeight.w600,
@@ -1168,7 +1179,7 @@ class SalesManagerHomeScreen extends StatelessWidget {
                               DateTime firstDate = DateTime(day.year, day.month, day.day);
                               DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
                               salesHomePro.dsrClearReqControllers();
-                              // salesHomePro.fetchDsrClearanceRequests(firstDate,endDate,"PENDING",regionId,"All");
+                              salesHomePro.fetchDsrClearanceRequests(firstDate,endDate,"PENDING",regionId,"All");
                               // salesHomePro.fetchDsrClearanceRequests(firstDate,endDate,"REQUESTED",regionId,"All");
                               callNext(DsrClearanceScreenForSM(regionId: regionId,addedbyid: addedById,addedbyname: addedByName,), context);
                             },
@@ -1311,3 +1322,4 @@ class StatsColumn extends StatelessWidget {
     );
   }
 }
+

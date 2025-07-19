@@ -44,6 +44,7 @@ class RouteDetailsScreen extends StatelessWidget {
   String addedRegion;
   String routeNumber;
   String regionId;
+  String? routeId;
   RouteDetailsScreen({
     super.key,required this.addedById,
     required this.addedByName,
@@ -51,6 +52,7 @@ class RouteDetailsScreen extends StatelessWidget {
     required this.addedRegion,
     required this.routeNumber,
     required this.regionId,
+     this.routeId,
   });
 
   final ScrollController scrollController = ScrollController();
@@ -132,7 +134,7 @@ class RouteDetailsScreen extends StatelessWidget {
                               try {
                                 await Future.wait<void>([
                                 managerProviderServive.fetchServiceAgreementsForSalesMan(first, routeNumber),
-                                managerProvider.fetchTodayDeliveriesCount(routeNumber, first, last),
+                                managerProvider.fetchTodayDeliveriesCount(regionId,routeNumber, first, last),
                                 managerProvider.getBuildingsAndFloorsByRoute(routeNumber,today),
 
                               ]);
@@ -199,6 +201,8 @@ class RouteDetailsScreen extends StatelessWidget {
                             const SizedBox(
                               width: 10,
                             ),
+
+
                             SizedBox(
                               width: MediaQuery.of(context).size.width * .56,
                               height: 33,
@@ -290,7 +294,6 @@ class RouteDetailsScreen extends StatelessWidget {
                           return const SizedBox.shrink();
                         }
 
-                        // 1. Build the single data item this row needs
                         final chartData = [
                           ChartData(
                             delivered: provider.deliveredProgressItems[index],
@@ -666,6 +669,7 @@ class RouteDetailsScreen extends StatelessWidget {
                     addedByPhone: addedByPhone,
                     addedByName: addedByName,
                     addedById: addedById,addedRegion: addedRegion,
+                    routeId: routeId,
                   ), context);
                 },
 
@@ -1760,6 +1764,7 @@ class _HorizontalCalendarState extends State<HorizontalCalendar> {
                     DateTime endDate = DateTime(date.year, date.month, date.day, 23, 59, 59);
 
                     await managerProvider.fetchTodayDeliveriesCount(
+                      '',
                         routeNumber,
                         startDate,
                         endDate

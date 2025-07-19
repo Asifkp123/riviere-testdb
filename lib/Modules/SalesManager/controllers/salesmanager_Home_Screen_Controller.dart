@@ -31,6 +31,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
   String dsrClearanceTabHome = "Pending";
   void updateDsrClearanceHome(String item) {
     dsrClearanceTabHome = item;
+    dsrClearReqControllers();
     notifyListeners();
   }
 
@@ -877,7 +878,7 @@ List<int>cancelledProgressItems=[];
       totalCancelledBuildings = 0;
      totalPendingBuilding = 0;
       totalDeliveredBuilding = 0;
-    String today = DateFormat('EEEE').format(DateTime.now());
+    String today = DateFormat('EEEE').format(startDate);
      final results = await Future.wait([
        db.collection('CUSTOMERS')
            .where("REGION_ID", isEqualTo: regionId)
@@ -904,7 +905,6 @@ List<int>cancelledProgressItems=[];
      final cancelledBillsQuery = results[2];
 
     final Set<String> uniqueBuildings = {};
-
 
     for (final doc in customersQuery.docs) {
       final bid = doc.data()['BUILDING_ID'] as String?;
@@ -943,12 +943,11 @@ List<int>cancelledProgressItems=[];
       }
     }
 
-    // totalDeliveredBuilding=totalDeliveredBuilding+totalCancelledBuildings;
-    totalPendingBuilding=totalBuildings-totalDeliveredBuilding;
-
+    int totalDelivered=totalDeliveredBuilding+totalCancelledBuildings;
+    totalPendingBuilding=totalBuildings-totalDelivered;
     buildingOverView=[
       ChartData(
-       delivered: totalDeliveredBuilding, pending: totalPendingBuilding, cancelled: totalCancelledBuildings,
+       delivered: totalDelivered, pending: totalPendingBuilding, cancelled: totalCancelledBuildings,
       ),
     ];
 
@@ -985,10 +984,10 @@ notifyListeners();
   int taskCount=0;
   int cancelledDRSCount=0;
   int serviceAgreementCount=0;
-  int MissingExcessCount=0;
+  int missingExcessCount=0;
   int productWiseSalesReportCount=0;
   int focRequestCount=0;
-  int NewEnquiryCount=0;
+  int newEnquiryCount=0;
   int dSRClearenceRequestCount=0;
 //   Future<void> fetchAllTabsCount(
 //       String loginid,
@@ -1110,9 +1109,9 @@ notifyListeners();
       ) async {
     // reset counters
     taskCount = 0;
-    NewEnquiryCount = 0;
+    newEnquiryCount = 0;
     cancelledDRSCount = 0;
-    MissingExcessCount = 0;
+    missingExcessCount = 0;
     focRequestCount = 0;
     dSRClearenceRequestCount = 0;
     serviceAgreementCount = 0;
@@ -1214,9 +1213,9 @@ notifyListeners();
 
       taskCount = task;
       cancelledDRSCount = cancelled;
-      MissingExcessCount = shortage;
+      missingExcessCount = shortage;
       focRequestCount = foc;
-      NewEnquiryCount = enquiry;
+      newEnquiryCount = enquiry;
       dSRClearenceRequestCount = dsr;
       serviceAgreementCount = sa;
 
@@ -1596,6 +1595,7 @@ List<DsrClearanceRequestsModelForSM>dsrClearanceRequestsList=[];
 List<DsrClearanceRequestsModelForSM>filterDsrClearanceRequestsList=[];
 
   String dsrClearReqToDate="";
+
   dsrClearReqTodDate(DateTime date){
     dsrClearReqToDate=DateFormat('dd-MM-yyyy').format(date);
     notifyListeners();
@@ -1628,7 +1628,6 @@ List<DsrClearanceRequestsModelForSM>filterDsrClearanceRequestsList=[];
     print("testtttt");
     print(status + "status");
 
-    // Clear previous data
     dsrClearanceRequestsList.clear();
     filterDsrClearanceRequestsList.clear();
 
@@ -1637,13 +1636,17 @@ List<DsrClearanceRequestsModelForSM>filterDsrClearanceRequestsList=[];
         .where('REGION_ID', isEqualTo: regionId)
         .where('STATUS', isEqualTo: status)
         .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
-        .where('ADDED_DATE', isLessThanOrEqualTo: endDate).get()
+        .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+        .orderBy('ADDED_DATE', descending: true)
+        .get()
         : await db.collection("DSR_CLEARANCE_REQUESTS")
         .where('REGION_ID', isEqualTo: regionId)
         .where('ROUTE_NUMBER', isEqualTo: routeNumber)
         .where('STATUS', isEqualTo: status)
         .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
-        .where('ADDED_DATE', isLessThanOrEqualTo: endDate).get();
+        .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+        .orderBy('ADDED_DATE', descending: true)
+        .get();
 
     // Process and store fetched data
     if (querySnapshot.docs.isNotEmpty) {
