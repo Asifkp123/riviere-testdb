@@ -703,6 +703,7 @@ class SalesmanProvider_SalesManager with ChangeNotifier {
   int totalPendingBuilding = 0;
   fetchTodayOverViewForSalesMan(String regionId,String routeNumber,DateTime startDate, DateTime endDate) async {
     totalCancelledBottles=0;
+
     totalBuildings = 0;
     totalCancelledBuildings = 0;
     totalPendingBuilding = 0;
@@ -775,6 +776,7 @@ class SalesmanProvider_SalesManager with ChangeNotifier {
         }
       }
     }
+
     totalDeliveredBuilding=totalDeliveredBuilding+totalCancelledBuildings;
     totalPendingBuilding=totalBuildings-totalDeliveredBuilding;
     totalProgressItems=[
@@ -800,6 +802,10 @@ class SalesmanProvider_SalesManager with ChangeNotifier {
       totalPhoneOrders-(completedPhoneOrders+cancelledPhoneOrders),0
 
     ];
+    print(pendingProgressItems.length);
+    print(cancelledProgressItems.length);
+    print(deliveredProgressItems.length);
+    print("ert6y7u8io");
     notifyListeners();
   }
   int totalPetBottles = 0;

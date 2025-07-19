@@ -4242,13 +4242,18 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
         delivered: totalDeliveredBuilding, pending: totalPendingBuilding, cancelled: totalCancelledBuildings,
       ),
     ];
-
+print(totalCustomersCount);
+print(totalBottlesCount.toInt());
+print(totalPhoneOrders);
+print(totalPetBottles);
+print("totalPetBottles");
     totalProgressItems=[
       totalCustomersCount,
       totalBottlesCount.toInt(),
       totalPhoneOrders,
       totalPetBottles
     ];
+
     cancelledProgressItems=[
       cancelledCustomersCount,
       totalCancelledBottlesCount.toInt(),
@@ -4266,7 +4271,10 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
       totalPhoneOrders-(completedPhoneOrders+cancelledPhoneOrders),0
 
     ];
-
+    print(pendingProgressItems.length);
+    print(cancelledProgressItems.length);
+    print(deliveredProgressItems.length);
+    print("qwertyui");
     notifyListeners();
   }
 
@@ -8069,13 +8077,14 @@ List<StaffDetailsClass> filteredExecutivesForRoute = [];
   bool isSearchingForExecutive = false;
 
   Future<void> getCustomersExecutive(String staffId) async {
-    try {
+    isSearchingForExecutive=true;
+    try{
       QuerySnapshot querySnapshot = await FirebaseFirestore.instance
           .collection('CUSTOMERS')
           .where('ADDED_BY_ID', isEqualTo: staffId)
           .where('CUSTOMER_STATUS', isEqualTo: 'ACTIVE')
           .get();
-
+      isSearchingForExecutive=true;
       customerListExecutive.clear();
       filteredCustomerListForExecutiveCurtomer.clear();
 
@@ -8086,13 +8095,21 @@ List<StaffDetailsClass> filteredExecutivesForRoute = [];
       filteredCustomerListForExecutiveCurtomer = List.from(customerListExecutive);
 
       print('Total fetched: ${customerListExecutive.length}');
+
     } catch (e) {
+      isSearchingForExecutive=false;
       print('Error fetching customer data: $e');
-    }
-  }
+    }finally{
+      isSearchingForExecutive=false;
+      notifyListeners();
+    }}
+
 
   void searchCustomersForExecutive(String query) {
-    isSearchingForExecutive = query.isNotEmpty;
+
+      // isSearchingForExecutive = query.isNotEmpty;
+
+
 
     if (query.isEmpty) {
       filteredCustomerListForExecutiveCurtomer = List.from(customerListExecutive);

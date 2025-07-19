@@ -49,7 +49,11 @@ Widget ActiveSalesman(BuildContext context, String addedById,String addedByName,
                       ]);
 
                       Navigator.of(context).pop();
+                      // print(salesmanBySmPro.pendingProgressItems.length);
+                      // print(salesmanBySmPro.cancelledProgressItems.length);
+                      // print(salesmanBySmPro.deliveredProgressItems.length);
 
+print("wer4t56y7u8i90");
                       callNext(
                         SalesmanDetailsWithThreeTab(
                           staffName: item.staffName,

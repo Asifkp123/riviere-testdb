@@ -645,15 +645,26 @@ class RouteDetailsScreen extends StatelessWidget {
         shrinkWrap: true,
         physics: ScrollPhysics(),
         itemBuilder: (context, index) {
+          // DateTime date = DateTime.now();
           final executive = managerProvider.salesMenForRoute[index];
           return Padding(
               padding: const EdgeInsets.symmetric(vertical: 5),
 
               child: InkWell(
-                onTap: () {
+                onTap: () async {
                   managerProvider.getRouteNumbersForChange(addedRegion);
                   managerProvider.getDriverEnquiry(addedById,'SAVED',addedRegion,filterByDate: true,
                     filterDate: DateTime.now(),);
+                  // final today = DateFormat('EEEE').format(date);
+                  DateTime date=DateTime.now();
+                  final first = DateTime(date.year, date.month, date.day);
+                  print(routeNumber);
+                  print("routeNumber");
+                  final last  = first.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+                  await managerProvider.fetchTodayDeliveriesCount(routeNumber, first, last);
+
+
+                  print("werftgh");
                   callNext(SalesmanDetailsWithThreeTab(
                     staffEMPID: executive.staffEmployeeId ?? '',
                     staffEID: executive.staffEmiratesId??'',

@@ -69,6 +69,7 @@ class SalesmanHomeScreen_SalesManager extends StatelessWidget {
                         );
                       },
             onCustomerSelected: (salseMen) {
+                            print("werftgyhuj");
                             // Navigate to customer details page when selected
                             callNext(SalesmanDetailsWithThreeTab(
                               staffEMPID: salseMen.staffEmployeeId ?? '',
