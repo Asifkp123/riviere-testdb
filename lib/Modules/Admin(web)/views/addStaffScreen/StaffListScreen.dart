@@ -80,7 +80,7 @@ class StaffListPage extends StatelessWidget {
               child: Row(
                 children: [
                   Text_Widget(
-                    text: "Add Staffs",
+                    text: "Staffs",
                     fontSize: 22,
                     fontweight: wt500,
                   ),
@@ -708,13 +708,40 @@ class StaffListPage extends StatelessWidget {
                                                         fontweight: FontWeight.w400,
                                                         color: grey5454,
                                                       ),
+                                                      sizedBoxWT3,
+                                                      Text_Widget(
+                                                        text:
+                                                        "v ${staff.vacationCustomer}",
+                                                        fontSize: 10,
+                                                        fontweight: FontWeight.w400,
+                                                        color: grey5454,
+                                                      ), sizedBoxWT3,
+                                                      Text_Widget(
+                                                        text:
+                                                        "EID ${staff.vacationFrom}",
+                                                        fontSize: 10,
+                                                        fontweight: FontWeight.w400,
+                                                        color: grey5454,
+                                                      ),
+                                                      sizedBoxWT3,
+                                                      Text_Widget(
+                                                        text:
+                                                        "EID ${staff.vacationTo}",
+                                                        fontSize: 10,
+                                                        fontweight: FontWeight.w400,
+                                                        color: grey5454,
+                                                      ),
                                                     ],
                                                   ),
                                                 ),
                                                 sizedBoxHT20,
                                                 InkWell(
-                                                  onTap: (){
-                                                    showVacationDialog(context,staff.staffId);
+                                                  onTap: () async {
+                                                    final provider = Provider.of<AdminProvider>(context, listen: false);
+                                                    await provider.fetchStaffVacationDetails(staff.staffId);
+
+                                                    final isOnVacation = provider.vacationStatus == 'On Vacation';
+                                                    showVacationDialog(context,staff.staffId,isOnVacation);
                                                   },
                                                   child: Container(
                                                     height: 36,
@@ -725,7 +752,7 @@ class StaffListPage extends StatelessWidget {
                                                     ),
                                                     child: Center(
                                                       child: Text_Widget(
-                                                        text: "Mark Vacation",
+                                                        text: staff.vacationCustomer=="On Vacation"?"On vacation":"Mark Vacation",
                                                         fontSize: 12,
                                                         fontweight: FontWeight.w500,
                                                         color: Colors.white,

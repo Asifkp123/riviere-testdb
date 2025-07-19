@@ -8045,6 +8045,36 @@ class AdminProvider with ChangeNotifier {
 
     notifyListeners();
   }
+  String vacationStatus='';
+  Future<void> fetchStaffVacationDetails(String staffId) async {
+    try {
+      final doc = await db.collection('STAFF_DETAILS').doc(staffId).get();
+      if (doc.exists) {
+        final data = doc.data() as Map<String, dynamic>;
+        vacationStatus=data['VACATION_STATUS'] ?? '';
+        vacationFromDate = (data['VACATION_FROM'] as Timestamp?)?.toDate();
+        vacationToDate = (data['VACATION_TO'] as Timestamp?)?.toDate();
+        notifyListeners();
+      }
+    } catch (e) {
+      debugPrint("Error fetching vacation details: $e");
+    }
+  }
+  Future<bool> removeStaffVacation(String staffId) async {
+    try {
+      await FirebaseFirestore.instance.collection('STAFF_DETAILS').doc(staffId).update({
+        'VACATION_STATUS': 'Available',
+        'VACATION_FROM': FieldValue.delete(),
+        'VACATION_TO': FieldValue.delete(),
+      });
+      clearVacationData(); // Clear locally
+      return true;
+    } catch (e) {
+      debugPrint('Error removing vacation: $e');
+      return false;
+    }
+  }
+
 
   Future<bool> markStaffVacation(String staffId,
       {required BuildContext context}) async {

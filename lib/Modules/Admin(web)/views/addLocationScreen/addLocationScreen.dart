@@ -41,7 +41,7 @@ class AddLocationScreen extends StatelessWidget {
               child: Row(
                 children: [
                   Text_Widget(
-                    text: "Add Location",
+                    text: "Locations",
                     fontSize: 22,
                     fontweight: wt500,
                     color: black1111,

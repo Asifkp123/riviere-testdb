@@ -41,7 +41,7 @@ class AddRegionScreen extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.start,
                     children: [
                       Text_Widget(
-                        text: "Add Regions",
+                        text: "Regions",
                         fontSize: 22,
                         fontweight: wt500,
                         color: black1111,
