@@ -818,23 +818,22 @@ class _ExtraServiceAgreementContent extends StatelessWidget {
 
     final headings = [
       "SL.No",
-      "Emirates",
-      "Route",
-      "Date",
-      "Time",
-      "Customer Type",
       "Customer Name",
       "Customer ID",
       "Mobile Number",
+      "Route",
+      "Customer Type",
       "DSR",
+      "Date",
+      "Time",
+      "Emirates",
+      "Product Type",
       "Deposit",
       "Facility",
-      "Product Type",
       // "Extra",
       "SalesMan",
       "Sale Type",
       "Amount",
-
       "Pdf"
     ];
 
@@ -912,18 +911,18 @@ class _ExtraServiceAgreementContent extends StatelessWidget {
                         //     1)
                         //     .toString(),
                         agreement.serialNumber.toString(),
-                        agreement.region,
-                        agreement.route,
-                        formattedDate,
-                        formattedTime,
-                        agreement.customerType,
                         agreement.customerName,
                         agreement.customerId,
                         agreement.customerPhone,
+                        agreement.route,
+                        agreement.customerType,
                         agreement.dsrBottle.toString(), // DSR field
+                        formattedDate,
+                        formattedTime,
+                        agreement.region,
+                        productType,
                         agreement.extraDeposit.toString(),
                         agreement.extraFacility.toString(),
-                        productType,
                         // extraQuantity,
                         agreement.addedByName,
                         saleType, // Sale Type

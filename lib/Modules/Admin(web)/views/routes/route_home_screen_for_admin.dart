@@ -449,6 +449,7 @@ Widget abuDhabiContent(BuildContext context) {
                // print("Starting fetchTodayDeliveriesCount...");
 
                await provider.fetchTodayDeliveriesCount(routeData.routeNo, firstDate, endDate);
+               await adminProvider. getbuildingsnames(routeData.routeNo,routeData.regionID);
 
 
 

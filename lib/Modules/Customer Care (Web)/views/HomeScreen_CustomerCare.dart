@@ -279,6 +279,7 @@ class _HomeScreen_CustomerCareState extends State<HomeScreen_CustomerCare> {
                                           carePro.fetchTicketCounts();
                                           carePro.fetchAllActivitiesTicketRaisedCount();
                                           carePro. selectedTabIndex = 0;
+                                          carePro.isActivityFilterActive = false;
                                           callNext(const ActivitiesCustomTabCareWeb(), context);
                                         },
                                         child: Container(
@@ -329,6 +330,9 @@ class _HomeScreen_CustomerCareState extends State<HomeScreen_CustomerCare> {
                                               mainPro.setSecondFilter("Tickets Raised",0);
                                               pendingTaskPro.setCallBackAsselectedCallTypeNotifier();
                                               mainPro.selectFirstIndex(0,"Call Back");
+                                              pendingTaskPro.isPendingTskFilterActive = false;
+                                              print( pendingTaskPro.isPendingTskFilterActive);
+                                              print("fhbghjbfvhj");
                                               callNext(const PendingTasksHomeForCustomerCare(), context);
                                             },
                                             child: Stack(
@@ -406,6 +410,7 @@ class _HomeScreen_CustomerCareState extends State<HomeScreen_CustomerCare> {
                                               val.clearDateFilters();
                                               val.resetActiveCusFilter();
                                               val.refreshCustomers();
+                                              val.isActiveCustomerFilterBool= false;
                                               // val.fetchInitialCustomers();
                                               callNext(
                                                   ActiveCustomersScreen(), context);
@@ -727,6 +732,7 @@ class _HomeScreen_CustomerCareState extends State<HomeScreen_CustomerCare> {
                                           servicePro.resetPendingFilters();
                                           servicePro.fetchActivityRegions();
                                           servicePro.initializeTabOptions(context, 'home');
+                                          servicePro.isAgreementFilterBool = false;
                                           callNext( ServiceAgremenScreen(fromWhere: 'home',), context);
                                         },
                                         child: Container(
