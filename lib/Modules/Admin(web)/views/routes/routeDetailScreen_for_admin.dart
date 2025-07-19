@@ -22,7 +22,7 @@ import '../../../SalesManager/views/homeScreen.dart/route_Screen.dart';
 import '../../controllers/admin_controllers.dart';
 import '../../models/RoutesModel.dart';
 
-class RouteDetailScreenForAdmin extends StatelessWidget {
+class RouteDetailScreenForAdmin extends StatefulWidget {
   String addedById;
   String addedByName;
   String addedByPhone;
@@ -30,30 +30,39 @@ class RouteDetailScreenForAdmin extends StatelessWidget {
   AdminViewRoutesModel route;
   RouteDetailScreenForAdmin({super.key,required this.addedById,required this.addedByName,required this.addedByPhone,
     required this.addedRegion,required this.route});
+
+  @override
+  State<RouteDetailScreenForAdmin> createState() => _RouteDetailScreenForAdminState();
+}
+
+class _RouteDetailScreenForAdminState extends State<RouteDetailScreenForAdmin> {
   AdminProvider mainPro = AdminProvider();
 
   List<String> routeNumbers = ["111", "123", "345", "349"];
 
   // List<String> productType = [
-  //   'Building',
-  //   'Customers',
-  //   'Bottles',
-  //   'Phone Orders',
-  //   'PetBottles'
-  // ];
-
   List<String> productType = [
     'Customers',
     'Bottles',
     'PhoneOrders',
     // 'PetBottles'
   ];
+
   List<String> listItems = [
     "assets/images/user-group.png",
     "assets/images/waterbottle.png",
     "assets/images/orderbox.png",
     // "assets/images/petBottle.png"
   ];
+
+  late Future<void> _buildingFuture;
+
+  @override
+  void initState() {
+    super.initState();
+    final provider = Provider.of<AdminProvider>(context, listen: false);
+    _buildingFuture = provider.getbuildingsnames(widget.route.routeNo, widget.route.regionID);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -308,7 +317,7 @@ class RouteDetailScreenForAdmin extends StatelessWidget {
                                                 fontSize: 14,
                                               )),
                                           TextSpan(
-                                              text: route.regionName,
+                                              text: widget.route.regionName,
                                               style: GoogleFonts.inter(
                                                 color: whiteFFFF,
                                                 fontWeight: FontWeight.w700,
@@ -328,7 +337,7 @@ class RouteDetailScreenForAdmin extends StatelessWidget {
                                                 fontSize: 14,
                                               )),
                                           TextSpan(
-                                              text: route.routeNo,
+                                              text: widget.route.routeNo,
                                               style: GoogleFonts.inter(
                                                 color: whiteFFFF,
                                                 fontWeight: FontWeight.w700,
@@ -1451,9 +1460,9 @@ class RouteDetailScreenForAdmin extends StatelessWidget {
                       mainAxisSpacing: 16,
                       mainAxisExtent: 190),
                   shrinkWrap: true,
-                  itemCount:route.salesExecutiveList.length,
+                  itemCount:widget.route.salesExecutiveList.length,
                   itemBuilder: (context, index) {
-                    final person = route.salesExecutiveList[index];
+                    final person = widget.route.salesExecutiveList[index];
                     final name = person is Map ? person['name'] ?? person['NAME'] ?? '' : person.toString();
                     final phone = person is Map ? person['phone'] ?? person['PHONE'] ?? '' : '';
                     final empid = person is Map ? person['empid'] ?? person['EMAIL'] ?? '' : '';
@@ -1741,9 +1750,9 @@ class RouteDetailScreenForAdmin extends StatelessWidget {
                       mainAxisSpacing: 16,
                       mainAxisExtent: 190),
                   shrinkWrap: true,
-                  itemCount:route.salesmanList.length,
+                  itemCount:widget.route.salesmanList.length,
                   itemBuilder: (context, index) {
-                    final person = route.salesmanList[index];
+                    final person = widget.route.salesmanList[index];
                     final name = person is Map ? person['name'] ?? person['NAME'] ?? '' : person.toString();
                     final phone = person is Map ? person['phone'] ?? person['PHONE'] ?? '' : '';
                     final empid = person is Map ? person['empid'] ?? person['EMAIL'] ?? '' : '';
@@ -2086,9 +2095,9 @@ class RouteDetailScreenForAdmin extends StatelessWidget {
                       mainAxisSpacing: 16,
                       mainAxisExtent: 190),
                   shrinkWrap: true,
-                  itemCount:route.driversList.length,
+                  itemCount:widget.route.driversList.length,
                   itemBuilder: (context, index) {
-                    final person = route.driversList[index];
+                    final person = widget.route.driversList[index];
                     final name = person is Map ? person['name'] ?? person['NAME'] ?? '' : person.toString();
                     final phone = person is Map ? person['phone'] ?? person['PHONE'] ?? '' : '';
                     final empid = person is Map ? person['empid'] ?? person['EMAIL'] ?? '' : '';
@@ -2396,7 +2405,7 @@ class RouteDetailScreenForAdmin extends StatelessWidget {
                   children: [
                     Expanded(
                         child:
-                            Text_Widget(text: 'Driver', fontSize: width / 120)),
+                            Text_Widget(text: 'Buildings', fontSize: width / 120)),
                     InkWell(
                       onTap: () {},
                       child: Container(
@@ -2458,8 +2467,18 @@ class RouteDetailScreenForAdmin extends StatelessWidget {
                 ),
                 sizedBoxHT18,
 
-                _buildBuildingContainers(context),
-
+                FutureBuilder<void>(
+                  future: _buildingFuture,
+                  builder: (context, snapshot) {
+                    if (snapshot.connectionState == ConnectionState.waiting) {
+                      return Center(child: CircularProgressIndicator());
+                    } else if (snapshot.hasError) {
+                      return Center(child: Text('Error: ${snapshot.error}'));
+                    } else {
+                      return _buildBuildingContainers(context);
+                    }
+                  },
+                ),
                 //
               ],
             ),
@@ -2470,32 +2489,35 @@ class RouteDetailScreenForAdmin extends StatelessWidget {
   }
 
   Widget _buildBuildingContainers(BuildContext context) {
-    return Row(
-      children: [
-        Expanded(
-          child: PendingDetailsCardWidget(
-            showFloorToggleButton: true,
-            showDeliveryButton: true,
-            bottleCount: '100',
-            locationName: '109 A - SHADIYA STC BUILDING',
-            shareToDriveButtonName: 'Change Day or Route',
-            addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,
-          ),
-        ),
-        SizedBox(
-          width: 20,
-        ),
-        Expanded(
-          child: PendingDetailsCardWidget(
-            showFloorToggleButton: true,
-            showDeliveryButton: true,
-            bottleCount: '100',
-            locationName: '109 A - SHADIYA STC BUILDING',
-            shareToDriveButtonName: 'Change Day or Route',
-            addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,
-          ),
-        ),
-      ],
+    return Consumer<AdminProvider>(
+      builder: (context, provider, child) {
+
+        print(provider.buildingNames.length.toString()+"buildingss count");
+
+        return
+          provider.buildingNames.isNotEmpty
+            ? Row(
+          children: [
+            for (int i = 0; i < provider.buildingNames.length && i < 2; i++) // Limit to 2 for now
+              Expanded(
+                child: Padding(
+                  padding: EdgeInsets.only(right: i == 0 ? 20.0 : 0.0),
+                  child: PendingDetailsCardWidget(
+                    showFloorToggleButton: true,
+                    showDeliveryButton: true,
+                    bottleCount: provider.getTotalDSRBottlesForBuilding(provider.buildingNames[i].buildingId ?? '').toString(),
+                    locationName: provider.buildingNames[i].buildingName ?? 'Unknown Building',
+                    shareToDriveButtonName: 'Change Day or Route',
+                    addedByPhone: widget.addedByPhone,
+                    addedById: widget.addedById,
+                    addedByName: widget.addedByName,
+                  ),
+                ),
+              ),
+          ],
+        )
+            : Center(child: Text("No buildings found"),); // Show loading while data is fetched
+      },
     );
   }
 }
