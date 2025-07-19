@@ -3068,6 +3068,9 @@ class _PhoneordersForAssignedtabsState extends State<PhoneordersForAssignedtabs>
                                                           width: width / 9,
                                                           // height: productsList.isNotEmpty ? null : height / 15,
                                                           height: height / 15,
+                                                          // height: productsList.isNotEmpty
+                                                          //     ? (height / 15) + (productsList.length * (width / 140 + 4))
+                                                          //     : height / 15,
                                                           alignment: Alignment.centerLeft,
                                                           padding: EdgeInsets.symmetric(horizontal: 8),
                                                           child: Container(

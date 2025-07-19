@@ -510,18 +510,17 @@ print(whatsappNumberQuery+"aslsllslslsslslls");
                                   label: "Customer Name",
                                   hint: "Enter customer name",
                                   focusNode: _customerFormData.customerNameFocus,
-                                  nextFocus: _customerFormData.emailFocus,
+                                  nextFocus: _customerFormData.routeFocus,
                                   isRequired: true,
                                   width: formWidth,
                                 ),
                                 _buildFormField(
-                                  controller: _customerFormData.phoneNumberController,
-                                  label: "Phone Number",
-                                  hint: "Enter phone number",
-                                  focusNode: _customerFormData.phoneNumberFocus,
-                                  nextFocus: _customerFormData.whatsappNumberFocus,
+                                  controller: _customerFormData.routeController,
+                                  label: "Route",
+                                  hint: "Select route",
+                                  focusNode: _customerFormData.routeFocus,
+                                  nextFocus: _customerFormData.buildingNameSecondFocus,
                                   isRequired: true,
-                                  keyboardType: TextInputType.phone,
                                   width: formWidth,
                                 ),
                                 _buildFormField(
@@ -543,16 +542,20 @@ print(whatsappNumberQuery+"aslsllslslsslslls");
                                 //   keyboardType: TextInputType.number,
                                 //   width: formWidth,
                                 // ),
-                                _buildFormField(
-                                  controller: _customerFormData.emailController,
-                                  label: "Email",
-                                  hint: "Enter email",
-                                  focusNode: _customerFormData.emailFocus,
-                                  nextFocus: _customerFormData.joinedDateFocus,
-                                  keyboardType: TextInputType.emailAddress,
-                                  isRequired: true,
-                                  // width: (formWidth - 10) / 2,
-                                  width: formWidth,
+                                Row(
+                                  children: [
+                                    Expanded(
+                                      child: _buildFormField(
+                                        controller: _customerFormData.locationNameController,
+                                        label: "Location Name",
+                                        hint: "Enter location",
+                                        focusNode: _customerFormData.locationNameFocus,
+                                        nextFocus: _customerFormData.customerPrizeFocus,
+                                        isRequired: true,
+                                        width: (formWidth - 10) / 2,
+                                      ),
+                                    ),
+                                  ],
                                 ),
                                 // _buildFormField(
                                 //   controller: _customerFormData.customerCategoryController,
@@ -564,110 +567,15 @@ print(whatsappNumberQuery+"aslsllslslsslslls");
                                 //   width: formWidth,
                                 // ),
 
-                Column(
-                    children: [
-                    const Padding(
-                    padding: EdgeInsets.only(left: 4, bottom: 4),
-              child: Row(
-                children: [
-                  Text(
-                    'Customer Type',
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w400,
-                      color: Color(0xFF545454),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            Consumer<CustomerCareWebMainProvider>(
-              builder: (context, databaseProvider, child) {
-                print('Rebuilding dropdown with selected: ${databaseProvider.selectedCustomerType}');
-                print('Customer type names: ${databaseProvider.customerTypeNames}');
-                return Row(
-                  children: [
-                    Expanded(
-                      flex: 4,
-                      child: Container(
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFFF4F4F4),
-                          borderRadius: BorderRadius.circular(12),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withOpacity(0.1),
-                              offset: const Offset(0, 4),
-                              blurRadius: 8,
-                              spreadRadius: -1,
-                            ),
-                          ],
-                        ),
-                        child: CustomDropdownForAddCustomer(
-                          backgroundColor: const Color(0xFFFF4F4F4),
-                          showShadow: false,
-                          width: double.infinity,
-                          borderColor: Colors.white, // Assuming whiteFFFF is Colors.white
-                          borderRadius: 12,
-                          title: 'Customer Type',
-                          showTitle: false,
-                          hintText: 'Customer Type',
-                          hintTextWeight: FontWeight.w400,
-                          hintTextSize: 13,
-                          hintTextColor: Colors.grey[400],
-                          titleStyle: const TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w400,
-                            fontFamily: 'Google Poppins',
-                          ),
-                          focusNode: _customerFormData.customerTypeFocusNode,
-                          nextFocusNode: _customerFormData.customerNameFocus,
-                          options: databaseProvider.customerTypeNames.isEmpty
-                              ? ['No options available']
-                              : databaseProvider.customerTypeNames,
-                          value: databaseProvider.selectedCustomerType.isEmpty
-                              ? null
-                              : databaseProvider.selectedCustomerType,
-                          onSelected: (String? selected) {
-                            databaseProvider.updateCustomerType(selected);
-                            _customerFormData.customerCategoryController.text = selected ?? '';
-                          },
-                        ),
-                      ),
-                    ),
-                    Expanded(
-                      flex: 1,
-                      child: Container(
-                        height: 48,
-                        width: 48,
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          shape: BoxShape.circle,
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withOpacity(0.15),
-                              offset: const Offset(0, 3),
-                              blurRadius: 6,
-                            ),
-                          ],
-                        ),
-                        child: IconButton(
-                          icon: const Icon(
-                            Icons.close,
-                            color: Colors.black,
-                            size: 20,
-                          ),
-                          onPressed: () {
-                            databaseProvider.updateCustomerType(null);
-                          },
-                        ),
-                      ),
-                    ),
-                  ],
-                );
-              },
-            ),
-            ],
-          ),
+                                _buildFormField(
+                                  controller: _customerFormData.mainRoadController,
+                                  label: "Main Road",
+                                  hint: "Enter main road",
+                                  focusNode: _customerFormData.mainRoadFocus,
+                                  nextFocus: _customerFormData.salesManFocus,
+                                  isRequired: true,
+                                  width: formWidth,
+                                ),
 
                                 SizedBox(height: 10,),
 
@@ -680,6 +588,16 @@ print(whatsappNumberQuery+"aslsllslslsslslls");
                             child: Column(
                               children: [
                                 _buildFormField(
+                                  controller: _customerFormData.phoneNumberController,
+                                  label: "Phone Number",
+                                  hint: "Enter phone number",
+                                  focusNode: _customerFormData.phoneNumberFocus,
+                                  nextFocus: _customerFormData.whatsappNumberFocus,
+                                  isRequired: true,
+                                  keyboardType: TextInputType.phone,
+                                  width: formWidth,
+                                ),
+                                _buildFormField(
                                   controller: _customerFormData.whatsappNumberController,
                                   label: "Whatsapp Number",
                                   hint: "Enter whatsapp number",
@@ -689,6 +607,182 @@ print(whatsappNumberQuery+"aslsllslslsslslls");
                                   keyboardType: TextInputType.phone,
                                   width: formWidth,
                                 ),
+                                // _buildFormField(
+                                //   controller: _customerFormData.serviceDayController,
+                                //   label: "Service Day",
+                                //   hint: "Select day",
+                                //   focusNode: _customerFormData.serviceDayFocus,
+                                //   nextFocus: _customerFormData.weeklyConsumptionFocus,
+                                //   isRequired: true,
+                                //   width: formWidth,
+                                // ),
+
+                                Row(
+                                  children: [
+                                    Expanded(
+                                      child: _buildFormField(
+                                        controller: _customerFormData.landMarkController,
+                                        label: "Land Mark",
+                                        hint: "Enter landmark",
+                                        focusNode: _customerFormData.landMarkFocus,
+                                        nextFocus: _customerFormData.locationNameFocus,
+                                        isRequired: true,
+                                        width: (formWidth - 10) / 2,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+
+                                _buildFormField(
+                                  controller: _customerFormData.emailController,
+                                  label: "Email",
+                                  hint: "Enter email",
+                                  focusNode: _customerFormData.emailFocus,
+                                  nextFocus: _customerFormData.joinedDateFocus,
+                                  keyboardType: TextInputType.emailAddress,
+                                  isRequired: true,
+                                  // width: (formWidth - 10) / 2,
+                                  width: formWidth,
+                                ),
+                                Column(
+                                  children: [
+                                    const Padding(
+                                      padding: EdgeInsets.only(left: 4, bottom: 4),
+                                      child: Row(
+                                        children: [
+                                          Text(
+                                            'Customer Type',
+                                            style: TextStyle(
+                                              fontSize: 12,
+                                              fontWeight: FontWeight.w400,
+                                              color: Color(0xFF545454),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                    Consumer<CustomerCareWebMainProvider>(
+                                      builder: (context, databaseProvider, child) {
+                                        print('Rebuilding dropdown with selected: ${databaseProvider.selectedCustomerType}');
+                                        print('Customer type names: ${databaseProvider.customerTypeNames}');
+                                        return Row(
+                                          children: [
+                                            Expanded(
+                                              flex: 4,
+                                              child: Container(
+                                                decoration: BoxDecoration(
+                                                  color: const Color(0xFFFF4F4F4),
+                                                  borderRadius: BorderRadius.circular(12),
+                                                  boxShadow: [
+                                                    BoxShadow(
+                                                      color: Colors.black.withOpacity(0.1),
+                                                      offset: const Offset(0, 4),
+                                                      blurRadius: 8,
+                                                      spreadRadius: -1,
+                                                    ),
+                                                  ],
+                                                ),
+                                                child: CustomDropdownForAddCustomer(
+                                                  backgroundColor: const Color(0xFFFF4F4F4),
+                                                  showShadow: false,
+                                                  width: double.infinity,
+                                                  borderColor: Colors.white, // Assuming whiteFFFF is Colors.white
+                                                  borderRadius: 12,
+                                                  title: 'Customer Type',
+                                                  showTitle: false,
+                                                  hintText: 'Customer Type',
+                                                  hintTextWeight: FontWeight.w400,
+                                                  hintTextSize: 13,
+                                                  hintTextColor: Colors.grey[400],
+                                                  titleStyle: const TextStyle(
+                                                    fontSize: 13,
+                                                    fontWeight: FontWeight.w400,
+                                                    fontFamily: 'Google Poppins',
+                                                  ),
+                                                  focusNode: _customerFormData.customerTypeFocusNode,
+                                                  nextFocusNode: _customerFormData.customerNameFocus,
+                                                  options: databaseProvider.customerTypeNames.isEmpty
+                                                      ? ['No options available']
+                                                      : databaseProvider.customerTypeNames,
+                                                  value: databaseProvider.selectedCustomerType.isEmpty
+                                                      ? null
+                                                      : databaseProvider.selectedCustomerType,
+                                                  onSelected: (String? selected) {
+                                                    databaseProvider.updateCustomerType(selected);
+                                                    _customerFormData.customerCategoryController.text = selected ?? '';
+                                                  },
+                                                ),
+                                              ),
+                                            ),
+                                            Expanded(
+                                              flex: 1,
+                                              child: Container(
+                                                height: 48,
+                                                width: 48,
+                                                decoration: BoxDecoration(
+                                                  color: Colors.white,
+                                                  shape: BoxShape.circle,
+                                                  boxShadow: [
+                                                    BoxShadow(
+                                                      color: Colors.black.withOpacity(0.15),
+                                                      offset: const Offset(0, 3),
+                                                      blurRadius: 6,
+                                                    ),
+                                                  ],
+                                                ),
+                                                child: IconButton(
+                                                  icon: const Icon(
+                                                    Icons.close,
+                                                    color: Colors.black,
+                                                    size: 20,
+                                                  ),
+                                                  onPressed: () {
+                                                    databaseProvider.updateCustomerType(null);
+                                                  },
+                                                ),
+                                              ),
+                                            ),
+                                          ],
+                                        );
+                                      },
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            ),
+                          ),
+                          sizedBoxWT15,
+                          Expanded(
+                            child: Column(
+                              children: [
+                                // Row(
+                                //   children: [
+                                //     Expanded(
+                                //       child:
+                                      _buildFormField(
+                                        controller: _customerFormData.emiratesController,
+                                        label: "Region",
+                                        hint: "Select Region",
+                                        focusNode: _customerFormData.emiratesFocus,
+                                        nextFocus: _customerFormData.routeFocus,
+                                        isRequired: true,
+                                        width: formWidth,
+                                      ),
+                                    // ),
+                                //     const SizedBox(width: 10),
+                                //     Expanded(
+                                //       child: _buildFormField(
+                                //         controller: _customerFormData.routeController,
+                                //         label: "Route",
+                                //         hint: "Select route",
+                                //         focusNode: _customerFormData.routeFocus,
+                                //         nextFocus: _customerFormData.buildingNameSecondFocus,
+                                //         isRequired: true,
+                                //         width: (formWidth - 10) / 2,
+                                //       ),
+                                //     ),
+                                //   ],
+                                // ),
                                 Row(
                                   children: [
                                     Expanded(
@@ -718,16 +812,6 @@ print(whatsappNumberQuery+"aslsllslslsslslls");
                                     ),
                                   ],
                                 ),
-                                // _buildFormField(
-                                //   controller: _customerFormData.serviceDayController,
-                                //   label: "Service Day",
-                                //   hint: "Select day",
-                                //   focusNode: _customerFormData.serviceDayFocus,
-                                //   nextFocus: _customerFormData.weeklyConsumptionFocus,
-                                //   isRequired: true,
-                                //   width: formWidth,
-                                // ),
-
                                 buildDeliveryDayDropdown(context,_customerFormData.serviceDayController),
 
                                 _buildFormField(
@@ -745,79 +829,6 @@ print(whatsappNumberQuery+"aslsllslslsslslls");
                                   hint: "Enter street name",
                                   focusNode: _customerFormData.streetNameFocus,
                                   nextFocus: _customerFormData.mainRoadFocus,
-                                  isRequired: true,
-                                  width: formWidth,
-                                ),
-                              ],
-                            ),
-                          ),
-                          sizedBoxWT15,
-                          Expanded(
-                            child: Column(
-                              children: [
-                                Row(
-                                  children: [
-                                    Expanded(
-                                      child: _buildFormField(
-                                        controller: _customerFormData.emiratesController,
-                                        label: "Region",
-                                        hint: "Select Region",
-                                        focusNode: _customerFormData.emiratesFocus,
-                                        nextFocus: _customerFormData.routeFocus,
-                                        isRequired: true,
-                                        width: (formWidth - 10) / 2,
-                                      ),
-                                    ),
-                                    const SizedBox(width: 10),
-                                    Expanded(
-                                      child: _buildFormField(
-                                        controller: _customerFormData.routeController,
-                                        label: "Route",
-                                        hint: "Select route",
-                                        focusNode: _customerFormData.routeFocus,
-                                        nextFocus: _customerFormData.buildingNameSecondFocus,
-                                        isRequired: true,
-                                        width: (formWidth - 10) / 2,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                                Row(
-                                  children: [
-                                    Expanded(
-                                      child: _buildFormField(
-                                        controller: _customerFormData.landMarkController,
-                                        label: "Land Mark",
-                                        hint: "Enter landmark",
-                                        focusNode: _customerFormData.landMarkFocus,
-                                        nextFocus: _customerFormData.locationNameFocus,
-                                        isRequired: true,
-                                        width: (formWidth - 10) / 2,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                                Row(
-                                  children: [
-                                    Expanded(
-                                      child: _buildFormField(
-                                        controller: _customerFormData.locationNameController,
-                                        label: "Location Name",
-                                        hint: "Enter location",
-                                        focusNode: _customerFormData.locationNameFocus,
-                                        nextFocus: _customerFormData.customerPrizeFocus,
-                                        isRequired: true,
-                                        width: (formWidth - 10) / 2,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                                _buildFormField(
-                                  controller: _customerFormData.mainRoadController,
-                                  label: "Main Road",
-                                  hint: "Enter main road",
-                                  focusNode: _customerFormData.mainRoadFocus,
-                                  nextFocus: _customerFormData.salesManFocus,
                                   isRequired: true,
                                   width: formWidth,
                                 ),
