@@ -868,7 +868,6 @@ class SalesManagerMainProvider with ChangeNotifier {
   }
 
 
-
   // get Driver Details........
   List<StaffDetailsClass> driverList = [];
   List<StaffDetailsClass> activedriverList = [];
@@ -4965,17 +4964,18 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
   }
 
   Map<String, String> routeIdMap = {};
-  Future<void> getRouteNumbersForChange(String addedRegion) async {
-    print(addedRegion+"jjjjs");
+  Future<void> getRouteNumbersForChange(String addedRegionId) async {
+    print("$addedRegionId  wwwwwwwwwwwwwwwwwww");
     try {
-      QuerySnapshot querySnapshot = await FirebaseFirestore.instance
+      QuerySnapshot querySnapshot = await db
           .collection("ROUTES")
-          .where('REGION_NAME', isEqualTo: addedRegion)
+          .where('REGION_ID', isEqualTo: addedRegionId)
           .get();
 
       final fetchedRoutes = <String>[];
       routeIdMap.clear(); // Clear previous map
 
+    if(querySnapshot.docs.isNotEmpty){
       for (var doc in querySnapshot.docs) {
         final data = doc.data() as Map<String, dynamic>;
         final routeNo = data['ROUTE_NO']?.toString() ?? '';
@@ -4984,6 +4984,7 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
           routeIdMap[routeNo] = doc.id;
         }
       }
+    }
 
       allRoutesSalesExecutiveChange = [ ...fetchedRoutes];
       print(fetchedRoutes.length.toString()+"fdddddddddddd");
