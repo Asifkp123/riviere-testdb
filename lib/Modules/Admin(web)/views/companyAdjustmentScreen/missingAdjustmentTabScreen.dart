@@ -191,198 +191,202 @@ class PendingMissingAdjustmentScreen extends StatelessWidget {
       children: [
         LayoutBuilder(
             builder: (BuildContext context, BoxConstraints constraints) {
-          return ListView.builder(
-            itemCount: 3,
-            physics: const NeverScrollableScrollPhysics(),
-            shrinkWrap: true,
-            itemBuilder: (context, index) {
-              return Padding(
-                padding: const EdgeInsets.only(bottom: 10),
-                child: Container(
-                  padding: EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: whiteEBEB),
-                    color: whiteFFFF,
-                  ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Expanded(
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.start,
-                          children: [
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Row(
-                                  children: [
-                                    Image.asset(
-                                      'assets/images/location.png',
-                                      width: 24,
-                                      height: 24,
-                                      color: black1111,
-                                    ),
-                                    sizedBoxWT5,
-                                    Text_Widget(
-                                      text: 'Dubai',
-                                      fontSize: 14,
-                                      fontweight: wt600,
-                                      color: black1111,
-                                    )
-                                  ],
-                                ),
-                                Row(
-                                  children: [
-                                    Image.asset(
-                                      'assets/icons/routeIcon.png',
-                                      width: 24,
-                                      height: 24,
-                                      color: black1111,
-                                    ),
-                                    sizedBoxWT5,
-                                    Text_Widget(
-                                      text: 'Route 109',
-                                      fontSize: 14,
-                                      fontweight: wt600,
-                                      color: black1111,
-                                    )
-                                  ],
-                                ),
-                                Text_Widget(
-                                  text: '40 AED',
-                                  fontSize: 14,
-                                  fontweight: wt500,
-                                  color: red3B30,
-                                ),
-                              ],
-                            ),
-                            sizedBoxHT25,
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Text_Widget(
-                                  text: 'Arif Khan',
-                                  fontSize: 14,
-                                  fontweight: wt500,
-                                  color: grey5454,
-                                ),
-                                sizedBoxHT20,
-                                Text_Widget(
-                                  text: '23/08/2025',
-                                  fontSize: 14,
-                                  color: grey5454,
-                                  fontweight: wt500,
-                                )
-                              ],
-                            ),
-                            sizedBoxHT10,
-                          ],
-                        ),
+          return Consumer<DashboardScreenProviderForAdmin>(
+            builder: (context,value,child) {
+              return ListView.builder(
+                itemCount: value.missingProductsList.length,
+                physics: const NeverScrollableScrollPhysics(),
+                shrinkWrap: true,
+                itemBuilder: (context, index) {
+                  return Padding(
+                    padding: const EdgeInsets.only(bottom: 10),
+                    child: Container(
+                      padding: EdgeInsets.all(16),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: whiteEBEB),
+                        color: whiteFFFF,
                       ),
-                      sizedBoxWT20,
-                      Expanded(
-                        flex: 1,
-                        child: Column(
-                          children: [
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Expanded(
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.start,
                               children: [
-                                Text_Widget(
-                                  text: 'Filled Five Gallon Bottle',
-                                  fontSize: 14,
-                                  fontweight: wt600,
-                                  color: black1111,
-                                ),
                                 Row(
-                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                   children: [
-                                    // Decrement Button
-                                    ElevatedButton(
-                                      onPressed: () =>
-                                          provider.decrement(index),
-                                      style: ElevatedButton.styleFrom(
-                                        shape: const CircleBorder(),
-                                        backgroundColor: blueF3FF,
-                                        foregroundColor: blue3F9D,
-                                      ),
-                                      child: const Icon(Icons.remove),
+                                    Row(
+                                      children: [
+                                        Image.asset(
+                                          'assets/images/location.png',
+                                          width: 24,
+                                          height: 24,
+                                          color: black1111,
+                                        ),
+                                        sizedBoxWT5,
+                                        Text_Widget(
+                                          text: 'Dubai',
+                                          fontSize: 14,
+                                          fontweight: wt600,
+                                          color: black1111,
+                                        )
+                                      ],
                                     ),
-                                    const SizedBox(width: 5),
-                                    // Counter Display
-                                    Text(
-                                      '${provider.getCounter(index)}', // Display the counter at the index
-                                      style: const TextStyle(fontSize: 24),
+                                    Row(
+                                      children: [
+                                        Image.asset(
+                                          'assets/icons/routeIcon.png',
+                                          width: 24,
+                                          height: 24,
+                                          color: black1111,
+                                        ),
+                                        sizedBoxWT5,
+                                        Text_Widget(
+                                          text: 'Route 109',
+                                          fontSize: 14,
+                                          fontweight: wt600,
+                                          color: black1111,
+                                        )
+                                      ],
                                     ),
-                                    const SizedBox(width: 5),
-                                    // Increment Button
-                                    ElevatedButton(
-                                      onPressed: () =>
-                                          provider.increment(index),
-                                      style: ElevatedButton.styleFrom(
-                                        shape: const CircleBorder(),
-                                        backgroundColor: blueF3FF,
-                                        foregroundColor: blue3F9D,
-                                      ),
-                                      child: const Icon(Icons.add),
-                                    ),
-                                  ],
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: 20),
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Expanded(
-                                  child: Container(
-                                    padding: EdgeInsets.symmetric(
-                                      vertical: 8.5,
-                                      horizontal: 92.5,
-                                    ),
-                                    decoration: BoxDecoration(
-                                        borderRadius: BorderRadius.circular(28),
-                                        border: Border.all(
-                                            color: grey5454, width: 0.6)),
-                                    child: Center(
-                                        child: Text_Widget(
-                                      text: 'Reject',
+                                    Text_Widget(
+                                      text: '40 AED',
                                       fontSize: 14,
-                                      fontweight: wt600,
+                                      fontweight: wt500,
                                       color: red3B30,
-                                    )),
-                                  ),
-                                ),
-                                SizedBox(width: 25),
-                                Expanded(
-                                  child: Container(
-                                    padding: EdgeInsets.symmetric(
-                                      vertical: 8.5,
-                                      horizontal: 92.5,
                                     ),
-                                    decoration: BoxDecoration(
-                                        borderRadius: BorderRadius.circular(28),
-                                        border: Border.all(
-                                            color: grey5454, width: 0.6)),
-                                    child: Center(
-                                        child: Text_Widget(
-                                      text: 'Approve',
+                                  ],
+                                ),
+                                sizedBoxHT25,
+                                Row(
+                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Text_Widget(
+                                      text: 'Arif Khan',
+                                      fontSize: 14,
+                                      fontweight: wt500,
+                                      color: grey5454,
+                                    ),
+                                    sizedBoxHT20,
+                                    Text_Widget(
+                                      text: '23/08/2025',
+                                      fontSize: 14,
+                                      color: grey5454,
+                                      fontweight: wt500,
+                                    )
+                                  ],
+                                ),
+                                sizedBoxHT10,
+                              ],
+                            ),
+                          ),
+                          sizedBoxWT20,
+                          Expanded(
+                            flex: 1,
+                            child: Column(
+                              children: [
+                                Row(
+                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Text_Widget(
+                                      text: 'Filled Five Gallon Bottle',
                                       fontSize: 14,
                                       fontweight: wt600,
-                                      color: greenC759,
-                                    )),
-                                  ),
+                                      color: black1111,
+                                    ),
+                                    Row(
+                                      mainAxisAlignment: MainAxisAlignment.center,
+                                      children: [
+                                        // Decrement Button
+                                        ElevatedButton(
+                                          onPressed: () =>
+                                              provider.decrement(index),
+                                          style: ElevatedButton.styleFrom(
+                                            shape: const CircleBorder(),
+                                            backgroundColor: blueF3FF,
+                                            foregroundColor: blue3F9D,
+                                          ),
+                                          child: const Icon(Icons.remove),
+                                        ),
+                                        const SizedBox(width: 5),
+                                        // Counter Display
+                                        Text(
+                                          '${provider.getCounter(index)}', // Display the counter at the index
+                                          style: const TextStyle(fontSize: 24),
+                                        ),
+                                        const SizedBox(width: 5),
+                                        // Increment Button
+                                        ElevatedButton(
+                                          onPressed: () =>
+                                              provider.increment(index),
+                                          style: ElevatedButton.styleFrom(
+                                            shape: const CircleBorder(),
+                                            backgroundColor: blueF3FF,
+                                            foregroundColor: blue3F9D,
+                                          ),
+                                          child: const Icon(Icons.add),
+                                        ),
+                                      ],
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(height: 20),
+                                Row(
+                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Expanded(
+                                      child: Container(
+                                        padding: EdgeInsets.symmetric(
+                                          vertical: 8.5,
+                                          horizontal: 92.5,
+                                        ),
+                                        decoration: BoxDecoration(
+                                            borderRadius: BorderRadius.circular(28),
+                                            border: Border.all(
+                                                color: grey5454, width: 0.6)),
+                                        child: Center(
+                                            child: Text_Widget(
+                                          text: 'Reject',
+                                          fontSize: 14,
+                                          fontweight: wt600,
+                                          color: red3B30,
+                                        )),
+                                      ),
+                                    ),
+                                    SizedBox(width: 25),
+                                    Expanded(
+                                      child: Container(
+                                        padding: EdgeInsets.symmetric(
+                                          vertical: 8.5,
+                                          horizontal: 92.5,
+                                        ),
+                                        decoration: BoxDecoration(
+                                            borderRadius: BorderRadius.circular(28),
+                                            border: Border.all(
+                                                color: grey5454, width: 0.6)),
+                                        child: Center(
+                                            child: Text_Widget(
+                                          text: 'Approve',
+                                          fontSize: 14,
+                                          fontweight: wt600,
+                                          color: greenC759,
+                                        )),
+                                      ),
+                                    )
+                                  ],
                                 )
                               ],
-                            )
-                          ],
-                        ),
+                            ),
+                          ),
+                        ],
                       ),
-                    ],
-                  ),
-                ),
+                    ),
+                  );
+                },
               );
-            },
+            }
           );
         })
       ],

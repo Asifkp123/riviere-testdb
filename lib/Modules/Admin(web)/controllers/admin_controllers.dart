@@ -24,10 +24,12 @@ import '../../../Constants/my_functions.dart';
 import '../../../Providers/MainProvider.dart';
 import '../../Customer Care (Web)/modalClass/Ticket.dart';
 import '../../Sales Executive/models/routessModel.dart';
+import '../../SalesManager/modalClass/MissingAndExcessModel.dart';
 import '../../SalesManager/modalClass/modalClass.dart';
 import '../models/RoutesModel.dart';
 import '../models/adminModels.dart';
 import '../models/phoneOrderModel.dart';
+import '../widgets/filter_buttons_for_admin.dart';
 import 'dashboardScreenControllerForAdmin.dart';
 import 'package:universal_html/html.dart' as html;
 
@@ -3514,8 +3516,157 @@ class AdminProvider with ChangeNotifier {
   List<DsrClearanceRequestsModelForAdmin>dsrClearanceRequestsListAdmin = [];
   List<DsrClearanceRequestsModelForAdmin>filterDsrClearanceRequestsListAdmin = [
   ];
+  int selectedStatusIndex = 0;
 
-  fetchDsrClearanceRequestsAdmin(String status) async {
+  void setSelectedIndexs(int index) {
+    selectedStatusIndex = index;
+    notifyListeners();
+  }
+
+  String getSelectedStatus() {
+    return statusItems.isNotEmpty
+        ? statusItems[selectedStatusIndex].name
+        : 'PENDING';
+  }
+  List<FilterItem> statusItems = [];
+  Future<void> onDsrFilterChanged(String status, {String? newRegionId}) async {
+    selectedRegionIds = newRegionId ?? '';
+
+    // Refresh the status counts based on the region
+    await fetchDsrStatusCounts(regionId: selectedRegionIds.isEmpty ? null : selectedRegionIds);
+
+    // Fetch the filtered DSR list
+    await fetchDsrClearanceRequestsAdmin(
+      status,
+
+    );
+  }
+  Future<void> fetchDsrStatusCounts({String? regionId}) async {
+    final List<String> statusList = ['PENDING', 'DSR_CLEARED'];
+    final List<FilterItem> updatedItems = [];
+
+    for (String status in statusList) {
+      Query query = FirebaseFirestore.instance
+          .collection('DSR_CLEARANCE_REQUESTS')
+          .where('STATUS', isEqualTo: status);
+
+      // ✅ Only filter by region if it's not "All"
+      if (regionId != null && regionId.isNotEmpty && regionId != "All") {
+        query = query.where('REGION_ID', isEqualTo: regionId);
+      }
+
+      final querySnapshot = await query.get();
+      updatedItems.add(FilterItem(name: status, count: querySnapshot.size));
+    }
+
+    statusItems = updatedItems;
+    notifyListeners();
+  }
+  String selectedDSRStatus = "PENDING";
+
+  void setSelectedDSRStatus(String status) {
+    selectedDSRStatus = status;
+    notifyListeners();
+  }
+  String selectedRegionForDSR = "All";
+
+  void setSelectedRegionForDSR(String region) {
+    selectedRegionForDSR = region;
+    notifyListeners();
+  }
+
+
+
+
+  Future<void> fetchDsrStatusCountsold() async {
+    final List<String> statusList = ['PENDING', 'DSR_CLEARED'];
+    final List<FilterItem> updatedItems = [];
+
+    for (String status in statusList) {
+      final querySnapshot = await FirebaseFirestore.instance
+          .collection('DSR_CLEARANCE_REQUESTS')
+          .where('STATUS', isEqualTo: status)
+          .get();
+
+      updatedItems.add(FilterItem(name: status, count: querySnapshot.size));
+    }
+
+    statusItems = updatedItems;
+    notifyListeners();
+  }
+  bool isDSRLoading = false;
+
+  Future<void> fetchDsrClearanceRequestsAdmin(String status, {String? selectedRegion}) async {
+    print("Fetching DSRs with status: $status and region: $selectedRegion");
+     isDSRLoading = true;
+
+
+    dsrClearanceRequestsListAdmin.clear();
+    filterDsrClearanceRequestsListAdmin.clear();
+
+    Query query = db
+        .collection("DSR_CLEARANCE_REQUESTS")
+        .where('STATUS', isEqualTo: status);
+
+    if (selectedRegion != null && selectedRegion != 'All') {
+      query = query.where('REGION_ID', isEqualTo: selectedRegion);
+      print(" jygjhjkkj  $selectedRegion");
+    }
+
+    final querySnapshot = await query.get();
+
+    for (var element in querySnapshot.docs) {
+      print(" kjnklmklmlk,  $selectedRegion");
+      Map<String, dynamic> map = element.data() as Map<String, dynamic>;
+      final addedDate = (map['REQUEST_APPROVED_TIME'] as Timestamp?)?.toDate() ?? DateTime.now();
+      dsrClearanceRequestsListAdmin.add(DsrClearanceRequestsModelForAdmin(
+        element.id,
+        map["CUSTOMER_CATEGORY"] ?? "",
+        map["SALES_EXECUTIVE_REMARK"] ?? "",
+        map["MANAGER_REMARK_ADDED_STATUS"] ?? "",
+        map["MANAGER_REMARK"] ?? "",
+        map["BUILDING_NAME"] ?? "",
+        map["BUILDING_ID"] ?? "",
+        map["BUILDING_NUMBER"] ?? "",
+        map["FLOOR"] ?? "",
+        map["ROOM_NUMBER"] ?? "",
+        map["REGION"] ?? "",
+        map["REGION_ID"] ?? "",
+        map["ROUTE_NUMBER"] ?? "",
+        map["DSR_BOTTLES"] ?? 0,
+        map["CUSTOMER_PRICE"] ?? 0,
+        map["CUSTOMER_ID"] ?? '',
+        map["CUSTOMER_NAME"] ?? '',
+        map["CUSTOMER_PHONE"] ?? '',
+        addedDate,
+        map["WHATSAPP_NUMBER"] ?? "",
+        map["DELIVERY_DAY"] ?? "",
+        map["EMAIL_ID"] ?? "",
+        map["LOCATION"] ?? "",
+        map["STREET_NAME"] ?? "",
+        map["MAIN_ROAD"] ?? "",
+        map["STATUS"] ?? "",
+        map['REQUEST_APPROVED_BY_NAME'],
+      ));
+    }
+
+    if (dsrClearanceRequestsListAdmin.isNotEmpty) {
+      print(
+          "Data length changed: ${dsrClearanceRequestsListAdmin
+              .length} length");
+      notifyListeners();
+    }
+   else {
+  print("No data found for status: $status");
+  }
+    isDSRLoading = false;
+
+
+    notifyListeners();
+  }
+
+
+  fetchDsrClearanceRequestsAdminOLd(String status) async {
     print("testtttt");
     print(status + " status");
 
@@ -5738,28 +5889,47 @@ class AdminProvider with ChangeNotifier {
   List<OfferModel> offerModelList = [];
 
   Future<void> getAllOffers() async {
-    db
-        .collection("OFFERS")
-        .orderBy("ADDED_DATE", descending: true)
-        .get()
-        .then((value) {
-      print("Fetched ${value.docs.length} offers from Firestore");
+    print('Fetching offers from Firestore...');
+
+    try {
+      final snapshot = await db
+          .collection("OFFERS")
+          .orderBy("ADDED_DATE", descending: true)
+          .get();
+
+      print("Fetched ${snapshot.docs.length} offers from Firestore");
       offerModelList.clear();
-      if (value.docs.isNotEmpty) {
-        for (var element in value.docs) {
+
+      if (snapshot.docs.isNotEmpty) {
+        for (var element in snapshot.docs) {
           Map<String, dynamic> offer = element.data() as Map<String, dynamic>;
 
-          offerModelList.add(OfferModel(element.id, offer["OFFER_REGION"] ?? "",
-              offer["OFFER_IMAGE"] ?? ""));
+          // Validate image URL
+          String imageUrl = offer["OFFER_IMAGE"] ?? "";
+          if (imageUrl.isNotEmpty && Uri.tryParse(imageUrl) != null) {
+            offerModelList.add(OfferModel(
+                element.id,
+                offer["OFFER_REGION"] ?? "",
+                imageUrl
+            ));
+          } else {
+            print("Invalid or empty image URL for offer: ${element.id}");
+            // Still add the offer but with empty image URL
+            offerModelList.add(OfferModel(
+                element.id,
+                offer["OFFER_REGION"] ?? "",
+                ""
+            ));
+          }
         }
         print("Processed ${offerModelList.length} offers");
       }
       notifyListeners();
-    }).catchError((error) {
+    } catch (error) {
       print("Error fetching offers: $error");
-    });
+      // Handle error appropriately - maybe show a snackbar or error message
+    }
   }
-
   Future<void> deleteOffer(BuildContext context, String offerId) async {
     try {
       DocumentSnapshot value = await db.collection("OFFERS").doc(offerId).get();
@@ -10036,6 +10206,7 @@ class AdminProvider with ChangeNotifier {
 
     }
   }
+
 
 
 

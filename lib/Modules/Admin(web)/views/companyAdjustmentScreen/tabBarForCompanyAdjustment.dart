@@ -24,7 +24,11 @@ class Tabbarforcompanyadjustment extends StatelessWidget {
           padding: const EdgeInsets.only(right: 8),
           child: GestureDetector(
             onTap: () {
+              DateTime day = DateTime.now();
+              DateTime firstDate = DateTime(day.year, day.month, day.day);
+              DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
               filterProvider.setSelectedCompanyAdjustmentTab(category);
+              filterProvider.fetchMissingProducts(firstDate,endDate,'',"All");
             },
             child: Container(
               padding: EdgeInsets.symmetric(horizontal: 15, vertical: 10),
