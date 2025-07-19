@@ -740,7 +740,7 @@ class _LoopScreenState extends State<LoopScreen> {
                     // testPro.updateProductImagesInFirestore();
                     // deleteExcelCustomers();
                     // resetAllStockValues();
-                    deleteProduct("1752754190802");
+                    deleteProduct("1752750850111");
                     // updateStocksWithBottleIds();
                   },
                   child: const Text('Import customer Data',style: TextStyle(

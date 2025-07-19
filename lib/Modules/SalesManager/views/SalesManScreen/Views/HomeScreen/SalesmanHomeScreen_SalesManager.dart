@@ -83,7 +83,7 @@ class SalesmanHomeScreen_SalesManager extends StatelessWidget {
                               staffLongitude:salseMen.stafflongitude??"",
                               addedByPhone: addedByPhone,
                               addedByName: addedByName,
-                              addedById: addedById,addedRegion: addedRegion,
+                              addedById: addedById,addedRegion: addedRegion, staffRegionId:salseMen.staffRegionId??"",routeId:salseMen.staffRouteId.first ,
                             ), context);
                           },
                         );

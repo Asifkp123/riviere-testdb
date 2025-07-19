@@ -255,6 +255,7 @@ class AuthProviderForCustomerCare with ChangeNotifier {
 
   Future<Map<String, String>> loginCustomerCare(String name, String password) async {
     try {
+      print(name);
 
       CollectionReference users = db.collection('STAFF_DETAILS');
       QuerySnapshot querySnapshot = await users

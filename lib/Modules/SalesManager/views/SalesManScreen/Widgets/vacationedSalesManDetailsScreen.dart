@@ -36,6 +36,7 @@ class VacationedSalesManDetailsScreen extends StatefulWidget {
   String addedByName;
   String addedByPhone;
   String addedRegion;
+  String staffRegionId;
   final String staffName;
   final String staffEMPID;
   final String staffPhoneNumber;
@@ -48,7 +49,7 @@ class VacationedSalesManDetailsScreen extends StatefulWidget {
   final String staffLongitude;
   final String startdate;
   final String endDate;
-
+  String? routeId;
   VacationedSalesManDetailsScreen({
     super.key,
     required this.addedById,
@@ -67,6 +68,8 @@ class VacationedSalesManDetailsScreen extends StatefulWidget {
     required this.staffLongitude,
     required this.startdate,
     required this.endDate,
+    required this.staffRegionId,
+    required this.routeId,
   });
 
   @override
@@ -420,31 +423,32 @@ class _VacationedSalesManDetailsScreenState extends State<VacationedSalesManDeta
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Expanded(
-                          child: InkWell(
-                            onTap: () {
-                              print("routeeeeeeeeeeeeeeeeeeeeeee${widget.staffRoutes}");
-                              final value = Provider.of<SalesManagerMainProvider>(context, listen: false);
-                              callNext(
-                                VehicleStatus(
-                                  addedByName: '',
-                                  addedById: "staffId",
-                                  addedByPhone: '',
-                                  userRoute: widget.staffRoutes,
-                                  regionId: "staffRegionId",
-                                  isExecutive: false,
-                                ),
-                                context,
-                              );
-                            },
-                            child: _buildIconColumn(
-                              iconWidget: Image.asset(
-                                "assets/icons/vehicleStatus_icon.png",
-                                scale: 2,
-                                width: 24,
-                                height: 24,
-                              ),
-                              label: "Vehicle Status",
-                            ),
+                          child: Consumer<SalesManagerMainProvider>(
+                              builder: (context11,value11,child) {
+                                return InkWell(
+                                  onTap: () async{
+                                    // value11.fetchSalesMenStatus(widget.routeId??'');
+                                    value11.getDamageDataHome(widget.routeId??'');
+                                    value11.fetchDailyClosingStatus(widget.routeId??'',widget.staffRegionId);
+                                    callNext(VehicleStatusForSalesMen(
+                                      addedByName:widget.addedByName,addedById:widget.addedById,
+                                      addedByPhone: widget.addedByPhone,
+                                      userRoute:widget.staffRoutes,
+                                      regionId: widget.staffRegionId,routeId:widget.routeId??'' ,
+                                    ),
+                                        context);
+                                  },
+                                  child:  _buildIconColumn(
+                                    iconWidget:
+                                    Image.asset(
+                                      "assets/icons/vehicleStatus_icon.png",
+                                      scale: 2,
+                                    ),
+                                    label: "Vehicle\n Status",
+                                  ),
+
+                                );
+                              }
                           ),
                         ),
                         const SizedBox(width: 5),
