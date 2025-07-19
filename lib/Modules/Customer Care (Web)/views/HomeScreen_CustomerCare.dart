@@ -73,8 +73,8 @@ class _HomeScreen_CustomerCareState extends State<HomeScreen_CustomerCare> {
                   image: AssetImage("assets/WaterDrop.gif"), fit: BoxFit.cover,opacity: 0.2),
               color: Colors.white.withAlpha(5),
             ),
-            child: Consumer3<CustomerCareWebMainProvider,PendingTasksProvider,ActivityLogsProvider>(
-              builder: (context1,carePro,pendingTaskPro,activityLogPro,value) {
+            child: Consumer5<CustomerCareWebMainProvider,PendingTasksProvider,ActivityLogsProvider,CustomerDetailsProvider,SalesExecutiveProvider>(
+              builder: (context1,carePro,pendingTaskPro,activityLogPro,custDetailPro,salesExePro,value) {
                 return Column(
                   children: [
                     // 1st container
@@ -940,48 +940,7 @@ class _HomeScreen_CustomerCareState extends State<HomeScreen_CustomerCare> {
                             return InkWell(
                               onTap: () async {
 
-                                carePro.customers  = (await carePro.fetchCustomerDetailsNewStructure(customer.customerPhone,context1))!;
-                if (carePro.customers  != null) {
-                print("asdwwwqwqwd11111111");
-                print("asdwwwqwqwd22222222");
-                // print(carePro.customers .first['CUSTOMER_ID']);
-                // print(carePro.customers.first['REGION']);
-                //   print(carePro.customers.first['ROUTE_ID']);
-                // print(carePro.customers .first['ROUTE_NUMBER']);
-                String? region =carePro. customers.first['REGION']?.toString() ?? '-';
-                String? cusID = carePro.customers.first['CUSTOMER_ID']?.toString() ?? '-';
-                String? routID = carePro.customers.first['ROUTE_ID']?.toString() ?? '-';
-                String? routNumber = carePro.customers.first['ROUTE_NUMBER']?.toString() ?? '-';
-                carePro.getAllProducts(region);
-
-                carePro.setCustomerID(cusID, context, region,
-                  routID,routNumber,);
-
-                print("asdwwwqwqwd33333333");
-
-                activityLogPro.applyInitalActivityLogs("");
-                print("asdwwwqwqwd4444444444");
-
-                activityLogPro.fetchLastThreeActivityLogs(activityLogPro.selectedCustomerID);
-                print("asdwwwqwqwd5555555555");
-
-                activityLogPro.getUserName();
-                print("asdwwwqwqwd666666");
-
-                carePro.assignFixedAccessories( context,activityLogPro.selectedCustomerRegion);
-                print("asdwwwqwqwd777777777");
-
-                callNext(
-                ExistingCustomer_Details(
-                customer: activityLogPro.selectedCustomerID,
-                region: activityLogPro.selectedCustomerRegion,
-                customers:carePro.customers  ,
-
-                ),
-                context,
-                );
-                }
-
+                                handleSearch(context, customer.customerPhone, carePro, activityLogPro, custDetailPro, salesExePro);
                               },
                               child: Padding(
                                 padding: const EdgeInsets.only(right: 20, top: 20),
@@ -1140,4 +1099,93 @@ class _HomeScreen_CustomerCareState extends State<HomeScreen_CustomerCare> {
       ),
     );
   }
+}
+Future<void> handleSearch(
+    BuildContext context,
+    String searchText,
+    CustomerCareWebMainProvider carePro,
+    ActivityLogsProvider activityLogPro,
+    CustomerDetailsProvider customerPro,
+    SalesExecutiveProvider salesProvider,
+    ) async {
+  print("handleSearch called with input: $searchText");
+  if (searchText.isNotEmpty) {
+    print("Starting search process");
+    carePro.tempCustomerMessageController.clear();
+    carePro.messageController.clear();
+    carePro.notifyListeners();
+
+    try {
+      var customers = await carePro.fetchCustomerDetailsNewStructure(searchText, context);
+      print(customers);
+      // print("Customers fetched: $customers");
+      if (customers != null && customers.isNotEmpty) {
+        String? region = customers.first['REGION']?.toString() ?? '-';
+        String? cusID = customers.first['CUSTOMER_ID']?.toString() ?? '-';
+        String? routID = customers.first['ROUTE_ID']?.toString() ?? '-';
+        String? routNumber = customers.first['ROUTE_NUMBER']?.toString() ?? '-';
+        // String? cusID = customers.first['CUSTOMER_ID']?.toString() ?? '-';
+        print("Regionsss: $routID, Customer ID: $cusID");
+        print("ROUTE_NUMBEReeeeeeeeeeeeeeee: $routID, Customer ID: $routNumber");
+
+        await  carePro.setCustomerID(
+          cusID,
+          context,
+          (region.isNotEmpty ? region ?? '-' : '-'),
+          (routID.isNotEmpty ? routID ?? '-' : '-'),
+          (routNumber.isNotEmpty ?routNumber ?? '-' : '-'),
+        );
+
+        print("Customer ID set: ${activityLogPro.selectedCustomerID}");
+        carePro.fetchConsumptionHistory(activityLogPro.selectedCustomerID);
+        carePro.getGreetingMessage();
+        carePro.getAllProducts(region);
+        activityLogPro.applyInitalActivityLogs("");
+        activityLogPro.fetchLastThreeActivityLogs(activityLogPro.selectedCustomerID);
+        activityLogPro.getUserName();
+        salesProvider.fetchPetBottlesAndAccessories(carePro.regionList[0].regionName);
+
+        await customerPro.loadInHandProductData(activityLogPro.selectedCustomerID);
+        print("Navigating to ExistingCustomer_Details");
+        print(activityLogPro.selectedCustomerRegion);
+        callNext(
+          ExistingCustomer_Details(
+            customer: activityLogPro.selectedCustomerID,
+            region: activityLogPro.selectedCustomerRegion,
+            customers: customers,
+          ),
+          context,
+        );
+      } else {
+        print("No customers found or fetch failed");
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            backgroundColor: Colors.red,
+            content: Text('No customers found for the provided data.'),
+            duration: Duration(seconds: 3),
+          ),
+        );
+      }
+    } catch (error) {
+      print("Error in handleSearch: $error");
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          backgroundColor: Colors.red,
+          content: Text('Error: $error'),
+          duration: const Duration(seconds: 3),
+        ),
+      );
+    }
+  } else {
+    print("Search input is empty");
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        backgroundColor: Colors.red,
+        content: Text('Please enter a valid phone number or customer ID.'),
+        duration: Duration(seconds: 3),
+      ),
+    );
+  }
+  // Re-request focus after search
+
 }
