@@ -23,7 +23,7 @@ class Customerdetails_Viewmore extends StatefulWidget {
 }
 
 class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
-  bool _isDropdownVisible = false;
+  bool _isDropdownVisible = true;
 
   void _toggleDropdown() {
     setState(() {
@@ -214,7 +214,7 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
                         children: [
                           Text_Widget(
                             text: "Customer Status",
-                            fontSize: font9,
+                            fontSize: font13,
                             fontweight: wt400,
                             color: black1111,
                           ),
@@ -244,7 +244,7 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
                               children: [
                                 Text_Widget(
                                   text: "Phone Number ${index + 1}",
-                                  fontSize: font9,
+                                  fontSize: font13,
                                   fontweight: wt400,
                                   color: grey9B9B,
                                 ),
@@ -252,7 +252,7 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
                                   children: [
                                     Text_Widget(
                                       text: phone,
-                                      fontSize: font10,
+                                      fontSize: font12,
                                       fontweight: wt400,
                                       color: black1111,
                                     ),
@@ -275,13 +275,13 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
                               children: [
                                 Text_Widget(
                                   text: "Phone Number 1",
-                                  fontSize: font9,
+                                  fontSize: font13,
                                   fontweight: wt400,
                                   color: grey9B9B,
                                 ),
                                 Text_Widget(
                                   text: "-",
-                                  fontSize: font10,
+                                  fontSize: font12,
                                   fontweight: wt400,
                                   color: black1111,
                                 ),
@@ -290,7 +290,7 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
                             ),
                           Text_Widget(
                             text: "Customer ID",
-                            fontSize: font9,
+                            fontSize: font13,
                             fontweight: wt400,
                             color: grey9B9B,
                           ),
@@ -298,7 +298,7 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
                             children: [
                               Text_Widget(
                                 text: value.getCustomerValue("CUSTOMER_ID", "-"),
-                                fontSize: font10,
+                                fontSize: font12,
                                 fontweight: wt400,
                                 color: black1111,
                               ),
@@ -313,7 +313,7 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
                           sizedBoxHT20,
                           Text_Widget(
                             text: "Email",
-                            fontSize: font9,
+                            fontSize: font13,
                             fontweight: wt400,
                             color: grey9B9B,
                           ),
@@ -321,7 +321,7 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
                             children: [
                               Text_Widget(
                                 text: value.getCustomerValue("EMAIL_ID", "-"),
-                                fontSize: font10,
+                                fontSize: font12,
                                 fontweight: wt400,
                                 color: blue8ED0,
                               ),
@@ -336,7 +336,7 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
                           sizedBoxHT20,
                           Text_Widget(
                             text: "Street Name",
-                            fontSize: font9,
+                            fontSize: font13,
                             fontweight: wt400,
                             color: grey9B9B,
                           ),
@@ -344,7 +344,7 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
                             children: [
                               Text_Widget(
                                 text: value.getCustomerValue("STREET_NAME", "-"),
-                                fontSize: font10,
+                                fontSize: font12,
                                 fontweight: wt400,
                                 color: black1111,
                               ),
@@ -359,7 +359,7 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
                           sizedBoxHT20,
                           Text_Widget(
                             text: "Sales Executive",
-                            fontSize: font9,
+                            fontSize: font13,
                             fontweight: wt400,
                             color: grey9B9B,
                           ),
@@ -371,21 +371,21 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
                                    if (snapshot.hasError) {
                                     return Text_Widget(
                                       text: "Error",
-                                      fontSize: font10,
+                                      fontSize: font12,
                                       fontweight: wt400,
                                       color: black1111,
                                     );
                                   } else if (snapshot.hasData) {
                                     return Text_Widget(
                                       text: snapshot.data ?? "No Name",
-                                      fontSize: font10,
+                                      fontSize: font12,
                                       fontweight: wt400,
                                       color: black1111,
                                     );
                                   } else {
                                     return Text_Widget(
                                       text: "No Data",
-                                      fontSize: font10,
+                                      fontSize: font12,
                                       fontweight: wt400,
                                       color: black1111,
                                     );
@@ -403,7 +403,7 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
                           sizedBoxHT20,
                           Text_Widget(
                             text: "Building Number",
-                            fontSize: font9,
+                            fontSize: font13,
                             fontweight: wt400,
                             color: grey9B9B,
                           ),
@@ -411,7 +411,7 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
                             children: [
                               Text_Widget(
                                 text: value.getCustomerValue("BUILDING_NUMBER", "-"),
-                                fontSize: font10,
+                                fontSize: font12,
                                 fontweight: wt400,
                                 color: black1111,
                               ),
@@ -426,7 +426,7 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
                           sizedBoxHT20,
                           Text_Widget(
                             text: "Previous Supplier",
-                            fontSize: font9,
+                            fontSize: font13,
                             fontweight: wt400,
                             color: grey9B9B,
                           ),
@@ -434,7 +434,7 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
                             children: [
                               Text_Widget(
                                 text: value.getCustomerValue("CURRENT_SUPPLIER", "-"),
-                                fontSize: font10,
+                                fontSize: font12,
                                 fontweight: wt400,
                                 color: black1111,
                               ),
@@ -453,7 +453,7 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
                         children: [
                           Text_Widget(
                             text: "Weekly Average Consumption",
-                            fontSize: font9,
+                            fontSize: font13,
                             fontweight: wt400,
                             color: grey9B9B,
                           ),
@@ -476,7 +476,7 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
                           sizedBoxHT20,
                           Text_Widget(
                             text: "WhatsApp Number",
-                            fontSize: font9,
+                            fontSize: font13,
                             fontweight: wt400,
                             color: grey9B9B,
                           ),
@@ -484,7 +484,7 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
                             children: [
                               Text_Widget(
                                 text: value.getCustomerValue("WHATSAPP_NUMBER", "-"),
-                                fontSize: font10,
+                                fontSize: font12,
                                 fontweight: wt400,
                                 color: black1111,
                               ),
@@ -499,7 +499,7 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
                           sizedBoxHT20,
                           Text_Widget(
                             text: "Service Day",
-                            fontSize: font9,
+                            fontSize: font13,
                             fontweight: wt400,
                             color: grey9B9B,
                           ),
@@ -507,7 +507,7 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
                             children: [
                               Text_Widget(
                                 text: value.getCustomerValue("DELIVERY_DAY", "-"),
-                                fontSize: font10,
+                                fontSize: font12,
                                 fontweight: wt400,
                                 color: black1111,
                               ),
@@ -522,7 +522,7 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
                           sizedBoxHT20,
                           Text_Widget(
                             text: "Emirates",
-                            fontSize: font9,
+                            fontSize: font13,
                             fontweight: wt400,
                             color: grey9B9B,
                           ),
@@ -530,7 +530,7 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
                             children: [
                               Text_Widget(
                                 text: value.getCustomerValue("REGION", "-"),
-                                fontSize: font10,
+                                fontSize: font12,
                                 fontweight: wt400,
                                 color: black1111,
                               ),
@@ -545,7 +545,7 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
                           sizedBoxHT20,
                           Text_Widget(
                             text: "Main Road",
-                            fontSize: font9,
+                            fontSize: font13,
                             fontweight: wt400,
                             color: grey9B9B,
                           ),
@@ -553,7 +553,7 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
                             children: [
                               Text_Widget(
                                 text: value.getCustomerValue("MAIN_ROAD", "-"),
-                                fontSize: font10,
+                                fontSize: font12,
                                 fontweight: wt400,
                                 color: black1111,
                               ),
@@ -568,7 +568,7 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
                           sizedBoxHT20,
                           Text_Widget(
                             text: "Salesman",
-                            fontSize: font9,
+                            fontSize: font13,
                             fontweight: wt400,
                             color: grey9B9B,
                           ),
@@ -580,21 +580,21 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
                                    if (snapshot.hasError) {
                                     return Text_Widget(
                                       text: "Error",
-                                      fontSize: font10,
+                                      fontSize: font12,
                                       fontweight: wt400,
                                       color: black1111,
                                     );
                                   } else if (snapshot.hasData) {
                                     return Text_Widget(
                                       text: snapshot.data ?? "No Name",
-                                      fontSize: font10,
+                                      fontSize: font12,
                                       fontweight: wt400,
                                       color: black1111,
                                     );
                                   } else {
                                     return Text_Widget(
                                       text: "No Data",
-                                      fontSize: font10,
+                                      fontSize: font12,
                                       fontweight: wt400,
                                       color: black1111,
                                     );
@@ -612,7 +612,7 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
                           sizedBoxHT20,
                           Text_Widget(
                             text: "Floor",
-                            fontSize: font9,
+                            fontSize: font13,
                             fontweight: wt400,
                             color: grey9B9B,
                           ),
@@ -620,7 +620,7 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
                             children: [
                               Text_Widget(
                                 text: value.getCustomerValue("FLOOR", "-"),
-                                fontSize: font10,
+                                fontSize: font12,
                                 fontweight: wt400,
                                 color: black1111,
                               ),
@@ -635,7 +635,7 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
                           sizedBoxHT20,
                           Text_Widget(
                             text: "Previous Weekly Consumption",
-                            fontSize: font9,
+                            fontSize: font13,
                             fontweight: wt400,
                             color: grey9B9B,
                           ),
@@ -643,7 +643,7 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
                             children: [
                               Text_Widget(
                                 text: value.getCustomerValue("WEEKLY_CONSUMPTION", "-"),
-                                fontSize: font10,
+                                fontSize: font12,
                                 fontweight: wt400,
                                 color: black1111,
                               ),
@@ -664,7 +664,7 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
 
                           Text_Widget(
                             text: "Customer Price",
-                            fontSize: font9,
+                            fontSize: font13,
                             fontweight: wt400,
                             color: grey9B9B,
                           ),
@@ -688,7 +688,7 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
                           sizedBoxHT20,
                           Text_Widget(
                             text: "Joined Date",
-                            fontSize: font9,
+                            fontSize: font13,
                             fontweight: wt400,
                             color: grey9B9B,
                           ),
@@ -696,7 +696,7 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
                             children: [
                               Text_Widget(
                                 text: value.getFormattedDate("ADDED_BY_DATE_MILLIS", "-"),
-                                fontSize: font10,
+                                fontSize: font12,
                                 fontweight: wt400,
                                 color: black1111,
                               ),
@@ -711,7 +711,7 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
                           sizedBoxHT20,
                           Text_Widget(
                             text: "Next Service Date",
-                            fontSize: font9,
+                            fontSize: font13,
                             fontweight: wt400,
                             color: grey9B9B,
                           ),
@@ -719,7 +719,7 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
                             children: [
                               Text_Widget(
                                 text: value.getFormattedDate("DELIVARY_DATE", "-"),
-                                fontSize: font10,
+                                fontSize: font12,
                                 fontweight: wt400,
                                 color: black1111,
                               ),
@@ -734,7 +734,7 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
                           sizedBoxHT20,
                           Text_Widget(
                             text: "Location",
-                            fontSize: font9,
+                            fontSize: font13,
                             fontweight: wt400,
                             color: grey9B9B,
                           ),
@@ -742,7 +742,7 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
                             children: [
                               Text_Widget(
                                 text: value.getCustomerValue("BUILDING_LOCATION", "-"),
-                                fontSize: font10,
+                                fontSize: font12,
                                 fontweight: wt400,
                                 color: blue8ED0,
                               ),
@@ -757,7 +757,7 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
                           sizedBoxHT20,
                           Text_Widget(
                             text: "Landmark",
-                            fontSize: font9,
+                            fontSize: font13,
                             fontweight: wt400,
                             color: grey9B9B,
                           ),
@@ -765,7 +765,7 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
                             children: [
                               Text_Widget(
                                 text: value.getCustomerValue("LAND_MARK", "-"),
-                                fontSize: font10,
+                                fontSize: font12,
                                 fontweight: wt400,
                                 color: black1111,
                               ),
@@ -780,7 +780,7 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
                           sizedBoxHT20,
                           Text_Widget(
                             text: "Building Name",
-                            fontSize: font9,
+                            fontSize: font13,
                             fontweight: wt400,
                             color: grey9B9B,
                           ),
@@ -788,7 +788,7 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
                             children: [
                               Text_Widget(
                                 text: value.getCustomerValue("BUILDING_NAME", "-"),
-                                fontSize: font10,
+                                fontSize: font12,
                                 fontweight: wt400,
                                 color: black1111,
                               ),
@@ -803,7 +803,7 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
                           sizedBoxHT20,
                           Text_Widget(
                             text: "Room Number",
-                            fontSize: font9,
+                            fontSize: font13,
                             fontweight: wt400,
                             color: grey9B9B,
                           ),
@@ -811,7 +811,7 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
                             children: [
                               Text_Widget(
                                 text: value.getCustomerValue("ROOM_NUMBER", "-"),
-                                fontSize: font10,
+                                fontSize: font12,
                                 fontweight: wt400,
                                 color: black1111,
                               ),
@@ -826,7 +826,7 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
                           sizedBoxHT10,
                           Text_Widget(
                             text: "Route",
-                            fontSize: font12,
+                            fontSize: font13,
                             fontweight: wt400,
                             color: grey9B9B,
                           ),
@@ -834,7 +834,7 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
                             children: [
                               Text_Widget(
                                 text: value.getCustomerValue("ROUTE_NUMBER", "-"),
-                                fontSize: font15  ,
+                                fontSize: font12  ,
                                 fontweight: wt400,
                                 color: black1111,
                               ),
@@ -860,7 +860,7 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
                         children: [
                           Text_Widget(
                             text: "Remarks",
-                            fontSize: font9,
+                            fontSize: font13,
                             fontweight: wt400,
                             color: grey9B9B,
                           ),
@@ -868,7 +868,7 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
                             children: [
                               Text_Widget(
                                 text: value.getCustomerValue("REMARKS", "-"),
-                                fontSize: font10,
+                                fontSize: font12,
                                 fontweight: wt400,
                                 color: black1111,
                               ),
@@ -954,7 +954,7 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
                                   child: Text_Widget(
                                     // text: value.getCustomerValue("CUSTOMER_CATEGORY", "-"),
                                     text: widget.CustID,
-                                    fontSize: font10,
+                                    fontSize: font12,
                                     color: blue3F9D,
                                     fontweight: wt600,
                                   ),
@@ -1056,7 +1056,7 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
                         children: [
                           Text_Widget(
                             text: "Customer Status",
-                            fontSize: font9,
+                            fontSize: font13,
                             fontweight: wt400,
                             color: black1111,
                           ),
@@ -1086,7 +1086,7 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
                               children: [
                                 Text_Widget(
                                   text: "Phone Number ${index + 1}",
-                                  fontSize: font9,
+                                  fontSize: font13,
                                   fontweight: wt400,
                                   color: grey9B9B,
                                 ),
@@ -1094,7 +1094,7 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
                                   children: [
                                     Text_Widget(
                                       text: phone,
-                                      fontSize: font10,
+                                      fontSize: font12,
                                       fontweight: wt400,
                                       color: black1111,
                                     ),
@@ -1118,13 +1118,13 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
                                 children: [
                                   Text_Widget(
                                     text: "Phone Number ${phoneNumbers.length + index + 1}",
-                                    fontSize: font9,
+                                    fontSize: font13,
                                     fontweight: wt400,
                                     color: grey9B9B,
                                   ),
                                   Text_Widget(
                                     text: "-",
-                                    fontSize: font10,
+                                    fontSize: font12,
                                     fontweight: wt400,
                                     color: black1111,
                                   ),
@@ -1134,7 +1134,7 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
                             }),
                           Text_Widget(
                             text: "Emirates",
-                            fontSize: font9,
+                            fontSize: font13,
                             fontweight: wt400,
                             color: grey9B9B,
                           ),
@@ -1142,7 +1142,7 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
                             children: [
                               Text_Widget(
                                 text: value.getCustomerValue("REGION", "-"),
-                                fontSize: font10,
+                                fontSize: font12,
                                 fontweight: wt400,
                                 color: black1111,
                               ),
@@ -1157,7 +1157,7 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
                           sizedBoxHT20,
                           Text_Widget(
                             text: "Location",
-                            fontSize: font9,
+                            fontSize: font13,
                             fontweight: wt400,
                             color: grey9B9B,
                           ),
@@ -1165,7 +1165,7 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
                             children: [
                               Text_Widget(
                                 text: value.getCustomerValue("BUILDING_LOCATION", "-"),
-                                fontSize: font10,
+                                fontSize: font12,
                                 fontweight: wt400,
                                 color: blue8ED0,
                               ),
@@ -1180,7 +1180,7 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
                           sizedBoxHT20,
                           Text_Widget(
                             text: "Landmark",
-                            fontSize: font9,
+                            fontSize: font13,
                             fontweight: wt400,
                             color: grey9B9B,
                           ),
@@ -1188,7 +1188,7 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
                             children: [
                               Text_Widget(
                                 text: value.getCustomerValue("LAND_MARK", "-"),
-                                fontSize: font10,
+                                fontSize: font12,
                                 fontweight: wt400,
                                 color: black1111,
                               ),
@@ -1203,7 +1203,7 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
                           sizedBoxHT20,
                           Text_Widget(
                             text: "Floor",
-                            fontSize: font9,
+                            fontSize: font13,
                             fontweight: wt400,
                             color: grey9B9B,
                           ),
@@ -1211,7 +1211,7 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
                             children: [
                               Text_Widget(
                                 text: value.getCustomerValue("FLOOR", "-"),
-                                fontSize: font10,
+                                fontSize: font12,
                                 fontweight: wt400,
                                 color: black1111,
                               ),
@@ -1231,7 +1231,7 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
                         children: [
                           Text_Widget(
                             text: "Weekly Average Consumption",
-                            fontSize: font9,
+                            fontSize: font13,
                             fontweight: wt400,
                             color: grey9B9B,
                           ),
@@ -1254,7 +1254,7 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
                           sizedBoxHT20,
                           Text_Widget(
                             text: "Route",
-                            fontSize: font9,
+                            fontSize: font13,
                             fontweight: wt400,
                             color: grey9B9B,
                           ),
@@ -1262,7 +1262,7 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
                             children: [
                               Text_Widget(
                                 text: value.getCustomerValue("ROUTE_NUMBER", "-"),
-                                fontSize: font10,
+                                fontSize: font12,
                                 fontweight: wt400,
                                 color: black1111,
                               ),
@@ -1277,7 +1277,7 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
                           sizedBoxHT20,
                           Text_Widget(
                             text: "Street Name",
-                            fontSize: font9,
+                            fontSize: font13,
                             fontweight: wt400,
                             color: grey9B9B,
                           ),
@@ -1285,7 +1285,7 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
                             children: [
                               Text_Widget(
                                 text: value.getCustomerValue("STREET_NAME", "-"),
-                                fontSize: font10,
+                                fontSize: font12,
                                 fontweight: wt400,
                                 color: black1111,
                               ),
@@ -1300,7 +1300,7 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
                           sizedBoxHT20,
                           Text_Widget(
                             text: "Building Name",
-                            fontSize: font9,
+                            fontSize: font13,
                             fontweight: wt400,
                             color: grey9B9B,
                           ),
@@ -1308,7 +1308,7 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
                             children: [
                               Text_Widget(
                                 text: value.getCustomerValue("BUILDING_NAME", "-"),
-                                fontSize: font10,
+                                fontSize: font12,
                                 fontweight: wt400,
                                 color: black1111,
                               ),
@@ -1323,7 +1323,7 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
                           sizedBoxHT20,
                           Text_Widget(
                             text: "Room Number",
-                            fontSize: font9,
+                            fontSize: font13,
                             fontweight: wt400,
                             color: grey9B9B,
                           ),
@@ -1331,7 +1331,7 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
                             children: [
                               Text_Widget(
                                 text: value.getCustomerValue("ROOM_NUMBER", "-"),
-                                fontSize: font10,
+                                fontSize: font12,
                                 fontweight: wt400,
                                 color: black1111,
                               ),
@@ -1351,7 +1351,7 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
                         children: [
                           Text_Widget(
                             text: "Customer Price",
-                            fontSize: font9,
+                            fontSize: font13,
                             fontweight: wt400,
                             color: grey9B9B,
                           ),
@@ -1374,7 +1374,7 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
                           sizedBoxHT20,
                           Text_Widget(
                             text: "WhatsApp Number",
-                            fontSize: font9,
+                            fontSize: font13,
                             fontweight: wt400,
                             color: grey9B9B,
                           ),
@@ -1382,7 +1382,7 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
                             children: [
                               Text_Widget(
                                 text: value.getCustomerValue("WHATSAPP_NUMBER", "-"),
-                                fontSize: font10,
+                                fontSize: font12,
                                 fontweight: wt400,
                                 color: black1111,
                               ),
@@ -1397,7 +1397,7 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
                           sizedBoxHT20,
                           Text_Widget(
                             text: "Service Day",
-                            fontSize: font9,
+                            fontSize: font13,
                             fontweight: wt400,
                             color: grey9B9B,
                           ),
@@ -1405,7 +1405,7 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
                             children: [
                               Text_Widget(
                                 text: value.getCustomerValue("DELIVERY_DAY", "-"),
-                                fontSize: font10,
+                                fontSize: font12,
                                 fontweight: wt400,
                                 color: black1111,
                               ),
@@ -1420,7 +1420,7 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
                           sizedBoxHT20,
                           Text_Widget(
                             text: "Main Road",
-                            fontSize: font9,
+                            fontSize: font13,
                             fontweight: wt400,
                             color: grey9B9B,
                           ),
@@ -1428,7 +1428,7 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
                             children: [
                               Text_Widget(
                                 text: value.getCustomerValue("MAIN_ROAD", "-"),
-                                fontSize: font10,
+                                fontSize: font12,
                                 fontweight: wt400,
                                 color: black1111,
                               ),
@@ -1443,7 +1443,7 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
                           sizedBoxHT20,
                           Text_Widget(
                             text: "Building Number",
-                            fontSize: font9,
+                            fontSize: font13,
                             fontweight: wt400,
                             color: grey9B9B,
                           ),
@@ -1451,7 +1451,7 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
                             children: [
                               Text_Widget(
                                 text: value.getCustomerValue("BUILDING_NUMBER", "-"),
-                                fontSize: font10,
+                                fontSize: font12,
                                 fontweight: wt400,
                                 color: black1111,
                               ),

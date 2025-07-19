@@ -38,7 +38,7 @@ import '../modalClass/Ticket.dart';
 import '../modalClass/activityModel.dart';
 import '../modalClass/customerSearch.dart';
 import '../modalClass/jobRoles.dart';
-import '../views/widgets/customerFormData.dart';
+import '../views/AdvancedSearch.dart';
 import 'activityLogsProvider.dart';
 import 'customer.dart';
 import 'mapProvider.dart';
@@ -60,7 +60,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     // fetchData();
     // getCustomerStatusCounts();
     getAllProducts("");
-
+    getGreetingMessage();
     fetchAllProducts();
     fetchRegions();
     getOffersForCC();
@@ -802,22 +802,27 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
 
 
-
   String _selectedCustomerType = '';
-
-  String get selectedCustomerType => _selectedCustomerType;
-
-  void updateCustomerType(String customerType) {
-    _selectedCustomerType = customerType;
-    print(_selectedCustomerType);
-    print("_selectedCustomerType");
-    notifyListeners();
-  }
-
   List<CustomerTypeModel> _customerTypes = [];
 
+  String get selectedCustomerType => _selectedCustomerType;
   List<String> get customerTypeNames =>
       _customerTypes.map((type) => type.custName).toList();
+
+  void updateCustomerType(String? customerType) {
+    _selectedCustomerType = customerType ?? '';
+    print('Updated _selectedCustomerType: $_selectedCustomerType');
+    // Validate that _selectedCustomerType is in customerTypeNames
+    if (_selectedCustomerType.isNotEmpty &&
+        !customerTypeNames.contains(_selectedCustomerType)) {
+      _selectedCustomerType = '';
+    }
+    notifyListeners();
+  }
+  // List<CustomerTypeModel> _customerTypes = [];
+  //
+  // List<String> get customerTypeNames =>
+  //     _customerTypes.map((type) => type.custName).toList();
 
   Future<void> getCustomerTypes() async {
     try {
@@ -3589,6 +3594,7 @@ print("filtersfilters");
     String? customerCategoryQuery,
     String? customerIdQuery,
     String? mainRoadQuery,
+
   }) async {
     print(serviceDayQuery);
     print("serviceDayQuery");
@@ -3642,8 +3648,8 @@ print("loadMoreCount");
           requests: [searchParams1],
         ),
       );
-      print(response.results);
-      print("response.results");
+      // print(response.results);
+      // print("response.results");
 // This gives you a `List<Map<String, dynamic>>`
       final hits = response.results.first['hits'] as List;
       print(hits);
@@ -4558,6 +4564,12 @@ print("loadMoreCount");
             .whereType<Map<String, dynamic>>()
             .toList();
       }
+      else{
+        loadMoreCount=10;
+
+        callNext(const AdvancedSearch(), context);
+      }
+
 
       if (customerDataForNewStructireHome.isNotEmpty) {
         List<String> customerIds = customerDataForNewStructireHome
