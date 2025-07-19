@@ -2927,10 +2927,14 @@ int totalCompanyAdjustedCount=0;
         db.collection('SHORTAGE_OR_EXCESS')
           .where("REGION_ID", isEqualTo: regionId)
           .where("TYPE", isEqualTo: "Shortage")
+          .where("ADDED_DATE", isGreaterThanOrEqualTo: startDate)
+          .where("ADDED_DATE", isLessThanOrEqualTo:endDate)
             .count().get(),
         db.collection('SHORTAGE_OR_EXCESS')
             .where("REGION_ID", isEqualTo: regionId)
             .where("ORDER_STATUS", isEqualTo: "APPROVED")
+            .where("APPROVAL_REQUEST_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("APPROVAL_REQUEST_DATE", isLessThanOrEqualTo:endDate)
             .count().get(),
       ]);
       totalMissingRequestsCount = results[0].count ?? 0;
@@ -3116,6 +3120,7 @@ String excessToDate="";
     excessToDate="";
     excessFromDateTime=date;
     excessFromDate=DateFormat('dd-MM-yyyy').format(date);
+    print("ddddddddddddd  : $excessFromDate");
     notifyListeners();
   }
 ///  product wise sales report
@@ -4161,7 +4166,7 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
     notifyListeners();
   }
   List<ChartData> buildingOverViewFromRoute = [];
-  fetchTodayOverView(String route,DateTime startDate, DateTime endDate) async {
+  fetchTodayOverView(String regionId,String route,DateTime startDate, DateTime endDate) async {
     buildingOverViewFromRoute = [];
     totalCancelledBottles=0;
     totalBuildings = 0;
@@ -4172,22 +4177,26 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
     String today = DateFormat('EEEE').format(DateTime.now());
     final results = await Future.wait([
       db.collection('CUSTOMERS')
+          .where("REGION_ID", isEqualTo: regionId)
           .where("ROUTE_NUMBER", isEqualTo: route)
           .where("DELIVERY_DAY", isEqualTo: today)
           .where("CUSTOMER_STATUS", isEqualTo: "ACTIVE")
           .get(),
       db.collection("BILLS")
-          .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
-          .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
+          .where("REGION_ID", isEqualTo: regionId)
           .where("ROUTE_NUMBER", isEqualTo: route)
           .where("STATUS", isEqualTo: "COMPLETED")
+          .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
+          .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
           .get(),
 
       db.collection("BILLS")
-          .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
-          .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
+          .where("REGION_ID", isEqualTo: regionId)
           .where("ROUTE_NUMBER", isEqualTo: route)
           .where("STATUS", isEqualTo: "CANCELLED")
+          .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
+          .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
+
           .get(),
 
     ]);
@@ -4271,11 +4280,12 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
   }
 
   int totalPetBottles = 0;
-  fetchPetBottlesOverview(String route) async {
+  fetchPetBottlesOverview(String regionId,String route) async {
     totalPetBottles = 0;
     final String today = DateFormat('EEEE').format(DateTime.now());
     final querySnap = await db
         .collection('CUSTOMERS')
+        .where("REGION_ID", isEqualTo: regionId)
         .where('ROUTE_NUMBER', isEqualTo: route)
         .where('DELIVERY_DAY', isEqualTo: today)
         .where('CUSTOMER_STATUS', isEqualTo: 'ACTIVE')
@@ -4296,8 +4306,9 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
     notifyListeners();
   }
 
-  Future<void> fetchTodayDeliveriesCount(String rote, DateTime startDate, DateTime endDate) async {
+  Future<void> fetchTodayDeliveriesCount(String regionId,String rote, DateTime startDate, DateTime endDate) async {
     print("DEBUG: Route=$rote, StartDate=$startDate, EndDate=$endDate");
+    print("DEBUG: regionId  =$regionId");
 
     totalCustomersCount=0;
     completedCustomersCount=0;
@@ -4314,12 +4325,14 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
 
     final results = await Future.wait([
       db.collection('CUSTOMERS')
+          .where("REGION_ID", isEqualTo: regionId)
           .where("ROUTE_NUMBER", isEqualTo: rote)
           .where("DELIVERY_DAY", isEqualTo: today)
           .where("CUSTOMER_STATUS", isEqualTo: "ACTIVE")
           .count()
           .get(),
       db.collection('CUSTOMERS')
+          .where("REGION_ID", isEqualTo: regionId)
           .where("ROUTE_NUMBER", isEqualTo: rote)
           .where("DELIVERY_DAY", isEqualTo: today)
           .where("CUSTOMER_STATUS", isEqualTo: "ACTIVE")
@@ -4328,6 +4341,7 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
 
       // Query 3: Get customers for today
       db.collection('CUSTOMERS')
+          .where("REGION_ID", isEqualTo: regionId)
           .where("ROUTE_NUMBER", isEqualTo: rote)
           .where("CUSTOMER_STATUS", isEqualTo: "ACTIVE")
           .where("DELIVERY_DAY", isEqualTo: today)
@@ -4337,6 +4351,7 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
       db.collection("BILLS")
           .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
           .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
+          .where("REGION_ID", isEqualTo: regionId)
           .where("STATUS", isEqualTo: "COMPLETED")
           .where("ROUTE_NUMBER", isEqualTo: rote)
           .get(),
@@ -4346,6 +4361,7 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
           .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
           .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
           .where("STATUS", isEqualTo: "COMPLETED")
+          .where("REGION_ID", isEqualTo: regionId)
           .where("ROUTE_NUMBER", isEqualTo: rote)
           .aggregate(sum('DSR_BOTTLES'))
           .get(),
@@ -4354,6 +4370,7 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
           .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
           .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
           .where("STATUS", isEqualTo: "CANCELLED")
+          .where("REGION_ID", isEqualTo: regionId)
           .where("ROUTE_NUMBER", isEqualTo: rote)
           .get(),
 
@@ -4363,18 +4380,21 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
           .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
           .where("STATUS", isEqualTo: "CANCELLED")
           .where("ROUTE_NUMBER", isEqualTo: rote)
+          .where("REGION_ID", isEqualTo: regionId)
           .aggregate(sum('DSR_BOTTLES'))
           .get(),
       db.collection("PHONE_ORDERS")
           .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
           .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
           .where("ROUTE_NUMBER", isEqualTo: rote)
+          .where("REGION_ID", isEqualTo: regionId)
           .count()
           .get(),
       db.collection("PHONE_ORDERS")
           .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
           .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
           .where("ROUTE_NUMBER", isEqualTo: rote)
+          .where("REGION_ID", isEqualTo: regionId)
           .where("PHONE_ORDER_STATUS", isEqualTo: "COMPLETED")
           .count()
           .get(),
@@ -4382,6 +4402,7 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
           .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
           .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
           .where("ROUTE_NUMBER", isEqualTo: rote)
+          .where("REGION_ID", isEqualTo: regionId)
           .where("PHONE_ORDER_STATUS", isEqualTo: "CANCELLED")
           .count()
           .get(),
@@ -4438,9 +4459,9 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
     cancelledCustomersCount = cancelFilteredCustomers.length;
     totalCancelledBottlesCount = cancelBillCancelledBottleQuery.getSum('DSR_BOTTLES') ?? 0;
     updatePercentage();
-    await fetchTodayOverView(rote, startDate, endDate);
+    await fetchTodayOverView(regionId,rote, startDate, endDate);
 
-    await fetchPetBottlesOverview(rote);
+    await fetchPetBottlesOverview(regionId,rote);
 
     notifyListeners();
   }
@@ -5613,9 +5634,7 @@ List<StaffDetailsClass> filteredExecutivesForRoute = [];
   List<EnquiryModel> enquirySM = [];
   String countString = "";
 
-  int getEnquiryCount() {
-    return filteredEnquirySM.length; // This directly returns the count of enquiries
-  }
+
   bool isEnquiryLoading=false;
   Future<void> fetchEnquiries(String regionId,DateTime startDate, DateTime endDate,) async {
     isEnquiryLoading = true;
@@ -5632,62 +5651,63 @@ List<StaffDetailsClass> filteredExecutivesForRoute = [];
         .orderBy("ADDED_BY_DATE", descending: true)
         .get();
 
-    for (var doc in querySnapshot.docs) {
-      var map = doc.data() as Map<String, dynamic>;
-      String customerPhone = "";
-      if (map["CUSTOMER_PHONE"] is String) {
-        customerPhone = map["CUSTOMER_PHONE"] ?? "";
-      } else if (map["CUSTOMER_PHONE"] is List) {
-        customerPhone = (map["CUSTOMER_PHONE"] as List).isNotEmpty
-            ? (map["CUSTOMER_PHONE"] as List).first.toString()
-            : "";
+    if (querySnapshot.docs.isNotEmpty) {
+      for (var doc in querySnapshot.docs) {
+        var map = doc.data() as Map<String, dynamic>;
+        String customerPhone = "";
+        if (map["CUSTOMER_PHONE"] is String) {
+          customerPhone = map["CUSTOMER_PHONE"] ?? "";
+        } else if (map["CUSTOMER_PHONE"] is List) {
+          customerPhone = (map["CUSTOMER_PHONE"] as List).isNotEmpty
+              ? (map["CUSTOMER_PHONE"] as List).first.toString()
+              : "";
+        }
+        enquirySM.add(EnquiryModel(
+          doc.id,
+          map["CUSTOMER_CATEGORY"] ?? "",
+          map["BUILDING_NAME"] ?? "",
+          map["BUILDING_ID"] ?? "",
+          map["SORT_NUMBER"] ?? 0,
+          map["CUSTOMER_NAME"] ?? "",
+          customerPhone,
+          map["CUSTOMER_ID"] ?? "",
+          map["ROUTE_NUMBER"] ?? "",
+          map["BUILDING_NUMBER"] ?? "",
+          map["DND_STATUS"] ?? "",
+          map["RECENTLY_ADDED"] ?? "",
+          map["VACATION_STATUS"] ?? "",
+          map["ENQUIRY_STATUS"] ?? "",
+          map["FOLLOWUP_STATUS"] ?? "",
+          map["ROOM_NUMBER"] ?? "",
+          map["FLOOR"] ?? "",
+          map["REQUIRED_BOTTLES"] ?? 0,
+          map["DSR_BOTTLES"] ?? 0,
+          (map["CUSTOMER_PRICE"] ?? 0).toDouble(),
+          (map["ENQUIRY_DATE"] as Timestamp?)?.toDate() ?? DateTime.now(),
+          (map["FOLLOW_UP_DATE"] as Timestamp?)?.toDate() ?? DateTime.now(),
+          map["WHATSAPP_NUMBER"] ?? "",
+          map["DELIVERY_DAY"] ?? "",
+          map["EMAIL_ID"] ?? "",
+          map["LOCATION"] ?? "",
+          map["STREET_NAME"] ?? "",
+          map["MAIN_ROAD"] ?? "",
+          map["ADDED_BY_NAME"] ?? "",
+          "", // Reserved field
+          map["LATITUDE"]??0,
+          map["LONGITUDE"]??0, map["ADDED_ADMIN_TYPE"] ??"",map["REGION"]??"",
+          map["LAND_MARK"]??"", map["ADDED_BY_NAME"]??"",map["REMARKS"]??"",map["SECTION"]??"",
+        ));
       }
-      enquirySM.add(EnquiryModel(
-        doc.id,
-        map["CUSTOMER_CATEGORY"] ?? "",
-        map["BUILDING_NAME"] ?? "",
-        map["BUILDING_ID"] ?? "",
-        map["SORT_NUMBER"] ?? 0,
-        map["CUSTOMER_NAME"] ?? "",
-        customerPhone,
-        map["CUSTOMER_ID"] ?? "",
-        map["ROUTE_NUMBER"] ?? "",
-        map["BUILDING_NUMBER"] ?? "",
-        map["DND_STATUS"] ?? "",
-        map["RECENTLY_ADDED"] ?? "",
-        map["VACATION_STATUS"] ?? "",
-        map["ENQUIRY_STATUS"] ?? "",
-        map["FOLLOWUP_STATUS"] ?? "",
-        map["ROOM_NUMBER"] ?? "",
-        map["FLOOR"] ?? "",
-        map["REQUIRED_BOTTLES"] ?? 0,
-        map["DSR_BOTTLES"] ?? 0,
-        (map["CUSTOMER_PRICE"] ?? 0).toDouble(),
-        (map["ENQUIRY_DATE"] as Timestamp?)?.toDate() ?? DateTime.now(),
-        (map["FOLLOW_UP_DATE"] as Timestamp?)?.toDate() ?? DateTime.now(),
-        map["WHATSAPP_NUMBER"] ?? "",
-        map["DELIVERY_DAY"] ?? "",
-        map["EMAIL_ID"] ?? "",
-        map["LOCATION"] ?? "",
-        map["STREET_NAME"] ?? "",
-        map["MAIN_ROAD"] ?? "",
-        map["ADDED_BY_NAME"] ?? "",
-        "", // Reserved field
-        map["LATITUDE"]??0,
-        map["LONGITUDE"]??0, map["ADDED_ADMIN_TYPE"] ??"",map["REGION"]??"",
-        map["LAND_MARK"]??"", map["ADDED_BY_NAME"]??"",map["REMARKS"]??"",map["SECTION"]??"",
-      ));
+
+      filteredEnquirySM = List.from(enquirySM);
+      isEnquiryLoading=false;
+      notifyListeners();
+
+    }else{
+      isEnquiryLoading = false;
+      notifyListeners();
     }
 
-    filteredEnquirySM = List.from(enquirySM);
-    isEnquiryLoading=false;
-    notifyListeners();
-
-    // Update countString directly after fetching enquiries
-    countString = getEnquiryCount().toString();
-
-    // Print the count
-    print("Total enquiries: $countString");
   }
 
 

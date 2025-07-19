@@ -50,7 +50,7 @@ class MissingExcessAdjustmentScreen extends StatelessWidget {
                 return Column(
                 children: [
                   Consumer<SalesManagerMainProvider>(
-                      builder: (context,salesManagerPro,child) {
+                      builder: (context58,salesManagerPro,child) {
                       return CustomToggleSwitchForRoute(
                         categories: const ['Missing','Excess'],
                         selectedCategory: selectedCategory,
