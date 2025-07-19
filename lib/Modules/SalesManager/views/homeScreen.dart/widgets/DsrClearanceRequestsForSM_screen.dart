@@ -290,9 +290,30 @@ class DsrClearanceScreenForSM extends StatelessWidget {
                     DateTime day = DateTime.now();
                     DateTime firstDate = DateTime(day.year, day.month, day.day);
                     DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-                    smHomePro.fetchDsrClearanceRequests(firstDate,endDate,"PENDING",regionId,newValue.routeName);
-                    smHomePro.fetchDsrClearanceRequests(firstDate,endDate,"REQUESTED",regionId,newValue.routeName);
+
+                    // Check which tab is currently selected and fetch data accordingly
+                    String status = smHomePro.dsrClearanceTabHome == 'Pending'
+                        ? 'PENDING'
+                        : smHomePro.dsrClearanceTabHome == 'Requested'
+                        ? 'REQUESTED'
+                        : 'DSR_CLEARED';
+
+                    smHomePro.fetchDsrClearanceRequests(
+                      firstDate,
+                      endDate,
+                      status,
+                      regionId,
+                      newValue.routeName.isNotEmpty ? newValue.routeName : "All",
+                    );
                   },
+                  // onSelected: (RoutesForSalesManagerModel newValue) {
+                  //   smHomePro.setDsrClearanceRoute(newValue.routeName);
+                  //   DateTime day = DateTime.now();
+                  //   DateTime firstDate = DateTime(day.year, day.month, day.day);
+                  //   DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                  //   smHomePro.fetchDsrClearanceRequests(firstDate,endDate,"PENDING",regionId,newValue.routeName);
+                  //   smHomePro.fetchDsrClearanceRequests(firstDate,endDate,"REQUESTED",regionId,newValue.routeName);
+                  // },
                   itemBuilder: (BuildContext context58) {
                     return salesManagerPro.salesManagerRoutes.map<PopupMenuEntry<RoutesForSalesManagerModel>>((RoutesForSalesManagerModel value) {
                       return PopupMenuItem<RoutesForSalesManagerModel>(
@@ -320,19 +341,47 @@ class DsrClearanceScreenForSM extends StatelessWidget {
                       return Expanded(
                         flex: 1,
                         child: InkWell(
-                          onTap: (){
+                          // onTap: (){
+                          //   selectDateDialogue(
+                          //     context: context,
+                          //     lastDate: DateTime.now(),
+                          //     firstDate: DateTime(2015),
+                          //     initialDate:DateTime.now() ,
+                          //     iconColor: blue3F9D,
+                          //     onDateSelected: (DateTime selectedDate) async {
+                          //       DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
+                          //       DateTime endDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59, 999);
+                          //       smHomePro.setDsrClearReqFromDate(selectedDate);
+                          //       smHomePro.fetchDsrClearanceRequests(firstDate,endDate,"PENDING",regionId,smHomePro.selectedDsrClearanceRoute);
+                          //       smHomePro.fetchDsrClearanceRequests(firstDate,endDate,"REQUESTED",regionId,smHomePro.selectedDsrClearanceRoute);
+                          //     },
+                          //   );
+                          // },
+                          onTap: () {
                             selectDateDialogue(
                               context: context,
                               lastDate: DateTime.now(),
                               firstDate: DateTime(2015),
-                              initialDate:DateTime.now() ,
+                              initialDate: DateTime.now(),
                               iconColor: blue3F9D,
                               onDateSelected: (DateTime selectedDate) async {
                                 DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
                                 DateTime endDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59, 999);
                                 smHomePro.setDsrClearReqFromDate(selectedDate);
-                                smHomePro.fetchDsrClearanceRequests(firstDate,endDate,"PENDING",regionId,smHomePro.selectedDsrClearanceRoute);
-                                smHomePro.fetchDsrClearanceRequests(firstDate,endDate,"REQUESTED",regionId,smHomePro.selectedDsrClearanceRoute);
+                                String status = smHomePro.dsrClearanceTabHome == 'Pending'
+                                    ? 'PENDING'
+                                    : smHomePro.dsrClearanceTabHome == 'Requested'
+                                    ? 'REQUESTED'
+                                    : 'DSR_CLEARED';
+                                smHomePro.fetchDsrClearanceRequests(
+                                  firstDate,
+                                  endDate,
+                                  status,
+                                  regionId,
+                                  smHomePro.selectedDsrClearanceRoute.isNotEmpty
+                                      ? smHomePro.selectedDsrClearanceRoute
+                                      : "All",
+                                );
                               },
                             );
                           },
@@ -367,28 +416,64 @@ class DsrClearanceScreenForSM extends StatelessWidget {
                       return Expanded(
                         flex: 1,
                         child: InkWell(
-                          onTap: (){
+                          // onTap: (){
+                          //   selectDateDialogue(
+                          //     context: context,
+                          //     lastDate: DateTime.now(),
+                          //     firstDate: DateTime(2015),
+                          //     initialDate:DateTime.now() ,
+                          //     iconColor: blue3F9D,
+                          //     onDateSelected: (DateTime selectedDate) async {
+                          //       if(smHomePro.dsrClearReqFromDateTime!=null){
+                          //         if (!selectedDate.isBefore(smHomePro.dsrClearReqFromDateTime!)) {
+                          //           DateTime endDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59, 999);
+                          //           smHomePro.dsrClearReqTodDate(selectedDate);
+                          //           smHomePro.fetchDsrClearanceRequests(smHomePro.dsrClearReqFromDateTime!,endDate,"PENDING",regionId,smHomePro.selectedDsrClearanceRoute);
+                          //           smHomePro.fetchDsrClearanceRequests(smHomePro.dsrClearReqFromDateTime!,endDate,"REQUESTED",regionId,smHomePro.selectedDsrClearanceRoute);
+                          //
+                          //         }else{
+                          //           showSnackbar(context,"Please select a To Date that is after the From Date");
+                          //         }
+                          //       }else{
+                          //         showSnackbar(context,"Please select from Date");
+                          //       }
+                          //
+                          //     },
+                          //   );
+                          // },
+                          onTap: () {
                             selectDateDialogue(
                               context: context,
                               lastDate: DateTime.now(),
                               firstDate: DateTime(2015),
-                              initialDate:DateTime.now() ,
+                              initialDate: DateTime.now(),
                               iconColor: blue3F9D,
                               onDateSelected: (DateTime selectedDate) async {
-                                if(smHomePro.dsrClearReqFromDateTime!=null){
+                                if (smHomePro.dsrClearReqFromDateTime != null) {
                                   if (!selectedDate.isBefore(smHomePro.dsrClearReqFromDateTime!)) {
-                                    DateTime endDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59, 999);
+                                    DateTime endDate = DateTime(
+                                        selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59, 999);
                                     smHomePro.dsrClearReqTodDate(selectedDate);
-                                    smHomePro.fetchDsrClearanceRequests(smHomePro.dsrClearReqFromDateTime!,endDate,"PENDING",regionId,smHomePro.selectedDsrClearanceRoute);
-                                    smHomePro.fetchDsrClearanceRequests(smHomePro.dsrClearReqFromDateTime!,endDate,"REQUESTED",regionId,smHomePro.selectedDsrClearanceRoute);
-
-                                  }else{
-                                    showSnackbar(context,"Please select a To Date that is after the From Date");
+                                    String status = smHomePro.dsrClearanceTabHome == 'Pending'
+                                        ? 'PENDING'
+                                        : smHomePro.dsrClearanceTabHome == 'Requested'
+                                        ? 'REQUESTED'
+                                        : 'DSR_CLEARED';
+                                    smHomePro.fetchDsrClearanceRequests(
+                                      smHomePro.dsrClearReqFromDateTime!,
+                                      endDate,
+                                      status,
+                                      regionId,
+                                      smHomePro.selectedDsrClearanceRoute.isNotEmpty
+                                          ? smHomePro.selectedDsrClearanceRoute
+                                          : "All",
+                                    );
+                                  } else {
+                                    showSnackbar(context, "Please select a To Date that is after the From Date");
                                   }
-                                }else{
-                                  showSnackbar(context,"Please select from Date");
+                                } else {
+                                  showSnackbar(context, "Please select from Date");
                                 }
-
                               },
                             );
                           },
@@ -555,57 +640,90 @@ class DsrClearanceScreenForSM extends StatelessWidget {
                                 ],
                               ),
                               sizedBoxHT10,
+                              // Row(
+                              //   children: [
+                              //     item.managerRemarkStatus=="NO"?
+                              //     Expanded(
+                              //       child: OutlinedButton(
+                              //         onPressed: () {
+                              //           showDialog(
+                              //           context: context,
+                              //           builder: (context) =>  AddRemarkDialog(docId: item.docId,),);
+                              //         },
+                              //         style: OutlinedButton.styleFrom(
+                              //           shape: RoundedRectangleBorder(
+                              //             borderRadius: BorderRadius.circular(24),
+                              //           ),
+                              //           side: const BorderSide(color: Colors.black),
+                              //         ),
+                              //         child: const Text(
+                              //           'Add Remark',
+                              //           style: TextStyle(
+                              //             color: Colors.black,
+                              //             fontSize: 13,
+                              //             fontWeight: FontWeight.bold,
+                              //           ),
+                              //         ),
+                              //       ),
+                              //     ):const SizedBox.shrink(),
+                              //     const SizedBox(width: 10),
+                              //    item.status=="PENDING"? Expanded(
+                              //       child: Consumer<SalesManagerHomeScreenProvider>(
+                              //           builder: (context56,smHomePro,child) {
+                              //             return ElevatedButton(
+                              //               onPressed: () {
+                              //                 smHomePro.sendDsrClearanceRequestFromSM(context,item.docId,addedbyname,addedbyid,);
+                              //               },
+                              //               style: ElevatedButton.styleFrom(
+                              //                 backgroundColor: Colors.red,
+                              //                 foregroundColor: Colors.white,
+                              //                 shape: RoundedRectangleBorder(
+                              //                   borderRadius: BorderRadius.circular(24),
+                              //                 ),
+                              //               ),
+                              //               child: const Text(
+                              //                 'Send request',
+                              //                 style: TextStyle(fontWeight: FontWeight.bold,fontSize: 13),
+                              //               ),
+                              //             );
+                              //           }
+                              //       ),
+                              //     ):SizedBox(),
+                              //   ],
+                              // ),
                               Row(
                                 children: [
-                                  item.managerRemarkStatus=="NO"?
-                                  Expanded(
-                                    child: OutlinedButton(
-                                      onPressed: () {
-                                        showDialog(
-                                        context: context,
-                                        builder: (context) =>  AddRemarkDialog(docId: item.docId,),);
-                                      },
-                                      style: OutlinedButton.styleFrom(
-                                        shape: RoundedRectangleBorder(
-                                          borderRadius: BorderRadius.circular(24),
-                                        ),
-                                        side: const BorderSide(color: Colors.black),
-                                      ),
-                                      child: const Text(
-                                        'Add Remark',
-                                        style: TextStyle(
-                                          color: Colors.black,
-                                          fontSize: 13,
-                                          fontWeight: FontWeight.bold,
-                                        ),
-                                      ),
-                                    ),
-                                  ):const SizedBox.shrink(),
-                                  const SizedBox(width: 10),
-                                 item.status=="PENDING"? Expanded(
+                                  item.status == "PENDING"
+                                      ? Expanded(
                                     child: Consumer<SalesManagerHomeScreenProvider>(
-                                        builder: (context56,smHomePro,child) {
-                                          return ElevatedButton(
-                                            onPressed: () {
-                                              smHomePro.sendDsrClearanceRequestFromSM(context,item.docId,addedbyname,addedbyid,);
-                                            },
-                                            style: ElevatedButton.styleFrom(
-                                              backgroundColor: Colors.red,
-                                              foregroundColor: Colors.white,
-                                              shape: RoundedRectangleBorder(
-                                                borderRadius: BorderRadius.circular(24),
-                                              ),
+                                      builder: (context56, smHomePro, child) {
+                                        return ElevatedButton(
+                                          onPressed: () {
+                                            smHomePro.sendDsrClearanceRequestFromSM(
+                                              context,
+                                              item.docId,
+                                              addedbyname,
+                                              addedbyid,
+                                            );
+                                          },
+                                          style: ElevatedButton.styleFrom(
+                                            backgroundColor: Colors.red,
+                                            foregroundColor: Colors.white,
+                                            shape: RoundedRectangleBorder(
+                                              borderRadius: BorderRadius.circular(24),
                                             ),
-                                            child: const Text(
-                                              'Send request',
-                                              style: TextStyle(fontWeight: FontWeight.bold,fontSize: 13),
-                                            ),
-                                          );
-                                        }
+                                          ),
+                                          child: const Text(
+                                            'Send request',
+                                            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                                          ),
+                                        );
+                                      },
                                     ),
-                                  ):SizedBox(),
+                                  )
+                                      : SizedBox(),
                                 ],
-                              ),
+                              )
                             ]),
                       );
                     }

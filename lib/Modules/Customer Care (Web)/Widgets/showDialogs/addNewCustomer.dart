@@ -27,6 +27,7 @@ import '../../../Sales Executive/models/buildingModel.dart';
 import '../../../Store Operator/modals/staffDetails.dart';
 import '../../Controllers/activityLogsProvider.dart';
 import '../../Controllers/mapProvider.dart';
+import '../../views/widgets/customerFormData.dart';
 import '../AssignCheckBoxForCustomer.dart';
 import '../product_accessory_count_list_widget.dart';
 
@@ -1019,7 +1020,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
       },
 
       child: Scaffold(
-        backgroundColor: const Color(0xFFF8FAFC),
+        backgroundColor: const Color(0xFFF4F4F4),
         body: SafeArea(
           child: SingleChildScrollView(
             child: Padding(
@@ -1685,7 +1686,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                   log.updateMobileNumbers(mobileNumbers, whatsappIndexes, manualWhatsappNumbers);
                                 },
                               ),
-                              const SizedBox(height: 16),
+                              const SizedBox(height: 13),
                               // Consumer<CustomerCareWebMainProvider>(
                               //   builder: (context, locValue, child) {
                               //     final selectedRoute = locValue.routeNo;
@@ -1977,6 +1978,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                   color: Color(0xFF545454),
                                 ),
                               ),
+                              SizedBox(height: 3,),
                               Consumer<CustomerCareWebMainProvider>(
                                   builder: (context,routeValue,child) {
                                     print("2222222222222222222222222222");
@@ -2009,7 +2011,8 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                       );
                                   }
                               ),
-                              sizedBoxHT15,
+
+                                SizedBox(height: 14,),
                                 // Consumer<CustomerCareWebMainProvider>(
                                 //     builder: (context, nValue, child) {
                                 //       final selectedBuildingNAme =
@@ -2097,6 +2100,15 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                 //             );
                                 //           });
                                 //     }),
+                              Text(
+                                "Building Name",
+                                style: const TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w500,
+                                  color: Color(0xFF545454),
+                                ),
+                              ),
+                              SizedBox(height: 3,),
                               Consumer<CustomerCareWebMainProvider>(
                                 builder: (context, nValue, child) {
                                   bool isLocationSelected = nValue.locationController.text.isNotEmpty;
@@ -2148,7 +2160,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                   );
                                 },
                               ),
-                              const SizedBox(height: 15),
+                              const SizedBox(height: 27),
                               Consumer<MapProvider>(
                                 builder: (context12,mapPro, child) {
                                   return _buildFormField(
@@ -2182,7 +2194,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                   );
                                 }
                               ),
-                              const SizedBox(height: 15,),
+                              const SizedBox(height: 17,),
                               Row(
                                 children: [
                                   Expanded(
@@ -2273,6 +2285,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                       child: Column(
                                         crossAxisAlignment: CrossAxisAlignment.start,
                                         children: [
+                                          SizedBox(height:1),
                                           Consumer<CustomerCareWebMainProvider>(
                                             builder: (context, pro, child) {
                                               return Text(
@@ -2363,7 +2376,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
 
                             children: [
                               Padding(
-                                padding: const EdgeInsets.only(left: 8),
+                                padding: const EdgeInsets.only(left: 4),
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
@@ -2501,6 +2514,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
 
 
 
+                              const SizedBox(height: 1,),
                               const Text(
                                 "Location",
                                 style: TextStyle(
@@ -2509,6 +2523,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                   color: Color(0xFF545454),
                                 ),
                               ),
+                              const SizedBox(height: 2,),
                               Consumer<CustomerCareWebMainProvider>(
                                 builder: (context, locValue, child) {
                                   final routeValue = Provider.of<CustomerCareWebMainProvider>(context, listen: false);
@@ -2650,7 +2665,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                               //   ],
                               // ),
                               //
-                              const SizedBox(height: 15,),
+                              const SizedBox(height: 12,),
                               _buildFormField(
                                 controller: log.buildingNumberController,
                                 // _customerFormData
@@ -2663,7 +2678,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                 nextFocus: _customerFormData.floorFocus,
                               ),
 
-                              const SizedBox(height: 15,),
+                              const SizedBox(height: 16,),
                               _buildFormField(
                                 controller: log.streetNameController,
                                 // _customerFormData.streetNameController,
@@ -2672,7 +2687,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                 focusNode: _customerFormData.streetNameFocus,
                                 nextFocus: _customerFormData.mainRoadFocus,
                               ),
-                              const SizedBox(height: 15,),
+                              const SizedBox(height: 17,),
                               Container(
                                 height: 50,
                                 margin:
@@ -2724,6 +2739,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                   ],
                                 ),
                               ),
+
                             ],
                           ),
                         ),
@@ -3877,125 +3893,6 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
   }
 }
 
-class CustomerFormData {
-  final TextEditingController buildingLocationController =
-      TextEditingController();
-  final TextEditingController locationController = TextEditingController();
-  final TextEditingController mainRoadController = TextEditingController();
-  final TextEditingController customerNameController = TextEditingController();
-  final TextEditingController mobileNumberController = TextEditingController();
-  final TextEditingController whatsappNumberController =
-      TextEditingController();
-  final TextEditingController emailController = TextEditingController();
-  final TextEditingController streetNameController = TextEditingController();
-  final TextEditingController landmarkController = TextEditingController();
-  final TextEditingController buildingNameController = TextEditingController();
-  final TextEditingController buildingNumberController =
-      TextEditingController();
-  final TextEditingController floorController = TextEditingController();
-  final TextEditingController roomNumberController = TextEditingController();
-  final TextEditingController currentSupplierController =
-      TextEditingController();
-  final TextEditingController currentWeeklyConsumptionController =
-      TextEditingController();
-  final TextEditingController weeklyConsumptionController =
-      TextEditingController();
-  final TextEditingController bottlePrizeController = TextEditingController();
-  final TextEditingController numberOfDispenseController =
-      TextEditingController();
-  final TextEditingController remarkController = TextEditingController();
-  final FocusNode customerTypeFocusNode = FocusNode();
-  final FocusNode fiveGalloneDepositFocusNode = FocusNode();
-  final FocusNode fiveGallonFacilityFocusNode = FocusNode();
-  final FocusNode miniDispenserSaleFocusNode = FocusNode();
-  final FocusNode miniDispenserFacilityFocusNode = FocusNode();
-  final FocusNode bottleRackSaleFocusNode = FocusNode();
-  final FocusNode bottleRackFacilityFocusNode = FocusNode();
-  final FocusNode hotCoolSaleFocusNode = FocusNode();
-  final FocusNode hotCoolFacilityFocusNode = FocusNode();
-  final FocusNode manualPumpSaleFocusNode = FocusNode();
-  final FocusNode manualPumpFacilityFocusNode = FocusNode();
-  final FocusNode numberofDispenserFocus = FocusNode();
-  final FocusNode routeFocus = FocusNode();
-  final FocusNode locationFocus = FocusNode();
-  final FocusNode buildingLocationFocus = FocusNode();
-  final FocusNode customerNameFocus = FocusNode();
-  final FocusNode customerfocFocus = FocusNode();
-  final FocusNode mainRoadFocus = FocusNode();
-  final FocusNode mobileNumberFocus = FocusNode();
-  final FocusNode focFocus = FocusNode();
-  final FocusNode whatsappNumberFocus = FocusNode();
-  final FocusNode emailFocus = FocusNode();
-  final FocusNode streetNameFocus = FocusNode();
-  final FocusNode landmarkFocus = FocusNode();
-  final FocusNode buildingNameFocus = FocusNode();
-  final FocusNode buildingNumberFocus = FocusNode();
-  final FocusNode floorFocus = FocusNode();
-  final FocusNode roomNumberFocus = FocusNode();
-  final FocusNode currentSupplierFocus = FocusNode();
-  final FocusNode currentWeeklyConsumptionFocus = FocusNode();
-  final FocusNode weeklyConsumptionFocus = FocusNode();
-  final FocusNode bottlePrizeFocus = FocusNode();
-  final FocusNode remarkFocus = FocusNode();
-  List<FocusNode> accessorySaleFocusNodes = [];
-  List<FocusNode> accessoryFacilityFocusNodes = [];
-
-  void initializeAccessoryFocusNodes(int length) {
-    accessorySaleFocusNodes = List.generate(length, (_) => FocusNode());
-    accessoryFacilityFocusNodes = List.generate(length, (_) => FocusNode());
-  }
-
-  void dispose() {
-    accessorySaleFocusNodes = [];
-    accessoryFacilityFocusNodes = [];
-    fiveGalloneDepositFocusNode.dispose();
-    fiveGallonFacilityFocusNode.dispose();
-    miniDispenserSaleFocusNode.dispose();
-    miniDispenserFacilityFocusNode.dispose();
-    bottleRackSaleFocusNode.dispose();
-    bottleRackFacilityFocusNode.dispose();
-    hotCoolSaleFocusNode.dispose();
-    hotCoolFacilityFocusNode.dispose();
-    manualPumpSaleFocusNode.dispose();
-    manualPumpFacilityFocusNode.dispose();
-    locationFocus.dispose();
-    mainRoadFocus.dispose();
-    numberofDispenserFocus.dispose();
-    buildingLocationFocus.dispose();
-    customerNameController.dispose();
-    mobileNumberController.dispose();
-    whatsappNumberController.dispose();
-    emailController.dispose();
-    streetNameController.dispose();
-    landmarkController.dispose();
-    buildingNameController.dispose();
-    buildingNumberController.dispose();
-    floorController.dispose();
-    roomNumberController.dispose();
-    currentSupplierController.dispose();
-    currentWeeklyConsumptionController.dispose();
-    weeklyConsumptionController.dispose();
-    bottlePrizeController.dispose();
-    remarkController.dispose();
-    routeFocus.dispose();
-    customerNameFocus.dispose();
-    customerTypeFocusNode.dispose();
-    mobileNumberFocus.dispose();
-    whatsappNumberFocus.dispose();
-    emailFocus.dispose();
-    streetNameFocus.dispose();
-    landmarkFocus.dispose();
-    buildingNameFocus.dispose();
-    buildingNumberFocus.dispose();
-    floorFocus.dispose();
-    roomNumberFocus.dispose();
-    currentSupplierFocus.dispose();
-    currentWeeklyConsumptionFocus.dispose();
-    weeklyConsumptionFocus.dispose();
-    bottlePrizeFocus.dispose();
-    remarkFocus.dispose();
-  }
-}
 
 class MobileNumberForm extends StatefulWidget {
   final Function(List<String>, Set<int>, [List<String>]) onNumbersChanged;
@@ -4103,125 +4000,122 @@ class _MobileNumberFormState extends State<MobileNumberForm> {
     bool isRequired = false,
     VoidCallback? onAddPressed,
   }) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Padding(
-            padding: const EdgeInsets.only(left: 4, bottom: 5),
-            child: Row(
-              children: [
-                Text(
-                  label,
-                  style: const TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w500,
-                    color: Color(0xFF545454),
-                  ),
-                ),if (isRequired)
-                  const Text(
-                    ' *',
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: Colors.red,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-
-              ],
-            ),
-          ),
-          const SizedBox(height: 4),
-          Row(
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(left: 4, bottom: 3),
+          child: Row(
             children: [
-              Expanded(
-                child: Container(
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(12),
+              Text(
+                label,
+                style: const TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w500,
+                  color: Color(0xFF545454),
+                ),
+              ),if (isRequired)
+                const Text(
+                  ' *',
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: Colors.red,
+                    fontWeight: FontWeight.bold,
                   ),
-                  child: TextFormField(
-                    controller: controller,
-                    focusNode: focusNode,
-                    keyboardType: TextInputType.phone,
-                    inputFormatters: [
-                      LengthLimitingTextInputFormatter(10),
-                      FilteringTextInputFormatter.digitsOnly,
-                    ],
-                    onChanged: (value) {
-                      setState(() {
-                        if (controller == _whatsappController && value.isNotEmpty) {
-                          lastSelectedWhatsAppNumber = null; // Manual entry takes precedence
-                        }
-                      });
-                    },
-                    style: const TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w400,
-                        fontFamily: 'Google Poppins'
+                ),
+
+            ],
+          ),
+        ),
+        const SizedBox(height: 2),
+        Row(
+          children: [
+            Expanded(
+              child: Container(
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: TextFormField(
+                  controller: controller,
+                  focusNode: focusNode,
+                  keyboardType: TextInputType.phone,
+                  inputFormatters: [
+                    LengthLimitingTextInputFormatter(10),
+                    FilteringTextInputFormatter.digitsOnly,
+                  ],
+                  onChanged: (value) {
+                    setState(() {
+                      if (controller == _whatsappController && value.isNotEmpty) {
+                        lastSelectedWhatsAppNumber = null; // Manual entry takes precedence
+                      }
+                    });
+                  },
+                  style: const TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w400,
+                      fontFamily: 'Google Poppins'
+                  ),
+                  decoration: InputDecoration(
+                    hoverColor: Colors.white,
+                    hintText: hint,
+                    hintStyle: TextStyle(
+                      fontSize: 13,
+                      color: Colors.grey[400],
+                      fontFamily: 'Google Poppins',
                     ),
-                    decoration: InputDecoration(
-                      hoverColor: Colors.white,
-                      hintText: hint,
-                      hintStyle: TextStyle(
-                        fontSize: 13,
-                        color: Colors.grey[400],
-                        fontFamily: 'Google Poppins',
-                      ),
-                      suffixIcon: controller.text.isNotEmpty
-                          ? IconButton(
-                        icon: const Icon(Icons.close),
-                        onPressed: () {
-                          controller.clear();
-                          setState(() {
-                            lastSelectedWhatsAppNumber = null;
-                          });
-                        },
-                      )
-                          : null,
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
-                        borderSide: BorderSide.none,
-                      ),
-                      contentPadding: const EdgeInsets.symmetric(
-                          horizontal: 16, vertical: 14),
-                      filled: true,
-                      fillColor: Colors.white,
+                    suffixIcon: controller.text.isNotEmpty
+                        ? IconButton(
+                      icon: const Icon(Icons.close),
+                      onPressed: () {
+                        controller.clear();
+                        setState(() {
+                          lastSelectedWhatsAppNumber = null;
+                        });
+                      },
+                    )
+                        : null,
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                      borderSide: BorderSide.none,
                     ),
+                    contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 16, vertical: 13),
+                    filled: true,
+                    fillColor: Colors.white,
                   ),
                 ),
               ),
-              if (label != 'WhatsApp Number') // Hide add button for WhatsApp field
-                const SizedBox(width: 10),
-              if (label != 'WhatsApp Number') // Hide add button for WhatsApp field
-                Container(
-                  height: 48,
-                  width: 48,
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    shape: BoxShape.circle,
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withOpacity(0.15),
-                        offset: const Offset(0, 3),
-                        blurRadius: 6,
-                      ),
-                    ],
-                  ),
-                  child: IconButton(
-                    icon: const Icon(
-                      Icons.add,
-                      color: Colors.black,
-                      size: 20,
+            ),
+            if (label != 'WhatsApp Number') // Hide add button for WhatsApp field
+              const SizedBox(width: 10),
+            if (label != 'WhatsApp Number') // Hide add button for WhatsApp field
+              Container(
+                height: 48,
+                width: 48,
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  shape: BoxShape.circle,
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.15),
+                      offset: const Offset(0, 3),
+                      blurRadius: 6,
                     ),
-                    onPressed: onAddPressed,
-                  ),
+                  ],
                 ),
-            ],
-          ),
-        ],
-      ),
+                child: IconButton(
+                  icon: const Icon(
+                    Icons.add,
+                    color: Colors.black,
+                    size: 20,
+                  ),
+                  onPressed: onAddPressed,
+                ),
+              ),
+          ],
+        ),
+      ],
     );
   }
 

@@ -516,6 +516,8 @@ class ServiceAgreementProvider with ChangeNotifier {
   //     notifyListeners();
   //   }
   // }
+
+  bool isAgreementFilterBool = false;
   Future<void> applyInitialPendingFilter(String callType,String fromWhere,BuildContext context) async {
     print("callType: $callType");
     callType = callType.toUpperCase();
@@ -565,12 +567,14 @@ class ServiceAgreementProvider with ChangeNotifier {
 
       if (fromDate != null) {
         query = query.where("ADDED_BY_DATE", isGreaterThanOrEqualTo: fromDate);
+        isAgreementFilterBool = true;
         print("Applied fromDate filter: $fromDate");
       }
       if (toDate != null) {
         DateTime endOfDay = DateTime(
             toDate!.year, toDate!.month, toDate!.day, 23, 59, 59);
         query = query.where("ADDED_BY_DATE", isLessThanOrEqualTo: endOfDay);
+        isAgreementFilterBool = true;
         print("Applied toDate filter: $endOfDay");
       }
 
@@ -580,6 +584,7 @@ class ServiceAgreementProvider with ChangeNotifier {
           selectedPendingTaskRegion.value != "Select Region") {
         query =
             query.where("REGION", isEqualTo: selectedPendingTaskRegion.value);
+        isAgreementFilterBool = true;
         print("Applied region filter: ${selectedPendingTaskRegion.value}");
       }
 
@@ -588,6 +593,7 @@ class ServiceAgreementProvider with ChangeNotifier {
           selectedPendingTaskRoute.value!.isNotEmpty &&
           selectedPendingTaskRoute.value != "Select Route") {
         query = query.where("ROUTE_NUMBER", isEqualTo: selectedPendingTaskRoute.value);
+        isAgreementFilterBool = true;
         print("Applied route filter: ${selectedPendingTaskRoute.value}");
       }
       print("pendingTaskPageSize: $pendingTaskPageSize");
@@ -877,7 +883,7 @@ class ServiceAgreementProvider with ChangeNotifier {
     toDate = null;
     selectedWeek = "Select Week";
     selectedMonth = "Select Month";
-
+    isAgreementFilterBool = false;
     // Reset region and route selections
     selectedPendingTaskRegion.value = null;
     selectedPendingTaskRoute.value = null;

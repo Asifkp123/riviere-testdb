@@ -1064,7 +1064,7 @@ class ServiceAgremenScreen extends StatelessWidget {
                             width: 160,
                             padding: const EdgeInsets.symmetric(vertical: 10),
                             decoration: BoxDecoration(
-                              color: blue3F9D,
+                              color: value100.isAgreementFilterBool?blue3F9D:clr818181,
                               borderRadius: BorderRadius.circular(27),
                             ),
                             alignment: Alignment.center,

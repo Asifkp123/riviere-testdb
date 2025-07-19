@@ -21,6 +21,7 @@ import 'package:riviere/Modules/SalesManager/views/navigationScreen/salesmanager
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import '../../../updateScreen.dart';
+import '../../Sales Executive/controller/salesExecutiveProvider.dart';
 import '../modalClass/staffModel.dart';
 
 class AuthProviderForSalesManager with ChangeNotifier {
@@ -473,6 +474,9 @@ print("generate otp $generatedOTP");
       prefs.setString('job_role', staffJobRole);
       SalesManagerMainProvider smMainPro=Provider.of<SalesManagerMainProvider>(context,listen: false);
       SalesManagerHomeScreenProvider smHomePro=Provider.of<SalesManagerHomeScreenProvider>(context,listen: false);
+      SalesExecutiveProvider exePro=Provider.of<SalesExecutiveProvider>(context,listen: false);
+      exePro.fetchSalesExecutiveRoutes(staffRegionId);
+      print("$staffRegion heeeeee $staffRegionId");
       DateTime day = DateTime.now();
       DateTime firstDate = DateTime(day.year, day.month, day.day);
       DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));

@@ -11,6 +11,7 @@ import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/Container/Contai
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/Container/Results_advancedsearch_Transparent.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/Container/resultContainer.dart';
 import 'package:provider/provider.dart';
+import '../../Admin(web)/widgets/custom_dropdown_for_add_customer.dart';
 import '../../Salesman/controllers/customerDetailScreenController.dart';
 import '../Controllers/CustomerCareWebMainProvider.dart';
 import '../Controllers/activityLogsProvider.dart';
@@ -255,6 +256,7 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
     final floorNumberQuery  = _customerFormData.floorNumberController.text.trim();
     final serviceDayQuery  = _customerFormData.serviceDayController.text.trim();
     final roomNumberQuery    = _customerFormData.roomNumberController.text.trim();
+    final landmarkQuery    = _customerFormData.landMarkController.text.trim();
 
     if (nameQuery.isEmpty &&
         emailQuery.isEmpty &&
@@ -267,6 +269,7 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
         floorNumberQuery.isEmpty &&
         serviceDayQuery.isEmpty &&
         roomNumberQuery.isEmpty &&
+        landmarkQuery.isEmpty &&
         routeQuery.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
@@ -290,6 +293,7 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
     if (floorNumberQuery.isNotEmpty) searchCriteria.add(' Floor Number: $floorNumberQuery');
     if (serviceDayQuery.isNotEmpty) searchCriteria.add(' service day: $serviceDayQuery');
     if (roomNumberQuery.isNotEmpty) searchCriteria.add(' Room Number: $roomNumberQuery');
+    if (landmarkQuery.isNotEmpty) searchCriteria.add(' Landmark: $landmarkQuery');
 
     try {
       provider.setSearchLoader();
@@ -306,6 +310,7 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
         floorQuery: floorNumberQuery.isNotEmpty ? floorNumberQuery : null,
         serviceDayQuery: serviceDayQuery.isNotEmpty ? serviceDayQuery : null,
             roomQuery: roomNumberQuery.isNotEmpty ? roomNumberQuery : null,
+            landmarkQuery: landmarkQuery.isNotEmpty ? landmarkQuery : null,
       );
 
       setState(() {
@@ -528,15 +533,89 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
                                   // width: (formWidth - 10) / 2,
                                   width: formWidth,
                                 ),
-                                _buildFormField(
-                                  controller: _customerFormData.customerCategoryController,
-                                  label: "Customer Category",
-                                  hint: "Select category",
-                                  focusNode: _customerFormData.customerCategoryFocus,
-                                  nextFocus: _customerFormData.streetNameFocus,
-                                  isRequired: true,
-                                  width: formWidth,
+                                // _buildFormField(
+                                //   controller: _customerFormData.customerCategoryController,
+                                //   label: "Customer Category",
+                                //   hint: "Select category",
+                                //   focusNode: _customerFormData.customerCategoryFocus,
+                                //   nextFocus: _customerFormData.streetNameFocus,
+                                //   isRequired: true,
+                                //   width: formWidth,
+                                // ),
+                                Column(
+                                  children: [
+                                    const Padding(
+                                      padding: EdgeInsets.only(
+                                          left: 4, bottom: 4),
+                                      child: Row(
+                                        children: [
+                                          Text(
+                                            'Customer Type',
+                                            style: TextStyle(
+                                              fontSize: 12,
+                                              fontWeight: FontWeight.w400,
+                                              color: Color(0xFF545454),
+                                            ),
+                                          ),
+
+                                          Text(
+                                            ' *',
+                                            style: TextStyle(
+                                              fontSize: 12,
+                                              color: Colors.red,
+                                              fontWeight: FontWeight.bold,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                    Consumer<CustomerCareWebMainProvider>(builder:
+                                        (context, databaseProvider, child) {
+                                      return
+                                        Container(
+                                          decoration: BoxDecoration(
+                                          color: const Color(0xFFFF4F4F4),
+                                          borderRadius: BorderRadius.circular(12),
+                                          boxShadow: [
+                                          BoxShadow(
+                                          color: Colors.black.withOpacity(0.1),
+                                          offset: const Offset(0, 4),
+                                          blurRadius: 8,
+                                          spreadRadius: -1,
+                                          ),
+                                          ],
+                                          ),
+                                          child:
+                                        CustomDropdownForAddCustomer(
+                                        showShadow: false,
+                                        width: double.infinity,
+                                        borderColor: whiteFFFF, borderRadius: 12,
+                                        title: 'Customer Type',
+                                        showTitle: false,
+                                        hintText: 'Customer Type',
+                                        hintTextWeight: FontWeight.w400,
+                                        hintTextSize: 13,
+                                        hintTextColor: Colors.grey[400],
+                                        titleStyle: const TextStyle(
+                                            fontSize: 13,
+                                            fontWeight: FontWeight.w400,
+                                            fontFamily: 'Google Poppins'
+                                        ),
+                                        focusNode: _customerFormData.customerTypeFocusNode,
+                                        nextFocusNode:
+                                        _customerFormData.customerNameFocus,
+                                        options: databaseProvider.customerTypeNames, // Changed this line
+                                        onSelected: (String? selected) {
+                                          if (selected != null) {
+                                            databaseProvider
+                                                .updateCustomerType(selected);
+                                          }
+                                        },
+                                      ));
+                                    }),
+                                  ],
                                 ),
+
                                 _buildFormField(
                                   controller: _customerFormData.mainRoadController,
                                   label: "Main Road",
@@ -1111,6 +1190,7 @@ class CustomerFormData {
   final FocusNode joinedDateFocus = FocusNode();
   final FocusNode previousSupplierFocus = FocusNode();
   final FocusNode previousWeeklyConsumptionFocus = FocusNode();
+  final FocusNode customerTypeFocusNode = FocusNode();
 
   // Method to dispose all controllers and focus nodes
   void dispose() {

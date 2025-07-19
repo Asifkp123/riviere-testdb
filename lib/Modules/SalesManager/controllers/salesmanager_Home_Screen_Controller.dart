@@ -31,6 +31,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
   String dsrClearanceTabHome = "Pending";
   void updateDsrClearanceHome(String item) {
     dsrClearanceTabHome = item;
+    dsrClearReqControllers();
     notifyListeners();
   }
 
@@ -1596,6 +1597,7 @@ List<DsrClearanceRequestsModelForSM>dsrClearanceRequestsList=[];
 List<DsrClearanceRequestsModelForSM>filterDsrClearanceRequestsList=[];
 
   String dsrClearReqToDate="";
+
   dsrClearReqTodDate(DateTime date){
     dsrClearReqToDate=DateFormat('dd-MM-yyyy').format(date);
     notifyListeners();
@@ -1628,7 +1630,6 @@ List<DsrClearanceRequestsModelForSM>filterDsrClearanceRequestsList=[];
     print("testtttt");
     print(status + "status");
 
-    // Clear previous data
     dsrClearanceRequestsList.clear();
     filterDsrClearanceRequestsList.clear();
 
@@ -1637,13 +1638,17 @@ List<DsrClearanceRequestsModelForSM>filterDsrClearanceRequestsList=[];
         .where('REGION_ID', isEqualTo: regionId)
         .where('STATUS', isEqualTo: status)
         .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
-        .where('ADDED_DATE', isLessThanOrEqualTo: endDate).get()
+        .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+        .orderBy('ADDED_DATE', descending: true)
+        .get()
         : await db.collection("DSR_CLEARANCE_REQUESTS")
         .where('REGION_ID', isEqualTo: regionId)
         .where('ROUTE_NUMBER', isEqualTo: routeNumber)
         .where('STATUS', isEqualTo: status)
         .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
-        .where('ADDED_DATE', isLessThanOrEqualTo: endDate).get();
+        .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+        .orderBy('ADDED_DATE', descending: true)
+        .get();
 
     // Process and store fetched data
     if (querySnapshot.docs.isNotEmpty) {

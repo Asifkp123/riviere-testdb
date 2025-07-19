@@ -5,6 +5,7 @@ import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/showDialogs/addN
 
 import '../../../Models/productModel.dart';
 import '../../Sales Executive/controller/salesExecutiveProvider.dart';
+import '../views/widgets/customerFormData.dart';
 
 
 Widget accessoryProductListWidget(

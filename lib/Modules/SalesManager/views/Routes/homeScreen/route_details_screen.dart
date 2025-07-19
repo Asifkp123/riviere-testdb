@@ -44,6 +44,7 @@ class RouteDetailsScreen extends StatelessWidget {
   String addedRegion;
   String routeNumber;
   String regionId;
+  String? routeId;
   RouteDetailsScreen({
     super.key,required this.addedById,
     required this.addedByName,
@@ -51,6 +52,7 @@ class RouteDetailsScreen extends StatelessWidget {
     required this.addedRegion,
     required this.routeNumber,
     required this.regionId,
+     this.routeId,
   });
 
   final ScrollController scrollController = ScrollController();
@@ -666,6 +668,7 @@ class RouteDetailsScreen extends StatelessWidget {
                     addedByPhone: addedByPhone,
                     addedByName: addedByName,
                     addedById: addedById,addedRegion: addedRegion,
+                    routeId: routeId,
                   ), context);
                 },
 
