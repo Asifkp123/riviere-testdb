@@ -121,7 +121,7 @@ class DashboardScreenForGM extends StatelessWidget {
 
     AddBuildingScreen(),
     AddRoutesScreen(),
-    AddRegionScreen(
+    AddRegionScreen(addedBy: '',
         // from: 'NEW',
         // oldId: '',
         ),
