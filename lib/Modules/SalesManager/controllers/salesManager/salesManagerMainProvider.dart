@@ -624,18 +624,23 @@ class SalesManagerMainProvider with ChangeNotifier {
 // get the salesExicutive only ............
 
   List<StaffDetailsClass> salesExecutiveListAcitve = [];
+  List<StaffDetailsClass> filterSalesExecutiveListActive = [];
   List<StaffDetailsClass> salesExecutiveListVacation = [];
+  List<StaffDetailsClass> filterSalesExecutiveListVacation = [];
   List<StaffDetailsClass> salesMenList = [];
   bool _isLoading = false;
+  bool _isLoadingEmployee = false;
 
   bool get isLoading => _isLoading;
+  bool get isLoadingStaff => _isLoadingEmployee;
 
   Future<void> getAllStaffActive(String region, String jobRole) async {
     try {
-      _isLoading = true;
+      _isLoadingEmployee = true;
       notifyListeners();
 
       salesExecutiveListAcitve.clear();
+      filterSalesExecutiveListActive.clear();
 
       var datas = await db
           .collection("STAFF_DETAILS")
@@ -646,6 +651,8 @@ class SalesManagerMainProvider with ChangeNotifier {
           .get();
 
       if (datas.docs.isNotEmpty) {
+        salesExecutiveListAcitve.clear();
+        filterSalesExecutiveListActive.clear();
         for (var element in datas.docs) {
           Map<String, dynamic> map = element.data();
           if (map['VACATION_STATUS']?.toString() == "On Vacation") {
@@ -712,26 +719,27 @@ class SalesManagerMainProvider with ChangeNotifier {
 
           );
           salesExecutiveListAcitve.add(staff);
-
-          print(salesExecutiveListAcitve.length.toString()+"ddsssssssss");
         }
+        filterSalesExecutiveListActive=salesExecutiveListAcitve;
+        notifyListeners();
       } else {
         print("No staff found for the given region and job role.");
       }
     } catch (e) {
       print("Error fetching staff details: $e");
     } finally {
-      _isLoading = false;
+      _isLoadingEmployee = false;
       notifyListeners();
     }
   }
   Future<void> getAllStaffVacation(String region, String jobRole) async {
     print("vacation+ddddddddddd");
     try {
-      _isLoading = true;
+      _isLoadingEmployee = true;
       notifyListeners();
 
       salesExecutiveListVacation.clear();
+      filterSalesExecutiveListVacation.clear();
 
       var datas = await db
           .collection("STAFF_DETAILS")
@@ -741,6 +749,8 @@ class SalesManagerMainProvider with ChangeNotifier {
           .get();
 
       if (datas.docs.isNotEmpty) {
+        salesExecutiveListVacation.clear();
+        filterSalesExecutiveListVacation.clear();
         for (var element in datas.docs) {
           Map<String, dynamic> map = element.data();
 
@@ -806,17 +816,29 @@ class SalesManagerMainProvider with ChangeNotifier {
           salesExecutiveListVacation.add(staff);
 
         }
+        filterSalesExecutiveListVacation =salesExecutiveListVacation;
+        notifyListeners();
       } else {
+        salesExecutiveListVacation.clear();
+        filterSalesExecutiveListVacation.clear();
         print("No staff found for the given region and job role.");
       }
     } catch (e) {
       print("Error fetching staff details: $e");
     } finally {
-      _isLoading = false;
+      _isLoadingEmployee = false;
       notifyListeners();
     }
   }
 
+  clearSalesmanList(String type){
+    if(type=="Active"){
+      filterSalesExecutiveListActive=salesExecutiveListAcitve;
+    }else{
+      filterSalesExecutiveListVacation= salesExecutiveListVacation;
+    }
+  notifyListeners();
+  }
   // get SalesMenActive...........
 
 
@@ -844,7 +866,6 @@ class SalesManagerMainProvider with ChangeNotifier {
     _isLoading = false;
     notifyListeners();
   }
-
 
 
 
@@ -2240,6 +2261,7 @@ print("dfbuybrgrebyue : $filterDate");
   }
   List<StaffDetailsClass> filteredSalesManList = [];
   String searchesQuery='';
+
   void searchSalesForSalesManagerCustomers(String query, bool isActive) {
     searchesQuery = query.toLowerCase().trim();
     print('Search Query: "$searchesQuery"'); // Debug
@@ -2268,6 +2290,27 @@ print("dfbuybrgrebyue : $filterDate");
     print('Filtered List Length: ${filteredSalesManList.length}'); // Debug
     notifyListeners();
   }
+
+  void searchSalesmanForSM(String query, String type) {
+    final searchQuery = query.toLowerCase().trim();
+
+    if (type.toLowerCase() == 'active') {
+      filterSalesExecutiveListActive = salesExecutiveListAcitve.where((enquiry) =>
+      enquiry.staffName.toLowerCase().contains(searchQuery) ||
+          enquiry.staffPhoneNumber.toLowerCase().contains(searchQuery) ||
+          enquiry.staffEmployeeId.toLowerCase().contains(searchQuery)
+      ).toList();
+    } else {
+      filterSalesExecutiveListVacation = salesExecutiveListVacation.where((enquiry) =>
+      enquiry.staffName.toLowerCase().contains(searchQuery) ||
+          enquiry.staffPhoneNumber.toLowerCase().contains(searchQuery) ||
+          enquiry.staffEmployeeId.toLowerCase().contains(searchQuery)
+      ).toList();
+    }
+
+    notifyListeners();
+  }
+
 
   DateTime? fromDateCustomer;
   DateTime? toDateCustomer;
