@@ -16,7 +16,7 @@ class ProductStatus_ViewMore extends StatefulWidget {
 }
 
 class _ProductStatus_ViewMoreState extends State<ProductStatus_ViewMore> {
-  bool _isDropdownVisible = false;
+  bool _isDropdownVisible = true;
 
   void _toggleDropdown() {
     setState(() {
@@ -367,7 +367,7 @@ class ProductDisplayWidget extends StatelessWidget {
             ),
           ),
         ),
-        SizedBox(width: 15),
+        SizedBox(width: 25),
         Container(
           width: width / 52,
           decoration: BoxDecoration(color: whiteFFFF),
@@ -380,7 +380,7 @@ class ProductDisplayWidget extends StatelessWidget {
             ),
           ),
         ),
-        SizedBox(width: 15),
+        SizedBox(width: 25),
         Container(
           width: width / 52,
           decoration: BoxDecoration(color: whiteFFFF),
@@ -400,7 +400,7 @@ class ProductDisplayWidget extends StatelessWidget {
   Widget buildHeaderRow() {
     return Row(
       children: [
-        SizedBox(width: 40),
+        SizedBox(width: 42),
         Text_Widget(
           text: "Issued",
           fontSize: font9,
@@ -414,7 +414,7 @@ class ProductDisplayWidget extends StatelessWidget {
           color: grey5454,
           fontweight: wt500,
         ),
-        SizedBox(width: 15),
+        SizedBox(width: 30),
         Text_Widget(
           text: "Net",
           fontSize: font9,
@@ -654,7 +654,7 @@ Widget _buildProductColumn({
 }) {
 
   return Column(
-    crossAxisAlignment: CrossAxisAlignment.center,
+    crossAxisAlignment: CrossAxisAlignment.start,
 
   children: [
       Row(
@@ -686,7 +686,8 @@ Widget _buildProductColumn({
             text: count,
             fontSize: font18,
             color: black1111,
-            fontweight: wt600,textAlign: TextAlign.start,
+            fontweight: wt600,
+            textAlign: TextAlign.start,
           ),
         ],
       ),
