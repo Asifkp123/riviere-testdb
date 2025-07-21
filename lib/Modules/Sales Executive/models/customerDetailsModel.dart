@@ -25,6 +25,7 @@ class CustomerDetailsModel {
   final String region;
   final String regionId;
   final String route;
+  final String routeId;
   final String floor;
   final String roomNumber;
   final DateTime? followUpDate;
@@ -90,6 +91,7 @@ class CustomerDetailsModel {
     this.region = '',
     required this.regionId,
     this.route = '',
+    this.routeId = '',
     this.floor = '',
     this.roomNumber = '',
     this.followUpDate,
@@ -148,6 +150,7 @@ class CustomerDetailsModel {
       buildingNumber: order.buildingNumber,
       buildingId: order.buildingId,
       route: order.route,
+      routeId: '',
       floor: order.floor,
       roomNumber: order.roomNumber,
       dndStatus: "",  // Set a default
@@ -186,6 +189,7 @@ class CustomerDetailsModel {
       location: 'Dubai Marina',
       region: 'Dubai',
       route: 'Marina Route 3',
+        routeId: '15252523',
       floor: '15',
       roomNumber: '1503',
       followUpDate: DateTime.now().add(const Duration(days: 7)),
@@ -287,6 +291,7 @@ class CustomerDetailsModel {
     String? region,
     String? regionId,
     String? route,
+    String? routeId,
     String? floor,
     String? roomNumber,
     DateTime? followUpDate,
@@ -352,6 +357,7 @@ class CustomerDetailsModel {
       region: region ?? this.region,
       regionId: regionId ?? this.regionId,
       route: route ?? this.route,
+        routeId: routeId ?? this.routeId,
       floor: floor ?? this.floor,
       roomNumber: roomNumber ?? this.roomNumber,
       followUpDate: followUpDate ?? this.followUpDate,
@@ -471,6 +477,7 @@ class CustomerDetailsModel {
       region: region,
       regionId: regionId,
       route: route,
+        routeId: routeId,
       floor: floor,
       roomNumber: roomNumber,
       followUpDate: followUpDate != null
@@ -609,6 +616,7 @@ class CustomerDetailsModel {
       location: map['LOCATION'] ?? '',
       region: map['REGION'] ?? '',
       route: map['ROUTE_NUMBER'] ?? '',
+        routeId: map['ROUTE_ID'] ?? '',
       floor: map['FLOOR'] ?? '',
       roomNumber: map['ROOM_NUMBER'] ?? '',
       followUpDate: map['FOLLOW_UP_DATE'] != null
@@ -689,6 +697,7 @@ class CustomerDetailsModel {
       'LOCATION': location,
       'REGION': region,
       'ROUTE_NUMBER': route,
+      'ROUTE_ID': routeId,
       'FLOOR': floor,
       'ROOM_NUMBER': roomNumber,
       'FOLLOW_UP_DATE': followUpDate != null ? Timestamp.fromDate(followUpDate!) : null,

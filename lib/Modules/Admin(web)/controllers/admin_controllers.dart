@@ -64,7 +64,7 @@ class AdminProvider with ChangeNotifier {
     fetchAllPendingFOCForAdmin();
     fetchAllApprovedFOCForAdmin();
     getZonesForAdmin();
-    fetchCustomersReport();
+    // fetchCustomersReport();
     fetchRegionsFromFirestore();
     fetchAndAddSalesExecutiveNames();
     getAllregions();
@@ -694,6 +694,7 @@ class AdminProvider with ChangeNotifier {
       regionModelList.removeWhere((region) => region.regionId == regionId);
 
       await getRegionsForAdmin();
+      Navigator.pop(context);
       notifyListeners();
     }
     notifyListeners();
@@ -1253,6 +1254,7 @@ class AdminProvider with ChangeNotifier {
   String get selectedRegions => _selectedRegions;
 
   String selectedRoute = "";
+  String selectedBuildRoute = "";
   List<String> filteredRoutes = [];
 
 // This will store the temporary list while not searching
@@ -1726,6 +1728,90 @@ class AdminProvider with ChangeNotifier {
 
   String? buildingId;
   List<BuildingsDetails> buldingDetailsList = [];
+  List<BuildingsDetails> _filteredbuldingDetailsList = [];
+
+  void setSelectedBuildingRegions(String region, BuildContext context) {
+    _selectedRegions = region;
+    filteredRoutes = getRouteNumbers(context, region);
+    selectedBuildRoute = ""; // Reset selected route when region changes
+    print(_selectedRegions + "region name");
+    print(filteredbuldingDetailsList.length.toString() + "countddd name");
+    notifyListeners();
+  }
+
+  void setSelectedBuildingRoute(String route) {
+    selectedBuildRoute = route;
+    notifyListeners();
+    print("Selected Route Updated: $selectedBuildRoute");
+  }
+
+  // Update searchLocations to maintain proper filtering
+  void searchBuilding() {
+    _filteredbuldingDetailsList = buldingDetailsList.where((building) {
+      bool matchesRegion =
+          _selectedRegions == "All" || building.buldingRegion == _selectedRegions;
+      bool matchesRoute = selectedBuildRoute.isEmpty || building.route == selectedBuildRoute;
+      return matchesRegion && matchesRoute;
+    }).toList();
+
+    notifyListeners();
+  }
+
+  //
+  void resetBuildingSelection() {
+    print(
+        "Before reset: $_selectedRegions, $selectedBuildRoute, ${filteredRoutes
+            .length}");
+
+    selectedBuildRoute = ""; // Reset selected route to empty
+    filteredRoutes = [];
+
+    // Filter locations based on the selected region
+    _filteredbuldingDetailsList = buldingDetailsList
+        .where((building) => building.buldingRegion == _selectedRegions)
+        .toList();
+
+    notifyListeners();
+    print(
+        "After reset: $_selectedRegions, $selectedBuildRoute, ${filteredRoutes
+            .length}");
+  }
+
+// Fix the method name to match what's called in the UI
+  void setSelectedBuildingRoutes(String route) {
+    setSelectedBuildingRoute(route);
+  }
+
+// Initialize the filtered list with all locations
+  void initializeBuildingFilteredList() {
+    if (_filteredbuldingDetailsList.isEmpty) {
+      _filteredbuldingDetailsList = List.from(buldingDetailsList);
+    }
+  }
+
+// Getter for the filtered list
+  List<BuildingsDetails> get filteredbuldingDetailsList {
+    // Initialize if empty
+    if (_filteredbuldingDetailsList.isEmpty) {
+      initializeBuildingFilteredList();
+    }
+    return _filteredbuldingDetailsList;
+  }
+  int get selectedBuildigRegionCount {
+    if (_selectedRegions == "All") {
+      return buldingDetailsList.length;
+    }
+    return regionCounts[_selectedRegions] ?? 0;
+  }
+
+  ///-----Get Count for Each Region
+  Map<String, int> get buildingregionCounts {
+    Map<String, int> countMap = {};
+    for (var building in buldingDetailsList) {
+      countMap[building.buldingRegion] = (countMap[building.buldingRegion] ?? 0) + 1;
+    }
+    return countMap;
+  }
 
   Future<void> getBuildingDetails() async {
     var datas = await db
@@ -10001,7 +10087,7 @@ class AdminProvider with ChangeNotifier {
       QuerySnapshot customerSnapshot = await db.collection("CUSTOMERS").get();
 
       if (customerSnapshot.docs.isNotEmpty) {
-        print("Customer documents found: ${customerSnapshot.docs.length}");
+        print("Customer documents fo3und: ${customerSnapshot.docs.length}");
 
         for (var element in customerSnapshot.docs) {
           try {

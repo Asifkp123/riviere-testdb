@@ -36,7 +36,7 @@ class ActiveCustomersScreen extends StatelessWidget {
         padding: EdgeInsets.symmetric(horizontal: 10),
         child: Column(
           children: [
-            sizedBoxHT16,
+            // sizedBoxHT16,
             Container(
               height: height / 10,
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
@@ -480,7 +480,7 @@ class ActiveCustomersScreen extends StatelessWidget {
                 ),
               ),
             ),
-            sizedBoxHT20,
+            sizedBoxHT8,
             // Row(
             //   children: [
             //     Expanded(
@@ -1019,7 +1019,7 @@ class ActiveCustomersScreen extends StatelessWidget {
                 );
               }
             ),
-            sizedBoxHT20,
+            sizedBoxHT8,
             Flexible(
               fit: FlexFit.tight,
               child: provider.isLoading?

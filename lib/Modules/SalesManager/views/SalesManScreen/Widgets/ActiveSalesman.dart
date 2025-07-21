@@ -6,6 +6,8 @@ import 'package:riviere/Modules/SalesManager/controllers/salesManager/salesManag
 import 'package:riviere/Modules/SalesManager/views/SalesManScreen/Views/SalesmanWithThreeTab.dart';
 
 import '../../../../../Constants/SizedBox.dart';
+import '../../../../../Constants/fontSize.dart';
+import '../../../../../Constants/fontWeights.dart';
 import '../../../../../Constants/myColors.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../controllers/Salesman/salesmanController_SalesManager.dart';
@@ -20,13 +22,15 @@ Widget ActiveSalesman(BuildContext context, String addedById,String addedByName,
     builder: (context1,sales,salesmanBySmPro,child) {
       return Column(
         children: [
+          sales.isLoadingStaff? Image.asset('assets/loading.gif', scale: 4.5,):
+          sales.filterSalesExecutiveListActive.isNotEmpty?
           ListView.builder(
             shrinkWrap: true,
-            itemCount: sales.salesExecutiveListAcitve.length,
+            itemCount: sales.filterSalesExecutiveListActive.length,
             physics: const NeverScrollableScrollPhysics(),
             itemBuilder: (context68, index) {
               final managerProviderServive = Provider.of<SalesManagerHomeScreenProvider>(context, listen: false);
-              final item = sales.salesExecutiveListAcitve[index];
+              final item = sales.filterSalesExecutiveListActive[index];
               return Padding(
                 padding: const EdgeInsets.only(bottom: 12),
                 child: InkWell(
@@ -261,6 +265,21 @@ Widget ActiveSalesman(BuildContext context, String addedById,String addedByName,
                 ),
               );
             },
+          ):SizedBox(
+            height: height/2,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Image.asset("assets/saleExecutive/emptyCustomerLIst.png",scale: 1.1,),
+                Text_Widget(
+                  text: "No salesman found",
+                  fontSize: font14,
+                  fontweight: wt500,
+                  color: Colors.black,
+                ),
+              ],
+            ),
           ),
         ],
       );

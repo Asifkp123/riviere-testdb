@@ -1031,6 +1031,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             Map<String, dynamic> reg = element.data();
             regionList.add(RegionModel(
                 element.id, reg["REGION_NAME"].toString() ?? "", false));
+            print(regionList.map((e) => e.regionName).toList());
           }
         }
         notifyListeners();
@@ -3477,6 +3478,12 @@ bool searchLoader=false;
   List<Customer> searchResults = []; // To store search results
   int loadMoreCount = 10; // To track how many times load more has been called
 
+   bool navLoader=false;
+  void navLoginLoading(bool value){
+    navLoader=value;
+    notifyListeners();
+  }
+
   void increaseLoadMoreCount() {
     loadMoreCount+= 10;
     notifyListeners();
@@ -4537,10 +4544,11 @@ print("loadMoreCount");
   Future<List<Map<String, dynamic>>?> fetchCustomerDetailsNewStructure(
       String phoneNumber, BuildContext context) async {
     final pro = Provider.of<ActivityLogsProvider>(context, listen: false);
-
     try {
       errorMessage = '';
       isLoadingCustomerData = true;
+      navLoginLoading(true);
+
       notifyListeners();
 
       var querySnapshot = await db
@@ -4630,10 +4638,14 @@ print("loadMoreCount");
       print("eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee");
       errorMessage = "Unable to fetch customer details: ${e.toString()}";
       setSelectedIndexNewStructure(-1);
+      navLoginLoading(false);
+
       notifyListeners();
       return null;
     } finally {
       isLoadingCustomerData = false;
+      navLoginLoading(false);
+
       notifyListeners();
     }
   }
@@ -8262,7 +8274,7 @@ void setEditTicketLoading(bool value) {
 
       _extraAgreements = filteredAgreements;
     } catch (e) {
-      debugPrint("Error fetching extra agreements: $e");
+      debugPrint("1111111111Error fetching extra agreements: $e");
     } finally {
       _isLoading = false;
       notifyListeners();

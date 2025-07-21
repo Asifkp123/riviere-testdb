@@ -102,7 +102,7 @@ class _HomeScreenForAdminState extends State<HomeScreenForAdmin> {
       AddRoutesScreen(addedBy: widget.addedByName,),
       Consumer<AdminProvider>(builder: (context, regValue, child) {
         regValue.getRegionsForAdmin();
-        return AddRegionScreen();
+        return AddRegionScreen(addedBy: widget.addedByName,);
       }),
       Consumer<AdminProvider>(builder: (context, locValue, child) {
         locValue.getLocationsForAdmin();

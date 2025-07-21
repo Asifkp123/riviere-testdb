@@ -465,13 +465,13 @@ class _PendingTaskOnvacationsState extends State<PendingTaskOnvacations> {
             //     );
             //   },
             // ),
-            sizedBoxHT16,
+            sizedBoxHT8,
             Consumer<PendingTasksProvider>(
                 builder: (context,val,child) {
                   return Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Container(
-                        height: height/12.5,
+                        height: height/16.5,
                         width: width/3.8,
                         decoration: BoxDecoration(
                             color: blueF3FF,
@@ -495,7 +495,7 @@ class _PendingTaskOnvacationsState extends State<PendingTaskOnvacations> {
                           val.exportActivityReportToExcel("MARK VACATION",);
                         },
                         child: Container(
-                          height: height/12.5,
+                          height: height/16.5,
                           width: width/7.5,
                           decoration: BoxDecoration(
                             color: blue3F9D,
@@ -533,7 +533,7 @@ class _PendingTaskOnvacationsState extends State<PendingTaskOnvacations> {
                   );
                 }
             ),
-            sizedBoxHT20,
+            sizedBoxHT8,
             Flexible(
               fit: FlexFit.tight,
               child: Container(

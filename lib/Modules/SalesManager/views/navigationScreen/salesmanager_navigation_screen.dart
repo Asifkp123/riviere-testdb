@@ -130,6 +130,7 @@ class SalesManagerNavBarScreen extends StatelessWidget {
 
                         break;
                       case 3:
+
                         if (!sale.isLoading) {
                           sale.getActiveAndVacationCount(salesmanRegion, "Salesman");
                         }

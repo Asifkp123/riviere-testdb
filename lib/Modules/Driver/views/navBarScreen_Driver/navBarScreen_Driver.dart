@@ -355,11 +355,45 @@ class NavBarScreen_Driver extends StatelessWidget {
                 child: BottomNavigationBar(
                   currentIndex: value.selectedIndex,
                   // onTap: driverProvider.setSelectedIndex,
-                  onTap: (index){
-                    value.fetchDailyClosingStatus();
-                    value.fetchDriverStatus(userRouteId);
+                  // onTap: (index){
+                  //   value.fetchDailyClosingStatus();
+                  //   value.fetchDriverStatus(userRouteId);
+                  //   value.setSelectedIndex(index);
+                  //   switch(index){
+                  //     case 1:
+                  //       value.setTabIndex(0);
+                  //       value.getStockTransferPending();
+                  //       break;
+                  //     case 2:
+                  //       DateTime day = DateTime.now();
+                  //       DateTime firstDate = DateTime(day.year, day.month, day.day);
+                  //       DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                  //       value.fetchSharedToDriverPendingBuilding(firstDate,endDate,userRouteNumber,userRegionId);
+                  //       value.clearSharedDataCt();
+                  //
+                  //       break;
+                  //     case 3:
+                  //       DateTime day = DateTime.now();
+                  //       DateTime firstDate = DateTime(day.year, day.month, day.day);
+                  //       DateTime endDate = DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
+                  //       serviceProvider.fetchServiceAgreementsForSalesMan(userId,"NEW",firstDate,endDate);
+                  //       serviceProvider.updateSelectDateExtra(day);
+                  //       break;
+                  //     case 4:
+                  //     value. resetDates();
+                  //       break;
+                  //     default:
+                  //       break;
+                  //   }
+                  // },
+                  onTap: (index) {
                     value.setSelectedIndex(index);
-                    switch(index){
+                    switch (index) {
+                      case 0:
+                        value.fetchDailyClosingStatus();
+                        value.fetchDriverStatus(userRouteId);
+                        value.setSelectedIndex(index);
+                        break;
                       case 1:
                         value.setTabIndex(0);
                         value.getStockTransferPending();
@@ -368,19 +402,18 @@ class NavBarScreen_Driver extends StatelessWidget {
                         DateTime day = DateTime.now();
                         DateTime firstDate = DateTime(day.year, day.month, day.day);
                         DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-                        value.fetchSharedToDriverPendingBuilding(firstDate,endDate,userRouteNumber,userRegionId);
+                        value.fetchSharedToDriverPendingBuilding(firstDate, endDate, userRouteNumber, userRegionId);
                         value.clearSharedDataCt();
-
                         break;
                       case 3:
                         DateTime day = DateTime.now();
                         DateTime firstDate = DateTime(day.year, day.month, day.day);
                         DateTime endDate = DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
-                        serviceProvider.fetchServiceAgreementsForSalesMan(userId,"NEW",firstDate,endDate);
+                        serviceProvider.fetchServiceAgreementsForSalesMan(userId, "NEW", firstDate, endDate);
                         serviceProvider.updateSelectDateExtra(day);
                         break;
                       case 4:
-                      value. resetDates();
+                        value.resetDates();
                         break;
                       default:
                         break;

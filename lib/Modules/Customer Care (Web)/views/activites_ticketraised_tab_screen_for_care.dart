@@ -504,7 +504,7 @@ class ActivitesTicketraisedTabScreenForCare extends StatelessWidget {
                 //     );
                 //   },
                 // ),
-                sizedBoxHT20,
+                sizedBoxHT8,
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
@@ -525,7 +525,7 @@ class ActivitesTicketraisedTabScreenForCare extends StatelessWidget {
                     ),
                   ],
                 ),
-                sizedBoxHT20,
+                sizedBoxHT8,
                 Flexible(
                   fit: FlexFit.tight,
                   child: Container(

@@ -1117,8 +1117,8 @@ class ServiceAgremenScreen extends StatelessWidget {
               ],
             ),
           ),
-          sizedBoxHT16,
-          const SizedBox(height: 32),
+          sizedBoxHT8,
+          // const SizedBox(height: 32),
           Consumer2<CustomerCareWebProvider, ServiceAgreementProvider>(
             builder: (context, extraProvider, servicePro, child) {
               // servicePro.initializeTabOptions(context, fromWhere);
