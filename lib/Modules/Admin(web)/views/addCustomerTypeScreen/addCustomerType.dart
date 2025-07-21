@@ -40,7 +40,7 @@ class AddCustomerTypeScreen extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.start,
                     children: [
                       Text_Widget(
-                        text: "Add Customer Type",
+                        text: "Customer Type",
                         fontSize: 22,
                         fontweight: wt500,
                         color: black1111,

@@ -903,6 +903,7 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
                                 // value11.fetchSalesMenStatus(widget.routeId??'');
                                 value11.getDamageDataHome(widget.routeId??'');
                                 value11.fetchDailyClosingStatus(widget.routeId??'',widget.staffRegionId);
+                                value11.fetchAccountClosingStatusSalesMen(widget.staffId);
                                 callNext(VehicleStatusForSalesMen(
                                   addedByName:widget.addedByName,addedById:widget.addedById,
                                   addedByPhone: widget.addedByPhone,

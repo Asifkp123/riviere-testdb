@@ -69,6 +69,7 @@ class NewEnquiryDetailsForAdmin extends StatelessWidget {
         Spacer(),
         InkWell(
           onTap: (){
+
              callNext(EditEnquiryScreen(adminName:addedBy,isEditing:true,existingEnquiry: enquiry,), context);
           },
           child: Container(

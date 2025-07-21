@@ -458,6 +458,7 @@ class _SaleExecutiveScreenInfoState extends State<SaleExecutiveScreenInfo> {
                                   (){
                                   value.fetchSalesExeStatus(widget.staffId,);
                                   value.fetchDailyClosingStatusExecutive(widget.staffId,);
+                                  value.fetchAccountClosingStatusExecutive(widget.staffId,);
                                         Navigator.push(context,
                                         MaterialPageRoute(builder: (_) => VehicleStatus(
                                           addedByName: '',addedById: widget.staffName,
@@ -829,7 +830,7 @@ class _SaleExecutiveScreenInfoState extends State<SaleExecutiveScreenInfo> {
 
   Widget EnquiriesTabView() {
     return Consumer2<SalesExecutiveProvider, SalesManagerMainProvider>(
-      builder: (context, exe, saleExe, child) {
+      builder: (context45, exe, saleExe, child) {
         return
           saleExe.filtersalesExecutiveEnquiryList.isNotEmpty
             ? ListView.builder(
@@ -951,10 +952,10 @@ class _SaleExecutiveScreenInfoState extends State<SaleExecutiveScreenInfo> {
             );
           },
         )
-            : Center(
-          child: Text(
-            "No Enquiry on selected date",
-            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: Colors.grey),
+            : const Center(
+          child: Text_Widget(
+            text:
+            "No Enquiry on selected date",fontSize: 15,
           ),
         );
       },
@@ -1054,7 +1055,7 @@ class _SaleExecutiveScreenInfoState extends State<SaleExecutiveScreenInfo> {
             );
           },
         )
-            : Text("No Sales for Selected Date");
+            : Text_Widget(text: "No Sales for Selected Date",fontSize: 15,);
       },
     );
   }
@@ -1180,7 +1181,7 @@ class _SaleExecutiveScreenInfoState extends State<SaleExecutiveScreenInfo> {
               ),
             );
           },
-        ) : Text("No Follow up");
+        ) : const Text_Widget(text: "No Follow up",fontSize: 15,);
       }
     );
 

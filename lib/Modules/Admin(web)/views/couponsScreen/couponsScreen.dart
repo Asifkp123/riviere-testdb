@@ -54,7 +54,7 @@ class CouponsScreen extends StatelessWidget {
             child: Row(
               children: [
                 Text_Widget(
-                  text: "Coupon",
+                  text: "Coupons",
                   fontSize: 22,
                   fontweight: wt500,
                 ),

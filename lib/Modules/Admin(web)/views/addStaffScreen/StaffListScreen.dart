@@ -61,6 +61,7 @@ class StaffListPage extends StatelessWidget {
           ],
         ),
         child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.max,
           children: [
             Container(
@@ -79,7 +80,7 @@ class StaffListPage extends StatelessWidget {
               child: Row(
                 children: [
                   Text_Widget(
-                    text: "Add Staffs",
+                    text: "Staffs",
                     fontSize: 22,
                     fontweight: wt500,
                   ),
@@ -210,14 +211,14 @@ class StaffListPage extends StatelessWidget {
                                 return SizedBox(
                                   height: 30,
                                   child: ListTile(
-                                    leading: CircleAvatar(
-                                      radius: 15,
-                                      backgroundImage: (optionsList[index].staffImage != null &&
-                                          optionsList[index].staffImage.isNotEmpty)
-                                          ? NetworkImage("https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/${optionsList[index].staffImage}",scale: 4)
-                                          : const AssetImage('assets/icons/user.png')
-                                      as ImageProvider,
-                                    ),
+                                    // leading: CircleAvatar(
+                                    //   radius: 15,
+                                    //   backgroundImage: (optionsList[index].staffImage != null &&
+                                    //       optionsList[index].staffImage.isNotEmpty)
+                                    //       ? NetworkImage("https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/${optionsList[index].staffImage}",scale: 4)
+                                    //       : const AssetImage('assets/icons/user.png')
+                                    //   as ImageProvider,
+                                    // ),
                                     title: Text(
                                       optionsList[index].staffName,
                                       style: const TextStyle(
@@ -381,11 +382,11 @@ class StaffListPage extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const Text(
-                    'Designation',
+                    'Region',
                     style: TextStyle(fontWeight: FontWeight.w600),
                   ),
                   const SizedBox(height: 8),
-                  buildStaffRoleFilters(),
+                  buildRegionFilters(),
                 ],
               ),
             ),
@@ -395,14 +396,15 @@ class StaffListPage extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const Text(
-                    'Region',
+                    'Designation',
                     style: TextStyle(fontWeight: FontWeight.w600),
                   ),
                   const SizedBox(height: 8),
-                  buildRegionFilters(),
+                  buildStaffRoleFilters(),
                 ],
               ),
             ),
+
 
 
 
@@ -452,40 +454,50 @@ class StaffListPage extends StatelessWidget {
                 ),
 
                 // Download button
-                Container(
-                  width: width / 9.14,
-                  padding: EdgeInsets.symmetric(
-                    horizontal: width / 106.6,
-                    vertical: width / 128,
-                  ),
-                  decoration: BoxDecoration(
-                    color: blue3F9D,
-                    borderRadius: BorderRadius.circular(30),
-                    boxShadow: const [
-                      BoxShadow(
-                        color: Color(0xFF333333),
-                        offset: Offset(0, 4),
-                        blurRadius: 10,
-                        spreadRadius: -2,
-                      ),
-                    ],
-                  ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Image.asset(
-                        "assets/images/excel icon.png",
-                        width: width / 53.33,
-                        height: width / 53.33,
-                      ),
-                      SizedBox(width: width / 300),
-                      Text_Widget(
-                        text: "Download",
-                        fontSize: width / 80,
-                        fontweight: wt500,
-                        color: whiteFFFF,
-                      ),
-                    ],
+                InkWell(
+                  onTap: (){
+
+                    final isFiltered = staffValue.selectedRegionIds.isNotEmpty ||
+                        staffValue.selectedStaffRole != 'All';
+
+                   staffValue.fetchAndExportAllFilteredStaff(staffValue.selectedRegionIds,staffValue.selectedStaffRole);
+
+                  },
+                  child: Container(
+                    width: width / 9.14,
+                    padding: EdgeInsets.symmetric(
+                      horizontal: width / 106.6,
+                      vertical: width / 128,
+                    ),
+                    decoration: BoxDecoration(
+                      color: blue3F9D,
+                      borderRadius: BorderRadius.circular(30),
+                      boxShadow: const [
+                        BoxShadow(
+                          color: Color(0xFF333333),
+                          offset: Offset(0, 4),
+                          blurRadius: 10,
+                          spreadRadius: -2,
+                        ),
+                      ],
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Image.asset(
+                          "assets/images/excel icon.png",
+                          width: width / 53.33,
+                          height: width / 53.33,
+                        ),
+                        SizedBox(width: width / 300),
+                        Text_Widget(
+                          text: "Download",
+                          fontSize: width / 80,
+                          fontweight: wt500,
+                          color: whiteFFFF,
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ],
@@ -696,13 +708,34 @@ class StaffListPage extends StatelessWidget {
                                                         fontweight: FontWeight.w400,
                                                         color: grey5454,
                                                       ),
+                                                      sizedBoxWT3,
+                                                      sizedBoxWT3,
+                                                      staff.vacationCustomer=="On Vacation"?Text_Widget(
+                                                        text:
+                                                        "Vacation starts from  ${staff.vacationFrom}",
+                                                        fontSize: 10,
+                                                        fontweight: FontWeight.w400,
+                                                        color: grey5454,
+                                                      ):SizedBox(),
+                                                      sizedBoxWT3,
+                                                      staff.vacationCustomer=="On Vacation"?Text_Widget(
+                                                        text:
+                                                        "Vacation end on ${staff.vacationTo}",
+                                                        fontSize: 10,
+                                                        fontweight: FontWeight.w400,
+                                                        color: grey5454,
+                                                      ):SizedBox(),
                                                     ],
                                                   ),
                                                 ),
                                                 sizedBoxHT20,
                                                 InkWell(
-                                                  onTap: (){
-                                                    showVacationDialog(context,staff.staffId);
+                                                  onTap: () async {
+                                                    final provider = Provider.of<AdminProvider>(context, listen: false);
+                                                    await provider.fetchStaffVacationDetails(staff.staffId);
+
+                                                    final isOnVacation = provider.vacationStatus == 'On Vacation';
+                                                    showVacationDialog(context,staff.staffId,isOnVacation);
                                                   },
                                                   child: Container(
                                                     height: 36,
@@ -713,7 +746,7 @@ class StaffListPage extends StatelessWidget {
                                                     ),
                                                     child: Center(
                                                       child: Text_Widget(
-                                                        text: "Mark Vacation",
+                                                        text: staff.vacationCustomer=="On Vacation"?"On vacation":"Mark Vacation",
                                                         fontSize: 12,
                                                         fontweight: FontWeight.w500,
                                                         color: Colors.white,
@@ -829,21 +862,21 @@ class StaffListPage extends StatelessWidget {
                                                   ),
                                                 ),
                                               ),
-                                            sizedBoxWT10,
-                                            Image.asset(
-                                              'assets/mapButton.png',
-                                              scale: 2.1,
-                                            ),
-                                            sizedBoxWT15,
-                                            Image.asset(
-                                              'assets/whatsAppButton.png',
-                                              scale: 2.3,
-                                            ),
-                                            sizedBoxWT15,
-                                            Image.asset(
-                                              'assets/callButton.png',
-                                              scale: 2.1,
-                                            ),
+                                            // sizedBoxWT10,
+                                            // Image.asset(
+                                            //   'assets/mapButton.png',
+                                            //   scale: 2.1,
+                                            // ),
+                                            // sizedBoxWT15,
+                                            // Image.asset(
+                                            //   'assets/whatsAppButton.png',
+                                            //   scale: 2.3,
+                                            // ),
+                                            // sizedBoxWT15,
+                                            // Image.asset(
+                                            //   'assets/callButton.png',
+                                            //   scale: 2.1,
+                                            // ),
                                           ],
                                         ),
                                       ),
@@ -1259,7 +1292,43 @@ Widget _buildRegionTab({
     ),
   );
 }
+
 Widget buildStaffRoleFilters() {
+  return Consumer<AdminProvider>(
+    builder: (context, provider, child) {
+      return SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: Row(
+          children: [
+            // "All" tab for staff roles - show count based on current region filter
+            _buildFilterChip(
+              label: provider.selectedStaffRole == 'All'
+                  ? 'All (${provider.getCurrentFilteredStaffCount()})' // Use filtered count, not total
+                  : 'All',
+              isSelected: provider.selectedStaffRole == 'All',
+              onTap: () => provider.onFilterChanged(newStaffRole: 'All'),
+            ),
+            const SizedBox(width: 8),
+            // Individual staff role tabs
+            ...provider.availableStaffRoles
+                .where((role) => role != 'All')
+                .map((role) => Padding(
+              padding: const EdgeInsets.only(right: 8),
+              child: _buildFilterChip(
+                label: provider.selectedStaffRole == role
+                    ? '$role (${provider.getStaffRoleCount(role)})'
+                    : role,
+                isSelected: provider.selectedStaffRole == role,
+                onTap: () => provider.onFilterChanged(newStaffRole: role),
+              ),
+            )).toList(),
+          ],
+        ),
+      );
+    },
+  );
+}
+Widget buildStaffRoleFiltersold() {
   return Consumer<AdminProvider>(
     builder: (context, provider, child) {
       return SingleChildScrollView(

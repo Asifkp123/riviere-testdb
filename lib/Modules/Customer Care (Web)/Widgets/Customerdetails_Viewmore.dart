@@ -161,7 +161,6 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
                           sizedBoxWT20,
                           InkWell(
                             onTap: () async {
-                              await value.loadCustomerForEdit(widget.CustID);
                               if (value.customerDetailsForExistingCustomer != null) {
                                 showDialog(
                                   context: context,
@@ -174,6 +173,8 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
                                   const SnackBar(content: Text("Customer not found. Please try again.")),
                                 );
                               }
+                              value.loadCustomerForEdit(widget.CustID);
+
                             },
                             child: Container(
                               width: width / 17,
@@ -224,7 +225,7 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
                                 text: value.getCustomerValue("CUSTOMER_STATUS", "-"),
                                 fontSize: font12,
                                 fontweight: wt700,
-                                color: greenCB00,
+                                color: Colors.orange,
                               ),
                               sizedBoxWT5,
                               if(value.getCustomerValue("CUSTOMER_STATUS", "-") != "-")
@@ -1006,7 +1007,6 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
                           sizedBoxWT20,
                           InkWell(
                             onTap: () async {
-                              await value.loadCustomerForEdit(widget.CustID);
                               if (value.customerDetailsForExistingCustomer != null) {
                                 showDialog(
                                   context: context,
@@ -1019,6 +1019,7 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
                                   const SnackBar(content: Text("Customer not found. Please try again.")),
                                 );
                               }
+                              value.loadCustomerForEdit(widget.CustID);
                             },
                             child: Container(
                               width: width / 17,
@@ -1069,7 +1070,7 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
                                 text: value.getCustomerValue("CUSTOMER_STATUS", "-"),
                                 fontSize: font12,
                                 fontweight: wt700,
-                                color: greenCB00,
+                                color: Colors.orange,
                               ),
                               sizedBoxWT5,
                               if(value.getCustomerValue("CUSTOMER_STATUS", "-") != "-")

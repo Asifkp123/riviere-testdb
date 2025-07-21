@@ -54,7 +54,6 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
 
   // Order date
   DateTime _orderDate = DateTime.now();
-
   @override
   void initState() {
     super.initState();
@@ -168,85 +167,90 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
 
 // Region selection row
   Widget _buildRegionSelector() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const Text(
-          "Select Region",
-          style: TextStyle(fontSize: 12, color: Color(0xFF9B9B9B)),
-        ),
-        const SizedBox(height: 5),
-        SizedBox(
-          height: 36,
-          child: Consumer2<CustomerCareWebMainProvider,SalesExecutiveProvider>(
-            builder: (context, rValue, salesProvider, child) {
-              return ListView.separated(
-                scrollDirection: Axis.horizontal,
-                itemCount: rValue.regionList.length,
-                separatorBuilder: (context, index) => const SizedBox(width: 8),
-                itemBuilder: (context, index) {
-                  final region = rValue.regionList[index];
-                  final isSelected = region.regionName == rValue.regionName;
-
-                  return InkWell(
-                    onTap: () async {
-                      final adminProvider = Provider.of<AdminProvider>(context, listen: false);
-                      // final salesProvider = Provider.of<SalesExecutiveProvider>(context, listen: false);
-                      rValue.toggleRegion(region.regionName, region.regionId);
-
-                      List<String> regionRoutes = await rValue.getRoutesByRegionCC(context, region.regionName);
-                      print("Selected Region: ${region.regionName}, Available Routes: $regionRoutes");
-                      rValue.fetchCoupons();
-                      rValue.updateProductPricesForRegion(region.regionName, adminProvider);
-                      rValue.addDefaultFiveGallonBottle(region.regionName, adminProvider);
-                      salesProvider.fetchPetBottlesAndAccessories(region.regionName);
-                      rValue.getRoutesByRegionCCForRoute(context, region.regionName);
-
-                    },
-                    borderRadius: BorderRadius.circular(18),
-                    child: Container(
-                      width: 200,
-                      padding: const EdgeInsets.symmetric(horizontal: 20),
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(18),
-                        color: isSelected ? const Color(0xFF3F9DD1) : Colors.white,
-                        boxShadow: [
-                          if (!isSelected)
-                            BoxShadow(
-                              color: Colors.black.withOpacity(0.05),
-                              blurRadius: 2,
-                              offset: const Offset(0, 1),
-                            )
-                        ],
-                      ),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Icon(
-                            Icons.location_on_outlined,
-                            color: isSelected ? Colors.white : const Color(0xFF545454),
-                            size: 15,
-                          ),
-                          const SizedBox(width: 4),
-                          Text(
-                            region.regionName,
-                            style: GoogleFonts.poppins(
-                              color: isSelected ? Colors.white : const Color(0xFF545454),
-                              fontWeight: FontWeight.w400,
-                              fontSize:  13,
-                            ),
-
-                          ),
-                        ],
-                      ),
-                    ),
-                  );
-                },
-              );
-            },
+    return  WillPopScope(
+      onWillPop: () async{
+        return false;
+      },
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            "Select Region",
+            style: TextStyle(fontSize: 12, color: Color(0xFF9B9B9B)),
           ),
-        ),
-      ],
+          const SizedBox(height: 5),
+          SizedBox(
+            height: 36,
+            child: Consumer2<CustomerCareWebMainProvider,SalesExecutiveProvider>(
+              builder: (context, rValue, salesProvider, child) {
+                return ListView.separated(
+                  scrollDirection: Axis.horizontal,
+                  itemCount: rValue.regionList.length,
+                  separatorBuilder: (context, index) => const SizedBox(width: 8),
+                  itemBuilder: (context, index) {
+                    final region = rValue.regionList[index];
+                    final isSelected = region.regionName == rValue.regionName;
+
+                    return InkWell(
+                      onTap: () async {
+                        final adminProvider = Provider.of<AdminProvider>(context, listen: false);
+                        // final salesProvider = Provider.of<SalesExecutiveProvider>(context, listen: false);
+                        rValue.toggleRegion(region.regionName, region.regionId);
+
+                        List<String> regionRoutes = await rValue.getRoutesByRegionCC(context, region.regionName);
+                        print("Selected Region: ${region.regionName}, Available Routes: $regionRoutes");
+                        rValue.fetchCoupons();
+                        rValue.updateProductPricesForRegion(region.regionName, adminProvider);
+                        rValue.addDefaultFiveGallonBottle(region.regionName, adminProvider);
+                        salesProvider.fetchPetBottlesAndAccessories(region.regionName);
+                        rValue.getRoutesByRegionCCForRoute(context, region.regionName);
+
+                      },
+                      borderRadius: BorderRadius.circular(18),
+                      child: Container(
+                        width: 200,
+                        padding: const EdgeInsets.symmetric(horizontal: 20),
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(18),
+                          color: isSelected ? const Color(0xFF3F9DD1) : Colors.white,
+                          boxShadow: [
+                            if (!isSelected)
+                              BoxShadow(
+                                color: Colors.black.withOpacity(0.05),
+                                blurRadius: 2,
+                                offset: const Offset(0, 1),
+                              )
+                          ],
+                        ),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(
+                              Icons.location_on_outlined,
+                              color: isSelected ? Colors.white : const Color(0xFF545454),
+                              size: 15,
+                            ),
+                            const SizedBox(width: 4),
+                            Text(
+                              region.regionName,
+                              style: GoogleFonts.poppins(
+                                color: isSelected ? Colors.white : const Color(0xFF545454),
+                                fontWeight: FontWeight.w400,
+                                fontSize:  13,
+                              ),
+
+                            ),
+                          ],
+                        ),
+                      ),
+                    );
+                  },
+                );
+              },
+            ),
+          ),
+        ],
+      ),
     );
   }
   Widget _buildFormField({
@@ -356,193 +360,6 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
   }
 
 
-  // Widget _buildFormField({
-  //   required TextEditingController controller,
-  //   required String label,
-  //   required String hint,
-  //   required FocusNode focusNode,
-  //   FocusNode? nextFocus,
-  //   bool isRequired = false,
-  //   TextInputType keyboardType = TextInputType.text,
-  //   Widget? suffix,
-  //   bool readOnly = false,
-  //   VoidCallback? onTap,
-  //   int? maxLength, // New parameter to optionally limit input length
-  // }) {
-  //   return Padding(
-  //     padding: const EdgeInsets.only(bottom: 12),
-  //     child: Column(
-  //       crossAxisAlignment: CrossAxisAlignment.start,
-  //       children: [
-  //         Padding(
-  //           padding: const EdgeInsets.only(left: 4, bottom: 4),
-  //           child: Row(
-  //             children: [
-  //               Text(
-  //                 label,
-  //                 style: const TextStyle(
-  //                   fontSize: 12,
-  //                   fontWeight: FontWeight.w500,
-  //                   color: Color(0xFF545454),
-  //                 ),
-  //               ),
-  //               if (isRequired)
-  //                 const Text(
-  //                   ' *',
-  //                   style: TextStyle(
-  //                     fontSize: 12,
-  //                     color: Colors.red,
-  //                     fontWeight: FontWeight.bold,
-  //                   ),
-  //                 ),
-  //             ],
-  //           ),
-  //         ),
-  //         Container(
-  //           decoration: BoxDecoration(
-  //             color: Colors.white,
-  //             borderRadius: BorderRadius.circular(12),
-  //             boxShadow: [
-  //               BoxShadow(
-  //                 color: Colors.black.withOpacity(0.1),
-  //                 offset: const Offset(0, 4),
-  //                 blurRadius: 8,
-  //                 spreadRadius: -1,
-  //               ),
-  //             ],
-  //           ),
-  //           child: TextFormField(
-  //             controller: controller,
-  //             focusNode: focusNode,
-  //             keyboardType: keyboardType,
-  //             readOnly: readOnly,
-  //             onTap: onTap,
-  //             inputFormatters: maxLength != null
-  //                 ? [
-  //               LengthLimitingTextInputFormatter(maxLength), // Limits characters
-  //               if (keyboardType == TextInputType.phone)
-  //                 FilteringTextInputFormatter.digitsOnly, // Only numbers for phone
-  //             ]
-  //                 : null,
-  //             decoration: InputDecoration(
-  //               hintText: hint,
-  //               hintStyle: TextStyle(
-  //                 fontSize: 13,
-  //                 color: Colors.grey[400],
-  //                 fontFamily: 'Google Popins',
-  //               ),
-  //               contentPadding:
-  //               const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-  //               border: InputBorder.none,
-  //               suffixIcon: suffix,
-  //             ),
-  //             validator: isRequired
-  //                 ? (value) => (value == null || value.isEmpty)
-  //                 ? 'This field is required'
-  //                 : null
-  //                 : null,
-  //             onFieldSubmitted: (_) {
-  //               if (nextFocus != null) {
-  //                 nextFocus.requestFocus();
-  //               }
-  //             },
-  //           ),
-  //         ),
-  //       ],
-  //     ),
-  //   );
-  // }
-
-  // Widget _buildFormField({
-  //   required TextEditingController controller,
-  //   required String label,
-  //   required String hint,
-  //   required FocusNode focusNode,
-  //   FocusNode? nextFocus,
-  //   bool isRequired = false,
-  //   TextInputType keyboardType = TextInputType.text,
-  //   Widget? suffix,
-  //   bool readOnly = false,
-  //   VoidCallback? onTap,
-  // }) {
-  //   return Padding(
-  //     padding: const EdgeInsets.only(bottom: 12),
-  //     child: Column(
-  //       crossAxisAlignment: CrossAxisAlignment.start,
-  //       children: [
-  //         Padding(
-  //           padding: const EdgeInsets.only(left: 4, bottom: 4),
-  //           child: Row(
-  //             children: [
-  //               Text(
-  //                 label,
-  //                 style: const TextStyle(
-  //                   fontSize: 12,
-  //                   fontWeight: FontWeight.w500,
-  //                   color: Color(0xFF545454),
-  //                 ),
-  //               ),
-  //               if (isRequired)
-  //                 const Text(
-  //                   ' *',
-  //                   style: TextStyle(
-  //                     fontSize: 12,
-  //                     color: Colors.red,
-  //                     fontWeight: FontWeight.bold,
-  //                   ),
-  //                 ),
-  //             ],
-  //           ),
-  //         ),
-  //         Container(
-  //           decoration: BoxDecoration(
-  //             color: Colors.white,
-  //             borderRadius: BorderRadius.circular(12),
-  //             boxShadow: [
-  //               BoxShadow(
-  //                 color: Colors.black.withOpacity(0.1),
-  //                 offset: const Offset(0, 4),
-  //                 blurRadius: 8,
-  //                 spreadRadius: -1,
-  //               ),
-  //             ],
-  //           ),
-  //           child: TextFormField(
-  //             controller: controller,
-  //             focusNode: focusNode,
-  //             keyboardType: keyboardType,
-  //             readOnly: readOnly,
-  //             onTap: onTap,
-  //             decoration: InputDecoration(
-  //               hintText: hint,
-  //               hintStyle: TextStyle(
-  //                 fontSize: 13,
-  //                 color: Colors.grey[400],
-  //                 fontFamily: 'Google Popins',
-  //               ),
-  //               contentPadding:
-  //                   const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-  //               border: InputBorder.none,
-  //               suffixIcon: suffix,
-  //             ),
-  //             validator: isRequired
-  //                 ? (value) => (value == null || value.isEmpty)
-  //                     ? 'This field is required'
-  //                     : null
-  //                 : null,
-  //             onFieldSubmitted: (_) {
-  //               if (nextFocus != null) {
-  //                 nextFocus.requestFocus();
-  //               }
-  //             },
-  //           ),
-  //         ),
-  //       ],
-  //     ),
-  //   );
-  // }
-
-  // Dropdown component
   Widget _buildDropdown({
     required String label,
     required List<String> options,
@@ -873,8 +690,8 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
           child: Text(
             "Assign to",
             style: TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w500,
+              fontSize: 14,
+              fontWeight: FontWeight.w400,
               color: Color(0xFF545454),
             ),
           ),
@@ -1440,236 +1257,6 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                 keyboardType: TextInputType.emailAddress,
                               ),
 
-                              // Consumer<CustomerCareWebMainProvider>(
-                              //     builder: (context, routeValue, child) {
-                              //       final selectedRegion = routeValue.regionName;
-                              //
-                              //       return FutureBuilder<List<String>>(
-                              //         key: ValueKey(selectedRegion), // Force rebuild when region changes
-                              //         future: routeValue.getRoutesByRegionCC(context, selectedRegion),
-                              //         builder: (context, snapshot) {
-                              //           List<String> availableRoutes = [];
-                              //
-                              //           // Show loading state or empty routes while fetching
-                              //           if (snapshot.connectionState == ConnectionState.waiting) {
-                              //             return Column(
-                              //               crossAxisAlignment: CrossAxisAlignment.start,
-                              //               children: [
-                              //                 const Text(
-                              //                   'Route',
-                              //                   style: TextStyle(
-                              //                     color: grey5454,
-                              //                     fontSize: 12,
-                              //                   ),
-                              //                 ),
-                              //                 const SizedBox(height: 5),
-                              //                 KeyboardAutocompleteTextFieldNew(
-                              //                   hint: 'Loading Routes...',
-                              //                   nextFocusNode: _customerFormData.locationFocus,
-                              //                   options: [], // Empty options while loading
-                              //                   controller: routeValue.routeController,
-                              //                   focusNode: _customerFormData.routeFocus,
-                              //                   onOptionSelected: (String selection) async {
-                              //                     routeValue.setroute(selection,"");
-                              //                     routeValue.setRouteSelection(selection);
-                              //
-                              //                     print("Selected route: $selection");
-                              //
-                              //                     try {
-                              //                       List<String> routesLocation =
-                              //                       await routeValue.getLocationByRoutesCC(context, selection);
-                              //                       print(
-                              //                           "Selected route: $selection, Available Locations: $routesLocation");
-                              //                     } catch (e) {
-                              //                       print("Error fetching locations: $e");
-                              //                     }
-                              //                   },
-                              //                 ),
-                              //               ],
-                              //             );
-                              //           }
-                              //
-                              //           // When data is available, use it
-                              //           if (snapshot.hasData) {
-                              //             availableRoutes = snapshot.data!;
-                              //           }
-                              //
-                              //           // Handle error state
-                              //           if (snapshot.hasError) {
-                              //             return Column(
-                              //               crossAxisAlignment: CrossAxisAlignment.start,
-                              //               children: [
-                              //                 const Text(
-                              //                   'Route',
-                              //                   style: TextStyle(
-                              //                     color: grey5454,
-                              //                     fontSize: 12,
-                              //                   ),
-                              //                 ),
-                              //                 const SizedBox(height: 5),
-                              //                 KeyboardAutocompleteTextFieldNew(
-                              //                   hint: 'Error loading routes',
-                              //                   nextFocusNode: _customerFormData.locationFocus,
-                              //                   options: [],
-                              //                   controller: routeValue.routeController,
-                              //                   focusNode: _customerFormData.routeFocus,
-                              //                   onOptionSelected: (String selection) {},
-                              //                 ),
-                              //               ],
-                              //             );
-                              //           }
-                              //
-                              //           return Column(
-                              //             crossAxisAlignment: CrossAxisAlignment.start,
-                              //             children: [
-                              //               const Text(
-                              //                 'Route',
-                              //                 style: TextStyle(
-                              //                   color: grey5454,
-                              //                   fontSize: 12,
-                              //                 ),
-                              //               ),
-                              //               const SizedBox(height: 5),
-                              //               KeyboardAutocompleteTextFieldNew(
-                              //                 hint: 'Select Route',
-                              //                 nextFocusNode: _customerFormData.locationFocus,
-                              //                 options: availableRoutes,
-                              //                 controller: routeValue.routeController,
-                              //                 focusNode: _customerFormData.routeFocus,
-                              //                 onOptionSelected: (String selection) async {
-                              //                   routeValue.setroute(selection,"");
-                              //                   routeValue.setRouteSelection(selection);
-                              //
-                              //                   print("Selected route: $selection");
-                              //
-                              //                   try {
-                              //                     List<String> routesLocation =
-                              //                     await routeValue.getLocationByRoutesCC(context, selection);
-                              //                     print(
-                              //                         "Selected route: $selection, Available Locations: $routesLocation");
-                              //                   } catch (e) {
-                              //                     print("Error fetching locations: $e");
-                              //                   }
-                              //                 },
-                              //               ),
-                              //
-                              //             ],
-                              //           );
-                              //         },
-                              //       );
-                              //     }                              )
-
-                              // Consumer<CustomerCareWebMainProvider>(
-                              //   builder: (context, routeValue, child) {
-                              //     final selectedRegion = routeValue.regionName;
-                              //
-                              //     return FutureBuilder<List<RouteModel>>(
-                              //       key: ValueKey(selectedRegion), // Force rebuild when region changes
-                              //       future: routeValue.getRoutesByRegionCC(context, selectedRegion),
-                              //       builder: (context, snapshot) {
-                              //         List<RouteModel> availableRoutes = [];
-                              //
-                              //         // Show loading state while fetching
-                              //         if (snapshot.connectionState == ConnectionState.waiting) {
-                              //           return Column(
-                              //             crossAxisAlignment: CrossAxisAlignment.start,
-                              //             children: [
-                              //               const Text(
-                              //                 'Route',
-                              //                 style: TextStyle(
-                              //                   color: grey5454,
-                              //                   fontSize: 12,
-                              //                 ),
-                              //               ),
-                              //               const SizedBox(height: 5),
-                              //               KeyboardAutocompleteTextFieldNew(
-                              //                 hint: 'Loading Routes...',
-                              //                 nextFocusNode: _customerFormData.locationFocus,
-                              //                 options: [], // Empty options while loading
-                              //                 controller: routeValue.routeController,
-                              //                 focusNode: _customerFormData.routeFocus,
-                              //                 onOptionSelected: (String selection) {},
-                              //               ),
-                              //             ],
-                              //           );
-                              //         }
-                              //
-                              //         // Handle error state
-                              //         if (snapshot.hasError) {
-                              //           ScaffoldMessenger.of(context).showSnackBar(
-                              //             const SnackBar(
-                              //               backgroundColor: Colors.red,
-                              //               content: Text('Failed to load routes.'),
-                              //               duration: Duration(seconds: 2),
-                              //             ),
-                              //           );
-                              //           return Column(
-                              //             crossAxisAlignment: CrossAxisAlignment.start,
-                              //             children: [
-                              //               const Text(
-                              //                 'Route',
-                              //                 style: TextStyle(
-                              //                   color: grey5454,
-                              //                   fontSize: 12,
-                              //                 ),
-                              //               ),
-                              //               const SizedBox(height: 5),
-                              //               KeyboardAutocompleteTextFieldNew(
-                              //                 hint: 'Error loading routes',
-                              //                 nextFocusNode: _customerFormData.locationFocus,
-                              //                 options: [],
-                              //                 controller: routeValue.routeController,
-                              //                 focusNode: _customerFormData.routeFocus,
-                              //                 onOptionSelected: (String selection) {},
-                              //               ),
-                              //             ],
-                              //           );
-                              //         }
-                              //
-                              //         // When data is available, use it
-                              //         if (snapshot.hasData && snapshot.data != null) {
-                              //           availableRoutes = snapshot.data!.map((route) => route).toList();
-                              //         }
-                              //
-                              //         return Column(
-                              //           crossAxisAlignment: CrossAxisAlignment.start,
-                              //           children: [
-                              //             const Text(
-                              //               'Route',
-                              //               style: TextStyle(
-                              //                 color: grey5454,
-                              //                 fontSize: 12,
-                              //               ),
-                              //             ),
-                              //             const SizedBox(height: 5),
-                              //             KeyboardAutocompleteTextFieldNewForRoute(
-                              //               hint: 'Select Route',
-                              //               nextFocusNode: _customerFormData.locationFocus,
-                              //               options: availableRoutes,
-                              //               controller: routeValue.routeController,
-                              //               focusNode: _customerFormData.routeFocus,
-                              //               onOptionSelected: (String selection) async {
-                              //                 routeValue.setroute(selection);
-                              //                 routeValue.setRouteSelection(selection);
-                              //
-                              //                 print("Selected route: $selection");
-                              //
-                              //                 try {
-                              //                   List<String> routesLocation =
-                              //                   await routeValue.getLocationByRoutesCC(context, selection);
-                              //                   print(
-                              //                       "Selected route: $selection, Available Locations: $routesLocation");
-                              //                 } catch (e) {
-                              //                   print("Error fetching locations: $e");
-                              //                 }
-                              //               },
-                              //             ),
-                              //           ],
-                              //         );
-                              //       },
-                              //     );
-                              //   },
-                              // )
                             ],
                           ),
                         ),
@@ -1687,288 +1274,6 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                 },
                               ),
                               const SizedBox(height: 13),
-                              // Consumer<CustomerCareWebMainProvider>(
-                              //   builder: (context, locValue, child) {
-                              //     final selectedRoute = locValue.routeNo;
-                              //     print("selectedRoute11111111111: $selectedRoute");
-                              //
-                              //     return FutureBuilder<List<String>>(
-                              //       key: ValueKey(selectedRoute), // Force rebuild when route changes
-                              //       future: locValue.getLocationByRoutesCC(context, selectedRoute),
-                              //       builder: (context, snapshot) {
-                              //         print(
-                              //             "Location dropdown - Data available: ${snapshot.hasData}, Data: ${snapshot.data}");
-                              //         List<String> availableLoc = [];
-                              //
-                              //         // Show loading state while fetching
-                              //         if (snapshot.connectionState == ConnectionState.waiting) {
-                              //           return Column(
-                              //             crossAxisAlignment: CrossAxisAlignment.start,
-                              //             children: [
-                              //               const Text(
-                              //                 'Location',
-                              //                 style: TextStyle(
-                              //                   color: grey5454,
-                              //                   fontSize: 12,
-                              //                 ),
-                              //               ),
-                              //               const SizedBox(height: 5),
-                              //               KeyboardAutocompleteTextFieldNew(
-                              //                 hint: 'Loading Locations...',
-                              //                 nextFocusNode: _customerFormData.buildingLocationFocus,
-                              //                 options: [], // Empty options while loading
-                              //                 controller: locValue.locationController,
-                              //                 focusNode: _customerFormData.locationFocus,
-                              //                 onOptionSelected: (String selection) {},
-                              //               ),
-                              //             ],
-                              //           );
-                              //         }
-                              //
-                              //         // When data is available, use it
-                              //         if (snapshot.hasData && snapshot.data != null) {
-                              //           availableLoc = snapshot.data!;
-                              //         }
-                              //
-                              //         // Handle error state
-                              //         if (snapshot.hasError) {
-                              //           return Column(
-                              //             crossAxisAlignment: CrossAxisAlignment.start,
-                              //             children: [
-                              //               const Text(
-                              //                 'Location',
-                              //                 style: TextStyle(
-                              //                   color: grey5454,
-                              //                   fontSize: 12,
-                              //                 ),
-                              //               ),
-                              //               const SizedBox(height: 5),
-                              //               KeyboardAutocompleteTextFieldNew(
-                              //                 hint: 'Error loading locations',
-                              //                 nextFocusNode: _customerFormData.buildingLocationFocus,
-                              //                 options: [],
-                              //                 controller: locValue.locationController,
-                              //                 focusNode: _customerFormData.locationFocus,
-                              //                 onOptionSelected: (String selection) {},
-                              //               ),
-                              //             ],
-                              //           );
-                              //         }
-                              //
-                              //         print("Locations for dropdown: $availableLoc");
-                              //
-                              //         return Column(
-                              //           crossAxisAlignment: CrossAxisAlignment.start,
-                              //           children: [
-                              //             const Text(
-                              //               'Location',
-                              //               style: TextStyle(
-                              //                 color: grey5454,
-                              //                 fontSize: 12,
-                              //               ),
-                              //             ),
-                              //             const SizedBox(height: 5),
-                              //             // KeyboardAutocompleteTextFieldNew(
-                              //             //   hint: 'Select Location',
-                              //             //   nextFocusNode: _customerFormData.buildingLocationFocus,
-                              //             //   options: availableLoc,
-                              //             //   controller: locValue.locationController,
-                              //             //   focusNode: _customerFormData.locationFocus,
-                              //             //   onOptionSelected: (String selection) async {
-                              //             //     locValue.setBuildingNAme(selection);
-                              //             //     locValue.setLocationSelection(selection);
-                              //             //     print("Selected location-----: $selection");
-                              //             //
-                              //             //     try {
-                              //             //       List locationBuildingNAme = await locValue
-                              //             //           .getBuldingNameByLocationCC(context, selection);
-                              //             //       print(
-                              //             //           "Selected location--: $selection, Available Buildings: $locationBuildingNAme");
-                              //             //     } catch (e) {
-                              //             //       print("Error fetching buildings: $e");
-                              //             //     }
-                              //             //   },
-                              //             // ),
-                              //             // Consumer<CustomerCareWebMainProvider>(
-                              //             //   builder: (context, locValue, child) {
-                              //             //     final routeValue = Provider.of<CustomerCareWebMainProvider>(context, listen: false);
-                              //             //     bool isRouteSelected = routeValue.routeController.text.isNotEmpty;
-                              //             //
-                              //             //     return KeyboardAutocompleteTextFieldNew(
-                              //             //       hint: 'Select Location',
-                              //             //       nextFocusNode: _customerFormData.buildingLocationFocus,
-                              //             //       options: availableLoc,
-                              //             //       controller: locValue.locationController,
-                              //             //       focusNode: _customerFormData.locationFocus,
-                              //             //       onTap: () {
-                              //             //         if (!isRouteSelected) {
-                              //             //           // Show SnackBar and prevent interaction if no route is selected
-                              //             //           ScaffoldMessenger.of(context).showSnackBar(
-                              //             //             const SnackBar(
-                              //             //               backgroundColor: Colors.red,
-                              //             //               content: Text('Please select a route first.'),
-                              //             //               duration: Duration(seconds: 2),
-                              //             //             ),
-                              //             //           );
-                              //             //           // Prevent the field from gaining focus
-                              //             //           _customerFormData.locationFocus.unfocus();
-                              //             //           return;
-                              //             //         }
-                              //             //         // Allow interaction if a route is selected
-                              //             //         _customerFormData.locationFocus.requestFocus();
-                              //             //       },
-                              //             //       onOptionSelected: (String selection) async {
-                              //             //         if (!isRouteSelected) {
-                              //             //           // Prevent selection if no route is selected
-                              //             //           ScaffoldMessenger.of(context).showSnackBar(
-                              //             //             const SnackBar(
-                              //             //               backgroundColor: Colors.red,
-                              //             //               content: Text('Please select a route first.'),
-                              //             //               duration: Duration(seconds: 2),
-                              //             //             ),
-                              //             //           );
-                              //             //           return;
-                              //             //         }
-                              //             //
-                              //             //         // Proceed with the selection logic if a route is selected
-                              //             //         // locValue.setBuildingNAme(selection);
-                              //             //         locValue.setLocationSelection(selection);
-                              //             //         print("Selected location-----: $selection");
-                              //             //
-                              //             //         try {
-                              //             //           List locationBuildingNAme = await locValue.getBuldingNameByLocationCC(context, selection);
-                              //             //           print("Selected location--: $selection, Available Buildings: $locationBuildingNAme");
-                              //             //         } catch (e) {
-                              //             //           print("Error fetching buildings: $e");
-                              //             //         }
-                              //             //       },
-                              //             //     );
-                              //             //   },
-                              //             // ),
-                              //
-                              //
-                              //             Consumer<CustomerCareWebMainProvider>(
-                              //               builder: (context, locValue, child) {
-                              //                 final routeValue = Provider.of<CustomerCareWebMainProvider>(context, listen: false);
-                              //                 bool isRouteSelected = routeValue.routeController.text.isNotEmpty;
-                              //
-                              //                 return KeyboardAutocompleteTextFieldNew(
-                              //                   hint: 'Select Location',
-                              //                   nextFocusNode: _customerFormData.buildingLocationFocus,
-                              //                   options: locValue.availableLoc,
-                              //                   controller: locValue.locationController,
-                              //                   focusNode: _customerFormData.locationFocus,
-                              //                   onTap: () {
-                              //                     if (!isRouteSelected) {
-                              //                       // Show SnackBar and prevent interaction if no route is selected
-                              //                       ScaffoldMessenger.of(context).showSnackBar(
-                              //                         const SnackBar(
-                              //                           backgroundColor: Colors.red,
-                              //                           content: Text('Please select a route first.'),
-                              //                           duration: Duration(seconds: 2),
-                              //                         ),
-                              //                       );
-                              //                       // Prevent the field from gaining focus
-                              //                       _customerFormData.locationFocus.unfocus();
-                              //                       return;
-                              //                     }
-                              //                     // Allow interaction if a route is selected
-                              //                     _customerFormData.locationFocus.requestFocus();
-                              //                   },
-                              //                   onOptionSelected: (String selection) async {
-                              //                     if (!isRouteSelected) {
-                              //                       // Prevent selection if no route is selected
-                              //                       ScaffoldMessenger.of(context).showSnackBar(
-                              //                         const SnackBar(
-                              //                           backgroundColor: Colors.red,
-                              //                           content: Text('Please select a route first.'),
-                              //                           duration: Duration(seconds: 2),
-                              //                         ),
-                              //                       );
-                              //                       return;
-                              //                     }
-                              //
-                              //                     // Proceed with the selection logic if a route is selected
-                              //                     // locValue.setBuildingNAme(selection.buildingName);
-                              //                     locValue.setLocationSelection(selection);
-                              //                     print("Selected location-----: $selection");
-                              //
-                              //                     try {
-                              //                       await  locValue. getBuldingNameByLocationCCForNew(
-                              //                           _selectedRegion,
-                              //                           locValue.routeNo,
-                              //                           selection);
-                              //                     } catch (e) {
-                              //                       print("Error fetching buildings: $e");
-                              //                     }
-                              //                   },
-                              //                 );
-                              //               },
-                              //             ),
-                              //           ],
-                              //         );
-                              //       },
-                              //     );
-                              //   },
-                              // ),
-                              // Consumer<CustomerCareWebMainProvider>(
-                              //   builder: (context, locValue, child) {
-                              //     final routeValue = Provider.of<CustomerCareWebMainProvider>(context, listen: false);
-                              //     bool isRouteSelected = routeValue.routeController.text.isNotEmpty;
-                              //
-                              //     return KeyboardAutocompleteTextFieldNew(
-                              //       hint: 'Select Location',
-                              //       nextFocusNode: _customerFormData.buildingLocationFocus,
-                              //       options: locValue.availableLoc,
-                              //       controller: locValue.locationController,
-                              //       focusNode: _customerFormData.locationFocus,
-                              //       onTap: () {
-                              //         if (!isRouteSelected) {
-                              //           // Show SnackBar and prevent interaction if no route is selected
-                              //           ScaffoldMessenger.of(context).showSnackBar(
-                              //             const SnackBar(
-                              //               backgroundColor: Colors.red,
-                              //               content: Text('Please select a route first.'),
-                              //               duration: Duration(seconds: 2),
-                              //             ),
-                              //           );
-                              //           // Prevent the field from gaining focus
-                              //           _customerFormData.locationFocus.unfocus();
-                              //           return;
-                              //         }
-                              //         // Allow interaction if a route is selected
-                              //         _customerFormData.locationFocus.requestFocus();
-                              //       },
-                              //       onOptionSelected: (String selection) async {
-                              //         if (!isRouteSelected) {
-                              //           // Prevent selection if no route is selected
-                              //           ScaffoldMessenger.of(context).showSnackBar(
-                              //             const SnackBar(
-                              //               backgroundColor: Colors.red,
-                              //               content: Text('Please select a route first.'),
-                              //               duration: Duration(seconds: 2),
-                              //             ),
-                              //           );
-                              //           return;
-                              //         }
-                              //
-                              //         // Proceed with the selection logic if a route is selected
-                              //         // locValue.setBuildingNAme(selection.buildingName);
-                              //         locValue.setLocationSelection(selection);
-                              //         print("Selected location-----: $selection");
-                              //
-                              //         try {
-                              //           await  locValue. getBuldingNameByLocationCCForNew(
-                              //               _selectedRegion,
-                              //               locValue.routeNo,
-                              //               selection);
-                              //         } catch (e) {
-                              //           print("Error fetching buildings: $e");
-                              //         }
-                              //       },
-                              //     );
-                              //   },
-                              // ),
 
                               const Text(
                                 "Route",
@@ -2388,129 +1693,6 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                       isRequired: true
                                       // onAddPressed: _addWhatsappNumber,
                                     ),],),),
-                              // Consumer<CustomerCareWebMainProvider>(
-                              //     builder: (context, routeValue, child) {
-                              //       final selectedRegion = routeValue.regionName;
-                              //
-                              //       return FutureBuilder<List<String>>(
-                              //         key: ValueKey(selectedRegion), // Force rebuild when region changes
-                              //         future: routeValue.getRoutesByRegionCC(context, selectedRegion),
-                              //         builder: (context, snapshot) {
-                              //           List<String> availableRoutes = [];
-                              //
-                              //           // Show loading state or empty routes while fetching
-                              //           if (snapshot.connectionState == ConnectionState.waiting) {
-                              //             return Column(
-                              //               crossAxisAlignment: CrossAxisAlignment.start,
-                              //               children: [
-                              //                 const Text(
-                              //                   'Route',
-                              //                   style: TextStyle(
-                              //                     color: grey5454,
-                              //                     fontSize: 12,
-                              //                   ),
-                              //                 ),
-                              //
-                              //                 const SizedBox(height: 5),
-                              //                 KeyboardAutocompleteTextFieldNew(
-                              //                   hint: 'Loading Routes...',
-                              //                   nextFocusNode: _customerFormData.locationFocus,
-                              //                   options: [], // Empty options while loading
-                              //                   controller: routeValue.routeController,
-                              //                   focusNode: _customerFormData.routeFocus,
-                              //                   onOptionSelected: (String selection) async {
-                              //                     // routeValue.setroute(selection);
-                              //                     routeValue.setRouteSelection(selection);
-                              //
-                              //                     print("Selected route: $selection");
-                              //
-                              //                     try {
-                              //                       List<String> routesLocation =
-                              //                       await routeValue.getLocationByRoutesCC(context, selection);
-                              //                       print(
-                              //                           "Selected route: $selection, Available Locations: $routesLocation");
-                              //                     } catch (e) {
-                              //                       print("Error fetching locations: $e");
-                              //                     }
-                              //                   },
-                              //                 ),
-                              //               ],
-                              //             );
-                              //           }
-                              //
-                              //           // When data is available, use it
-                              //           if (snapshot.hasData) {
-                              //             availableRoutes = snapshot.data!;
-                              //           }
-                              //
-                              //           // Handle error state
-                              //           if (snapshot.hasError) {
-                              //             return Column(
-                              //               crossAxisAlignment: CrossAxisAlignment.start,
-                              //               children: [
-                              //                 const Text(
-                              //                   'Route',
-                              //                   style: TextStyle(
-                              //                     color: grey5454,
-                              //                     fontSize: 12,
-                              //                   ),
-                              //                 ),
-                              //                 const SizedBox(height: 5),
-                              //                 KeyboardAutocompleteTextFieldNew(
-                              //                   hint: 'Error loading routes',
-                              //                   nextFocusNode: _customerFormData.locationFocus,
-                              //                   options: [],
-                              //                   controller: routeValue.routeController,
-                              //                   focusNode: _customerFormData.routeFocus,
-                              //                   onOptionSelected: (String selection) {},
-                              //                 ),
-                              //               ],
-                              //             );
-                              //           }
-                              //
-                              //           return Column(
-                              //             crossAxisAlignment: CrossAxisAlignment.start,
-                              //             children: [
-                              //               const Text(
-                              //                 'Route',
-                              //                 style: TextStyle(
-                              //                   color: grey5454,
-                              //                   fontSize: 12,
-                              //                 ),
-                              //               ),
-                              //               const SizedBox(height: 5),
-                              //               // KeyboardAutocompleteTextFieldNew(
-                              //               //   hint: 'Select Route',
-                              //               //   nextFocusNode: _customerFormData.locationFocus,
-                              //               //   options: availableRoutes,
-                              //               //   controller: routeValue.routeController,
-                              //               //   focusNode: _customerFormData.routeFocus,
-                              //               //   onOptionSelected: (String selection) async {
-                              //               //     // routeValue.setroute(selection);
-                              //               //     routeValue.setRouteSelection(selection);
-                              //               //
-                              //               //     print("Selected route: $selection");
-                              //               //
-                              //               //     try {
-                              //               //       List<String> routesLocation =
-                              //               //       await routeValue.getLocationByRoutesCC(context, selection);
-                              //               //       print(
-                              //               //           "Selected route: $selection, Available Locations: $routesLocation");
-                              //               //     } catch (e) {
-                              //               //       print("Error fetching locations: $e");
-                              //               //     }
-                              //               //   },
-                              //               // ),
-                              //
-                              //
-                              //
-                              //             ],
-                              //           );
-                              //         },
-                              //       );
-                              //     }                              ),
-                              //
-                              //
 
 
 
@@ -3533,7 +2715,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                     //     context),
                                     // _buildCouponCategory("Coupons", context),
 
-                                    sizedBoxHT10,
+                                    sizedBoxHT16,
                                     _buildCategory(
                                       log.regionName,
                                         "Accessories",
@@ -3542,7 +2724,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                         height,
                                         context),
                                     // _buildCategory("Accessories", admin.accessoriesNames, width, height, context),
-                                    sizedBoxHT10,
+                                    SizedBox(height: 24,),
                                     _buildCategory(
                                         log.regionName,
                                         "Pet Bottles",
@@ -3556,7 +2738,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                             ),
                             // AddOtherProductDropDown(region: _selectedRegion, from: '',),
                             const SizedBox(
-                              height: 8,
+                              height: 32,
                             ),
                             // InkWell(
                             //   onTap: () {
@@ -5175,11 +4357,11 @@ Widget _buildCategory(
         children: [
           Text_Widget(
             text: title,
-            fontSize: font12,
-            color: black1111,
-            fontweight: wt400,
+            fontSize: font16,
+            color: grey5454,
+            fontweight: wt500,
           ),
-          sizedBoxHT3,
+          sizedBoxHT16,
           Wrap(
             spacing: 10,
             runSpacing: 10,
@@ -5211,8 +4393,8 @@ Widget _buildCategory(
                   decoration: BoxDecoration(
                     color: isSelected ? const Color(0xFFE9F6FF) : Colors.white,
                     border: Border.all(
-                      color: isSelected ? const Color(0xFF0A84FF) : Colors.grey.shade300,
-                      width: 1.5,
+                      color: isSelected ? const Color(0xFF0A84FF) : Color(0xffEBEBEB),
+                      width: 0.91,
                     ),
                     borderRadius: BorderRadius.circular(10),
                   ),
@@ -5238,14 +4420,14 @@ Widget _buildCategory(
                       Expanded(
                         child: Text_Widget(
                           text: item.productName,
-                          fontSize: font12,
+                          fontSize: font14,
                           fontweight: wt500,
                           color: black1111,
                         ),
                       ),
                       Text_Widget(
                         text: '${price.toStringAsFixed(0)} AED',
-                        fontSize: font12,
+                        fontSize: font14,
                         fontweight: wt500,
                         color: black1111,
                       ),

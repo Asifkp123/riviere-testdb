@@ -212,7 +212,6 @@ class AuthProviderForSalesManager with ChangeNotifier {
         Map<dynamic, dynamic> map = databaseEvent.snapshot.value as Map;
 
         map.forEach((key, value) {
-          debugPrint("entered to collection "+targetKey);
           String keyControllerValue = key.toString();
           String valueControllerValue = value.toString();
 

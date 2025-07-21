@@ -854,6 +854,9 @@ updateHomeDate(String formattedDate,DateTime dateTime){
             "", map["LATITUDE"]??"",
             map["LONGITUDE"]??"", map["ADDED_ADMIN_TYPE"] ??"",map["REGION"]??"",
             map["LAND_MARK"]??"", map["ADDED_BY_NAME"]??"",map["REMARKS"]??"",map["SECTION"]??"",
+            map["CREDIT_LIMIT"]??"",
+            map["PAYMENT_MODE"]??"",
+            map["PAYMENT_TERM"]??"",
           ));
         }
         print("nfjnfienin : ${advancedSearchList.length}");

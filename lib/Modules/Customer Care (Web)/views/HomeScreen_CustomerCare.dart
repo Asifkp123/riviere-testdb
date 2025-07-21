@@ -583,6 +583,11 @@ class _HomeScreen_CustomerCareState extends State<HomeScreen_CustomerCare> {
                                   InkWell(
                                     onTap: () {
                                       carePro.loadMoreCount=10;
+                                      clearProValues(context);
+                                      carePro.setDeliveryDayName(null, -1); // Reset to null to show hint
+                                      carePro.toggleRegion('', ''); // Reset to empty strings
+                                      // _customerFormData.emiratesController.clear(); // Clear the controller
+                                      // _customerMessageController.clear();
                                       callNext(const AdvancedSearch(), context);
                                     },
                                     child: Container(
@@ -678,6 +683,7 @@ class _HomeScreen_CustomerCareState extends State<HomeScreen_CustomerCare> {
                                               carePro.fetchCoupons();
                                               carePro.changeTab(0, context);
                                               carePro.cleardata();
+                                              carePro.jobrollSelectionFalse();
                                               // carePro.selectedCustomerType = '';
                                               // CustomerCareWebMainProvider pro = Provider.of<CustomerCareWebMainProvider>(context, listen: false);
                                               carePro.fetchRoutes(context,carePro.regionList.first.regionName);

@@ -42,7 +42,7 @@ class AddBuildingScreen extends StatelessWidget {
               child: Row(
                 children: [
                   Text_Widget(
-                    text: "Add Building",
+                    text: "Buildings",
                     fontSize: 22,
                     fontweight: wt500,
                   ),

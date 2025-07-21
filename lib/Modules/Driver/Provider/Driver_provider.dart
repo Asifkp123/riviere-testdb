@@ -36,7 +36,6 @@ class DriverProvider with ChangeNotifier {
     fetchNotifications();
     getSpecialOrders();
     getDamageDataHome();
-    fetchDailyClosingStatus();
   }
 
 
