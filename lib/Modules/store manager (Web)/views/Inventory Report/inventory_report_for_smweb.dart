@@ -1017,15 +1017,17 @@ class InventoryReportForSMWeb extends StatelessWidget {
                               ],
 
                               // Date fields - always show
-                              SizedBox(
-                                width: 164,
-                                child: _buildDateFieldCurrentReport('From Date', true, context),
-                              ),
-                              sizedBoxWT10,
-                              SizedBox(
-                                width: 164,
-                                child: _buildDateFieldCurrentReport('To Date', false, context),
-                              ),
+                              if (filterProvider.selectedFilter != 'All') ...[
+                                SizedBox(
+                                  width: 164,
+                                  child: _buildDateFieldCurrentReport('From Date', true, context),
+                                ),
+                                sizedBoxWT10,
+                                SizedBox(
+                                  width: 164,
+                                  child: _buildDateFieldCurrentReport('To Date', false, context),
+                                ),
+                              ],
                               sizedBoxWT30,
 
                               Expanded(
@@ -1954,7 +1956,7 @@ class InventoryReportForSMWeb extends StatelessWidget {
                     final selectedProduct = productProvider.allProducts.firstWhere(
                           (product) => product.productId == value,
                     );
-
+                    //
                     // print('Selected product: ${selectedProduct.productName} (ID: ${selectedProduct.productId})');
                     // print(value.toString()+' KFMRKMFRKF  '+selectedProduct.productName);
                     productProvider.setSelectedAllTransfer(value!);

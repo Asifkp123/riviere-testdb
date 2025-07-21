@@ -5432,45 +5432,27 @@ List<StaffDetailsClass> filteredExecutivesForRoute = [];
 
   Future<void> fetchFOCStatusRouteWiseData(String addedRegion, String status,
       DateTime startDate, DateTime endDate, String routeNumber) async {
-    print('Fetching FOC data with: region=$addedRegion, status=$status, route=$routeNumber, startDate=$startDate, endDate=$endDate');
-    _isLoading = true;
-    notifyListeners();
-
     try {
       combinedList.clear();
-      // _errorMessage = null;
-
-      // Convert startDate and endDate to UTC
-      DateTime startDateUtc = startDate.toUtc();
-      DateTime endDateUtc = endDate.toUtc();
-
-      print('UTC range: startDateUtc=$startDateUtc, endDateUtc=$endDateUtc');
-
-      // Start building the query
       Query query = db
           .collection('FOC_REQUESTS')
           .where('REGION', isEqualTo: addedRegion)
+          .where("REQUEST_DATE", isGreaterThanOrEqualTo: startDate)  // Add date filter
+          .where("REQUEST_DATE", isLessThanOrEqualTo: endDate)      // Add date filter
           .where('STATUS', isEqualTo: status);
 
-      // Only add ROUTE_NUMBER filter if routeNumber is not "All"
       if (routeNumber.trim().toLowerCase() != 'all') {
         query = query.where('ROUTE_NUMBER', isEqualTo: routeNumber.trim());
       }
 
-      // Add date range filters
-      query = query
-          .where("FOLLOW_UP_DATE", isGreaterThanOrEqualTo: Timestamp.fromDate(startDateUtc))
-          .where("FOLLOW_UP_DATE", isLessThanOrEqualTo: Timestamp.fromDate(endDateUtc));
-
       QuerySnapshot focSnapshot = await query.get();
 
-      print('FOC documents found: ${focSnapshot.docs.length}');
-
       if (focSnapshot.docs.isNotEmpty) {
+        int processedCount = 0;
+
         for (var focDoc in focSnapshot.docs) {
           final focData = focDoc.data() as Map<String, dynamic>;
           final customerId = focData['CUSTOMER_ID'] as String?;
-
           Map<String, dynamic>? enquiryData;
 
           if (customerId != null) {
@@ -5478,7 +5460,6 @@ List<StaffDetailsClass> filteredExecutivesForRoute = [];
                 .collection('ENQUIRIES')
                 .where('ENQUIRY_ID', isEqualTo: customerId)
                 .where('REGION', isEqualTo: addedRegion)
-                .limit(1)
                 .get();
 
             if (enquirySnapshot.docs.isNotEmpty) {
@@ -5491,27 +5472,27 @@ List<StaffDetailsClass> filteredExecutivesForRoute = [];
             enquiryData: enquiryData,
             id: focDoc.id,
           );
-          print("Added FOC: ${focDoc.id}");
+
           combinedList.add(combined);
+          processedCount++;
         }
       } else {
-        print("No FOC requests found for region: $addedRegion");
+        print('No FOC requests found for:');
+        print('  Region: $addedRegion');
+        print('  Route: $routeNumber');
+        print('  Status: $status');
       }
 
       originalList = List.from(combinedList);
       countFOC = getFOCCount().toString();
-      print("Total FOC: $countFOC");
-      print('Combined list: ${combinedList.length} items');
     } catch (e, stack) {
-      print("Error fetching FOC data: $e\n$stack");
-      // _errorMessage = 'Failed to load FOC data';
+      print("Error fetching FOC data: $e");
+      print("Stack trace: $stack");
       combinedList.clear();
     } finally {
-      _isLoading = false;
       notifyListeners();
     }
   }
-
 
   Future<void> removeApprovedItem(String itemId) async {
     combinedList.removeWhere((item) => item.id == itemId);
