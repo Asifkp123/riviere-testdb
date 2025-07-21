@@ -46,6 +46,7 @@ class EnquiryModel {
   String addedBy;
   String remark;
   String section;
+
   String creditLimit;
   String paymentMode;
   String paymentTerm;
