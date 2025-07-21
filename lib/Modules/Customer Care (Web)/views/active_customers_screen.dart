@@ -369,11 +369,14 @@ class ActiveCustomersScreen extends StatelessWidget {
                                    child: DropdownButton<String>(
                                      value: provider
                                          .selectedStatusForFilterActiveCustomer,
-                                     hint: Text("Select Status"),
+                                     hint: Text("Select Status",
+                                       style: TextStyle(
+                                           color: grey9B9B,
+                                           fontSize: 14,
+                                           fontWeight: FontWeight.w400),),
 
                                      style: TextStyle(
-                                         color: provider
-                                             .selectedStatusForFilterActiveCustomer != null ? Colors.black:grey9B9B,
+                                         color: Colors.black,
                                          fontSize: 14,
                                          fontWeight: FontWeight.w400),
                                      items: [
@@ -400,7 +403,7 @@ class ActiveCustomersScreen extends StatelessWidget {
                                              item,
                                              style: TextStyle(
                                                  color: provider
-                                                     .selectedStatusForFilterActiveCustomer != 'Selected Status' ? Colors.black:grey9B9B,
+                                                     .selectedStatusForFilterActiveCustomer != null ?Colors.black:grey9B9B,
                                                  fontSize: 14,
                                                  fontWeight: FontWeight.w400),
                                            ),
@@ -1081,7 +1084,7 @@ class ActiveCustomersScreen extends StatelessWidget {
       "Route",
       "Customer Name",
       "Customer ID",
-      "Joined Date",
+      // "Joined Date",
       "Mobile Number",
       "Service Day",
       "DSR Bottles",
@@ -1089,8 +1092,8 @@ class ActiveCustomersScreen extends StatelessWidget {
       "Building Name",
       "Floor Number",
       "Room Number",
-      "Date Of Enquiry",
-      "Follow Up Date",
+      // "Date Of Enquiry",
+      // "Follow Up Date",
       "Customer Status",
     ];
 
@@ -1130,7 +1133,7 @@ class ActiveCustomersScreen extends StatelessWidget {
                       customer.routeNumber,
                       customer.customerName,
                       customer.customerId,
-                      formattedJoinedDate,
+                      // formattedJoinedDate,
                       customer.mobilenumber,
                       "Monday",
                       customer.weeklyConsumption.toString(),
@@ -1138,8 +1141,8 @@ class ActiveCustomersScreen extends StatelessWidget {
                       customer.buildingName,
                       customer.floor,
                       customer.roomNumber,
-                      formattedJoinedDate,
-                      formattedJoinedDate,
+                      // formattedJoinedDate,
+                      // formattedJoinedDate,
                       customer.status,
                     ];
 

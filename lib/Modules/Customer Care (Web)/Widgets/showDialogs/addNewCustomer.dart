@@ -54,7 +54,6 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
 
   // Order date
   DateTime _orderDate = DateTime.now();
-
   @override
   void initState() {
     super.initState();
@@ -878,8 +877,8 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
           child: Text(
             "Assign to",
             style: TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w500,
+              fontSize: 14,
+              fontWeight: FontWeight.w400,
               color: Color(0xFF545454),
             ),
           ),
@@ -3538,7 +3537,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                     //     context),
                                     // _buildCouponCategory("Coupons", context),
 
-                                    sizedBoxHT10,
+                                    sizedBoxHT16,
                                     _buildCategory(
                                       log.regionName,
                                         "Accessories",
@@ -3547,7 +3546,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                         height,
                                         context),
                                     // _buildCategory("Accessories", admin.accessoriesNames, width, height, context),
-                                    sizedBoxHT10,
+                                    SizedBox(height: 24,),
                                     _buildCategory(
                                         log.regionName,
                                         "Pet Bottles",
@@ -3561,7 +3560,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                             ),
                             // AddOtherProductDropDown(region: _selectedRegion, from: '',),
                             const SizedBox(
-                              height: 8,
+                              height: 32,
                             ),
                             // InkWell(
                             //   onTap: () {
@@ -5180,11 +5179,11 @@ Widget _buildCategory(
         children: [
           Text_Widget(
             text: title,
-            fontSize: font12,
-            color: black1111,
-            fontweight: wt400,
+            fontSize: font16,
+            color: grey5454,
+            fontweight: wt500,
           ),
-          sizedBoxHT3,
+          sizedBoxHT16,
           Wrap(
             spacing: 10,
             runSpacing: 10,
@@ -5216,8 +5215,8 @@ Widget _buildCategory(
                   decoration: BoxDecoration(
                     color: isSelected ? const Color(0xFFE9F6FF) : Colors.white,
                     border: Border.all(
-                      color: isSelected ? const Color(0xFF0A84FF) : Colors.grey.shade300,
-                      width: 1.5,
+                      color: isSelected ? const Color(0xFF0A84FF) : Color(0xffEBEBEB),
+                      width: 0.91,
                     ),
                     borderRadius: BorderRadius.circular(10),
                   ),
@@ -5243,14 +5242,14 @@ Widget _buildCategory(
                       Expanded(
                         child: Text_Widget(
                           text: item.productName,
-                          fontSize: font12,
+                          fontSize: font14,
                           fontweight: wt500,
                           color: black1111,
                         ),
                       ),
                       Text_Widget(
                         text: '${price.toStringAsFixed(0)} AED',
-                        fontSize: font12,
+                        fontSize: font14,
                         fontweight: wt500,
                         color: black1111,
                       ),
