@@ -552,13 +552,13 @@ class _PendingTaskExistingCustomerState extends State<PendingTaskNewCustomer> {
                 //     )
                 //   ],
                 // ),
-                sizedBoxHT16,
+                sizedBoxHT8,
                 Consumer<PendingTasksProvider>(
                     builder: (context,value,child) {
                       return Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Container(
-                            height: height/12.5,
+                            height: height/16.5,
                             width: width/3.7,
                             decoration: BoxDecoration(
                                 color: blueF3FF,
@@ -578,7 +578,7 @@ class _PendingTaskExistingCustomerState extends State<PendingTaskNewCustomer> {
                           ),
                           sizedBoxWT5,
                           Container(
-                            height: height/12.5,
+                            height: height/16.5,
                             width: width/3.7,
                             decoration: BoxDecoration(
                                 color: blueF3FF,
@@ -598,7 +598,7 @@ class _PendingTaskExistingCustomerState extends State<PendingTaskNewCustomer> {
                           ),
                           sizedBoxWT5,
                           Container(
-                            height: height/12.5,
+                            height: height/16.5,
                             width: width/3.7,
                             decoration: BoxDecoration(
                                 color: blueF3FF,
@@ -662,7 +662,7 @@ class _PendingTaskExistingCustomerState extends State<PendingTaskNewCustomer> {
                               value.exportActivityReportToExcel("NEW CUSTOMER",);
                             },
                             child: Container(
-                              height: height/12.5,
+                              height: height/16.5,
                               width: width/7.5,
                               decoration: BoxDecoration(
                                 color: blue3F9D,
@@ -700,7 +700,7 @@ class _PendingTaskExistingCustomerState extends State<PendingTaskNewCustomer> {
                       );
                     }
                 ),
-                sizedBoxHT20,
+                sizedBoxHT8,
                 Flexible(
                   fit: FlexFit.tight,
                   child: Container(

@@ -5,6 +5,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/CustomerCareWebMainProvider.dart';
+import 'package:riviere/Modules/Customer%20Care%20(Web)/views/widgets/count_card.dart';
 
 import '../../../Constants/SizedBox.dart';
 import '../../../Constants/fontWeights.dart';
@@ -39,8 +40,9 @@ class ActivitiesPhoneordersTabScreenForCare extends StatelessWidget {
       body: Consumer<CustomerCareWebMainProvider>(
         builder: (context, provider, child) {
           return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              SizedBox(height: 10,),
+              SizedBox(height: 8,),
               SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
 
@@ -57,86 +59,31 @@ class ActivitiesPhoneordersTabScreenForCare extends StatelessWidget {
                         .length;
 
                     return Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Container(
-                          height: height / 12.5,
-                          width: width / 4.10,
-                          decoration: BoxDecoration(color: blueF3FF, borderRadius: BorderRadius.circular(8)),
-                          child: Padding(
-                            padding: const EdgeInsets.all(5),
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text_Widget(text: "Total Orders", fontSize: width / 138, fontweight: FontWeight.w500),
-                                sizedBoxHT5,
-                                Text_Widget(text: value.activityDocCount.toString(), fontSize: width / 98, fontweight: FontWeight.w700, color: blue3F9D),
-                              ],
-                            ),
-                          ),
+                        CountCard2(
+                          title: "Total Orders",
+                          value: value.activityDocCount.toString(),
+
                         ),
-                        sizedBoxWT5,
-                        Container(
-                          height: height / 12.5,
-                          width: width / 4.10,
-                          decoration: BoxDecoration(color: blueF3FF, borderRadius: BorderRadius.circular(8)),
-                          child: Padding(
-                            padding: const EdgeInsets.all(5),
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text_Widget(text: "Delivered Orders", fontSize: width / 138, fontweight: FontWeight.w500),
-                                sizedBoxHT5,
-                                Text_Widget(text: value.phoneOrders_DeliveredCount.toString(), fontSize: width / 98, fontweight: FontWeight.w700, color: blue3F9D),
-                              ],
-                            ),
-                          ),
+                        CountCard2(
+                          title: "Delivered Orders",
+                          value: value.phoneOrders_DeliveredCount.toString(),
                         ),
-                        sizedBoxWT5,
-                        Container(
-                          height: height / 12.5,
-                          width: width / 4.10,
-                          decoration: BoxDecoration(color: blueF3FF, borderRadius: BorderRadius.circular(8)),
-                          child: Padding(
-                            padding: const EdgeInsets.all(5),
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text_Widget(text: "Pending Orders", fontSize: width / 138, fontweight: FontWeight.w500),
-                                sizedBoxHT5,
-                                  Text_Widget(text: value.phoneOrders_PendingCount.toString(), fontSize: width / 98, fontweight: FontWeight.w700, color: blue3F9D),
-                              ],
-                            ),
-                          ),
+                        CountCard2(
+                          title: "Pending Orders",
+                          value: value.phoneOrders_PendingCount.toString(),
                         ),
-                        sizedBoxWT5,
-                        Container(
-                          height: height / 12.5,
-                          width: width / 4.10,
-                          decoration: BoxDecoration(color: blueF3FF, borderRadius: BorderRadius.circular(8)),
-                          child: Padding(
-                            padding: const EdgeInsets.all(5),
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text_Widget(text: "Cancelled Orders", fontSize: width / 138, fontweight: FontWeight.w500),
-                                sizedBoxHT5,
-                                Text_Widget(text: value.phoneOrders_CancelledCount.toString(), fontSize: width / 98, fontweight: FontWeight.w700, color: blue3F9D),
-                              ],
-                            ),
-                          ),
+                        CountCard2(
+                          title: "Cancelled Orders",
+                          value: value.phoneOrders_CancelledCount.toString(),
                         ),
-                        sizedBoxWT5,
                       ],
                     );
                   },
                 ),
               ),
-              sizedBoxHT10,
+              sizedBoxHT8,
               Flexible(
                 fit: FlexFit.tight,
                 child: Container(

@@ -623,71 +623,291 @@ class _CustomDropDownButtonState extends State<CustomDropDownButton> {
             borderRadius: BorderRadius.circular(widget.borderRadius ?? 15),
             border: Border.all(color: widget.borderColor ?? Colors.transparent),
           ),
-          child: DropdownButtonFormField<String>(
-            decoration: InputDecoration(
-              prefixIcon: widget.showPrefixIcon
-                  ? Image.asset('assets/icons/coupan.png', scale: 4)
-                  : null,
-              hintStyle: TextStyle(
-                color: grey9B9B,
-                fontSize: font14,
-                fontWeight: FontWeight.w400,
-              ),
-              filled: true,
-              fillColor: Colors.white,
-              contentPadding: const EdgeInsets.symmetric(
-                vertical: 5,
-                horizontal: 15,
-              ),
-              enabledBorder: OutlineInputBorder(
-                borderSide: const BorderSide(color: Colors.transparent),
-                borderRadius: BorderRadius.circular(widget.borderRadius ?? 15),
-              ),
-              focusedBorder: OutlineInputBorder(
-                borderSide: BorderSide.none,
-                borderRadius: BorderRadius.circular(widget.borderRadius ?? 15),
+          child: Theme(
+            data: Theme.of(context).copyWith(
+              dropdownMenuTheme: const DropdownMenuThemeData(
+                // menuItemHeight: 36,        // <-- smaller height per item
               ),
             ),
-            hint: Align(
-              alignment: Alignment.centerLeft,
-              child: Text(
-                widget.label ?? "",
-                style: TextStyle(
-                  color: widget.textColor ?? grey9B9B,
-                  fontSize: widget.fontSize ?? font14,
-                  fontWeight: widget.fontWeight ?? FontWeight.w400,
+            child: DropdownButtonFormField<String>(
+              decoration: InputDecoration(
+                prefixIcon: widget.showPrefixIcon
+                    ? Image.asset('assets/icons/coupan.png', scale: 4)
+                    : null,
+                hintStyle: TextStyle(
+                  color: grey9B9B,
+                  fontSize: font14,
+                  fontWeight: FontWeight.w400,
+                ),
+                filled: true,
+                fillColor: Colors.white,
+                contentPadding: const EdgeInsets.symmetric(
+                  vertical: 5,
+                  horizontal: 15,
+                ),
+                enabledBorder: OutlineInputBorder(
+                  borderSide: const BorderSide(color: Colors.transparent),
+                  borderRadius: BorderRadius.circular(widget.borderRadius ?? 15),
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderSide: BorderSide.none,
+                  borderRadius: BorderRadius.circular(widget.borderRadius ?? 15),
                 ),
               ),
-            ),
-            value: selectedBuilding,
-            isExpanded: true,
-            icon: const Icon(
-              Icons.keyboard_arrow_down_outlined,
-              color: Colors.black,
-            ),
-            iconSize: 24,
-            style: widget.itemStyle ??
-                GoogleFonts.poppins(
-                  textStyle: TextStyle(color: black0000, fontSize: font12),
+              hint: Align(
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  widget.label ?? "",
+                  style: TextStyle(
+                    color: widget.textColor ?? grey9B9B,
+                    fontSize: widget.fontSize ?? font14,
+                    fontWeight: widget.fontWeight ?? FontWeight.w400,
+                  ),
                 ),
-            onChanged: (String? newValue) {
-              setState(() {
-                selectedBuilding = newValue; // Update selectedBuilding
-              });
-              if (widget.onChanged != null) {
-                widget.onChanged!(newValue); // Call onChanged callback
-              }
-            },
-            items: widget.items.map<DropdownMenuItem<String>>((String value) {
-              return DropdownMenuItem<String>(
-                value: value,
-                child: Text(value),
-              );
-            }).toList(),
-            dropdownColor: whiteFFFF,
-          ),
+              ),
+              value: selectedBuilding,
+              isExpanded: true,
+              icon: const Icon(
+                Icons.keyboard_arrow_down_outlined,
+                color: Colors.black,
+              ),
+              iconSize: 24,
+              style: widget.itemStyle ??
+                  GoogleFonts.poppins(
+                    textStyle: TextStyle(color: black0000, fontSize: font12),
+                  ),
+              onChanged: (String? newValue) {
+                setState(() => selectedBuilding = newValue);
+                widget.onChanged?.call(newValue);
+              },
+              items: widget.items.map<DropdownMenuItem<String>>((String value) {
+                return DropdownMenuItem<String>(
+                  value: value,
+                  child: Text(value),
+                );
+              }).toList(),
+              dropdownColor: whiteFFFF,
+            ),
+          )
         ),
       ],
     );
+  }
+}
+
+/// Re-usable searchable dropdown (no external package)
+class SearchableDropdown extends StatefulWidget {
+  const SearchableDropdown({
+    Key? key,
+    required this.items,
+    this.value,
+    this.label,
+    this.onChanged,
+    this.borderRadius,
+    this.showPrefixIcon = false,
+    this.textColor,
+    this.fontSize,
+    this.fontWeight,
+    this.itemStyle,
+  }) : super(key: key);
+
+  final List<String> items;
+  final String? value;
+  final String? label;
+  final ValueChanged<String?>? onChanged;
+  final double? borderRadius;
+  final bool showPrefixIcon;
+  final Color? textColor;
+  final double? fontSize;
+  final FontWeight? fontWeight;
+  final TextStyle? itemStyle;
+
+  @override
+  State<SearchableDropdown> createState() => _SearchableDropdownState();
+}
+
+class _SearchableDropdownState extends State<SearchableDropdown> {
+  final _controller = TextEditingController();
+  final _focus = FocusNode();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    _focus.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final grey9B9B = const Color(0xFF9B9B9B);
+    final whiteFFFF = Colors.white;
+    final black0000 = Colors.black;
+    final font12 = 12.0;
+    final font14 = 14.0;
+
+    // filter list while typing
+    List<String> filtered = widget.items
+        .where((e) =>
+        e.toLowerCase().contains(_controller.text.toLowerCase()))
+        .toList();
+
+    return GestureDetector(
+      onTap: () {
+        _focus.unfocus();
+        _showMenu(context, filtered);
+      },
+      child: InputDecorator(
+        decoration: InputDecoration(
+          prefixIcon: widget.showPrefixIcon
+              ? Image.asset('assets/icons/coupan.png', scale: 4)
+              : null,
+          hintText: widget.label,
+          hintStyle: TextStyle(
+            color: widget.textColor ?? grey9B9B,
+            fontSize: widget.fontSize ?? font14,
+            fontWeight: widget.fontWeight ?? FontWeight.w400,
+          ),
+          filled: true,
+          fillColor: whiteFFFF,
+          contentPadding:
+          const EdgeInsets.symmetric(vertical: 5, horizontal: 15),
+          enabledBorder: OutlineInputBorder(
+            borderSide: const BorderSide(color: Colors.transparent),
+            borderRadius: BorderRadius.circular(widget.borderRadius ?? 15),
+          ),
+          focusedBorder: OutlineInputBorder(
+            borderSide: BorderSide.none,
+            borderRadius: BorderRadius.circular(widget.borderRadius ?? 15),
+          ),
+        ),
+        child: Row(
+          children: [
+            Expanded(
+              child: Text(
+                widget.value ?? widget.label ?? '',
+                style: GoogleFonts.poppins(
+                  textStyle: TextStyle(
+                    color: black0000,
+                    fontSize: font12,
+                  ),
+                ),
+              ),
+            ),
+            const Icon(Icons.keyboard_arrow_down_outlined, color: Colors.black),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _showMenu(BuildContext context, List<String> filtered) {
+    final RenderBox box = context.findRenderObject() as RenderBox;
+    final position = box.localToGlobal(Offset.zero);
+
+    final left = position.dx;
+    final top = position.dy + box.size.height + 4;
+    final width = box.size.width;
+    const itemHeight = 36.0; // reduced height
+
+    final maxVisible = (MediaQuery.of(context).size.height - top - 100) ~/
+        itemHeight; // leave some margin
+    final menuHeight =
+        (filtered.length.clamp(1, maxVisible) * itemHeight) + 60; // + search
+
+    // reset search when re-open
+    _controller.text = '';
+    filtered = widget.items; // initial full list
+
+    showMenu<String>(
+      context: context,
+      position: RelativeRect.fromLTRB(left, top, left + width, 0),
+      constraints: BoxConstraints(
+        minWidth: width,
+        maxWidth: width,
+        maxHeight: menuHeight,
+      ),
+      color: Colors.white,
+      shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(widget.borderRadius ?? 15)),
+      items: [
+        PopupMenuItem<String>(
+          padding: EdgeInsets.zero,
+          child: StatefulBuilder(
+            builder: (context, setStateSB) {
+              // rebuild only the menu when typing
+              final filteredSB = widget.items
+                  .where((e) => e
+                  .toLowerCase()
+                  .contains(_controller.text.toLowerCase()))
+                  .toList();
+
+              return SizedBox(
+                width: width,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
+                      child: TextField(
+                        controller: _controller,
+                        focusNode: _focus,
+                        decoration: InputDecoration(
+                          hintText: 'Search...',
+                          isDense: true,
+                          contentPadding:
+                          const EdgeInsets.symmetric(horizontal: 8),
+                          border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(8)),
+                        ),
+                        onChanged: (_) => setStateSB(() {}),
+                      ),
+                    ),
+                    const Divider(height: 8),
+                    Expanded(
+                      child: Scrollbar(
+                        child: ListView.builder(
+                          padding: EdgeInsets.zero,
+                          itemCount: filteredSB.length,
+                          itemExtent: itemHeight,
+                          itemBuilder: (_, index) {
+                            final value = filteredSB[index];
+                            return InkWell(
+                              onTap: () {
+                                Navigator.pop(context, value);
+                              },
+                              child: Align(
+                                alignment: Alignment.centerLeft,
+                                child: Padding(
+                                  padding:
+                                  const EdgeInsets.symmetric(horizontal: 12),
+                                  child: Text(
+                                    value,
+                                    style: widget.itemStyle ??
+                                        GoogleFonts.poppins(
+                                          textStyle: TextStyle(
+                                              color: Colors.black,
+                                              fontSize: 12),
+                                        ),
+                                  ),
+                                ),
+                              ),
+                            );
+                          },
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            },
+          ),
+        ),
+      ],
+    ).then((selected) {
+      if (selected != null) {
+        setState(() {});
+        widget.onChanged?.call(selected);
+      }
+    });
   }
 }

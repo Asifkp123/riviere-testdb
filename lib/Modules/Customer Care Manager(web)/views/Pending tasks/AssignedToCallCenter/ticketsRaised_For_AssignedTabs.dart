@@ -528,9 +528,9 @@ class _TicketsraisedForAssignedtabsState extends State<TicketsraisedForAssignedt
                   //       );
                   //     }
                   // ),
-                  const SizedBox(height: 20,),
-                  sizedBoxHT16,
-                  sizedBoxHT16,
+                  const SizedBox(height: 8,),
+                  // sizedBoxHT16,
+                  // sizedBoxHT16,
                   Consumer<PendingTasksProvider>(
                       builder: (context1,val,child) {
                         int verifiedCustomerCount = val.pendingTaskList.where((activity) => activity.customerStatus.trim().toLowerCase() == "resolved").length;
@@ -538,7 +538,7 @@ class _TicketsraisedForAssignedtabsState extends State<TicketsraisedForAssignedt
                         return Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             Container(
-                              height: height/12.5,
+                              height: height/16.5,
                               width: width/3.8,
                               decoration: BoxDecoration(
                                   color: blueF3FF,
@@ -559,7 +559,7 @@ class _TicketsraisedForAssignedtabsState extends State<TicketsraisedForAssignedt
                             ),
                             sizedBoxWT5,
                             Container(
-                              height: height/12.5,
+                              height: height/16.5,
                               width: width/3.8,
                               decoration: BoxDecoration(
                                   color: blueF3FF,
@@ -580,7 +580,7 @@ class _TicketsraisedForAssignedtabsState extends State<TicketsraisedForAssignedt
                             ),
                             sizedBoxWT5,
                             Container(
-                              height: height/12.5,
+                              height: height/16.5,
                               width: width/3.8,
                               decoration: BoxDecoration(
                                   color: blueF3FF,
@@ -606,7 +606,7 @@ class _TicketsraisedForAssignedtabsState extends State<TicketsraisedForAssignedt
                                 val.exportActivityReportToExcel("TICKET",);
                               },
                               child: Container(
-                                height: height/12.5,
+                                height: height/16.5,
                                 width: width/7.5,
                                 decoration: BoxDecoration(
                                   color: blue3F9D,
@@ -644,7 +644,7 @@ class _TicketsraisedForAssignedtabsState extends State<TicketsraisedForAssignedt
                         );
                       }
                   ),
-                  sizedBoxHT20,
+                  sizedBoxHT8,
                   Flexible(
                   fit: FlexFit.tight,
                     child: Container(

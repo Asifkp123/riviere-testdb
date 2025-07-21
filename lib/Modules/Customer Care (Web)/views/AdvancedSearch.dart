@@ -6,11 +6,13 @@ import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/Modules/Sales%20Executive/controller/salesExecutiveProvider.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/Container/ContainerWithBackButton.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/Container/Results_advancedsearch_Transparent.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/Container/resultContainer.dart';
 import 'package:provider/provider.dart';
+import '../../Admin(web)/controllers/admin_controllers.dart';
 import '../../Admin(web)/widgets/custom_dropdown_for_add_customer.dart';
 import '../../Salesman/controllers/customerDetailScreenController.dart';
 import '../Controllers/CustomerCareWebMainProvider.dart';
@@ -34,6 +36,17 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
   final formFocusNode = FocusNode();
   List<Customer> searchResults = [];
   int displayedResultsCount = 10; // Track number of displayed results
+
+
+
+  // @override
+  // void initState() {
+  //   super.initState();
+  //   final provider = Provider.of<CustomerCareWebMainProvider>(context, listen: false);
+  //
+  //   provider.getRegionsForAddNewCustomer();
+  //     // Handle message input changes if needed
+  //   }
 
   @override
   void dispose() {
@@ -758,7 +771,8 @@ print(whatsappNumberQuery+"aslsllslslsslslls");
                                 //   children: [
                                 //     Expanded(
                                 //       child:
-                                      _buildFormField(
+
+                                    /*  _buildFormField(
                                         controller: _customerFormData.emiratesController,
                                         label: "Region",
                                         hint: "Select Region",
@@ -766,7 +780,8 @@ print(whatsappNumberQuery+"aslsllslslsslslls");
                                         nextFocus: _customerFormData.routeFocus,
                                         isRequired: true,
                                         width: formWidth,
-                                      ),
+                                      ),*/
+                                buildRegionDropdown(context,_customerFormData),
                                     // ),
                                 //     const SizedBox(width: 10),
                                 //     Expanded(
@@ -1040,14 +1055,15 @@ print(whatsappNumberQuery+"aslsllslslsslslls");
                   ),
                 ),
                 sizedBoxHT25,
-                Consumer3<CustomerCareWebMainProvider, ActivityLogsProvider, CustomerDetailsProvider>(
-                  builder: (context1, carePro, activityLogPro, customerPro, value) {
+                Consumer4<CustomerCareWebMainProvider, ActivityLogsProvider, CustomerDetailsProvider,SalesExecutiveProvider>(
+                  builder: (context1, carePro, activityLogPro, customerPro,salesExePro, value) {
 
                     return SizedBox(
                       child: carePro.searchResults.isNotEmpty
                           ? Column(
                         children: [
-                          GridView.builder(
+
+            GridView.builder(
                             shrinkWrap: true,
                             physics: const NeverScrollableScrollPhysics(),
                             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
@@ -1067,36 +1083,55 @@ print(whatsappNumberQuery+"aslsllslslsslslls");
                                 onTap: () async {
                                   carePro.tempCustomerMessageController.clear();
                                   carePro.messageController.clear();
+
                                   carePro.notifyListeners();
 
-                                  carePro.customers  = (await carePro.fetchCustomerDetailsNewStructure(customer.customerPhone!,context1))!;
 
+                                  var customers = await carePro.fetchCustomerDetailsNewStructure(
+                                    customer.customerPhone!,
+                                    context,
+                                  );
 
-                                  if (carePro.customers  != null) {
+                                  if (customers != null) {
+                                    String? region = customers.first['REGION']?.toString() ?? '-';
+                                    String? cusID = customers.first['CUSTOMER_ID']?.toString() ?? '-';
+                                    String? routID = customers.first['ROUTE_ID']?.toString() ?? '-';
+                                    String? routNumber = customers.first['ROUTE_NUMBER']?.toString() ?? '-';
+                                    // String? cusID = customers.first['CUSTOMER_ID']?.toString() ?? '-';
+                                    showLoadingDialog(context);
 
+                                    await  carePro.setCustomerID(
+                                      cusID,
+                                      context,
+                                      (region.isNotEmpty ? region ?? '-' : '-'),
+                                      (routID.isNotEmpty ? routID ?? '-' : '-'),
+                                      (routNumber.isNotEmpty ?routNumber ?? '-' : '-'),
+                                    );
 
-                                    String? region =carePro. customers.first['REGION']?.toString() ?? '-';
-                                    String? cusID = carePro.customers.first['CUSTOMER_ID']?.toString() ?? '-';
-                                    String? routID = carePro.customers.first['ROUTE_ID']?.toString() ?? '-';
-                                    String? routNumber = carePro.customers.first['ROUTE_NUMBER']?.toString() ?? '-';
+                                    print("Customer ID set: ${activityLogPro.selectedCustomerID}");
+                                    carePro.fetchConsumptionHistory(activityLogPro.selectedCustomerID);
+                                    carePro.getGreetingMessage();
                                     carePro.getAllProducts(region);
-
-                                    carePro.setCustomerID(cusID, context, region,
-                                      routID,routNumber,);
-
                                     activityLogPro.applyInitalActivityLogs("");
-
                                     activityLogPro.fetchLastThreeActivityLogs(activityLogPro.selectedCustomerID);
-
                                     activityLogPro.getUserName();
+                                    salesExePro.fetchPetBottlesAndAccessories(carePro.regionList[0].regionName);
 
-                                    carePro.assignFixedAccessories( context,activityLogPro.selectedCustomerRegion);
+                                    await customerPro.loadInHandProductData(activityLogPro.selectedCustomerID);
+                                    print("Navigating to ExistingCustomer_Details");
+                                    print(activityLogPro.selectedCustomerRegion);
+                                    finish(context);
 
                                     callNext(
                                       ExistingCustomer_Details(
-                                        customer: activityLogPro.selectedCustomerID,
-                                        region: activityLogPro.selectedCustomerRegion,
-                                        customers:carePro.customers,), context,);}
+                                        customer: customer.id,
+                                        region: customer.region!,
+                                        customers: customers,
+                                      ),
+                                      context,
+                                    );
+                                  }
+
                                 },
                                 child: resultContainerWidget(customer: customer),
                               );
@@ -1487,3 +1522,178 @@ Widget buildDeliveryDayDropdown(BuildContext context,TextEditingController servi
     ),
   );
 }
+
+
+void showLoadingDialog(BuildContext context) {
+  showDialog(
+    context: context,
+    barrierDismissible: false, // Prevents closing dialog by tapping outside
+    builder: (BuildContext context) {
+      return const AlertDialog(
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            CircularProgressIndicator(),
+            SizedBox(height: 16),
+            Text("Loading..."),
+          ],
+        ),
+      );
+    },
+  );
+}
+
+
+
+
+Widget buildRegionDropdown(BuildContext context, CustomerFormData _customerFormData) {
+  return Padding(
+    padding: const EdgeInsets.only(bottom: 12),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(left: 4, bottom: 4),
+          child: Text(
+            'Select Region',
+            style: GoogleFonts.poppins(
+              fontSize: 12,
+              fontWeight: FontWeight.w500,
+              color: const Color(0xFF545454),
+            ),
+          ),
+        ),
+        Row(
+          children: [
+            Expanded(
+              flex: 5,
+              child: Container(
+                decoration: BoxDecoration(
+                  color: const Color(0xFFFF4F4F4),
+                  borderRadius: BorderRadius.circular(12),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.04),
+                      blurRadius: 4,
+                      offset: const Offset(0, 2),
+                    ),
+                  ],
+                ),
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: Consumer2<CustomerCareWebMainProvider, SalesExecutiveProvider>(
+                  builder: (context, rValue, salesProvider, child) {
+                    // Ensure selected region is valid; if not, reset to null
+                    if (rValue.regionName != null &&
+                        !rValue.regionList.any((region) => region.regionName == rValue.regionName)) {
+                      rValue.toggleRegion('', ''); // Reset to empty strings
+                    }
+
+                    return DropdownButtonHideUnderline(
+                      child: DropdownButton<String>(
+                        value: rValue.regionName.isEmpty ? null : rValue.regionName,
+                        isExpanded: true,
+                        hint: Text(
+                          'Select Region',
+                          style: GoogleFonts.poppins(
+                            fontSize: 13,
+                            color: Colors.grey[400],
+                          ),
+                        ),
+                        icon: const Icon(Icons.keyboard_arrow_down),
+                        style: GoogleFonts.poppins(
+                          fontSize: 14,
+                          color: const Color(0xFF545454),
+                        ),
+                        items: rValue.regionList.map((region) {
+                          return DropdownMenuItem<String>(
+                            value: region.regionName,
+                            child: Row(
+                              children: [
+                                Icon(
+                                  Icons.location_on_outlined,
+                                  color: const Color(0xFF545454),
+                                  size: 15,
+                                ),
+                                const SizedBox(width: 4),
+                                Text(
+                                  region.regionName,
+                                  style: GoogleFonts.poppins(
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w400,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          );
+                        }).toList(),
+                        onChanged: (String? newValue) async {
+                          if (newValue != null) {
+                            final region = rValue.regionList.firstWhere(
+                                  (r) => r.regionName == newValue,
+                            );
+                            final adminProvider = Provider.of<AdminProvider>(context, listen: false);
+                            rValue.toggleRegion(region.regionName, region.regionId);
+
+                            // Update the controller
+                            _customerFormData.emiratesController.text = newValue;
+
+                            // Show loading dialog
+                            // showLoadingDialog(context);
+
+                            // Perform async operations
+                          //   List<String> regionRoutes = await rValue.getRoutesByRegionCC(context, region.regionName);
+                          //   print("Selected Region: ${region.regionName}, Available Routes: $regionRoutes");
+                          //   rValue.fetchCoupons();
+                          //   rValue.updateProductPricesForRegion(region.regionName, adminProvider);
+                          //   rValue.addDefaultFiveGallonBottle(region.regionName, adminProvider);
+                          //   salesProvider.fetchPetBottlesAndAccessories(region.regionName);
+                          //   rValue.getRoutesByRegionCCForRoute(context, region.regionName);
+                          //
+                          //   // Close loading dialog
+                          //   Navigator.of(context).pop();
+                          }
+                        },
+                      ),
+                    );
+                  },
+                ),
+              ),
+            ),
+            Expanded(
+              flex: 1,
+              child: Container(
+                height: 48,
+                width: 48,
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  shape: BoxShape.circle,
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.15),
+                      offset: const Offset(0, 3),
+                      blurRadius: 6,
+                    ),
+                  ],
+                ),
+                child: IconButton(
+                  icon: const Icon(
+                    Icons.close,
+                    color: Colors.black,
+                    size: 20,
+                  ),
+                  onPressed: () {
+                    final provider = Provider.of<CustomerCareWebMainProvider>(context, listen: false);
+                    provider.toggleRegion('', ''); // Reset to empty strings
+                    _customerFormData.emiratesController.clear(); // Clear the controller
+                  },
+                ),
+              ),
+            ),
+          ],
+        ),
+      ],
+    ),
+  );
+}
+
+// Loading dialog function

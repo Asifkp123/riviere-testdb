@@ -312,25 +312,28 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
                           ),
                           sizedBoxHT20,
                           Text_Widget(
-                            text: "Email",
+                            text: "Location",
                             fontSize: font13,
                             fontweight: wt400,
                             color: grey9B9B,
                           ),
                           Row(
                             children: [
-                              Text_Widget(
-                                text: value.getCustomerValue("EMAIL_ID", "-"),
-                                fontSize: font12,
-                                fontweight: wt400,
-                                color: blue8ED0,
+                              SizedBox(
+                                width: width/10,
+                                child: Text_Widget(
+                                  text: value.getCustomerValue("BUILDING_LOCATION", "-"),
+                                  fontSize: font12,
+                                  fontweight: wt400,
+                                  color: blue8ED0,
+                                ),
                               ),
                               sizedBoxWT5,
-                              if(value.getCustomerValue("EMAIL_ID", "-") != "-")
-                              buildCopyIcon(
-                                textToCopy: value.getCustomerValue("EMAIL_ID", "-"),
-                                context: context, // required to show SnackBar
-                              ),
+                              if(value.getCustomerValue("BUILDING_LOCATION", "-") != "-")
+                                buildCopyIcon(
+                                  textToCopy: value.getCustomerValue("BUILDING_LOCATION", "-"),
+                                  context: context, // required to show SnackBar
+                                ),
                             ],
                           ),
                           sizedBoxHT20,
@@ -733,7 +736,7 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
                           ),
                           sizedBoxHT20,
                           Text_Widget(
-                            text: "Location",
+                            text: "Email",
                             fontSize: font13,
                             fontweight: wt400,
                             color: grey9B9B,
@@ -741,15 +744,15 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
                           Row(
                             children: [
                               Text_Widget(
-                                text: value.getCustomerValue("BUILDING_LOCATION", "-"),
+                                text: value.getCustomerValue("EMAIL_ID", "-"),
                                 fontSize: font12,
                                 fontweight: wt400,
                                 color: blue8ED0,
                               ),
                               sizedBoxWT5,
-                              if(value.getCustomerValue("BUILDING_LOCATION", "-") != "-")
+                              if(value.getCustomerValue("EMAIL_ID", "-") != "-")
                                 buildCopyIcon(
-                                  textToCopy: value.getCustomerValue("BUILDING_LOCATION", "-"),
+                                  textToCopy: value.getCustomerValue("EMAIL_ID", "-"),
                                   context: context, // required to show SnackBar
                                 ),
                             ],
@@ -1163,11 +1166,14 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
                           ),
                           Row(
                             children: [
-                              Text_Widget(
-                                text: value.getCustomerValue("BUILDING_LOCATION", "-"),
-                                fontSize: font12,
-                                fontweight: wt400,
-                                color: blue8ED0,
+                              SizedBox(
+                                width: width/15,
+                                child: Text_Widget(
+                                  text: value.getCustomerValue("BUILDING_LOCATION", "-"),
+                                  fontSize: font12,
+                                  fontweight: wt400,
+                                  color: blue8ED0,
+                                ),
                               ),
                               sizedBoxWT5,
                               if(value.getCustomerValue("BUILDING_LOCATION", "-") != "-")
