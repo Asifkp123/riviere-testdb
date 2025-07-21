@@ -1403,6 +1403,9 @@ print("dfbuybrgrebyue : $filterDate");
             map["LATITUDE"] ?? 0,
             map["LONGITUDE"] ?? 0, map["ADDED_ADMIN_TYPE"] ??"",map["REGION"]??"",
             map["LAND_MARK"]??"", map["ADDED_BY_NAME"]??"",map["REMARKS"]??"",map["SECTION"]??"",
+            map["CREDIT_LIMIT"]??"",
+            map["PAYMENT_MODE"]??"",
+            map["PAYMENT_TERM"]??"",
           ),
         );
 
@@ -3610,7 +3613,7 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
   }
 
 
-  Future<void> fetchSalesManagerRoutes(String regionId) async {
+  Future<void> fetchSalesManagerRoutes(String regionId,) async {
     print("regionIDsssssss: $regionId");  // Log the regionId to ensure it's correct
 
     try {
@@ -3659,6 +3662,19 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
       debugPrint("❌ Error fetching sales manager routes: $e");
     }
   }
+
+// inside SalesManagerMainProvider
+//   Future<void> reloadFOCData() async {
+//
+//     final start = salesReportFromDateTime ?? DateTime.now().midnight;
+//     final end = salesReportToDateTime ?? DateTime.now().endOfDay;
+//
+//     if (selectedRoute == 'All') {
+//       await fetchFOCStatusWiseData(addedRegion, 'PENDING', start, end);
+//     } else {
+//       await fetchFOCStatusRouteWiseData(addedRegion, 'PENDING', start, end, selectedRoute);
+//     }
+//   }
 
   void incrementMissing(ProductsForSalesManagerModel product) {
     product.quantity++;
@@ -5678,6 +5694,7 @@ List<StaffDetailsClass> filteredExecutivesForRoute = [];
 
   bool isEnquiryLoading=false;
   Future<void> fetchEnquiries(String regionId,DateTime startDate, DateTime endDate,) async {
+    
     isEnquiryLoading = true;
     notifyListeners();
     filteredEnquirySM.clear();
@@ -5737,6 +5754,9 @@ List<StaffDetailsClass> filteredExecutivesForRoute = [];
           map["LATITUDE"]??0,
           map["LONGITUDE"]??0, map["ADDED_ADMIN_TYPE"] ??"",map["REGION"]??"",
           map["LAND_MARK"]??"", map["ADDED_BY_NAME"]??"",map["REMARKS"]??"",map["SECTION"]??"",
+          map["CREDIT_LIMIT"]??"",
+          map["PAYMENT_MODE"]??"",
+          map["PAYMENT_TERM"]??"",
         ));
       }
 
@@ -6029,7 +6049,9 @@ List<StaffDetailsClass> filteredExecutivesForRoute = [];
               "",
               map["LATITUDE"] ?? "",
               map["LONGITUDE"] ?? "", map["ADDED_ADMIN_TYPE"] ??"",map["REGION"]??"",
-              map["LAND_MARK"]??"", map["ADDED_BY_NAME"]??"",map["REMARKS"]??"",map["SECTION"]??"",
+              map["LAND_MARK"]??"", map["ADDED_BY_NAME"]??"",map["REMARKS"]??"",map["SECTION"]??"",map["CREDIT_LIMIT"]??"",
+              map["PAYMENT_MODE"]??"",
+              map["PAYMENT_TERM"]??"",
             ));
           }
         }
@@ -7938,6 +7960,65 @@ List<StaffDetailsClass> filteredExecutivesForRoute = [];
     } catch (e) {
       print('Error fetching daily closing status: $e');
       dailyClosingStatus = "Error";
+      notifyListeners();
+    }
+  }
+
+  String accountClosingStatus = "No Status";
+  fetchAccountClosingStatusExecutive(String executiveId) async {
+    dailyClosingStatus = "No Status";
+    DateTime now = DateTime.now();
+    DateTime firstDate = DateTime(now.year, now.month, now.day);
+    DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+
+    try {
+      final query = await db.collection("CASHIER_SETTLEMENT")
+          .where("STAFF_ID", isEqualTo: executiveId)
+          .where("ADDED_DATE", isGreaterThanOrEqualTo: firstDate)
+          .where("ADDED_DATE", isLessThanOrEqualTo: endDate)
+          .get();
+
+      if (query.docs.isNotEmpty) {
+        Map<String, dynamic> map = query.docs.first.data();
+        accountClosingStatus = map["STATUS"] ?? "No Status";
+        print("account closing status found: $accountClosingStatus");
+      } else {
+        accountClosingStatus ="No Status";
+        print("account closing data found for executiveId: $executiveId");
+      }
+      notifyListeners();
+    } catch (e) {
+      print('Error fetching daily closing status: $e');
+      accountClosingStatus = "Error";
+      notifyListeners();
+    }
+  }
+  fetchAccountClosingStatusSalesMen(String executiveId) async {
+    print("Fetching account closing status for Sales men: $executiveId");
+    dailyClosingStatus = "No Status";
+    DateTime now = DateTime.now();
+    DateTime firstDate = DateTime(now.year, now.month, now.day);
+    DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+
+    try {
+      final query = await db.collection("CASHIER_SETTLEMENT")
+          .where("STAFF_ID", isEqualTo: executiveId)
+          .where("ADDED_DATE", isGreaterThanOrEqualTo: firstDate)
+          .where("ADDED_DATE", isLessThanOrEqualTo: endDate)
+          .get();
+
+      if (query.docs.isNotEmpty) {
+        Map<String, dynamic> map = query.docs.first.data();
+        accountClosingStatus = map["STATUS"] ?? "No Status";
+        print("account closing status found: $accountClosingStatus");
+      } else {
+        accountClosingStatus ="No Status";
+        print("account closing data found for executiveId: $executiveId");
+      }
+      notifyListeners();
+    } catch (e) {
+      print('Error fetching daily closing status: $e');
+      accountClosingStatus = "Error";
       notifyListeners();
     }
   }

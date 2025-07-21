@@ -1,6 +1,7 @@
 
 
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Admin(web)/views/subscriptionPrizeScreen/allContentForDSRClearance.dart';
@@ -131,38 +132,319 @@ class Dsrclearanceforadmin extends StatelessWidget {
                   children: [
                     Row(
                       children: [
-                        Align(
-                          alignment: Alignment.centerLeft,
-                          child: FilterButtonsForAdmin(
-                            unSelectedTextColor: grey5454,
-                            borderColor: grey9B9B,
-                            unSelectedColor: whiteFFFF,
-                            items: cityItems,
-                            onItemSelected: (item) {
-                              adminController.setSelectedCity(item.name);
-                            },
-                            isStatusFilter: false,
+                        Container(
+                          // padding: const EdgeInsets.all(16),
+                          // decoration: const BoxDecoration(
+                          //   color: whiteFFFF,
+                          //   boxShadow: [
+                          //     BoxShadow(
+                          //       color: Color(0x1A000000),
+                          //       offset: Offset(1, 4),
+                          //       blurRadius: 15,
+                          //       spreadRadius: 0,
+                          //     ),
+                          //   ],
+                          // ),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.start,
+                            children: [
+                              Align(
+                                alignment: Alignment.centerLeft,
+                                child: Container(
+                                  // color: Colors.red,
+                                  height: 80,
+                                  padding: const EdgeInsets.all(16),
+                                  child: Consumer<AdminProvider>(
+                                    builder: (context, value, child) {
+                                      final selectedRegion = value.selectedRegions;
+                                      var width = MediaQuery.of(context).size.width;
+
+                                      return Row(
+                                        children: [
+                                          /// ✅ Manually added "All" button
+                                          Padding(
+                                            padding: EdgeInsets.only(right: width / 80),
+                                            child: InkWell(
+                                              onTap: () async {
+
+                                                await value.fetchDsrStatusCounts(regionId: "All");
+                                                final selectedStatus = value.getSelectedStatus(); // you need this method or property
+                                                await value.fetchDsrClearanceRequestsAdmin(
+                                                  selectedStatus,
+                                                  selectedRegion: "All",
+                                                );
+                                                value.setSelectedRegionForDSR("All"); // ✅ Update selected region
+
+                                                value.setSelectedLocRegions("All", context);
+                                                print("hsdcjshdk");
+
+                                              },
+                                              child: Container(
+                                                height: 41,
+                                                padding: EdgeInsets.symmetric(horizontal: width / 80),
+                                                decoration: BoxDecoration(
+                                                  borderRadius: BorderRadius.circular(30),
+                                                  boxShadow: const [
+                                                    BoxShadow(
+                                                      color: Color(0x1A000000),
+                                                      offset: Offset(0, 4),
+                                                      blurRadius: 10,
+                                                      spreadRadius: -2,
+                                                    ),
+                                                    BoxShadow(
+                                                      color: Color(0x33000000),
+                                                      offset: Offset(0, 4),
+                                                      blurRadius: 10,
+                                                      spreadRadius: -2,
+                                                    ),
+                                                  ],
+                                                  border: Border.all(
+                                                    color: value.selectedRegionForDSR == "All" ? blue3F9D : grey9B9B,
+                                                    // color: selectedRegion == "All" ? blue3F9D : grey9B9B,
+                                                    width: 1,
+                                                  ),
+                                                  color: value.selectedRegionForDSR == "All" ? blue3F9D : whiteFFFF,
+                                                ),
+                                                child: Center(
+                                                  child: Row(
+                                                    mainAxisAlignment: MainAxisAlignment.start,
+                                                    children: [
+                                                      Text(
+                                                        "All",
+                                                        style: GoogleFonts.poppins(
+                                                          textStyle: TextStyle(
+                                                            fontSize: 15,
+                                                            color: value.selectedRegionForDSR == "All" ? whiteFFFF : grey5454,
+                                                            fontWeight: wt400,
+                                                          ),
+                                                        ),
+                                                      ),
+                                                      const SizedBox(width: 8),
+                                                      Visibility(visible: value.selectedRegionForDSR == "All",
+                                                        child: Container(
+                                                          width: width / 41.23,
+                                                          height: 22,
+                                                          padding: const EdgeInsets.symmetric(horizontal: 2),
+                                                          decoration: BoxDecoration(
+                                                            borderRadius: BorderRadius.circular(18),
+                                                            color: const Color(0x26FFFFFF),
+                                                          ),
+                                                          child: Center(
+                                                            child: Text(
+                                                              '${value.fetchDsrStatusCounts(regionId: "All") ?? 0}',
+                                                              // '${value.routeDocCount}',
+
+                                                              style: GoogleFonts.poppins(
+                                                                textStyle: TextStyle(
+                                                                  color: whiteFFFF,
+                                                                  fontSize: 15,
+                                                                  fontWeight: wt400,
+                                                                ),
+                                                              ),
+                                                            ),
+                                                          ),
+                                                        ),
+                                                      )
+                                                    ],
+                                                  ),
+                                                ),
+                                              ),
+                                            ),
+                                          ),
+
+                                          /// ✅ List of dynamic region buttons
+                                          ListView.builder(
+                                            shrinkWrap: true,
+                                            scrollDirection: Axis.horizontal,
+                                            itemCount: value.allRegionsList.length,
+                                            itemBuilder: (context, index) {
+                                              String currentStatus = index == 0 ? 'PENDING' : 'DSR_CLEARED';
+                                              final item = value.allRegionsList[index];
+                                              final bool isSelected = value.selectedRegionForDSR == item.regionID;
+
+
+                                              return Padding(
+                                                padding: EdgeInsets.only(right: width / 80),
+                                                child: InkWell(
+                                                  onTap: () async {
+
+
+                                                    // 🟢 Fetch count of each DSR status for that region
+                                                    await value.fetchDsrStatusCounts(regionId: item.regionID);
+
+                                                    // 🟢 Fetch list for currently selected status
+                                                    final selectedStatus = value.getSelectedStatus(); // you need this method or property
+                                                    await value.fetchDsrClearanceRequestsAdmin(
+                                                      selectedStatus,
+                                                      selectedRegion: item.regionID,
+                                                    );
+                                                    value.setSelectedRegionForDSR(item.regionID); // ✅ Update selected region
+                                                    // await value.fetchDsrClearanceRequestsAdmin(
+                                                    //   currentStatus, // ✅ PENDING or DSR_CLEARED
+                                                    //   selectedRegion: item.regionID,
+                                                    // );
+                                                  },
+                                                  child: Container(
+                                                    height: 41,
+                                                    padding: EdgeInsets.symmetric(horizontal: width / 80),
+                                                    decoration: BoxDecoration(
+                                                      borderRadius: BorderRadius.circular(30),
+                                                      boxShadow: const [
+                                                        BoxShadow(
+                                                          color: Color(0x1A000000),
+                                                          offset: Offset(0, 4),
+                                                          blurRadius: 10,
+                                                          spreadRadius: -2,
+                                                        ),
+                                                        BoxShadow(
+                                                          color: Color(0x33000000),
+                                                          offset: Offset(0, 4),
+                                                          blurRadius: 10,
+                                                          spreadRadius: -2,
+                                                        ),
+                                                      ],
+                                                      border: Border.all(
+                                                        color: isSelected ? blue3F9D : grey9B9B,
+                                                        width: 1,
+                                                      ),
+                                                      color: isSelected ? blue3F9D : whiteFFFF,
+                                                    ),
+                                                    child: Center(
+                                                      child: Row(
+                                                        children: [
+                                                          Text(
+                                                            item.regionName,
+                                                            style: GoogleFonts.poppins(
+                                                              textStyle: TextStyle(
+                                                                fontSize: 15,
+                                                                color: isSelected ? whiteFFFF : grey5454,
+                                                                fontWeight: wt400,
+                                                              ),
+                                                            ),
+                                                          ),
+                                                          const SizedBox(width: 8),
+                                                          if (isSelected)
+                                                            Container(
+                                                              width: width / 41.23,
+                                                              height: 22,
+                                                              padding: const EdgeInsets.symmetric(horizontal: 2),
+                                                              decoration: BoxDecoration(
+                                                                borderRadius: BorderRadius.circular(18),
+                                                                color: const Color(0x26FFFFFF),
+                                                              ),
+                                                              child: Center(
+                                                                child: Text(
+                                                                  '${value.fetchDsrStatusCounts(regionId:item.regionID) ?? 0}',
+                                                                  style: GoogleFonts.poppins(
+                                                                    textStyle: TextStyle(
+                                                                      color: whiteFFFF,
+                                                                      fontSize: 15,
+                                                                      fontWeight: wt400,
+                                                                    ),
+                                                                  ),
+                                                                ),
+                                                              ),
+                                                            ),
+                                                        ],
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ),
+                                              );
+                                            },
+                                          ),
+
+                                        ],
+                                      );
+                                    },
+                                  ),
+                                ),
+                              ),
+                              sizedBoxWT5,
+                              // Consumer<AdminProvider>(
+                              //   builder: (context, value, child) {
+                              //     List<String> routeOptions = [];
+                              //     if (value.selectedRegions.trim().isNotEmpty) {
+                              //       if (value.selectedRegions == 'All') {
+                              //         routeOptions = value.filteradminViewRoutesList
+                              //             .map((e) => 'Route ${e.routeNo}')
+                              //             .toSet()
+                              //             .toList();
+                              //       } else {
+                              //         routeOptions = value.filteradminViewRoutesList
+                              //             .where((e) =>
+                              //         e.regionName.trim().toLowerCase() ==
+                              //             value.selectedRegions.trim().toLowerCase())
+                              //             .map((e) => 'Route ${e.routeNo}')
+                              //             .toSet()
+                              //             .toList();
+                              //       }
+                              //     }
+                              //
+                              //     return SizedBox(
+                              //       width: width / 9.21,
+                              //       child: CustomAutocomplete(
+                              //
+                              //         onChanged: (val) {
+                              //           if (val == '') {
+                              //             // Reset to original route list (based on selected region)
+                              //             value.resetRouteFilter();
+                              //           }
+                              //         },
+                              //         height: 44,
+                              //         title: "",
+                              //         hintText: "Select Routes",
+                              //         options: routeOptions,
+                              //         onSelected: (String selection) {
+                              //           print("Selected Route: $selection");
+                              //           // Remove the 'Route ' prefix before filtering
+                              //           final actualRouteNo = selection.replaceFirst('Route ', '');
+                              //           value.filterWithRouteNo(actualRouteNo);
+                              //           print("Filtered by Route No: $actualRouteNo");
+                              //         },
+                              //         borderRadius: 30,
+                              //         borderColor: grey9B9B,
+                              //         showShadow: true,
+                              //         showTitle: false,
+                              //       ),
+                              //     );
+                              //   },
+                              // ),
+                            ],
                           ),
                         ),
-                        sizedBoxWT10,
+                        // Align(
+                        //   alignment: Alignment.centerLeft,
+                        //   child: FilterButtonsForAdmin(
+                        //     unSelectedTextColor: grey5454,
+                        //     borderColor: grey9B9B,
+                        //     unSelectedColor: whiteFFFF,
+                        //     items: cityItems,
+                        //     onItemSelected: (item) {
+                        //       adminController.setSelectedCity(item.name);
+                        //     },
+                        //     isStatusFilter: false,
+                        //   ),
+                        // ),
+                        // sizedBoxWT10,
                         // Routes and date filters
                         Expanded(
                           child: Row(
                             children: [
-                              Expanded(
-                                child: CustomAutocomplete(
-                                  height: 44,
-                                  title: "",
-                                  hintText: "Routes",
-                                  options: generateRoutes(),
-                                  onSelected: (String selection) {},
-                                  borderRadius: 30,
-                                  borderColor: grey9B9B,
-                                  showShadow: true,
-                                  showTitle: false,
-                                ),
-                              ),
-                              sizedBoxWT10,
+                              // Expanded(
+                              //   child: CustomAutocomplete(
+                              //     height: 44,
+                              //     title: "",
+                              //     hintText: "Routes",
+                              //     options: generateRoutes(),
+                              //     onSelected: (String selection) {},
+                              //     borderRadius: 30,
+                              //     borderColor: grey9B9B,
+                              //     showShadow: true,
+                              //     showTitle: false,
+                              //   ),
+                              // ),
+                              // sizedBoxWT10,
 
                               Expanded(
                                 child: GestureDetector(
@@ -296,24 +578,34 @@ class Dsrclearanceforadmin extends StatelessWidget {
                         Expanded(
                           child: Row(
                             children: [
-                              Align(
-                                alignment: Alignment.centerLeft,
-                                child: FilterButtonsForAdmin(
-                                  unSelectedTextColor: black0000,
-                                  unSelectedColor: whiteF3F3,
-                                  borderColor: Colors.transparent,
-                                  borderRadius: 8,
-                                  items: statusItems,
-                                  onItemSelected: (item) {
-                                    int index = statusItems.indexOf(item);
-                                    adminController.setSelectedIndex(index);
-                                  },
-                                  isStatusFilter: true,
-                                ),
-                              ),
+                              Consumer<AdminProvider>(
+                                builder: (context, admin, _) {
+                                  return Align(
+                                    alignment: Alignment.centerLeft,
+                                    child: FilterButtonsForAdmin(
+                                      unSelectedTextColor: black0000,
+                                      unSelectedColor: whiteF3F3,
+                                      borderColor: Colors.transparent,
+                                      borderRadius: 8,
+                                      items: admin.statusItems, // 🟢 dynamically populated
+                                      onItemSelected: (item) async {
+                                        int index = admin.statusItems.indexOf(item);
+                                        admin.setSelectedIndexs(index);
+
+                                        await admin.fetchDsrClearanceRequestsAdmin(
+                                          item.name,
+                                          selectedRegion: admin.selectedRegionForDSR,
+                                        );
+                                      },
+                                      isStatusFilter: true,
+                                    ),
+                                  );
+                                },
+                              )
                             ],
                           ),
                         ),
+
                         // Download button
                         Container(
                           width: width / 9.14,
@@ -384,40 +676,42 @@ Widget getContentForSelectedCategory(
     int index,
     double width,
     ) {
-  if (city == "All" || (index == 0 && city == "Pending")) {
+
     return otherContentForPhoneOrders(context, index);
-  } else {
-    switch (city) {
-      case "Abu Dhabi":
-        return const Text('Abu Dhabi Content');
-      case "Sharjah":
-        return const Text('Sharjah Content');
-      case "Ajman":
-        return const Text('Ajman Content');
-      case "Al Ain":
-        return const Text('Al Ain Content');
-      default:
-        return const Text('No data available for this selection.');
-    }
   }
-}
+  // else {
+  //   switch (city) {
+  //     case "Abu Dhabi":
+  //       return const Text('Abu Dhabi Content');
+  //     case "Sharjah":
+  //       return const Text('Sharjah Content');
+  //     case "Ajman":
+  //       return const Text('Ajman Content');
+  //     case "Al Ain":
+  //       return const Text('Al Ain Content');
+  //     default:
+  //       return const Text('No data available for this selection.');
+  //   }
+  // }
+// }
 
 Widget otherContentForPhoneOrders(BuildContext context, int index) {
-  final provider = Provider.of<AdminProvider>(context, listen: false);
-  String status = index == 0 ? 'REQUESTED' : 'DSR_CLEARED';
+  return Consumer<AdminProvider>(
+    builder: (context, provider, _) {
+      final list = provider.dsrClearanceRequestsListAdmin;
+      final isLoading = provider.isDSRLoading;
 
-  return FutureBuilder(
-    future: provider.fetchDsrClearanceRequestsAdmin(status),
-    builder: (context, snapshot) {
-      if (snapshot.connectionState == ConnectionState.waiting) {
+      if (isLoading) {
         return const Center(child: CircularProgressIndicator());
-      } else if (snapshot.hasError) {
-        return Center(child: Text('Error: ${snapshot.error}'));
-      } else {
-        return index == 0
-            ? allPendingContentForDSRRequest(context)
-            : allClearedForDSRRequest(context);
       }
+
+      if (list.isEmpty) {
+        return const Center(child: Text("No DSRs found."));
+      }
+
+      return index == 0
+          ? allPendingContentForDSRRequest(context)
+          : allClearedForDSRRequest(context);
     },
   );
 }

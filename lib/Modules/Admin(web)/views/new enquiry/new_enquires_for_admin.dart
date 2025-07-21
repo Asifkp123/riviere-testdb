@@ -78,7 +78,7 @@ class NewEnquiresForAdmin extends StatelessWidget {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Text_Widget(
-                          text: 'New Enquires',
+                          text: 'New Enquiry',
                           fontSize: 22,
                           fontweight: wt500,
                           color: black1111,
@@ -88,8 +88,8 @@ class NewEnquiresForAdmin extends StatelessWidget {
                     ),
                     sizedBoxHT10,
                     Container(
-                      padding: const EdgeInsets.all(16),
-                      decoration: const BoxDecoration(
+                      padding:  EdgeInsets.all(16),
+                      decoration:  BoxDecoration(
                         color: whiteFFFF,
                         boxShadow: [
                           BoxShadow(

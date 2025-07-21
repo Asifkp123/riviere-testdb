@@ -204,6 +204,7 @@ class StaffDetailsPage extends StatelessWidget {
                               ),
                             ),
                             SizedBox(width: 16),
+                            // Fixed Region Dropdown Section
                             Expanded(
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -236,37 +237,42 @@ class StaffDetailsPage extends StatelessWidget {
                                     height: 59,
                                     width: 500,
                                     margin: EdgeInsets.symmetric(horizontal: 4),
-                                    padding: EdgeInsets.symmetric(
-                                        vertical: 3, horizontal: 8),
+                                    padding: EdgeInsets.symmetric(vertical: 3, horizontal: 8),
                                     decoration: BoxDecoration(
                                       color: Colors.white,
                                       borderRadius: BorderRadius.circular(14),
                                     ),
                                     child: Consumer<AdminProvider>(
-                                      builder:
-                                          (context, categoryProvider, child) {
+                                      builder: (context, categoryProvider, child) {
+                                        // Find the selected region in the list
+                                        String? validSelectedRegion;
+                                        if (categoryProvider.selectedRegion != null) {
+                                          // Check if the selected region exists in the region list
+                                          bool regionExists = categoryProvider.regionModelList.any(
+                                                  (region) => region.regionName == categoryProvider.selectedRegion
+                                          );
+                                          if (regionExists) {
+                                            validSelectedRegion = categoryProvider.selectedRegion;
+                                          }
+                                        }
+
                                         return DropdownButtonHideUnderline(
                                           child: DropdownButton<String>(
-                                            value: categoryProvider
-                                                    .selectedRegion.isNotEmpty
-                                                ? categoryProvider
-                                                    .selectedRegion
-                                                : null,
+                                            value: validSelectedRegion,
                                             hint: Text("Select Region",
-                                                style: TextStyle(
-                                                    color: Colors.black)),
-                                            items: categoryProvider
-                                                .regionModelList
-                                                .map((region) {
+                                                style: TextStyle(color: Colors.black)),
+                                            items: categoryProvider.regionModelList.map((region) {
                                               return DropdownMenuItem<String>(
                                                 value: region.regionName,
                                                 child: Text(region.regionName,
-                                                    style: TextStyle(
-                                                        fontSize: 16,
-                                                        color: Colors.black)),
+                                                    style: TextStyle(fontSize: 16, color: Colors.black)),
                                               );
                                             }).toList(),
-                                            onChanged: null,
+                                            onChanged: (String? newValue) {
+                                              if (newValue != null) {
+                                                categoryProvider.setSelectedRegion(newValue);
+                                              }
+                                            },
                                           ),
                                         );
                                       },

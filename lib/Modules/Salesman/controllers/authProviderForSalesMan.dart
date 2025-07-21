@@ -164,12 +164,10 @@ class AuthProviderForSalesMan with ChangeNotifier {
         Map<dynamic, dynamic> map = databaseEvent.snapshot.value as Map;
 
         map.forEach((key, value) {
-          debugPrint("entered to collection sales man");
           String keyControllerValue = key.toString();
           String valueControllerValue = value.toString();
 
           if (keyControllerValue == targetKey) {
-            debugPrint("entered to targetKey");
             if (valueControllerValue == pin) {
               userAuthorizedForSalesMan(mobileController.text, context);
 
