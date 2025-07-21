@@ -394,7 +394,7 @@ class NewEnqueryCustomerDetailScreen extends StatelessWidget {
                                 text: enquiry.email, fontSize: font14),
                             sizedBoxHT10,
                             Text_Widget(
-                                text: "Location",
+                                text: "Location ",
                                 color: grey9B9B,
                                 fontSize: font12),
                             sizedBoxHT5,
@@ -408,7 +408,7 @@ class NewEnqueryCustomerDetailScreen extends StatelessWidget {
                                 fontSize: font12),
                             sizedBoxHT5,
                             Text_Widget(
-                                text: enquiry.location, fontSize: font14),
+                                text: enquiry.buildingLocation.isNotEmpty?enquiry.buildingLocation:"Nil", fontSize: font14),
 
                             sizedBoxHT10,
                             /// for corporate customers

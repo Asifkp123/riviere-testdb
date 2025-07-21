@@ -389,6 +389,15 @@ class CustomerDetailsScreen extends StatelessWidget {
                           Text_Widget(text: data!.location, fontSize: font14),
                           sizedBoxHT10,
                           Text_Widget(
+                              text: "Building Location",
+                              color: grey9B9B,
+                              fontSize: font12),
+                          sizedBoxHT5,
+                          Text_Widget(
+                              text: data!.buildingLocation.isNotEmpty?data!.buildingLocation:"Nil", fontSize: font14),
+
+                          sizedBoxHT10,
+                          Text_Widget(
                               text: "Street Name",
                               color: grey9B9B,
                               fontSize: font12),
