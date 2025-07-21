@@ -431,7 +431,6 @@ userAuthorizedForSE(phoneNumber, context);
         Map<dynamic, dynamic> map = databaseEvent.snapshot.value as Map;
 
         map.forEach((key, value) {
-          debugPrint("entered to collection");
           String keyControllerValue = key.toString();
           String valueControllerValue = value.toString();
 

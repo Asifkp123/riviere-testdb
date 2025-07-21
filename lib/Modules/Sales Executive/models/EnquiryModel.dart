@@ -46,6 +46,9 @@ class EnquiryModel {
   String addedBy;
   String remark;
   String section;
+  String creditLimit;
+  String paymentMode;
+  String paymentTerm;
 
 
 
@@ -88,6 +91,9 @@ class EnquiryModel {
       this.addedBy,
       this.remark,
       this.section,
+      this.creditLimit,
+      this.paymentMode,
+      this.paymentTerm,
       );
 
   // Dummy Data Constructor
@@ -124,7 +130,7 @@ class EnquiryModel {
       "testtt",
       "tesdd1",
         2.43333333,
-        3.555555,  "Salesman",'Dubai','Near Mosque',"Ssasddd","","Section A"
+        3.555555,  "Salesman",'Dubai','Near Mosque',"Ssasddd","","Section A",'','',''
 
     );
   }
@@ -177,7 +183,7 @@ class EnquiryModel {
       order.region,
       order.location,
         order.salesexecutive,
-        '',''
+        '','','','',''
         // Safely parse longitude
 
     );
@@ -217,7 +223,7 @@ class EnquiryModel {
         double.tryParse(order.customerlong) ?? 0.0,
       order.salesexecutive,
       order.region,order.location,
-      order.salesexecutive,'',''
+      order.salesexecutive,'','','','',''
     );
   }
 
@@ -253,7 +259,7 @@ class EnquiryModel {
        '',
      0,// followUpDate
       0,
-      '','','','','',''
+      '','','','','','','','',''
     );
   }
 
@@ -289,7 +295,7 @@ class EnquiryModel {
         order.addedBy??"",
         order.addedBy??"",// followUpDate (default to 7 days later)
         order.customerLatitude??0, // followUpDate
-        order.customerLongitude??0,'',order.region??"",'','','',''
+        order.customerLongitude??0,'',order.region??"",'','','','','','',''
     );
   }
   factory EnquiryModel.convertToEnquiry(SalesManagerPhoneOrderModel order) {
@@ -325,7 +331,7 @@ class EnquiryModel {
       order.addedBy??"",
       order.addedBy??"",// followUpDate (default to 7 days later)
       double.tryParse(order.customerlat ?? '') ?? 0.0,
-      double.tryParse(order.customerlong ?? '') ?? 0.0,'',order.region??'','','','',''
+      double.tryParse(order.customerlong ?? '') ?? 0.0,'',order.region??'','','','','','','',''
     );
   }
 
@@ -370,6 +376,9 @@ class EnquiryModel {
         _parseString(map["ADDED_BY_NAME"]),// Parse as double
         _parseString(map["REMARKS"]),
         _parseString(map["SECTION"]),
+        _parseString(map["CREDIT_LIMIT"]),
+        _parseString(map["PAYMENT_TERM"]),
+        _parseString(map["PAYMENT_MODE"]),
       );
     } catch (e, st) {
       debugPrint('map["CUSTOMER_ID"]: ${map["CUSTOMER_ID"]}');
@@ -377,7 +386,7 @@ class EnquiryModel {
       return EnquiryModel(
         "", "", "", "", 0,"", "", "", "", "", "", "", "", "", "", "", "",
         0, 0, 0.0, DateTime.now(), DateTime.now(),
-        "", "", "", "", "", "", "", "", 0.0, 0.0,'','','','','',''
+        "", "", "", "", "", "", "", "", 0.0, 0.0,'','','','','','','','',''
       );
     }
   }
@@ -477,6 +486,9 @@ class EnquiryModel {
       "CUSTOMER_PRICE": customerPrice,
       "ENQUIRY_DATE": enquiryDate,
       "FOLLOW_UP_DATE": followUpDate,
+      "CREDIT_LIMIT": creditLimit,
+      "PAYMENT_MODE": paymentMode,
+      "PAYMENT_TERM": paymentTerm,
     };
   }
 }

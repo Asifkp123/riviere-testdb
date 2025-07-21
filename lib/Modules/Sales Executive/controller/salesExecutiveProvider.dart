@@ -1320,7 +1320,8 @@ if(addedType=="Continue"){
       enquiryCustomerStreetCt.text,
       enquiryCustomerMainRoadCt.text,
       '',
-      '',0,0,loginJobRole!,region,enquiryCustomerLandmarkCt.text,'',enquiryCustomerRemarkCt.text,enquiryCustomerBuildingSectionCt.text
+      '',0,0,loginJobRole!,region,enquiryCustomerLandmarkCt.text,'',enquiryCustomerRemarkCt.text,enquiryCustomerBuildingSectionCt.text,
+        enquiryCustomerCreditLimitCt.text,paymentMode,paymentTerm
     );
 if(fromWhere == "NEW"){
   if (filterEnquiriesList.isEmpty || filterEnquiriesList.any((enquiry) => enquiry.route == route)) {
@@ -1807,7 +1808,8 @@ if(fromWhere == "NEW"){
       enquiryCustomerStreetCt.text,
       enquiryCustomerMainRoadCt.text,
       '',
-          '',0,0,userData["job_role"] ?? "",region,enquiryCustomerLandmarkCt.text,'',enquiryCustomerRemarkCt.text,enquiryCustomerBuildingSectionCt.text
+          '',0,0,userData["job_role"] ?? "",region,enquiryCustomerLandmarkCt.text,'',enquiryCustomerRemarkCt.text,enquiryCustomerBuildingSectionCt.text,
+        enquiryCustomerCreditLimitCt.text,paymentMode,paymentTerm
 
     );
     if(fromWhere == "NEW"){
@@ -3172,7 +3174,11 @@ homeListLoaderOn(){
           "",
           map["LATITUDE"]??0,
           map["LONGITUDE"]??0, map["ADDED_ADMIN_TYPE"] ??"",map["REGION"]??"",
-          map["LAND_MARK"]??"", map["ADDED_BY_NAME"]??"",map["REMARKS"]??"",map["SECTION"]??"",
+          map["LAND_MARK"]??"", map["ADDED_BY_NAME"]??"",map["REMARKS"]??"",
+          map["SECTION"]??"",
+          map["CREDIT_LIMIT"]??"",
+          map["PAYMENT_MODE"]??"",
+          map["PAYMENT_TERM"]??"",
         ));
       }
 
@@ -3438,7 +3444,10 @@ fetchCustomers(var startDate,var endDate,String fromWhere,String userId,String r
           map["ADDED_BY_NAME"]??"",
           "", map["LATITUDE"]??0,
           map["LONGITUDE"]??0, map["ADDED_ADMIN_TYPE"] ??"",map["REGION"]??"",
-          map["LAND_MARK"]??"", map["ADDED_BY_NAME"]??"",map["REMARKS"]??"",map["SECTION"]??"",
+          map["LAND_MARK"]??"", map["ADDED_BY_NAME"]??"",map["REMARKS"]??"",
+          map["SECTION"]??"",map["CREDIT_LIMIT"]??"",
+          map["PAYMENT_MODE"]??"",
+          map["PAYMENT_TERM"]??"",
         ));
       }
       filterCustomersList = List<EnquiryModel>.from(customersList);
@@ -3599,6 +3608,9 @@ fetchCustomers(var startDate,var endDate,String fromWhere,String userId,String r
         "", map["LATITUDE"]??"",
         map["LONGITUDE"]??"", map["ADDED_ADMIN_TYPE"] ??"",map["REGION"]??"",
         map["LAND_MARK"]??"", map["ADDED_BY_NAME"]??"",map["REMARKS"]??"",map["SECTION"]??"",
+        map["CREDIT_LIMIT"]??"",
+        map["PAYMENT_MODE"]??"",
+        map["PAYMENT_TERM"]??"",
       ));
     }
 

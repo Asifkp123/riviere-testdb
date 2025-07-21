@@ -1116,7 +1116,6 @@ class SalesManagerHomeScreen extends StatelessWidget {
                         return InkWell(
                           onTap: () {
                             DateTime day = salesManagerPro.homeSelectedDate;
-
                             DateTime firstDate = DateTime(day.year, day.month, day.day);
                             DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
                               salesManagerPro.fetchEnquiries(regionId,firstDate,endDate);
