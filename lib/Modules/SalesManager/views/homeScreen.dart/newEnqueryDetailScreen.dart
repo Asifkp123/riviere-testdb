@@ -48,7 +48,9 @@ class Newenquerydetailscreen extends StatelessWidget {
 
                   List<EnquiryModel> enquiryList = val.filteredEnquirySM;
                   if (enquiryList.isEmpty) {
-                    return const Center(child: Text("No enquiries found"));
+                    return SizedBox(
+                        height: height/2.5,
+                        child: const Center(child: Text_Widget(text: "No enquiries found", fontSize: 15,)));
                   }
                   return ListView.separated(
                     physics: NeverScrollableScrollPhysics(),
