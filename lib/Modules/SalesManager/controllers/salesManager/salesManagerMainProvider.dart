@@ -5694,7 +5694,7 @@ List<StaffDetailsClass> filteredExecutivesForRoute = [];
 
   bool isEnquiryLoading=false;
   Future<void> fetchEnquiries(String regionId,DateTime startDate, DateTime endDate,) async {
-    
+
     isEnquiryLoading = true;
     notifyListeners();
     filteredEnquirySM.clear();
