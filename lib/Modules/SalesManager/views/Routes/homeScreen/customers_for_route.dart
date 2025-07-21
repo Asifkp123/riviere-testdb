@@ -173,18 +173,21 @@ class CustomersForRoute extends StatelessWidget {
                 ),
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-                  child:  customerProvider.filteredCustomerListForExecutiveCurtomer.isEmpty &&
-                      customerProvider.isSearchingForExecutive
-                      ? Center(
-                    child: Text(
-                      "No Customer",
-                      style: TextStyle(
-                        color: grey5454,
-                        fontSize: 16,
-                        fontWeight: FontWeight.w500,
+                  child:  customerProvider.filteredCustomerListForExecutiveCurtomer.isEmpty ?Center(
+                    child: (
+                        customerProvider.isSearchingForExecutive
+                        ? Image.asset('assets/loading.gif', scale: 5):Center(
+                      child: Text(
+                        "No Customer",
+                        style: TextStyle(
+                          color: grey5454,
+                          fontSize: 16,
+                          fontWeight: FontWeight.w500,
+                        ),
                       ),
-                    ),
+                    )),
                   )
+
                       :
                   ListView.builder(
                     shrinkWrap: true,
