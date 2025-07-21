@@ -191,68 +191,73 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
     VoidCallback? onTap,
     double? width,
   }) {
-    return Container(
-      width: width,
-      padding: const EdgeInsets.only(bottom: 12),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Padding(
-            padding: const EdgeInsets.only(left: 4, bottom: 4),
-            child: Row(
-              children: [
-                Text(
-                  label,
-                  style: const TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w500,
-                    color: Color(0xFF545454),
+    return  WillPopScope(
+      onWillPop: () async{
+        return false;
+      },
+      child: Container(
+        width: width,
+        padding: const EdgeInsets.only(bottom: 12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: const EdgeInsets.only(left: 4, bottom: 4),
+              child: Row(
+                children: [
+                  Text(
+                    label,
+                    style: const TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w500,
+                      color: Color(0xFF545454),
+                    ),
                   ),
-                ),
-              ],
-            ),
-          ),
-          Container(
-            decoration: BoxDecoration(
-              color: const Color(0xFFFF4F4F4),
-              borderRadius: BorderRadius.circular(12),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withOpacity(0.1),
-                  offset: const Offset(0, 4),
-                  blurRadius: 8,
-                  spreadRadius: -1,
-                ),
-              ],
-            ),
-            child: TextFormField(
-              controller: controller,
-              focusNode: focusNode,
-              keyboardType: keyboardType,
-              readOnly: readOnly,
-              onTap: onTap,
-              decoration: InputDecoration(
-                hintText: hint,
-                hintStyle: TextStyle(
-                  fontSize: 13,
-                  color: Colors.grey[400],
-                  fontFamily: 'Google Popins',
-                ),
-                contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                border: InputBorder.none,
-                suffixIcon: suffix,
+                ],
               ),
-              validator: isRequired
-                  ? (value) => (value == null || value.isEmpty) ? 'This field is required' : null
-                  : null,
-              onFieldSubmitted: (_) {
-                if (nextFocus != null) {
-                  nextFocus.requestFocus();
-                }
-              },
             ),
-          ),
-        ],
+            Container(
+              decoration: BoxDecoration(
+                color: const Color(0xFFFF4F4F4),
+                borderRadius: BorderRadius.circular(12),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.1),
+                    offset: const Offset(0, 4),
+                    blurRadius: 8,
+                    spreadRadius: -1,
+                  ),
+                ],
+              ),
+              child: TextFormField(
+                controller: controller,
+                focusNode: focusNode,
+                keyboardType: keyboardType,
+                readOnly: readOnly,
+                onTap: onTap,
+                decoration: InputDecoration(
+                  hintText: hint,
+                  hintStyle: TextStyle(
+                    fontSize: 13,
+                    color: Colors.grey[400],
+                    fontFamily: 'Google Popins',
+                  ),
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                  border: InputBorder.none,
+                  suffixIcon: suffix,
+                ),
+                validator: isRequired
+                    ? (value) => (value == null || value.isEmpty) ? 'This field is required' : null
+                    : null,
+                onFieldSubmitted: (_) {
+                  if (nextFocus != null) {
+                    nextFocus.requestFocus();
+                  }
+                },
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
