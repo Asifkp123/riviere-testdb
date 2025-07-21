@@ -7979,8 +7979,8 @@ List<StaffDetailsClass> filteredExecutivesForRoute = [];
       notifyListeners();
     }
   }
-  fetchAccountClosingStatusSalesMen(String executiveId) async {
-    print("Fetching account closing status for Sales men: $executiveId");
+  fetchAccountClosingStatusSalesMen(String staffId) async {
+    print("Fetching account closing status for Sales men: $staffId");
     dailyClosingStatus = "No Status";
     DateTime now = DateTime.now();
     DateTime firstDate = DateTime(now.year, now.month, now.day);
@@ -7988,7 +7988,7 @@ List<StaffDetailsClass> filteredExecutivesForRoute = [];
 
     try {
       final query = await db.collection("CASHIER_SETTLEMENT")
-          .where("STAFF_ID", isEqualTo: executiveId)
+          .where("STAFF_ID", isEqualTo: staffId)
           .where("ADDED_DATE", isGreaterThanOrEqualTo: firstDate)
           .where("ADDED_DATE", isLessThanOrEqualTo: endDate)
           .get();
@@ -7999,7 +7999,7 @@ List<StaffDetailsClass> filteredExecutivesForRoute = [];
         print("account closing status found: $accountClosingStatus");
       } else {
         accountClosingStatus ="No Status";
-        print("account closing data found for executiveId: $executiveId");
+        print("account closing data found for executiveId: $staffId");
       }
       notifyListeners();
     } catch (e) {
