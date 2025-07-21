@@ -17,62 +17,67 @@ class CallLoggs extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final categoryModel = Provider.of<HomeScreenProvider>(context);
-    return Scaffold(
-      backgroundColor: whiteF7F7,
-      body: Padding(
-        padding: const EdgeInsets.all(45.0),
-        child: Column(
-          children: [
-            Container(
-              height: 85,
-              decoration: BoxDecoration(
-                  color: whiteFFFF, borderRadius: BorderRadius.circular(30)),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.start,
-                children: [
-                  sizedBoxWT40,
-                  IconButton(
-                      onPressed: () {
-                        back(context);
-                      },
-                      icon: Icon(Icons.keyboard_arrow_left)),
-                  sizedBoxWT20,
-                  Text_Widget(
-                      text: "Call Logs",
-                      fontSize: 14,
-                      fontweight: FontWeight.w600)
-                ],
+    return  WillPopScope(
+      onWillPop: () async{
+        return false;
+      },
+      child: Scaffold(
+        backgroundColor: whiteF7F7,
+        body: Padding(
+          padding: const EdgeInsets.all(45.0),
+          child: Column(
+            children: [
+              Container(
+                height: 85,
+                decoration: BoxDecoration(
+                    color: whiteFFFF, borderRadius: BorderRadius.circular(30)),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.start,
+                  children: [
+                    sizedBoxWT40,
+                    IconButton(
+                        onPressed: () {
+                          back(context);
+                        },
+                        icon: Icon(Icons.keyboard_arrow_left)),
+                    sizedBoxWT20,
+                    Text_Widget(
+                        text: "Call Logs",
+                        fontSize: 14,
+                        fontweight: FontWeight.w600)
+                  ],
+                ),
               ),
-            ),
-            sizedBoxHT16,
-            CallLoggTabBar(
-              tabNames: [
-                "Incoming",
-                "Outgoing",
-              ],
-              onCategorySelected: (selectedCategory) {
-                categoryModel.selectCallLoggTabCategory(selectedCategory);
-              },
-            ),
-            SizedBox(
-              height: 32,
-            ),
-            Expanded(
-              child: Builder(
-                builder: (context) {
-                  switch (categoryModel.selectedCallLoggTabCategory) {
-                    case "Incoming":
-                      return IncomingCallLoggsScreen(); // Replace with your actual widget
-                    case "Outgoing":
-                      return OutgoingCallLoggsScreen(); // Replace with your actual widget
-                    // Replace with your actual widget
-                    default:
-                      return NewServiceAgreementScreen(fromWhere: fromWhere,); // Fallback widget
-                  }
+              sizedBoxHT16,
+              CallLoggTabBar(
+                tabNames: [
+                  "Incoming",
+                  "Outgoing",
+                ],
+                onCategorySelected: (selectedCategory) {
+                  categoryModel.selectCallLoggTabCategory(selectedCategory);
                 },
               ),
-            ),
-          ],
+              SizedBox(
+                height: 32,
+              ),
+              Expanded(
+                child: Builder(
+                  builder: (context) {
+                    switch (categoryModel.selectedCallLoggTabCategory) {
+                      case "Incoming":
+                        return IncomingCallLoggsScreen(); // Replace with your actual widget
+                      case "Outgoing":
+                        return OutgoingCallLoggsScreen(); // Replace with your actual widget
+                      // Replace with your actual widget
+                      default:
+                        return NewServiceAgreementScreen(fromWhere: fromWhere,); // Fallback widget
+                    }
+                  },
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

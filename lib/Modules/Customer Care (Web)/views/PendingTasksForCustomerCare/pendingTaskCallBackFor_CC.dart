@@ -71,7 +71,7 @@ mainAxisAlignment: MainAxisAlignment.spaceBetween,
               child: Consumer2<PendingTasksProvider,CustomerCareWebMainProvider>(
                 builder: (context, val,carePro, _) {
                   if (val.isLoadingFetchpendingTask) {
-                    return Center(child: CircularProgressIndicator(color: Colors.blue));
+                    return const Center(child: CircularProgressIndicator(color: Colors.blue));
                   }
                   if (val.pendingTaskList.isEmpty) {
                     return Center(
@@ -198,7 +198,7 @@ mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                 Container(
                                   height: 56, // DataTable header height
                                   width: double.infinity,
-                                  decoration: BoxDecoration(color: blueDDF3),
+                                  decoration: const BoxDecoration(color: blueDDF3),
                                   child: Center(
                                     child: Text(
                                       "Status",
@@ -233,31 +233,90 @@ mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                                 showDialog(
                                                   context: context,
                                                   builder: (context) => AlertDialog(
-                                                    title: const Text("Confirm Status Change"),
-                                                    content: Text("Change status to \"$newStatus\"?"),
-                                                    actions: [
-                                                      TextButton(
-                                                        onPressed: () => Navigator.pop(context),
-                                                        child: const Text("Cancel"),
-                                                      ),
-                                                      TextButton(
-                                                        onPressed: () async {
-                                                          Navigator.pop(context);
+                                                    backgroundColor: whiteF4F4,
 
-                                                          await value1.changeCallingStatus(currentStatus, task.id);
-
-                                                          ScaffoldMessenger.of(context).showSnackBar(
-                                                            SnackBar(
-                                                              content: const Text("Status changed successfully"),
-                                                              backgroundColor: Colors.green,
-                                                              behavior: SnackBarBehavior.floating,
-                                                              duration: const Duration(seconds: 2),
+                                                    content: Container(
+                                                      height: height/6,
+                                                      width: width/5,
+                                                      child: Column(
+                                                        crossAxisAlignment: CrossAxisAlignment.center,
+                                                        children: [
+                                                          Text("Confirm Status Change",
+                                                            style: GoogleFonts.poppins(
+                                                              color: black1111,
+                                                              fontWeight: FontWeight.w600,
+                                                              fontSize: 17,
                                                             ),
-                                                          );
-                                                        },
-                                                        child: const Text("Confirm"),
+                                                          ),
+                                                          sizedBoxHT15,
+                                                          Text("Change status to \"$newStatus\"?",
+                                                            style: GoogleFonts.poppins(
+                                                              fontSize: 14,
+                                                              fontWeight: FontWeight.w400,
+                                                              color: black1111,
+                                                            ),
+                                                            textAlign: TextAlign.center,
+                                                          ),
+                                                          sizedBoxHT20,
+                                                          Row(
+                                                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                                            children: [
+                                                              InkWell(
+                                                                onTap: () => Navigator.pop(context),
+                                                                child: Container(
+                                                                    padding:const EdgeInsets.symmetric(
+                                                                      horizontal: 25,
+                                                                      vertical: 8,
+                                                                    ),
+                                                                    decoration:BoxDecoration(
+                                                                        borderRadius: BorderRadius.circular(63),
+                                                                        color: clFFFFFF
+                                                                    ),
+                                                                    child:  Center(child: Text("Cancel",
+                                                                      style: GoogleFonts.poppins(
+                                                                          fontWeight: FontWeight.w500,
+                                                                          fontSize: 16,
+                                                                          color: blue2C3F),
+                                                                    ))),
+                                                              ),
+                                                              sizedBoxWT10,
+                                                              InkWell(
+                                                                onTap: () async {
+                                                                  Navigator.pop(context);
+
+                                                                  await value1.changeCallingStatus(currentStatus, task.id);
+
+                                                                  ScaffoldMessenger.of(context).showSnackBar(
+                                                                    const SnackBar(
+                                                                      content: Text("Status changed successfully"),
+                                                                      backgroundColor: Colors.green,
+                                                                      behavior: SnackBarBehavior.floating,
+                                                                      duration: Duration(seconds: 2),
+                                                                    ),
+                                                                  );
+                                                                },
+                                                                child: Container(
+                                                                    padding:const EdgeInsets.symmetric(
+                                                                      horizontal: 25,
+                                                                      vertical: 8,
+                                                                    ),
+                                                                    decoration:BoxDecoration(
+                                                                        borderRadius: BorderRadius.circular(63),
+                                                                        color: blue2C3F
+                                                                    ),
+                                                                    child:  Text("Confirm",
+                                                                      style: GoogleFonts.poppins(
+                                                                          fontWeight: FontWeight.w500,
+                                                                          fontSize: 16,
+                                                                          color: clFFFFFF),
+                                                                    )),
+                                                              ),
+                                                            ],
+                                                          ),
+                                                        ],
                                                       ),
-                                                    ],
+                                                    ),
+
                                                   ),
                                                 );
                                               },
@@ -378,11 +437,11 @@ mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               await value1.changeCallingStatus(currentStatus, task.id);
 
                               ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(
-                                  content: const Text("Status changed successfully"),
+                                const SnackBar(
+                                  content: Text("Status changed successfully"),
                                   backgroundColor: Colors.green,
                                   behavior: SnackBarBehavior.floating,
-                                  duration: const Duration(seconds: 2),
+                                  duration: Duration(seconds: 2),
                                 ),
                               );
                             },

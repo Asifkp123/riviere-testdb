@@ -168,85 +168,90 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
 
 // Region selection row
   Widget _buildRegionSelector() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const Text(
-          "Select Region",
-          style: TextStyle(fontSize: 12, color: Color(0xFF9B9B9B)),
-        ),
-        const SizedBox(height: 5),
-        SizedBox(
-          height: 36,
-          child: Consumer2<CustomerCareWebMainProvider,SalesExecutiveProvider>(
-            builder: (context, rValue, salesProvider, child) {
-              return ListView.separated(
-                scrollDirection: Axis.horizontal,
-                itemCount: rValue.regionList.length,
-                separatorBuilder: (context, index) => const SizedBox(width: 8),
-                itemBuilder: (context, index) {
-                  final region = rValue.regionList[index];
-                  final isSelected = region.regionName == rValue.regionName;
-
-                  return InkWell(
-                    onTap: () async {
-                      final adminProvider = Provider.of<AdminProvider>(context, listen: false);
-                      // final salesProvider = Provider.of<SalesExecutiveProvider>(context, listen: false);
-                      rValue.toggleRegion(region.regionName, region.regionId);
-
-                      List<String> regionRoutes = await rValue.getRoutesByRegionCC(context, region.regionName);
-                      print("Selected Region: ${region.regionName}, Available Routes: $regionRoutes");
-                      rValue.fetchCoupons();
-                      rValue.updateProductPricesForRegion(region.regionName, adminProvider);
-                      rValue.addDefaultFiveGallonBottle(region.regionName, adminProvider);
-                      salesProvider.fetchPetBottlesAndAccessories(region.regionName);
-                      rValue.getRoutesByRegionCCForRoute(context, region.regionName);
-
-                    },
-                    borderRadius: BorderRadius.circular(18),
-                    child: Container(
-                      width: 200,
-                      padding: const EdgeInsets.symmetric(horizontal: 20),
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(18),
-                        color: isSelected ? const Color(0xFF3F9DD1) : Colors.white,
-                        boxShadow: [
-                          if (!isSelected)
-                            BoxShadow(
-                              color: Colors.black.withOpacity(0.05),
-                              blurRadius: 2,
-                              offset: const Offset(0, 1),
-                            )
-                        ],
-                      ),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Icon(
-                            Icons.location_on_outlined,
-                            color: isSelected ? Colors.white : const Color(0xFF545454),
-                            size: 15,
-                          ),
-                          const SizedBox(width: 4),
-                          Text(
-                            region.regionName,
-                            style: GoogleFonts.poppins(
-                              color: isSelected ? Colors.white : const Color(0xFF545454),
-                              fontWeight: FontWeight.w400,
-                              fontSize:  13,
-                            ),
-
-                          ),
-                        ],
-                      ),
-                    ),
-                  );
-                },
-              );
-            },
+    return  WillPopScope(
+      onWillPop: () async{
+        return false;
+      },
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            "Select Region",
+            style: TextStyle(fontSize: 12, color: Color(0xFF9B9B9B)),
           ),
-        ),
-      ],
+          const SizedBox(height: 5),
+          SizedBox(
+            height: 36,
+            child: Consumer2<CustomerCareWebMainProvider,SalesExecutiveProvider>(
+              builder: (context, rValue, salesProvider, child) {
+                return ListView.separated(
+                  scrollDirection: Axis.horizontal,
+                  itemCount: rValue.regionList.length,
+                  separatorBuilder: (context, index) => const SizedBox(width: 8),
+                  itemBuilder: (context, index) {
+                    final region = rValue.regionList[index];
+                    final isSelected = region.regionName == rValue.regionName;
+
+                    return InkWell(
+                      onTap: () async {
+                        final adminProvider = Provider.of<AdminProvider>(context, listen: false);
+                        // final salesProvider = Provider.of<SalesExecutiveProvider>(context, listen: false);
+                        rValue.toggleRegion(region.regionName, region.regionId);
+
+                        List<String> regionRoutes = await rValue.getRoutesByRegionCC(context, region.regionName);
+                        print("Selected Region: ${region.regionName}, Available Routes: $regionRoutes");
+                        rValue.fetchCoupons();
+                        rValue.updateProductPricesForRegion(region.regionName, adminProvider);
+                        rValue.addDefaultFiveGallonBottle(region.regionName, adminProvider);
+                        salesProvider.fetchPetBottlesAndAccessories(region.regionName);
+                        rValue.getRoutesByRegionCCForRoute(context, region.regionName);
+
+                      },
+                      borderRadius: BorderRadius.circular(18),
+                      child: Container(
+                        width: 200,
+                        padding: const EdgeInsets.symmetric(horizontal: 20),
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(18),
+                          color: isSelected ? const Color(0xFF3F9DD1) : Colors.white,
+                          boxShadow: [
+                            if (!isSelected)
+                              BoxShadow(
+                                color: Colors.black.withOpacity(0.05),
+                                blurRadius: 2,
+                                offset: const Offset(0, 1),
+                              )
+                          ],
+                        ),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(
+                              Icons.location_on_outlined,
+                              color: isSelected ? Colors.white : const Color(0xFF545454),
+                              size: 15,
+                            ),
+                            const SizedBox(width: 4),
+                            Text(
+                              region.regionName,
+                              style: GoogleFonts.poppins(
+                                color: isSelected ? Colors.white : const Color(0xFF545454),
+                                fontWeight: FontWeight.w400,
+                                fontSize:  13,
+                              ),
+
+                            ),
+                          ],
+                        ),
+                      ),
+                    );
+                  },
+                );
+              },
+            ),
+          ),
+        ],
+      ),
     );
   }
   Widget _buildFormField({
