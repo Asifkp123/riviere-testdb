@@ -1361,8 +1361,20 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   void cleardata() {
     print("SDdssdsd");
     routeController.clear();
+    customerNameController.clear();
+    noOfDispenserController.clear();
+    remarkController.clear();
+    weeklyConsumptionController.clear();
+    emailController.clear();
+    floorController.clear();
+    roomController.clear();
+    buildingNumberController.clear();
     locationController.clear();
     buildingNameController.clear();
+    fiveGallonDepositController.clear();
+    fiveGallonFacilityController.clear();
+    customerBuildingLocation.clear();
+    streetNameController.clear();
     whatsappNumbers.clear(); // Use clear() instead of reassigning
     _regionName = 'Dubai'; // Reses='Dubai';
     notifyListeners(); // Notify widgets of the state change
@@ -3512,6 +3524,7 @@ bool searchLoader=false;
     String? customerCategoryQuery,
     String? customerIdQuery,
     String? mainRoadQuery,
+    String? buildingNoQuery,
   }) {
     List<String> filters = [];
     if (nameQuery != null && nameQuery.isNotEmpty) {
@@ -3566,6 +3579,8 @@ bool searchLoader=false;
     }
     if (mainRoadQuery != null && mainRoadQuery.isNotEmpty) {
       filters.add('MAIN_ROAD_LOWERCASE:${mainRoadQuery.toLowerCase()}');
+    } if (buildingNoQuery != null && buildingNoQuery.isNotEmpty) {
+      filters.add('BUILDING_NUMBER:${buildingNoQuery.toLowerCase()}');
     }
 print(filters);
 print("filtersfilters");
@@ -3601,15 +3616,18 @@ print("filtersfilters");
     String? customerCategoryQuery,
     String? customerIdQuery,
     String? mainRoadQuery,
+    String? buildingNoQuery,
 
   }) async {
     print(serviceDayQuery);
+    print(buildingNoQuery);
     print("serviceDayQuery");
+    print("buildingNoQuery");
     final combinedQuery = [
       nameQuery, emailQuery, placeQuery, phoneQuery, streetQuery, buildingQuery,
       whatsappQuery, emiratesQuery, routeQuery, floorQuery, roomQuery,
       landmarkQuery, serviceDayQuery, locationNameQuery, customerCategoryQuery,
-      customerIdQuery, mainRoadQuery,
+      customerIdQuery, mainRoadQuery,buildingNoQuery
     ].where((q) => q != null && q.isNotEmpty).join(' ').toLowerCase().trim();
 
     if (combinedQuery.isEmpty) return [];
@@ -3641,6 +3659,7 @@ print("loadMoreCount");
           customerCategoryQuery: customerCategoryQuery,
           customerIdQuery: customerIdQuery,
           mainRoadQuery: mainRoadQuery,
+          buildingNoQuery: buildingNoQuery,
         ),
       );
       final searchParams1 = SearchForHits(
@@ -11685,6 +11704,13 @@ print("fdgdfgdfiouiooi _selectedStatusForFilterActiveCustomer=$_selectedStatusFo
     return "Please select a job role.";
   }
 
+
+  void jobrollSelectionFalse(){
+    for (var role in jobRollsList) {
+      role.isJobRollSelected = false;
+    }
+    notifyListeners();
+  }
   DateTime? _shiftingDate;
 
   // Getters
