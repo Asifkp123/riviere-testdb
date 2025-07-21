@@ -8126,9 +8126,9 @@ class StoreManagerWebProvider with ChangeNotifier {
   Future<void> updateDriverStock(Map<String, dynamic> transferData, {required bool isDecrement}) async {
     try {
       String regionId = transferData["REGION_ID"];
-      String routeNumber = transferData['ROUTE_NUMBER'] is List
-          ? (transferData['ROUTE_NUMBER'] as List).first.toString()
-          : transferData['ROUTE_NUMBER'].toString();
+      String routeNumber = transferData['TRANSFER_TO_ROUTE_NUMBER'] is List
+          ? (transferData['TRANSFER_TO_ROUTE_NUMBER'] as List).first.toString()
+          : transferData['TRANSFER_TO_ROUTE_NUMBER'].toString();
       String transferType = transferData["TRANSFER_TYPE"] ?? "";
       QuerySnapshot routeStock = await db
           .collection("STOCKS")
@@ -8284,9 +8284,9 @@ class StoreManagerWebProvider with ChangeNotifier {
     try {
       List<dynamic> otherProducts = transferData["OTHER_PRODUCTS"] ?? [];
       String regionId = transferData["REGION_ID"];
-      String routeNumber = transferData['ROUTE_NUMBER'] is List
-          ? (transferData['ROUTE_NUMBER'] as List).first.toString()
-          : transferData['ROUTE_NUMBER'].toString();
+      String routeNumber = transferData['TRANSFER_TO_ROUTE_NUMBER'] is List
+          ? (transferData['TRANSFER_TO_ROUTE_NUMBER'] as List).first.toString()
+          : transferData['TRANSFER_TO_ROUTE_NUMBER'].toString();
 
       List<Map<String, dynamic>> damageProducts = [];
 
