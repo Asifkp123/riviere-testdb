@@ -259,7 +259,7 @@ class AddRegionScreen extends StatelessWidget {
                   child: Row(
                     children: [
                       Text_Widget(
-                        text: "Add Region",
+                        text: "Regions",
                         fontSize: 22,
                         fontweight: wt500,
                         color: black1111,

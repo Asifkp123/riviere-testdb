@@ -458,6 +458,7 @@ class _SaleExecutiveScreenInfoState extends State<SaleExecutiveScreenInfo> {
                                   (){
                                   value.fetchSalesExeStatus(widget.staffId,);
                                   value.fetchDailyClosingStatusExecutive(widget.staffId,);
+                                  value.fetchAccountClosingStatusExecutive(widget.staffId,);
                                         Navigator.push(context,
                                         MaterialPageRoute(builder: (_) => VehicleStatus(
                                           addedByName: '',addedById: widget.staffName,

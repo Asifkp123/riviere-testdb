@@ -13,6 +13,7 @@ class PrimaryButton_Widget extends StatelessWidget {
   final Color? borderColor;
   final FocusNode? focusNode;
   final FocusNode? nextFocusNode;
+  final bool? showLoader;
   double? width;
   double? height;
   double? fontSize;
@@ -31,6 +32,7 @@ class PrimaryButton_Widget extends StatelessWidget {
     this.fontSize,
     this.focusNode,
     this.nextFocusNode,
+    this.showLoader,
     this.child,
   });
 

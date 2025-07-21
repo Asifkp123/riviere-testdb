@@ -7963,6 +7963,65 @@ List<StaffDetailsClass> filteredExecutivesForRoute = [];
     }
   }
 
+  String accountClosingStatus = "No Status";
+  fetchAccountClosingStatusExecutive(String executiveId) async {
+    dailyClosingStatus = "No Status";
+    DateTime now = DateTime.now();
+    DateTime firstDate = DateTime(now.year, now.month, now.day);
+    DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+
+    try {
+      final query = await db.collection("CASHIER_SETTLEMENT")
+          .where("STAFF_ID", isEqualTo: executiveId)
+          .where("ADDED_DATE", isGreaterThanOrEqualTo: firstDate)
+          .where("ADDED_DATE", isLessThanOrEqualTo: endDate)
+          .get();
+
+      if (query.docs.isNotEmpty) {
+        Map<String, dynamic> map = query.docs.first.data();
+        accountClosingStatus = map["STATUS"] ?? "No Status";
+        print("account closing status found: $accountClosingStatus");
+      } else {
+        accountClosingStatus ="No Status";
+        print("account closing data found for executiveId: $executiveId");
+      }
+      notifyListeners();
+    } catch (e) {
+      print('Error fetching daily closing status: $e');
+      accountClosingStatus = "Error";
+      notifyListeners();
+    }
+  }
+  fetchAccountClosingStatusSalesMen(String executiveId) async {
+    print("Fetching account closing status for Sales men: $executiveId");
+    dailyClosingStatus = "No Status";
+    DateTime now = DateTime.now();
+    DateTime firstDate = DateTime(now.year, now.month, now.day);
+    DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+
+    try {
+      final query = await db.collection("CASHIER_SETTLEMENT")
+          .where("STAFF_ID", isEqualTo: executiveId)
+          .where("ADDED_DATE", isGreaterThanOrEqualTo: firstDate)
+          .where("ADDED_DATE", isLessThanOrEqualTo: endDate)
+          .get();
+
+      if (query.docs.isNotEmpty) {
+        Map<String, dynamic> map = query.docs.first.data();
+        accountClosingStatus = map["STATUS"] ?? "No Status";
+        print("account closing status found: $accountClosingStatus");
+      } else {
+        accountClosingStatus ="No Status";
+        print("account closing data found for executiveId: $executiveId");
+      }
+      notifyListeners();
+    } catch (e) {
+      print('Error fetching daily closing status: $e');
+      accountClosingStatus = "Error";
+      notifyListeners();
+    }
+  }
+
   Future<DriverStock?> getSalesMenStock(String routeId) async {
     try {
 

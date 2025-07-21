@@ -13,6 +13,8 @@ import '../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../controllers/dashboardScreenControllerForAdmin.dart';
 import 'missingAdjustmentTabScreen.dart';
 
+
+
 class CompanyAdjustmentsForAdmin extends StatelessWidget {
   const CompanyAdjustmentsForAdmin({super.key});
 
@@ -20,7 +22,6 @@ class CompanyAdjustmentsForAdmin extends StatelessWidget {
   Widget build(BuildContext context) {
     final dateProvider = Provider.of<AdminProviderTwo>(context);
     final provider = Provider.of<DashboardScreenProviderForAdmin>(context);
-
     int pendingMissingAdjustment = 4;
     int approvedMissingAdjustment = 5;
     int rejectedMissingAdjustment = 6;
@@ -57,7 +58,7 @@ class CompanyAdjustmentsForAdmin extends StatelessWidget {
 
       default:
         provider.missingAdjustmentCount =
-            0; // Default case for handling unexpected values
+        0; // Default case for handling unexpected values
         break;
     }
     switch (provider.selectedCompanyAdjustmentTabTwo) {
@@ -73,10 +74,9 @@ class CompanyAdjustmentsForAdmin extends StatelessWidget {
 
       default:
         provider.lostAdjustmentCount =
-            0; // Default case for handling unexpected values
+        0; // Default case for handling unexpected values
         break;
     }
-
     var width = MediaQuery.of(context).size.width;
     AdminProvider mainPro = AdminProvider();
     return Scaffold(

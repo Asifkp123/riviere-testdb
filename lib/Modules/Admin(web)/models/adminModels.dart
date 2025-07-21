@@ -3,6 +3,7 @@ import 'package:flutter/cupertino.dart';
 import 'dart:typed_data';
 import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 
 class RegionModel {
   String regionId;
@@ -60,6 +61,8 @@ class BuildingsDetails {
   );
 }
 
+
+
 class StaffDetailsClass {
   String transferToRouteNumber;
   String section;
@@ -116,7 +119,6 @@ class StaffDetailsClass {
     _generateMemoryImage();
   }
 
-  /// Helper to decode base64 image and create MemoryImage
   void _generateMemoryImage() {
     try {
       if (staffImage.isNotEmpty) {
@@ -134,7 +136,68 @@ class StaffDetailsClass {
       settingsimage = null;
     }
   }
+
+  factory StaffDetailsClass.fromMap(Map<String, dynamic> map) {
+    List<String> routes = [];
+    List<String> routeIds = [];
+
+    if (map["STAFF_ROUTE"] is List) {
+      routes = List<String>.from(map["STAFF_ROUTE"]);
+    } else if (map["STAFF_ROUTE"] != null) {
+      routes = [map["STAFF_ROUTE"].toString()];
+    }
+
+    if (map["STAFF_ROUTE_ID"] is List) {
+      routeIds = List<String>.from(map["STAFF_ROUTE_ID"]);
+    } else if (map["STAFF_ROUTE_ID"] != null) {
+      routeIds = [map["STAFF_ROUTE_ID"].toString()];
+    }
+
+    String addedDate = '';
+    if (map['ADDED_TIME'] is Timestamp) {
+      addedDate = DateFormat('dd-MM-yyyy').format(
+          (map['ADDED_TIME'] as Timestamp).toDate());
+    }
+
+    String vacationFrom = '', vacationTo = '';
+    if (map['VACATION_FROM'] is Timestamp) {
+      vacationFrom = DateFormat('dd-MM-yyyy')
+          .format((map['VACATION_FROM'] as Timestamp).toDate());
+    }
+    if (map['VACATION_TO'] is Timestamp) {
+      vacationTo = DateFormat('dd-MM-yyyy')
+          .format((map['VACATION_TO'] as Timestamp).toDate());
+    }
+
+    return StaffDetailsClass(
+      map['TRANSFER_TO_ROUTE_NUMBER'] ?? '',
+      map['SECTION'] ?? '',
+      map['TRANSFER_TO_ROUTE_ID'] ?? '',
+      map["STAFF_JOB_ROLE"] ?? '',
+      map["STAFF_ID"] ?? '',
+      map["STAFF_REGION"] ?? '',
+      map["STAFF_REGION_ID"] ?? '',
+      map["STAFF_EMPLOYEE_ID"] ?? '',
+      map["STAFF_EMIRATES_ID"]?.toString() ?? '',
+      map["STAFF_NAME"] ?? '',
+      map["STAFF_IMAGE_BASE64"] ?? '',
+      map["STAFF_PHONE_NUMBER"]?.toString() ?? '',
+      map["STAFF_WHATSAPP_NUMBER"] ?? '',
+      map["STAFF_LATITUDE"]?.toString() ?? '',
+      map["STAFF_LONGITUDE"]?.toString() ?? '',
+      routes,
+      routeIds,
+      map["ACTIVE_CUSTOMER"] ?? '',
+      map['VACATION_STATUS'] ?? '',
+      addedDate,
+      vacationFrom,
+      vacationTo,
+      map['CREDIT_LIMIT']?.toDouble() ?? 0.0,
+      isDeactivated: map["ACTIVE_CUSTOMER"]?.toString() == "NO",
+    );
+  }
 }
+
 
 
 class RouteDetails {

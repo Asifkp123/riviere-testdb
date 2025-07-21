@@ -42,7 +42,7 @@ class AddZoneScreen extends StatelessWidget {
                   child: Row(
                     children: [
                       Text_Widget(
-                        text: "Add Zone",
+                        text: "Zone",
                         fontSize: 22,
                         fontweight: wt500,
                         color: black1111,

@@ -139,17 +139,34 @@ class OfferDetails extends StatelessWidget {
                 ),
                 child: Padding(
                   padding: const EdgeInsets.all(8.0),
-                  child: Container(
-                    width: 495,
-                    height: 200,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(34),
+                  child:ClipRRect(
+                    borderRadius: BorderRadius.circular(34),
+                    child: offerImage.isNotEmpty
+                        ? Image.network(
+                      "https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/${offerImage}",
+                      width: 495,
+                      height: 200,
+                      fit: BoxFit.cover,
+                      errorBuilder: (context, error, stackTrace) {
+                        print("Image load error: $error");
+                        return Container(
+                          width: 495,
+                          height: 200,
+                          color: Color(0xffEDF3FF),
+                          alignment: Alignment.center,
+                          child: Icon(Icons.broken_image, color: Colors.grey, size: 50),
+                        );
+                      },
+                    )
+                        : Container(
+                      width: 495,
+                      height: 200,
                       color: Color(0xffEDF3FF),
-                      image: DecorationImage(
-                        image: NetworkImage(offerImage),
-                        fit: BoxFit.cover,
-                      ),
-                    ),),
+                      alignment: Alignment.center,
+                      child: Icon(Icons.image_not_supported, color: Colors.grey, size: 50),
+                    ),
+                  )
+
                 ),
               )
                 ],

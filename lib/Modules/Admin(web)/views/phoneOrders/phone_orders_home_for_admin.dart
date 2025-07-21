@@ -506,7 +506,7 @@ Timer? _debounce;
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text_Widget(
-                    text: 'Phone Orders',
+                    text: 'Phone Order',
                     fontSize: 22,
                     fontweight: wt500,
                     color: black1111,
