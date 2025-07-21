@@ -1125,8 +1125,7 @@ Future<void> handleSearch(
         String? routID = customers.first['ROUTE_ID']?.toString() ?? '-';
         String? routNumber = customers.first['ROUTE_NUMBER']?.toString() ?? '-';
         // String? cusID = customers.first['CUSTOMER_ID']?.toString() ?? '-';
-        print("Regionsss: $routID, Customer ID: $cusID");
-        print("ROUTE_NUMBEReeeeeeeeeeeeeeee: $routID, Customer ID: $routNumber");
+
 
         await  carePro.setCustomerID(
           cusID,

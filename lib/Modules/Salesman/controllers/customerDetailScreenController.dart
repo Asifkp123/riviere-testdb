@@ -764,6 +764,7 @@ String productImage="";
   Map<String, dynamic> inHandProductData = {};
 
   Future<void> loadInHandProductData(String customerId) async {
+    print("Loading in-hand products for customerId: $customerId");
     inHandProductIsLoading = true;
     notifyListeners();
     try {
