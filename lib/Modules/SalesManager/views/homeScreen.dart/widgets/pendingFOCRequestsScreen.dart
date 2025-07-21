@@ -10,6 +10,7 @@ import 'package:riviere/Modules/SalesManager/controllers/Route_Controllers.dart'
 import 'package:riviere/Modules/SalesManager/controllers/salesmanager_Home_Screen_Controller.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../../../../Constants/SearchableBottomSheetView.dart';
 import '../../../../../Constants/fontSize.dart';
 import '../../../../../Constants/myColors.dart';
 import '../../../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
@@ -68,11 +69,139 @@ class _PendingFocRequestsScreenState extends State<PendingFocRequestsScreen> {
     return ListView(
       children: [
         sizedBoxHT10,
+        // Consumer<SalesManagerMainProvider>(
+        //   builder: (context32, salesManagerPro, child) {
+        //     return PopupMenuButton<RoutesForSalesManagerModel>(
+        //       position: PopupMenuPosition.under,
+        //       color: Colors.white,
+        //       child: Container(
+        //         width: width,
+        //         padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 8),
+        //         decoration: BoxDecoration(
+        //           color: Colors.white,
+        //           border: Border.all(color: Colors.white),
+        //           borderRadius: BorderRadius.circular(14),
+        //         ),
+        //         child: Row(
+        //           mainAxisSize: MainAxisSize.min,
+        //           mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        //           children: [
+        //             Text(
+        //               salesManagerPro.selectedRoute.isNotEmpty && salesManagerPro.selectedRoute != 'All'
+        //                   ? salesManagerPro.selectedRoute
+        //                   : 'All',
+        //               style: const TextStyle(
+        //                 fontSize: 14,
+        //                 fontFamily: "Poppins",
+        //                 color: Colors.black,
+        //               ),
+        //             ),
+        //             salesManagerPro.selectedRoute != 'All' && salesManagerPro.selectedRoute.isNotEmpty
+        //                 ? GestureDetector(
+        //               // onTap: () {
+        //               //   // Clear the selection and fetch "Route"
+        //               //   salesManagerPro.selectRouteNumber('All');
+        //               //   DateTime startDate = salesManagerPro.salesReportFromDateTime ?? DateTime.utc(2025, 1, 1);
+        //               //   DateTime endDate = salesManagerPro.salesReportToDateTime ?? DateTime.utc(2025, 12, 31, 23, 59, 59, 999);
+        //               //   salesManagerPro.fetchFOCStatusWiseData(widget.addedRegion, 'PENDING', startDate, endDate);
+        //               // },
+        //               onTap: () {
+        //                 salesManagerPro.selectRouteNumber('All');
+        //                 DateTime startDate, endDate;
+        //
+        //                 if (salesManagerPro.salesReportFromDateTime != null &&
+        //                     salesManagerPro.salesReportToDateTime != null) {
+        //                   DateTime fromDate = salesManagerPro.salesReportFromDateTime!;
+        //                   DateTime toDate = salesManagerPro.salesReportToDateTime!;
+        //                   startDate = DateTime(fromDate.year, fromDate.month, fromDate.day, 0, 0, 0);
+        //                   endDate = DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59);
+        //                 } else {
+        //                   DateTime now = DateTime.now();
+        //                   startDate = DateTime(now.year, now.month, now.day, 0, 0, 0);
+        //                   endDate = DateTime(now.year, now.month, now.day, 23, 59, 59);
+        //                 }
+        //                 salesManagerPro.fetchFOCStatusWiseData(
+        //                     widget.addedRegion,
+        //                     'PENDING',
+        //                     startDate,
+        //                     endDate
+        //                 );
+        //               },
+        //               child: Container(
+        //                   width:30,
+        //                   height:20,
+        //                   decoration: BoxDecoration(
+        //                       color: grey4F4F,shape: BoxShape.circle
+        //                   ),
+        //                   child: const Icon(Icons.clear, size: 20, color: Colors.red)),
+        //             )
+        //                 : const Icon(Icons.keyboard_arrow_down),
+        //           ],
+        //         ),
+        //       ),
+        //       // onSelected: (RoutesForSalesManagerModel newValue) {
+        //       //   salesManagerPro.selectRouteNumber(newValue.routeName);
+        //       //   // Fetch data for the selected route using fetchFOCStatusRouteWiseData
+        //       //   DateTime startDate = salesManagerPro.salesReportFromDateTime ?? DateTime.utc(2025, 1, 1);
+        //       //   DateTime endDate = salesManagerPro.salesReportToDateTime ?? DateTime.utc(2025, 12, 31, 23, 59, 59, 999);
+        //       //   if (newValue.routeName == "All") {
+        //       //     salesManagerPro.fetchFOCStatusWiseData(widget.addedRegion, 'PENDING', startDate, endDate);
+        //       //   } else {
+        //       //     salesManagerPro.fetchFOCStatusRouteWiseData(widget.addedRegion, 'PENDING', startDate, endDate, newValue.routeName);
+        //       //   }
+        //       // },
+        //       onSelected: (RoutesForSalesManagerModel newValue) {
+        //         salesManagerPro.selectRouteNumber(newValue.routeName);
+        //         DateTime startDate, endDate;
+        //
+        //         if (salesManagerPro.salesReportFromDateTime != null &&
+        //             salesManagerPro.salesReportToDateTime != null) {
+        //           DateTime fromDate = salesManagerPro.salesReportFromDateTime!;
+        //           DateTime toDate = salesManagerPro.salesReportToDateTime!;
+        //
+        //           startDate = DateTime(fromDate.year, fromDate.month, fromDate.day, 0, 0, 0);
+        //           endDate = DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59);
+        //         } else {
+        //           DateTime now = DateTime.now();
+        //           startDate = DateTime(now.year, now.month, now.day, 0, 0, 0);
+        //           endDate = DateTime(now.year, now.month, now.day, 23, 59, 59);
+        //         }
+        //         if (newValue.routeName == "All") {
+        //           salesManagerPro.fetchFOCStatusWiseData(widget.addedRegion, 'PENDING', startDate, endDate);
+        //         } else {
+        //           salesManagerPro.fetchFOCStatusRouteWiseData(widget.addedRegion, 'PENDING', startDate, endDate, newValue.routeName);
+        //         }
+        //       },
+        //       itemBuilder: (BuildContext context58) {
+        //         return salesManagerPro.salesManagerRoutes.map<PopupMenuEntry<RoutesForSalesManagerModel>>((RoutesForSalesManagerModel value) {
+        //           return PopupMenuItem<RoutesForSalesManagerModel>(
+        //             value: value,
+        //             child: Text(
+        //               value.routeName,
+        //               style: const TextStyle(
+        //                 fontSize: 14,
+        //                 fontFamily: "Poppins",
+        //                 color: Colors.black,
+        //               ),
+        //             ),
+        //           );
+        //         }).toList();
+        //       },
+        //     );
+        //   },
+        // ),
         Consumer<SalesManagerMainProvider>(
-          builder: (context32, salesManagerPro, child) {
-            return PopupMenuButton<RoutesForSalesManagerModel>(
-              position: PopupMenuPosition.under,
-              color: Colors.white,
+          builder: (context, salesManagerPro, _) {
+            return GestureDetector(
+              onTap: () => SearchableBottomSheet.show<RoutesForSalesManagerModel>(
+                context: context,
+                items: salesManagerPro.salesManagerRoutes,
+                displayString: (r) => r.routeName,
+                onSelected: (r) {
+                  salesManagerPro.selectRouteNumber(r.routeName);
+                  // salesManagerPro.reloadFOCData();   // <- single call
+                },
+              ),
               child: Container(
                 width: width,
                 padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 8),
@@ -86,7 +215,8 @@ class _PendingFocRequestsScreenState extends State<PendingFocRequestsScreen> {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(
-                      salesManagerPro.selectedRoute.isNotEmpty && salesManagerPro.selectedRoute != 'All'
+                      salesManagerPro.selectedRoute.isNotEmpty &&
+                          salesManagerPro.selectedRoute != 'All'
                           ? salesManagerPro.selectedRoute
                           : 'All',
                       style: const TextStyle(
@@ -95,101 +225,31 @@ class _PendingFocRequestsScreenState extends State<PendingFocRequestsScreen> {
                         color: Colors.black,
                       ),
                     ),
-                    salesManagerPro.selectedRoute != 'All' && salesManagerPro.selectedRoute.isNotEmpty
+                    salesManagerPro.selectedRoute != 'All' &&
+                        salesManagerPro.selectedRoute.isNotEmpty
                         ? GestureDetector(
-                      // onTap: () {
-                      //   // Clear the selection and fetch "Route"
-                      //   salesManagerPro.selectRouteNumber('All');
-                      //   DateTime startDate = salesManagerPro.salesReportFromDateTime ?? DateTime.utc(2025, 1, 1);
-                      //   DateTime endDate = salesManagerPro.salesReportToDateTime ?? DateTime.utc(2025, 12, 31, 23, 59, 59, 999);
-                      //   salesManagerPro.fetchFOCStatusWiseData(widget.addedRegion, 'PENDING', startDate, endDate);
-                      // },
                       onTap: () {
                         salesManagerPro.selectRouteNumber('All');
-                        DateTime startDate, endDate;
-
-                        if (salesManagerPro.salesReportFromDateTime != null &&
-                            salesManagerPro.salesReportToDateTime != null) {
-                          DateTime fromDate = salesManagerPro.salesReportFromDateTime!;
-                          DateTime toDate = salesManagerPro.salesReportToDateTime!;
-                          startDate = DateTime(fromDate.year, fromDate.month, fromDate.day, 0, 0, 0);
-                          endDate = DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59);
-                        } else {
-                          DateTime now = DateTime.now();
-                          startDate = DateTime(now.year, now.month, now.day, 0, 0, 0);
-                          endDate = DateTime(now.year, now.month, now.day, 23, 59, 59);
-                        }
-                        salesManagerPro.fetchFOCStatusWiseData(
-                            widget.addedRegion,
-                            'PENDING',
-                            startDate,
-                            endDate
-                        );
+                        // _reloadData(salesManagerPro);
                       },
                       child: Container(
-                          width:30,
-                          height:20,
-                          decoration: BoxDecoration(
-                              color: grey4F4F,shape: BoxShape.circle
-                          ),
-                          child: const Icon(Icons.clear, size: 20, color: Colors.red)),
+                        width: 30,
+                        height: 20,
+                        decoration: BoxDecoration(
+                          color: grey4F4F,
+                          shape: BoxShape.circle,
+                        ),
+                        child: const Icon(Icons.clear,
+                            size: 20, color: Colors.red),
+                      ),
                     )
                         : const Icon(Icons.keyboard_arrow_down),
                   ],
                 ),
               ),
-              // onSelected: (RoutesForSalesManagerModel newValue) {
-              //   salesManagerPro.selectRouteNumber(newValue.routeName);
-              //   // Fetch data for the selected route using fetchFOCStatusRouteWiseData
-              //   DateTime startDate = salesManagerPro.salesReportFromDateTime ?? DateTime.utc(2025, 1, 1);
-              //   DateTime endDate = salesManagerPro.salesReportToDateTime ?? DateTime.utc(2025, 12, 31, 23, 59, 59, 999);
-              //   if (newValue.routeName == "All") {
-              //     salesManagerPro.fetchFOCStatusWiseData(widget.addedRegion, 'PENDING', startDate, endDate);
-              //   } else {
-              //     salesManagerPro.fetchFOCStatusRouteWiseData(widget.addedRegion, 'PENDING', startDate, endDate, newValue.routeName);
-              //   }
-              // },
-              onSelected: (RoutesForSalesManagerModel newValue) {
-                salesManagerPro.selectRouteNumber(newValue.routeName);
-                DateTime startDate, endDate;
-
-                if (salesManagerPro.salesReportFromDateTime != null &&
-                    salesManagerPro.salesReportToDateTime != null) {
-                  DateTime fromDate = salesManagerPro.salesReportFromDateTime!;
-                  DateTime toDate = salesManagerPro.salesReportToDateTime!;
-
-                  startDate = DateTime(fromDate.year, fromDate.month, fromDate.day, 0, 0, 0);
-                  endDate = DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59);
-                } else {
-                  DateTime now = DateTime.now();
-                  startDate = DateTime(now.year, now.month, now.day, 0, 0, 0);
-                  endDate = DateTime(now.year, now.month, now.day, 23, 59, 59);
-                }
-                if (newValue.routeName == "All") {
-                  salesManagerPro.fetchFOCStatusWiseData(widget.addedRegion, 'PENDING', startDate, endDate);
-                } else {
-                  salesManagerPro.fetchFOCStatusRouteWiseData(widget.addedRegion, 'PENDING', startDate, endDate, newValue.routeName);
-                }
-              },
-              itemBuilder: (BuildContext context58) {
-                return salesManagerPro.salesManagerRoutes.map<PopupMenuEntry<RoutesForSalesManagerModel>>((RoutesForSalesManagerModel value) {
-                  return PopupMenuItem<RoutesForSalesManagerModel>(
-                    value: value,
-                    child: Text(
-                      value.routeName,
-                      style: const TextStyle(
-                        fontSize: 14,
-                        fontFamily: "Poppins",
-                        color: Colors.black,
-                      ),
-                    ),
-                  );
-                }).toList();
-              },
             );
           },
         ),
-
         sizedBoxHT10,
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 2),

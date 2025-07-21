@@ -53,6 +53,7 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
     _customerFormData.dispose();
     _customerMessageController.dispose();
     _customerMessageFocus.dispose();
+
     super.dispose();
   }
 
@@ -280,6 +281,7 @@ print("_customerFormData.whatsappNumberController.text");
     final landmarkQuery    = _customerFormData.landMarkController.text.trim();
     final whatsappNumberQuery    = _customerFormData.whatsappNumberController.text.trim();
     final customerCategoryQuery    = _customerFormData.customerCategoryController.text.trim();
+    final buildingNoQuery    = _customerFormData.buildingNoController.text.trim();
 print(whatsappNumberQuery+"aslsllslslsslslls");
     if (nameQuery.isEmpty &&
         emailQuery.isEmpty &&
@@ -295,6 +297,7 @@ print(whatsappNumberQuery+"aslsllslslsslslls");
         landmarkQuery.isEmpty &&
         whatsappNumberQuery.isEmpty &&
         customerCategoryQuery.isEmpty &&
+        buildingNoQuery.isEmpty &&
         routeQuery.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
@@ -321,6 +324,7 @@ print(whatsappNumberQuery+"aslsllslslsslslls");
     if (landmarkQuery.isNotEmpty) searchCriteria.add(' Landmark: $landmarkQuery');
     if (whatsappNumberQuery.isNotEmpty) searchCriteria.add(' whatsapp Number: $whatsappNumberQuery');
     if (customerCategoryQuery.isNotEmpty) searchCriteria.add(' Customer Category: $customerCategoryQuery');
+      if (buildingNoQuery.isNotEmpty) searchCriteria.add(' Building Number: $buildingNoQuery');
 
     try {
       provider.setSearchLoader();
@@ -340,6 +344,16 @@ print(whatsappNumberQuery+"aslsllslslsslslls");
             landmarkQuery: landmarkQuery.isNotEmpty ? landmarkQuery : null,
             whatsappQuery: whatsappNumberQuery.isNotEmpty ? whatsappNumberQuery : null,
             customerCategoryQuery: customerCategoryQuery.isNotEmpty ? customerCategoryQuery : null,
+        buildingNoQuery: buildingNoQuery.isNotEmpty ? buildingNoQuery : null,
+        locationNameQuery: placeQuery.isNotEmpty ? placeQuery : null,
+        mainRoadQuery: _customerFormData.mainRoadController.text.trim().isNotEmpty
+            ? _customerFormData.mainRoadController.text.trim()
+            : null,
+
+
+
+
+
 
       );
 
@@ -368,7 +382,7 @@ print(whatsappNumberQuery+"aslsllslslsslslls");
         ),
       );
     } finally {
-      provider.setSearchLoaderfalse();
+      // provider.setSearchLoaderfalse();
     }
   }
 
@@ -532,15 +546,7 @@ print(whatsappNumberQuery+"aslsllslslsslslls");
                                   isRequired: true,
                                   width: formWidth,
                                 ),
-                                _buildFormField(
-                                  controller: _customerFormData.routeController,
-                                  label: "Route",
-                                  hint: "Select route",
-                                  focusNode: _customerFormData.routeFocus,
-                                  nextFocus: _customerFormData.buildingNameSecondFocus,
-                                  isRequired: true,
-                                  width: formWidth,
-                                ),
+
                                 _buildFormField(
                                   controller: _customerFormData.buildingNameController,
                                   label: "Building Name",
@@ -595,9 +601,17 @@ print(whatsappNumberQuery+"aslsllslslsslslls");
                                   width: formWidth,
                                 ),
 
-                                SizedBox(height: 10,),
+                                // SizedBox(height: 10,),
 
-
+                                _buildFormField(
+                                  controller: _customerFormData.buildingNoController,
+                                  label: "Building Number",
+                                  hint: "Enter building number",
+                                  focusNode: _customerFormData.buildingNoFocusNode,
+                                  nextFocus: _customerFormData.mainRoadFocus,
+                                  isRequired: true,
+                                  width: formWidth,
+                                ),
                               ],
                             ),
                           ),
@@ -805,6 +819,7 @@ print(whatsappNumberQuery+"aslsllslslsslslls");
                                 Row(
                                   children: [
                                     Expanded(
+                                      flex: 1,
                                       child: _buildFormField(
                                         controller: _customerFormData.floorNumberController,
                                         label: "Floor Number",
@@ -818,6 +833,8 @@ print(whatsappNumberQuery+"aslsllslslsslslls");
                                     ),
                                     const SizedBox(width: 10),
                                     Expanded(
+                                      flex: 1,
+
                                       child: _buildFormField(
                                         controller: _customerFormData.roomNumberController,
                                         label: "Room Number",
@@ -827,6 +844,21 @@ print(whatsappNumberQuery+"aslsllslslsslslls");
                                         isRequired: true,
                                         keyboardType: TextInputType.number,
                                         width: (formWidth - 10) / 2,
+                                      ),
+                                    ),
+                                    const SizedBox(width: 10),
+                                    Expanded(
+                                      flex: 1,
+
+                                      child: _buildFormField(
+
+                                        controller: _customerFormData.routeController,
+                                        label: "Route",
+                                        hint: "Select route",
+                                        focusNode: _customerFormData.routeFocus,
+                                        nextFocus: _customerFormData.buildingNameSecondFocus,
+                                        isRequired: true,
+                                        width: formWidth,
                                       ),
                                     ),
                                   ],
@@ -851,6 +883,7 @@ print(whatsappNumberQuery+"aslsllslslsslslls");
                                   isRequired: true,
                                   width: formWidth,
                                 ),
+
                                 // _buildFormField(
                                 //   controller: _customerFormData.nextServiceDateController,
                                 //   label: "Next Service Date",
@@ -963,7 +996,8 @@ print(whatsappNumberQuery+"aslsllslslsslslls");
                                   careProvider . clearSearchResults();
                                   clearProValues(context);
                                   careProvider.setDeliveryDayName(null, -1); // Reset to null to show hint
-                                  ();
+                                  careProvider.toggleRegion('', ''); // Reset to empty strings
+                                  _customerFormData.emiratesController.clear(); // Clear the controller
                                   _customerMessageController.clear();
                                 },
                                 child: Container(
@@ -1244,6 +1278,7 @@ class CustomerFormData {
   final TextEditingController customerCategoryController =
       TextEditingController();
   final TextEditingController streetNameController = TextEditingController();
+  final TextEditingController buildingNoController = TextEditingController();
   final TextEditingController mainRoadController = TextEditingController();
   final TextEditingController salesManController = TextEditingController();
   final TextEditingController salesExecutiveController =
@@ -1256,7 +1291,7 @@ class CustomerFormData {
   final TextEditingController locationNameController = TextEditingController();
   final TextEditingController customerPrizeController = TextEditingController();
   final TextEditingController nextServiceDateController =
-      TextEditingController();
+  TextEditingController();
   final TextEditingController customerNameController = TextEditingController();
   final TextEditingController emailController = TextEditingController();
   final TextEditingController joinedDateController = TextEditingController();
@@ -1291,6 +1326,7 @@ class CustomerFormData {
   final FocusNode previousSupplierFocus = FocusNode();
   final FocusNode previousWeeklyConsumptionFocus = FocusNode();
   final FocusNode customerTypeFocusNode = FocusNode();
+  final FocusNode buildingNoFocusNode = FocusNode();
 
   // Method to dispose all controllers and focus nodes
   void dispose() {
@@ -1321,9 +1357,11 @@ class CustomerFormData {
     joinedDateController.dispose();
     previousSupplierController.dispose();
     previousWeeklyConsumptionController.dispose();
+    buildingNoController.dispose();
 
     // Dispose focus nodes
     phoneNumberFocus.dispose();
+    buildingNoFocusNode.dispose();
     whatsappNumberFocus.dispose();
     buildingNameFocus.dispose();
     floorNumberFocus.dispose();
@@ -1588,10 +1626,10 @@ Widget buildRegionDropdown(BuildContext context, CustomerFormData _customerFormD
                 child: Consumer2<CustomerCareWebMainProvider, SalesExecutiveProvider>(
                   builder: (context, rValue, salesProvider, child) {
                     // Ensure selected region is valid; if not, reset to null
-                    if (rValue.regionName != null &&
-                        !rValue.regionList.any((region) => region.regionName == rValue.regionName)) {
-                      rValue.toggleRegion('', ''); // Reset to empty strings
-                    }
+                    // if (rValue.regionName != null &&
+                    //     !rValue.regionList.any((region) => region.regionName == rValue.regionName)) {
+                    //   rValue.toggleRegion('', ''); // Reset to empty strings
+                    // }
 
                     return DropdownButtonHideUnderline(
                       child: DropdownButton<String>(
