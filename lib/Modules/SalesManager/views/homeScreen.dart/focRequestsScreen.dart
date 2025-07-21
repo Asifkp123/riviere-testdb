@@ -49,14 +49,13 @@ class FocRequestsScreen extends StatelessWidget {
                 builder: (context, salesManagerPro, child) {
                   return
                        CustomToggleSwitchForRoute(
-                    categories: const ['Pending', 'Approved'],
+                    categories: const ['Pending', 'Requested ','Approved'],
                     selectedCategory: selectedCategory,
                     onCategorySelected: (category) {
                       final salesManagerPro = Provider.of<SalesManagerMainProvider>(context, listen: false);
                       salesManagerPro.selectRouteNumber("All");
                       value.setFocScreenCategory(category);
-                      _fetchDataForCategory(
-                          context, category, salesManagerPro);
+                      _fetchDataForCategory(context, category, salesManagerPro);
                     },
                     onToggleIndexChanged: (index) {
                       // No need for this since onCategorySelected handles data fetching

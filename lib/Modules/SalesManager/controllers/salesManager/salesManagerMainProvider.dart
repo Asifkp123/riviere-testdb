@@ -5575,7 +5575,7 @@ List<StaffDetailsClass> filteredExecutivesForRoute = [];
 
 
 
-  Future<void> changeStatusOfFocRequest(
+  Future<void> changeStatusOfFocPending(
       String id,
       String addedbyId,
       String addedByName,
@@ -5585,14 +5585,14 @@ List<StaffDetailsClass> filteredExecutivesForRoute = [];
       int incrementValue,
       int currentRequiredBottles
       ) async {
-    print("fvmfvkmfkvmfv");
+
     int finalBottleCount = currentRequiredBottles + incrementValue;
     db.collection("FOC_REQUESTS").doc(id).update({
-      'STATUS':'APPROVED',
-      'ADDED_BY_ID':addedbyId,
-      'ADDED_BY_NAME':addedByName,
-      'ADDED_BY_PHONE':addedByPhone,
-      'APPROVED_TIME':DateTime.now(),
+      'STATUS':'REQUESTED',
+      'REQUESTED_BY_ID':addedbyId,
+      'REQUESTED_BY_NAME':addedByName,
+      'REQUESTED_BY_PHONE':addedByPhone,
+      'REQUESTED_TIME':DateTime.now(),
       'NUMBER_OF_BOTTLES': finalBottleCount,
     },);
 

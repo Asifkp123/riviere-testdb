@@ -165,6 +165,7 @@ class PendingFocRequestsScreen extends StatelessWidget {
         //     );
         //   },
         // ),
+
         Consumer<SalesManagerMainProvider>(
           builder: (context58, salesManagerPro, _) {
             return GestureDetector(
@@ -399,7 +400,7 @@ class PendingFocRequestsScreen extends StatelessWidget {
 }
 
 class FOCRequestedPendingDetailCard extends StatelessWidget {
-  FOCRequestedPendingDetailCard({
+  const FOCRequestedPendingDetailCard({
     super.key,
     required this.customerType,
     required this.showRedGreenIcon,
@@ -438,11 +439,11 @@ class FOCRequestedPendingDetailCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text_Widget(
-            text: 'New Customer',
-            fontSize: 13,
-            fontweight: wt400,
-          ),
+          // Text_Widget(
+          //   text: 'New Customer',
+          //   fontSize: 13,
+          //   fontweight: wt400,
+          // ),
           Text_Widget(
             text: customerType.remarks.toString(),
             fontSize: 13,
@@ -535,7 +536,7 @@ class FOCRequestedPendingDetailCard extends StatelessWidget {
                     children: [
                       InkWell(
                         onTap: () => value1.decrementMissingFoc(index),
-                        child: CircleAvatar(
+                        child: const CircleAvatar(
                           radius: 15,
                           backgroundColor: blueF3FF,
                           child: Icon(
@@ -547,13 +548,13 @@ class FOCRequestedPendingDetailCard extends StatelessWidget {
                       ),
                       Text_Widget(
                         text:
-                        '${value1.valuesMissingCountFoc[index].toString()}',
+                        value1.valuesMissingCountFoc[index].toString(),
                         fontSize: font22,
                         fontweight: wt500,
                       ),
                       InkWell(
                         onTap: () => value1.incrementMissingFoc(index),
-                        child: CircleAvatar(
+                        child: const CircleAvatar(
                           radius: 15,
                           backgroundColor: blueF3FF,
                           child: Icon(
@@ -569,22 +570,20 @@ class FOCRequestedPendingDetailCard extends StatelessWidget {
               ),
               sizedBoxWT8,
               Consumer<RouteProvider>(
-                  builder: (context, routeProvider, child) {
-                    int incrementValue = routeProvider.valuesMissingCountFoc[index];
-                    int currentRequiredBottles = int.tryParse(customerType.numberOfBottles.toString()) ?? 0;
+                  builder: (context58, routeProvider, child) {
+
                   return Consumer<SalesManagerMainProvider>(
                       builder: (context32,salesManagerPro,child) {
                       return Expanded(
                         child: InkWell(
                           onTap: () async {
-
-                            DateTime startDate = salesManagerPro.salesReportFromDateTime ?? DateTime.utc(2025, 1, 1);
-                            DateTime endDate = salesManagerPro.salesReportToDateTime ?? DateTime.utc(2025, 12, 31, 23, 59, 59, 999);
+                            int incrementValue = routeProvider.valuesMissingCountFoc[index];
+                            int currentRequiredBottles = int.tryParse(customerType.numberOfBottles.toString()) ?? 0;
                             focProvider.toggleApprovalStatus(id);
-                            await Future.delayed(const Duration(seconds: 1));
-                            assignSuccessAlertDialog(context, addedId, addedByName, addedByPhone);
-                            await Future.delayed(const Duration(seconds: 2));
-                            await salesManagerPro.changeStatusOfFocRequest(
+                            // await Future.delayed(const Duration(seconds: 1));
+                            // assignSuccessAlertDialog(context, addedId, addedByName, addedByPhone);
+                            // await Future.delayed(const Duration(seconds: 2));
+                            await salesManagerPro.changeStatusOfFocPending(
                                 id,
                                 addedId,
                                 addedByName,
@@ -603,7 +602,7 @@ class FOCRequestedPendingDetailCard extends StatelessWidget {
                             back(context);
                           },
                           child: Consumer<SalesManagerHomeScreenProvider>(
-                            builder: (context, focProvider, child) {
+                            builder: (context55, focProvider, child) {
 
                               bool isApproved = focProvider.getApprovalStatus(id);
                               final isPending= status=='PENDING';
@@ -650,7 +649,7 @@ class FOCRequestedPendingDetailCard extends StatelessWidget {
   Widget _buildCustomerIcon(String? category) {
     switch (category) {
       case "Residence Customer":
-        return Icon(
+        return const Icon(
           CupertinoIcons.person,
           color: blue3F9D,
           size: 13,
