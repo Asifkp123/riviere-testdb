@@ -425,8 +425,7 @@ class _SalesExecutiveSearchBarForSalesManagerSalesExecutives extends State<Sales
                   onTap: () => _selectCustomer(customer),
                 );
               },
-            )
-                :
+            ):
                const Padding(
                 padding: EdgeInsets.all(8.0),
                 child: Text(

@@ -2,6 +2,7 @@ import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
+import 'package:riviere/Modules/Customer%20Care%20(Web)/views/widgets/count_card.dart';
 import '../../../Constants/SizedBox.dart';
 import '../../../Constants/fontWeights.dart';
 import '../../../Constants/myColors.dart';
@@ -492,12 +493,73 @@ class ActivityServicerequestTabScreenForCare extends StatelessWidget {
               //     ),
               //   ],
               // ),
-              sizedBoxHT16  ,
+              sizedBoxHT8,
               Consumer<CustomerCareWebMainProvider>(
                 builder: (context, val, child) {
                   int resolvedCount = val.activityList.where((activity) => activity.customerStatus.trim().toLowerCase() == "resolved").length;
                   int pendingCount = val.activityList.length - resolvedCount;
-                  return Row(
+                  return
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        CountCard2(
+                          title: "Total Service Request",
+                          // value: provider.activityList.length.toString(),
+                          value: val.activityDocCount.toString(),
+
+                        ),
+                        CountCard2(
+                          title: "Resolved",
+                          // value: provider.resolvedCount.toString(),
+                          value: val.serviceRequest_ResolvedCount.toString(),
+                        ),
+                        CountCard2(
+                          title: "Pending",
+                          value: val.serviceRequest_PendingCount.toString(),
+                        ),
+                        InkWell(
+                          onTap: () {
+                            print("Tapped SERVICE_REQUEST");
+                            val.exportActivityReportToExcel("SERVICE_REQUEST");
+                          },
+                          child: Container(
+                            height: height / 16.5,
+                            width: width / 7.5,
+                            decoration: BoxDecoration(
+                              color: blue3F9D,
+                              borderRadius: BorderRadius.circular(28),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.black.withOpacity(0.1),
+                                  blurRadius: 4,
+                                  offset: const Offset(0, 2),
+                                ),
+                                BoxShadow(
+                                  color: Colors.black.withOpacity(0.2),
+                                  blurRadius: 6,
+                                  spreadRadius: -0.25,
+                                  offset: const Offset(0, 4),
+                                ),
+                              ],
+                            ),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Image.asset("assets/images/excel icon.png", scale: 4.5),
+                                sizedBoxWT5,
+                                Text_Widget(
+                                  text: "Download",
+                                  fontSize: width / 108,
+                                  fontweight: wt500,
+                                  color: Colors.white,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
+                    );
+                    Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Container(
@@ -598,7 +660,7 @@ class ActivityServicerequestTabScreenForCare extends StatelessWidget {
                   );
                 },
               ),
-              sizedBoxHT20,
+              sizedBoxHT8,
               Flexible(
                 fit: FlexFit.tight,
                 child: Container(

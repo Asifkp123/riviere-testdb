@@ -49,7 +49,7 @@ class _PendingFocRequestsScreenState extends State<PendingFocRequestsScreen> {
     final salesManagerPro = Provider.of<SalesManagerMainProvider>(context, listen: false);
     salesManagerPro.selectRouteNumber("All");
 
-    salesManagerPro.fetchSalesManagerRoutes(widget.regionId);
+    // salesManagerPro.fetchSalesManagerRoutes(widget.regionId);
     // Fetch all FOC requests for the region with a default date range
     // DateTime defaultStartDate = DateTime.utc(2025, 1, 1);
     // DateTime defaultEndDate = DateTime.utc(2025, 12, 31, 23, 59, 59, 999);

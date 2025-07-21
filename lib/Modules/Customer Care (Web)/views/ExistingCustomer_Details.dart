@@ -35,8 +35,6 @@ class ExistingCustomer_Details extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // print('whgfvqgvfwhvjhqgvd '+customers.toString());
-    print(region);
-    print("regionregionregion");
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     return Scaffold(

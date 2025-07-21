@@ -550,14 +550,14 @@ class _PendingTaskExistingCustomerState extends State<PendingTaskExistingCustome
                   //     )
                   //   ],
                   // ),
-                  sizedBoxHT16,
+                  sizedBoxHT8,
                   Consumer<PendingTasksProvider>(
                       builder: (context,value,child) {
                         return Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             Container(
-                              height: height/12.5,
-                              width:width/1.2,
+                              height: height/16.5,
+                              width:width/2.3,
                               decoration: BoxDecoration(
                                   color: blueF3FF,
                                   borderRadius: BorderRadius.circular(8)
@@ -660,7 +660,7 @@ class _PendingTaskExistingCustomerState extends State<PendingTaskExistingCustome
                                 value.exportActivityReportToExcel("EXISTING CUSTOMER",);
                               },
                               child: Container(
-                                height: height/12.5,
+                                height: height/16.5,
                                 width: width/7.5,
                                 decoration: BoxDecoration(
                                   color: blue3F9D,
@@ -698,7 +698,7 @@ class _PendingTaskExistingCustomerState extends State<PendingTaskExistingCustome
                         );
                       }
                   ),
-                  sizedBoxHT20,
+                  sizedBoxHT8,
                   Flexible(
                     fit: FlexFit.tight,
                     child: Container(

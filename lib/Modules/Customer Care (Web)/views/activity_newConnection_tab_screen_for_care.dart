@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/paginationForCustomerCare/paginationForCustomerCare.dart';
+import 'package:riviere/Modules/Customer%20Care%20(Web)/views/widgets/count_card.dart';
 
 import '../../../Constants/SizedBox.dart';
 import '../../../Constants/fontWeights.dart';
@@ -531,33 +532,37 @@ class ActivityNewConnectionTabScreenForCare extends StatelessWidget {
                 //     )
                 //   ],
                 // ),
-                sizedBoxHT16,
+                sizedBoxHT8,
                 Consumer<CustomerCareWebMainProvider>(
                     builder: (context,val,child) {
                       int verifiedCustomerCount = val.activityList.where((activity) => activity.customerStatus.trim().toLowerCase() == "verified").length;
                       int pendingCount = val.activityList.length - verifiedCustomerCount;
                       return Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Container(
-                            height: height / 12.5,
-                            width: width /1.2,
-                            decoration: BoxDecoration(
-                                color: blueF3FF,
-                                borderRadius: BorderRadius.circular(8)
-                            ),
-                            child: Padding(
-                              padding: const EdgeInsets.all(5),
-                              child: Column(mainAxisAlignment: MainAxisAlignment.center,
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text_Widget(text: "Total", fontSize: width/138,fontweight: FontWeight.w500,),
-                                  sizedBoxHT5,
-                                  Text_Widget(text: val.activityDocCount.toString(), fontSize: width/98,fontweight: FontWeight.w700,color: blue3F9D,),
-                                ],
-                              ),
-                            ),
+                          // Container(
+                          //   height: height / 12.5,
+                          //   width: width /1.2,
+                          //   decoration: BoxDecoration(
+                          //       color: blueF3FF,
+                          //       borderRadius: BorderRadius.circular(8)
+                          //   ),
+                          //   child: Padding(
+                          //     padding: const EdgeInsets.all(5),
+                          //     child: Column(mainAxisAlignment: MainAxisAlignment.center,
+                          //       crossAxisAlignment: CrossAxisAlignment.start,
+                          //       children: [
+                          //         Text_Widget(text: "Total", fontSize: width/138,fontweight: FontWeight.w500,),
+                          //         sizedBoxHT5,
+                          //         Text_Widget(text: val.activityDocCount.toString(), fontSize: width/98,fontweight: FontWeight.w700,color: blue3F9D,),
+                          //       ],
+                          //     ),
+                          //   ),
+                          // ),
+                          CountCard(
+                            title: "Total",
+                            // value: provider.activityList.length.toString(),
+                            value: val.activityDocCount.toString(),
                           ),
-                          sizedBoxWT5,
                           // Container(
                           //   height: height/12.5,
                           //   width: width/3.8,
@@ -603,7 +608,7 @@ class ActivityNewConnectionTabScreenForCare extends StatelessWidget {
                               val.exportActivityReportToExcel("NEW_CONNECTION",);
                             },
                             child: Container(
-                              height: height / 12.5,
+                              height: height / 16.5,
                               width: width / 7.5,
                               decoration: BoxDecoration(
                                 color: blue3F9D,
@@ -641,7 +646,7 @@ class ActivityNewConnectionTabScreenForCare extends StatelessWidget {
                       );
                     }
                 ),
-                sizedBoxHT20,
+                sizedBoxHT8,
                 Flexible(
                   fit: FlexFit.tight,
                   child: Container(

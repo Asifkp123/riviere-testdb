@@ -172,7 +172,7 @@ class BuildingTile extends StatelessWidget {
                                       image: "assets/icons/shareDeliverIcon (2).png",
                                       label: 'Change Day or Route ',
                                       onPressed: () {
-                                        value.getRouteNumbersForChange(region);
+                                        value.getRouteNumbersForChange(regionId);
                                         showDialog(
                                           context: context,
                                           builder: (BuildContext context) {
