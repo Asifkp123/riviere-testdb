@@ -92,13 +92,49 @@ class OffersScreen extends StatelessWidget {
                     onTap: () {
                       callNext(OfferDetails(offerImage: offer.offerImage, offerRegion: offer.regionName, offerId: offer.offerId,), context);
                     },
-                    child: Container(
+                    child:
+                    // ClipRRect(
+                    //   borderRadius: BorderRadius.circular(15),
+                    //   child: Image.network(
+                    //     offer.offerImage,
+                    //     fit: BoxFit.fill,
+                    //     width: double.infinity,
+                    //     height: double.infinity,
+                    //     errorBuilder: (context, error, stackTrace) {
+                    //       return Container(
+                    //         color: Colors.grey.shade200,
+                    //         alignment: Alignment.center,
+                    //         child: Icon(Icons.broken_image, color: Colors.grey, size: 40),
+                    //       );
+                    //     },
+                    //     loadingBuilder: (context, child, loadingProgress) {
+                    //       if (loadingProgress == null) return child;
+                    //       return Center(child: CircularProgressIndicator());
+                    //     },
+                    //   ),
+                    // )
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(15),
+                      child: offer.offerImage.isNotEmpty
+                          ? Image.network(
+                        "https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/${offer.offerImage}",
+                        fit: BoxFit.fill,
+                        errorBuilder: (context, error, stackTrace) {
+                          print("Image load error: $error");
+                          return Container(
+                            color: Colors.grey[300],
+                            alignment: Alignment.center,
+                            child: Icon(Icons.broken_image, color: Colors.grey, size: 50),
+                          );
+                        },
+                      )
+                          : Container(
+                        color: Colors.grey[200],
+                        alignment: Alignment.center,
+                        child: Icon(Icons.image_not_supported, color: Colors.grey, size: 50),
+                      ),
+                    )
 
-                      decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(15),
-                          image: DecorationImage(
-                              image: NetworkImage(offer.offerImage), fit: BoxFit.fill)),
-                    ),
                   );
                 }
               );

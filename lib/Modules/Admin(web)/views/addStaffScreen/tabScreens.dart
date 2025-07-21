@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontWeights.dart';
@@ -484,8 +485,12 @@ class EmployeeDetailScreen extends StatelessWidget {
                                                   ),
                                                   sizedBoxHT20,
                                                   InkWell(
-                                                    onTap: (){
-                                                      showVacationDialog(context,staff.staffId);
+                                                    onTap: () async {
+                                                      final provider = Provider.of<AdminProvider>(context, listen: false);
+                                                      await provider.fetchStaffVacationDetails(staff.staffId);
+
+                                                      final isOnVacation = staff.vacationCustomer == 'On Vacation';
+                                                      showVacationDialog(context,staff.staffId,isOnVacation);
                                                     },
                                                     child: Container(
                                                       height: 36,
@@ -749,28 +754,35 @@ Widget _buildPageButton({
   );
 }
 
-void showVacationDialog(BuildContext context, String staffId) {
+void showVacationDialog(BuildContext context, String staffId,isEditing) {
   TextEditingController fromDateController = TextEditingController();
   TextEditingController toDateController = TextEditingController();
 
-  DateTime? fromDate;
-  DateTime? toDate;
-
   final provider = Provider.of<AdminProvider>(context, listen: false); // Replace with your provider name
+  DateTime? fromDate = provider.vacationFromDate;
+  DateTime? toDate = provider.vacationToDate;
+
+  // 🟦 Pre-fill controllers if editing
+  if (isEditing && fromDate != null && toDate != null) {
+    fromDateController.text = DateFormat('dd-MM-yyyy').format(fromDate);
+    toDateController.text = DateFormat('dd-MM-yyyy').format(toDate);
+  }
 
   showDialog(
     context: context,
     builder: (context) {
+      bool isLoading = false;
       return AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         contentPadding: const EdgeInsets.all(16),
+
         content: StatefulBuilder( // So we can update UI inside the dialog
           builder: (context, setState) {
             return Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Text(
-                  "Mark Vacation",
+                 Text(
+                   isEditing ? "Edit Vacation" :"Mark Vacation",
                   style: TextStyle(fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 16),
@@ -802,32 +814,7 @@ void showVacationDialog(BuildContext context, String staffId) {
                 ),
                 const SizedBox(height: 12),
 
-                // To Date
-                // TextField(
-                //   controller: toDateController,
-                //   readOnly: true,
-                //   decoration: InputDecoration(
-                //     labelText: 'To Date',
-                //     hintText: 'Select To Date',
-                //     suffixIcon: const Icon(Icons.calendar_today),
-                //     border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-                //   ),
-                //   onTap: () async {
-                //     DateTime? picked = await showDatePicker(
-                //       context: context,
-                //       initialDate: fromDate ?? DateTime.now(),
-                //       firstDate: DateTime(2000),
-                //       lastDate: DateTime(2100),
-                //     );
-                //     if (picked != null) {
-                //       setState(() {
-                //         toDate = picked;
-                //         toDateController.text = "${picked.day.toString().padLeft(2, '0')}-${picked.month.toString().padLeft(2, '0')}-${picked.year}";
-                //       });
-                //     }
-                //   },
-                // ),
-                // To Date
+
                 TextField(
                   controller: toDateController,
                   readOnly: true,
@@ -869,8 +856,6 @@ void showVacationDialog(BuildContext context, String staffId) {
                 ),
 
                 const SizedBox(height: 24),
-
-                // Buttons
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                   children: [
@@ -882,38 +867,85 @@ void showVacationDialog(BuildContext context, String staffId) {
                       ),
                       child: const Text("Cancel", style: TextStyle(color: Color(0xFF2C3F91))),
                     ),
-                    ElevatedButton(
-                      onPressed: () async {
-                        if (fromDate != null && toDate != null) {
-                          provider.setVacationFromDate(fromDate!);
-                          provider.setVacationToDate(toDate!);
-                          bool success = await provider.markStaffVacation(staffId, context: context);
-                          if (success) {
-                            Navigator.pop(context); // Close the dialog first
 
-                            // Then show success SnackBar
+                    // 🟦 If editing, show REMOVE button
+                    if (isEditing)
+                      OutlinedButton(
+                        onPressed: () async {
+                          setState(() => isLoading = true);
+                          bool removed = await provider.removeStaffVacation(staffId);
+                          setState(() => isLoading = false);
+
+                          if (removed) {
+                            Navigator.pop(context);
                             ScaffoldMessenger.of(context).showSnackBar(
                               const SnackBar(
-                                content: Text("Vacation marked successfully"),
+                                content: Text("Vacation removed successfully"),
+                                backgroundColor: Colors.green,
+                              ),
+                            );
+                            provider.fetchStaffDetails();
+                          }
+                        },
+                        style: OutlinedButton.styleFrom(
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                          side: const BorderSide(color: Colors.red),
+                        ),
+                        child: const Text("Remove", style: TextStyle(color: Colors.red)),
+                      ),
+
+                    ElevatedButton(
+                      onPressed: isLoading
+                          ? null
+                          : () async {
+                        if (fromDate != null && toDate != null) {
+                          setState(() => isLoading = true);
+
+                          provider.setVacationFromDate(fromDate!);
+                          provider.setVacationToDate(toDate!);
+
+                          bool success = await provider.markStaffVacation(
+                            staffId,
+                            context: context,
+                          );
+
+                          setState(() => isLoading = false);
+
+                          if (success) {
+                             provider.fetchStaffDetails();
+                            Navigator.pop(context);
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text("Vacation saved successfully"),
                                 backgroundColor: Colors.green,
                               ),
                             );
                           }
                         } else {
                           ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(content: Text("Please select both dates"),backgroundColor: Colors.red,),
+                            const SnackBar(
+                              content: Text("Please select both dates"),
+                              backgroundColor: Colors.red,
+                            ),
                           );
                         }
                       },
-
                       style: ElevatedButton.styleFrom(
                         backgroundColor: const Color(0xFF2C3F91),
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
                       ),
-                      child: const Text("Submit", style: TextStyle(color: Colors.white)),
+                      child: isLoading
+                          ? const SizedBox(
+                        height: 20,
+                        width: 20,
+                        child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                      )
+                          : const Text("Submit", style: TextStyle(color: Colors.white)),
                     ),
                   ],
-                )
+                ),
+
+
               ],
             );
           },

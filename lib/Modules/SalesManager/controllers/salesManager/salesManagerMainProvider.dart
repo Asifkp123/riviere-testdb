@@ -1403,6 +1403,9 @@ print("dfbuybrgrebyue : $filterDate");
             map["LATITUDE"] ?? 0,
             map["LONGITUDE"] ?? 0, map["ADDED_ADMIN_TYPE"] ??"",map["REGION"]??"",
             map["LAND_MARK"]??"", map["ADDED_BY_NAME"]??"",map["REMARKS"]??"",map["SECTION"]??"",
+            map["CREDIT_LIMIT"]??"",
+            map["PAYMENT_MODE"]??"",
+            map["PAYMENT_TERM"]??"",
           ),
         );
 
@@ -5737,6 +5740,9 @@ List<StaffDetailsClass> filteredExecutivesForRoute = [];
           map["LATITUDE"]??0,
           map["LONGITUDE"]??0, map["ADDED_ADMIN_TYPE"] ??"",map["REGION"]??"",
           map["LAND_MARK"]??"", map["ADDED_BY_NAME"]??"",map["REMARKS"]??"",map["SECTION"]??"",
+          map["CREDIT_LIMIT"]??"",
+          map["PAYMENT_MODE"]??"",
+          map["PAYMENT_TERM"]??"",
         ));
       }
 
@@ -6029,7 +6035,9 @@ List<StaffDetailsClass> filteredExecutivesForRoute = [];
               "",
               map["LATITUDE"] ?? "",
               map["LONGITUDE"] ?? "", map["ADDED_ADMIN_TYPE"] ??"",map["REGION"]??"",
-              map["LAND_MARK"]??"", map["ADDED_BY_NAME"]??"",map["REMARKS"]??"",map["SECTION"]??"",
+              map["LAND_MARK"]??"", map["ADDED_BY_NAME"]??"",map["REMARKS"]??"",map["SECTION"]??"",map["CREDIT_LIMIT"]??"",
+              map["PAYMENT_MODE"]??"",
+              map["PAYMENT_TERM"]??"",
             ));
           }
         }

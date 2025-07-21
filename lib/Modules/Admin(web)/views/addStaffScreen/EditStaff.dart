@@ -562,8 +562,8 @@ class StaffEditPage extends StatelessWidget {
                                     children: [
                                       Text(
                                         staffProvider.isDeactivated
-                                            ? "Deactivated Customer"
-                                            : "Deactivate Customer",
+                                            ? "Deactivated staff"
+                                            : "Deactivate staff",
                                         style: TextStyle(
                                             fontSize: 16,
                                             fontWeight: FontWeight.w500,
@@ -805,13 +805,13 @@ void showDeactivationDialog(
     builder: (context) => AlertDialog(
       backgroundColor: whiteFFFF,
       title: Text(
-        isCurrentlyDeactivated ? "Activate Customer" : "Confirm Deactivation",
+        isCurrentlyDeactivated ? "Activate staff" : "Confirm Deactivation",
         style: GoogleFonts.poppins(fontWeight: wt400),
       ),
       content: Text(
         isCurrentlyDeactivated
-            ? "Do you want to activate this customer?"
-            : "Are you sure you want to deactivate this customer?",
+            ? "Do you want to activate this satff?"
+            : "Are you sure you want to deactivate this staff?",
         style: GoogleFonts.poppins(color: Colors.black),
       ),
       actions: [

@@ -242,7 +242,7 @@ Widget activeExecutive(BuildContext context,String addedid,String addedName,Stri
               );
 
             },
-          ):Text("No Executive.."),
+          ):const Text_Widget(text: "No Executive..",fontSize: 15,),
         ],
       );
     }
