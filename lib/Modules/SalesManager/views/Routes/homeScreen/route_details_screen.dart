@@ -615,7 +615,8 @@ class RouteDetailsScreen extends StatelessWidget {
                     managerProvider.getRouteNumbersForChange(regionId);
                     managerProvider.getDriverEnquiry(addedById,'SAVED',addedRegion,filterByDate: true,
                       filterDate: DateTime.now(),);
-                    callNext(SaleExecutiveForRoute(executive: executive,isSalesExecutive: true,route: routeNumber,), context);
+                    managerProvider.listenToUnseenNotificationCount(routeNumber,regionId,executive!.staffId);
+                    callNext(SaleExecutiveForRoute(executive: executive,isSalesExecutive: true,route: routeNumber,regionId: regionId,), context);
                   },
                   child: Container(
                     child:  _buildContainersCard(
@@ -728,11 +729,13 @@ class RouteDetailsScreen extends StatelessWidget {
                 onTap: () async{
                   String routeStr = "";
                   int damagedCount = await managerProvider.fetchDamagedBottlesCount(routeNumber);
+
                   if (executive.staffRoute != null && executive.staffRoute.isNotEmpty) {
                     routeStr = executive.staffRoute[0];
                   }
                   print("Selected route: " + routeStr);
-                  callNext(SaleExecutiveForRoute(executive: executive,isDriver: true,route: routeStr,damageCount: damagedCount,), context);
+                  managerProvider.listenToUnseenNotificationCount(routeNumber,regionId,executive!.staffId);
+                  callNext(SaleExecutiveForRoute(executive: executive,isDriver: true,route: routeStr,damageCount: damagedCount,regionId: regionId,), context);
                 },
                 child: Container(
                   child:  _buildContainersCard(

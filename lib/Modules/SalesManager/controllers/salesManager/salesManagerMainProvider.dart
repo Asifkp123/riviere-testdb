@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:collection';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
@@ -2438,7 +2439,86 @@ print("dfbuybrgrebyue : $filterDate");
   bool isLoadingPhoneOrder=false;
   List<SalesManagerPhoneOrderModel>saleManagerPhoneOrdersList=[];
   List<SalesManagerPhoneOrderModel>filterSaleManagerPhoneOrdersList=[];
+  int driverPhoneOrderCount=0;
   int get phoneOrderCount => saleManagerPhoneOrdersList.length;
+
+  int unseenNotificationsCount = 0;
+
+  StreamSubscription? _userNotificationsSub;
+
+
+   listenToUnseenNotificationCount(String routeNumber,String regionId,String userId) {
+    _userNotificationsSub?.cancel();
+         DateTime now = DateTime.now();
+    DateTime firstDate = DateTime(now.year, now.month, now.day);
+    DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+    final userStream = db
+        .collection("PHONE_ORDERS") .where("REGION_ID", isEqualTo: regionId)
+        .where("ROUTE_NUMBER", isEqualTo: routeNumber)
+        .where("PHONE_ORDER_STATUS", isEqualTo: "PENDING")
+        .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+        .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+        // .where("VIEWED_BY", arrayContains: userId)
+        .snapshots();
+    _userNotificationsSub = userStream.listen((userSnapshot) {
+      _updateUnseenCount(userId, userSnapshot.docs, );
+      print(userSnapshot.docs.length);
+      print("sderftgyhujik");
+    });
+  }
+
+  void _updateUnseenCount(String userId, List<DocumentSnapshot>? userDocs) {
+    if (userDocs != null) _latestUserDocs = userDocs;
+
+    final combined = {
+      ...?_latestUserDocs,
+    };
+
+    int count = 0;
+
+    for (var doc in combined) {
+      final data = doc.data() as Map<String, dynamic>?;
+
+      if (data == null) continue;
+
+      // Safely access "VIEWED_BY"
+      final viewers = (data["VIEWED_BY"] is List) ? List.from(data["VIEWED_BY"]) : [];
+
+      if (!viewers.contains(userId)) {
+        count++;
+      }
+    }
+
+    unseenNotificationsCount = count;
+    print(unseenNotificationsCount);
+    print("unseenNotificationsCount");
+    notifyListeners();
+  }
+
+
+
+  List<DocumentSnapshot> _latestUserDocs = [];
+
+
+
+  Future<void> markOrdersAsViewed(String userId) async {
+    print("ertyuiol");
+    WriteBatch batch = FirebaseFirestore.instance.batch();
+    for (var order in filterSaleManagerPhoneOrdersList) {
+      print(order.phoneOrderId);
+      print("wertyuio");
+      DocumentReference orderRef =
+      db.collection("PHONE_ORDERS").doc(order.phoneOrderId);
+      batch.update(orderRef, {
+        "VIEWED_BY": FieldValue.arrayUnion([userId]) // Add user ID to viewed list
+      });
+      print("endddddddddddd");
+    }
+    await batch.commit();
+  }
+
+
+
   fetchPhoneOrdersForSalesManagerByRoute(String routeNumber, String orderStatus, String id) async {
     print("Fetching phone orders for route: $routeNumber, status: $orderStatus, id: $id");
     isLoadingPhoneOrder = true;
