@@ -41,7 +41,7 @@ class FocRequestsScreen extends StatelessWidget {
       backgroundColor: whiteF4F4,
       body: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-        child: Consumer<MainProvider>(builder: (context, value, child) {
+        child: Consumer<MainProvider>(builder: (context55, value, child) {
           String selectedCategory = value.selectedFocScreenCategory;
           return Column(
             children: [
@@ -63,7 +63,7 @@ class FocRequestsScreen extends StatelessWidget {
                 },
               ),
               Consumer<SalesManagerMainProvider>(
-                  builder: (context, salesManagerPro, child) {
+                  builder: (context52, salesManagerPro, child) {
                   return Expanded(
                     child: salesManagerPro.isLoadingForFoc
                         ? const Center(child: CircularProgressIndicator())

@@ -3613,7 +3613,7 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
   }
 
 
-  Future<void> fetchSalesManagerRoutes(String regionId) async {
+  Future<void> fetchSalesManagerRoutes(String regionId,) async {
     print("regionIDsssssss: $regionId");  // Log the regionId to ensure it's correct
 
     try {
@@ -3662,6 +3662,19 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
       debugPrint("❌ Error fetching sales manager routes: $e");
     }
   }
+
+// inside SalesManagerMainProvider
+//   Future<void> reloadFOCData() async {
+//
+//     final start = salesReportFromDateTime ?? DateTime.now().midnight;
+//     final end = salesReportToDateTime ?? DateTime.now().endOfDay;
+//
+//     if (selectedRoute == 'All') {
+//       await fetchFOCStatusWiseData(addedRegion, 'PENDING', start, end);
+//     } else {
+//       await fetchFOCStatusRouteWiseData(addedRegion, 'PENDING', start, end, selectedRoute);
+//     }
+//   }
 
   void incrementMissing(ProductsForSalesManagerModel product) {
     product.quantity++;
