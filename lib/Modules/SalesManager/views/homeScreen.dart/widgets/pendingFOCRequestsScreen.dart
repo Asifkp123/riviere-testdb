@@ -21,7 +21,7 @@ import '../../../modalClass/MissingAndExcessModel.dart';
 import '../focRequestsScreen.dart';
 import '../salesManager_Alert_Screen.dart';
 
-class PendingFocRequestsScreen extends StatefulWidget {
+class PendingFocRequestsScreen extends StatelessWidget {
   final String addedById;
   final String addedByName;
   final String addedByPhone;
@@ -36,31 +36,6 @@ class PendingFocRequestsScreen extends StatefulWidget {
     required this.addedRegion,
     required this.regionId,
   });
-
-  @override
-  _PendingFocRequestsScreenState createState() =>
-      _PendingFocRequestsScreenState();
-}
-
-class _PendingFocRequestsScreenState extends State<PendingFocRequestsScreen> {
-  @override
-  void initState() {
-    super.initState();
-    // Access the SalesManagerMainProvider and set the default route to "All"
-    final salesManagerPro = Provider.of<SalesManagerMainProvider>(context, listen: false);
-    salesManagerPro.selectRouteNumber("All");
-
-    // salesManagerPro.fetchSalesManagerRoutes(widget.regionId);
-    // Fetch all FOC requests for the region with a default date range
-    // DateTime defaultStartDate = DateTime.utc(2025, 1, 1);
-    // DateTime defaultEndDate = DateTime.utc(2025, 12, 31, 23, 59, 59, 999);
-    // salesManagerPro.fetchFOCStatusWiseData(
-    //   widget.addedRegion,
-    //   'PENDING',
-    //   defaultStartDate,
-    //   defaultEndDate,
-    // );
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -191,15 +166,17 @@ class _PendingFocRequestsScreenState extends State<PendingFocRequestsScreen> {
         //   },
         // ),
         Consumer<SalesManagerMainProvider>(
-          builder: (context, salesManagerPro, _) {
+          builder: (context58, salesManagerPro, _) {
             return GestureDetector(
               onTap: () => SearchableBottomSheet.show<RoutesForSalesManagerModel>(
                 context: context,
                 items: salesManagerPro.salesManagerRoutes,
                 displayString: (r) => r.routeName,
+                height: height*.65,
                 onSelected: (r) {
+                  print("kkkkkkkkkkkk : ${r.routeName}");
                   salesManagerPro.selectRouteNumber(r.routeName);
-                  // salesManagerPro.reloadFOCData();   // <- single call
+                  salesManagerPro.reloadFOCData(addedRegion,r.routeName);   // <- single call
                 },
               ),
               child: Container(
@@ -230,17 +207,17 @@ class _PendingFocRequestsScreenState extends State<PendingFocRequestsScreen> {
                         ? GestureDetector(
                       onTap: () {
                         salesManagerPro.selectRouteNumber('All');
-                        // _reloadData(salesManagerPro);
+                        salesManagerPro.reloadFOCData(addedRegion,'All');
                       },
                       child: Container(
-                        width: 30,
-                        height: 20,
-                        decoration: BoxDecoration(
-                          color: grey4F4F,
+                        width: 35,
+                        height: 35,
+                        decoration: const BoxDecoration(
+                          color: Colors.white,
                           shape: BoxShape.circle,
                         ),
                         child: const Icon(Icons.clear,
-                            size: 20, color: Colors.red),
+                            size: 22, color: Colors.black),
                       ),
                     )
                         : const Icon(Icons.keyboard_arrow_down),
@@ -273,9 +250,9 @@ class _PendingFocRequestsScreenState extends State<PendingFocRequestsScreen> {
                               DateTime endDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59, 999).toUtc();
                               salesManagerPro.setSalesReportFromDate(selectedDate);
                               if (salesManagerPro.selectedRoute == "All") {
-                                salesManagerPro.fetchFOCStatusWiseData(widget.addedRegion, 'PENDING', firstDate, endDate);
+                                salesManagerPro.fetchFOCStatusWiseData(addedRegion, 'PENDING', firstDate, endDate);
                               } else {
-                                salesManagerPro.fetchFOCStatusRouteWiseData(widget.addedRegion, 'PENDING', firstDate, endDate, salesManagerPro.selectedRoute);
+                                salesManagerPro.fetchFOCStatusRouteWiseData(addedRegion, 'PENDING', firstDate, endDate, salesManagerPro.selectedRoute);
                               }
                             } else {
                               showSnackbar(context, "Please select route");
@@ -329,14 +306,14 @@ class _PendingFocRequestsScreenState extends State<PendingFocRequestsScreen> {
                                 salesManagerPro.setSalesReportToDate(selectedDate);
                                 if (salesManagerPro.selectedRoute == "All") {
                                   salesManagerPro.fetchFOCStatusWiseData(
-                                    widget.addedRegion,
+                                    addedRegion,
                                     'PENDING',
                                     salesManagerPro.salesReportFromDateTime!,
                                     endDate,
                                   );
                                 } else {
                                   salesManagerPro.fetchFOCStatusRouteWiseData(
-                                    widget.addedRegion,
+                                    addedRegion,
                                     'PENDING',
                                     salesManagerPro.salesReportFromDateTime!,
                                     endDate,
@@ -383,31 +360,36 @@ class _PendingFocRequestsScreenState extends State<PendingFocRequestsScreen> {
         ),
         const SizedBox(height: 9),
         Consumer<SalesManagerMainProvider>(
-          builder: (context, val, child) {
+          builder: (context58, val, child) {
             if (val.isLoading) {
-              return const Center(child: CircularProgressIndicator());
+              return  Center(child: Image.asset('assets/loading.gif', scale: 4.5));
             }
-            List<FOCCombinedModel> customerType = val.combinedList;
-            if (customerType.isNotEmpty) {
+
+            if ( val.combinedList.isNotEmpty) {
               return ListView.separated(
                 physics: const NeverScrollableScrollPhysics(),
                 shrinkWrap: true,
-                itemCount: customerType.length,
+                itemCount:  val.combinedList.length,
                 itemBuilder: (context, index) => FOCRequestedPendingDetailCard(
                   showRedGreenIcon: false,
-                  customerType: customerType[index],
+                  customerType:  val.combinedList[index],
                   index: index,
-                  addedId: widget.addedById,
-                  addedByName: widget.addedByName,
-                  addedByPhone: widget.addedByPhone,
-                  addedRegion: widget.addedRegion,
-                  id: customerType[index].id.toString(),
-                  status: customerType[index].status.toString(),
+                  addedId: addedById,
+                  addedByName: addedByName,
+                  addedByPhone: addedByPhone,
+                  addedRegion: addedRegion,
+                  id:  val.combinedList[index].id.toString(),
+                  status:  val.combinedList[index].status.toString(),
                 ),
                 separatorBuilder: (context, index) => sizedBoxHT10,
               );
             } else {
-              return const Center(child: Text("No records found"));
+              return  SizedBox(
+                height: height/2,
+                  child: const Center(
+                    child: Text_Widget(
+                      text: "No records found",fontSize: 15,),
+                  ));
             }
           },
         ),
@@ -415,8 +397,6 @@ class _PendingFocRequestsScreenState extends State<PendingFocRequestsScreen> {
     );
   }
 }
-
-
 
 class FOCRequestedPendingDetailCard extends StatelessWidget {
   FOCRequestedPendingDetailCard({

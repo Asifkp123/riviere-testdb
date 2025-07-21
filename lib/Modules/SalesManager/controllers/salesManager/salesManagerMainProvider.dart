@@ -3180,7 +3180,16 @@ String excessToDate="";
     salesReportFromDate=DateFormat('dd-MM-yyyy').format(date);
     notifyListeners();
   }
-
+resetFocDate(){
+    DateTime day=DateTime.now();
+    DateTime firstDate = DateTime(day.year, day.month, day.day);
+    DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+  salesReportFromDate=DateFormat('dd-MM-yyyy').format(day);
+  salesReportToDate=DateFormat('dd-MM-yyyy').format(day);
+  salesReportFromDateTime =firstDate;
+  salesReportToDateTime =endDate;
+  notifyListeners();
+}
   setSalesReportToDate(DateTime date){
     salesReportToDateTime=date;
     salesReportToDate=DateFormat('dd-MM-yyyy').format(date);
@@ -3603,12 +3612,13 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
   void selectRouteNumber(String value) {
     Future.microtask(() {
       selectedRoute = value;
-      notifyListeners();
+      print("qqqqqqqqqqqq : ${value}");
       String today = DateFormat('dd-MM-yyyy').format(DateTime.now());
       missingFromDate = today;
       missingToDate = today;
       excessFromDate = today;
       excessToDate = today;
+      notifyListeners();
     });
   }
 
@@ -3664,17 +3674,19 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
   }
 
 // inside SalesManagerMainProvider
-//   Future<void> reloadFOCData() async {
-//
-//     final start = salesReportFromDateTime ?? DateTime.now().midnight;
-//     final end = salesReportToDateTime ?? DateTime.now().endOfDay;
-//
-//     if (selectedRoute == 'All') {
-//       await fetchFOCStatusWiseData(addedRegion, 'PENDING', start, end);
-//     } else {
-//       await fetchFOCStatusRouteWiseData(addedRegion, 'PENDING', start, end, selectedRoute);
-//     }
-//   }
+  Future<void> reloadFOCData(String region,String route) async {
+    DateTime day = DateTime.now();
+    DateTime firstDate = DateTime(day.year, day.month, day.day);
+    DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+    final start = salesReportFromDateTime ??firstDate;
+    final end = salesReportToDateTime ??endDate;
+    if (route == 'All') {
+      // combinedList=originalList;
+      await fetchFOCStatusWiseData(region, 'PENDING', start, end);
+    } else {
+      await fetchFOCStatusRouteWiseData(region, 'PENDING', start, end, route);
+    }
+  }
 
   void incrementMissing(ProductsForSalesManagerModel product) {
     product.quantity++;

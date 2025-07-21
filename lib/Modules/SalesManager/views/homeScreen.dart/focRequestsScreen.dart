@@ -52,6 +52,8 @@ class FocRequestsScreen extends StatelessWidget {
                     categories: const ['Pending', 'Approved'],
                     selectedCategory: selectedCategory,
                     onCategorySelected: (category) {
+                      final salesManagerPro = Provider.of<SalesManagerMainProvider>(context, listen: false);
+                      salesManagerPro.selectRouteNumber("All");
                       value.setFocScreenCategory(category);
                       _fetchDataForCategory(
                           context, category, salesManagerPro);
@@ -66,12 +68,12 @@ class FocRequestsScreen extends StatelessWidget {
                   builder: (context52, salesManagerPro, child) {
                   return Expanded(
                     child: salesManagerPro.isLoadingForFoc
-                        ? const Center(child: CircularProgressIndicator())
+                        ?  Center(child: Image.asset('assets/loading.gif', scale: 4.5))
                         : salesManagerPro.errorMessage.isNotEmpty
                         ? Center(
                       child: Text(
                         salesManagerPro.errorMessage,
-                        style: TextStyle(color: Colors.red),
+                        style: const TextStyle(color: Colors.red),
                       ),
                     )
                         : _getContentForSelectedCategory(
