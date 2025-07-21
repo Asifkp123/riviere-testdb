@@ -8836,7 +8836,7 @@ class AdminProvider with ChangeNotifier {
   bool _hasMoreRoutes = true;
   bool isLoadingRoutes = false;
   TextEditingController searchControllerRoutes = TextEditingController();
-  void searchRoutes(String query) {
+  void searchRoutess(String query) {
     print('Searching for: $query');
     if (query.isEmpty) {
       // If search query is empty, restore the original list

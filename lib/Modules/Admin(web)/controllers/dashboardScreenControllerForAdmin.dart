@@ -960,7 +960,7 @@ int showCustomerIndex = 0;
         querySnapshot = await db
             .collection('SHORTAGE_OR_EXCESS')
             // .where("REGION_ID", isEqualTo: regionId)
-            .where("TYPE", isEqualTo: 'Shortage')..where("ORDER_STATUS", isEqualTo: "IN_REVIEW")
+            .where("TYPE", isEqualTo: 'Shortage').where("ORDER_STATUS", isEqualTo: "IN_REVIEW")
             // .where("ROUTE_NUMBER",arrayContains:routeNumber)
             // .where("ADDED_DATE", isGreaterThanOrEqualTo: startDate)
             // .where("ADDED_DATE", isLessThanOrEqualTo: endDate)
@@ -1010,7 +1010,7 @@ int showCustomerIndex = 0;
           ),
         );
       }
-      print("missingProductsList $missingProductsList");
+      print("missingProductsList "+missingProductsList.length.toString());
       notifyListeners();
     } catch (e, stacktrace) {
       debugPrint('🔥 Error in fetchMissingAndExcess: $e');

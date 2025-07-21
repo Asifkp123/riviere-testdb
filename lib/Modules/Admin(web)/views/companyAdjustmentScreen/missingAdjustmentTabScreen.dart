@@ -194,11 +194,11 @@ class PendingMissingAdjustmentScreen extends StatelessWidget {
           return Consumer<DashboardScreenProviderForAdmin>(
             builder: (context,value,child) {
               return ListView.builder(
-                itemCount: value.missingProductsList.length,
+                itemCount: 4,
                 physics: const NeverScrollableScrollPhysics(),
                 shrinkWrap: true,
                 itemBuilder: (context, index) {
-                  var missingDoc=value.missingProductsList[index];
+                  // var missingDoc=value.missingProductsList[index];
                   return Padding(
                     padding: const EdgeInsets.only(bottom: 10),
                     child: Container(
@@ -228,7 +228,7 @@ class PendingMissingAdjustmentScreen extends StatelessWidget {
                                         ),
                                         sizedBoxWT5,
                                         Text_Widget(
-                                          text: missingDoc.routeNumber,
+                                          text: "106",
                                           fontSize: 14,
                                           fontweight: wt600,
                                           color: black1111,
@@ -245,7 +245,7 @@ class PendingMissingAdjustmentScreen extends StatelessWidget {
                                         ),
                                         sizedBoxWT5,
                                         Text_Widget(
-                                          text: missingDoc.routeNumber,
+                                          text: "Dubai",
                                           fontSize: 14,
                                           fontweight: wt600,
                                           color: black1111,

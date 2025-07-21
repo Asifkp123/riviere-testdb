@@ -709,28 +709,22 @@ class StaffListPage extends StatelessWidget {
                                                         color: grey5454,
                                                       ),
                                                       sizedBoxWT3,
-                                                      Text_Widget(
-                                                        text:
-                                                        "v ${staff.vacationCustomer}",
-                                                        fontSize: 10,
-                                                        fontweight: FontWeight.w400,
-                                                        color: grey5454,
-                                                      ), sizedBoxWT3,
-                                                      Text_Widget(
-                                                        text:
-                                                        "EID ${staff.vacationFrom}",
-                                                        fontSize: 10,
-                                                        fontweight: FontWeight.w400,
-                                                        color: grey5454,
-                                                      ),
                                                       sizedBoxWT3,
-                                                      Text_Widget(
+                                                      staff.vacationCustomer=="On Vacation"?Text_Widget(
                                                         text:
-                                                        "EID ${staff.vacationTo}",
+                                                        "Vacation starts from  ${staff.vacationFrom}",
                                                         fontSize: 10,
                                                         fontweight: FontWeight.w400,
                                                         color: grey5454,
-                                                      ),
+                                                      ):SizedBox(),
+                                                      sizedBoxWT3,
+                                                      staff.vacationCustomer=="On Vacation"?Text_Widget(
+                                                        text:
+                                                        "Vacation end on ${staff.vacationTo}",
+                                                        fontSize: 10,
+                                                        fontweight: FontWeight.w400,
+                                                        color: grey5454,
+                                                      ):SizedBox(),
                                                     ],
                                                   ),
                                                 ),
