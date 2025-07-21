@@ -155,6 +155,26 @@ class _HomeScreenForAdminState extends State<HomeScreenForAdmin> {
         // adminWebProvider.fetchRouteData();
       });
     }
+
+    if (sidebarProvider.selectedIndex == 16) {
+      WidgetsBinding.instance.addPostFrameCallback((_) async {
+        print("Navigated to add routes");
+
+adminProvider.getRegionsForAddRoute();
+
+      });
+    }
+    if (sidebarProvider.selectedIndex == 24) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        print("Navigated to dsrclearance");
+
+        adminProvider.fetchDsrStatusCounts();
+        adminProvider.fetchAdminRoutes();
+        adminProvider.fetchAllRegions();
+        adminProvider.fetchDsrClearanceRequestsAdmin("PENDING",selectedRegion: "All");
+
+      });
+    }
     if (sidebarProvider.selectedIndex == 3) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         print("Navigated to RouteHomeScreenForAdmin");

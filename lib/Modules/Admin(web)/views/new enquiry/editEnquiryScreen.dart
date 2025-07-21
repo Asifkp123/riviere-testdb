@@ -10,6 +10,8 @@ import '../../../../Widgets/buttonWidgets/secondaryButton_Widget.dart';
 import '../../../Sales Executive/models/EnquiryModel.dart';
 import '../../controllers/admin_controllers.dart';
 import '../../controllers/admin_web_controller.dart';
+import 'package:riviere/Modules/Admin(web)/controllers/admin_web_controller.dart';
+
 
 class EditEnquiryScreen extends StatefulWidget {
   final String adminName;
@@ -91,6 +93,7 @@ class _EditEnquiryScreenState extends State<EditEnquiryScreen> {
   @override
   Widget build(BuildContext context) {
     final databaseProvider = Provider.of<AdminProvider>(context);
+    final databaseWebProvider = Provider.of<AdminWebProvider>(context);
 
     return Scaffold(
       backgroundColor: Colors.white,
@@ -306,7 +309,9 @@ class _EditEnquiryScreenState extends State<EditEnquiryScreen> {
               text: 'Save' ,
               onPressed: () async {
                 print("ugfiergfuegfh");
-                await saveEditedEnquiry(context, widget.existingEnquiry!);
+              saveEditedEnquiry(context, widget.existingEnquiry!);
+
+
                 // finish(context);
                 // _submitForm(context);
               },

@@ -119,7 +119,7 @@ class SalesManagerNavBarScreen extends StatelessWidget {
                         smHomePro.updateSelectedDate(day);
                         break;
                       case 1:
-                        sale.getSalesManagerRoutes(sMRegionId);
+                        // sale.getSalesManagerRoutes(sMRegionId);
                         break;
                       case 2:
                         if (!sale.isLoading) {
