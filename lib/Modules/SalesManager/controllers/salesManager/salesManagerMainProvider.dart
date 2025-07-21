@@ -3674,7 +3674,7 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
   }
 
 // inside SalesManagerMainProvider
-  Future<void> reloadFOCData(String region,String route) async {
+  Future<void> reloadFOCData(String region,String route,String status) async {
     DateTime day = DateTime.now();
     DateTime firstDate = DateTime(day.year, day.month, day.day);
     DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
@@ -3682,9 +3682,9 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
     final end = salesReportToDateTime ??endDate;
     if (route == 'All') {
       // combinedList=originalList;
-      await fetchFOCStatusWiseData(region, 'PENDING', start, end);
+      await fetchFOCStatusWiseData(region, status, start, end);
     } else {
-      await fetchFOCStatusRouteWiseData(region, 'PENDING', start, end, route);
+      await fetchFOCStatusRouteWiseData(region, status, start, end, route);
     }
   }
 
@@ -5327,7 +5327,7 @@ List<StaffDetailsClass> filteredExecutivesForRoute = [];
 
           if (customerId != null) {
             final enquirySnapshot = await db
-                .collection('CUSTOMERS')
+                .collection('ENQUIRIES')
                 .where('CUSTOMER_ID', isEqualTo: customerId)
                 .where('REGION', isEqualTo: addedRegion)
                 .get();
@@ -5340,7 +5340,6 @@ List<StaffDetailsClass> filteredExecutivesForRoute = [];
 
           final combined = FOCCombinedModel.fromData(
             focData: focData,
-            enquiryData: enquiryData,
             id: focDoc.id,
           );
 
@@ -5388,50 +5387,42 @@ List<StaffDetailsClass> filteredExecutivesForRoute = [];
     _isLoadingForFoc = true;
     notifyListeners();
     try {
-
-
       combinedList.clear();
       originalList.clear();
 
-      final focSnapshot = await db
+      print("ssssssssssssss : $status");
+      final QuerySnapshot focSnapshot = await db
           .collection('FOC_REQUESTS')
           .where('REGION', isEqualTo: addedRegion)
           .where('STATUS', isEqualTo: status)
-          .where("REQUEST_DATE", isGreaterThanOrEqualTo: startDate)
-          .where("REQUEST_DATE", isLessThanOrEqualTo: endDate)
-          .orderBy("REQUEST_DATE", descending: true)
-          .get();
+          .where(
+        status == 'PENDING' ? 'ADDED_DATE' : 'REQUEST_DATE',
+        isGreaterThanOrEqualTo: startDate,
+      )
+          .where(
+        status == 'PENDING' ? 'ADDED_DATE' : 'REQUEST_DATE',
+        isLessThanOrEqualTo: endDate,
+      )
+          .orderBy(
+        status == 'PENDING' ? 'ADDED_DATE' : 'REQUEST_DATE',
+        descending: true,
+      ).get();
+      if(focSnapshot.docs.isNotEmpty){
 
-      for (var focDoc in focSnapshot.docs) {
-        final focData = focDoc.data() as Map<String, dynamic>;
-        final customerId = focData['CUSTOMER_ID'] as String?;
-
-        Map<String, dynamic>? enquiryData;
-
-        if (customerId != null) {
-          final enquirySnapshot = await db
-              .collection('ENQUIRIES')
-              .where('ENQUIRY_ID', isEqualTo: customerId)
-              .where('REGION', isEqualTo: addedRegion)
-              .limit(1)
-              .get();
-
-          if (enquirySnapshot.docs.isNotEmpty) {
-            enquiryData = enquirySnapshot.docs.first.data() as Map<String, dynamic>;
-          }
-        }
-
-        final combined = FOCCombinedModel.fromData(
-          focData: focData,
-          enquiryData: enquiryData,
-          id: focDoc.id,
+        combinedList.addAll(
+          focSnapshot.docs.map((focDoc) {
+            final focData = focDoc.data() as Map<String, dynamic>;
+            return FOCCombinedModel.fromData(
+              focData: focData,
+              id: focDoc.id,
+            );
+          }),
         );
 
-        combinedList.add(combined);
+        originalList = List.from(combinedList);
+        countFOC = getFOCCount().toString();
       }
 
-      originalList = List.from(combinedList);
-      countFOC = getFOCCount().toString();
 
     } catch (e, stack) {
       print("Error fetching FOC data: $e\n$stack");
@@ -5520,48 +5511,29 @@ List<StaffDetailsClass> filteredExecutivesForRoute = [];
       QuerySnapshot focSnapshot = await query.get();
 
       if (focSnapshot.docs.isNotEmpty) {
-        int processedCount = 0;
-
         for (var focDoc in focSnapshot.docs) {
           final focData = focDoc.data() as Map<String, dynamic>;
-          final customerId = focData['CUSTOMER_ID'] as String?;
-          Map<String, dynamic>? enquiryData;
-
-          if (customerId != null) {
-            final enquirySnapshot = await db
-                .collection('ENQUIRIES')
-                .where('ENQUIRY_ID', isEqualTo: customerId)
-                .where('REGION', isEqualTo: addedRegion)
-                .get();
-
-            if (enquirySnapshot.docs.isNotEmpty) {
-              enquiryData = enquirySnapshot.docs.first.data() as Map<String, dynamic>;
-            }
-          }
-
           final combined = FOCCombinedModel.fromData(
             focData: focData,
-            enquiryData: enquiryData,
             id: focDoc.id,
           );
 
           combinedList.add(combined);
-          processedCount++;
         }
       } else {
-        print('No FOC requests found for:');
-        print('  Region: $addedRegion');
-        print('  Route: $routeNumber');
-        print('  Status: $status');
+
       }
 
       originalList = List.from(combinedList);
       countFOC = getFOCCount().toString();
+      notifyListeners();
     } catch (e, stack) {
       print("Error fetching FOC data: $e");
       print("Stack trace: $stack");
       combinedList.clear();
     } finally {
+      // Ensure that the loading state is reset even if an error occurs
+      _isLoadingForFoc = false;
       notifyListeners();
     }
   }
@@ -5633,21 +5605,21 @@ List<StaffDetailsClass> filteredExecutivesForRoute = [];
 
     // Ensure proper handling of null fromDate/toDate
     List<FOCCombinedModel> tempFilteredData = combinedList.where((item) {
-      if (item.requestDate == null) {
+      if (item.addedDate == null) {
         print("❌ Request date is null for item: $item");
         return false;
       }
 
       // Log the requestDate before parsing
-      print("Item requestDate: ${item.requestDate}");
+      print("Item requestDate: ${item.addedDate}");
 
       DateTime? itemRequestDate;
       try {
         // Try parsing the request date to DateTime
-        itemRequestDate = DateFormat('dd/MM/yyyy').parse(item.requestDate!);
+        itemRequestDate = DateFormat('dd/MM/yyyy').parse(item.addedDate!);
         print("Successfully parsed item requestDate: $itemRequestDate");
       } catch (e) {
-        print("❌ Failed to parse date: ${item.requestDate}");
+        print("❌ Failed to parse date: ${item.addedDate}");
         return false;
       }
 

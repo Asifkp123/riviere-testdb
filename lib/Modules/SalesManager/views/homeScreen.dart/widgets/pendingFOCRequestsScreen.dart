@@ -1,5 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
@@ -27,14 +28,16 @@ class PendingFocRequestsScreen extends StatelessWidget {
   final String addedByPhone;
   final String addedRegion;
   final String regionId;
+  final String fromWhere;
 
-  PendingFocRequestsScreen({
+  const PendingFocRequestsScreen({
     super.key,
     required this.addedById,
     required this.addedByName,
     required this.addedByPhone,
     required this.addedRegion,
     required this.regionId,
+    required this.fromWhere,
   });
 
   @override
@@ -177,7 +180,7 @@ class PendingFocRequestsScreen extends StatelessWidget {
                 onSelected: (r) {
                   print("kkkkkkkkkkkk : ${r.routeName}");
                   salesManagerPro.selectRouteNumber(r.routeName);
-                  salesManagerPro.reloadFOCData(addedRegion,r.routeName);   // <- single call
+                  salesManagerPro.reloadFOCData(addedRegion,r.routeName,fromWhere.toUpperCase());   // <- single call
                 },
               ),
               child: Container(
@@ -208,7 +211,7 @@ class PendingFocRequestsScreen extends StatelessWidget {
                         ? GestureDetector(
                       onTap: () {
                         salesManagerPro.selectRouteNumber('All');
-                        salesManagerPro.reloadFOCData(addedRegion,'All');
+                        salesManagerPro.reloadFOCData(addedRegion,'All',fromWhere.toUpperCase());
                       },
                       child: Container(
                         width: 35,
@@ -251,9 +254,9 @@ class PendingFocRequestsScreen extends StatelessWidget {
                               DateTime endDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59, 999).toUtc();
                               salesManagerPro.setSalesReportFromDate(selectedDate);
                               if (salesManagerPro.selectedRoute == "All") {
-                                salesManagerPro.fetchFOCStatusWiseData(addedRegion, 'PENDING', firstDate, endDate);
+                                salesManagerPro.fetchFOCStatusWiseData(addedRegion, fromWhere.toUpperCase(), firstDate, endDate);
                               } else {
-                                salesManagerPro.fetchFOCStatusRouteWiseData(addedRegion, 'PENDING', firstDate, endDate, salesManagerPro.selectedRoute);
+                                salesManagerPro.fetchFOCStatusRouteWiseData(addedRegion, fromWhere.toUpperCase(), firstDate, endDate, salesManagerPro.selectedRoute);
                               }
                             } else {
                               showSnackbar(context, "Please select route");
@@ -308,14 +311,14 @@ class PendingFocRequestsScreen extends StatelessWidget {
                                 if (salesManagerPro.selectedRoute == "All") {
                                   salesManagerPro.fetchFOCStatusWiseData(
                                     addedRegion,
-                                    'PENDING',
+                                    fromWhere.toUpperCase(),
                                     salesManagerPro.salesReportFromDateTime!,
                                     endDate,
                                   );
                                 } else {
                                   salesManagerPro.fetchFOCStatusRouteWiseData(
                                     addedRegion,
-                                    'PENDING',
+                                    fromWhere.toUpperCase(),
                                     salesManagerPro.salesReportFromDateTime!,
                                     endDate,
                                     salesManagerPro.selectedRoute,
@@ -360,18 +363,18 @@ class PendingFocRequestsScreen extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 9),
-        Consumer<SalesManagerMainProvider>(
-          builder: (context58, val, child) {
+        Consumer2<SalesManagerMainProvider,RouteProvider>(
+          builder: (context58, val, routePro,child) {
             if (val.isLoading) {
               return  Center(child: Image.asset('assets/loading.gif', scale: 4.5));
             }
-
             if ( val.combinedList.isNotEmpty) {
               return ListView.separated(
                 physics: const NeverScrollableScrollPhysics(),
                 shrinkWrap: true,
                 itemCount:  val.combinedList.length,
-                itemBuilder: (context, index) => FOCRequestedPendingDetailCard(
+                itemBuilder: (context1, index) {
+                  return FOCRequestedPendingDetailCard(
                   showRedGreenIcon: false,
                   customerType:  val.combinedList[index],
                   index: index,
@@ -380,9 +383,9 @@ class PendingFocRequestsScreen extends StatelessWidget {
                   addedByPhone: addedByPhone,
                   addedRegion: addedRegion,
                   id:  val.combinedList[index].id.toString(),
-                  status:  val.combinedList[index].status.toString(),
-                ),
-                separatorBuilder: (context, index) => sizedBoxHT10,
+                  status:  val.combinedList[index].status.toString(), fromWhere: fromWhere,
+                );},
+                separatorBuilder: (context25, index) => sizedBoxHT10,
               );
             } else {
               return  SizedBox(
@@ -411,6 +414,7 @@ class FOCRequestedPendingDetailCard extends StatelessWidget {
     required this.addedRegion,
     required this.id,
     required this.status,
+    required this.fromWhere,
   });
 
   final FOCCombinedModel customerType;
@@ -422,6 +426,7 @@ class FOCRequestedPendingDetailCard extends StatelessWidget {
   final String addedRegion;
   final String id;
   final String status;
+  final String fromWhere;
 
   @override
   Widget build(BuildContext context) {
@@ -478,7 +483,10 @@ class FOCRequestedPendingDetailCard extends StatelessWidget {
                 ),
               ),
               Text_Widget(
-                text: customerType.requestDate?.toString() ?? "No date",
+                text: (fromWhere == "Pending"
+                    ? customerType.addedDate
+                    : customerType.requestedDate)
+                    ?.toString() ?? '',
                 fontSize: 13,
                 fontweight: wt400,
               )
@@ -524,6 +532,7 @@ class FOCRequestedPendingDetailCard extends StatelessWidget {
 
           ),
           sizedBoxHT8,
+          if(fromWhere=="Pending")
           Row(
             children: [
               Expanded(
@@ -577,29 +586,56 @@ class FOCRequestedPendingDetailCard extends StatelessWidget {
                       return Expanded(
                         child: InkWell(
                           onTap: () async {
-                            int incrementValue = routeProvider.valuesMissingCountFoc[index];
-                            int currentRequiredBottles = int.tryParse(customerType.numberOfBottles.toString()) ?? 0;
+                            // 1. Ask for confirmation
+                            final bool? shouldProceed = await showDialog<bool>(
+                              context: context,
+                              builder: (_) => AlertDialog(
+                                backgroundColor: Colors.white,
+                                content:  Text("Are you sure you want to send the request to the admin?",style: GoogleFonts.poppins(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w500
+                                ),),
+                                actions: [
+                                  TextButton(
+                                    onPressed: () => Navigator.pop(context, false),
+                                    child:  Text('Cancel',style: GoogleFonts.poppins(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w500
+                            )),
+                                  ),
+                                  TextButton(
+                                    onPressed: () => Navigator.pop(context, true),
+                                    child:  Text('Confirm',style: GoogleFonts.poppins(
+                                        fontSize: 15,
+                                        fontWeight: FontWeight.w500
+                                    )),
+                                  ),
+                                ],
+                              ),
+                            );
+
+                            // 2. If user did NOT press “Confirm”, do nothing
+                            if (shouldProceed != true) return;
+
+                            // 3. Otherwise run the existing logic
+                            final incrementValue = routeProvider.valuesMissingCountFoc[index];
+                            final currentRequiredBottles = int.tryParse(customerType.numberOfBottles.toString()) ?? 0;
+
                             focProvider.toggleApprovalStatus(id);
-                            // await Future.delayed(const Duration(seconds: 1));
-                            // assignSuccessAlertDialog(context, addedId, addedByName, addedByPhone);
-                            // await Future.delayed(const Duration(seconds: 2));
                             await salesManagerPro.changeStatusOfFocPending(
-                                id,
-                                addedId,
-                                addedByName,
-                                addedByPhone,
-                                context,
-                                addedRegion,
-                                incrementValue,
-                                currentRequiredBottles
+                              id,
+                              addedId,
+                              addedByName,
+                              addedByPhone,
+                              context,
+                              addedRegion,
+                              incrementValue,
+                              currentRequiredBottles,
                             );
                             await salesManagerPro.removeApprovedItem(id);
                             routeProvider.resetIncrementValue(index);
                             focProvider.clearApprovalStatus(id);
-
-                            // routeProvider.clearIncrementValue(index);
-                            // salesManagerPro.fetchFOCStatusWiseData(addedRegion,'PENDING',startDate,endDate);
-                            back(context);
+                            // back(context);
                           },
                           child: Consumer<SalesManagerHomeScreenProvider>(
                             builder: (context55, focProvider, child) {
@@ -620,8 +656,8 @@ class FOCRequestedPendingDetailCard extends StatelessWidget {
                                     child: Text_Widget(
                                       text
                                           : isApproved
-                                          ? "Approved"
-                                          : "Approve",
+                                          ? "Requested"
+                                          : "Send Request",
                                       fontSize: 16,
                                       fontweight: wt500,
                                       color: isApproved
@@ -917,7 +953,7 @@ class CustomerCardWidgetForSalesManager extends StatelessWidget {
                     left: 15,
                     right: 15,
                     child: ClipRRect(
-                      borderRadius: BorderRadius.only(
+                      borderRadius: const BorderRadius.only(
                           topLeft: Radius.circular(2),
                           topRight: Radius.circular(2)),
                       child: Container(

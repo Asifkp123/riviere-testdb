@@ -62,7 +62,7 @@ class NewEnqueryCustomerDetailScreen extends StatelessWidget {
       body: SingleChildScrollView(
         child: Column(
           children: [
-            Consumer<MainProvider>(builder: (context, value, child) {
+            Consumer<MainProvider>(builder: (context58, value, child) {
               return InkWell(
                 onTap: () {
                   value.toggle(); // Toggle function from provider
@@ -400,6 +400,16 @@ class NewEnqueryCustomerDetailScreen extends StatelessWidget {
                             sizedBoxHT5,
                             Text_Widget(
                                 text: enquiry.location, fontSize: font14),
+
+                            sizedBoxHT10,
+                            Text_Widget(
+                                text: "Building Location",
+                                color: grey9B9B,
+                                fontSize: font12),
+                            sizedBoxHT5,
+                            Text_Widget(
+                                text: enquiry.location, fontSize: font14),
+
                             sizedBoxHT10,
                             /// for corporate customers
                             if(enquiry.customerCategory == "Corporate Customer")

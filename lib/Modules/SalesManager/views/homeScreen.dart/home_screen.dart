@@ -1043,8 +1043,10 @@ class SalesManagerHomeScreen extends StatelessWidget {
                         builder: (context32,salesManagerPro,smPro,child) {
                         return InkWell(
                           onTap: () {
+                            MainProvider mainPro = Provider.of<MainProvider>(context, listen: false);
                             salesManagerPro.selectedRoute='All';
                             salesManagerPro.resetFocDate();
+                            mainPro.setFocScreenCategory('Pending');
                             DateTime day = DateTime.now();
                             DateTime firstDate = DateTime(day.year, day.month, day.day);
                             DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));

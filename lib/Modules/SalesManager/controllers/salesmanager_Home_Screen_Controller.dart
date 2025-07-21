@@ -1171,7 +1171,7 @@ notifyListeners();
             .collection('FOC_REQUESTS')
             .where('REGION_ID', isEqualTo: regionId)
             .where('STATUS', isEqualTo: 'PENDING'),
-        'REQUEST_DATE',
+        'ADDED_DATE',
       ).count().get().then((r) => r.count ?? 0);
 
       // 5) ENQUIRIES  ---------------------------------------------------------

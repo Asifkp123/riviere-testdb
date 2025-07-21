@@ -107,8 +107,8 @@ requestSendForFocWatchMan(BuildContext context,String addedId,String addedName,S
   }else{
     String key = "FR${DateTime.now().millisecondsSinceEpoch}";
     HashMap<String, Object> focMap = HashMap();
-    focMap["REQUEST_DATE"]=DateTime.now();
-    focMap["REQUEST_DATE_MILLI"]=DateTime.now().millisecondsSinceEpoch;
+    focMap["ADDED_DATE"]=DateTime.now();
+    focMap["ADDED_DATE_MILLI"]=DateTime.now().millisecondsSinceEpoch;
     focMap["REMARKS"]=watchmanFocRemarkCt.text;
     focMap["NUMBER_OF_BOTTLES"]=int.parse(enquiryCustomerFOCBottleCt.text);
     focMap["REGION"]=region;
@@ -124,6 +124,7 @@ requestSendForFocWatchMan(BuildContext context,String addedId,String addedName,S
     focMap["CUSTOMER_EXISTING_CUSTOMER"] = isExistingCustomer?"YES":"NO";
     focMap["CREDIT_CUSTOMER"] = isCreditCustomer?"YES":"NO";
     focMap["SAME_AS_MOBILE"]=isSameAsMobile;
+    focMap["CUSTOMER_NAME"]=enquiryCustomerNameCt.text;
     List<String> phoneNumbers = customerPhoneControllers.map((controller) => controller.text.trim()).toList();
     focMap["CUSTOMER_PHONE"]=phoneNumbers.first.toString();
     focMap["CUSTOMER_PHONE_NUMBERS"]=phoneNumbers;
