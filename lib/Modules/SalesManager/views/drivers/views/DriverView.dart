@@ -37,6 +37,8 @@ class Driverview extends StatelessWidget {
   final String staffregionId;
   final String staffJobRole;
   final String staffRouteId;
+  final String staffId;
+
   Driverview({super.key,
   required this.staffName,
   required this.staffEmpId,
@@ -50,7 +52,9 @@ class Driverview extends StatelessWidget {
   required this.staffregionId,
   required this.staffJobRole,
   required this.staffRouteId,
+  required this.staffId,
   });
+
   List<String> PetBottlesImages = [
     "assets/petBottles/petBottle.png",
     "assets/petBottles/petBottle.png",
@@ -485,9 +489,10 @@ class Driverview extends StatelessWidget {
 
                           InkWell(
                             onTap: () {
-
+                              print("staffRouteId: $staffRouteId");
+                              print("staffName: $staffName");
                               callNext(transferReportDriver(addedByName: '',addedById: staffEid,
-                                addedByPhone: '',userRoute:staffRoute,regionId: "",), context);
+                                addedByPhone: '',userRoute:staffRoute,regionId:staffregionId,routeId: staffRouteId,staffId: staffId,), context);
                               print("idddddddddddddddd${staffEid}");
 
                             },

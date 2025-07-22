@@ -38,6 +38,7 @@ Widget activeDrivers(BuildContext context) {
                         debugPrint("ssssssssss : ${item.staffRoute.first}, ${item.staffRegionId} ,${item.staffId} ");
                         sales.listenToUnseenNotificationCount(item.staffRoute.first,item.staffRegionId,item.staffId);
                         driver.fetchDriverStatus(item.staffRouteId.first);
+                        driver.getDamageDataForSalesManager(item.staffRouteId.first);
                         callNext(Driverview(
                           staffName: item.staffName??"",
                           staffImage: item.staffImage??"",
@@ -48,7 +49,10 @@ Widget activeDrivers(BuildContext context) {
                           staffLatitude: item.stafflatitude??"",
                           staffLongitude: item.stafflongitude??"",
                           staffregion: item.staffRegion??"",
-                          staffJobRole: item.staffJobRole??"", staffRouteId: item.staffRouteId.first, staffregionId: item.staffRegionId,
+                          staffJobRole: item.staffJobRole??"",
+                          staffRouteId: item.staffRouteId.first,
+                          staffregionId: item.staffRegionId,
+                          staffId: item.staffId??"",
                         ), context);
                       },
                       child:

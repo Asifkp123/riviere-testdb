@@ -10,6 +10,7 @@ import 'package:riviere/Modules/Admin(web)/views/addStaffScreen/widgets/TextFiel
 import '../../../../Constants/fontSize.dart';
 import '../../../../Constants/fontWeights.dart';
 import '../../../../Constants/myColors.dart';
+import '../../../../Constants/my_functions.dart';
 import '../../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
 import '../../../../Widgets/buttonWidgets/secondaryButton_Widget.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
@@ -739,12 +740,17 @@ class AddStaffPage extends StatelessWidget {
                                 child: ElevatedButton(
                                   autofocus: true,
                                   onPressed: () async {
+                                    bool isRouteRequired = [
+                                    "driver",
+                                    "salesman",
+                                    "sales executive"
+                                  ].contains(staffValue.selectedJobRole.toLowerCase());
+
                                     if (staffValue.staffEmployeeIdController.text.isEmpty ||
                                         staffValue.staffEmiratesIdController.text.isEmpty ||
+
                                         staffValue.selectedJobRole == "Select JobRole" ||
-                                        ((staffValue.selectedJobRole.toLowerCase() != "store operator" &&
-                                            staffValue.selectedJobRole.toLowerCase() != "store manager") &&
-                                            staffValue.selectedRoutes.isEmpty) ||
+                                        (isRouteRequired && staffValue.selectedRoutes.isEmpty) ||
                                         staffValue.staffNameController.text.isEmpty ||
                                         staffValue.staffPhoneNumberController.text.isEmpty ||
                                         staffValue.staffWhatsappController.text.isEmpty ||
@@ -798,7 +804,7 @@ class AddStaffPage extends StatelessWidget {
                                       // If both checks passed
                                       await staffValue.addStaffDetails(context,);
                                       staffValue.clearStaffField();
-
+                                      finish(context);
                                       ScaffoldMessenger.of(context).showSnackBar(
                                         const SnackBar(
                                           content: Text('Staff details added successfully!'),

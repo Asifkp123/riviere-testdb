@@ -11,7 +11,7 @@ class CallbackAlertProvider with ChangeNotifier {
   void callbackAssignedListenAlert(String assignedId, BuildContext context) {
     // Cancel any existing subscription to prevent multiple listeners
     _listenerSubscription?.cancel();
-
+print("Starting callbackAssignedListenAlert with assignedId: $assignedId");
     // Set up the Firestore query to only fetch documents where seen is false or not set
     _listenerSubscription = FirebaseFirestore.instance
         .collection('CUSTOMER_CARE_PENDING_TASKS')
@@ -19,8 +19,10 @@ class CallbackAlertProvider with ChangeNotifier {
         .where('seen', isNotEqualTo: true)
         .snapshots()
         .listen((QuerySnapshot snapshot) async {
+
       // Check if any documents match the query
       if (snapshot.docs.isNotEmpty) {
+        print("data available: ${snapshot.docs.length}");
         for (var doc in snapshot.docs) {
           String taskId = doc.id;
 
@@ -29,26 +31,7 @@ class CallbackAlertProvider with ChangeNotifier {
             continue;
           }
 
-          String callType = doc.get('CALL_TYPE') ?? 'Unknown';
 
-          // Show alert
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              backgroundColor: blue3F9D,
-              content: Text(
-                'New Task Assigned: $callType (Task ID: $taskId)',
-                style: const TextStyle(color: whiteFFFF, fontWeight: FontWeight.w500),
-              ),
-              duration: const Duration(seconds: 5),
-              action: SnackBarAction(
-                label: 'Dismiss',
-                textColor: Colors.white,
-                onPressed: () {
-                  ScaffoldMessenger.of(context).hideCurrentSnackBar();
-                },
-              ),
-            ),
-          );
 
           // Mark the task as seen in Firestore
           try {
@@ -67,6 +50,29 @@ class CallbackAlertProvider with ChangeNotifier {
             );
           }
         }
+        // Show alert
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            backgroundColor: blue3F9D,
+            content: const Text(
+                'New Call Back Assigned For You! Please Check Your Pending Tasks.',
+              style: TextStyle(color: whiteFFFF, fontWeight: FontWeight.w500),
+            ),
+            duration: const Duration(minutes: 1),
+            action: SnackBarAction(
+              label: 'Dismiss',
+              textColor: Colors.white,
+              onPressed: () {
+                ScaffoldMessenger.of(context).hideCurrentSnackBar();
+              },
+            ),
+          ),
+        );
+
+      }
+      else{
+
+        print("No new tasks available");
       }
     }, onError: (error) {
           print(error);
