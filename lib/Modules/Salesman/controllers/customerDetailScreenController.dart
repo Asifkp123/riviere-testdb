@@ -778,6 +778,35 @@ String productImage="";
       notifyListeners();
     }
   }
+
+  /// weekly average (total bottles ÷ total weeks).
+
+  double weeklyAverage = 0.0;
+  Future<double> weeklyAverageConsumption(
+      String customerId,
+      ) async {
+    // 1. Aggregate total bottles
+    weeklyAverage = 0.0;
+    final aggSnap = await db
+        .collection('BILLS')
+        .where('CUSTOMER_ID', isEqualTo: customerId)
+        .aggregate(sum('DSR_BOTTLES'))
+        .get();
+    final totalBottles = (aggSnap.getSum('DSR_BOTTLES'))?.toDouble();
+    if (totalBottles == 0) return 0.0;
+
+    final countAgg = await db
+        .collection('BILLS')
+        .where('CUSTOMER_ID', isEqualTo: customerId)
+        .aggregate(count())
+        .get();
+    final deliveryCount = countAgg.count ?? 0;
+    if (deliveryCount == 0) return 0.0;
+    weeklyAverage= totalBottles! / deliveryCount;
+    notifyListeners();
+    return totalBottles! / deliveryCount;
+  }
+
   String salesFromDate="";
   DateTime? salesFromDateTime=DateTime.now();
 
