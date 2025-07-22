@@ -229,7 +229,7 @@ class Offers_TransparentContainer extends StatelessWidget {
             return false;
           },
           child: AlertDialog(
-            backgroundColor: black1111.withOpacity(.2),
+            backgroundColor: black1111.withOpacity(.7),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(16),
             ),
@@ -380,7 +380,8 @@ class Offers_TransparentContainer extends StatelessWidget {
                                       return Container(
                                         margin: EdgeInsets.only(bottom: 10),
                                         height: 150,
-                                        width: 255,
+                                        // width: 255,
+                                        width: width/5.9,
                                         decoration: BoxDecoration(
                                           image: DecorationImage(
                                             image:NetworkImage("https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/${value.filteredOffersList[index].offerImage}"),
