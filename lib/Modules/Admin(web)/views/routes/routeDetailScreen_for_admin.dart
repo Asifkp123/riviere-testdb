@@ -21,6 +21,7 @@ import '../../../SalesManager/views/SalesManScreen/Widgets/pendingdetailsCard_wi
 import '../../../SalesManager/views/homeScreen.dart/route_Screen.dart';
 import '../../controllers/admin_controllers.dart';
 import '../../models/RoutesModel.dart';
+import 'addSalesmanForRoute.dart';
 
 class RouteDetailScreenForAdmin extends StatefulWidget {
   String addedById;
@@ -1748,7 +1749,7 @@ class _RouteDetailScreenForAdminState extends State<RouteDetailScreenForAdmin> {
                         Text_Widget(text: 'Salesmen', fontSize: width / 120),
                         InkWell(
                           onTap: () {
-                            showAddSalesExicutiveDialog(context);
+                            callNext(AddSalesManForRoutePage(jobRole:'Salesman',routeName:widget.route.routeName,region: widget.route.regionName,), context);
                           },
                           child: Container(
                             padding: EdgeInsets.symmetric(
