@@ -2117,7 +2117,7 @@ class AdminProvider with ChangeNotifier {
 
       clearStaffField();
       //
-    // finish(context);
+    finish(context);
 
       isStaffLoading = false;
       notifyListeners();

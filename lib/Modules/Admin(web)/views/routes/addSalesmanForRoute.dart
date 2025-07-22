@@ -641,7 +641,7 @@ class AddSalesManForRoutePage extends StatelessWidget {
 
                                       await staffValue.addStaffDetailsFromRoute(context,route.regionID,addedByName,addedByPhone,addedByID,);
 
-                                      callNext(RouteHomeScreenForAdmin(), context);
+
                                       // ScaffoldMessenger.of(context).showSnackBar(
                                       //   const SnackBar(
                                       //     content: Text('Staff details added successfully!'),

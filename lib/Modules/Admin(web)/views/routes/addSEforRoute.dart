@@ -641,8 +641,7 @@ class AddSalesExecutiveForRoutePage extends StatelessWidget {
                                         return;
                                       }
 
-                                      await staffValue.addStaffDetailsFromRoute(context,route.regionID,addedByName,addedByPhone,addedByID,);
-                                      callNext(RouteHomeScreenForAdmin(), context);
+
 
 
                                     }
