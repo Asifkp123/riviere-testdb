@@ -9131,11 +9131,10 @@ List<StaffDetailsClass> filteredExecutivesForRoute = [];
             (data['NOTIFICATION_ADDED_TIME'] as Timestamp?)?.toDate() ?? DateTime.now(),
             List<String>.from(data['NOTIFICATION_ROUTES'] ?? []),
           );
-          salesNotifications.add(notification); // Add to salesNotifications
+          salesNotifications.add(notification);
         }
       }
 
-      // Notify listeners to update the UI
       notifyListeners();
 
     } catch (e) {
