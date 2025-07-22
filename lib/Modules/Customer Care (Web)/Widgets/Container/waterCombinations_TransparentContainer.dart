@@ -20,7 +20,7 @@ class waterCombinations_TransparentContainer extends StatelessWidget {
         return false;
       },
       child: AlertDialog(
-        backgroundColor: black1111.withOpacity(.2),
+        backgroundColor: black1111.withOpacity(.7),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16),
         ),

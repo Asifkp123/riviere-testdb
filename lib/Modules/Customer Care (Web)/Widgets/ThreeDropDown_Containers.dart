@@ -335,9 +335,9 @@ class _ThreeDropDown_ContainersState extends State<ThreeDropDown_Containers> {
                         ),
                       ),
                       sizedBoxHT20,
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                        children: [
+                      // Row(
+                      //   mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                      //   children: [
                           Container(
                             height: height / 23,
                             width: width / 5.7,
@@ -356,23 +356,23 @@ class _ThreeDropDown_ContainersState extends State<ThreeDropDown_Containers> {
                               color: blue3F9D,
                             )),
                           ),
-                          Container(
-                            height: height / 23,
-                            width: width / 5.7,
-                            decoration: BoxDecoration(
-                              color: blue3F9D,
-                              borderRadius: BorderRadius.circular(25),
-                            ),
-                            child: Center(
-                                child: Text_Widget(
-                              text: "Add New Information  +",
-                              fontSize: font11,
-                              fontweight: wt600,
-                              color: whiteFFFF,
-                            )),
-                          ),
-                        ],
-                      ),
+                          // Container(
+                          //   height: height / 23,
+                          //   width: width / 5.7,
+                          //   decoration: BoxDecoration(
+                          //     color: blue3F9D,
+                          //     borderRadius: BorderRadius.circular(25),
+                          //   ),
+                          //   child: Center(
+                          //       child: Text_Widget(
+                          //     text: "Add New Information  +",
+                          //     fontSize: font11,
+                          //     fontweight: wt600,
+                          //     color: whiteFFFF,
+                          //   )),
+                          // ),
+                      //   ],
+                      // ),
                     ],
                   ),
               ],
