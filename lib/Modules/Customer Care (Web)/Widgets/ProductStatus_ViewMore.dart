@@ -500,7 +500,7 @@ class ProductDisplayWidget extends StatelessWidget {
                   children: [
                     SizedBox(height: 20),
                     Text_Widget(
-                      text: "Total",
+                      text: "Deposit",
                       fontSize: font9,
                       color: grey5454,
                       fontweight: wt500,

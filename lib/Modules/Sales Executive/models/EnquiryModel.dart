@@ -5,6 +5,7 @@ import '../../Customer Care (Web)/modalClass/activityModel.dart';
 import '../../SalesManager/modalClass/SalesManagerPhoneOrderModel.dart';
 import '../../SalesManager/modalClass/cancelledDSRModelForSalemanager.dart';
 import '../../SalesManager/modalClass/modalClass.dart';
+import '../../SalesManager/modelsScreen/percentage_Model.dart';
 import '../../Salesman/models/SalesManPhoneOrderModel.dart';
 
 class EnquiryModel {
@@ -341,7 +342,52 @@ class EnquiryModel {
     );
   }
 
-
+  factory EnquiryModel.fromCustomer(CustomerModel customer) {
+    return EnquiryModel(
+       customer.enquiryId??"",
+     customer.customerCategory,
+     customer.buildingName,
+      customer.buildingId,
+     0, // Default, as CustomerModel doesn't have sortNumber
+     customer.customerName,
+    customer.customerPhone,
+      customer.customerId,
+     customer.routeNumber,
+      customer.buildingNumber,
+       customer.buildingLocation,
+       customer.dndStatus,
+      customer.recentlyAdded,
+       customer.customerStatus, // Map customerStatus to vacationStatus
+       customer.enquiryStatus,
+ "", // Default, as CustomerModel doesn't have followUpStatus
+       customer.roomNumber,
+      customer.floor,
+       customer.requiredBottles,
+      customer.dsrBottles,
+  customer.customerPrice,
+       customer.enquiryDate.toDate(),
+     customer.followUpDate.toDate(),
+       customer.whatsappNumber,
+     customer.deliveryDay,
+      customer.emailId,
+       customer.location,
+      customer.streetName,
+       customer.mainRoad,
+       customer.addedByName,
+    customer.addedByName, // Map addedByName to salesexecutive
+       customer.latitude,
+       customer.longitude,
+      customer.addedAdminType,
+      customer.region,
+       customer.landMark,
+       customer.addedByName,
+       customer.remarks,
+      "", // Default, as CustomerModel doesn't have section
+       "", // Default, as CustomerModel doesn't have creditLimit
+      customer.paymentType.isNotEmpty ? customer.paymentType.join(", ") : "", // Join paymentType list
+       "", // Default, as CustomerModel doesn't have paymentTerm
+    );
+  }
   factory EnquiryModel.fromMap(Map<String, dynamic> map) {
     try {
       return EnquiryModel(

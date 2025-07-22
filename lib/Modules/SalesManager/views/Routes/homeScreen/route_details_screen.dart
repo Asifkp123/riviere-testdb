@@ -2032,7 +2032,7 @@ class PendingDetailsCardWidget extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 14),
-          if (controller.isDropdownOpen(index)) OrderCardList(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,),
+          if (controller.isDropdownOpen(index)) OrderCardList(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,orders: [],),
         ],
       ),
     );

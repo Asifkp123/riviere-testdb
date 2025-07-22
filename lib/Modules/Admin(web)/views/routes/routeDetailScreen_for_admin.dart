@@ -70,7 +70,7 @@ class _RouteDetailScreenForAdminState extends State<RouteDetailScreenForAdmin> {
 
     // Combine all initial data fetching into a single Future
     _initialDataFuture = Future.wait<dynamic>([
-      provider.getbuildingsnames(widget.route.routeNo, widget.route.regionID),
+      // provider.getbuildingsnames(widget.route.routeNo, widget.route.regionID),
       dashboardProvider.fetchServiceAgreementsForSalesManager(
         widget.route.regionName,
         widget.route.routeNo,
@@ -85,7 +85,7 @@ class _RouteDetailScreenForAdminState extends State<RouteDetailScreenForAdmin> {
 
     ]);
 
-    _buildingFuture = provider.getbuildingsnames(widget.route.routeNo, widget.route.regionID);
+    // _buildingFuture = provider.getbuildingsnames(widget.route.routeNo, widget.route.regionID);
   }
 
   @override
@@ -1468,7 +1468,8 @@ class _RouteDetailScreenForAdminState extends State<RouteDetailScreenForAdmin> {
                           InkWell(
 
                               onTap: () {
-                                callNext(AddSalesExecutiveForRoutePage(jobRole:'Sales Executive',routeName:widget.route.routeNo,region: widget.route.regionName,regionId:widget.route.regionID), context);
+                                callNext(AddSalesExecutiveForRoutePage(jobRole:'Sales Executive',addedByPhone: widget.addedByPhone,
+                                  addedByName: widget.addedByName,addedByID: widget.addedRegion,route: widget.route,), context);
                               },
 
                             child: Container(
@@ -1759,7 +1760,8 @@ class _RouteDetailScreenForAdminState extends State<RouteDetailScreenForAdmin> {
                         Text_Widget(text: 'Salesmen', fontSize: width / 120),
                         InkWell(
                           onTap: () {
-                            callNext(AddSalesManForRoutePage(jobRole:'Salesman',routeName:widget.route.routeNo,region: widget.route.regionName,regionId:widget.route.regionID), context);
+                            callNext(AddSalesManForRoutePage(jobRole:'Salesman',addedByPhone: widget.addedByPhone,
+                                addedByName: widget.addedByName,addedByID: widget.addedRegion,route: widget.route,), context);
                           },
                           child: Container(
                             padding: EdgeInsets.symmetric(
@@ -2107,7 +2109,9 @@ class _RouteDetailScreenForAdminState extends State<RouteDetailScreenForAdmin> {
                         Text_Widget(text: 'Driver', fontSize: width / 120),
                         InkWell(
                           onTap: () {
-                            callNext(AddDriverForRoutePage(jobRole:'Driver',routeName:widget.route.routeNo,region: widget.route.regionName,regionId:widget.route.regionID), context);
+                            callNext(AddDriverForRoutePage(jobRole:'Driver',
+                              addedByPhone: widget.addedByPhone,
+                              addedByName: widget.addedByName,addedByID: widget.addedRegion,route: widget.route,), context);
                           },
                           child: Container(
                             padding: EdgeInsets.symmetric(
@@ -2515,19 +2519,19 @@ class _RouteDetailScreenForAdminState extends State<RouteDetailScreenForAdmin> {
                       ],
                     ),
                     sizedBoxHT18,
-
-                    FutureBuilder<void>(
-                      future: _buildingFuture,
-                      builder: (context, snapshot) {
-                        if (snapshot.connectionState == ConnectionState.waiting) {
-                          return Center(child: CircularProgressIndicator());
-                        } else if (snapshot.hasError) {
-                          return Center(child: Text('Error: ${snapshot.error}'));
-                        } else {
-                          return _buildBuildingContainers(context);
-                        }
-                      },
-                    ),
+            _buildBuildingContainers(context)
+            //         FutureBuilder<void>(
+            //           future: _buildingFuture,
+            //           builder: (context, snapshot) {
+            //             if (snapshot.connectionState == ConnectionState.waiting) {
+            //               return Center(child: CircularProgressIndicator());
+            //             } else if (snapshot.hasError) {
+            //               return Center(child: Text('Error: ${snapshot.error}'));
+            //             } else {
+            //               return
+            //             }
+            //           },
+            //         ),
                     //
                   ],
                 ),
@@ -2542,32 +2546,36 @@ class _RouteDetailScreenForAdminState extends State<RouteDetailScreenForAdmin> {
   Widget _buildBuildingContainers(BuildContext context) {
     return Consumer<AdminProvider>(
       builder: (context, provider, child) {
-
-        print(provider.buildingNames.length.toString()+"buildingss count");
-
-        return
-          provider.buildingNames.isNotEmpty
-            ? Row(
-          children: [
-            for (int i = 0; i < provider.buildingNames.length && i < 2; i++) // Limit to 2 for now
-              Expanded(
-                child: Padding(
-                  padding: EdgeInsets.only(right: i == 0 ? 20.0 : 0.0),
-                  child: PendingDetailsCardWidget(
-                    showFloorToggleButton: true,
-                    showDeliveryButton: true,
-                    bottleCount: provider.getTotalDSRBottlesForBuilding(provider.buildingNames[i].buildingId ?? '').toString(),
-                    locationName: provider.buildingNames[i].buildingName ?? 'Unknown Building',
-                    shareToDriveButtonName: 'Change Day or Route',
-                    addedByPhone: widget.addedByPhone,
-                    addedById: widget.addedById,
-                    addedByName: widget.addedByName,
-                  ),
-                ),
+        final relevantBuildings = provider.buildingNames
+            .where((building) => building.routeNumber == widget.route.routeNo)
+            .toList();
+        if (relevantBuildings.isEmpty) {
+          return const Center(child: Text("No buildings found"));
+        }
+        return ListView.builder(
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          itemCount:relevantBuildings.length,
+          itemBuilder: (context, i) {
+            final building = relevantBuildings[i];
+            return Padding(
+              padding: const EdgeInsets.only(bottom: 20.0),
+              child: PendingDetailsCardWidget(
+                showFloorToggleButton: true,
+                showDeliveryButton: true,
+                bottleCount: provider
+                    .getTotalDSRBottlesForBuilding(building.buildingId ?? '')
+                    .toString(),
+                locationName: building.buildingName ?? 'Unknown Building',
+                shareToDriveButtonName: 'Change Day or Route',
+                addedByPhone: widget.addedByPhone,
+                addedById: widget.addedById,
+                addedByName: widget.addedByName,
+                building: building, // Fixed: Pass the actual building object
               ),
-          ],
-        )
-            : Center(child: Text("No buildings found"),); // Show loading while data is fetched
+            );
+          },
+        );
       },
     );
   }

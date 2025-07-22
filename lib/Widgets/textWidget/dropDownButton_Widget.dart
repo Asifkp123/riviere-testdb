@@ -618,78 +618,183 @@ class _CustomDropDownButtonState extends State<CustomDropDownButton> {
         if (widget.title != null) const SizedBox(height: 1),
         Container(
           height: widget.height ?? 44,
-          width: widget.width,
+          width: widget.width ?? double.infinity,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(widget.borderRadius ?? 15),
             border: Border.all(color: widget.borderColor ?? Colors.transparent),
           ),
           child: Theme(
             data: Theme.of(context).copyWith(
-              dropdownMenuTheme: const DropdownMenuThemeData(
-                // menuItemHeight: 36,        // <-- smaller height per item
+              textSelectionTheme: const TextSelectionThemeData(
+                cursorColor: Colors.black,
               ),
             ),
-            child: DropdownButtonFormField<String>(
-              decoration: InputDecoration(
-                prefixIcon: widget.showPrefixIcon
-                    ? Image.asset('assets/icons/coupan.png', scale: 4)
-                    : null,
-                hintStyle: TextStyle(
-                  color: grey9B9B,
-                  fontSize: font14,
-                  fontWeight: FontWeight.w400,
-                ),
-                filled: true,
-                fillColor: Colors.white,
-                contentPadding: const EdgeInsets.symmetric(
-                  vertical: 5,
-                  horizontal: 15,
-                ),
-                enabledBorder: OutlineInputBorder(
-                  borderSide: const BorderSide(color: Colors.transparent),
-                  borderRadius: BorderRadius.circular(widget.borderRadius ?? 15),
-                ),
-                focusedBorder: OutlineInputBorder(
-                  borderSide: BorderSide.none,
-                  borderRadius: BorderRadius.circular(widget.borderRadius ?? 15),
-                ),
-              ),
-              hint: Align(
-                alignment: Alignment.centerLeft,
-                child: Text(
-                  widget.label ?? "",
-                  style: TextStyle(
-                    color: widget.textColor ?? grey9B9B,
-                    fontSize: widget.fontSize ?? font14,
-                    fontWeight: widget.fontWeight ?? FontWeight.w400,
-                  ),
-                ),
-              ),
-              value: selectedBuilding,
-              isExpanded: true,
-              icon: const Icon(
-                Icons.keyboard_arrow_down_outlined,
-                color: Colors.black,
-              ),
-              iconSize: 24,
-              style: widget.itemStyle ??
-                  GoogleFonts.poppins(
-                    textStyle: TextStyle(color: black0000, fontSize: font12),
-                  ),
-              onChanged: (String? newValue) {
+            child: Autocomplete<String>(
+              optionsBuilder: (TextEditingValue textEditingValue) {
+                if (textEditingValue.text.isEmpty) {
+                  return widget.items;
+                }
+                return widget.items.where((String option) {
+                  return option.toLowerCase().contains(textEditingValue.text.toLowerCase());
+                });
+              },
+              onSelected: (String? newValue) {
                 setState(() => selectedBuilding = newValue);
                 widget.onChanged?.call(newValue);
               },
-              items: widget.items.map<DropdownMenuItem<String>>((String value) {
-                return DropdownMenuItem<String>(
-                  value: value,
-                  child: Text(value),
+              fieldViewBuilder: (BuildContext context, TextEditingController textEditingController, FocusNode focusNode, VoidCallback onFieldSubmitted) {
+                return TextFormField(
+                  controller: textEditingController,
+                  focusNode: focusNode,
+                  decoration: InputDecoration(
+                    prefixIcon: widget.showPrefixIcon
+                        ? Image.asset('assets/icons/coupan.png', scale: 4)
+                        : null,
+                    suffixIcon: const Icon(
+                      Icons.keyboard_arrow_down_outlined,
+                      color: Colors.black,
+                      size: 24,
+                    ), // Added down arrow as suffixIcon
+                    hintStyle: TextStyle(
+                      color: grey9B9B,
+                      fontSize: font14,
+                      fontWeight: FontWeight.w400,
+                    ),
+                    filled: true,
+                    fillColor: Colors.white,
+                    contentPadding: const EdgeInsets.symmetric(
+                      vertical: 5,
+                      horizontal: 15,
+                    ),
+                    enabledBorder: OutlineInputBorder(
+                      borderSide: const BorderSide(color: Colors.transparent),
+                      borderRadius: BorderRadius.circular(widget.borderRadius ?? 15),
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderSide: BorderSide.none,
+                      borderRadius: BorderRadius.circular(widget.borderRadius ?? 15),
+                    ),
+                    hintText: widget.label ?? "",
+                  ),
+                  style: widget.itemStyle ??
+                      GoogleFonts.poppins(
+                        textStyle: TextStyle(color: black0000, fontSize: font12),
+                      ),
                 );
-              }).toList(),
-              dropdownColor: whiteFFFF,
+              },
+              optionsViewBuilder: (BuildContext context, AutocompleteOnSelected<String> onSelected, Iterable<String> options) {
+                return Align(
+                  alignment: Alignment.topLeft,
+                  child: Material(
+                    elevation: 4.0,
+                    color: whiteFFFF,
+                    borderRadius: BorderRadius.circular(widget.borderRadius ?? 15),
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(
+                        maxHeight: 200,
+                        maxWidth: widget.width ?? double.infinity,
+                      ),
+                      child: ListView.builder(
+                        shrinkWrap: true,
+                        padding: const EdgeInsets.all(8.0),
+                        itemCount: options.length,
+                        itemBuilder: (BuildContext context, int index) {
+                          final String option = options.elementAt(index);
+                          return GestureDetector(
+                            onTap: () => onSelected(option),
+                            child: ListTile(
+                              title: Text(
+                                option,
+                                style: widget.itemStyle ??
+                                    GoogleFonts.poppins(
+                                      textStyle: TextStyle(color: black0000, fontSize: font12),
+                                    ),
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+                  ),
+                );
+              },
             ),
-          )
-        ),
+          ),
+        )
+        // Container(
+        //   height: widget.height ?? 44,
+        //   width: widget.width,
+        //   decoration: BoxDecoration(
+        //     borderRadius: BorderRadius.circular(widget.borderRadius ?? 15),
+        //     border: Border.all(color: widget.borderColor ?? Colors.transparent),
+        //   ),
+        //   child: Theme(
+        //     data: Theme.of(context).copyWith(
+        //       dropdownMenuTheme: const DropdownMenuThemeData(
+        //         // menuItemHeight: 36,        // <-- smaller height per item
+        //       ),
+        //     ),
+        //     child: DropdownButtonFormField<String>(
+        //       decoration: InputDecoration(
+        //         prefixIcon: widget.showPrefixIcon
+        //             ? Image.asset('assets/icons/coupan.png', scale: 4)
+        //             : null,
+        //         hintStyle: TextStyle(
+        //           color: grey9B9B,
+        //           fontSize: font14,
+        //           fontWeight: FontWeight.w400,
+        //         ),
+        //         filled: true,
+        //         fillColor: Colors.white,
+        //         contentPadding: const EdgeInsets.symmetric(
+        //           vertical: 5,
+        //           horizontal: 15,
+        //         ),
+        //         enabledBorder: OutlineInputBorder(
+        //           borderSide: const BorderSide(color: Colors.transparent),
+        //           borderRadius: BorderRadius.circular(widget.borderRadius ?? 15),
+        //         ),
+        //         focusedBorder: OutlineInputBorder(
+        //           borderSide: BorderSide.none,
+        //           borderRadius: BorderRadius.circular(widget.borderRadius ?? 15),
+        //         ),
+        //       ),
+        //       hint: Align(
+        //         alignment: Alignment.centerLeft,
+        //         child: Text(
+        //           widget.label ?? "",
+        //           style: TextStyle(
+        //             color: widget.textColor ?? grey9B9B,
+        //             fontSize: widget.fontSize ?? font14,
+        //             fontWeight: widget.fontWeight ?? FontWeight.w400,
+        //           ),
+        //         ),
+        //       ),
+        //       value: selectedBuilding,
+        //       isExpanded: true,
+        //       icon: const Icon(
+        //         Icons.keyboard_arrow_down_outlined,
+        //         color: Colors.black,
+        //       ),
+        //       iconSize: 24,
+        //       style: widget.itemStyle ??
+        //           GoogleFonts.poppins(
+        //             textStyle: TextStyle(color: black0000, fontSize: font12),
+        //           ),
+        //       onChanged: (String? newValue) {
+        //         setState(() => selectedBuilding = newValue);
+        //         widget.onChanged?.call(newValue);
+        //       },
+        //       items: widget.items.map<DropdownMenuItem<String>>((String value) {
+        //         return DropdownMenuItem<String>(
+        //           value: value,
+        //           child: Text(value),
+        //         );
+        //       }).toList(),
+        //       dropdownColor: whiteFFFF,
+        //     ),
+        //   )
+        // ),
       ],
     );
   }

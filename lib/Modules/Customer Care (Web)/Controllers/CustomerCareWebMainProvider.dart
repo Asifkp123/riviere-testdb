@@ -30,6 +30,7 @@ import '../../Admin(web)/models/adminModels.dart';
 import '../../Sales Executive/controller/salesExecutiveProvider.dart';
 import '../../Sales Executive/models/buildingModel.dart' hide ProductClass;
 import '../../SalesManager/modalClass/coupenModel.dart';
+import '../../Store Operator/modals/class.dart';
 import '../../Store Operator/modals/staffDetails.dart';
 import '../Widgets/Container/resultContainer.dart';
 import '../Widgets/showDialogs/MarkVacation_showDialog.dart';
@@ -38,6 +39,7 @@ import '../modalClass/Ticket.dart';
 import '../modalClass/activityModel.dart';
 import '../modalClass/customerSearch.dart';
 import '../modalClass/jobRoles.dart';
+import '../modalClass/notificationModel.dart';
 import '../views/AdvancedSearch.dart';
 import 'activityLogsProvider.dart';
 import 'customer.dart';
@@ -498,13 +500,33 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           .doc(activityLogsPro.selectedCustomerID)
           .get();
       final customerData = customerDoc.data() ?? {};
+    // the count of products with category 'five gallon bottle'
+      // Calculate the total quantity of products with productName 'Filled Five Gallon Bottle'
+      int fiveGallonBottles = selectedProductsForCC
+          .where((product) => (product.productName ?? '').toLowerCase().trim() == 'filled five gallon bottle')
+          .fold(0, (total, product) {
+        print('Product Name: ${product.productName}');
+        print('Quantity Text: ${product.proQuantity.text}');
+        // Parse proQuantity.text as double and convert to int, default to 0 if parsing fails
+        try {
+          return total + (double.tryParse(product.proQuantity.text)?.toInt() ?? 0);
+        } catch (e) {
+          print('Error parsing quantity for ${product.productName}: ${product.proQuantity.text}');
+          return total;
+        }
+      });
 
+// Debug: Print the total quantity to verify
+      print('FIVE_GALLON_BOTTLE total quantity: $fiveGallonBottles');
+      print("fiveGallonBottle");
       // Prepare phone order data
       final phoneOrderData = {
         'DELIVERY_DATE': formattedDate,
         'DELIVERY_DATE_MILLIES': selectedDate,
         'PRODUCTS': convertProductsToMap(selectedProductsForCC),
         'PRODUCTS_IDS': convertProductsId(selectedProductsForCC),
+      'GRAND_TOTAL': selectedProductsForCC.fold(0.0, (total, product) => total + product.priceForFirebase),
+      "FIVE_GALLON_BOTTLE" :fiveGallonBottles,
         'DOCUMENT_IMAGE': '',
         'URGENT_ORDER': isUrgentOrderSelected ? 'Yes' : 'No',
         'PAYMENT_TYPE': _radioVal,
@@ -4570,10 +4592,24 @@ print("loadMoreCount");
 
       notifyListeners();
 
-      var querySnapshot = await db
-          .collection("CUSTOMERS")
-          .where("CUSTOMER_PHONE_NUMBERS", arrayContains: phoneNumber)
-          .get();
+      // var queryDoc = await db
+      //     .collection("CUSTOMERS");
+          // .where("CUSTOMER_PHONE_NUMBERS", arrayContains: phoneNumber)
+          // .get();
+
+      final isPhone = RegExp(r'^\d{5,15}$').hasMatch(phoneNumber);
+      var query;
+
+      if (isPhone) {
+        query = db.collection("CUSTOMERS")
+            .where("CUSTOMER_PHONE_NUMBERS", arrayContains: phoneNumber);
+      } else {
+        query = db.collection("CUSTOMERS")
+            .where("CUSTOMER_ID", isEqualTo: phoneNumber);
+      }
+
+      var querySnapshot = await query.get();
+
 
       customerDataForNewStructireHome = [];
       Set<String> existingDocIds = {};
@@ -11027,7 +11063,7 @@ print("fdgdfgdfiouiooi _selectedStatusForFilterActiveCustomer=$_selectedStatusFo
     try {
       final QuerySnapshot snapshot = await db
           .collection("REGIONS")
-          .orderBy("ADDED_DATE", descending: true)
+          .orderBy("ORDER_NO", descending: false)
           .get();
 
       if (snapshot.docs.isNotEmpty) {
@@ -12317,7 +12353,6 @@ print("salesExecutive");
         Map<String, dynamic> data = querySnapshot.docs.first.data() as Map<String, dynamic>;
         salesExecutive = data['STAFF_NAME'] ?? '';
 
-        print("kjnkndfgcva ${data['STAFF_NAME']}");
 
       }
 
@@ -12392,6 +12427,7 @@ print("salesExecutive");
         'ROOM_NUMBER': customerData['ROOM_NUMBER'] ?? '',
         'ROUTE_NUMBER': customerData['ROUTE_NUMBER'] ?? '',
         'ADDED_BY_NAME': forwardedByName,
+        'seen': false,
         'SEARCHABLE_FIELD': [
           customerData['CUSTOMER_NAME']?.toLowerCase() ?? '',
           customerData['CUSTOMER_PHONE'] ?? '',
@@ -12418,7 +12454,8 @@ print("salesExecutive");
       if (from == "ToOne") {
         ticketData["SPECIFIED_ASSIGNED_ID"] = selectedAgentID;
       }
-
+print("selectedAgentID");
+print(selectedAgentID);
       db.collection("CALL_BACK").doc(key).set(
           ticketData, SetOptions(merge: true));
 
@@ -13848,6 +13885,36 @@ void assignFixedAccessories(BuildContext context, String region) {
     serviceRequest_ResolvedCount = results[0].count??0;
     serviceRequest_PendingCount = results[1].count??0;
 
+    notifyListeners();
+  }
+
+List<NotificationModelCustCare>notificationModelList = [];
+  bool loadNotifications = false;
+
+  Future<void> fetchNotifications()async{
+    notificationModelList.clear();
+    loadNotifications = true;
+    notifyListeners();
+    try{
+      var query = await db.collection("NOTIFICATIONS")
+           .where("NOTIFICATION_JOB_ROLE",isEqualTo: "Customer Care")
+          .get();
+
+      if(query.docs.isNotEmpty){
+        for(var doc in query.docs){
+          notificationModelList.add(NotificationModelCustCare(
+              docId: doc.id,
+              title: doc["NOTIFICATION_TITLE"]??"",
+              description: doc["NOTIFICATION_DESCRIPTION"]??"",
+              dateTime: (doc["NOTIFICATION_ADDED_TIME"] as Timestamp?)?.toDate() ?? DateTime.now()
+          ));
+        }
+      }
+    }
+    catch(e){
+      print("failed to fetch notifications :$e");
+    }
+    loadNotifications = false;
     notifyListeners();
   }
 
