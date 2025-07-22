@@ -2261,7 +2261,7 @@ class AdminProvider with ChangeNotifier {
 
 
       await fetchStaffDetails();
-      finish(context);
+
       isStaffLoading = false;
       notifyListeners();
     } catch (e) {
