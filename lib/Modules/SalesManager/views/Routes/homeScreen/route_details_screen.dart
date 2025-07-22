@@ -730,6 +730,7 @@ class RouteDetailsScreen extends StatelessWidget {
               child: InkWell(
                 onTap: () async{
                   driver.fetchDriverStatus(executive.staffRouteId.first);
+                  driver.getDamageDataForSalesManager(executive.staffRouteId.first);
                   String routeStr = "";
                   int damagedCount = await managerProvider.fetchDamagedBottlesCount(routeNumber);
 
@@ -2031,7 +2032,7 @@ class PendingDetailsCardWidget extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 14),
-          if (controller.isDropdownOpen(index)) OrderCardList(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,),
+          if (controller.isDropdownOpen(index)) OrderCardList(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,orders: [],),
         ],
       ),
     );

@@ -10,6 +10,7 @@ import 'package:riviere/Modules/Admin(web)/views/addStaffScreen/widgets/TextFiel
 import '../../../../Constants/fontSize.dart';
 import '../../../../Constants/fontWeights.dart';
 import '../../../../Constants/myColors.dart';
+import '../../../../Constants/my_functions.dart';
 import '../../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
 import '../../../../Widgets/buttonWidgets/secondaryButton_Widget.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
@@ -285,159 +286,137 @@ class AddStaffPage extends StatelessWidget {
                                   isInteger: true,
                                 ),
                               ),
+
                               const SizedBox(width: 16),
                               Expanded(
                                 child: Consumer<AdminProvider>(
-                                  builder: (context,categoryProvider,child) {
-                                    if (categoryProvider.selectedJobRole.toLowerCase() == "store operator" ||
-                                        categoryProvider.selectedJobRole.toLowerCase() == "store manager") {
-                                      return const SizedBox(); // or return Container() if preferred
-                                    }
-                                    return Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
-                                      children: [
-                                        Padding(
-                                          padding: const EdgeInsets.only(left: 8.0),
-                                          child: RichText(
-                                            text: TextSpan(
-                                              children: [
-                                                TextSpan(
-                                                  text: 'Route ',
-                                                  style: TextStyle(
-                                                    fontSize: 12,
-                                                    color: Colors.grey[600],
+                                  builder: (context, provider, child) {
+                                    // Show route selection only for valid job roles
+                                    if (["driver", "salesman", "sales executive"].contains(provider.selectedJobRole.toLowerCase())) {
+                                      return Column(
+                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        children: [
+                                          Padding(
+                                            padding: const EdgeInsets.only(left: 8.0),
+                                            child: RichText(
+                                              text: TextSpan(
+                                                children: [
+                                                  TextSpan(
+                                                    text: 'Route ',
+                                                    style: TextStyle(
+                                                      fontSize: 12,
+                                                      color: Colors.grey[600],
+                                                    ),
                                                   ),
-                                                ),
-                                                const TextSpan(
-                                                  text: '*',
-                                                  style: TextStyle(
-                                                    fontSize: 12,
-                                                    color: Colors.red,
+                                                  const TextSpan(
+                                                    text: '*',
+                                                    style: TextStyle(
+                                                      fontSize: 12,
+                                                      color: Colors.red,
+                                                    ),
                                                   ),
-                                                ),
-                                              ],
+                                                ],
+                                              ),
                                             ),
                                           ),
-                                        ),
-                                        const SizedBox(height: 1),
-                                        Container(
-                                          height: 59,
-                                          width: 500,
-                                          margin:
-                                              const EdgeInsets.symmetric(horizontal: 4),
-                                          padding: const EdgeInsets.symmetric(
-                                              vertical: 3, horizontal: 3),
-                                          decoration: BoxDecoration(
-                                            color: Colors.white,
-                                            borderRadius: BorderRadius.circular(14),
-                                          ),
-                                          child: Consumer<AdminProvider>(
-                                            builder:
-                                                (context, categoryProvider, child) {
-                                              return Consumer<AdminProvider>(
-                                                builder: (context1, value1, child) {
-                                                  if (categoryProvider
-                                                      .selectedRegion.isEmpty) {
-                                                    return Container(
-                                                      alignment:
-                                                          Alignment.centerLeft,
-                                                      child: Text(
-                                                        "Please select a region",
-                                                        style: TextStyle(
-                                                          color: Colors.grey[600],
-                                                          fontSize: 14,
-                                                        ),
-                                                      ),
-                                                    );
-                                                  }
+                                          const SizedBox(height: 8),
+                                          Container(
+                                            height: 59,
+                                            width: double.infinity,
+                                            margin: const EdgeInsets.symmetric(horizontal: 4),
+                                            padding: const EdgeInsets.symmetric(vertical: 3, horizontal: 3),
+                                            decoration: BoxDecoration(
+                                              color: Colors.white,
+                                              borderRadius: BorderRadius.circular(14),
+                                              // border: Border.all(color: Colors.grey[300]!),
+                                            ),
+                                            child: provider.selectedRegion.isEmpty
+                                                ? Container(
+                                              alignment: Alignment.centerLeft,
+                                              padding: const EdgeInsets.symmetric(horizontal: 10),
+                                              child: Text(
+                                                "Please select a region",
+                                                style: TextStyle(
+                                                  color: Colors.grey[600],
+                                                  fontSize: 14,
+                                                ),
+                                              ),
+                                            )
+                                                : () {
+                                              // Filter routes based on selected region
+                                              List<String> filteredRoutes = provider.routeDetailsList
+                                                  .where((route) => route.region == provider.selectedRegion)
+                                                  .map((route) => route.routeNo)
+                                                  .toList();
 
-                                                  List<String> filteredRoutes =
-                                                      categoryProvider
-                                                          .routeDetailsList
-                                                          .where((route) =>
-                                                              route.region ==
-                                                              categoryProvider
-                                                                  .selectedRegion)
-                                                          .map((route) =>
-                                                              route.routeNo)
-                                                          .toList();
-
-
-
-                                                  if (filteredRoutes.isEmpty) {
-                                                    return Padding(
-                                                      padding:
-                                                          const EdgeInsets.all(8.0),
-                                                      child: Container(
-                                                        alignment:
-                                                            Alignment.centerLeft,
-                                                        child: Text(
-                                                          "No routes available for ${categoryProvider.selectedRegion}",
-                                                          style: TextStyle(
-                                                            color: Colors.grey[600],
-                                                            fontSize: 14,
-                                                          ),
-                                                        ),
-                                                      ),
-                                                    );
-                                                  }
-                                                  return  Padding(
-                                                    padding: const EdgeInsets.symmetric(vertical: 3),
-                                                    child: (categoryProvider.selectedJobRole.toLowerCase() == "driver" ||
-                                                        categoryProvider.selectedJobRole.toLowerCase() == "salesman")
-                                                        ? DropdownButtonFormField<String>(
-                                                      value: value1.selectedRoutes.isNotEmpty
-                                                          ? value1.selectedRoutes.first
-                                                          : null,
-                                                      decoration: const InputDecoration(
-                                                        border: InputBorder.none,
-                                                        contentPadding: EdgeInsets.symmetric(horizontal: 10),
-                                                      ),
-                                                      hint: const Text("Select Route", style: TextStyle(color: Colors.black)),
-                                                      items: filteredRoutes.map((routeNo) {
-                                                        return DropdownMenuItem<String>(
-                                                          value: routeNo,
-                                                          child: Text(routeNo),
-                                                        );
-                                                      }).toList(),
-                                                      onChanged: (selected) {
-                                                        if (selected != null) {
-                                                          value1.updateRoutes([selected]);
-                                                        }
-                                                      },
-                                                    )
-                                                        : MultiSelectDialogField(
-                                                      items: filteredRoutes
-                                                          .map((routeNo) => MultiSelectItem<String>(routeNo, routeNo))
-                                                          .toList(),
-                                                      initialValue: value1.selectedRoutes,
-                                                      title: const Text("Select Routes"),
-                                                      buttonText: Text(
-                                                        value1.selectedRoutes.isNotEmpty
-                                                            ? value1.selectedRoutes.join(", ")
-                                                            : "Select Routes",
-                                                        style: const TextStyle(color: Colors.black),
-                                                        overflow: TextOverflow.ellipsis,
-                                                      ),
-                                                      onConfirm: (values) {
-                                                        value1.updateRoutes(values.cast<String>());
-                                                      },
-                                                      chipDisplay: MultiSelectChipDisplay.none(),
-                                                      decoration: const BoxDecoration(),
-                                                      buttonIcon: const Icon(Icons.keyboard_arrow_down_sharp, color: Colors.black),
-                                                      dialogWidth: MediaQuery.of(context).size.width * 0.3,
-                                                      dialogHeight: MediaQuery.of(context).size.height * 0.3,
+                                              if (filteredRoutes.isEmpty) {
+                                                return Padding(
+                                                  padding: const EdgeInsets.all(8.0),
+                                                  child: Text(
+                                                    "No routes available for ${provider.selectedRegion}",
+                                                    style: TextStyle(
+                                                      color: Colors.grey[600],
+                                                      fontSize: 14,
                                                     ),
-                                                  );
+                                                  ),
+                                                );
+                                              }
 
-                                                },
+                                              // Use Dropdown for Driver or Salesman, MultiSelect for Sales Executive
+                                              return Padding(
+                                                padding: const EdgeInsets.symmetric(vertical: 3),
+                                                child: provider.selectedJobRole.toLowerCase() == "sales executive"
+                                                    ? MultiSelectDialogField(
+                                                  items: filteredRoutes
+                                                      .map((routeNo) => MultiSelectItem<String>(routeNo, routeNo))
+                                                      .toList(),
+                                                  initialValue: provider.selectedRoutes,
+                                                  title: const Text("Select Routes"),
+                                                  buttonText: Text(
+                                                    provider.selectedRoutes.isNotEmpty
+                                                        ? provider.selectedRoutes.join(", ")
+                                                        : "Select Routes",
+                                                    style: const TextStyle(color: Colors.black),
+                                                    overflow: TextOverflow.ellipsis,
+                                                  ),
+                                                  onConfirm: (values) {
+                                                    provider.updateRoutes(values.cast<String>());
+                                                  },
+                                                  chipDisplay: MultiSelectChipDisplay.none(),
+                                                  decoration: const BoxDecoration(),
+                                                  buttonIcon: const Icon(  Icons
+                                                      .keyboard_arrow_down_outlined,
+                                                      color: Colors.black),
+                                                  dialogWidth: MediaQuery.of(context).size.width * 0.7,
+                                                  dialogHeight: MediaQuery.of(context).size.height * 0.4,
+                                                )
+                                                    : DropdownButtonFormField<String>(
+                                                  value: provider.selectedRoutes.isNotEmpty ? provider.selectedRoutes.first : null,
+                                                  decoration: const InputDecoration(
+                                                    border: InputBorder.none,
+                                                    contentPadding: EdgeInsets.symmetric(horizontal: 10),
+                                                  ),
+                                                  hint: const Text("Select Route", style: TextStyle(color: Colors.black)),
+                                                  items: filteredRoutes.map((routeNo) {
+                                                    return DropdownMenuItem<String>(
+                                                      value: routeNo,
+                                                      child: Text(routeNo),
+                                                    );
+                                                  }).toList(),
+                                                  onChanged: (selected) {
+                                                    if (selected != null) {
+                                                      provider.updateRoutes([selected]);
+                                                    }
+                                                  },
+                                                ),
                                               );
-                                            },
+                                            }(),
                                           ),
-                                        ),
-                                      ],
-                                    );
-                                  }
+                                        ],
+                                      );
+                                    }
+                                    return const SizedBox();
+                                  },
                                 ),
                               ),
                             ],
@@ -761,12 +740,17 @@ class AddStaffPage extends StatelessWidget {
                                 child: ElevatedButton(
                                   autofocus: true,
                                   onPressed: () async {
+                                    bool isRouteRequired = [
+                                    "driver",
+                                    "salesman",
+                                    "sales executive"
+                                  ].contains(staffValue.selectedJobRole.toLowerCase());
+
                                     if (staffValue.staffEmployeeIdController.text.isEmpty ||
                                         staffValue.staffEmiratesIdController.text.isEmpty ||
+
                                         staffValue.selectedJobRole == "Select JobRole" ||
-                                        ((staffValue.selectedJobRole.toLowerCase() != "store operator" &&
-                                            staffValue.selectedJobRole.toLowerCase() != "store manager") &&
-                                            staffValue.selectedRoutes.isEmpty) ||
+                                        (isRouteRequired && staffValue.selectedRoutes.isEmpty) ||
                                         staffValue.staffNameController.text.isEmpty ||
                                         staffValue.staffPhoneNumberController.text.isEmpty ||
                                         staffValue.staffWhatsappController.text.isEmpty ||
@@ -818,9 +802,9 @@ class AddStaffPage extends StatelessWidget {
                                       }
 
                                       // If both checks passed
-                                      await staffValue.addStaffDetails(context);
+                                      await staffValue.addStaffDetails(context,);
                                       staffValue.clearStaffField();
-
+                                      finish(context);
                                       ScaffoldMessenger.of(context).showSnackBar(
                                         const SnackBar(
                                           content: Text('Staff details added successfully!'),

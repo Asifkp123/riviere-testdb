@@ -259,63 +259,71 @@ class StaffEditPage extends StatelessWidget {
                                           TextSpan(
                                             text: 'Region',
                                             style: TextStyle(
-                                              fontSize: 12,
-                                              color: Colors.grey[600],
+                                              fontSize: 14, // Increased for accessibility
+                                              color: Colors.grey[800], // Higher contrast
                                             ),
                                           ),
                                           TextSpan(
                                             text: '*',
                                             style: TextStyle(
-                                              fontSize: 12,
-                                              color: Colors.red,
+                                              fontSize: 14,
+                                              color: Colors.red[700],
                                             ),
                                           ),
                                         ],
                                       ),
                                     ),
                                   ),
-                                  SizedBox(height: 1),
+                                  const SizedBox(height: 8), // Standardized spacing
                                   Container(
-                                    height: 59,
-                                    width: 500,
-                                    margin: EdgeInsets.symmetric(horizontal: 4),
-                                    padding: EdgeInsets.symmetric(
-                                        vertical: 3, horizontal: 8),
+                                    height: MediaQuery.of(context).size.height * 0.07, // Responsive height
+                                    width: double.infinity, // Full width
+                                    margin: const EdgeInsets.symmetric(horizontal: 8),
+                                    padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 8),
                                     decoration: BoxDecoration(
                                       color: Colors.white,
-                                      borderRadius: BorderRadius.circular(14),
+                                      borderRadius: BorderRadius.circular(12),
+                                      border: Border.all(color: Colors.grey[300]!), // Subtle border
                                     ),
                                     child: Consumer<AdminProvider>(
                                       builder: (context, adminProvider, child) {
+                                        // Remove duplicates from regionModelList by regionName
+                                        final uniqueRegions = adminProvider.regionModelList
+                                            .asMap()
+                                            .entries
+                                            .map((entry) => entry.value)
+                                            .toSet() // Remove duplicates based on regionName
+                                            .toList();
+
+                                        // Ensure selectedRegion is valid
+                                        final isValidSelection = uniqueRegions.any(
+                                                (region) => region.regionName == adminProvider.selectedRegion);
+
                                         return DropdownButtonHideUnderline(
                                           child: DropdownButton<String>(
-                                            value: adminProvider
-                                                    .selectedRegion.isNotEmpty
-                                                ? adminProvider.selectedRegion
-                                                : null,
-                                            hint: Text("Select Region",
-                                                style: TextStyle(
-                                                    color: Colors.black)),
-                                            items: adminProvider.regionModelList
-                                                .map((region) {
+                                            value: isValidSelection ? adminProvider.selectedRegion : null,
+                                            hint: Text(
+                                              "Select Region",
+                                              style: TextStyle(color: Colors.grey[700], fontSize: 16),
+                                            ),
+                                            items: uniqueRegions.map((region) {
                                               return DropdownMenuItem<String>(
                                                 value: region.regionName,
-                                                child: Text(region.regionName,
-                                                    style: TextStyle(
-                                                        fontSize: 16,
-                                                        color: Colors.black)),
+                                                child: Text(
+                                                  region.regionName,
+                                                  style: TextStyle(fontSize: 16, color: Colors.black),
+                                                ),
                                               );
                                             }).toList(),
                                             onChanged: (value) {
                                               if (value != null) {
-                                                adminProvider.updateRegion(
-                                                    value, context);
+                                                adminProvider.updateRegion(value, context);
                                               }
                                             },
                                             icon: Icon(
-                                                Icons
-                                                    .keyboard_arrow_down_outlined,
-                                                color: Colors.black),
+                                              Icons.keyboard_arrow_down_outlined,
+                                              color: Colors.grey[700],
+                                            ),
                                           ),
                                         );
                                       },
@@ -323,7 +331,7 @@ class StaffEditPage extends StatelessWidget {
                                   ),
                                 ],
                               ),
-                            ),
+                            )
                           ],
                         ),
                         SizedBox(height: 14),
@@ -338,119 +346,119 @@ class StaffEditPage extends StatelessWidget {
                             ),
                             SizedBox(width: 16),
                             Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Padding(
-                                    padding: const EdgeInsets.only(left: 8.0),
-                                    child: RichText(
-                                      text: TextSpan(
-                                        children: [
-                                          TextSpan(
-                                            text: 'Route',
-                                            style: TextStyle(
-                                              fontSize: 12,
-                                              color: Colors.grey[600],
-                                            ),
-                                          ),
-                                          TextSpan(
-                                            text: '*',
-                                            style: TextStyle(
-                                              fontSize: 12,
-                                              color: Colors.red,
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  ),
-                                  SizedBox(height: 1),
-                                  Container(
-                                    height: 59,
-                                    width: 500,
-                                    margin: EdgeInsets.symmetric(horizontal: 4),
-                                    padding: EdgeInsets.symmetric(vertical: 3, horizontal: 3),
-                                    decoration: BoxDecoration(
-                                      color: Colors.white,
-                                      borderRadius: BorderRadius.circular(14),
-                                    ),
-                                    child: Consumer<AdminProvider>(
-                                      builder: (context, databaseProvider, child) {
-                                        return Consumer<AdminProvider>(
-                                          builder: (context, adminProvider, child) {
-                                            // Filter routes based on selected region
-                                            List<String> filteredRoutes = databaseProvider.routeDetailsList
-                                                .where((route) => route.region == adminProvider.selectedRegion)
-                                                .map((route) => route.routeNo)
-                                                .toList();
+                              child: Consumer<AdminProvider>(
+                                builder: (context, adminProvider, child) {
+                                  // Show route selection only for valid job roles
+                                  if (["driver", "salesman", "sales executive"]
+                                      .contains(adminProvider.selectedJobRole.toLowerCase())) {
+                                    // Filter routes based on selected region
+                                    final filteredRoutes = adminProvider.routeDetailsList
+                                        .where((route) => route.region == adminProvider.selectedRegion)
+                                        .map((route) => route.routeNo)
+                                        .toList();
 
-                                            final jobRole = adminProvider.selectedJobRole.toLowerCase();
+                                    final isSingleRoute = adminProvider.selectedJobRole.toLowerCase() == 'driver' ||
+                                        adminProvider.selectedJobRole.toLowerCase() == 'salesman';
 
-                                            final isSingleRoute =
-                                                jobRole == 'driver' || jobRole == 'salesman';
-
-                                            return Padding(
-                                              padding: const EdgeInsets.symmetric(vertical: 4),
-                                              child: isSingleRoute
-                                                  ? DropdownButtonFormField<String>(
-                                                value: adminProvider.selectedRoutes.isNotEmpty
-                                                    ? adminProvider.selectedRoutes.first
-                                                    : null,
-                                                decoration: InputDecoration(
-                                                  border: InputBorder.none,
-                                                  contentPadding: EdgeInsets.symmetric(horizontal: 10),
-                                                ),
-                                                hint: Text("Select Route",
-                                                    style: TextStyle(color: Colors.black, fontSize: 16)),
-                                                items: filteredRoutes.map((routeNo) {
-                                                  return DropdownMenuItem<String>(
-                                                    value: routeNo,
-                                                    child: Text(routeNo),
-                                                  );
-                                                }).toList(),
-                                                onChanged: (selected) {
-                                                  if (selected != null) {
-                                                    adminProvider.updateRoutes([selected]);
-                                                  }
-                                                },
-                                                icon: Icon(Icons.keyboard_arrow_down_sharp,
-                                                    color: Colors.black),
-                                              )
-                                                  : MultiSelectDialogField(
-                                                items: filteredRoutes
-                                                    .map((routeNo) =>
-                                                    MultiSelectItem<String>(routeNo, routeNo))
-                                                    .toList(),
-                                                initialValue: adminProvider.selectedRoutes,
-                                                title: Text("Select Routes"),
-                                                buttonText: Text(
-                                                  adminProvider.selectedRoutes.isNotEmpty
-                                                      ? adminProvider.selectedRoutes.join(", ")
-                                                      : "Select Routes",
+                                    return Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Padding(
+                                          padding: const EdgeInsets.only(left: 8.0),
+                                          child: RichText(
+                                            text: TextSpan(
+                                              children: [
+                                                TextSpan(
+                                                  text: 'Route',
                                                   style: TextStyle(
-                                                      color: Colors.black, fontSize: 16),
-                                                  overflow: TextOverflow.ellipsis,
+                                                    fontSize: 14, // Increased for accessibility
+                                                    color: Colors.grey[800], // Higher contrast
+                                                  ),
                                                 ),
-                                                onConfirm: (values) {
-                                                  adminProvider.updateRoutes(values.cast<String>());
-                                                },
-                                                chipDisplay: MultiSelectChipDisplay.none(),
-                                                decoration: BoxDecoration(),
-                                                buttonIcon: Icon(Icons.keyboard_arrow_down_sharp,
-                                                    color: Colors.black),
-                                                dialogWidth: MediaQuery.of(context).size.width * 0.3,
-                                                dialogHeight: MediaQuery.of(context).size.height * 0.3,
+                                                TextSpan(
+                                                  text: '*',
+                                                  style: TextStyle(
+                                                    fontSize: 14,
+                                                    color: Colors.red[700], // Higher contrast
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                        ),
+                                        const SizedBox(height: 8), // Standardized spacing
+                                        Container(
+                                          height: MediaQuery.of(context).size.height * 0.07, // Responsive height
+                                          width: double.infinity, // Full width
+                                          margin: const EdgeInsets.symmetric(horizontal: 8),
+                                          padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 8),
+                                          decoration: BoxDecoration(
+                                            color: Colors.white,
+                                            borderRadius: BorderRadius.circular(12),
+                                            border: Border.all(color: Colors.grey[300]!), // Subtle border
+                                          ),
+                                          child: isSingleRoute
+                                              ? DropdownButtonFormField<String>(
+                                            value: adminProvider.selectedRoutes.isNotEmpty
+                                                ? adminProvider.selectedRoutes.first
+                                                : null,
+                                            decoration: const InputDecoration(
+                                              border: InputBorder.none,
+                                              contentPadding: EdgeInsets.symmetric(horizontal: 12),
+                                            ),
+                                            hint: Text(
+                                              "Select Route",
+                                              style: TextStyle(
+                                                color: Colors.grey[700],
+                                                fontSize: 16,
                                               ),
-                                            );
-                                          },
-                                        );
-                                      },
-                                    ),
-                                  ),
-
-                                ],
+                                            ),
+                                            items: filteredRoutes.map((routeNo) {
+                                              return DropdownMenuItem<String>(
+                                                value: routeNo,
+                                                child: Text(routeNo),
+                                              );
+                                            }).toList(),
+                                            onChanged: (selected) {
+                                              if (selected != null) {
+                                                adminProvider.updateRoutes([selected]);
+                                              }
+                                            },
+                                            icon: Icon(Icons.keyboard_arrow_down_sharp, color: Colors.grey[700]),
+                                          )
+                                              : MultiSelectDialogField(
+                                            items: filteredRoutes
+                                                .map((routeNo) => MultiSelectItem<String>(routeNo, routeNo))
+                                                .toList(),
+                                            initialValue: adminProvider.selectedRoutes,
+                                            title: const Text("Select Routes"),
+                                            buttonText: Text(
+                                              adminProvider.selectedRoutes.isNotEmpty
+                                                  ? adminProvider.selectedRoutes.join(", ")
+                                                  : "Select Routes",
+                                              style: TextStyle(
+                                                color: Colors.grey[700],
+                                                fontSize: 16,
+                                              ),
+                                              overflow: TextOverflow.ellipsis,
+                                            ),
+                                            onConfirm: (values) {
+                                              adminProvider.updateRoutes(values.cast<String>());
+                                            },
+                                            chipDisplay: MultiSelectChipDisplay.none(),
+                                            decoration: const BoxDecoration(),
+                                            buttonIcon: Icon(Icons.keyboard_arrow_down_sharp, color: Colors.grey[700]),
+                                            dialogWidth: MediaQuery.of(context).size.width * 0.8, // Responsive width
+                                            dialogHeight: MediaQuery.of(context).size.height * 0.4, // Responsive height
+                                          ),
+                                        ),
+                                      ],
+                                    );
+                                  }
+                                  return const SizedBox.shrink(); // Return empty widget if condition not met
+                                },
                               ),
-                            ),
+                            )
                           ],
                         ),
                         SizedBox(height: 14),
@@ -746,6 +754,11 @@ class StaffEditPage extends StatelessWidget {
                               child: PrimaryButton_Widget(
                                 text: 'Update',
                                 onPressed: () {
+                                  bool isRouteRequired = [
+                                    "driver",
+                                    "salesman",
+                                    "sales executive"
+                                  ].contains(staffValue.selectedJobRole.toLowerCase());
                                   if (staffValue.staffEmployeeIdController.text.isEmpty ||
                                       staffValue.staffEmiratesIdController.text
                                           .isEmpty ||
@@ -756,8 +769,9 @@ class StaffEditPage extends StatelessWidget {
                                       staffValue.staffWhatsappController.text
                                           .isEmpty ||
                                       staffValue.selectedRegion.isEmpty ||
-                                      staffValue.selectedRoutes.isEmpty ||
-                                      staffValue.selectedEmployeeType.isEmpty) {
+
+                                      staffValue.selectedEmployeeType.isEmpty||
+                           (isRouteRequired && staffValue.selectedRoutes.isEmpty)) {
                                     ScaffoldMessenger.of(context).showSnackBar(
                                       SnackBar(
                                         content:
