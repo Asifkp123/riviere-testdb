@@ -498,13 +498,33 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           .doc(activityLogsPro.selectedCustomerID)
           .get();
       final customerData = customerDoc.data() ?? {};
+    // the count of products with category 'five gallon bottle'
+      // Calculate the total quantity of products with productName 'Filled Five Gallon Bottle'
+      int fiveGallonBottles = selectedProductsForCC
+          .where((product) => (product.productName ?? '').toLowerCase().trim() == 'filled five gallon bottle')
+          .fold(0, (total, product) {
+        print('Product Name: ${product.productName}');
+        print('Quantity Text: ${product.proQuantity.text}');
+        // Parse proQuantity.text as double and convert to int, default to 0 if parsing fails
+        try {
+          return total + (double.tryParse(product.proQuantity.text)?.toInt() ?? 0);
+        } catch (e) {
+          print('Error parsing quantity for ${product.productName}: ${product.proQuantity.text}');
+          return total;
+        }
+      });
 
+// Debug: Print the total quantity to verify
+      print('FIVE_GALLON_BOTTLE total quantity: $fiveGallonBottles');
+      print("fiveGallonBottle");
       // Prepare phone order data
       final phoneOrderData = {
         'DELIVERY_DATE': formattedDate,
         'DELIVERY_DATE_MILLIES': selectedDate,
         'PRODUCTS': convertProductsToMap(selectedProductsForCC),
         'PRODUCTS_IDS': convertProductsId(selectedProductsForCC),
+      'GRAND_TOTAL': selectedProductsForCC.fold(0.0, (total, product) => total + product.priceForFirebase),
+      "FIVE_GALLON_BOTTLE" :fiveGallonBottles,
         'DOCUMENT_IMAGE': '',
         'URGENT_ORDER': isUrgentOrderSelected ? 'Yes' : 'No',
         'PAYMENT_TYPE': _radioVal,
