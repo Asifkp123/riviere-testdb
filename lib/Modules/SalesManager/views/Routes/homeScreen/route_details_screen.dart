@@ -730,6 +730,7 @@ class RouteDetailsScreen extends StatelessWidget {
               child: InkWell(
                 onTap: () async{
                   driver.fetchDriverStatus(executive.staffRouteId.first);
+                  driver.getDamageDataForSalesManager(executive.staffRouteId.first);
                   String routeStr = "";
                   int damagedCount = await managerProvider.fetchDamagedBottlesCount(routeNumber);
 

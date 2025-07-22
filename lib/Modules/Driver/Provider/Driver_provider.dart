@@ -52,6 +52,7 @@ class DriverProvider with ChangeNotifier {
       List<String> routes = [];
       for (var doc in querySnapshot.docs) {
         String routeNo = doc['ROUTE_NO'] ?? "";
+
         routes.add(routeNo);
       }
       return routes;
@@ -66,13 +67,34 @@ class DriverProvider with ChangeNotifier {
 
   List<String> assignedRoutes = [];
   Future<void> loadRoutesForRegion(String regionName) async {
-    assignedRoutes = await getRouteNumbersByRegion(regionName);
+    try {
+      final QuerySnapshot querySnapshot = await FirebaseFirestore.instance
+          .collection("ROUTES")
+          .where("REGION_NAME", isEqualTo: regionName)
+          .get();
 
-    if (assignedRoutes.isEmpty) {
-      assignedRoutes = ['No routes found for your region'];
+      print("Found ${querySnapshot.docs.length} routes for region $regionName");
+
+      assignedRoutes = [];
+      routes = [];
+
+      for (var doc in querySnapshot.docs) {
+        String routeNo = doc['ROUTE_NO'] ?? "";
+        String routeId = doc['ROUTE_ID'] ?? "";
+
+        if (routeNo.isNotEmpty) {
+          assignedRoutes.add(routeNo);
+          routes.add({
+            'routeNumber': routeNo,
+            'routeId': routeId,
+            'regionName': doc['REGION_NAME']
+          });
+        }
+      }
+      notifyListeners();
+    } catch (e) {
+      print("Error fetching routes by region: $e");
     }
-
-    notifyListeners();
   }
 
 
@@ -374,7 +396,7 @@ class DriverProvider with ChangeNotifier {
     routes = routesSnapshot.docs.map((doc) {
       return {
         'routeNumber': doc['ROUTE_NUMBER'],
-        'routeId': doc.id
+        'routeId': doc['ROUTE_ID'],
       };
     }).toList();
     notifyListeners();
@@ -417,6 +439,18 @@ class DriverProvider with ChangeNotifier {
     _selected = value;
     _isRouteSelected = true;
     _selectedRoute = value;
+    if (value.isNotEmpty) {
+      var selectedRouteData = routes.firstWhere(
+              (route) => route['routeNumber'] == value,
+          orElse: () => {'routeId': ''}
+      );
+      _selectedRouteId = selectedRouteData['routeId'] ?? '';
+
+      print("Selected Route: $value");
+      print("Selected Route ID: $_selectedRouteId");
+    } else {
+      _selectedRouteId = '';
+    }
     notifyListeners();
   }
 
@@ -1207,7 +1241,7 @@ class DriverProvider with ChangeNotifier {
           loadedData["TRANSFER_TO_EXECUTIVE_ID"] = _selectedExecutiveDetails?.staffId ?? '';
         }else{
           loadedData["TRANSFER_TO_ROUTE_NUMBER"] = selectedRoute;
-          // loadedData["TRANSFER_TO_ROUTE_ID"] = selectedRouteId;
+          loadedData["TRANSFER_TO_ROUTE_ID"] = selectedRouteId;
         }
 
 
@@ -1256,7 +1290,7 @@ class DriverProvider with ChangeNotifier {
           unloadedData["TRANSFER_TO_EXECUTIVE_ID"] = _selectedExecutiveDetails?.staffId ?? '';
         }else{
           unloadedData["TRANSFER_TO_ROUTE_NUMBER"] = selectedRoute;
-          // unloadedData["TRANSFER_TO_ROUTE_ID"] = selectedRouteId;
+          unloadedData["TRANSFER_TO_ROUTE_ID"] = selectedRouteId;
         }
 
         // Debug: Print unloaded products including Others
@@ -6178,6 +6212,46 @@ class DriverProvider with ChangeNotifier {
           .where("REGION_ID", isEqualTo: regionId)
           .where("ADDED_BY_TYPE", isEqualTo: "Driver")
           .where("ROUTE_NUMBER", arrayContains: routeNumber)
+          .get();
+
+      for (var doc in querySnapshot.docs) {
+        Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+
+
+        if (data['FILLED_FIVE_GALLON_BOTTLE'] != null) {
+          totalFilledDamage += (data['FILLED_FIVE_GALLON_BOTTLE'] as num).toInt();
+        }
+
+        if (data['EMPTY_FIVE_GALLON_BOTTLE'] != null) {
+          totalEmptyDamage += (data['EMPTY_FIVE_GALLON_BOTTLE'] as num).toInt();
+        }
+      }
+
+      int totalDamagedBottles = totalFilledDamage + totalEmptyDamage;
+
+      _totalDamagedCountHome = totalDamagedBottles;
+      print("total damage  $totalDamagedBottles");
+      notifyListeners();
+    } catch (e) {
+      print("Error fetching damage data $e");
+
+    }
+  }
+
+  Future<void> getDamageDataForSalesManager(String routeId) async {
+    try {
+      _totalDamagedCountHome = 0;
+      int totalFilledDamage = 0;
+      int totalEmptyDamage = 0;
+
+      DateTime day = DateTime.now();
+      DateTime firstDate = DateTime(day.year, day.month, day.day);
+      DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+
+      QuerySnapshot querySnapshot = await db.collection("MARK_DAMAGE")
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+          .where('ADDED_DATE', isLessThanOrEqualTo:endDate)
+          .where("ROUTE_ID", arrayContains: routeId)
           .get();
 
       for (var doc in querySnapshot.docs) {

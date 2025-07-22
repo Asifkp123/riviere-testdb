@@ -21,10 +21,12 @@ class transferReportDriver extends StatelessWidget {
   String addedByPhone;
   String userRoute;
   String regionId;
+  String? routeId;
+  String? staffId;
   transferReportDriver({
     super.key,required this.addedById,
     required this.addedByName,
-    required this.addedByPhone,required this.userRoute,required this.regionId});
+    required this.addedByPhone,required this.userRoute,required this.regionId, this.routeId,this.staffId});
 
   List<String> allColumns = [
     'Date',
@@ -91,77 +93,48 @@ class transferReportDriver extends StatelessWidget {
     }).toList();
   }
 
-  Widget _buildSection(String filter, SalesManagerMainProvider provider,BuildContext context ) {
+  Widget _buildSection(String filter, SalesManagerMainProvider provider, BuildContext context) {
     var height = MediaQuery.of(context).size.height;
 
     return Consumer<SalesManagerMainProvider>(
         builder: (context, providerState, child) {
           provider.selectedFilter = filter;
-          final stockTransfersFuture = provider.fetchStockTransferDriver(userRoute);
+          // if (provider.selectedFilter != filter) {
+          //   provider.selectedFilter = filter;
+          // }
+          final stockTransfersFuture = provider.fetchStockTransferDriver(routeId!,staffId!);
 
           return FutureBuilder<List<StockTransferClass>>(
               future: stockTransfersFuture,
               builder: (context, snapshot) {
                 if (snapshot.connectionState == ConnectionState.waiting) {
-
-                  return Container(   height: height/1.8,
-                      alignment: Alignment.center,child: CircularProgressIndicator());
+                  return Container(
+                      height: height/1.8,
+                      alignment: Alignment.center,
+                      child: CircularProgressIndicator());
                 }
 
                 if (snapshot.hasError) {
-                  return Container(   height: height/1.8,
-                      alignment: Alignment.center,child: Text('Error: ${snapshot.error}'));
+                  return Container(
+                      height: height/1.8,
+                      alignment: Alignment.center,
+                      child: Text('Error: ${snapshot.error}'));
                 }
 
                 if (!snapshot.hasData || snapshot.data!.isEmpty) {
-                  return Container(
-                    height: height/1.8,
-                    alignment: Alignment.center,
-                      child: Text('No data available'));
-                }
-
-                List<StockTransferClass> transfers = snapshot.data!;
-                List<StockTransferClass> filteredTransfers = [];
-
-                switch (filter) {
-                  case 'All':
-                    filteredTransfers = transfers;
-                    break;
-                  case 'Route':
-                  // Only Driver added routes
-                    filteredTransfers = transfers.where((transfer) =>
-                    transfer.transferTo == "Route").toList();
-                    break;
-                  case 'Warehouse':
-                    filteredTransfers = transfers.where((transfer) =>
-                    (transfer.addedByType == "Store Manager" ||
-                        transfer.addedByType == "Store Operator")).toList();
-                    break;
-                  case 'Sales Executive':
-                    filteredTransfers = transfers.where((transfer) =>
-                    transfer.addedByType == "Driver" &&
-                        transfer.transferTo == "Sales Executive").toList();
-                    break;
-                  default:
-                    filteredTransfers = transfers;
-                }
-
-                if (filteredTransfers.isEmpty) {
                   return Container(
                       height: height/1.8,
                       alignment: Alignment.center,
                       child: Text('No data available'));
                 }
 
+                List<StockTransferClass> transfers = snapshot.data!;
                 late List<List<String>> rowData;
 
                 switch (filter) {
                   case 'All':
-                    List<List<String>> routeRows = provider.prepareRouteData(filteredTransfers);
-                    List<List<String>> executiveRows = provider.prepareExecutiveData(filteredTransfers);
-
-                    rowData = [...routeRows, ...executiveRows];
-
+                    List<List<String>> routeRows = provider.prepareAllData(transfers);
+                    rowData = [...routeRows];
                     if (rowData.isEmpty) {
                       return Container(
                           height: height/1.8,
@@ -171,16 +144,14 @@ class transferReportDriver extends StatelessWidget {
 
                     return Column(
                       children: [
-
                         sizedBoxHT15,
-
                         sizedBoxHT10,
                         _buildDataTable(allColumns, rowData),
                       ],
                     );
 
                   case 'Route':
-                    rowData = provider.prepareRouteData(filteredTransfers,);
+                    rowData = provider.prepareRouteData(transfers);
 
                     if (rowData.isEmpty) {
                       return Container(
@@ -195,13 +166,9 @@ class transferReportDriver extends StatelessWidget {
                       _buildDataTable(routeColumns, rowData),
                     ]);
 
-                  case 'Warehouse':  // Added the Warehouse case
-                    List<List<String>> routeRows = provider.prepareRouteData(filteredTransfers);
-                    List<List<String>> executiveRows = provider.prepareExecutiveData(filteredTransfers);
+                  case 'Warehouse':
+                    rowData = provider.warehouseReportManager(transfers);
 
-                    rowData = [...routeRows, ...executiveRows];
-
-                    // Check if warehouse data is empty
                     if (rowData.isEmpty) {
                       return Container(
                           height: height/1.8,
@@ -211,46 +178,22 @@ class transferReportDriver extends StatelessWidget {
 
                     return Column(children: [
                       sizedBoxHT15,
-                      // Row(
-                      //   children: [
-                      //     Expanded(
-                      //       child: _buildCard('Opening Balance', '150'),
-                      //     ),
-                      //     sizedBoxWT20,
-                      //     Expanded(
-                      //       child: _buildCard('Closing Balance', '80'),
-                      //     ),
-                      //   ],
-                      // ),
                       sizedBoxHT10,
                       _buildDataTable(allColumns, rowData),
                     ]);
 
                   case 'Sales Executive':
-                    rowData = provider.prepareExecutiveData(filteredTransfers);
-
+                    rowData = provider.prepareExecutiveData(transfers);
                     if (rowData.isEmpty) {
                       return Container(
-                          height: height/1.8,
+                          height: height / 1.8,
                           alignment: Alignment.center,
                           child: Text('No data available'));
                     }
-
                     return Column(children: [
                       sizedBoxHT15,
-                      // Row(
-                      //   children: [
-                      //     Expanded(
-                      //       child: _buildCard('Opening Balance', '200'),
-                      //     ),
-                      //     sizedBoxWT20,
-                      //     Expanded(
-                      //       child: _buildCard('Closing Balance', '0'),
-                      //     ),
-                      //   ],
-                      // ),
                       sizedBoxHT10,
-                      _buildDataTable(inventoryInColumns, rowData),
+                      _buildDataTable(routeColumns, rowData), // Can use routeColumns
                     ]);
 
                   default:
@@ -344,7 +287,7 @@ class transferReportDriver extends StatelessWidget {
                           child: SingleChildScrollView(
                             scrollDirection: Axis.horizontal,
                             child: Row(
-                              children: ['All', 'Route', 'Warehouse']
+                              children: ['All',  'Warehouse','Route','Sales Executive',]
                                   .map((filter) {
                                 return Padding(
                                   padding: const EdgeInsets.only(right: 5),

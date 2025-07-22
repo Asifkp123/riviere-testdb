@@ -123,7 +123,7 @@ class ProductDisplayWidget extends StatelessWidget {
 
   Widget buildDataRow(String label, Map<String, dynamic> data) {
     return Padding(
-      padding: const EdgeInsets.only(left: 10, top: 5),
+      padding: const EdgeInsets.only(left: 30, top: 5),
       child: Row(
         children: [
           SizedBox(
