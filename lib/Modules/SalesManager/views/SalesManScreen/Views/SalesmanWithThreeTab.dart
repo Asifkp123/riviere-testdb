@@ -7,6 +7,7 @@ import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Modules/Driver/Provider/Driver_provider.dart';
 import 'package:riviere/Modules/SalesManager/controllers/Salesman/salesmanController_SalesManager.dart';
 import 'package:riviere/Modules/SalesManager/controllers/salesManager/salesManagerMainProvider.dart';
 import 'package:riviere/Modules/SalesManager/views/Routes/homeScreen/edit_saleman_for_route.dart';
@@ -896,31 +897,36 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
                     // mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Expanded(
-                        child: Consumer<SalesManagerMainProvider>(
-                          builder: (context11,value11,child) {
-                            return InkWell(
-                              onTap: () async{
-                                // value11.fetchSalesMenStatus(widget.routeId??'');
-                                value11.getDamageDataHome(widget.routeId??'');
-                                value11.fetchDailyClosingStatus(widget.routeId??'',widget.staffRegionId);
-                                value11.fetchAccountClosingStatusSalesMen(widget.staffId);
-                                callNext(VehicleStatusForSalesMen(
-                                  addedByName:widget.addedByName,addedById:widget.addedById,
-                                  addedByPhone: widget.addedByPhone,
-                                  userRoute:widget.staffRoutes,
-                                  regionId: widget.staffRegionId,routeId:widget.routeId??'' ,
-                                ),
-                                    context);
-                              },
-                              child:  _buildIconColumn(
-                                iconWidget:
-                                Image.asset(
-                                  "assets/icons/vehicleStatus_icon.png",
-                                  scale: 2,
-                                ),
-                                label: "Vehicle\n Status",
-                              ),
+                        child: Consumer<DriverProvider>(
+                          builder: (context22,value22,child) {
+                            return Consumer<SalesManagerMainProvider>(
+                              builder: (context11,value11,child) {
+                                return InkWell(
+                                  onTap: () async{
+                                    // value11.fetchSalesMenStatus(widget.routeId??'');
+                                    value22.fetchDriverStatus(widget.routeId??'');
+                                    value22.getDamageDataForSalesManager(widget.routeId??'');
+                                    value11.fetchDailyClosingStatus(widget.routeId??'',widget.staffRegionId);
+                                    value11.fetchAccountClosingStatusSalesMen(widget.staffId);
+                                    callNext(VehicleStatusForSalesMen(
+                                      addedByName:widget.addedByName,addedById:widget.addedById,
+                                      addedByPhone: widget.addedByPhone,
+                                      userRoute:widget.staffRoutes,
+                                      regionId: widget.staffRegionId,routeId:widget.routeId??'' ,
+                                    ),
+                                        context);
+                                  },
+                                  child:  _buildIconColumn(
+                                    iconWidget:
+                                    Image.asset(
+                                      "assets/icons/vehicleStatus_icon.png",
+                                      scale: 2,
+                                    ),
+                                    label: "Vehicle\n Status",
+                                  ),
 
+                                );
+                              }
                             );
                           }
                         ),
