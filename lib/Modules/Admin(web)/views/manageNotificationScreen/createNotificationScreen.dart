@@ -59,12 +59,15 @@ class CreateNotificationScreen extends StatelessWidget {
                             // mainAxisSize: MainAxisSize.min,
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              _buildJobRoleDropdown(), // Job Role
+                              _buildJobRoleDropdown(),
+                           if (adminValue.selectedJobRoleNotification !=
+                              'Customer Care') ...[
                               sizedBoxHT20,
-                              _buildJobRegionDropdown(), // Job Region
+                             _buildJobRegionDropdown(), // Job Region
                               sizedBoxHT20,
                               _buildJobRoutesDropdown(), // Job Route
                             ],
+            ],
                           ),
                         ),
                       ),
