@@ -18,6 +18,7 @@ class EnquiryModel {
   String customerId;
   String route;
   String buildingNumber;
+  String buildingLocation;
   String dndStatus;
   String recentlyAdded;
   String vacationStatus;
@@ -64,6 +65,7 @@ class EnquiryModel {
       this.customerId,
       this.route,
       this.buildingNumber,
+      this.buildingLocation,
       this.dndStatus,
       this.recentlyAdded,
       this.vacationStatus,
@@ -107,6 +109,7 @@ class EnquiryModel {
       "John Doe",
       "1234567890",
       "CT1740056145380",
+      "188",
       "188",
       "101",
       "NO",
@@ -157,7 +160,7 @@ class EnquiryModel {
       order.customerPhone,          // customerPhone
       order.customerId,             // customerId
       order.route,                  // route
-      order.buildingNumber,         // buildingNumber
+      order.buildingNumber,  '',       // buildingNumber
       order.dndStatus,              // dndStatus
       "NO",                         // recentlyAdded (default)
       order.customerStatus,             // vacationStatus (default)
@@ -199,7 +202,7 @@ class EnquiryModel {
         order.customerPhone,
         order.customerId,
         order.routeNumber,
-        order.buildingNumber,
+        order.buildingNumber,'',
         '',           // dndStatus
         "NO",         // recentlyAdded
         '',           // vacationStatus
@@ -238,7 +241,7 @@ class EnquiryModel {
       order.customerPhone,          // customerPhone
       order.customerId,             // customerId
       order.routeNumber,                  // route
-      order.buildingNumber,         // buildingNumber
+      order.buildingNumber,'',         // buildingNumber
       '',              // dndStatus
       "NO",                         // recentlyAdded (default)
       '',             // vacationStatus (default)
@@ -274,7 +277,8 @@ class EnquiryModel {
       order.customerMobileNumber ?? '', // customerPhone
       order.customerId ?? '',          // customerId
       order.customerRoute ?? '',       // routeNumber
-      order.customerBuildingNumber ?? '', // buildingNumber
+      order.customerBuildingNumber ?? '',
+        '',// buildingNumber
       '',                            // dndStatus
       "NO",                          // recentlyAdded (default)
       '',                            // vacationStatus (default)
@@ -310,7 +314,8 @@ class EnquiryModel {
       order.customerPhone ?? '', // customerPhone
       order.customerId ?? '',          // customerId
       order.route ?? '',       // routeNumber
-      order.buildingNumber ?? '', // buildingNumber
+      order.buildingNumber ?? '',
+        '',// buildingNumber
       '',                            // dndStatus
       "NO",                          // recentlyAdded (default)
       '',                            // vacationStatus (default)
@@ -350,6 +355,7 @@ class EnquiryModel {
         _parseString(map["CUSTOMER_ID"]),
         _parseString(map["ROUTE_NUMBER"]),
         _parseString(map["BUILDING_NUMBER"]),
+        _parseString(map["BUILDING_LOCATION"]),
         _parseString(map["DND_STATUS"]),
         _parseString(map["RECENTLY_ADDED"]),
         _parseString(map["VACATION_STATUS"]),
@@ -385,7 +391,7 @@ class EnquiryModel {
       debugPrint('map["CUSTOMER_ID"]: ${map["CUSTOMER_ID"]}');
       debugPrint('EnquiryModel.fromMap error: $e\n$st');
       return EnquiryModel(
-        "", "", "", "", 0,"", "", "", "", "", "", "", "", "", "", "", "",
+        "", "", "", "", 0,"", "", "", "", "", "","", "", "", "", "", "", "",
         0, 0, 0.0, DateTime.now(), DateTime.now(),
         "", "", "", "", "", "", "", "", 0.0, 0.0,'','','','','','','','',''
       );
@@ -475,6 +481,7 @@ class EnquiryModel {
       "CUSTOMER_ID": customerId,
       "ROUTE_NUMBER": route,
       "BUILDING_NUMBER": buildingNumber,
+      "BUILDING_LOCATION": buildingLocation,
       "DND_STATUS": dndStatus,
       "RECENTLY_ADDED": recentlyAdded,
       "VACATION_STATUS": vacationStatus,
@@ -523,6 +530,7 @@ class AdminEnquiryModel {
   String customerId;
   String route;
   String buildingNumber;
+  String buildingLocation;
   String dndStatus;
   String recentlyAdded;
   String vacationStatus;
@@ -562,6 +570,7 @@ class AdminEnquiryModel {
       this.customerId,
       this.route,
       this.buildingNumber,
+      this.buildingLocation,
       this.dndStatus,
       this.recentlyAdded,
       this.vacationStatus,
@@ -611,6 +620,7 @@ class AdminEnquiryModel {
       "NOT_VIEWED",
       "201",
       "2",
+      "2",
       5,
       5,
       10.0,
@@ -654,7 +664,7 @@ class AdminEnquiryModel {
       order.customerPhone != null ? [order.customerPhone!] : [], // Ensure non-null
       order.customerId,
       order.route,
-      order.buildingNumber,
+      order.buildingNumber,'',
       order.dndStatus,
       "NO",
       order.customerStatus,
@@ -695,7 +705,7 @@ class AdminEnquiryModel {
         order.customerPhone != null ? [order.customerPhone!] : [], // Ensure non-null
         order.customerId,
         order.routeNumber,
-        order.buildingNumber,
+        order.buildingNumber,'',
         '',
         "NO",
         '',
@@ -736,7 +746,7 @@ class AdminEnquiryModel {
         order.customerPhone != null ? [order.customerPhone!] : [], // Ensure non-null
         order.customerId,
         order.routeNumber,
-        order.buildingNumber,
+        order.buildingNumber,'',
         '',
         "NO",
         '',
@@ -777,7 +787,7 @@ class AdminEnquiryModel {
         order.customerMobileNumber != null ? [order.customerMobileNumber!] : [], // Ensure non-null
         order.customerId ?? '',
         order.customerRoute ?? '',
-        order.customerBuildingNumber ?? '',
+        order.customerBuildingNumber ?? '','',
         '',
         "NO",
         '',
@@ -818,7 +828,7 @@ class AdminEnquiryModel {
         order.customerPhone != null ? [order.customerPhone!] : [], // Ensure non-null
         order.customerId ?? '',
         order.route ?? '',
-        order.buildingNumber ?? '',
+        order.buildingNumber ?? '','',
         '',
         "NO",
         '',
@@ -861,6 +871,7 @@ class AdminEnquiryModel {
         _parseString(map["CUSTOMER_ID"]),
         _parseString(map["ROUTE_NUMBER"]),
         _parseString(map["BUILDING_NUMBER"]),
+        _parseString(map["BUILDING_LOCATION"]),
         _parseString(map["DND_STATUS"]),
         _parseString(map["RECENTLY_ADDED"]),
         _parseString(map["VACATION_STATUS"]),
@@ -901,6 +912,7 @@ class AdminEnquiryModel {
         [],          // customerPhone (List<String>)
         "",          // customerId
         "",          // route
+        "",          // buildingNumber
         "",          // buildingNumber
         "",          // dndStatus
         "",          // recentlyAdded
@@ -978,6 +990,7 @@ class AdminEnquiryModel {
       "CUSTOMER_ID": customerId,
       "ROUTE_NUMBER": route,
       "BUILDING_NUMBER": buildingNumber,
+      "BUILDING_LOCATION": buildingLocation,
       "DND_STATUS": dndStatus,
       "RECENTLY_ADDED": recentlyAdded,
       "VACATION_STATUS": vacationStatus,
