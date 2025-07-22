@@ -1,6 +1,7 @@
 // widgets/searchable_bottom_sheet.dart
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 class SearchableBottomSheet<T> extends StatefulWidget {
   final List<T> items;
@@ -8,11 +9,13 @@ class SearchableBottomSheet<T> extends StatefulWidget {
   final ValueChanged<T> onSelected;
   final String? title;
 
-  const SearchableBottomSheet({
+
+  const SearchableBottomSheet({super.key,
     required this.items,
     required this.displayString,
     required this.onSelected,
     this.title,
+
   });
 
   static Future<void> show<T>({
@@ -21,15 +24,18 @@ class SearchableBottomSheet<T> extends StatefulWidget {
     required String Function(T) displayString,
     required ValueChanged<T> onSelected,
     String? title,
+    final double? height,
   }) =>
       showModalBottomSheet(
         context: context,
         isScrollControlled: true,
+        backgroundColor: Colors.white,
         shape: const RoundedRectangleBorder(
           borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
         ),
         builder: (_) => SizedBox(
-          height: MediaQuery.of(context).size.height * .5,
+          // height: MediaQuery.of(context).size.height * .65,
+          height: height ?? MediaQuery.of(context).size.height * .65,
           child: SearchableBottomSheet<T>(
             items: items,
             displayString: displayString,
@@ -105,13 +111,16 @@ class _SearchableBottomSheetState<T> extends State<SearchableBottomSheet<T>> {
                 return ListTile(
                   title: Text(
                     widget.displayString(item),
-                    style: const TextStyle(
-                      fontSize: 14,
-                      fontFamily: 'Poppins',
+                    style:  GoogleFonts.poppins(
+                      textStyle: const TextStyle(
+                        fontWeight: FontWeight.w500,
+                        fontSize: 15,
+                        color: Colors.black,
+                      ),
                     ),
                   ),
                   onTap: () {
-                    Navigator.pop(context);
+                    Navigator.of(context).pop();
                     widget.onSelected(item);
                   },
                 );

@@ -196,11 +196,15 @@ class CustomerDetailsScreen extends StatelessWidget {
                                     text: 'Weekly Average Consumption',
                                     fontSize: font10),
                                 sizedBoxHT3,
-                                Text_Widget(
-                                  text: data!.weeklyConsumption.toString(),
-                                  fontSize: font16,
-                                  fontweight: wt700,
-                                  color: blue8ED0,
+                                Consumer<CustomerDetailsProvider>(
+                                  builder: (context58,cPro,_) {
+                                    return Text_Widget(
+                                      text:cPro.weeklyAverage.toString(),
+                                      fontSize: font16,
+                                      fontweight: wt700,
+                                      color: blue8ED0,
+                                    );
+                                  }
                                 ),
                               ],
                             ),
@@ -387,6 +391,64 @@ class CustomerDetailsScreen extends StatelessWidget {
                               fontSize: font12),
                           sizedBoxHT5,
                           Text_Widget(text: data!.location, fontSize: font14),
+                          sizedBoxHT10,
+                          Text_Widget(
+                              text: "Building Location",
+                              color: grey9B9B,
+                              fontSize: font12),
+                          sizedBoxHT5,
+                          if(data!.classification == "Corporate Customer")
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  children: [
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        children: [
+                                          Text_Widget(
+                                              text: "Credit Limit",
+                                              color: grey9B9B,
+                                              fontSize: font12),
+                                          sizedBoxHT5,
+                                          Text_Widget(text:data!.creditLimit, fontSize: font14),
+                                        ],),
+                                    ),
+
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        children: [
+                                          Text_Widget(
+                                              text: "Payment Mode",
+                                              color: grey9B9B,
+                                              fontSize: font12),
+                                          sizedBoxHT5,
+                                          Text_Widget(text:data!.paymentMode, fontSize: font14),
+                                        ],
+                                      ),
+                                    )
+                                  ],
+                                ),
+                                sizedBoxHT10,
+                                Text_Widget(
+                                    text: "Payment Terms",
+                                    color: grey9B9B,
+                                    fontSize: font12),
+                                sizedBoxHT5,
+                                Text_Widget(text:data!.paymentTerm, fontSize: font14),
+                                sizedBoxHT10,
+                              ],
+                            ),
+
+
+                          sizedBoxHT5,
+
+
+                          Text_Widget(
+                              text: data!.buildingLocation.isNotEmpty?data!.buildingLocation:"Nil", fontSize: font14),
+
                           sizedBoxHT10,
                           Text_Widget(
                               text: "Street Name",
