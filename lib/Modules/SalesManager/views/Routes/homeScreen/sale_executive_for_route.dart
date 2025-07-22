@@ -134,7 +134,7 @@ class _SaleExecutiveForRouteState extends State<SaleExecutiveForRoute> {
     _searchFocusNode.unfocus(); // Dismiss keyboard on tap outside
     },
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
           child: SingleChildScrollView(
             child: Consumer<SalesExecutiveScreenProvider>(
                 builder: (context, value, child) {
@@ -153,246 +153,241 @@ class _SaleExecutiveForRouteState extends State<SaleExecutiveForRoute> {
         
               return Column(
                 children: [
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 12),
-                    child: Container(
-                      decoration: BoxDecoration(
-                        color: whiteFFFF,
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 10, vertical: 15),
-                        child: Column(
-                          children: [
-                            Row(
-                              children: [
-                                Container(
-                                  height: height / 10,
-                                  width: width / 4,
-                                  decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(20),
-                                    image: DecorationImage(
-                                      image: widget.executive != null &&
-                                              widget.executive!.staffImage.isNotEmpty
-                                          ? NetworkImage(widget.executive!.staffImage)
-                                              as ImageProvider
-                                          : const AssetImage(
-                                              "assets/images/Rahman.png"),
-                                      fit: BoxFit.fill,
-                                    ),
+                  Container(
+                    decoration: BoxDecoration(
+                      color: whiteFFFF,
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 14, vertical: 14),
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Container(
+                                height: height / 10,
+                                width: height / 10,
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(12),
+                                  image: DecorationImage(
+                                    image: widget.executive != null &&
+                                            widget.executive!.staffImage.isNotEmpty
+                                        ? NetworkImage(widget.executive!.staffImage)
+                                            as ImageProvider
+                                        : const AssetImage(
+                                            "assets/images/Rahman.png"),
+                                    fit: BoxFit.cover,
                                   ),
                                 ),
-                                sizedBoxWT5,
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      Row(
-                                        // crossAxisAlignment: CrossAxisAlignment.start,
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.start,
-                                        children: [
-                                          Column(
+                              ),
+                              sizedBoxWT5,
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Row(
+                                      // crossAxisAlignment: CrossAxisAlignment.start,
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.start,
+                                      children: [
+                                        Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          children: [
+                                            SizedBox(
+                                              width:width/3.5,
+                                              child: Text_Widget(
+                                                text: widget.executive!.staffName,
+                                                fontSize: 13,
+                                                fontweight: FontWeight.w500,
+                                                color: black1111,
+                                              ),
+                                            ),
+                                            RichText(
+                                              text: TextSpan(
+                                                children: [
+                                                  TextSpan(
+                                                    text: "EMP ID ",
+                                                    style: GoogleFonts.poppins(
+                                                      fontSize: 9,
+                                                      color: grey5454,
+                                                      fontWeight:
+                                                          FontWeight.w400,
+                                                    ),
+                                                  ),
+                                                  TextSpan(
+                                                    text:  widget.executive!.staffEmployeeId,
+                                                    style: GoogleFonts.poppins(
+                                                      fontSize: 11,
+                                                      color: blue008E,
+                                                      fontWeight:
+                                                          FontWeight.w600,
+                                                    ),
+                                                  ),
+                                                ],
+                                              ),
+                                            ),
+                                            Text_Widget(
+                                              text: widget.executive!.staffPhoneNumber,
+                                              fontSize: 9,
+                                              fontweight: FontWeight.w400,
+                                              color: grey5454,
+                                            ),
+                                            Text_Widget(
+                                              text: widget.executive!.staffEmiratesId,
+                                              fontSize: 9,
+                                              fontweight: FontWeight.w400,
+                                              color: grey5454,
+                                            ),
+                                          ],
+                                        ),
+                                        Flexible(
+                                          child: Column(
                                             crossAxisAlignment:
-                                                CrossAxisAlignment.start,
+                                                CrossAxisAlignment.end,
                                             children: [
-                                              SizedBox(
-                                                width:width/3,
-                                                child: Text_Widget(
-                                                  text: widget.executive!.staffName,
-                                                  fontSize: 14,
-                                                  fontweight: FontWeight.w500,
-                                                  color: black1111,
+                                              // InkWell(
+                                              //   onTap: () {
+                                              //     callNext(
+                                              //         EditSalesExecutiveForRoute(),
+                                              //         context);
+                                              //   },
+                                              //   child: Image.asset(
+                                              //     "assets/images/edits.png",
+                                              //     scale: 4,
+                                              //   ),
+                                              // ),
+
+                                              GestureDetector(
+                                                onTap: () {
+
+                                                  showChangeRouteDialog(
+                                                      context);
+                                                },
+                                                child: Container(
+                                                  width: 97,
+                                                  padding: const EdgeInsets
+                                                      .symmetric(
+                                                      horizontal: 8,
+                                                      vertical: 4),
+                                                  decoration: BoxDecoration(
+                                                    color: blueDBF3,
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                            30),
+                                                  ),
+                                                  child: Row(
+                                                    mainAxisAlignment:
+                                                        MainAxisAlignment
+                                                            .center,
+                                                    children: [
+                                                      const Icon(
+                                                        Icons
+                                                            .change_circle_outlined,
+                                                        color: blue3F9D,
+                                                        size: 18,
+                                                      ),
+                                                      sizedBoxWT3,
+                                                      Text_Widget(
+                                                        text: 'Change',
+                                                        fontSize: 14,
+                                                        fontweight: wt500,
+                                                        color: blue3F9D,
+                                                      ),
+                                                    ],
+                                                  ),
                                                 ),
                                               ),
-                                              RichText(
-                                                text: TextSpan(
+                                              sizedBoxHT10,
+                                              Consumer<SalesExecutiveScreenProvider>(
+                                                  builder:
+                                                      (context, lValue, child) {
+                                                return Row(
+                                                  mainAxisAlignment:
+                                                      MainAxisAlignment
+                                                          .spaceBetween,
                                                   children: [
-                                                    TextSpan(
-                                                      text: "EMP ID ",
-                                                      style: GoogleFonts.poppins(
-                                                        fontSize: 10,
-                                                        color: grey5454,
-                                                        fontWeight:
-                                                            FontWeight.w400,
+
+                                                    InkWell(
+                                                      onTap: () {
+                                                        final double latitude =
+                                                            double.tryParse(widget.executive!
+                                                                    .stafflatitude
+                                                                    .toString()) ??
+                                                                0.0;
+                                                        final double longitude =
+                                                            double.tryParse(widget.executive!
+                                                                    .stafflongitude
+                                                                    .toString()) ??
+                                                                0.0;
+
+                                                        launchMaps(latitude,
+                                                            longitude);
+                                                      },
+                                                      child: Image.asset(
+                                                        'assets/mapButton.png',
+                                                        scale: 3,
                                                       ),
                                                     ),
-                                                    TextSpan(
-                                                      text:  widget.executive!.staffEmployeeId,
-                                                      style: GoogleFonts.poppins(
-                                                        fontSize: 12,
-                                                        color: blue008E,
-                                                        fontWeight:
-                                                            FontWeight.w600,
+                                                    InkWell(
+                                                      onTap: () {
+                                                        whatsappLaunch(number:widget.executive!.staffPhoneNumber, message: '');
+                                                      },
+                                                      child: Image.asset(
+                                                        'assets/whatsAppButton.png',
+                                                        scale: 3,
+                                                      ),
+                                                    ),
+                                                    InkWell(
+                                                      onTap: () {
+                                                        launchUrl(Uri.parse("tel://${widget.executive!.staffPhoneNumber}"));
+                                                      },
+                                                      child: Image.asset(
+                                                        'assets/callButton.png',
+                                                        scale: 2.8,
                                                       ),
                                                     ),
                                                   ],
-                                                ),
-                                              ),
-                                              Text_Widget(
-                                                text: widget.executive!.staffPhoneNumber,
-                                                fontSize: 10,
-                                                fontweight: FontWeight.w400,
-                                                color: grey5454,
-                                              ),
-                                              Text_Widget(
-                                                text: widget.executive!.staffEmiratesId,
-                                                fontSize: 10,
-                                                fontweight: FontWeight.w400,
-                                                color: grey5454,
-                                              ),
+                                                );
+                                              }),
                                             ],
                                           ),
-                                          Flexible(
-                                            child: Column(
-                                              crossAxisAlignment:
-                                                  CrossAxisAlignment.end,
-                                              children: [
-                                                // InkWell(
-                                                //   onTap: () {
-                                                //     callNext(
-                                                //         EditSalesExecutiveForRoute(),
-                                                //         context);
-                                                //   },
-                                                //   child: Image.asset(
-                                                //     "assets/images/edits.png",
-                                                //     scale: 4,
-                                                //   ),
-                                                // ),
-        
-                                                GestureDetector(
-                                                  onTap: () {
-
-                                                    showChangeRouteDialog(
-                                                        context);
-                                                  },
-                                                  child: Container(
-                                                    width: 97,
-                                                    padding: const EdgeInsets
-                                                        .symmetric(
-                                                        horizontal: 8,
-                                                        vertical: 4),
-                                                    decoration: BoxDecoration(
-                                                      color: blueDBF3,
-                                                      borderRadius:
-                                                          BorderRadius.circular(
-                                                              30),
-                                                    ),
-                                                    child: Row(
-                                                      mainAxisAlignment:
-                                                          MainAxisAlignment
-                                                              .center,
-                                                      children: [
-                                                        const Icon(
-                                                          Icons
-                                                              .change_circle_outlined,
-                                                          color: blue3F9D,
-                                                          size: 18,
-                                                        ),
-                                                        sizedBoxWT3,
-                                                        Text_Widget(
-                                                          text: 'Change',
-                                                          fontSize: 14,
-                                                          fontweight: wt500,
-                                                          color: blue3F9D,
-                                                        ),
-                                                      ],
-                                                    ),
-                                                  ),
-                                                ),
-                                                sizedBoxHT10,
-                                                Consumer<
-                                                        SalesExecutiveScreenProvider>(
-                                                    builder:
-                                                        (context, lValue, child) {
-                                                  return Row(
-                                                    mainAxisAlignment:
-                                                        MainAxisAlignment
-                                                            .spaceBetween,
-                                                    children: [
-                                                      sizedBoxWT5,
-                                                      InkWell(
-                                                        onTap: () {
-                                                          final double latitude =
-                                                              double.tryParse(widget.executive!
-                                                                      .stafflatitude
-                                                                      .toString()) ??
-                                                                  0.0;
-                                                          final double longitude =
-                                                              double.tryParse(widget.executive!
-                                                                      .stafflongitude
-                                                                      .toString()) ??
-                                                                  0.0;
-        
-                                                          launchMaps(latitude,
-                                                              longitude);
-                                                        },
-                                                        child: Image.asset(
-                                                          'assets/mapButton.png',
-                                                          scale: 3,
-                                                        ),
-                                                      ),
-                                                      InkWell(
-                                                        onTap: () {
-                                                          whatsappLaunch(number:widget.executive!.staffPhoneNumber, message: '');
-                                                        },
-                                                        child: Image.asset(
-                                                          'assets/whatsAppButton.png',
-                                                          scale: 3,
-                                                        ),
-                                                      ),
-                                                      InkWell(
-                                                        onTap: () {
-                                                          launchUrl(Uri.parse("tel://${widget.executive!.staffPhoneNumber}"));
-                                                        },
-                                                        child: Image.asset(
-                                                          'assets/callButton.png',
-                                                          scale: 2.8,
-                                                        ),
-                                                      ),
-                                                    ],
-                                                  );
-                                                }),
-                                              ],
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ],
-                            ),
-                            sizedBoxHT10,
-                            SingleChildScrollView(
-                              scrollDirection: Axis.horizontal,
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.start,
-                                children: [
-                                  Container(
-                                    padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 6),
-                                    decoration: const BoxDecoration(
-                                      borderRadius: BorderRadius.only(
-                                        topRight: Radius.circular(26),
-                                        bottomRight: Radius.circular(26),
-                                      ),
-                                      color: blueDBF3,
-                                    ),
-                                    child: Row(
-                                      children: [
-                                        const Text_Widget(
-                                          text: "In charge Route",
-                                          fontSize: 10,
-                                          fontweight: FontWeight.w400,
-                                          color: blue2C3F,
                                         ),
-                                        sizedBoxWT5,
-                                        if (widget.executive != null && widget.executive!.staffRoute != null)
-                                          ...widget.executive!.staffRoute.map(
-                                                (route) => Padding(
-                                              padding: const EdgeInsets.only(right: 6),
-                                              child: Container(
+                                      ],
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                          sizedBoxHT10,
+                          SingleChildScrollView(
+                            scrollDirection: Axis.horizontal,
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.start,
+                              children: [
+                                Container(
+                                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+                                  decoration: const BoxDecoration(
+                                    borderRadius: BorderRadius.only(
+                                      topRight: Radius.circular(26),
+                                      bottomRight: Radius.circular(26),
+                                    ),
+                                    color: blueDBF3,
+                                  ),
+                                  child: Row(
+                                    children: [
+                                      const Text_Widget(
+                                        text: "In charge Route",
+                                        fontSize: 10,
+                                        fontweight: FontWeight.w400,
+                                        color: blue2C3F,
+                                      ),
+                                      sizedBoxWT5,
+                                      if (widget.executive != null && widget.executive!.staffRoute != null)
+                                        ...widget.executive!.staffRoute.map(
+                                              (route) => Container(
                                                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                                                 decoration: BoxDecoration(
                                                   color: whiteFFFF,
@@ -407,22 +402,20 @@ class _SaleExecutiveForRouteState extends State<SaleExecutiveForRoute> {
                                                   ),
                                                 ),
                                               ),
-                                            ),
-                                          ).toList(),
-                                      ],
-                                    ),
+                                        ).toList(),
+                                    ],
                                   ),
-                                ],
-                              ),
-                            )
-        
-        
-                          ],
-                        ),
+                                ),
+                              ],
+                            ),
+                          )
+
+
+                        ],
                       ),
                     ),
                   ),
-                  sizedBoxHT10,
+                  sizedBoxHT16,
                   !widget.isDriver
                       ? Column(
                           children: [
@@ -898,9 +891,10 @@ class _SaleExecutiveForRouteState extends State<SaleExecutiveForRoute> {
                               children: [
                                 Container(
                                   padding: EdgeInsets.all(10),
+                                  margin: EdgeInsets.symmetric(horizontal: 8),
                                   decoration: BoxDecoration(
                                     color: Colors.white,
-                                    borderRadius: BorderRadius.circular(13),
+                                    borderRadius: BorderRadius.circular(12),
                                   ),
                                   child: Row(
                                     mainAxisAlignment: MainAxisAlignment.spaceAround,
@@ -1024,7 +1018,7 @@ class _SaleExecutiveForRouteState extends State<SaleExecutiveForRoute> {
                                   ),
                                 ),
                                 SizedBox(
-                                  height: 10,
+                                  height: 16,
                                 ),
                                 Consumer<SalesManagerMainProvider>(
                                     builder: (context2, value, child) {
