@@ -32,6 +32,7 @@ import '../../../Providers/ServiceAgrementProvider.dart';
 import '../../Sales Executive/controller/salesExecutiveProvider.dart';
 import '../../Salesman/controllers/customerDetailScreenController.dart';
 import '../Controllers/authProviderForCustomerCare.dart';
+import '../Controllers/callback_alert_provider.dart';
 import '../Controllers/home_screen_provider.dart';
 import '../modalClass/customerSearch.dart';
 import 'activities_custom_tab_care_web.dart';
@@ -47,13 +48,27 @@ class _HomeScreen_CustomerCareState extends State<HomeScreen_CustomerCare> {
   @override
   void initState() {
     super.initState();
-
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final dbProvider = Provider.of<PendingTasksProvider>(context, listen: false);
       dbProvider.getPendingTasksHeaderCount();
+
+      // Start listening for assigned tasks
+      final alertProvider = Provider.of<CallbackAlertProvider>(context, listen: false);
+      final homeProvider = Provider.of<HomeScreenProviderForCC>(context, listen: false);
+      print(homeProvider.agentId);
+      print("homeProvider.agentPhone");
+      alertProvider.callbackAssignedListenAlert(homeProvider.agentId, context);
     });
   }
+
   @override
+  void dispose() {
+    // Stop the Firestore listener when leaving the page
+    final alertProvider = Provider.of<CallbackAlertProvider>(context, listen: false);
+    alertProvider.disposeListener();
+    super.dispose();
+  }
+
   Widget build(BuildContext context) {
     final servicePro = Provider.of<ServiceAgreementProvider>(context);
 
@@ -323,7 +338,6 @@ class _HomeScreen_CustomerCareState extends State<HomeScreen_CustomerCare> {
                                           builder: (context1,mainPro,pendingTaskPro,child) {
                                           return InkWell(
                                             onTap: () {
-                                              ///asif
                                               mainPro.setSelectedCategory('Call Back');
                                               pendingTaskPro. getPendingTasksHeaderCount();
                                               pendingTaskPro.fetchInitalPendingTasks("CALL_BACK",context);

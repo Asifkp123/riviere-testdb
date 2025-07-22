@@ -2869,6 +2869,7 @@ class MainProvider with ChangeNotifier {
     selectedCategoryNotifier.value =cat;
     notifyListeners();
   }
+
   int selectedTabIndex = 0;
 
 
