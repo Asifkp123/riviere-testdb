@@ -387,18 +387,21 @@ class _SaleExecutiveForRouteState extends State<SaleExecutiveForRoute> {
                                       sizedBoxWT5,
                                       if (widget.executive != null && widget.executive!.staffRoute != null)
                                         ...widget.executive!.staffRoute.map(
-                                              (route) => Container(
-                                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                                                decoration: BoxDecoration(
-                                                  color: whiteFFFF,
-                                                  borderRadius: BorderRadius.circular(18),
-                                                ),
-                                                child: Center(
-                                                  child: Text_Widget(
-                                                    text: route,
-                                                    fontSize: 12,
-                                                    fontweight: FontWeight.w400,
-                                                    color: Colors.black,
+                                              (route) => Padding(
+                                                padding: const EdgeInsets.only(right: 1.0),
+                                                child: Container(
+                                                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                                                  decoration: BoxDecoration(
+                                                    color: whiteFFFF,
+                                                    borderRadius: BorderRadius.circular(18),
+                                                  ),
+                                                  child: Center(
+                                                    child: Text_Widget(
+                                                      text: route,
+                                                      fontSize: 12,
+                                                      fontweight: FontWeight.w400,
+                                                      color: Colors.black,
+                                                    ),
                                                   ),
                                                 ),
                                               ),
