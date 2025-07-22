@@ -792,6 +792,7 @@ class ExistingCustomer_Details extends StatelessWidget {
                                     ///newConnection
                                     InkWell(
                                       onTap: () {
+                                        value.customerMsgController.text=value.messageController.text;
                                         value.setSelectedIndex();
                                         value.cleardata();
                                         value.fetchRoutes(context,value.regionList.first.regionName);

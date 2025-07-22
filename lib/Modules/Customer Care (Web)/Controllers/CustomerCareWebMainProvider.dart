@@ -12391,6 +12391,7 @@ print("salesExecutive");
         'ROOM_NUMBER': customerData['ROOM_NUMBER'] ?? '',
         'ROUTE_NUMBER': customerData['ROUTE_NUMBER'] ?? '',
         'ADDED_BY_NAME': forwardedByName,
+        'seen': false,
         'SEARCHABLE_FIELD': [
           customerData['CUSTOMER_NAME']?.toLowerCase() ?? '',
           customerData['CUSTOMER_PHONE'] ?? '',
@@ -12417,7 +12418,8 @@ print("salesExecutive");
       if (from == "ToOne") {
         ticketData["SPECIFIED_ASSIGNED_ID"] = selectedAgentID;
       }
-
+print("selectedAgentID");
+print(selectedAgentID);
       db.collection("CALL_BACK").doc(key).set(
           ticketData, SetOptions(merge: true));
 
