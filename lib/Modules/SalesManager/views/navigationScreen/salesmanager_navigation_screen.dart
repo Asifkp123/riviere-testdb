@@ -11,8 +11,11 @@ import 'package:riviere/Modules/SalesManager/views/menuScreen/menuScreen.dart';
 import 'package:riviere/Modules/SalesManager/views/salesExecutiveScreen/salesExecutive_screen.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import 'package:universal_html/js.dart';
+import '../../../../Constants/fontWeights.dart';
 import '../../../../Constants/my_functions.dart';
+import '../../../Driver/views/homeScreen.dart/homeScreen.dart';
 import '../../../Driver/views/navBarScreen_Driver/profileScreenForDriver.dart';
+import '../../Widgets/notificationSalesManager.dart';
 import '../../controllers/salesManager/salesManagerMainProvider.dart';
 import '../../controllers/salesmanager_Home_Screen_Controller.dart';
 import '../../profileScreenForSalesManager.dart';
@@ -86,11 +89,52 @@ class SalesManagerNavBarScreen extends StatelessWidget {
                   ],
                 ),
                 actions: [
-                  Image.asset(
-                    "assets/rivier_new.png",
-                    scale: 9,
+                  Padding(
+                    padding: const EdgeInsets.only(right: 18),
+                    child: Consumer<SalesManagerMainProvider>(
+                        builder: (context4,value4,child) {
+                          return Stack(
+                            children: [
+                              InkWell(
+                                onTap: () async{
+                                  await  value4.fetchNotificationsForSalesManager();
+                                  Navigator.push(
+                                      context,
+                                      MaterialPageRoute(
+                                        builder: (context) => NotificationScreen_SalesManager(),
+                                      ));
+                                },
+                                child: const Icon(
+                                  Icons.notifications_outlined,
+                                  size: 32,
+                                  color: blue3F9D,
+                                ),
+                              ),
+                              Consumer<SalesManagerMainProvider>(
+                                  builder: (context1,value,child) {
+                                    return Positioned(
+                                      right: 0,
+                                      top: 0,
+                                      child: CircleAvatar(
+                                        radius: 7,
+                                        backgroundColor: red3B30,
+                                        child: Center(
+                                          child: Text_Widget(
+                                            text: value.salesNotifications.length.toString(),
+                                            fontSize: font10,
+                                            fontweight: wt400,
+                                            color: whiteFFFF,
+                                          ),
+                                        ),
+                                      ),
+                                    );
+                                  }
+                              )
+                            ],
+                          );
+                        }
+                    ),
                   ),
-                  sizedBoxWT15,
                 ],
               ),
               body: pages[value1.selectedIndexSalesManager],

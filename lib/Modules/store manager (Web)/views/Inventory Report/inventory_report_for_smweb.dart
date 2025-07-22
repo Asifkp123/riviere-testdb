@@ -198,15 +198,45 @@ class InventoryReportForSMWeb extends StatelessWidget {
   // }
 
   Widget _buildDataTable(List<String> columns, List<List<String>> rows, BuildContext context, {bool isAllSection = false}) {
+    // Debug: Log method entry and basic info
+    print('=== _buildDataTable Debug Start ===');
+    print('Debug: Method called at ${DateTime.now()}');
+    print('Debug: Columns count: ${columns.length}');
+    print('Debug: Rows count: ${rows.length}');
+    print('Debug: isAllSection: $isAllSection');
+    print('Debug: Columns: $columns');
+
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     final double tableWidth = MediaQuery.of(context).size.width - 32;
+
+    // Debug: Screen dimensions
+    print('Debug: Screen height: $height');
+    print('Debug: Screen width: $width');
+    print('Debug: Table width: $tableWidth');
+
     List<List<String>> sortedRows = List.from(rows);
+
+    // Debug: Before sorting
+    print('Debug: Starting sort process...');
+    print('Debug: First 3 rows before sorting:');
+    for (int i = 0; i < (sortedRows.length > 3 ? 3 : sortedRows.length); i++) {
+      print('Debug: Row $i: ${sortedRows[i]}');
+    }
+
     sortedRows.sort((a, b) {
       try {
-        if (a.length < 2 || b.length < 2) return 0;
+        if (a.length < 2 || b.length < 2) {
+          print('Debug: Row has insufficient data - a.length: ${a.length}, b.length: ${b.length}');
+          return 0;
+        }
+
         final dateFormatter = DateFormat('yyyy/MM/dd');
         final timeFormatter = DateFormat('hh:mm a');
+
+        // Debug: Date/time parsing
+        print('Debug: Parsing date/time - a[0]: ${a[0]}, a[1]: ${a[1]}');
+        print('Debug: Parsing date/time - b[0]: ${b[0]}, b[1]: ${b[1]}');
 
         final dateA = dateFormatter.parse(a[0]);
         final timeA = timeFormatter.parse(a[1]);
@@ -215,41 +245,89 @@ class InventoryReportForSMWeb extends StatelessWidget {
         final dateB = dateFormatter.parse(b[0]);
         final timeB = timeFormatter.parse(b[1]);
         final dateTimeB = DateTime(dateB.year, dateB.month, dateB.day, timeB.hour, timeB.minute);
+
+        // Debug: Parsed datetime values
+        print('Debug: DateTimeA: $dateTimeA');
+        print('Debug: DateTimeB: $dateTimeB');
+        print('Debug: Comparison result: ${dateTimeB.compareTo(dateTimeA)}');
+
         return dateTimeB.compareTo(dateTimeA);
       } catch (e) {
         print('Error parsing date/time for sorting: $e');
+        print('Debug: Failed to parse - a: $a, b: $b');
         return 0;
       }
     });
 
+    // Debug: After sorting
+    print('Debug: Sorting completed');
+    print('Debug: First 3 rows after sorting:');
+    for (int i = 0; i < (sortedRows.length > 3 ? 3 : sortedRows.length); i++) {
+      print('Debug: Sorted Row $i: ${sortedRows[i]}');
+    }
+
     Map<String, List<int>> docIndexGroups = {};
+
+    // Debug: Document index grouping
+    print('Debug: Starting document index grouping...');
+
     for (int i = 0; i < sortedRows.length; i++) {
       String docIndex = '';
       if (sortedRows[i].length > 7) {
         docIndex = sortedRows[i][7];
+        print('Debug: Row $i - DocIndex from position 7: $docIndex');
       } else if (sortedRows[i].length > 6) {
         docIndex = sortedRows[i][6];
+        print('Debug: Row $i - DocIndex from position 6: $docIndex');
+      } else {
+        print('Debug: Row $i - No DocIndex available, row length: ${sortedRows[i].length}');
       }
 
       if (docIndex.isNotEmpty) {
         if (!docIndexGroups.containsKey(docIndex)) {
           docIndexGroups[docIndex] = [];
+          print('Debug: Created new group for DocIndex: $docIndex');
         }
         docIndexGroups[docIndex]!.add(i);
+        print('Debug: Added row index $i to DocIndex group: $docIndex');
       }
     }
 
+    // Debug: Document groups summary
+    print('Debug: Document groups created:');
+    docIndexGroups.forEach((key, value) {
+      print('Debug: DocIndex "$key" has ${value.length} rows at indices: $value');
+    });
+
     List<String> uniqueDocIndexes = docIndexGroups.keys.toList();
+
+    // Debug: Before sorting unique indexes
+    print('Debug: Unique DocIndexes before sorting: $uniqueDocIndexes');
+
     uniqueDocIndexes.sort((a, b) {
       int firstIndexA = docIndexGroups[a]!.first;
       int firstIndexB = docIndexGroups[b]!.first;
+      print('Debug: Comparing DocIndex "$a" (first index: $firstIndexA) with "$b" (first index: $firstIndexB)');
       return firstIndexA.compareTo(firstIndexB);
     });
+
+    // Debug: After sorting unique indexes
+    print('Debug: Unique DocIndexes after sorting: $uniqueDocIndexes');
 
     Map<String, int> docIndexToSerialNumber = {};
     for (int i = 0; i < uniqueDocIndexes.length; i++) {
       docIndexToSerialNumber[uniqueDocIndexes[i]] = i + 1;
+      print('Debug: Assigned serial number ${i + 1} to DocIndex: ${uniqueDocIndexes[i]}');
     }
+
+    // Debug: Serial number mapping
+    print('Debug: Final DocIndex to Serial Number mapping:');
+    docIndexToSerialNumber.forEach((key, value) {
+      print('Debug: DocIndex "$key" -> Serial Number: $value');
+    });
+
+    print('Debug: Starting DataTable widget creation...');
+    print('Debug: Table will have ${sortedRows.length} data rows');
 
     return SizedBox(
       height: height * 0.55,
@@ -308,14 +386,24 @@ class InventoryReportForSMWeb extends StatelessWidget {
                 rows: List.generate(
                   sortedRows.length,
                       (index) {
+                    // Debug: Row generation
+                    print('Debug: Generating DataRow for index: $index');
+
                     final currentRow = sortedRows[index];
                     final rowLength = currentRow.length;
+
+                    print('Debug: Current row data: $currentRow');
+                    print('Debug: Row length: $rowLength');
 
                     String docIndex = '';
                     if (rowLength > 7) {
                       docIndex = currentRow[7];
+                      print('Debug: DocIndex from position 7: $docIndex');
                     } else if (rowLength > 6) {
                       docIndex = currentRow[6];
+                      print('Debug: DocIndex from position 6: $docIndex');
+                    } else {
+                      print('Debug: No DocIndex available for this row');
                     }
 
                     bool isFirstRowOfGroup = index == 0;
@@ -328,8 +416,12 @@ class InventoryReportForSMWeb extends StatelessWidget {
                         previousDocIndex = previousRow[6];
                       }
                       isFirstRowOfGroup = docIndex != previousDocIndex;
+                      print('Debug: Comparing DocIndex "$docIndex" with previous "$previousDocIndex" - isFirstRowOfGroup: $isFirstRowOfGroup');
                     }
+
                     int serialNumber = docIndexToSerialNumber[docIndex] ?? 1;
+                    print('Debug: Serial number for this row: $serialNumber');
+                    print('Debug: isFirstRowOfGroup: $isFirstRowOfGroup');
 
                     return DataRow(
                       color: MaterialStateProperty.all(
@@ -349,14 +441,16 @@ class InventoryReportForSMWeb extends StatelessWidget {
                           String cellValue = '';
 
                           if (colIndex == 0) {
-
                             cellValue = (isAllSection || isFirstRowOfGroup) && rowLength > 0 ? currentRow[0] : '';
+                            print('Debug: Column 0 (Date) value: "$cellValue"');
                           } else if (colIndex == 1) {
-
                             cellValue = (isAllSection || isFirstRowOfGroup) && rowLength > 1 ? currentRow[1] : '';
+                            print('Debug: Column 1 (Time) value: "$cellValue"');
                           } else if (colIndex < rowLength) {
-
                             cellValue = currentRow[colIndex];
+                            print('Debug: Column $colIndex value: "$cellValue"');
+                          } else {
+                            print('Debug: Column $colIndex - No data available (colIndex >= rowLength)');
                           }
 
                           return DataCell(Text(
@@ -377,29 +471,60 @@ class InventoryReportForSMWeb extends StatelessWidget {
         ),
       ),
     );
+
+    // This won't be reached, but for completeness
+    print('=== _buildDataTable Debug End ===');
   }
+
   Widget _getTableForFilter(String filter, BuildContext context) {
+    // Debug: Filter method entry
+    print('=== _getTableForFilter Debug Start ===');
+    print('Debug: Filter method called at ${DateTime.now()}');
+    print('Debug: Filter selected: $filter');
+
     final value = Provider.of<StoreManagerWebProvider>(context, listen: false);
+
     switch (filter) {
       case 'All':
+        print('Debug: Processing "All" filter');
         print(value.allRows.length.toString()+' KFREKJFER ');
-
         print('Loaded Store Transfer Entry: ${value.allStoreTransferList.length}');
-
+        print('Debug: All rows count: ${value.allRows.length}');
+        print('Debug: All store transfer list count: ${value.allStoreTransferList.length}');
         return _buildDataTable(allColumns, value.allRows, context, isAllSection: true);
+
       case 'Inventory In':
+        print('Debug: Processing "Inventory In" filter');
+        print('Debug: Inventory In rows count: ${value.inventoryInRows.length}');
         return _buildDataTable(inventoryInColumns, value.inventoryInRows,  context, isAllSection: false);
+
       case 'Inventory Out':
+        print('Debug: Processing "Inventory Out" filter');
+        print('Debug: Inventory Out rows count: ${value.inventoryOutRows.length}');
         return _buildDataTable(inventoryOutColumns, value.inventoryOutRows,  context, isAllSection: false);
+
       case 'Route':
+        print('Debug: Processing "Route" filter');
+        print('Debug: Filtered Route rows count: ${value.filteredRouteRows.length}');
         return _buildDataTable(routeColumns, value.filteredRouteRows, context, isAllSection: false);
+
       case 'SalesExecutive':
+        print('Debug: Processing "SalesExecutive" filter');
+        print('Debug: Filtered Executive rows count: ${value.filteredExecutiveRows.length}');
         return _buildDataTable(executiveColumns, value.filteredExecutiveRows ,  context, isAllSection: false);
+
       case 'Warehouse':
+        print('Debug: Processing "Warehouse" filter');
+        print('Debug: Warehouse rows count: ${value.wareHouseRow.length}');
         return _buildDataTable(wareHouseColumns, value.wareHouseRow,  context, isAllSection: false);
+
       default:
+        print('Debug: Processing default case (unknown filter)');
+        print('Debug: Using allRows with count: ${allRows.length}');
         return _buildDataTable(allColumns, allRows,  context, isAllSection: false);
     }
+
+    print('=== _getTableForFilter Debug End ===');
   }
 
   Widget _buildPagination(BuildContext context) {
@@ -665,7 +790,6 @@ class InventoryReportForSMWeb extends StatelessWidget {
     );
   }
 
-
   Widget _buildPaginationRouteReports(BuildContext context) {
     return Consumer<StoreManagerWebProvider>(
       builder: (context, provider, child) {
@@ -782,7 +906,6 @@ class InventoryReportForSMWeb extends StatelessWidget {
     );
   }
 
-
   Widget _pageButtonInvetry(StoreManagerWebProvider storeProvider, int page, {bool forInventory = false}) {
     return InkWell(
       onTap: () {
@@ -811,7 +934,7 @@ class InventoryReportForSMWeb extends StatelessWidget {
     );
   }
 
-    Widget _pageButtonInvetryWareHouse(StoreManagerWebProvider provider, int pageNumber, {bool forWareHouse = false}) {
+  Widget _pageButtonInvetryWareHouse(StoreManagerWebProvider provider, int pageNumber, {bool forWareHouse = false}) {
       final bool isSelected = forWareHouse
           ? provider.currentPageWareHouse == pageNumber
           : provider.currentPageStoreManager == pageNumber;
@@ -838,7 +961,7 @@ class InventoryReportForSMWeb extends StatelessWidget {
     }
 
 
-// Helper method for page button
+// Helper method for page button....
   Widget _pageButton(StoreManagerWebProvider provider, int page) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 4),
@@ -1017,7 +1140,17 @@ class InventoryReportForSMWeb extends StatelessWidget {
                               ],
 
                               // Date fields - always show
-                              if (filterProvider.selectedFilter != 'All') ...[
+                              // if (filterProvider.selectedFilter != 'All') ...[
+                              //   SizedBox(
+                              //     width: 164,
+                              //     child: _buildDateFieldCurrentReport('From Date', true, context),
+                              //   ),
+                              //   sizedBoxWT10,
+                              //   SizedBox(
+                              //     width: 164,
+                              //     child: _buildDateFieldCurrentReport('To Date', false, context),
+                              //   ),
+                              // ],
                                 SizedBox(
                                   width: 164,
                                   child: _buildDateFieldCurrentReport('From Date', true, context),
@@ -1027,7 +1160,6 @@ class InventoryReportForSMWeb extends StatelessWidget {
                                   width: 164,
                                   child: _buildDateFieldCurrentReport('To Date', false, context),
                                 ),
-                              ],
                               sizedBoxWT30,
 
                               Expanded(

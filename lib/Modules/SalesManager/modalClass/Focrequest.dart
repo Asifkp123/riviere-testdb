@@ -8,7 +8,8 @@ class FOCCombinedModel {
   final String? region;
   final String? regionId;
   final String? remarks;
-  final String? requestDate;
+  final String? addedDate;
+  final String? requestedDate;
   final String? routeNumber;
   final String? customerId;
   final String? status;
@@ -34,7 +35,8 @@ class FOCCombinedModel {
     this.region,
     this.regionId,
     this.remarks,
-    this.requestDate,
+    this.addedDate,
+    this.requestedDate,
     this.routeNumber,
     this.customerId,
     this.status,
@@ -54,11 +56,9 @@ class FOCCombinedModel {
   factory FOCCombinedModel.fromData({
     required String id,
     required Map<String, dynamic> focData,
-    required Map<String, dynamic>? enquiryData,
   }) {
     return FOCCombinedModel(
       id: id,
-
       addedByName: focData['ADDED_BY_NAME'] as String?,
       addedByPhone: focData['ADDED_BY_PHONE'] as String?,
       numberOfBottles: focData['NUMBER_OF_BOTTLES'] is int
@@ -67,26 +67,25 @@ class FOCCombinedModel {
       region: focData['REGION'] as String?,
       regionId: focData['REGION_ID'] as String?,
       remarks: focData['REMARKS'] as String?,
-      requestDate: (focData['REQUEST_DATE'] is Timestamp)
-          ? _formatDate((focData['REQUEST_DATE'] as Timestamp).toDate())
-          : null,
+      addedDate: (focData['ADDED_DATE'] is Timestamp) ? _formatDate((focData['ADDED_DATE'] as Timestamp).toDate()) : null,
+      requestedDate: (focData['REQUEST_DATE'] is Timestamp) ? _formatDate((focData['REQUEST_DATE'] as Timestamp).toDate()) : null,
       routeNumber: focData['ROUTE_NUMBER'] as String? ??
-          enquiryData?['ROUTE_NUMBER'] as String?,
+          focData?['ROUTE_NUMBER'] as String?,
       customerId: focData['CUSTOMER_ID'] as String?,
       status: focData['STATUS'] as String?,
 
       // From ENQUIRIES collection
-      buildingName: enquiryData?['BUILDING_NAME'] as String?,
-      roomNumber: enquiryData?['ROOM_NUMBER'] as String?,
-      customerName: enquiryData?['CUSTOMER_NAME'] as String?,
-      customerPhone: enquiryData?['WHATSAPP_NUMBER'] as String?,
-      price: enquiryData?['CUSTOMER_PRICE']?.toString(),
-      floorNumber: enquiryData?['FLOOR']?.toString(),
-      customerCategory: enquiryData?['CUSTOMER_CATEGORY']?.toString(),
-      buildingNumber: enquiryData?['BUILDING_NUMBER']?.toString(),
-      customerLat: enquiryData?['LATITUDE']?.toString(),
-      customerLong: enquiryData?['LONGITUDE']?.toString(),
-      focStatus: enquiryData?['STATUS']?.toString(),
+      buildingName: focData?['BUILDING_NAME'] as String?,
+      roomNumber: focData?['ROOM_NUMBER'] as String?,
+      customerName: focData?['CUSTOMER_NAME'] as String?,
+      customerPhone: focData?['WHATSAPP_NUMBER'] as String?,
+      price: focData?['CUSTOMER_PRICE']?.toString(),
+      floorNumber: focData?['FLOOR']?.toString(),
+      customerCategory: focData?['CUSTOMER_CATEGORY']?.toString(),
+      buildingNumber: focData?['BUILDING_NUMBER']?.toString(),
+      customerLat: focData?['LATITUDE']?.toString(),
+      customerLong: focData?['LONGITUDE']?.toString(),
+      focStatus: focData?['STATUS']?.toString(),
     );
   }
 

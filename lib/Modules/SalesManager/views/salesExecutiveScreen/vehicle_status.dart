@@ -350,7 +350,7 @@ class VehicleStatus extends StatelessWidget {
                               text: value.accountClosingStatus,
                               // text: "Pending",
                               fontSize: 14,
-                              color: value.accountClosingStatus == "Closed"
+                              color: value.accountClosingStatus == "CLOSED"
                                   ? red30000
                                   : orange9500,
                             )
@@ -912,10 +912,10 @@ class VehicleStatusForSalesMen extends StatelessWidget {
                                 color: grey5454,
                               ),
                               Text_Widget(
-                                text: value.accountClosingStatus,
+                                text: value.accountClosingStatus,//ss
                                 // text: "Pending",
                                 fontSize: 14,
-                                color: value.accountClosingStatus == "Closed"
+                                color: value.accountClosingStatus == "CLOSED"
                                     ? red30000
                                     : orange9500,
                               )
