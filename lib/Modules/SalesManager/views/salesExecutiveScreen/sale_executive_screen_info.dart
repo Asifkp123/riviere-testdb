@@ -25,6 +25,7 @@ import '../../../Sales Executive/customerDetails_Screen.dart';
 import '../../../Sales Executive/inventoryNewReport_screen.dart';
 import '../../../Sales Executive/models/EnquiryModel.dart';
 import '../../../Sales Executive/models/customerDetailsModel.dart';
+import '../../../Salesman/controllers/customerDetailScreenController.dart';
 import '../../../Salesman/controllers/saleReportScreenController.dart';
 import '../../../Salesman/views/salesReportScreen.dart/salesReportScreen.dart';
 import '../../controllers/salesExecutiveScreenController.dart';
@@ -979,10 +980,12 @@ class _SaleExecutiveScreenInfoState extends State<SaleExecutiveScreenInfo> {
                   builder: (context15,salesExPro,mainPro,child) {
                   return InkWell(
                     onTap: () {
+                      final cDPro = Provider.of<CustomerDetailsProvider>(context, listen: false);
                       mainPro.toggleDismiss();
                       salesExPro.clearPickUpControllers();
                       salesExPro.getCustomerDetails(enquiry.customerId).then((customerDetailsModel) {
                         if (customerDetailsModel != null) {
+                          cDPro.weeklyAverageConsumption(enquiry.customerId);
                           callNext(CustomerDetailsScreen(data: customerDetailsModel), context);
                         } else {
                           ScaffoldMessenger.of(context).showSnackBar(

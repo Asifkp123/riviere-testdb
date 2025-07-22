@@ -833,6 +833,7 @@ updateHomeDate(String formattedDate,DateTime dateTime){
               element.id,
               map["ROUTE_NUMBER"] ?? "",
               map["BUILDING_NUMBER"] ?? "",
+              map["BUILDING_LOCATION"] ?? "",
               map["DND_STATUS"] ?? "",
               map["RECENTLY_ADDED"] ?? "",
               map["VACATION_STATUS"] ?? "",

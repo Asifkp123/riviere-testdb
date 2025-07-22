@@ -404,7 +404,7 @@ class FOCRequestedApproveDetailCard extends StatelessWidget {
                 ),
               ),
               Text_Widget(
-                text: customerType.requestDate?.toString() ?? "No date",
+                text: customerType.addedDate?.toString() ?? "No date",
                 fontSize: 13,
                 fontweight: wt400,
               )
