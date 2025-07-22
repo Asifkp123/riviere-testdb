@@ -43,66 +43,66 @@ class EditCustomerCareDetails extends StatelessWidget {
               sizedBoxHT20,
 
               ///customer name
-              sizedBoxHT10,
-              Column(
-                children: [
-                  Row(
-                    children: [
-                      const SizedBox(
-                        width: 16,
-                      ),
-                      Text_Widget(
-                        text: 'Customer Message',
-                        fontSize: font13,
-                        color: grey5454,
-                        fontweight: wt400,
-                      ),
-                    ],
-                  ),
-                  Consumer<CustomerCareWebMainProvider>(
-                      builder: (context,value32,child) {
-                        return Container(
-                          height: height / 15,
-                          width: width / 1.1,
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(14),
-                            color: whiteFFFF,
-                          ),
-                          child: TextFormField(
-                            controller: value32.messageController,
-                            keyboardType: TextInputType.name,
-                            decoration: InputDecoration(
-                              hintText: 'Customer Message',
-                              hintStyle: GoogleFonts.poppins(
-                                textStyle: TextStyle(
-                                  color: grey9B9B,
-                                  fontSize: font12,
-                                  fontWeight: wt400,
-                                ),
-                              ),
-                              labelStyle: GoogleFonts.poppins(
-                                textStyle: TextStyle(
-                                  fontSize: font14,
-                                  color: black0000,
-                                ),
-                              ),
-                              floatingLabelBehavior: FloatingLabelBehavior.always,
-                              border: const OutlineInputBorder(
-                                borderSide: BorderSide.none,
-                              ),
-                            ),
-                            validator: (value) {
-                              if (value == null || value.isEmpty) {
-                                return 'Please enter Customer Message ';
-                              }
-                              return null;
-                            },
-                          ),
-                        );
-                      }
-                  ),
-                ],
-              ),
+              // sizedBoxHT10,
+              // Column(
+              //   children: [
+              //     Row(
+              //       children: [
+              //         const SizedBox(
+              //           width: 16,
+              //         ),
+              //         Text_Widget(
+              //           text: 'Customer Message',
+              //           fontSize: font13,
+              //           color: grey5454,
+              //           fontweight: wt400,
+              //         ),
+              //       ],
+              //     ),
+              //     Consumer<CustomerCareWebMainProvider>(
+              //         builder: (context,value32,child) {
+              //           return Container(
+              //             height: height / 15,
+              //             width: width / 1.1,
+              //             decoration: BoxDecoration(
+              //               borderRadius: BorderRadius.circular(14),
+              //               color: whiteFFFF,
+              //             ),
+              //             child: TextFormField(
+              //               controller: value32.messageController,
+              //               keyboardType: TextInputType.name,
+              //               decoration: InputDecoration(
+              //                 hintText: 'Customer Message',
+              //                 hintStyle: GoogleFonts.poppins(
+              //                   textStyle: TextStyle(
+              //                     color: grey9B9B,
+              //                     fontSize: font12,
+              //                     fontWeight: wt400,
+              //                   ),
+              //                 ),
+              //                 labelStyle: GoogleFonts.poppins(
+              //                   textStyle: TextStyle(
+              //                     fontSize: font14,
+              //                     color: black0000,
+              //                   ),
+              //                 ),
+              //                 floatingLabelBehavior: FloatingLabelBehavior.always,
+              //                 border: const OutlineInputBorder(
+              //                   borderSide: BorderSide.none,
+              //                 ),
+              //               ),
+              //               validator: (value) {
+              //                 if (value == null || value.isEmpty) {
+              //                   return 'Please enter Customer Message ';
+              //                 }
+              //                 return null;
+              //               },
+              //             ),
+              //           );
+              //         }
+              //     ),
+              //   ],
+              // ),
 
               ///phone number
               sizedBoxHT10,

@@ -1049,7 +1049,8 @@ class SalesManagerHomeScreen extends StatelessWidget {
                             DateTime day = DateTime.now();
                             DateTime firstDate = DateTime(day.year, day.month, day.day);
                             DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-                            salesManagerPro.getRouteNumbersForChange(addedRegion);
+                            salesManagerPro.fetchSalesManagerRoutes(regionId);
+                            salesManagerPro.getRouteNumbersForChange(regionId);
                              salesManagerPro.fetchFOCStatusWiseData(addedRegion,'PENDING',firstDate,endDate);
                             print("region id "+addedRegion);
                             print("region  "+regionId);
@@ -1116,7 +1117,6 @@ class SalesManagerHomeScreen extends StatelessWidget {
                         return InkWell(
                           onTap: () {
                             DateTime day = salesManagerPro.homeSelectedDate;
-
                             DateTime firstDate = DateTime(day.year, day.month, day.day);
                             DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
                               salesManagerPro.fetchEnquiries(regionId,firstDate,endDate);

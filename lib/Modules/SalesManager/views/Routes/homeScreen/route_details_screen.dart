@@ -433,7 +433,9 @@ class RouteDetailsScreen extends StatelessWidget {
                 InkWell(
                   onTap: () async{
                     print("Route Number for clik : $routeNumber");
+
                     final managerProviderServive = Provider.of<SalesManagerHomeScreenProvider>(context, listen: false);
+                    // managerProviderServive.CheckServiceAgreementsForSalesMan(route: "8181",selectedDate: DateTime.now(),);
                     await managerProviderServive.fetchServiceAgreementsForSalesMan(
                         DateTime.now(),
                         routeNumber,
@@ -610,10 +612,11 @@ class RouteDetailsScreen extends StatelessWidget {
 
                 child: InkWell(
                   onTap: ()async {
-                    managerProvider.getRouteNumbersForChange(addedRegion);
+                    managerProvider.getRouteNumbersForChange(regionId);
                     managerProvider.getDriverEnquiry(addedById,'SAVED',addedRegion,filterByDate: true,
                       filterDate: DateTime.now(),);
-                    callNext(SaleExecutiveForRoute(executive: executive,isSalesExecutive: true,route: routeNumber,), context);
+                    managerProvider.listenToUnseenNotificationCount(routeNumber,regionId,executive!.staffId);
+                    callNext(SaleExecutiveForRoute(executive: executive,isSalesExecutive: true,route: routeNumber,regionId: regionId,), context);
                   },
                   child: Container(
                     child:  _buildContainersCard(
@@ -646,15 +649,26 @@ class RouteDetailsScreen extends StatelessWidget {
         shrinkWrap: true,
         physics: ScrollPhysics(),
         itemBuilder: (context, index) {
+          // DateTime date = DateTime.now();
           final executive = managerProvider.salesMenForRoute[index];
           return Padding(
               padding: const EdgeInsets.symmetric(vertical: 5),
 
               child: InkWell(
-                onTap: () {
-                  managerProvider.getRouteNumbersForChange(addedRegion);
+                onTap: () async {
+                  managerProvider.getRouteNumbersForChange(regionId);
                   managerProvider.getDriverEnquiry(addedById,'SAVED',addedRegion,filterByDate: true,
                     filterDate: DateTime.now(),);
+                  // final today = DateFormat('EEEE').format(date);
+                  DateTime date=DateTime.now();
+                  final first = DateTime(date.year, date.month, date.day);
+                  print(routeNumber);
+                  print("routeNumber");
+                  final last  = first.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+                  await managerProvider.fetchTodayDeliveriesCount(regionId,routeNumber, first, last);
+
+
+                  print("werftgh");
                   callNext(SalesmanDetailsWithThreeTab(
                     staffEMPID: executive.staffEmployeeId ?? '',
                     staffEID: executive.staffEmiratesId??'',
@@ -715,11 +729,13 @@ class RouteDetailsScreen extends StatelessWidget {
                 onTap: () async{
                   String routeStr = "";
                   int damagedCount = await managerProvider.fetchDamagedBottlesCount(routeNumber);
+
                   if (executive.staffRoute != null && executive.staffRoute.isNotEmpty) {
                     routeStr = executive.staffRoute[0];
                   }
                   print("Selected route: " + routeStr);
-                  callNext(SaleExecutiveForRoute(executive: executive,isDriver: true,route: routeStr,damageCount: damagedCount,), context);
+                  managerProvider.listenToUnseenNotificationCount(routeNumber,regionId,executive!.staffId);
+                  callNext(SaleExecutiveForRoute(executive: executive,isDriver: true,route: routeStr,damageCount: damagedCount,regionId: regionId,), context);
                 },
                 child: Container(
                   child:  _buildContainersCard(

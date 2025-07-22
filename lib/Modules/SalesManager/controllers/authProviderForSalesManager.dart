@@ -212,7 +212,6 @@ class AuthProviderForSalesManager with ChangeNotifier {
         Map<dynamic, dynamic> map = databaseEvent.snapshot.value as Map;
 
         map.forEach((key, value) {
-          debugPrint("entered to collection "+targetKey);
           String keyControllerValue = key.toString();
           String valueControllerValue = value.toString();
 
@@ -485,7 +484,9 @@ print("generate otp $generatedOTP");
       smHomePro.updateSelectedDate(day);
       await smHomePro.fetchAllTabsCount(staffId,staffRegionId,firstDate, endDate);
       smMainPro.productWiseSalesTotalAmount(staffRegionId,firstDate, endDate);
-      smMainPro.fetchSalesManagerRoutes(staffRegionId);
+      // smMainPro.fetchSalesManagerRoutes(staffRegionId);
+      smMainPro.getRouteNumbersForChange(staffRegionId);
+
       // smMainPro.fetchFOCData(staffRegion);
       // smMainPro.fetchEnquiries(staffRegion,firstDate, endDate);
       smMainPro.setCurrentDate(day);

@@ -477,13 +477,13 @@ class _PendingTaskLocationTaskWidgetState extends State<PendingTaskLocationTaskW
             //     );
             //   },
             // ),
-            sizedBoxHT16,
+            sizedBoxHT8,
             Consumer<PendingTasksProvider>(
                 builder: (context,val,child) {
                   return Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Container(
-                        height: height/12.5,
+                        height: height/16.5,
                         width: width/3.8,
                         decoration: BoxDecoration(
                             color: blueF3FF,
@@ -503,7 +503,7 @@ class _PendingTaskLocationTaskWidgetState extends State<PendingTaskLocationTaskW
                       ),
                       sizedBoxWT5,
                       Container(
-                        height: height/12.5,
+                        height: height/16.5,
                         width: width/3.8,
                         decoration: BoxDecoration(
                             color: blueF3FF,
@@ -523,7 +523,7 @@ class _PendingTaskLocationTaskWidgetState extends State<PendingTaskLocationTaskW
                       ),
                       sizedBoxWT5,
                       Container(
-                        height: height/12.5,
+                        height: height/16.5,
                         width: width/3.8,
                         decoration: BoxDecoration(
                             color: blueF3FF,
@@ -547,7 +547,7 @@ class _PendingTaskLocationTaskWidgetState extends State<PendingTaskLocationTaskW
                           val.exportActivityReportToExcel("LOCATIONSHIFT",);
                         },
                         child: Container(
-                          height: height/12.5,
+                          height: height/16.5,
                           width: width/7.5,
                           decoration: BoxDecoration(
                             color: blue3F9D,
@@ -585,7 +585,7 @@ class _PendingTaskLocationTaskWidgetState extends State<PendingTaskLocationTaskW
                   );
                 }
             ),
-            sizedBoxHT20,
+            sizedBoxHT8,
             Flexible(
               fit: FlexFit.tight,
               child: Container(

@@ -16,10 +16,12 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../../Constants/SizedBox.dart';
 import '../../../../Constants/fontSize.dart';
 import '../../../../Constants/my_functions.dart';
+import '../../../../Providers/MainProvider.dart';
 import '../../../../Widgets/calendarWidgets/horizontalCalender_Widget.dart';
 import '../../../../Widgets/customerCardWidget.dart';
 import '../../../../Widgets/searchBar_Widget.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../../Sales Executive/customerDetails_Screen.dart';
 import '../../../Sales Executive/inventoryNewReport_screen.dart';
 import '../../../Sales Executive/models/EnquiryModel.dart';
 import '../../../Sales Executive/models/customerDetailsModel.dart';
@@ -31,6 +33,7 @@ import '../../controllers/salesmanager_Home_Screen_Controller.dart';
 import '../Customers/widgets/searchWidgetWithAutoComplete.dart';
 import '../Routes/homeScreen/edit_salesExecutive_for_route.dart';
 import '../SalesManScreen/Views/SalesmanWithThreeTab.dart';
+import '../homeScreen.dart/newEnqueryCustomerDetailScreen.dart';
 import 'Customers/Customers_salesexecutive.dart';
 import 'customerDetailScreenForSalesExective.dart';
 import 'widgets/customtabbar_for_salesenquiries.dart';
@@ -455,6 +458,7 @@ class _SaleExecutiveScreenInfoState extends State<SaleExecutiveScreenInfo> {
                                   (){
                                   value.fetchSalesExeStatus(widget.staffId,);
                                   value.fetchDailyClosingStatusExecutive(widget.staffId,);
+                                  value.fetchAccountClosingStatusExecutive(widget.staffId,);
                                         Navigator.push(context,
                                         MaterialPageRoute(builder: (_) => VehicleStatus(
                                           addedByName: '',addedById: widget.staffName,
@@ -826,28 +830,29 @@ class _SaleExecutiveScreenInfoState extends State<SaleExecutiveScreenInfo> {
 
   Widget EnquiriesTabView() {
     return Consumer2<SalesExecutiveProvider, SalesManagerMainProvider>(
-      builder: (context, exe, saleExe, child) {
+      builder: (context45, exe, saleExe, child) {
         return
           saleExe.filtersalesExecutiveEnquiryList.isNotEmpty
             ? ListView.builder(
           shrinkWrap: true,
           itemCount:  saleExe.filtersalesExecutiveEnquiryList.length,
           physics: const NeverScrollableScrollPhysics(),
-          itemBuilder: (context, index) {
+          itemBuilder: (context25, index) {
             final enquiry =  saleExe.filtersalesExecutiveEnquiryList[index];
             return Padding(
               padding: const EdgeInsets.only(bottom: 12),
               child: InkWell(
                 onTap: () async {
-                  String enquiryId = enquiry.enquiryId ?? '';
-                  CustomerDetailsModel? customerDetails =
-                  await exe.getCustomerDetailsFromEnquiries(enquiryId);
-                  callNext(
-                    CustomerDetailScreenForSalesExecutive3TabInfo(
-                      customer: customerDetails!,
-                    ),
-                    context,
-                  );
+                  callNext(NewEnqueryCustomerDetailScreen(enquiry: enquiry,addedRegion: widget.staffRegion,), context);
+                  // String enquiryId = enquiry.enquiryId ?? '';
+                  // CustomerDetailsModel? customerDetails =
+                  // await exe.getCustomerDetailsFromEnquiries(enquiryId);
+                  // callNext(
+                  //   CustomerDetailScreenForSalesExecutive3TabInfo(
+                  //     customer: customerDetails!,
+                  //   ),
+                  //   context,
+                  // );
                 },
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
@@ -947,10 +952,10 @@ class _SaleExecutiveScreenInfoState extends State<SaleExecutiveScreenInfo> {
             );
           },
         )
-            : Center(
-          child: Text(
-            "No Enquiry on selected date",
-            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: Colors.grey),
+            : const Center(
+          child: Text_Widget(
+            text:
+            "No Enquiry on selected date",fontSize: 15,
           ),
         );
       },
@@ -970,87 +975,94 @@ class _SaleExecutiveScreenInfoState extends State<SaleExecutiveScreenInfo> {
             final enquiry =  saleExe.filtersalesExecutiveEnquiryList[index];
             return Padding(
               padding: const EdgeInsets.only(bottom: 12),
-              child: InkWell(
-                onTap: () async {
-                  String enquiryId = enquiry.enquiryId ?? '';
-                  CustomerDetailsModel? customerDetails =
-                  await exe.getCustomerDetailsFromEnquiries(enquiryId);
-                  callNext(
-                      CustomerDetailScreenForSalesExecutive3TabInfo(
-                        customer: customerDetails!,
+              child:  Consumer2<SalesExecutiveProvider,MainProvider>(
+                  builder: (context15,salesExPro,mainPro,child) {
+                  return InkWell(
+                    onTap: () {
+                      mainPro.toggleDismiss();
+                      salesExPro.clearPickUpControllers();
+                      salesExPro.getCustomerDetails(enquiry.customerId).then((customerDetailsModel) {
+                        if (customerDetailsModel != null) {
+                          callNext(CustomerDetailsScreen(data: customerDetailsModel), context);
+                        } else {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(content: Text('Customer details not found'))
+                          );
+                        }
+                      });
+                    },
+                    child: Container(
+                      padding:
+                      EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                      decoration: BoxDecoration(
+                        color: whiteFFFF,
+                        borderRadius: BorderRadius.circular(14),
                       ),
-                      context);
-                },
-                child: Container(
-                  padding:
-                  EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-                  decoration: BoxDecoration(
-                    color: whiteFFFF,
-                    borderRadius: BorderRadius.circular(14),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Container(
-                        width: 150,
-                        padding: const EdgeInsets.all(8),
-                        decoration: BoxDecoration(
-                          color: blueF3FF,
-                          borderRadius: BorderRadius.circular(20),
-                        ),
-                        child: Row(
-                          children: [
-                            const Icon(
-                              Icons.person_2_outlined,
-                              color: blue3F9D,
-                              size: 12,
-                            ),
-                            Padding(
-                              padding: const EdgeInsets.only(left: 2),
-                              child: Text_Widget(
-                                text: enquiry.customerCategory,
-                                fontSize: font10,
-                                color: blue3F9D,
-                              ),
-                            )
-                          ],
-                        ),
-                      ),
-                      Row(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Image.asset(
-                            "assets/images/corporate_fare.png",
-                            scale: 4,
+                          Container(
+                            width: 150,
+                            padding: const EdgeInsets.all(8),
+                            decoration: BoxDecoration(
+                              color: blueF3FF,
+                              borderRadius: BorderRadius.circular(20),
+                            ),
+                            child: Row(
+                              children: [
+                                const Icon(
+                                  Icons.person_2_outlined,
+                                  color: blue3F9D,
+                                  size: 12,
+                                ),
+                                Padding(
+                                  padding: const EdgeInsets.only(left: 2),
+                                  child: Text_Widget(
+                                    text: enquiry.customerCategory,
+                                    fontSize: font10,
+                                    color: blue3F9D,
+                                  ),
+                                )
+                              ],
+                            ),
                           ),
-                          sizedBoxWT5,
-                          Text_Widget(
-                            text: enquiry.buildingName,
-                            fontSize: 14,
-                            fontweight: FontWeight.w500,
-                            color: black1111,
+                          Row(
+                            children: [
+                              Image.asset(
+                                "assets/images/corporate_fare.png",
+                                scale: 4,
+                              ),
+                              sizedBoxWT5,
+                              Text_Widget(
+                                text: enquiry.buildingName,
+                                fontSize: 14,
+                                fontweight: FontWeight.w500,
+                                color: black1111,
+                              ),
+                            ],
                           ),
+                          CustomerCardWidgetSalesManagerSalesExecutiveEnquiry(
+                            items: enquiry,
+                            showCustomerId: true,
+                            showContactButtons: true,
+                          )
                         ],
                       ),
-                      CustomerCardWidgetSalesManagerSalesExecutiveEnquiry(
-                        items: enquiry,
-                        showCustomerId: true,
-                        showContactButtons: true,
-                      )
-                    ],
-                  ),
-                ),
+                    ),
+                  );
+                }
               ),
             );
           },
         )
-            : Text("No Sales for Selected Date");
+            : Text_Widget(text: "No Sales for Selected Date",fontSize: 15,);
       },
     );
   }
 
   Widget FollowUpTabView() {
     return Consumer2<SalesExecutiveProvider, SalesManagerMainProvider>(
-      builder: (context, exe, saleExe, child) {
+      builder: (context1, exe, saleExe, child) {
 
         return  saleExe.filtersalesExecutiveEnquiryList.isNotEmpty
             ? ListView.builder(
@@ -1065,12 +1077,13 @@ class _SaleExecutiveScreenInfoState extends State<SaleExecutiveScreenInfo> {
               padding: const EdgeInsets.only(bottom: 12),
               child: InkWell(
                 onTap: () async {
-                  String enquiryId = enquiry.enquiryId ?? '';
-                  CustomerDetailsModel? customerDetails = await exe
-                      .getCustomerDetailsFromEnquiries(enquiryId);
-                  callNext(CustomerDetailScreenForSalesExecutive3TabInfo(
-                    customer: customerDetails!,
-                  ), context);
+                  callNext(NewEnqueryCustomerDetailScreen(enquiry: enquiry,addedRegion: widget.staffRegion,), context);
+                  // String enquiryId = enquiry.enquiryId ?? '';
+                  // CustomerDetailsModel? customerDetails = await exe
+                  //     .getCustomerDetailsFromEnquiries(enquiryId);
+                  // callNext(CustomerDetailScreenForSalesExecutive3TabInfo(
+                  //   customer: customerDetails!,
+                  // ), context);
                 },
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
@@ -1168,7 +1181,7 @@ class _SaleExecutiveScreenInfoState extends State<SaleExecutiveScreenInfo> {
               ),
             );
           },
-        ) : Text("No Follow up");
+        ) : const Text_Widget(text: "No Follow up",fontSize: 15,);
       }
     );
 

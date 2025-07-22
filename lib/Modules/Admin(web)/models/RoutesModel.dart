@@ -10,6 +10,8 @@ class AdminViewRoutesModel{
   List<dynamic> salesmanList;
   List<dynamic> salesExecutiveList;
   List<dynamic> buildingslist;
+  List<dynamic> buildingCountList;
+  List<dynamic> customersCountList;
   AdminViewRoutesModel(
   this.id,
   this.routeName,
@@ -22,6 +24,8 @@ class AdminViewRoutesModel{
   this.salesmanList,
   this.salesExecutiveList,
   this.buildingslist,
+  this.buildingCountList,
+  this.customersCountList,
       );
 }
 

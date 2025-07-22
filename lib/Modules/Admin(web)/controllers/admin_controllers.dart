@@ -25,11 +25,13 @@ import '../../../Constants/my_functions.dart';
 import '../../../Providers/MainProvider.dart';
 import '../../Customer Care (Web)/modalClass/Ticket.dart';
 import '../../Sales Executive/models/routessModel.dart';
+import '../../SalesManager/modalClass/MissingAndExcessModel.dart';
 import '../../SalesManager/modalClass/modalClass.dart';
 import '../../SalesManager/modelsScreen/percentage_Model.dart';
 import '../models/RoutesModel.dart';
 import '../models/adminModels.dart';
 import '../models/phoneOrderModel.dart';
+import '../widgets/filter_buttons_for_admin.dart';
 import 'dashboardScreenControllerForAdmin.dart';
 import 'package:universal_html/html.dart' as html;
 
@@ -62,7 +64,7 @@ class AdminProvider with ChangeNotifier {
     fetchAllPendingFOCForAdmin();
     fetchAllApprovedFOCForAdmin();
     getZonesForAdmin();
-    fetchCustomersReport();
+    // fetchCustomersReport();
     fetchRegionsFromFirestore();
     fetchAndAddSalesExecutiveNames();
     getAllregions();
@@ -2634,6 +2636,44 @@ class AdminProvider with ChangeNotifier {
   List<String> availableRegions = [];
   String selectedStaffRole = 'All';
   String selectedRegionIds = '';
+  // Add this method to your AdminProvider class
+  // Add this method to your AdminProvider class
+  int getRegionCountWithRoleFilter(String regionId) {
+    // Filter staff by both region and current staff role selection
+    return filteredStaffList.where((staff) {
+      bool matchesRegion = staff.staffRegion == getRegionNameById(regionId);
+      bool matchesRole = selectedStaffRole == 'All' || staff.staffJobRole == selectedStaffRole;
+      return matchesRegion && matchesRole;
+    }).length;
+  }
+
+// Helper method to get region name by ID (if you don't have it already)
+  String getRegionNameById(String regionId) {
+    try {
+      final region = regionModelList.firstWhere(
+            (region) => region.regionId == regionId,
+      );
+      return region.regionName;
+    } catch (e) {
+      return ''; // Return empty string if region not found
+    }
+  }
+
+// Update your getCurrentFilteredStaffCount method
+  int getCurrentFilteredStaffCount() {
+    if (selectedStaffRole == 'All' && selectedRegionIds.isEmpty) {
+      return staffDocCount; // All staff when no filters are applied
+    } else {
+      // Count staff based on both region and role filters
+      return filteredStaffList.where((staff) {
+        bool matchesRegion = selectedRegionIds.isEmpty ||
+            staff.staffRegion == getRegionNameById(selectedRegionIds);
+        bool matchesRole = selectedStaffRole == 'All' ||
+            staff.staffJobRole == selectedStaffRole;
+        return matchesRegion && matchesRole;
+      }).length;
+    }
+  }
 
 // Enhanced fetch function with proper counting
   Future<void> fetchStaffDetails({String? regionId, String? staffRole}) async {
@@ -2666,6 +2706,8 @@ class AdminProvider with ChangeNotifier {
         countQuery = countQuery.where("STAFF_JOB_ROLE", isEqualTo: staffRole);
       }
 
+
+
       // Get filtered count
       // final countSnap = await countQuery.count().get();
       // staffDocCount = countSnap.count ?? 0;
@@ -2695,7 +2737,7 @@ class AdminProvider with ChangeNotifier {
   }
 
 // Function to fetch all filter counts
-  Future<void> _fetchAllFilterCounts() async {
+  Future<void> _fetchAllFilterCountsexist() async {
     try {
       // Get all unique staff roles and regions first
       await _getAvailableFilters();
@@ -2776,7 +2818,8 @@ class AdminProvider with ChangeNotifier {
   }
 
 // Enhanced pagination functions that maintain filters
-  Future<void> fetchNextStaffPage() async {
+  Future<void> fetchNextStaffPageexist() async {
+    print("kkdchdkcjhkjcnjks");
     // isStaffLoading=true;
     notifyListeners();
     if (staffLastDocument == null) return;
@@ -2808,7 +2851,7 @@ class AdminProvider with ChangeNotifier {
     }
   }
 
-  Future<void> fetchStaffPageAt(int pageIndex) async {
+  Future<void> fetchStaffPageAtexist(int pageIndex) async {
     if (pageIndex < 0 || pageIndex >= getTotalStaffPages()) return;
 
     _isLoading = true;
@@ -2838,24 +2881,24 @@ class AdminProvider with ChangeNotifier {
     }
   }
 
-  Future<void> goToPreviousStaffPage() async {
+  Future<void> goToPreviousStaffPageexist() async {
     if (canGoToPreviousStaffPage()) {
       await fetchStaffPageAt(staffCurrentPageIndex - 1);
     }
   }
 
-  Future<void> goToNextStaffPage() async {
+  Future<void> goToNextStaffPageexist() async {
     if (canGoToNextStaffPage()) {
       await fetchStaffPageAt(staffCurrentPageIndex + 1);
     }
   }
 
 // Helper functions to get counts for UI
-  int getStaffRoleCount(String role) {
+  int getStaffRoleCountexist(String role) {
     return staffRoleCounts[role] ?? 0;
   }
 
-  int getRegionCount(String regionId) {
+  int getRegionCountexist(String regionId) {
     return regionCounts[regionId] ?? 0;
   }
 
@@ -2955,6 +2998,271 @@ class AdminProvider with ChangeNotifier {
     notifyListeners();
   }
 
+
+  Future<void> downloadFilteredStaffAsExcel() async {
+    final excel = Excel.createExcel();
+    final sheet = excel['Staff_Report'];
+
+    print("filteredStaffList length: ${filteredStaffList.length}");
+
+    // Title
+    sheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 0)).value = 'Staff Details Report';
+
+    // Date Generated
+    sheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 1)).value =
+    'Generated on: ${DateFormat('dd/MM/yyyy').format(DateTime.now())}';
+
+    // Header Row
+    final headers = [
+      'Name',
+      'Phone',
+      'WhatsApp',
+      'Role',
+      'Region',
+      'Routes',
+      'Employee ID',
+      'Vacation From',
+      'Vacation To',
+      'Credit Limit',
+      'Added Date',
+    ];
+
+    for (var i = 0; i < headers.length; i++) {
+      sheet.cell(CellIndex.indexByColumnRow(columnIndex: i, rowIndex: 3)).value = headers[i];
+    }
+
+    // Data Rows
+    var row = 4;
+    for (var staff in filteredStaffList) {
+      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: row)).value = staff.staffName;
+      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: row)).value = staff.staffPhoneNumber;
+      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row)).value = staff.staffWhatsappNumber;
+      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 3, rowIndex: row)).value = staff.staffJobRole;
+      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 4, rowIndex: row)).value = staff.staffRegion;
+      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 5, rowIndex: row)).value = staff.staffRoute.join(', ');
+      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 6, rowIndex: row)).value = staff.staffEmployeeId;
+      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 7, rowIndex: row)).value = staff.vacationFrom;
+      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 8, rowIndex: row)).value = staff.vacationTo;
+      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 9, rowIndex: row)).value = staff.creditLimit.toString();
+      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 10, rowIndex: row)).value = staff.addedDate;
+      row++;
+    }
+
+    try {
+      final bytes = excel.save();
+      if (kIsWeb && bytes != null) {
+        final blob = html.Blob([bytes], 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+        final url = html.Url.createObjectUrlFromBlob(blob);
+        final anchor = html.AnchorElement(href: url)
+          ..setAttribute("download", "staff_report.xlsx")
+          ..click();
+        html.Url.revokeObjectUrl(url);
+      } else if (bytes != null) {
+        // Mobile/Desktop saving logic can be added here
+      }
+    } catch (e) {
+      print("Error exporting Excel: $e");
+    }
+  }
+/// 17/07/2025
+  // Fixed pagination functions
+  Future<void> fetchNextStaffPage() async {
+    print("Fetching next staff page...");
+
+    if (staffLastDocument == null) {
+      print("No last document, cannot fetch next page");
+      return;
+    }
+
+    // Set loading state
+    isStaffLoading = true;
+    notifyListeners();
+
+    try {
+      Query baseQuery = db.collection("STAFF_DETAILS")
+          .orderBy("ADDED_TIME", descending: true)
+          .startAfterDocument(staffLastDocument!)
+          .limit(staffPageSize);
+
+      // Apply current filters - FIXED: use selectedRegionIds instead of selectedRegionId
+      if (selectedRegionIds.isNotEmpty) {
+        baseQuery = baseQuery.where("STAFF_REGION_ID", isEqualTo: selectedRegionIds);
+      }
+      if (selectedStaffRole != 'All') {
+        baseQuery = baseQuery.where("STAFF_JOB_ROLE", isEqualTo: selectedStaffRole);
+      }
+
+      final snapshot = await baseQuery.get();
+      print("Next page fetched: ${snapshot.docs.length} documents");
+
+      if (snapshot.docs.isNotEmpty) {
+        staffPages.add(snapshot.docs);
+        staffLastDocument = snapshot.docs.last;
+      } else {
+        print("No more documents available");
+      }
+    } catch (e) {
+      print("Error fetching next staff page: $e");
+    } finally {
+      // FIXED: Reset loading state
+      isStaffLoading = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> fetchStaffPageAt(int pageIndex) async {
+    if (pageIndex < 0 || pageIndex >= getTotalStaffPages()) {
+      print("Invalid page index: $pageIndex");
+      return;
+    }
+
+    _isLoading = true;
+    isStaffLoading = true;
+    notifyListeners();
+
+    try {
+      if (pageIndex < staffPages.length) {
+        // Page already exists, just navigate to it
+        staffCurrentPageIndex = pageIndex;
+        await _processStaffDocs(staffPages[pageIndex]);
+        print("Navigated to existing page: $pageIndex");
+      } else {
+        // Need to fetch more pages
+        while (staffPages.length <= pageIndex && staffLastDocument != null) {
+          await fetchNextStaffPage();
+
+          // Check if we got empty results (no more pages)
+          if (staffPages.isNotEmpty && staffPages.last.isEmpty) {
+            print("No more pages available");
+            break;
+          }
+        }
+
+        if (pageIndex < staffPages.length) {
+          staffCurrentPageIndex = pageIndex;
+          await _processStaffDocs(staffPages[pageIndex]);
+          print("Fetched and navigated to page: $pageIndex");
+        } else {
+          print("Could not fetch page: $pageIndex");
+        }
+      }
+    } catch (e) {
+      print("Error paging staff: $e");
+    } finally {
+      _isLoading = false;
+      isStaffLoading = false;
+      notifyListeners();
+    }
+  }
+
+// Fixed next page function
+  Future<void> goToNextStaffPage() async {
+    print("Going to next staff page...");
+    print("Current page: $staffCurrentPageIndex");
+    print("Can go to next: ${canGoToNextStaffPage()}");
+
+    if (canGoToNextStaffPage()) {
+      await fetchStaffPageAt(staffCurrentPageIndex + 1);
+    } else {
+      print("Cannot go to next page");
+    }
+  }
+
+// Fixed previous page function
+  Future<void> goToPreviousStaffPage() async {
+    print("Going to previous staff page...");
+    print("Current page: $staffCurrentPageIndex");
+    print("Can go to previous: ${canGoToPreviousStaffPage()}");
+
+    if (canGoToPreviousStaffPage()) {
+      await fetchStaffPageAt(staffCurrentPageIndex - 1);
+    } else {
+      print("Cannot go to previous page");
+    }
+  }
+
+// Fixed helper functions - ensure consistent naming
+  int getStaffRoleCount(String role) {
+    return staffRoleCounts[role] ?? 0;
+  }
+
+// FIXED: Use consistent variable name
+  int getRegionCount(String regionId) {
+    return regionCount[regionId] ?? 0; // Make sure this matches your declaration
+  }
+
+// Add these helper functions for debugging
+  bool canGoToNextStaffPage() {
+    // Can go to next if we have more pages cached OR if we might have more data to fetch
+    return staffCurrentPageIndex < staffPages.length - 1 ||
+        (staffLastDocument != null && staffCurrentPageIndex < getTotalStaffPages() - 1);
+  }
+
+  bool canGoToPreviousStaffPage() {
+    return staffCurrentPageIndex > 0;
+  }
+
+// Add this method to calculate total pages more accurately
+  int getTotalStaffPages() {
+    if (staffDocCount == 0) return 0;
+    return (staffDocCount / staffPageSize).ceil();
+  }
+
+// Fixed filter counts fetch - ensure consistent variable names
+  Future<void> _fetchAllFilterCounts() async {
+    try {
+      await _getAvailableFilters();
+
+      staffRoleCounts.clear();
+      regionCount.clear(); // Make sure this matches your variable declaration
+
+      // Count for "All" staff roles (considering region filter)
+      Query allRolesQuery = db.collection("STAFF_DETAILS");
+      if (selectedRegionIds.isNotEmpty) {
+        allRolesQuery = allRolesQuery.where("STAFF_REGION_ID", isEqualTo: selectedRegionIds);
+      }
+      final allRolesCount = await allRolesQuery.count().get();
+      staffRoleCounts['All'] = allRolesCount.count ?? 0;
+
+      // Count for each specific staff role (considering region filter)
+      for (String role in availableStaffRoles) {
+        if (role == 'All') continue; // Skip 'All' as we already handled it
+
+        Query roleQuery = db.collection("STAFF_DETAILS").where("STAFF_JOB_ROLE", isEqualTo: role);
+        if (selectedRegionIds.isNotEmpty) {
+          roleQuery = roleQuery.where("STAFF_REGION_ID", isEqualTo: selectedRegionIds);
+        }
+        final roleCount = await roleQuery.count().get();
+        staffRoleCounts[role] = roleCount.count ?? 0;
+      }
+
+      // Count for "All" regions (considering staff role filter)
+      Query allRegionsQuery = db.collection("STAFF_DETAILS");
+      if (selectedStaffRole != 'All') {
+        allRegionsQuery = allRegionsQuery.where("STAFF_JOB_ROLE", isEqualTo: selectedStaffRole);
+      }
+      final allRegionsCount = await allRegionsQuery.count().get();
+      regionCount['All'] = allRegionsCount.count ?? 0;
+
+      // Count for each specific region (considering staff role filter)
+      for (String regionId in availableRegions) {
+        Query regionQuery = db.collection("STAFF_DETAILS").where("STAFF_REGION_ID", isEqualTo: regionId);
+        if (selectedStaffRole != 'All') {
+          regionQuery = regionQuery.where("STAFF_JOB_ROLE", isEqualTo: selectedStaffRole);
+        }
+        final regionCountResult = await regionQuery.count().get();
+        regionCount[regionId] = regionCountResult.count ?? 0;
+      }
+
+      print("Filter counts updated:");
+      print("Staff role counts: $staffRoleCounts");
+      print("Region counts: $regionCount");
+
+    } catch (e) {
+      print("Error fetching filter counts: $e");
+    }
+  }
+  ///17/07/2025
   int getTotalStaffCount() {
     return availableStaffRoles
         .map((role) => getStaffRoleCount(role))
@@ -3097,11 +3405,11 @@ class AdminProvider with ChangeNotifier {
   // }
   ///
 
-  int getTotalStaffPages() => (staffDocCount / staffPageSize).ceil();
+  int getTotalStaffPagesexis() => (staffDocCount / staffPageSize).ceil();
 
-  bool canGoToPreviousStaffPage() => staffCurrentPageIndex > 0;
+  bool canGoToPreviousStaffPageexist() => staffCurrentPageIndex > 0;
 
-  bool canGoToNextStaffPage() =>
+  bool canGoToNextStaffPageexist() =>
       staffCurrentPageIndex < getTotalStaffPages() - 1;
 
   // Future<void> goToPreviousStaffPage({String? regionId, String? staffRole}) async {
@@ -3305,8 +3613,157 @@ class AdminProvider with ChangeNotifier {
   List<DsrClearanceRequestsModelForAdmin>dsrClearanceRequestsListAdmin = [];
   List<DsrClearanceRequestsModelForAdmin>filterDsrClearanceRequestsListAdmin = [
   ];
+  int selectedStatusIndex = 0;
 
-  fetchDsrClearanceRequestsAdmin(String status) async {
+  void setSelectedIndexs(int index) {
+    selectedStatusIndex = index;
+    notifyListeners();
+  }
+
+  String getSelectedStatus() {
+    return statusItems.isNotEmpty
+        ? statusItems[selectedStatusIndex].name
+        : 'PENDING';
+  }
+  List<FilterItem> statusItems = [];
+  Future<void> onDsrFilterChanged(String status, {String? newRegionId}) async {
+    selectedRegionIds = newRegionId ?? '';
+
+    // Refresh the status counts based on the region
+    await fetchDsrStatusCounts(regionId: selectedRegionIds.isEmpty ? null : selectedRegionIds);
+
+    // Fetch the filtered DSR list
+    await fetchDsrClearanceRequestsAdmin(
+      status,
+
+    );
+  }
+  Future<void> fetchDsrStatusCounts({String? regionId}) async {
+    final List<String> statusList = ['PENDING', 'DSR_CLEARED'];
+    final List<FilterItem> updatedItems = [];
+
+    for (String status in statusList) {
+      Query query = FirebaseFirestore.instance
+          .collection('DSR_CLEARANCE_REQUESTS')
+          .where('STATUS', isEqualTo: status);
+
+      // ✅ Only filter by region if it's not "All"
+      if (regionId != null && regionId.isNotEmpty && regionId != "All") {
+        query = query.where('REGION_ID', isEqualTo: regionId);
+      }
+
+      final querySnapshot = await query.get();
+      updatedItems.add(FilterItem(name: status, count: querySnapshot.size));
+    }
+
+    statusItems = updatedItems;
+    notifyListeners();
+  }
+  String selectedDSRStatus = "PENDING";
+
+  void setSelectedDSRStatus(String status) {
+    selectedDSRStatus = status;
+    notifyListeners();
+  }
+  String selectedRegionForDSR = "All";
+
+  void setSelectedRegionForDSR(String region) {
+    selectedRegionForDSR = region;
+    notifyListeners();
+  }
+
+
+
+
+  Future<void> fetchDsrStatusCountsold() async {
+    final List<String> statusList = ['PENDING', 'DSR_CLEARED'];
+    final List<FilterItem> updatedItems = [];
+
+    for (String status in statusList) {
+      final querySnapshot = await FirebaseFirestore.instance
+          .collection('DSR_CLEARANCE_REQUESTS')
+          .where('STATUS', isEqualTo: status)
+          .get();
+
+      updatedItems.add(FilterItem(name: status, count: querySnapshot.size));
+    }
+
+    statusItems = updatedItems;
+    notifyListeners();
+  }
+  bool isDSRLoading = false;
+
+  Future<void> fetchDsrClearanceRequestsAdmin(String status, {String? selectedRegion}) async {
+    print("Fetching DSRs with status: $status and region: $selectedRegion");
+     isDSRLoading = true;
+
+
+    dsrClearanceRequestsListAdmin.clear();
+    filterDsrClearanceRequestsListAdmin.clear();
+
+    Query query = db
+        .collection("DSR_CLEARANCE_REQUESTS")
+        .where('STATUS', isEqualTo: status);
+
+    if (selectedRegion != null && selectedRegion != 'All') {
+      query = query.where('REGION_ID', isEqualTo: selectedRegion);
+      print(" jygjhjkkj  $selectedRegion");
+    }
+
+    final querySnapshot = await query.get();
+
+    for (var element in querySnapshot.docs) {
+      print(" kjnklmklmlk,  $selectedRegion");
+      Map<String, dynamic> map = element.data() as Map<String, dynamic>;
+      final addedDate = (map['REQUEST_APPROVED_TIME'] as Timestamp?)?.toDate() ?? DateTime.now();
+      dsrClearanceRequestsListAdmin.add(DsrClearanceRequestsModelForAdmin(
+        element.id,
+        map["CUSTOMER_CATEGORY"] ?? "",
+        map["SALES_EXECUTIVE_REMARK"] ?? "",
+        map["MANAGER_REMARK_ADDED_STATUS"] ?? "",
+        map["MANAGER_REMARK"] ?? "",
+        map["BUILDING_NAME"] ?? "",
+        map["BUILDING_ID"] ?? "",
+        map["BUILDING_NUMBER"] ?? "",
+        map["FLOOR"] ?? "",
+        map["ROOM_NUMBER"] ?? "",
+        map["REGION"] ?? "",
+        map["REGION_ID"] ?? "",
+        map["ROUTE_NUMBER"] ?? "",
+        map["DSR_BOTTLES"] ?? 0,
+        map["CUSTOMER_PRICE"] ?? 0,
+        map["CUSTOMER_ID"] ?? '',
+        map["CUSTOMER_NAME"] ?? '',
+        map["CUSTOMER_PHONE"] ?? '',
+        addedDate,
+        map["WHATSAPP_NUMBER"] ?? "",
+        map["DELIVERY_DAY"] ?? "",
+        map["EMAIL_ID"] ?? "",
+        map["LOCATION"] ?? "",
+        map["STREET_NAME"] ?? "",
+        map["MAIN_ROAD"] ?? "",
+        map["STATUS"] ?? "",
+        map['REQUEST_APPROVED_BY_NAME'],
+      ));
+    }
+
+    if (dsrClearanceRequestsListAdmin.isNotEmpty) {
+      print(
+          "Data length changed: ${dsrClearanceRequestsListAdmin
+              .length} length");
+      notifyListeners();
+    }
+   else {
+  print("No data found for status: $status");
+  }
+    isDSRLoading = false;
+
+
+    notifyListeners();
+  }
+
+
+  fetchDsrClearanceRequestsAdminOLd(String status) async {
     print("testtttt");
     print(status + " status");
 
@@ -5530,28 +5987,47 @@ class AdminProvider with ChangeNotifier {
   List<OfferModel> offerModelList = [];
 
   Future<void> getAllOffers() async {
-    db
-        .collection("OFFERS")
-        .orderBy("ADDED_DATE", descending: true)
-        .get()
-        .then((value) {
-      print("Fetched ${value.docs.length} offers from Firestore");
+    print('Fetching offers from Firestore...');
+
+    try {
+      final snapshot = await db
+          .collection("OFFERS")
+          .orderBy("ADDED_DATE", descending: true)
+          .get();
+
+      print("Fetched ${snapshot.docs.length} offers from Firestore");
       offerModelList.clear();
-      if (value.docs.isNotEmpty) {
-        for (var element in value.docs) {
+
+      if (snapshot.docs.isNotEmpty) {
+        for (var element in snapshot.docs) {
           Map<String, dynamic> offer = element.data() as Map<String, dynamic>;
 
-          offerModelList.add(OfferModel(element.id, offer["OFFER_REGION"] ?? "",
-              offer["OFFER_IMAGE"] ?? ""));
+          // Validate image URL
+          String imageUrl = offer["OFFER_IMAGE"] ?? "";
+          if (imageUrl.isNotEmpty && Uri.tryParse(imageUrl) != null) {
+            offerModelList.add(OfferModel(
+                element.id,
+                offer["OFFER_REGION"] ?? "",
+                imageUrl
+            ));
+          } else {
+            print("Invalid or empty image URL for offer: ${element.id}");
+            // Still add the offer but with empty image URL
+            offerModelList.add(OfferModel(
+                element.id,
+                offer["OFFER_REGION"] ?? "",
+                ""
+            ));
+          }
         }
         print("Processed ${offerModelList.length} offers");
       }
       notifyListeners();
-    }).catchError((error) {
+    } catch (error) {
       print("Error fetching offers: $error");
-    });
+      // Handle error appropriately - maybe show a snackbar or error message
+    }
   }
-
   Future<void> deleteOffer(BuildContext context, String offerId) async {
     try {
       DocumentSnapshot value = await db.collection("OFFERS").doc(offerId).get();
@@ -7665,6 +8141,36 @@ class AdminProvider with ChangeNotifier {
 
     notifyListeners();
   }
+  String vacationStatus='';
+  Future<void> fetchStaffVacationDetails(String staffId) async {
+    try {
+      final doc = await db.collection('STAFF_DETAILS').doc(staffId).get();
+      if (doc.exists) {
+        final data = doc.data() as Map<String, dynamic>;
+        vacationStatus=data['VACATION_STATUS'] ?? '';
+        vacationFromDate = (data['VACATION_FROM'] as Timestamp?)?.toDate();
+        vacationToDate = (data['VACATION_TO'] as Timestamp?)?.toDate();
+        notifyListeners();
+      }
+    } catch (e) {
+      debugPrint("Error fetching vacation details: $e");
+    }
+  }
+  Future<bool> removeStaffVacation(String staffId) async {
+    try {
+      await FirebaseFirestore.instance.collection('STAFF_DETAILS').doc(staffId).update({
+        'VACATION_STATUS': 'Available',
+        'VACATION_FROM': FieldValue.delete(),
+        'VACATION_TO': FieldValue.delete(),
+      });
+      clearVacationData(); // Clear locally
+      return true;
+    } catch (e) {
+      debugPrint('Error removing vacation: $e');
+      return false;
+    }
+  }
+
 
   Future<bool> markStaffVacation(String staffId,
       {required BuildContext context}) async {
@@ -7843,7 +8349,143 @@ class AdminProvider with ChangeNotifier {
     print('Refreshing with selectedCityRegion: $selectedCitys');
     notifyListeners();
   }
+  Future<void> fetchAndExportAllFilteredStaff(String selectedRegion, String selectedRole) async {
+    try {
+      Query query = FirebaseFirestore.instance.collection('STAFF_DETAILS');
 
+      if (selectedRegion != 'All') {
+        query = query.where('STAFF_REGION', isEqualTo: selectedRegion);
+      }
+      if (selectedRole != 'All') {
+        query = query.where('STAFF_JOB_ROLE', isEqualTo: selectedRole);
+      }
+
+      QuerySnapshot snapshot = await query.get();
+
+      final List<StaffDetailsClass> allStaff = snapshot.docs
+          .map((doc) => StaffDetailsClass.fromMap(doc.data() as Map<String, dynamic>))
+          .toList();
+
+      exportStaffExcel(allStaff);
+    } catch (e) {
+      print('❌ Error during export: $e');
+    }
+  }
+  void exportStaffExcel(List<StaffDetailsClass> staffList) {
+    final excel = Excel.createExcel();
+    final String sheetName = excel.getDefaultSheet() ?? 'Sheet1';
+    final Sheet sheet = excel[sheetName]!;
+
+    // Header
+    sheet.appendRow(['Name', 'Phone', 'Region', 'Role']);
+
+    // Data Rows
+    for (var staff in staffList) {
+      sheet.appendRow([
+        staff.staffName,
+        staff.staffPhoneNumber,
+        staff.staffRegion,
+        staff.staffJobRole,
+      ]);
+    }
+
+    // Download for Web
+    if (kIsWeb) {
+      final List<int>? fileBytes = excel.save();
+      if (fileBytes != null) {
+        final blob = html.Blob([Uint8List.fromList(fileBytes)]);
+        final url = html.Url.createObjectUrlFromBlob(blob);
+        final anchor = html.AnchorElement(href: url)
+          ..setAttribute("download", "staff_report.xlsx")
+          ..click();
+        html.Url.revokeObjectUrl(url);
+      } else {
+        print('❌ Excel save returned null');
+      }
+    }
+  }
+
+  void exportStaffExcelworking({
+    required List<StaffDetailsClass> filteredList,
+    required bool isFilterApplied,
+  }) async {
+    final excel = Excel.createExcel();
+    final String sheetName = excel.getDefaultSheet() ?? 'Sheet1';
+    final Sheet sheet = excel[sheetName]!;
+
+    // Step 1: Add heading row
+    sheet.appendRow(['Name', 'Phone', 'Region', 'Role']);
+
+    // Step 2: Fetch full data if no filters are applied
+    List<StaffDetailsClass> exportList = [];
+
+    if (!isFilterApplied) {
+      // 🔄 Fetch all data directly from Firestore
+      final snapshot = await FirebaseFirestore.instance
+          .collection('STAFF_DETAILS')
+          .orderBy('ADDED_TIME', descending: true)
+          .get();
+
+      exportList = snapshot.docs.map((doc) {
+        final data = doc.data();
+        return StaffDetailsClass.fromMap(data);
+      }).toList();
+    } else {
+      // ✅ Use filtered list from memory
+      exportList = filteredList;
+    }
+
+    // Step 3: Write rows to sheet
+    for (var staff in exportList) {
+      sheet.appendRow([
+        staff.staffName ?? '',
+        staff.staffPhoneNumber ?? '',
+        staff.staffRegion ?? '',
+        staff.staffJobRole ?? '',
+      ]);
+    }
+
+    // Step 4: Trigger download (for web)
+    if (kIsWeb) {
+      final List<int>? fileBytes = excel.save();
+      if (fileBytes != null) {
+        final blob = html.Blob([Uint8List.fromList(fileBytes)]);
+        final url = html.Url.createObjectUrlFromBlob(blob);
+        final anchor = html.AnchorElement(href: url)
+          ..setAttribute("download", "staff_report.xlsx")
+          ..click();
+        html.Url.revokeObjectUrl(url);
+      } else {
+        print('❌ Excel save returned null');
+      }
+    }
+  }
+
+  void exportTestExcel() {
+    var excel = Excel.createExcel();
+    final String sheetName = excel.getDefaultSheet() ?? 'Sheet1';
+    final Sheet sheet = excel[sheetName]!;
+
+    // Step 1: Add header
+    sheet.appendRow(['Name', 'Phone']);
+
+    // Step 2: Add dummy data
+    sheet.appendRow(['John Doe', '1234567890']);
+    sheet.appendRow(['Alice', '9876543210']);
+
+    // Step 3: Save and download
+    if (kIsWeb) {
+      final List<int>? fileBytes = excel.save();
+      if (fileBytes != null) {
+        final blob = html.Blob([Uint8List.fromList(fileBytes)]);
+        final url = html.Url.createObjectUrlFromBlob(blob);
+        final anchor = html.AnchorElement(href: url)
+          ..setAttribute("download", "test.xlsx")
+          ..click();
+        html.Url.revokeObjectUrl(url);
+      }
+    }
+  }
   Future<void> downloadFilteredPhoneordersAsExcel() async {
     final excel = Excel.createExcel(); // Create without default sheet
     final customSheet = excel['Sheet1'];
@@ -8280,7 +8922,30 @@ class AdminProvider with ChangeNotifier {
   DocumentSnapshot? _lastRouteDoc;
   bool _hasMoreRoutes = true;
   bool isLoadingRoutes = false;
+  TextEditingController searchControllerRoutes = TextEditingController();
+  void searchRoutess(String query) {
+    print('Searching for: $query');
+    if (query.isEmpty) {
+      // If search query is empty, restore the original list
+      filteradminViewRoutesList = List<AdminViewRoutesModel>.from(adminViewRoutesList);
+      print('Restored original list with ${filteradminViewRoutesList.length} items');
+    } else {
+      // Filter the list based on the query
+      filteradminViewRoutesList = adminViewRoutesList.where((route) {
+        final customerName = route.routeName?.toLowerCase() ?? '';
+        // Join customerPhone list into a single string for searching
+        final customerPhone = route.routeNo?.toLowerCase() ?? '';
+        final buildingName = route.routID?.toLowerCase() ?? '';
+        final queryLower = query.toLowerCase();
 
+        return customerName.contains(queryLower) ||
+            customerPhone.contains(queryLower) ||
+            buildingName.contains(queryLower);
+      }).toList();
+      print('Filtered list to ${filteradminViewRoutesList.length} items for query: $query');
+    }
+    notifyListeners(); // Update the UI
+  }
   Future<void> fetchAdminRoutesold({
     bool isInitial = false,
     String? regionId,
@@ -8333,7 +8998,9 @@ class AdminProvider with ChangeNotifier {
             getStaffNamesByRole(regionIdFromDoc, 'Driver',routeno),
             getStaffNamesByRole(regionIdFromDoc, 'Salesman',routeno),
             getStaffNamesByRole(regionIdFromDoc, 'Sales Executive',routeno),
-            getbuildingsnames(routeno,regionIdFromDoc)
+            getbuildingsnames(routeno,regionIdFromDoc),
+            getbuildingList(regionIdFromDoc,routeno),
+            getCustomersList(regionIdFromDoc,routeno),
           ]);
 
           adminViewRoutesList.add(AdminViewRoutesModel(
@@ -8347,7 +9014,9 @@ class AdminProvider with ChangeNotifier {
             results[0],
             results[1],
             results[2],
-            results[3]
+            results[3],
+            results[4],
+            results[5],
           ));
 
           filteradminViewRoutesList = adminViewRoutesList;
@@ -8405,6 +9074,7 @@ class AdminProvider with ChangeNotifier {
   int get totalRouteDocCount => _totalRouteDocCount;
   int routeDocCount = 0;
   final int routePageSize = 5;
+  String _searchQuery = '';
 
   Future<void> fetchAdminRoutes({String? regionId}) async {
     isLoadingRoutes = true;
@@ -8559,7 +9229,9 @@ class AdminProvider with ChangeNotifier {
         getStaffNamesByRole(regionIdFromDoc, 'Driver',routeno),
         getStaffNamesByRole(regionIdFromDoc, 'Salesman',routeno),
         getStaffNamesByRole(regionIdFromDoc, 'Sales Executive',routeno),
-        getbuildingsnames(routeno,regionIdFromDoc)
+        getbuildingsnames(routeno,regionIdFromDoc),
+        getbuildingList(regionIdFromDoc,routeno),
+        getCustomersList(regionIdFromDoc,routeno),
       ]);
 
       adminViewRoutesList.add(AdminViewRoutesModel(
@@ -8573,7 +9245,9 @@ class AdminProvider with ChangeNotifier {
         results[0],
         results[1],
         results[2],
-        results[3]
+        results[3],
+        results[4],
+        results[5],
       ));
     }
 
@@ -8581,6 +9255,22 @@ class AdminProvider with ChangeNotifier {
     print("Final adminViewRoutesList length: ${adminViewRoutesList.length}");
     print("Final filteradminViewRoutesList length: ${filteradminViewRoutesList
         .length}");
+
+    notifyListeners();
+  }
+
+  void searchRouteList(String query) {
+
+    filteradminViewRoutesList = adminViewRoutesList
+          .where((route) =>
+      route.routeName.toLowerCase().contains(query.toLowerCase()) ||
+          route.routeNo.toLowerCase().contains(query.toLowerCase()) ||
+          route.regionName.toLowerCase().contains(query.toLowerCase()))
+          .toList();
+
+      // Reset page for filtered list
+      // currentRoutePage = 1;
+
 
     notifyListeners();
   }
@@ -8709,6 +9399,47 @@ class AdminProvider with ChangeNotifier {
         'imageBytes': base64String != null && base64String.isNotEmpty
             ? base64Decode(base64String)
             : null,
+
+      };
+    }).toList();
+
+
+  }
+
+  Future<List<dynamic>> getbuildingList(String regionId,String routeno) async {
+    final buildingSnapshot = await db
+        .collection('BUILDINGS')
+        .where('REGION_ID', isEqualTo: regionId).where('ROUTE_NUMBER',isEqualTo:  routeno)
+
+        .get();
+    return buildingSnapshot.docs.map((doc) {
+      final data = doc.data() as Map<String, dynamic>;
+      Uint8List? imageBytes;
+
+      return {
+        'id': doc.id,
+        'name': data['BUILDING_NAME'] ?? '',
+
+
+      };
+    }).toList();
+
+
+  }
+  Future<List<dynamic>> getCustomersList(String regionId,String routeno) async {
+    final buildingSnapshot = await db
+        .collection('CUSTOMERS')
+        .where('REGION_ID', isEqualTo: regionId).where('ROUTE_NUMBER',isEqualTo:  routeno)
+
+        .get();
+    return buildingSnapshot.docs.map((doc) {
+      final data = doc.data() as Map<String, dynamic>;
+      Uint8List? imageBytes;
+
+      return {
+        'id': doc.id,
+        'name': data['CUSTOMER_NAME'] ?? '',
+
 
       };
     }).toList();
@@ -9357,7 +10088,7 @@ class AdminProvider with ChangeNotifier {
       QuerySnapshot customerSnapshot = await db.collection("CUSTOMERS").get();
 
       if (customerSnapshot.docs.isNotEmpty) {
-        print("Customer documents found: ${customerSnapshot.docs.length}");
+        print("Customer documents fo3und: ${customerSnapshot.docs.length}");
 
         for (var element in customerSnapshot.docs) {
           try {
@@ -9824,6 +10555,9 @@ class AdminProvider with ChangeNotifier {
 
     }
   }
+
+
+
 
 
 

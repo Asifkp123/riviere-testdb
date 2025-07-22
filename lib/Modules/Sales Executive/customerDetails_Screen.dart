@@ -355,7 +355,7 @@ class CustomerDetailsScreen extends StatelessWidget {
                                     sizedBoxHT5,
                                     Text_Widget(
                                       // text: "12/12/2024",
-                                        text: "12/12/2024",
+                                        text: calculateNextServiceDate(),
                                         fontSize: font14),
                                   ],
                                 ),
@@ -948,7 +948,33 @@ class CustomerDetailsScreen extends StatelessWidget {
       ),
     );
   }
+  String calculateNextServiceDate() {
+    try {
+      DateTime now = DateTime.now();
+      String serviceDayLower = data!.serviceDay.toLowerCase();
+      Map<String, int> dayMap = {
+        'monday': 1,
+        'tuesday': 2,
+        'wednesday': 3,
+        'thursday': 4,
+        'friday': 5,
+        'saturday': 6,
+        'sunday': 7,
+      };
 
+      int? targetWeekday = dayMap[serviceDayLower];
+      if (targetWeekday == null) {
+        return "Invalid service day";
+      }
+      int currentWeekday = now.weekday;
+      int daysUntilTarget = (targetWeekday - currentWeekday) % 7;
+      if (daysUntilTarget == 0) daysUntilTarget = 7;
+      DateTime nextServiceDate = now.add(Duration(days: daysUntilTarget));
+      return "${nextServiceDate.day.toString().padLeft(2, '0')}/${nextServiceDate.month.toString().padLeft(2, '0')}/${nextServiceDate.year}";
+    } catch (e) {
+      return "Date calculation error";
+    }
+  }
 
   void showRegisterComplaintDialog(BuildContext context) {
     var height = MediaQuery.of(context).size.height;

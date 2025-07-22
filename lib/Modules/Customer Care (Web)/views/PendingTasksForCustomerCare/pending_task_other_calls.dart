@@ -463,13 +463,13 @@ class _PendingTaskOtherCallsState extends State<PendingTaskOtherCalls> {
             //     );
             //   },
             // ),
-            sizedBoxHT16,
+            sizedBoxHT8,
             Consumer<PendingTasksProvider>(
                 builder: (context,val,child) {
                   return Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Container(
-                        height: height/12.5,
+                        height: height/16.5,
                         width: width/3.8,
                         decoration: BoxDecoration(
                             color: blueF3FF,
@@ -493,7 +493,7 @@ class _PendingTaskOtherCallsState extends State<PendingTaskOtherCalls> {
                           val.exportActivityReportToExcel("OTHERCALL",);
                         },
                         child: Container(
-                          height: height/12.5,
+                          height: height/16.5,
                           width: width/7.5,
                           decoration: BoxDecoration(
                             color: blue3F9D,
@@ -531,7 +531,7 @@ class _PendingTaskOtherCallsState extends State<PendingTaskOtherCalls> {
                   );
                 }
             ),
-            sizedBoxHT20,
+            sizedBoxHT8,
             Flexible(
               fit: FlexFit.tight,
               child: Container(

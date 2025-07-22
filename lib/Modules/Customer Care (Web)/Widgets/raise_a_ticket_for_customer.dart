@@ -22,311 +22,316 @@ class RaiseATicketForCustomer extends StatelessWidget {
     // Define a consistent width for form elements
     const formElementWidth = 800.0;
 
-    return AlertDialog(
-      backgroundColor: whiteF7F7,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-      ),
-      content: Container(
-        width: width / 2,
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-        child: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Center(
-                child: Text_Widget(
-                  text: "Raise a Ticket",
-                  fontSize: font12,
-                  fontweight: wt600,
-                  color: black1111,
-                ),
-              ),
-              sizedBoxHT10,
-
-
-              Consumer<CustomerCareWebMainProvider>(
-                builder: (context, value14, child) {
-                  return Container(
-                    // height: height / 18.7,
-                    width: width / 1.1,
-                    decoration: BoxDecoration(
-                      border: Border.all(width: 1,color: Colors.black12),
-                      borderRadius: BorderRadius.circular(14),
-                      color: whiteFFFF,
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Padding(
-                          padding: const EdgeInsets.only(left: 15,top: 5,),
-                          child: Text_Widget(
-                            text: "Customer Message",
-                            fontSize: font11,
-                            color: grey5454,
-                            fontweight: wt400,
-                          ),
-                        ),
-                        TextFormField(
-                          controller: value14.messageController,
-                          decoration: InputDecoration(
-                            hintText: "",
-
-                            border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(12),
-                              borderSide: BorderSide.none,
-                            ),
-                            filled: true,
-                            fillColor: whiteFFFF,
-                            contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
-                            hoverColor: Colors.white
-                          ),
-                        ),
-                      ],
-                    ),
-                  );
-                },
-              ),
-              sizedBoxHT10,
-
-              Text_Widget(
-                text: "Complaint",
-                fontSize: font11,
-                color: grey5454,
-                fontweight: wt400,
-              ),
-              sizedBoxHT5,
-              SizedBox(
-                width: formElementWidth,
-                child: ComplaintForm(),
-              ),
-              sizedBoxHT10,
-              Text_Widget(
-                text: "Upload Photo",
-                fontSize: font11,
-                color: grey5454,
-                fontweight: wt400,
-              ),
-              sizedBoxHT5,
-              Consumer<CustomerCareWebMainProvider>(
-                builder: (context, value12, child) {
-                  return value12.selectedTicetImage != null
-                      ? GestureDetector(
-                    onTap: () {
-                      value12.pickTicketImage(context, "ticket","",0);
-                    },
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(vertical: 10),
-                      height: height / 4,
-                      width: formElementWidth,
-                      decoration: BoxDecoration(
-                        color: whiteF4F4,
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Image.memory(
-                        value12.selectedTicetImage!,
-                        fit: BoxFit.contain,
-                      ),
-                    ),
-                  )
-                      : InkWell(
-                    onTap: () {
-                      value12.pickTicketImage(context, "ticket","",0);
-                    },
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
-                      height: height / 23,
-                      width: formElementWidth,
-                      decoration: BoxDecoration(
-                        color: whiteFFFF,
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Align(
-                        alignment: Alignment.centerLeft,
-                        child: Text_Widget(
-                          text: "Upload Photo",
-                          fontSize: font11,
-                          fontweight: wt400,
-                          color: black1111,
-                        ),
-                      ),
-                    ),
-                  );
-                },
-              ),
-              sizedBoxHT10,
-
-
-              Consumer<CustomerCareWebMainProvider>(
-                builder: (context, value10, child) {
-                  return Container(
-                    // height: height / 14,
-                    width: formElementWidth,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(14),
-                      color: whiteFFFF,
-                    ),
-
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Padding(
-                          padding: const EdgeInsets.only(left: 15,top: 5,),
-                          child: Text_Widget(
-                            text: "Brief the Complaint",
-                            fontSize: font11,
-                            color: grey5454,
-                            fontweight: wt400,
-                          ),
-                        ),
-                        TextFormField(
-                          controller: value10.briefForTicketsController,
-                          decoration: InputDecoration(
-
-                            border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(12),
-                              borderSide: BorderSide.none,
-                            ),
-                            filled: true,
-                            fillColor: whiteFFFF,
-                            contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
-                            hoverColor: Colors.white
-                          ),
-                        ),
-                      ],
-                    ),
-                  );
-                },
-              ),
-              sizedBoxHT10,
-
-
-              Text_Widget(
-                text: "Assign to",
-                fontSize: font11,
-                color: grey5454,
-                fontweight: wt400,
-              ),
-              sizedBoxHT5,
-              const Assigncheckboxforcustomer(),
-              Consumer<CustomerCareWebMainProvider>(
-                  builder: (context1, provider, child) {
-                    return Align(
-                        alignment: Alignment.bottomLeft,
-                        child: Text( provider.selectedAgents.map((a) => a.agentName).join(', ')));
-                  }
-              ),
-              sizedBoxHT5,
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  GestureDetector(
-                    onTap: () {
-                      Navigator.pop(context);
-                    },
-                    child: Container(
-                      height: 48,
-                      width: formElementWidth / 3,
-                      decoration: BoxDecoration(
-                        boxShadow: [
-                          BoxShadow(
-                              color: Colors.black12,
-                              blurStyle: BlurStyle.outer,
-                              blurRadius: 5
-
-                          )
-                        ],
-                        color: whiteFFFF,
-                        borderRadius: BorderRadius.circular(25),
-                        border: Border.all(
-                          color: black0000.withAlpha(20),
-                        ),
-                      ),
-                      child: Center(
-                        child: Text_Widget(
-                          text: "Cancel",
-                          fontSize: font11,
-                          fontweight: wt600,
-                          color: blue3F9D,
-                        ),
-                      ),
-                    ),
+    return  WillPopScope(
+      onWillPop: () async{
+        return false;
+      },
+      child: AlertDialog(
+        backgroundColor: whiteF7F7,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+        ),
+        content: Container(
+          width: width / 2,
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Center(
+                  child: Text_Widget(
+                    text: "Raise a Ticket",
+                    fontSize: font12,
+                    fontweight: wt600,
+                    color: black1111,
                   ),
-                  sizedBoxWT15,
-                  Consumer<CustomerCareWebMainProvider>(
-                    builder: (context1, value10, child) {
-                      return  value10.addTicketToloader?CircularProgressIndicator(color: Colors.blue,):GestureDetector(
-                        onTap: () async {
-                          final jobRoleError = value10.jobRollValidation(selectedAgents: value10.selectedAgents);
+                ),
+                sizedBoxHT10,
 
-                          if (jobRoleError == null) {
-                            if (value10.validateForm()) {
-                              final result = await value10.addTicketToFirestore(
-                                customerId: cusId,
-                                complaintBrief: value10.briefForTicketsController.text,
-                                customerMessage: value10.messageController.text,
-                                context: context,
-                              );
 
-                              Navigator.pop(context);
+                Consumer<CustomerCareWebMainProvider>(
+                  builder: (context, value14, child) {
+                    return Container(
+                      // height: height / 18.7,
+                      width: width / 1.1,
+                      decoration: BoxDecoration(
+                        border: Border.all(width: 1,color: Colors.black12),
+                        borderRadius: BorderRadius.circular(14),
+                        color: whiteFFFF,
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.only(left: 15,top: 5,),
+                            child: Text_Widget(
+                              text: "Customer Message",
+                              fontSize: font11,
+                              color: grey5454,
+                              fontweight: wt400,
+                            ),
+                          ),
+                          TextFormField(
+                            controller: value14.messageController,
+                            decoration: InputDecoration(
+                              hintText: "",
+
+                              border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(12),
+                                borderSide: BorderSide.none,
+                              ),
+                              filled: true,
+                              fillColor: whiteFFFF,
+                              contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+                              hoverColor: Colors.white
+                            ),
+                          ),
+                        ],
+                      ),
+                    );
+                  },
+                ),
+                sizedBoxHT10,
+
+                Text_Widget(
+                  text: "Complaint",
+                  fontSize: font11,
+                  color: grey5454,
+                  fontweight: wt400,
+                ),
+                sizedBoxHT5,
+                SizedBox(
+                  width: formElementWidth,
+                  child: ComplaintForm(),
+                ),
+                sizedBoxHT10,
+                Text_Widget(
+                  text: "Upload Photo",
+                  fontSize: font11,
+                  color: grey5454,
+                  fontweight: wt400,
+                ),
+                sizedBoxHT5,
+                Consumer<CustomerCareWebMainProvider>(
+                  builder: (context, value12, child) {
+                    return value12.selectedTicetImage != null
+                        ? GestureDetector(
+                      onTap: () {
+                        value12.pickTicketImage(context, "ticket","",0);
+                      },
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(vertical: 10),
+                        height: height / 4,
+                        width: formElementWidth,
+                        decoration: BoxDecoration(
+                          color: whiteF4F4,
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Image.memory(
+                          value12.selectedTicetImage!,
+                          fit: BoxFit.contain,
+                        ),
+                      ),
+                    )
+                        : InkWell(
+                      onTap: () {
+                        value12.pickTicketImage(context, "ticket","",0);
+                      },
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+                        height: height / 23,
+                        width: formElementWidth,
+                        decoration: BoxDecoration(
+                          color: whiteFFFF,
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Align(
+                          alignment: Alignment.centerLeft,
+                          child: Text_Widget(
+                            text: "Upload Photo",
+                            fontSize: font11,
+                            fontweight: wt400,
+                            color: black1111,
+                          ),
+                        ),
+                      ),
+                    );
+                  },
+                ),
+                sizedBoxHT10,
+
+
+                Consumer<CustomerCareWebMainProvider>(
+                  builder: (context, value10, child) {
+                    return Container(
+                      // height: height / 14,
+                      width: formElementWidth,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(14),
+                        color: whiteFFFF,
+                      ),
+
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.only(left: 15,top: 5,),
+                            child: Text_Widget(
+                              text: "Brief the Complaint",
+                              fontSize: font11,
+                              color: grey5454,
+                              fontweight: wt400,
+                            ),
+                          ),
+                          TextFormField(
+                            controller: value10.briefForTicketsController,
+                            decoration: InputDecoration(
+
+                              border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(12),
+                                borderSide: BorderSide.none,
+                              ),
+                              filled: true,
+                              fillColor: whiteFFFF,
+                              contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+                              hoverColor: Colors.white
+                            ),
+                          ),
+                        ],
+                      ),
+                    );
+                  },
+                ),
+                sizedBoxHT10,
+
+
+                Text_Widget(
+                  text: "Assign to",
+                  fontSize: font11,
+                  color: grey5454,
+                  fontweight: wt400,
+                ),
+                sizedBoxHT5,
+                const Assigncheckboxforcustomer(),
+                Consumer<CustomerCareWebMainProvider>(
+                    builder: (context1, provider, child) {
+                      return Align(
+                          alignment: Alignment.bottomLeft,
+                          child: Text( provider.selectedAgents.map((a) => a.agentName).join(', ')));
+                    }
+                ),
+                sizedBoxHT5,
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    GestureDetector(
+                      onTap: () {
+                        Navigator.pop(context);
+                      },
+                      child: Container(
+                        height: 48,
+                        width: formElementWidth / 3,
+                        decoration: BoxDecoration(
+                          boxShadow: [
+                            BoxShadow(
+                                color: Colors.black12,
+                                blurStyle: BlurStyle.outer,
+                                blurRadius: 5
+
+                            )
+                          ],
+                          color: whiteFFFF,
+                          borderRadius: BorderRadius.circular(25),
+                          border: Border.all(
+                            color: black0000.withAlpha(20),
+                          ),
+                        ),
+                        child: Center(
+                          child: Text_Widget(
+                            text: "Cancel",
+                            fontSize: font11,
+                            fontweight: wt600,
+                            color: blue3F9D,
+                          ),
+                        ),
+                      ),
+                    ),
+                    sizedBoxWT15,
+                    Consumer<CustomerCareWebMainProvider>(
+                      builder: (context1, value10, child) {
+                        return  value10.addTicketToloader?CircularProgressIndicator(color: Colors.blue,):GestureDetector(
+                          onTap: () async {
+                            final jobRoleError = value10.jobRollValidation(selectedAgents: value10.selectedAgents);
+
+                            if (jobRoleError == null) {
+                              if (value10.validateForm()) {
+                                final result = await value10.addTicketToFirestore(
+                                  customerId: cusId,
+                                  complaintBrief: value10.briefForTicketsController.text,
+                                  customerMessage: value10.messageController.text,
+                                  context: context,
+                                );
+
+                                Navigator.pop(context);
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    content: Text(result.message),
+                                    backgroundColor: result.success ? Colors.green : Colors.red,
+                                    duration: const Duration(seconds: 2),
+                                  ),
+                                );
+                              } else {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  const SnackBar(
+                                    content: Text("Please select a complaint."),
+                                    backgroundColor: Colors.red,
+                                    duration: Duration(seconds: 2),
+                                  ),
+                                );
+                              }
+                            } else {
                               ScaffoldMessenger.of(context).showSnackBar(
                                 SnackBar(
-                                  content: Text(result.message),
-                                  backgroundColor: result.success ? Colors.green : Colors.red,
+                                  content: Text(jobRoleError),
+                                  backgroundColor: Colors.red,
                                   duration: const Duration(seconds: 2),
                                 ),
                               );
-                            } else {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(
-                                  content: Text("Please select a complaint."),
-                                  backgroundColor: Colors.red,
-                                  duration: Duration(seconds: 2),
-                                ),
-                              );
                             }
-                          } else {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                content: Text(jobRoleError),
-                                backgroundColor: Colors.red,
-                                duration: const Duration(seconds: 2),
+
+                          },
+                          child: Container(
+                            height:48,
+                            width: formElementWidth / 3,
+                            decoration: BoxDecoration(
+                              boxShadow: [
+                                BoxShadow(
+                                    color: Colors.black12,
+                                    blurStyle: BlurStyle.outer,
+                                    blurRadius: 5
+
+                                )
+                              ],
+                              color: blue3F9D,
+                              borderRadius: BorderRadius.circular(25),
+                            ),
+                            child: Center(
+                              child: Text_Widget(
+                                text: "Submit",
+                                fontSize: font11,
+                                fontweight: wt600,
+                                color: whiteFFFF,
                               ),
-                            );
-                          }
-
-                        },
-                        child: Container(
-                          height:48,
-                          width: formElementWidth / 3,
-                          decoration: BoxDecoration(
-                            boxShadow: [
-                              BoxShadow(
-                                  color: Colors.black12,
-                                  blurStyle: BlurStyle.outer,
-                                  blurRadius: 5
-
-                              )
-                            ],
-                            color: blue3F9D,
-                            borderRadius: BorderRadius.circular(25),
-                          ),
-                          child: Center(
-                            child: Text_Widget(
-                              text: "Submit",
-                              fontSize: font11,
-                              fontweight: wt600,
-                              color: whiteFFFF,
                             ),
                           ),
-                        ),
-                      );
-                    },
-                  ),
-                ],
-              ),
-            ],
+                        );
+                      },
+                    ),
+                  ],
+                ),
+              ],
+            ),
           ),
         ),
       ),

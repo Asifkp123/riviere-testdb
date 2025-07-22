@@ -32,7 +32,7 @@ class ContainerWithBackButton extends StatelessWidget {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.start,
           children: [
-            InkWell(onTap:(){Navigator.pop(context, false);},child: Icon(Icons.arrow_back_ios,size: 12,)),
+            InkWell(onTap:(){Navigator.pop(context, false);},child: Icon(Icons.arrow_back_ios,size: 20,)),
             sizedBoxWT15,
             Text_Widget(text: " Advanced Search ", fontSize: font16,fontweight: wt600,color: black1111,)
           ],

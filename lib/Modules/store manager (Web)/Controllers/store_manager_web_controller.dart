@@ -8126,9 +8126,9 @@ class StoreManagerWebProvider with ChangeNotifier {
   Future<void> updateDriverStock(Map<String, dynamic> transferData, {required bool isDecrement}) async {
     try {
       String regionId = transferData["REGION_ID"];
-      String routeNumber = transferData['ROUTE_NUMBER'] is List
-          ? (transferData['ROUTE_NUMBER'] as List).first.toString()
-          : transferData['ROUTE_NUMBER'].toString();
+      String routeNumber = transferData['TRANSFER_TO_ROUTE_NUMBER'] is List
+          ? (transferData['TRANSFER_TO_ROUTE_NUMBER'] as List).first.toString()
+          : transferData['TRANSFER_TO_ROUTE_NUMBER'].toString();
       String transferType = transferData["TRANSFER_TYPE"] ?? "";
       QuerySnapshot routeStock = await db
           .collection("STOCKS")
@@ -8284,9 +8284,9 @@ class StoreManagerWebProvider with ChangeNotifier {
     try {
       List<dynamic> otherProducts = transferData["OTHER_PRODUCTS"] ?? [];
       String regionId = transferData["REGION_ID"];
-      String routeNumber = transferData['ROUTE_NUMBER'] is List
-          ? (transferData['ROUTE_NUMBER'] as List).first.toString()
-          : transferData['ROUTE_NUMBER'].toString();
+      String routeNumber = transferData['TRANSFER_TO_ROUTE_NUMBER'] is List
+          ? (transferData['TRANSFER_TO_ROUTE_NUMBER'] as List).first.toString()
+          : transferData['TRANSFER_TO_ROUTE_NUMBER'].toString();
 
       List<Map<String, dynamic>> damageProducts = [];
 
@@ -9432,7 +9432,7 @@ class StoreManagerWebProvider with ChangeNotifier {
     } else if (fromDate == null) {
       queryToDate = DateTime(day.year, day.month, day.day, 23, 59, 59);
     } else {
-      return;
+      queryToDate = DateTime(fromDate.year, fromDate.month, fromDate.day, 23, 59, 59);
     }
 
     if (productId != null && !isNextPage && !isJump) {
@@ -9800,6 +9800,428 @@ class StoreManagerWebProvider with ChangeNotifier {
       loaderBool = false;
     }
   }
+
+
+
+  // Future<void> fetchAllStoreTransferReport({bool isNextPage = false, bool isJump = false, DateTime? fromDate, DateTime? toDate, String? productId,}) async {
+  //   if (loaderBool || !hasMore) return;
+  //
+  //   loaderBool = true;
+  //   int serialNumber = 1;
+  //
+  //   SharedPreferences prefs = await SharedPreferences.getInstance();
+  //   String? staffRegionId = prefs.getString('staffRegionId');
+  //   DateTime day = DateTime.now();
+  //   DateTime queryFromDate;
+  //   DateTime queryToDate;
+  //
+  //   if (fromDate != null) {
+  //     queryFromDate = DateTime(fromDate.year, fromDate.month, fromDate.day);
+  //   } else {
+  //     queryFromDate = DateTime(day.year, day.month, day.day);
+  //   }
+  //
+  //   if (toDate != null) {
+  //     queryToDate = DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59);
+  //   } else if (fromDate == null) {
+  //     queryToDate = DateTime(day.year, day.month, day.day, 23, 59, 59);
+  //   } else {
+  //     queryToDate = DateTime(fromDate.year, fromDate.month, fromDate.day, 23, 59, 59);
+  //   }
+  //
+  //   if (!isNextPage && !isJump) {
+  //     allStoreTransferList.clear();
+  //     allRows.clear();
+  //   }
+  //
+  //   Query query = db
+  //       .collection('STOCK_TRANSFER')
+  //       .where('REGION_ID', isEqualTo: staffRegionId)
+  //       .where('TRANSFER_STATUS', isEqualTo: "Approved")
+  //       .where('ADDED_DATE', isGreaterThanOrEqualTo: queryFromDate)
+  //       .where('ADDED_DATE', isLessThanOrEqualTo: queryToDate)
+  //       .orderBy('ADDED_DATE', descending: true)
+  //       .limit(5);
+  //
+  //   if ((isNextPage || isJump) && lastDocument != null) {
+  //     query = query.startAfterDocument(lastDocument!);
+  //   }
+  //
+  //   Query inventoryQuery = db
+  //       .collection('STOCK_TRANSFER')
+  //       .where('REGION_ID', isEqualTo: staffRegionId)
+  //       .where('ADDED_DATE', isGreaterThanOrEqualTo: queryFromDate)
+  //       .where('ADDED_DATE', isLessThanOrEqualTo: queryToDate)
+  //       .where('INVENTORY_STATUS', whereIn: ["Inventory In", 'Inventory Out', "OUT"])
+  //       .orderBy('ADDED_DATE', descending: true)
+  //       .limit(5);
+  //
+  //   if ((isNextPage || isJump) && lastDocument != null) {
+  //     inventoryQuery = inventoryQuery.startAfterDocument(lastDocument!);
+  //   }
+  //
+  //   try {
+  //     final snapshot = await query.get();
+  //     final docs = snapshot.docs;
+  //
+  //     final inventorySnapshot = await inventoryQuery.get();
+  //     final inventoryDocs = inventorySnapshot.docs;
+  //
+  //     // print('${docs.length} documents fetched for product filter');
+  //     // print('${inventoryDocs.length} inventory documents fetched');
+  //
+  //     if (docs.isNotEmpty || inventoryDocs.isNotEmpty) {
+  //
+  //       if (docs.isNotEmpty) {
+  //         lastDocument = docs.last;
+  //       } else if (inventoryDocs.isNotEmpty) {
+  //         lastDocument = inventoryDocs.last;
+  //       }
+  //
+  //       if (isNextPage) {
+  //         pageSnapshots.add(lastDocument!);
+  //       }
+  //     } else {
+  //       hasMore = false;
+  //     }
+  //
+  //     String? selectedProductName;
+  //     bool isFiveGallonBottleProduct = false;
+  //     bool isFilledBottle = false;
+  //     bool isEmptyBottle = false;
+  //
+  //     if (productId != null) {
+  //       try {
+  //         final product = allProducts.firstWhere(
+  //               (product) => product.productId == productId,
+  //         );
+  //         selectedProductName = product.productName;
+  //         // print('Selected product name: $selectedProductName');
+  //
+  //         isFiveGallonBottleProduct = selectedProductName.toLowerCase().contains("five gallon") ||
+  //             selectedProductName.toLowerCase().contains("5 gallon");
+  //         isFilledBottle = selectedProductName.toLowerCase().contains("filled");
+  //         isEmptyBottle = selectedProductName.toLowerCase().contains("empty");
+  //         //
+  //         // print('Is five gallon product: $isFiveGallonBottleProduct');
+  //         // print('Is filled bottle: $isFilledBottle');
+  //         // print('Is empty bottle: $isEmptyBottle');
+  //       } catch (e) {
+  //         print('Error finding product: $e');
+  //         selectedProductName = null;
+  //       }
+  //     }
+  //
+  //     List<AllStoreDetailModel> tempTransferList = [];
+  //     List<List<String>> tempRows = [];
+  //     for (var element in docs) {
+  //       Map<String, dynamic> dataMap = element.data() as Map<String, dynamic>;
+  //
+  //       DateTime date = dataMap['ADDED_DATE'] != null
+  //           ? (dataMap['ADDED_DATE'] as Timestamp).toDate()
+  //           : DateTime.now();
+  //
+  //       String addedByType = dataMap['ADDED_BY_TYPE'] ?? '';
+  //       String transferType = dataMap['TRANSFER_TYPE'] ?? '';
+  //
+  //       int emptyBottles = dataMap['EMPTY_FIVE_GALLON_BOTTLE'] ?? 0;
+  //       int filledBottles = dataMap['FILLED_FIVE_GALLON_BOTTLE'] ?? 0;
+  //
+  //       // print('Processing doc: ${element.id}, Empty: $emptyBottles, Filled: $filledBottles');
+  //
+  //       if (emptyBottles > 0) {
+  //         bool shouldAddEmpty = false;
+  //
+  //         if (productId == null) {
+  //           shouldAddEmpty = true;
+  //         } else if (isFiveGallonBottleProduct && isEmptyBottle) {
+  //           shouldAddEmpty = true;
+  //           print('Adding empty bottles for selected product');
+  //         }
+  //
+  //         if (shouldAddEmpty) {
+  //           final modelEmpty = AllStoreDetailModel(
+  //             element.id,
+  //             date,
+  //             addedByType,
+  //             transferType,
+  //             emptyBottles.toString(),
+  //             '0',
+  //             emptyBottles.toString(),
+  //           );
+  //           tempTransferList.add(modelEmpty);
+  //           tempRows.add([
+  //             '${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}/${date.year}',
+  //             outputTimeFormate.format(date),
+  //             '${addedByType} - EMPTY BOTTLES',
+  //             modelEmpty.inventryIn,
+  //             modelEmpty.inventryOut,
+  //             "0"
+  //           ]);
+  //         }
+  //       }
+  //
+  //       if (filledBottles > 0) {
+  //         bool shouldAddFilled = false;
+  //
+  //         if (productId == null) {
+  //           shouldAddFilled = true;
+  //         } else if (isFiveGallonBottleProduct && isFilledBottle) {
+  //           shouldAddFilled = true;
+  //           // print('Adding filled bottles for selected product');
+  //         }
+  //
+  //         if (shouldAddFilled) {
+  //           String inventryIn = '0';
+  //           String inventryOut = '0';
+  //
+  //           if (transferType == 'LOADED') {
+  //             inventryIn = filledBottles.toString();
+  //           } else if (transferType == 'UNLOADED') {
+  //             inventryOut = filledBottles.toString();
+  //           }
+  //
+  //           final modelFilled = AllStoreDetailModel(
+  //             element.id,
+  //             date,
+  //             addedByType,
+  //             transferType,
+  //             inventryIn,
+  //             inventryOut,
+  //             transferType == 'UNLOADED' ? filledBottles.toString() : (-filledBottles).toString(),
+  //           );
+  //           tempTransferList.add(modelFilled);
+  //           tempRows.add([
+  //             '${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}/${date.year}',
+  //             outputTimeFormate.format(date),
+  //             '${addedByType} - FILLED BOTTLES',
+  //             modelFilled.inventryIn,
+  //             modelFilled.inventryOut,
+  //             "0"
+  //           ]);
+  //         }
+  //       }
+  //
+  //       // Handle other products
+  //       if (dataMap.containsKey('OTHER_PRODUCTS') && dataMap['OTHER_PRODUCTS'] is List) {
+  //         List<dynamic> otherProducts = dataMap['OTHER_PRODUCTS'];
+  //         print('Processing ${otherProducts.length} other products');
+  //
+  //         for (var product in otherProducts) {
+  //           if (product is Map<String, dynamic>) {
+  //             String productName = product['productName'] ?? 'Unknown';
+  //             String quantity = product['quantity']?.toString() ?? '0';
+  //             String productIdFromData = product['productId'] ?? '';
+  //
+  //             // print('Checking product: $productName (ID: $productIdFromData) vs selected: $productId');
+  //
+  //             bool shouldAddOtherProduct = false;
+  //
+  //             if (productId == null) {
+  //               shouldAddOtherProduct = true;
+  //             } else if (!isFiveGallonBottleProduct && productIdFromData == productId) {
+  //               shouldAddOtherProduct = true;
+  //               print('Match found for other product: $productName');
+  //             }
+  //
+  //             if (shouldAddOtherProduct) {
+  //               final modelOther = AllStoreDetailModel(
+  //                 element.id,
+  //                 date,
+  //                 addedByType,
+  //                 transferType,
+  //                 quantity,
+  //                 '0',
+  //                 quantity,
+  //               );
+  //
+  //               tempTransferList.add(modelOther);
+  //               tempRows.add([
+  //                 '${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}/${date.year}',
+  //                 outputTimeFormate.format(date),
+  //                 '${addedByType} - $productName',
+  //                 modelOther.inventryIn,
+  //                 modelOther.inventryOut,
+  //                 "0"
+  //               ]);
+  //             }
+  //           }
+  //         }
+  //       }
+  //     }
+  //
+  //     for (var element in inventoryDocs) {
+  //       Map<String, dynamic> dataMap = element.data() as Map<String, dynamic>;
+  //
+  //       DateTime date = dataMap['ADDED_DATE'] != null
+  //           ? (dataMap['ADDED_DATE'] as Timestamp).toDate()
+  //           : DateTime.now();
+  //
+  //       String addedByType = dataMap['ADDED_BY_TYPE'] ?? '';
+  //       String inventoryStatus = dataMap['INVENTORY_STATUS'] ?? '';
+  //
+  //       int emptyBottles = dataMap['EMPTY_FIVE_GALLON_BOTTLE'] ?? 0;
+  //       int filledBottles = dataMap['FILLED_FIVE_GALLON_BOTTLE'] ?? 0;
+  //
+  //       // print('Processing inventory doc: ${element.id}, Empty: $emptyBottles, Filled: $filledBottles, Status: $inventoryStatus');
+  //
+  //       if (emptyBottles > 0) {
+  //         bool shouldAddEmpty = false;
+  //
+  //         if (productId == null) {
+  //           shouldAddEmpty = true;
+  //         } else if (isFiveGallonBottleProduct && isEmptyBottle) {
+  //           shouldAddEmpty = true;
+  //           print('Adding empty bottles from inventory for selected product');
+  //         }
+  //
+  //         if (shouldAddEmpty) {
+  //           String inventryIn = '0';
+  //           String inventryOut = '0';
+  //           if (inventoryStatus == 'Inventory In') {
+  //             inventryIn = emptyBottles.toString();
+  //           } else if (inventoryStatus == 'Inventory Out' || inventoryStatus == 'OUT') {
+  //             inventryOut = emptyBottles.toString();
+  //           }
+  //
+  //           final modelEmpty = AllStoreDetailModel(
+  //             element.id,
+  //             date,
+  //             addedByType,
+  //             inventoryStatus,
+  //             inventryIn,
+  //             inventryOut,
+  //             inventoryStatus == 'Inventory In' ? emptyBottles.toString() : (-emptyBottles).toString(),
+  //           );
+  //
+  //           tempTransferList.add(modelEmpty);
+  //           tempRows.add([
+  //             '${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}/${date.year}',
+  //             outputTimeFormate.format(date),
+  //             '${addedByType} - EMPTY BOTTLES (${inventoryStatus})',
+  //             modelEmpty.inventryIn,
+  //             modelEmpty.inventryOut,
+  //             "0"
+  //           ]);
+  //         }
+  //       }
+  //
+  //       if (filledBottles > 0) {
+  //         bool shouldAddFilled = false;
+  //
+  //         if (productId == null) {
+  //           shouldAddFilled = true;
+  //         } else if (isFiveGallonBottleProduct && isFilledBottle) {
+  //           shouldAddFilled = true;
+  //           // print('Adding filled bottles from inventory for selected product');
+  //         }
+  //
+  //         if (shouldAddFilled) {
+  //           String inventryIn = '0';
+  //           String inventryOut = '0';
+  //           if (inventoryStatus == 'Inventory In') {
+  //             inventryIn = filledBottles.toString();
+  //           } else if (inventoryStatus == 'Inventory Out' || inventoryStatus == 'OUT') {
+  //             inventryOut = filledBottles.toString();
+  //           }
+  //
+  //           final modelFilled = AllStoreDetailModel(
+  //             element.id,
+  //             date,
+  //             addedByType,
+  //             inventoryStatus,
+  //             inventryIn,
+  //             inventryOut,
+  //             inventoryStatus == 'Inventory In' ? filledBottles.toString() : (-filledBottles).toString(),
+  //           );
+  //
+  //           tempTransferList.add(modelFilled);
+  //           tempRows.add([
+  //             '${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}/${date.year}',
+  //             outputTimeFormate.format(date),
+  //             '${addedByType} - FILLED BOTTLES (${inventoryStatus})',
+  //             modelFilled.inventryIn,
+  //             modelFilled.inventryOut,
+  //             "0"
+  //           ]);
+  //         }
+  //       }
+  //
+  //       if (dataMap.containsKey('OTHER_PRODUCTS') && dataMap['OTHER_PRODUCTS'] is List) {
+  //         List<dynamic> otherProducts = dataMap['OTHER_PRODUCTS'];
+  //         print('Processing ${otherProducts.length} other products from inventory');
+  //
+  //         for (var product in otherProducts) {
+  //           if (product is Map<String, dynamic>) {
+  //             String productName = product['productName'] ?? 'Unknown';
+  //             String quantity = product['quantity']?.toString() ?? '0';
+  //             String productIdFromData = product['productId'] ?? '';
+  //
+  //             // print('Checking inventory product: $productName (ID: $productIdFromData) vs selected: $productId');
+  //
+  //             bool shouldAddOtherProduct = false;
+  //
+  //             if (productId == null) {
+  //               shouldAddOtherProduct = true;
+  //             } else if (!isFiveGallonBottleProduct && productIdFromData == productId) {
+  //               shouldAddOtherProduct = true;
+  //               // print('Match found for inventory other product: $productName');
+  //             }
+  //
+  //             if (shouldAddOtherProduct) {
+  //               String inventryIn = '0';
+  //               String inventryOut = '0';
+  //
+  //               if (inventoryStatus == 'Inventory In') {
+  //                 inventryIn = quantity;
+  //               } else if (inventoryStatus == 'Inventory Out' || inventoryStatus == 'OUT') {
+  //                 inventryOut = quantity;
+  //               }
+  //
+  //               final modelOther = AllStoreDetailModel(
+  //                 element.id,
+  //                 date,
+  //                 addedByType,
+  //                 inventoryStatus,
+  //                 inventryIn,
+  //                 inventryOut,
+  //                 inventoryStatus == 'Inventory In' ? quantity : (-int.parse(quantity)).toString(),
+  //               );
+  //
+  //               tempTransferList.add(modelOther);
+  //               tempRows.add([
+  //                 '${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}/${date.year}',
+  //                 outputTimeFormate.format(date),
+  //                 '${addedByType} - $productName (${inventoryStatus})',
+  //                 modelOther.inventryIn,
+  //                 modelOther.inventryOut,
+  //                 "0"
+  //               ]);
+  //             }
+  //           }
+  //         }
+  //       }
+  //     }
+  //
+  //
+  //     if (!isNextPage && !isJump) {
+  //       allStoreTransferList = tempTransferList;
+  //       allRows = tempRows;
+  //     } else {
+  //       allStoreTransferList.addAll(tempTransferList);
+  //       allRows.addAll(tempRows);
+  //     }
+  //
+  //     // print('Final results: ${tempTransferList.length} transfer entries, ${tempRows.length} rows');
+  //     // print('Selected product: $selectedProductName');
+  //
+  //     notifyListeners();
+  //   } catch (e) {
+  //     print('Error fetching store transfers: $e');
+  //   } finally {
+  //     loaderBool = false;
+  //   }
+  // }
 
   Future<void> fetchAllStoreTransferReportByProduct(String productId, String productName) async {
     print('Fetching All Store Transfer Report for product: $productName (ID: $productId)');

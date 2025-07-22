@@ -313,26 +313,50 @@ class VehicleStatus extends StatelessWidget {
                     height: 10,
                   ),
                   Container(
-                    height: 41,
+                    padding: EdgeInsets.symmetric(vertical: 15),
                     decoration: BoxDecoration(
                         color: whiteFFFF,
                         borderRadius: BorderRadius.circular(8)),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
+                    child: Column(
                       children: [
-                        const Text_Widget(
-                          text: " Daily Closing Status: ",
-                          fontSize: 15,
-                          color: grey5454,
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            const Text_Widget(
+                              text: " Daily Closing Status: ",
+                              fontSize: 15,
+                              color: grey5454,
+                            ),
+                            Text_Widget(
+                              text: value.dailyClosingStatus,
+                              // text: "Pending",
+                              fontSize: 14,
+                              color: value.dailyClosingStatus == "CLOSED"
+                                  ? red30000
+                                  : orange9500,
+                            )
+                          ],
                         ),
-                        Text_Widget(
-                          text: value.dailyClosingStatus,
-                          // text: "Pending",
-                          fontSize: 14,
-                          color: value.dailyClosingStatus == "CLOSED"
-                              ? red30000
-                              : orange9500,
-                        )
+                        sizedBoxHT5,
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            const Text_Widget(
+                              text: "Accounts Status: ",
+                              fontSize: 15,
+                              color: grey5454,
+                            ),
+                            Text_Widget(
+                              text: value.accountClosingStatus,
+                              // text: "Pending",
+                              fontSize: 14,
+                              color: value.accountClosingStatus == "CLOSED"
+                                  ? red30000
+                                  : orange9500,
+                            )
+                          ],
+                        ),
+
                       ],
                     ),
                   ),
@@ -341,15 +365,14 @@ class VehicleStatus extends StatelessWidget {
                   ),
                   Consumer<SalesManagerMainProvider>(
                       builder: (context12, driverPro, child) {
-                    final status = driverPro.driverCurrentStatus;
-                    if (status == null) {
-                      return const SizedBox(
-                          width: 30,
-                          height: 30,
-                          child: CircularProgressIndicator(
-                            color: blue2C3F,
-                          )); // or a placeholder widget
-                    }
+                        if (driverPro.istockLoading) {
+                          return const CircularProgressIndicator();
+                        }
+
+                        if (driverPro.driverCurrentStatus == "NO_DATA" ||
+                            driverPro.driverCurrentStatus == null) {
+                          return const Text("No Stock available");
+                        }
                     return Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -830,27 +853,75 @@ class VehicleStatusForSalesMen extends StatelessWidget {
                     const SizedBox(
                       height: 10,
                     ),
+                    // Container(
+                    //   height: 41,
+                    //   decoration: BoxDecoration(
+                    //       color: whiteFFFF,
+                    //       borderRadius: BorderRadius.circular(8)),
+                    //   child: Row(
+                    //     mainAxisAlignment: MainAxisAlignment.center,
+                    //     children: [
+                    //       const Text_Widget(
+                    //         text: " Daily Closing Status: ",
+                    //         fontSize: 15,
+                    //         color: grey5454,
+                    //       ),
+                    //       Text_Widget(
+                    //         text: value.dailyClosingStatus,
+                    //         // text: "Pending",
+                    //         fontSize: 14,
+                    //         color: value.dailyClosingStatus == "CLOSED"
+                    //             ? red30000
+                    //             : orange9500,
+                    //       )
+                    //     ],
+                    //   ),
+                    // ),
                     Container(
-                      height: 41,
+                      padding: EdgeInsets.symmetric(vertical: 15),
                       decoration: BoxDecoration(
                           color: whiteFFFF,
                           borderRadius: BorderRadius.circular(8)),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
+                      child: Column(
                         children: [
-                          const Text_Widget(
-                            text: " Daily Closing Status: ",
-                            fontSize: 15,
-                            color: grey5454,
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              const Text_Widget(
+                                text: " Daily Closing Status: ",
+                                fontSize: 15,
+                                color: grey5454,
+                              ),
+                              Text_Widget(
+                                text: value.dailyClosingStatus,
+                                // text: "Pending",
+                                fontSize: 14,
+                                color: value.dailyClosingStatus == "CLOSED"
+                                    ? red30000
+                                    : orange9500,
+                              )
+                            ],
                           ),
-                          Text_Widget(
-                            text: value.dailyClosingStatus,
-                            // text: "Pending",
-                            fontSize: 14,
-                            color: value.dailyClosingStatus == "CLOSED"
-                                ? red30000
-                                : orange9500,
-                          )
+                          sizedBoxHT5,
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              const Text_Widget(
+                                text: "Accounts Status: ",
+                                fontSize: 15,
+                                color: grey5454,
+                              ),
+                              Text_Widget(
+                                text: value.accountClosingStatus,//ss
+                                // text: "Pending",
+                                fontSize: 14,
+                                color: value.accountClosingStatus == "CLOSED"
+                                    ? red30000
+                                    : orange9500,
+                              )
+                            ],
+                          ),
+
                         ],
                       ),
                     ),

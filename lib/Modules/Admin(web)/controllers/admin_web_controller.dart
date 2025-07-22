@@ -4,7 +4,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:excel/excel.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:universal_html/html.dart' as html;
+// import 'package:universal_html/html.dart' as html;
 
 import 'package:intl/intl.dart';
 import 'package:month_picker_dialog/month_picker_dialog.dart';
@@ -14,8 +14,10 @@ import 'package:riviere/Modules/Admin(web)/controllers/pagination_provider.dart'
 import 'package:universal_html/html.dart';
 
 import '../../../Constants/myColors.dart';
+import '../../../Constants/my_functions.dart';
 import '../../Sales Executive/models/EnquiryModel.dart';
 import '../widgets/filter_buttons_for_admin.dart';
+import 'admin_controllers.dart';
 
 class AdminWebProvider with ChangeNotifier {
 
@@ -245,12 +247,12 @@ class AdminWebProvider with ChangeNotifier {
     try {
       final bytes = excel.save();
       if (kIsWeb && bytes != null) {
-        final blob = html.Blob([bytes], 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-        final url = html.Url.createObjectUrlFromBlob(blob);
-        final anchor = html.AnchorElement(href: url)
-          ..setAttribute("download", "enquiry_report.xlsx")
-          ..click();
-        html.Url.revokeObjectUrl(url);
+        // final blob = html.Blob([bytes], 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+        // final url = html.Url.createObjectUrlFromBlob(blob);
+        // final anchor = html.AnchorElement(href: url)
+        //   ..setAttribute("download", "enquiry_report.xlsx")
+        //   ..click();
+        // html.Url.revokeObjectUrl(url);
       } else if (bytes != null) {
         // Handle non-web platforms (e.g., save to local storage or share)
         // Example: await File('enquiry_report.xlsx').writeAsBytes(bytes);
@@ -1029,6 +1031,59 @@ class AdminProviderTwo with ChangeNotifier {
     _selectedCallLoggTabCategory = category;
     notifyListeners();
   }
+  bool isSaving = false;
+
+  void setSaving(bool value) {
+    isSaving = value;
+    notifyListeners();
+  }
+
+  Future<void> saveEditedEnquiry(BuildContext context, AdminEnquiryModel enquiry) async {
+    final provider = Provider.of<AdminProvider>(context, listen: false);
+    // final providerweb = Provider.of<AdminWebProvider>(context, listen: false);
+    final docID = enquiry.enquiryId;
+
+    final List<String> customerPhones = [];
+    if (provider.phoneNumber1Controller.text.trim().isNotEmpty) customerPhones.add(provider.phoneNumber1Controller.text.trim());
+    if (provider.phoneNumber2Controller.text.trim().isNotEmpty) customerPhones.add(provider.phoneNumber2Controller.text.trim());
+    if (provider.phoneNumber3Controller.text.trim().isNotEmpty) customerPhones.add(provider.phoneNumber3Controller.text.trim());
+    if (provider.phoneNumber4Controller.text.trim().isNotEmpty) customerPhones.add(provider.phoneNumber4Controller.text.trim());
+
+    final dataToUpdate = {
+      'CUSTOMER_NAME': provider.enqcustomerNameController.text.trim(),
+      'CUSTOMER_PHONE': customerPhones,
+      'WHATSAPP_NUMBER': provider.whatsappNumberController.text.trim(),
+      'EMAIL_ID': provider.emailController.text.trim(),
+      'STREET_NAME': provider.streetNameController.text.trim(),
+      'BUILDING_NUMBER': provider.buildingNumbersController.text.trim(),
+      'FLOOR': provider.floorController.text.trim(),
+      'ROOM_NUMBER': provider.roomNumberController.text.trim(),
+      'REQUIRED_BOTTLES': int.tryParse(provider.requiredBottlesController.text.trim()) ?? 0,
+      'CUSTOMER_PRICE': double.tryParse(provider.customerPriceController.text.trim()) ?? 0.0,
+      'CUSTOMER_CATEGORY': provider.customerTypeController.text.trim(),
+      'REGION': provider.regionController.text.trim(),
+      'LOCATION': provider.locationController.text.trim(),
+      'BUILDING_NAME': provider.buildingNamesController.text.trim(),
+      'LAND_MARK': provider.landmarkController.text.trim(),
+      'MAIN_ROAD': provider.mainRoadController.text.trim(),
+      'DELIVERY_DAY': provider.serviceDayController.text.trim(),
+      'REMARKS': provider.remarkController.text.trim(),
+      'LAST_EDITED_AT': FieldValue.serverTimestamp(),
+    };
+
+    try {
+      await FirebaseFirestore.instance.collection('ENQUIRIES').doc(docID).update(dataToUpdate);
+      print('Enquiry $docID updated successfully.');
+      // ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("Enquiry updated successfully")));
+
+      finish(context);
+
+    } catch (e) {
+      print('Error updating enquiry: $e');
+      // ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("Failed to update enquiry")));
+    }
+  }
+
 
 
 }

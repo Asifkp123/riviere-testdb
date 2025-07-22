@@ -528,9 +528,9 @@ class _TicketsraisedForAssignedtabsState extends State<TicketsraisedForAssignedt
                   //       );
                   //     }
                   // ),
-                  const SizedBox(height: 20,),
-                  sizedBoxHT16,
-                  sizedBoxHT16,
+                  const SizedBox(height: 8,),
+                  // sizedBoxHT16,
+                  // sizedBoxHT16,
                   Consumer<PendingTasksProvider>(
                       builder: (context1,val,child) {
                         int verifiedCustomerCount = val.pendingTaskList.where((activity) => activity.customerStatus.trim().toLowerCase() == "resolved").length;
@@ -538,7 +538,7 @@ class _TicketsraisedForAssignedtabsState extends State<TicketsraisedForAssignedt
                         return Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             Container(
-                              height: height/12.5,
+                              height: height/16.5,
                               width: width/3.8,
                               decoration: BoxDecoration(
                                   color: blueF3FF,
@@ -559,7 +559,7 @@ class _TicketsraisedForAssignedtabsState extends State<TicketsraisedForAssignedt
                             ),
                             sizedBoxWT5,
                             Container(
-                              height: height/12.5,
+                              height: height/16.5,
                               width: width/3.8,
                               decoration: BoxDecoration(
                                   color: blueF3FF,
@@ -580,7 +580,7 @@ class _TicketsraisedForAssignedtabsState extends State<TicketsraisedForAssignedt
                             ),
                             sizedBoxWT5,
                             Container(
-                              height: height/12.5,
+                              height: height/16.5,
                               width: width/3.8,
                               decoration: BoxDecoration(
                                   color: blueF3FF,
@@ -606,7 +606,7 @@ class _TicketsraisedForAssignedtabsState extends State<TicketsraisedForAssignedt
                                 val.exportActivityReportToExcel("TICKET",);
                               },
                               child: Container(
-                                height: height/12.5,
+                                height: height/16.5,
                                 width: width/7.5,
                                 decoration: BoxDecoration(
                                   color: blue3F9D,
@@ -644,7 +644,7 @@ class _TicketsraisedForAssignedtabsState extends State<TicketsraisedForAssignedt
                         );
                       }
                   ),
-                  sizedBoxHT20,
+                  sizedBoxHT8,
                   Flexible(
                   fit: FlexFit.tight,
                     child: Container(
@@ -1054,37 +1054,94 @@ Widget _buildStatusCell(dynamic activity, double width, double height, BuildCont
                         showDialog(
                           context: context,
                           builder: (context) => AlertDialog(
-                            title: const Text("Confirm Status Change"),
-                            content: Text("Change status to \"$newValue\"?"),
-                            actions: [
-                              TextButton(
-                                onPressed: () => Navigator.pop(context),
-                                child: const Text("Cancel"),
-                              ),
-                              TextButton(
-                                onPressed: () {
-                                  setState(() {
-                                    selectedStatus = newValue;
-                                    activity.customerStatus = newValue;
-                                    value.updateCustomerCareTicketStatus(
-                                      activity.id,
-                                      newValue,
-                                    );
-                                    Provider.of<PendingTasksProvider>(context, listen: false).changeTicketRaisedStatusCount(newValue);
-                                  });
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    const SnackBar(
-                                      content: Text('Status changed successfully'),
-                                      duration: Duration(seconds: 2),
-                                      backgroundColor: Colors.green,
-                                      behavior: SnackBarBehavior.floating,
+                            backgroundColor: whiteF4F4,
+                            content: Container(
+                              height: height/6,
+                              width: width/5,
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.center,
+                                children: [
+                                  Text("Confirm Status Change",
+                                    style: GoogleFonts.poppins(
+                                      color: black1111,
+                                      fontWeight: FontWeight.w600,
+                                      fontSize: 17,
+                                    ),),
+                                  sizedBoxHT15,
+                                  Text("Change status to \"$newValue\"?",
+                                    style: GoogleFonts.poppins(
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w400,
+                                      color: black1111,
                                     ),
-                                  );
-                                  Navigator.pop(context);
-                                },
-                                child: const Text("Confirm"),
+                                    textAlign: TextAlign.center,
+                                  ),
+                                  sizedBoxHT20,
+                                  Row(
+                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      InkWell(
+                                        onTap: () => Navigator.pop(context),
+                                        child: Container(
+                                            padding:const EdgeInsets.symmetric(
+                                              horizontal: 25,
+                                              vertical: 8,
+                                            ),
+                                            decoration:BoxDecoration(
+                                                borderRadius: BorderRadius.circular(63),
+                                                color: clFFFFFF
+                                            ),
+                                            child: Center(child: Text(
+                                              "Cancel",
+                                              style: GoogleFonts.poppins(
+                                                  fontWeight: FontWeight.w500,
+                                                  fontSize: 16,
+                                                  color: blue2C3F),
+                                            ))),
+                                      ),
+                                      sizedBoxWT10,
+                                      InkWell(
+                                        onTap: () {
+                                          setState(() {
+                                            selectedStatus = newValue;
+                                            activity.customerStatus = newValue;
+                                            value.updateCustomerCareTicketStatus(
+                                              activity.id,
+                                              newValue,
+                                            );
+                                            Provider.of<PendingTasksProvider>(context, listen: false).changeTicketRaisedStatusCount(newValue);
+                                          });
+                                          ScaffoldMessenger.of(context).showSnackBar(
+                                            const SnackBar(
+                                              content: Text('Status changed successfully'),
+                                              duration: Duration(seconds: 2),
+                                              backgroundColor: Colors.green,
+                                              behavior: SnackBarBehavior.floating,
+                                            ),
+                                          );
+                                          Navigator.pop(context);
+                                        },
+                                        child: Container(
+                                            padding:const EdgeInsets.symmetric(
+                                              horizontal: 25,
+                                              vertical: 8,
+                                            ),
+                                            decoration:BoxDecoration(
+                                                borderRadius: BorderRadius.circular(63),
+                                                color: blue2C3F
+                                            ),
+                                            child: Text("Confirm",
+                                              style: GoogleFonts.poppins(
+                                                  fontWeight: FontWeight.w500,
+                                                  fontSize: 16,
+                                                  color: clFFFFFF),)),
+                                      ),
+
+                                    ],
+                                  ),
+                                ],
                               ),
-                            ],
+                            ),
                           ),
                         );
                       }

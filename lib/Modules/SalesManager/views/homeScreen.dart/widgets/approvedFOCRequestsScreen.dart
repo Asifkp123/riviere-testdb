@@ -100,8 +100,10 @@ class _ApprovedFocRequestsScreenState extends State<ApprovedFocRequestsScreen> {
                         onTap: () {
                           // Clear the selection and fetch "All"
                           salesManagerPro.selectRouteNumber('All');
-                          DateTime startDate = salesManagerPro.salesReportFromDateTime ?? DateTime.utc(2025, 1, 1);
-                          DateTime endDate = salesManagerPro.salesReportToDateTime ?? DateTime.utc(2025, 12, 31, 23, 59, 59, 999);
+                          DateTime startDate, endDate;
+                          DateTime now = DateTime.now();
+                          startDate = DateTime(now.year, now.month, now.day, 0, 0, 0);
+                          endDate = DateTime(now.year, now.month, now.day, 23, 59, 59);
                           salesManagerPro.fetchFOCStatusWiseData(widget.addedRegion, 'APPROVED', startDate, endDate);
                         },
                         child: Container(
@@ -119,8 +121,10 @@ class _ApprovedFocRequestsScreenState extends State<ApprovedFocRequestsScreen> {
                 ),
                 onSelected: (RoutesForSalesManagerModel newValue) {
                   salesManagerPro.selectRouteNumber(newValue.routeName);
-                  DateTime startDate = salesManagerPro.salesReportFromDateTime ?? DateTime.utc(2025, 1, 1);
-                  DateTime endDate = salesManagerPro.salesReportToDateTime ?? DateTime.utc(2025, 12, 31, 23, 59, 59, 999);
+                  DateTime startDate, endDate;
+                  DateTime now = DateTime.now();
+                  startDate = DateTime(now.year, now.month, now.day, 0, 0, 0);
+                  endDate = DateTime(now.year, now.month, now.day, 23, 59, 59);
                   if (newValue.routeName == "All") {
                     salesManagerPro.fetchFOCStatusWiseData(widget.addedRegion, 'APPROVED', startDate, endDate);
                   } else {
@@ -146,9 +150,9 @@ class _ApprovedFocRequestsScreenState extends State<ApprovedFocRequestsScreen> {
             },
           ),
 
-          const SizedBox(height: 5),
+          const SizedBox(height: 10),
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 15),
+            padding: const EdgeInsets.symmetric(horizontal: 5),
             child: Row(
               children: [
                 Consumer2<SalesManagerMainProvider, SalesManagerHomeScreenProvider>(
@@ -277,7 +281,7 @@ class _ApprovedFocRequestsScreenState extends State<ApprovedFocRequestsScreen> {
               ],
             ),
           ),
-          const SizedBox(height: 5),
+          const SizedBox(height: 10),
           Consumer<SalesManagerMainProvider>(
             builder: (context, val, child) {
               if (val.isLoading) {
@@ -524,7 +528,7 @@ class _DatePickerButtonsState extends State<DatePickerButtons> {
             child: GestureDetector(
               onTap: () => selectDate(context, true),
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
                 decoration: BoxDecoration(
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(13),
