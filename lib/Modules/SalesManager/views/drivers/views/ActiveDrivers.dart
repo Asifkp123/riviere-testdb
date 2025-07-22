@@ -34,6 +34,8 @@ Widget activeDrivers(BuildContext context) {
                     padding: const EdgeInsets.only(bottom: 12),
                     child: InkWell(
                       onTap: () {
+                        print("ssssssssss : ${item.staffRoute.first}, ${item.staffRegionId} ,${item.staffId} ");
+                        sales.listenToUnseenNotificationCount(item.staffRoute.first,item.staffRegionId,item.staffId);
                         callNext(Driverview(
                           staffName: item.staffName??"",
                           staffImage: item.staffImage??"",

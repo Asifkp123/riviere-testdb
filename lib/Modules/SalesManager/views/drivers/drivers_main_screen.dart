@@ -54,6 +54,7 @@ class DriversMainScreen extends StatelessWidget {
                       textColor: grey9B9B,
                       onCustomerSelected: (driver) {
                         // Navigate to customer details page when selected
+                        sale.listenToUnseenNotificationCount(driver.staffRoute.first,driver.staffRegionId,driver.staffId);
                         Navigator.push(
                           context,
                           MaterialPageRoute(

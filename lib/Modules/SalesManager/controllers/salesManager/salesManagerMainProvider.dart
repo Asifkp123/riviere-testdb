@@ -2575,7 +2575,10 @@ print("dfbuybrgrebyue : $filterDate");
     await batch.commit();
   }
 
-
+clearPhoneOrderCount(){
+  unseenNotificationsCount=0;
+  notifyListeners();
+}
 
   fetchPhoneOrdersForSalesManagerByRoute(String routeNumber, String orderStatus, String id) async {
     print("Fetching phone orders for route: $routeNumber, status: $orderStatus, id: $id");
