@@ -1309,6 +1309,7 @@ class SalesManagerMainProvider with ChangeNotifier {
         bool filterByDate = false,
         DateTime? filterDate,
       }) async {
+    try {
     isExecutiveLoading = true;
     notifyListeners();
 print("dfbuybrgrebyue : $filterDate");
@@ -1372,44 +1373,93 @@ print("dfbuybrgrebyue : $filterDate");
         salesExecutiveEnquiryList.add(
           EnquiryModel(
             element.id,
-            map["CUSTOMER_CATEGORY"] ?? "",
-            map["BUILDING_NAME"] ?? "",
-            map["BUILDING_ID"] ?? "",
+            (map["CUSTOMER_CATEGORY"] ?? "").toString(),
+            (map["BUILDING_NAME"] ?? "").toString(),
+            (map["BUILDING_ID"] ?? "").toString(),
             map["SORT_NUMBER"] ?? 0,
-            map["CUSTOMER_NAME"]?.toString() ?? "",
-            map["CUSTOMER_PHONE"] ?? "",
-            map["CUSTOMER_ID"] ?? "",
-            map["ROUTE_NUMBER"] ?? "",
-            map["BUILDING_NUMBER"] ?? "",
-            map["BUILDING_LOCATION"] ?? "",
-            map["DND_STATUS"] ?? "",
-            map["RECENTLY_ADDED"] ?? "",
-            map["VACATION_STATUS"] ?? "",
-            map["ENQUIRY_STATUS"] ?? '',
-            map["FOLLOWUP_STATUS"] ?? '',
-            map["ROOM_NUMBER"] ?? '',
-            map["FLOOR"] ?? '',
+            (map["CUSTOMER_NAME"] ?? "").toString(),
+            (map["CUSTOMER_PHONE"] ?? "").toString(),
+            (map["CUSTOMER_ID"] ?? "").toString(),
+            (map["ROUTE_NUMBER"] ?? "").toString(),
+            (map["BUILDING_NUMBER"] ?? "").toString(),
+            (map["BUILDING_LOCATION"] ?? "").toString(),
+            (map["DND_STATUS"] ?? "").toString(),
+            (map["RECENTLY_ADDED"] ?? "").toString(),
+            (map["VACATION_STATUS"] ?? "").toString(),
+            (map["ENQUIRY_STATUS"] ?? '').toString(),
+            (map["FOLLOWUP_STATUS"] ?? '').toString(),
+            (map["ROOM_NUMBER"] ?? '').toString(),
+            (map["FLOOR"] ?? '').toString(),
             map["REQUIRED_BOTTLES"] ?? 0,
             map["DSR_BOTTLES"] ?? 0,
             (map["CUSTOMER_PRICE"] ?? 0).toDouble(),
             enquiryDate,
             followUpDate,
-            map["WHATSAPP_NUMBER"] ?? "",
-            map["DELIVERY_DAY"] ?? "",
-            map["EMAIL_ID"] ?? "",
-            map["LOCATION"] ?? "",
-            map["STREET_NAME"] ?? "",
-            map["MAIN_ROAD"] ?? "",
-            map["ADDED_BY_NAME"] ?? "",
+            (map["WHATSAPP_NUMBER"] ?? "").toString(),
+            (map["DELIVERY_DAY"] ?? "").toString(),
+            (map["EMAIL_ID"] ?? "").toString(),
+            (map["LOCATION"] ?? "").toString(),
+            (map["STREET_NAME"] ?? "").toString(),
+            (map["MAIN_ROAD"] ?? "").toString(),
+            (map["ADDED_BY_NAME"] ?? "").toString(),
             "",
             map["LATITUDE"] ?? 0,
-            map["LONGITUDE"] ?? 0, map["ADDED_ADMIN_TYPE"] ??"",map["REGION"]??"",
-            map["LAND_MARK"]??"", map["ADDED_BY_NAME"]??"",map["REMARKS"]??"",map["SECTION"]??"",
-            map["CREDIT_LIMIT"]??"",
-            map["PAYMENT_MODE"]??"",
-            map["PAYMENT_TERM"]??"",
+            map["LONGITUDE"] ?? 0,
+            (map["ADDED_ADMIN_TYPE"] ??"").toString(),
+            (map["REGION"]??"").toString(),
+            (map["LAND_MARK"]??"").toString(),
+            (map["ADDED_BY_NAME"]??"").toString(),
+            (map["REMARKS"]??"").toString(),
+            (map["SECTION"]??"").toString(),
+            (map["CREDIT_LIMIT"]??"").toString(),
+            (map["PAYMENT_MODE"]??"").toString(),
+            (map["PAYMENT_TERM"]??"").toString(),
           ),
         );
+        // salesExecutiveEnquiryList.add(
+        //   EnquiryModel(
+        //     element.id,
+        //     map["CUSTOMER_CATEGORY"] ?? "",
+        //     map["BUILDING_NAME"] ?? "",
+        //     map["BUILDING_ID"] ?? "",
+        //     map["SORT_NUMBER"] ?? 0,
+        //     map["CUSTOMER_NAME"]?.toString() ?? "",
+        //     map["CUSTOMER_PHONE"] ?? "",
+        //     map["CUSTOMER_ID"] ?? "",
+        //     map["ROUTE_NUMBER"] ?? "",
+        //     map["BUILDING_NUMBER"] ?? "",
+        //     map["DND_STATUS"] ?? "",
+        //     map["RECENTLY_ADDED"] ?? "",
+        //     map["VACATION_STATUS"] ?? "",
+        //     map["ENQUIRY_STATUS"] ?? '',
+        //     map["FOLLOWUP_STATUS"] ?? '',
+        //     map["ROOM_NUMBER"] ?? '',
+        //     map["FLOOR"] ?? '',
+        //     map["REQUIRED_BOTTLES"] ?? 0,
+        //     map["DSR_BOTTLES"] ?? 0,
+        //     (map["CUSTOMER_PRICE"] ?? 0).toDouble(),
+        //     enquiryDate,
+        //     followUpDate,
+        //     map["WHATSAPP_NUMBER"] ?? "",
+        //     map["DELIVERY_DAY"] ?? "",
+        //     map["EMAIL_ID"] ?? "",
+        //     map["LOCATION"] ?? "",
+        //     map["STREET_NAME"] ?? "",
+        //     map["MAIN_ROAD"] ?? "",
+        //     map["ADDED_BY_NAME"] ?? "",
+        //     "",
+        //     map["LATITUDE"] ?? 0,
+        //     map["LONGITUDE"] ?? 0,
+        //     map["ADDED_ADMIN_TYPE"] ??"",
+        //     map["REGION"]??"",
+        //     map["LAND_MARK"]??"",
+        //     map["ADDED_BY_NAME"]??"",
+        //     map["REMARKS"]??"",map["SECTION"]??"",
+        //     map["CREDIT_LIMIT"]??"",
+        //     map["PAYMENT_MODE"]??"",
+        //     map["PAYMENT_TERM"]??"",
+        //   ),
+        // );
 
       }
 
@@ -1423,7 +1473,11 @@ print("dfbuybrgrebyue : $filterDate");
       isExecutiveLoading = false;
       notifyListeners();
     }
-
+  } catch (e) {
+      print("Error fetching sales executive enquiries: $e");
+      isExecutiveLoading = false;
+      notifyListeners();
+    }
 
   }
 
@@ -8039,7 +8093,7 @@ List<StaffDetailsClass> filteredExecutivesForRoute = [];
     }
   }
 
-  String accountClosingStatus = "No Status";
+  String accountClosingStatus = "No Account Status";
   fetchAccountClosingStatusExecutive(String executiveId) async {
     dailyClosingStatus = "No Status";
     DateTime now = DateTime.now();
@@ -8068,8 +8122,8 @@ List<StaffDetailsClass> filteredExecutivesForRoute = [];
       notifyListeners();
     }
   }
-  fetchAccountClosingStatusSalesMen(String executiveId) async {
-    print("Fetching account closing status for Sales men: $executiveId");
+  fetchAccountClosingStatusSalesMen(String staffId) async {
+    print("Fetching account closing status for Sales men: $staffId");
     dailyClosingStatus = "No Status";
     DateTime now = DateTime.now();
     DateTime firstDate = DateTime(now.year, now.month, now.day);
@@ -8077,7 +8131,7 @@ List<StaffDetailsClass> filteredExecutivesForRoute = [];
 
     try {
       final query = await db.collection("CASHIER_SETTLEMENT")
-          .where("STAFF_ID", isEqualTo: executiveId)
+          .where("STAFF_ID", isEqualTo: staffId)
           .where("ADDED_DATE", isGreaterThanOrEqualTo: firstDate)
           .where("ADDED_DATE", isLessThanOrEqualTo: endDate)
           .get();
@@ -8088,7 +8142,7 @@ List<StaffDetailsClass> filteredExecutivesForRoute = [];
         print("account closing status found: $accountClosingStatus");
       } else {
         accountClosingStatus ="No Status";
-        print("account closing data found for executiveId: $executiveId");
+        print("account closing data found for executiveId: $staffId");
       }
       notifyListeners();
     } catch (e) {
@@ -9047,6 +9101,43 @@ List<StaffDetailsClass> filteredExecutivesForRoute = [];
     }
 
     notifyListeners();
+  }
+
+  /// fetch notifications for salesmen
+
+  List<NotificationModel> salesNotifications = [];
+  Future<void> fetchNotificationsForSalesManager() async {
+    try {
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      String regionId = prefs.getString('regionId') ?? '';
+
+      QuerySnapshot querySnapshot = await FirebaseFirestore.instance
+          .collection('NOTIFICATIONS')
+          .where('NOTIFICATION_JOB_ROLE', isEqualTo: "Sales Manager")
+          .get();
+      salesNotifications.clear();
+      for (var doc in querySnapshot.docs) {
+        Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+        List<String> regionIds = List<String>.from(data['NOTIFICATION_REGION_ID'] ?? []);
+
+        if (regionIds.contains(regionId)) {
+          NotificationModel notification = NotificationModel(
+            data['NOTIFICATION_ID'] ?? '',
+            data['NOTIFICATION_TITLE'] ?? '',
+            data['NOTIFICATION_DESCRIPTION'] ?? '',
+            (data['NOTIFICATION_ADDED_TIME'] as Timestamp?)?.toDate() ?? DateTime.now(),
+            List<String>.from(data['NOTIFICATION_ROUTES'] ?? []),
+          );
+          salesNotifications.add(notification); // Add to salesNotifications
+        }
+      }
+
+      // Notify listeners to update the UI
+      notifyListeners();
+
+    } catch (e) {
+      print('Error fetching notifications: $e');
+    }
   }
 
 }

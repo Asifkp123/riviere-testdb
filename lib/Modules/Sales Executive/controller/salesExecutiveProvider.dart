@@ -3149,7 +3149,9 @@ homeListLoaderOn(){
           map["BUILDING_ID"] ?? "",
           map["SORT_NUMBER"] ?? 0,
           map["CUSTOMER_NAME"] ?? "",
-          map["CUSTOMER_PHONE"] ?? "",
+          (map["CUSTOMER_PHONE_NUMBERS"] as List?)?.isNotEmpty == true
+              ? (map["CUSTOMER_PHONE_NUMBERS"] as List)[0].toString()
+              : (map["CUSTOMER_PHONE"] ?? "").toString(),
           map["CUSTOMER_ID"] ?? "",
           map["ROUTE_NUMBER"] ?? "",
           map["BUILDING_NUMBER"] ?? "",
