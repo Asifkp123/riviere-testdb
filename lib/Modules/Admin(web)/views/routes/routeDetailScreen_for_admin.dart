@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/dashboardScreenControllerForAdmin.dart';
 import 'package:riviere/Modules/Admin(web)/views/routes/showDialogs/AddSalesExicutiveDialog.dart';
 
+
 import '../../../../Constants/SizedBox.dart';
 import '../../../../Constants/fontWeights.dart';
 import '../../../../Constants/myColors.dart';
@@ -21,6 +22,9 @@ import '../../../SalesManager/views/SalesManScreen/Widgets/pendingdetailsCard_wi
 import '../../../SalesManager/views/homeScreen.dart/route_Screen.dart';
 import '../../controllers/admin_controllers.dart';
 import '../../models/RoutesModel.dart';
+import 'addDriverForRoute.dart';
+import 'addSEforRoute.dart';
+import 'addSalesmanForRoute.dart';
 
 class RouteDetailScreenForAdmin extends StatefulWidget {
   String addedById;
@@ -1461,28 +1465,36 @@ class _RouteDetailScreenForAdminState extends State<RouteDetailScreenForAdmin> {
                         children: [
                           Text_Widget(
                               text: 'Sales Executive', fontSize: width / 120),
-                          Container(
-                            padding: EdgeInsets.symmetric(
-                                horizontal: width / 106, vertical: height / 400),
-                            decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(width / 64),
-                                border: Border.all(color: blue3F9D)),
-                            child: Row(
-                              children: [
-                                Icon(
-                                  CupertinoIcons.add_circled,
-                                  color: blue3F9D,
-                                  size: width / 128,
-                                ),
-                                SizedBox(
-                                  width: width / 384,
-                                ),
-                                Text_Widget(
-                                  text: 'Add',
-                                  fontSize: width / 137,
-                                  color: blue3F9D,
-                                )
-                              ],
+                          InkWell(
+
+                              onTap: () {
+                                callNext(AddSalesExecutiveForRoutePage(jobRole:'Sales Executive',addedByPhone: widget.addedByPhone,
+                                  addedByName: widget.addedByName,addedByID: widget.addedRegion,route: widget.route,), context);
+                              },
+
+                            child: Container(
+                              padding: EdgeInsets.symmetric(
+                                  horizontal: width / 106, vertical: height / 400),
+                              decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(width / 64),
+                                  border: Border.all(color: blue3F9D)),
+                              child: Row(
+                                children: [
+                                  Icon(
+                                    CupertinoIcons.add_circled,
+                                    color: blue3F9D,
+                                    size: width / 128,
+                                  ),
+                                  SizedBox(
+                                    width: width / 384,
+                                  ),
+                                  Text_Widget(
+                                    text: 'Add',
+                                    fontSize: width / 137,
+                                    color: blue3F9D,
+                                  )
+                                ],
+                              ),
                             ),
                           )
                         ],
@@ -1748,7 +1760,8 @@ class _RouteDetailScreenForAdminState extends State<RouteDetailScreenForAdmin> {
                         Text_Widget(text: 'Salesmen', fontSize: width / 120),
                         InkWell(
                           onTap: () {
-                            showAddSalesExicutiveDialog(context);
+                            callNext(AddSalesManForRoutePage(jobRole:'Salesman',addedByPhone: widget.addedByPhone,
+                                addedByName: widget.addedByName,addedByID: widget.addedRegion,route: widget.route,), context);
                           },
                           child: Container(
                             padding: EdgeInsets.symmetric(
@@ -2095,7 +2108,11 @@ class _RouteDetailScreenForAdminState extends State<RouteDetailScreenForAdmin> {
                       children: [
                         Text_Widget(text: 'Driver', fontSize: width / 120),
                         InkWell(
-                          onTap: () => showAddSalesExicutiveDialog,
+                          onTap: () {
+                            callNext(AddDriverForRoutePage(jobRole:'Driver',
+                              addedByPhone: widget.addedByPhone,
+                              addedByName: widget.addedByName,addedByID: widget.addedRegion,route: widget.route,), context);
+                          },
                           child: Container(
                             padding: EdgeInsets.symmetric(
                                 horizontal: width / 106, vertical: height / 400),
@@ -2529,32 +2546,34 @@ class _RouteDetailScreenForAdminState extends State<RouteDetailScreenForAdmin> {
   Widget _buildBuildingContainers(BuildContext context) {
     return Consumer<AdminProvider>(
       builder: (context, provider, child) {
+        if (provider.buildingNames.isEmpty) {
+          return const Center(child: Text("No buildings found"));
+        }
 
-        print(provider.buildingNames.length.toString()+"buildingss count");
-
-        return
-          provider.buildingNames.isNotEmpty
-            ? Row(
-          children: [
-            for (int i = 0; i < provider.buildingNames.length && i < 2; i++) // Limit to 2 for now
-              Expanded(
-                child: Padding(
-                  padding: EdgeInsets.only(right: i == 0 ? 20.0 : 0.0),
-                  child: PendingDetailsCardWidget(
-                    showFloorToggleButton: true,
-                    showDeliveryButton: true,
-                    bottleCount: provider.getTotalDSRBottlesForBuilding(provider.buildingNames[i].buildingId ?? '').toString(),
-                    locationName: provider.buildingNames[i].buildingName ?? 'Unknown Building',
-                    shareToDriveButtonName: 'Change Day or Route',
-                    addedByPhone: widget.addedByPhone,
-                    addedById: widget.addedById,
-                    addedByName: widget.addedByName,
-                  ),
-                ),
+        return ListView.builder(
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          itemCount: provider.buildingNames.length,
+          itemBuilder: (context, i) {
+            final building = provider.buildingNames[i];
+            return Padding(
+              padding: const EdgeInsets.only(bottom: 20.0),
+              child: PendingDetailsCardWidget(
+                showFloorToggleButton: true,
+                showDeliveryButton: true,
+                bottleCount: provider
+                    .getTotalDSRBottlesForBuilding(building.buildingId ?? '')
+                    .toString(),
+                locationName: building.buildingName ?? 'Unknown Building',
+                shareToDriveButtonName: 'Change Day or Route',
+                addedByPhone: widget.addedByPhone,
+                addedById: widget.addedById,
+                addedByName: widget.addedByName,
+                building: building, // Fixed: Pass the actual building object
               ),
-          ],
-        )
-            : Center(child: Text("No buildings found"),); // Show loading while data is fetched
+            );
+          },
+        );
       },
     );
   }

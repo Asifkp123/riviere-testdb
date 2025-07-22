@@ -718,57 +718,61 @@ class CustomerDetailScreenForSalesExecutive extends StatelessWidget {
                 ),
               );
             }),
-            Consumer<MainProvider>(builder: (context, value, child) {
-              return InkWell(
-                onTap: () {
-                  // value.updateServiceItem('Extra');
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                        builder: (context) => InhandProductsForExecutive()),
+            Consumer<CustomerDetailsProvider>(
+              builder: (context22,value22,child) {
+                return Consumer<MainProvider>(builder: (context, value, child) {
+                  return InkWell(
+                    onTap: () {
+                      value22.loadInHandProductData(customerData?.customerId??"");
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                            builder: (context) => InhandProductsForExecutive()),
+                      );
+                    },
+                    child: Container(
+                      margin:
+                          const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                      padding: const EdgeInsets.only(left: 15, top: 9, bottom: 9),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(8),
+                        color: whiteFFFF,
+                      ),
+                      child: Row(
+                        children: [
+                          const CircleAvatar(
+                            backgroundColor: violet00DA,
+                            child: ImageIcon(
+                                AssetImage('assets/icons/inHandIcon.png'),
+                                color: violet100DA,
+                                size: 20),
+                          ),
+                          sizedBoxWT10,
+                          Text_Widget(
+                            text: "In Hand Products",
+                            fontSize: font14,
+                          ),
+                          const Spacer(),
+                          IconButton(
+                            onPressed: () {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                    builder: (context) =>
+                                        InhandProductsForExecutive()),
+                              );
+                            },
+                            icon: Icon(
+                              Icons.navigate_next_outlined,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
                   );
-                },
-                child: Container(
-                  margin:
-                      const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                  padding: const EdgeInsets.only(left: 15, top: 9, bottom: 9),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(8),
-                    color: whiteFFFF,
-                  ),
-                  child: Row(
-                    children: [
-                      const CircleAvatar(
-                        backgroundColor: violet00DA,
-                        child: ImageIcon(
-                            AssetImage('assets/icons/inHandIcon.png'),
-                            color: violet100DA,
-                            size: 20),
-                      ),
-                      sizedBoxWT10,
-                      Text_Widget(
-                        text: "In Hand Products",
-                        fontSize: font14,
-                      ),
-                      const Spacer(),
-                      IconButton(
-                        onPressed: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                                builder: (context) =>
-                                    InhandProductsForExecutive()),
-                          );
-                        },
-                        icon: Icon(
-                          Icons.navigate_next_outlined,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              );
-            }),
+                });
+              }
+            ),
             Consumer<CustomerDetailsProvider>(
                 builder: (context25,customerPro,child) {
                   return InkWell(

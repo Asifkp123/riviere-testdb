@@ -80,6 +80,9 @@ class ServiceRequestForCustomerCare extends StatelessWidget {
                             ),
                             TextFormField(
                               controller: value32.messageController,
+                              readOnly: true,
+
+
                               keyboardType: TextInputType.name,
                               decoration: InputDecoration(
                                 hintText: '',

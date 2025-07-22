@@ -469,7 +469,18 @@ print("hrer reachedddddd calltype= $type");
       serviceRequestCount = results[6].count!;
 
       totalCallBackCount = results[7].count!;
+
       totalCancelledOrdersCount = results[8].count!;
+
+      print(onVacationCount);
+      print(ticketRaisedCount);
+      print(otherCallCount);
+      print(locationShiftedCount);
+      print(phoneOrdersCount);
+      print(existingCustomerCount);
+      print(serviceRequestCount);
+      print(totalCallBackCount);
+      print(totalCancelledOrdersCount);
       totalAssignToCallCenterCount = results.take(assignTypes.length).map((r) => r.count ?? 0).reduce((a, b) => a + b);
       totalallCount=onVacationCount+ticketRaisedCount+otherCallCount+locationShiftedCount+
           phoneOrdersCount+existingCustomerCount+serviceRequestCount+totalCallBackCount+totalCancelledOrdersCount+totalAssignToCallCenterCount;
@@ -2258,7 +2269,12 @@ finish(context);
         db.collection("CALL_BACK").doc(docId).set(ticketData, SetOptions(merge: true)),
         db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(docId).set(ticketData, SetOptions(merge: true)),
         db.collection("CUSTOMER_CARE_LOGS").doc(docId).set(ticketData, SetOptions(merge: true)),
+    db.collection("CUSTOMER_LOGS").doc(docId).set(ticketData, SetOptions(merge: true)),
+
+
       ]);
+       print(docId);
+       print("call back added to firestore");
     } catch (error) {
       print("Failed to update status in Firestore: $error");
       // Optionally revert local state or notify user

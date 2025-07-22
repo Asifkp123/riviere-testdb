@@ -398,6 +398,7 @@ class AdminWebProvider with ChangeNotifier {
             map["CUSTOMER_ID"] ?? "",
             map["ROUTE_NUMBER"] ?? "",
             map["BUILDING_NUMBER"] ?? "",
+            map["BUILDING_LOCATION"] ?? "",
             map["DND_STATUS"] ?? "",
             map["RECENTLY_ADDED"] ?? "",
             map["VACATION_STATUS"] ?? "",

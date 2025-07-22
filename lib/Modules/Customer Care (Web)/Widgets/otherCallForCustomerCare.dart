@@ -70,6 +70,8 @@ class OtherCallForCustomerCare extends StatelessWidget {
                       ),
                       TextFormField(
                         controller: value14.messageController,
+                        readOnly: true,
+
                         decoration: InputDecoration(
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(12),

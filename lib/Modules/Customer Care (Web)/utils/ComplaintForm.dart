@@ -21,9 +21,9 @@ class _ComplaintFormState extends State<ComplaintForm> {
   Widget build(BuildContext context) {
     final provider = context.watch<CustomerCareWebMainProvider>();
 
-    if (provider.isLoading) {
-      return const Center(child: CircularProgressIndicator());
-    }
+    // if (provider.isLoading) {
+    //   return const Center(child: CircularProgressIndicator());
+    // }
 
     if (provider.error != null) {
       return Center(child: Text(provider.error!));
