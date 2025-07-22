@@ -59,12 +59,15 @@ class CreateNotificationScreen extends StatelessWidget {
                             // mainAxisSize: MainAxisSize.min,
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              _buildJobRoleDropdown(), // Job Role
+                              _buildJobRoleDropdown(),
+                           if (adminValue.selectedJobRoleNotification !=
+                              'Customer Care') ...[
                               sizedBoxHT20,
-                              _buildJobRegionDropdown(), // Job Region
+                             _buildJobRegionDropdown(), // Job Region
                               sizedBoxHT20,
                               _buildJobRoutesDropdown(), // Job Route
                             ],
+            ],
                           ),
                         ),
                       ),
@@ -115,15 +118,13 @@ class CreateNotificationScreen extends StatelessWidget {
                       text: 'Add',
                       onPressed: () {
                         adminValue.notifyListeners();
+                        bool isCustomerCare = adminValue.selectedJobRoleNotification == 'Customer Care';
                         if (adminValue.selectedJobRoleNotification.isEmpty ||
-                            adminValue.selectedNotificationRoutes.isEmpty ||
-                            adminValue.selectedNotificationRegions.isEmpty ||
-                            adminValue.notificationTitleController.text
-                                .trim()
-                                .isEmpty ||
-                            adminValue.notificationDescriptionController.text
-                                .trim()
-                                .isEmpty) {
+                            (!isCustomerCare &&
+                                (adminValue.selectedNotificationRoutes.isEmpty ||
+                                    adminValue.selectedNotificationRegions.isEmpty)) ||
+                            adminValue.notificationTitleController.text.trim().isEmpty ||
+                            adminValue.notificationDescriptionController.text.trim().isEmpty) {
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(
                               content: Text("Please fill all fields"),

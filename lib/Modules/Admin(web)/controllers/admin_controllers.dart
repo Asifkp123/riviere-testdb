@@ -31,6 +31,7 @@ import '../../SalesManager/modelsScreen/percentage_Model.dart';
 import '../models/RoutesModel.dart';
 import '../models/adminModels.dart';
 import '../models/phoneOrderModel.dart';
+import '../views/routes/routeDetailScreen_for_admin.dart';
 import '../widgets/filter_buttons_for_admin.dart';
 import 'dashboardScreenControllerForAdmin.dart';
 import 'package:universal_html/html.dart' as html;
@@ -1977,6 +1978,153 @@ class AdminProvider with ChangeNotifier {
     selectedSection = value;
     notifyListeners();
   }
+  Future<void> addStaffDetailsFromRoute(BuildContext context,String regionId,String addedByname,String addedbyid,String addedphone,) async {
+    try {
+      isStaffLoading = true;
+      notifyListeners();
+      // Upload image first
+      staffImageUrl = await uploadStaffImageToFirebase();
+      String staffId = DateTime
+          .now()
+          .millisecondsSinceEpoch
+          .toString();
+      String stockId = DateTime
+          .now()
+          .millisecondsSinceEpoch
+          .toString();
+
+      // Get region ID
+
+
+
+      // Get route ID.... and store database to list array.........
+      List<String> selectedRouteIds = [];
+      for (String routeNo in _selectedRoutes) {
+        for (RouteDetails route in routeDetailsList) {
+          if (route.routeNo == routeNo) {
+            selectedRouteIds.add(route.routeId);
+            break;
+          }
+        }
+      }
+      String joroleId = '';
+      for (JobRollModel jobroleId in jobRollModelList) {
+        if (jobroleId.jobRollTitle == _selectedJobRole) {
+          joroleId = jobroleId.jobRollId;
+          break;
+        }
+      }
+
+      Map<String, dynamic> staffDetails = {
+        "STAFF_JOB_ROLE": _selectedJobRole,
+        "STAFF_JOB_ROLE_ID": joroleId,
+        "STAFF_ID": staffId,
+        "STAFF_EMPLOYEE_ID": staffEmployeeIdController.text,
+        "STAFF_EMIRATES_ID": staffEmiratesIdController.text,
+        "STAFF_REGION_ID": regionId,
+        "STAFF_REGION": _selectedRegion,
+        "STAFF_REGION_UPPERCASE": _selectedRegion.toUpperCase().replaceAll(
+            ' ', '_'),
+        "STAFF_NAME": staffNameController.text,
+        "STAFF_NAME_LOWERCASE": staffNameController.text.toLowerCase(),
+        "STAFF_IMAGE": staffImageUrl,
+        "STAFF_IMAGE_BASE64": base64CompressedStaffImage,
+        "STAFF_PHONE_NUMBER": staffPhoneNumberController.text,
+        "STAFF_WHATSAPP_NUMBER": staffWhatsappController.text,
+        "STAFF_ROUTE": _selectedRoutes,
+        "STAFF_ROUTE_LOWERCASE": _selectedRoutes.map((route) =>
+            route.toLowerCase()).toList(),
+        "STAFF_ROUTE_ID": selectedRouteIds,
+        "CREDIT_LIMIT": 1000,
+        "ACTIVE_CUSTOMER": "YES",
+        "ADDED_BY": addedByname,
+        "ADDED_TIME": DateTime.now(),
+        "STATUS": "ACTIVE",
+      };
+      if (_selectedJobRole == "Salesman") {
+        staffDetails["SECTION"] = selectedSection;
+      }
+      String filledBottleId = "";
+      String emptyBottleId = "";
+      final QuerySnapshot<Map<String, dynamic>> productsSnapshot =
+      await db.collection("PRODUCTS").get();
+
+      for (var doc in productsSnapshot.docs) {
+        final productMap = doc.data();
+        if (productMap["PRODUCT_NAME"] == "Filled Five Gallon Bottle") {
+          filledBottleId = productMap["PRODUCT_ID"];
+        }
+        if (productMap["PRODUCT_NAME"] == "Empty Five Gallon Bottle") {
+          emptyBottleId = productMap["PRODUCT_ID"];
+        }
+      }
+      Map<String, dynamic> stockData = {
+        "TYPE": _selectedJobRole,
+        "REGION_NAME": _selectedRegion,
+        "REGION_ID": regionId,
+        "ROUTE": _selectedRoutes,
+        "ROUTE_ID": selectedRouteIds,
+        "TYPE_NAME": staffNameController.text,
+        "TYPE_ID": staffId,
+        "FILLED_FIVE_GALLON_BOTTLE_STOCK": 0,
+        "EMPTY_FIVE_GALLON_BOTTLE_STOCK": 0,
+        "FILLED_FIVE_GALLON_BOTTLE_ID": filledBottleId,
+        "EMPTY_FIVE_GALLON_BOTTLE_ID": emptyBottleId,
+        "TOTAL_FILLED_STOCK": 0,
+      };
+
+      print(staffId + ' FKJERFMKERJF ');
+
+      db.collection("STOCKS").doc(staffId).set(stockData);
+      await db.collection("STAFF_DETAILS").doc(staffId).set(
+          staffDetails, SetOptions(merge: true));
+
+      final QuerySnapshot<Map<String, dynamic>> snapshot =
+      await db.collection("PRODUCTS").get();
+      if (snapshot.docs.isNotEmpty) {
+        for (var element in snapshot.docs) {
+          final productMap = element.data();
+          await db
+              .collection("STOCKS")
+              .doc(staffId)
+              .collection("PRODUCTS")
+              .doc(productMap["PRODUCT_ID"])
+              .set({
+            "PRODUCT_ID": productMap["PRODUCT_ID"],
+            "LAST_UPDATE": DateTime.now(),
+            "NAME": productMap["PRODUCT_NAME"],
+            "PRODUCT_CATEGORY_ID": productMap["PRODUCT_CATEGORY_ID"],
+            "PRODUCT_CATEGORY_NAME": productMap["PRODUCT_CATEGORY_NAME"],
+            "PRODUCT_IMAGE": productMap["PRODUCT_IMAGE"],
+            "PRODUCT_IMAGE_BASE64": productMap["PRODUCT_IMAGE_BASE64"],
+            "STOCK": 0,
+            "MINIMUM_STOCK": 0,
+            "TOTAL_STOCK": 0,
+          }, SetOptions(merge: true));
+        }
+      }
+
+
+
+      print("Staff details added successfully");
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Staff details added successfully!'),
+          backgroundColor: Colors.green,
+        ),
+      );
+      fetchAdminRoutes();
+
+      clearStaffField();
+      //
+    finish(context);
+
+      isStaffLoading = false;
+      notifyListeners();
+    } catch (e) {
+      print("Error adding staff details: $e");
+    }
+  }
 
   Future<void> addStaffDetails(BuildContext context) async {
     try {
@@ -2110,6 +2258,7 @@ class AdminProvider with ChangeNotifier {
       }
 
       print("Staff details added successfully");
+
 
       await fetchStaffDetails();
       finish(context);
@@ -2674,7 +2823,66 @@ class AdminProvider with ChangeNotifier {
       }).length;
     }
   }
+  Future<void> fetchStaffDetailsByroute(String routename,String staffRole) async {
+    print("routename: $routename, staffRole: $staffRole");
+    _isLoading = true;
+    isStaffLoading = true;
+    notifyListeners();
 
+    selectedRoute = routename ?? '';
+    selectedStaffRole = staffRole ?? 'All';
+
+    try {
+      staffPages.clear();
+      staffCurrentPageIndex = 0;
+      staffLastDocument = null;
+
+      // Base queries
+      Query baseQuery = db.collection("STAFF_DETAILS").orderBy(
+          "ADDED_TIME", descending: true);
+      Query countQuery = db.collection("STAFF_DETAILS");
+      final countSnap = await countQuery.count().get();
+      staffDocCount = countSnap.count ?? 0;
+
+      // Apply filters for main query
+      if (routename != null && routename.isNotEmpty) {
+        baseQuery = baseQuery.where("STAFF_ROUTE", arrayContains: routename);
+        countQuery = countQuery.where("STAFF_ROUTE", arrayContains: routename);
+      }
+      if (staffRole != null && staffRole.isNotEmpty && staffRole != "All") {
+        baseQuery = baseQuery.where("STAFF_JOB_ROLE", isEqualTo: staffRole);
+        countQuery = countQuery.where("STAFF_JOB_ROLE", isEqualTo: staffRole);
+      }
+
+        print("$routename:routeee");
+
+      // Get filtered count
+      // final countSnap = await countQuery.count().get();
+      // staffDocCount = countSnap.count ?? 0;
+
+      // Fetch counts for all filter combinations
+      await _fetchAllFilterCounts();
+
+      // Get paginated data
+      final snapshot = await baseQuery.limit(staffPageSize).get();
+
+      if (snapshot.docs.isNotEmpty) {
+        staffPages = [snapshot.docs];
+        staffCurrentPageIndex = 0;
+        staffLastDocument = snapshot.docs.last;
+        await _processStaffDocs(snapshot.docs);
+      } else {
+        addStaffDetailsList.clear();
+        filteredStaffList.clear();
+      }
+    } catch (e) {
+      print("Error fetching staff details: $e");
+    } finally {
+      _isLoading = false;
+      isStaffLoading = false;
+      notifyListeners();
+    }
+  }
 // Enhanced fetch function with proper counting
   Future<void> fetchStaffDetails({String? regionId, String? staffRole}) async {
     _isLoading = true;

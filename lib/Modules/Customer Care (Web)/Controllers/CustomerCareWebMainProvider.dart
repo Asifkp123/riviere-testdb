@@ -12317,7 +12317,6 @@ print("salesExecutive");
         Map<String, dynamic> data = querySnapshot.docs.first.data() as Map<String, dynamic>;
         salesExecutive = data['STAFF_NAME'] ?? '';
 
-        print("kjnkndfgcva ${data['STAFF_NAME']}");
 
       }
 
