@@ -1468,7 +1468,8 @@ class _RouteDetailScreenForAdminState extends State<RouteDetailScreenForAdmin> {
                           InkWell(
 
                               onTap: () {
-                                callNext(AddSalesExecutiveForRoutePage(jobRole:'Sales Executive',routeName:widget.route.routeNo,region: widget.route.regionName,regionId:widget.route.regionID), context);
+                                callNext(AddSalesExecutiveForRoutePage(jobRole:'Sales Executive',addedByPhone: widget.addedByPhone,
+                                  addedByName: widget.addedByName,addedByID: widget.addedRegion,route: widget.route,), context);
                               },
 
                             child: Container(
@@ -1759,7 +1760,8 @@ class _RouteDetailScreenForAdminState extends State<RouteDetailScreenForAdmin> {
                         Text_Widget(text: 'Salesmen', fontSize: width / 120),
                         InkWell(
                           onTap: () {
-                            callNext(AddSalesManForRoutePage(jobRole:'Salesman',routeName:widget.route.routeNo,region: widget.route.regionName,regionId:widget.route.regionID), context);
+                            callNext(AddSalesManForRoutePage(jobRole:'Salesman',addedByPhone: widget.addedByPhone,
+                                addedByName: widget.addedByName,addedByID: widget.addedRegion,route: widget.route,), context);
                           },
                           child: Container(
                             padding: EdgeInsets.symmetric(
@@ -2107,7 +2109,9 @@ class _RouteDetailScreenForAdminState extends State<RouteDetailScreenForAdmin> {
                         Text_Widget(text: 'Driver', fontSize: width / 120),
                         InkWell(
                           onTap: () {
-                            callNext(AddDriverForRoutePage(jobRole:'Driver',routeName:widget.route.routeNo,region: widget.route.regionName,regionId:widget.route.regionID), context);
+                            callNext(AddDriverForRoutePage(jobRole:'Driver',
+                              addedByPhone: widget.addedByPhone,
+                              addedByName: widget.addedByName,addedByID: widget.addedRegion,route: widget.route,), context);
                           },
                           child: Container(
                             padding: EdgeInsets.symmetric(
