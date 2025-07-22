@@ -5,13 +5,16 @@ import 'package:multi_select_flutter/chip_display/multi_select_chip_display.dart
 import 'package:multi_select_flutter/dialog/multi_select_dialog_field.dart';
 import 'package:multi_select_flutter/util/multi_select_item.dart';
 import 'package:provider/provider.dart';
+import 'package:riviere/Modules/Admin(web)/views/routes/route_home_screen_for_admin.dart';
 
 import '../../../../Constants/fontSize.dart';
 import '../../../../Constants/fontWeights.dart';
 import '../../../../Constants/myColors.dart';
+import '../../../../Constants/my_functions.dart';
 import '../../../../Widgets/buttonWidgets/secondaryButton_Widget.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../controllers/admin_controllers.dart';
+import '../../models/RoutesModel.dart';
 import '../addStaffScreen/widgets/TextField.dart';
 
 
@@ -20,16 +23,20 @@ import '../addStaffScreen/widgets/TextField.dart';
 class AddDriverForRoutePage extends StatelessWidget {
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
   final String jobRole;
-  final String routeName;
-  final String region;
-  final String regionId;
+
+  AdminViewRoutesModel route;
+  final String addedByID;
+  final String addedByPhone;
+  final String addedByName;
 
   AddDriverForRoutePage({
     super.key,
     required this.jobRole,
-    required this.routeName,
-    required this.region,
-    required this.regionId,
+
+    required this.addedByID,
+    required this.addedByPhone,
+    required this.addedByName,
+    required this.route,
   });
 
   @override
@@ -38,8 +45,8 @@ class AddDriverForRoutePage extends StatelessWidget {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final adminProvider = Provider.of<AdminProvider>(context, listen: false);
       adminProvider.updateJobRole(jobRole);
-      adminProvider.updateRegion(region, context);
-      adminProvider.updateRoutes([routeName]);
+      adminProvider.updateRegion(route.regionName, context);
+      adminProvider.updateRoutes([route.routeNo]);
       // adminProvider.setJobRoleEditable(false);
       // adminProvider.setRegionEditable(false);
     });
@@ -215,7 +222,7 @@ class AddDriverForRoutePage extends StatelessWidget {
                                       child: Padding(
                                         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 15),
                                         child: Text(
-                                          region,
+                                          route.regionName,
                                           style: const TextStyle(
                                               fontSize: 16, color: Colors.black),
                                         ),
@@ -280,7 +287,7 @@ class AddDriverForRoutePage extends StatelessWidget {
                                       child: Padding(
                                         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 15),
                                         child: Text(
-                                          routeName,
+                                          route.routeNo,
                                           style: const TextStyle(
                                               fontSize: 16, color: Colors.black),
                                         ),
@@ -635,15 +642,15 @@ class AddDriverForRoutePage extends StatelessWidget {
                                         return;
                                       }
 
-                                      await staffValue.addStaffDetails(context);
-                                      staffValue.clearStaffField();
+                                      await staffValue.addStaffDetailsFromRoute(context,route.regionID,addedByName,addedByPhone,addedByID,);
 
-                                      ScaffoldMessenger.of(context).showSnackBar(
-                                        const SnackBar(
-                                          content: Text('Staff details added successfully!'),
-                                          backgroundColor: Colors.green,
-                                        ),
-                                      );
+                                      callNext(RouteHomeScreenForAdmin(), context);
+                                      // ScaffoldMessenger.of(context).showSnackBar(
+                                      //   const SnackBar(
+                                      //     content: Text('Staff details added successfully!'),
+                                      //     backgroundColor: Colors.green,
+                                      //   ),
+                                      // );
                                     }
                                   },
                                   style: ElevatedButton.styleFrom(

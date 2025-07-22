@@ -818,7 +818,7 @@ class AddStaffPage extends StatelessWidget {
                                       }
 
                                       // If both checks passed
-                                      await staffValue.addStaffDetails(context);
+                                      await staffValue.addStaffDetails(context,);
                                       staffValue.clearStaffField();
 
                                       ScaffoldMessenger.of(context).showSnackBar(
