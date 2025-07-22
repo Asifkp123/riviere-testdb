@@ -5,6 +5,7 @@ import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
 import 'package:riviere/Modules/SalesManager/controllers/Salesman/salesmanController_SalesManager.dart';
 import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/orderCardLIst.dart';
 import 'package:riviere/Widgets/textWidget/dropDownButton_Widget.dart';
@@ -12,6 +13,7 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 import '../../../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
 import '../../../../../Widgets/buttonWidgets/secondaryButton_Widget.dart';
+import '../../../modelsScreen/percentage_Model.dart';
 
 class PendingDetailsCardWidget extends StatelessWidget {
   final String locationName;
@@ -25,6 +27,7 @@ class PendingDetailsCardWidget extends StatelessWidget {
   String addedById;
   String addedByName;
   String addedByPhone;
+  CustomerModel building;
 
    PendingDetailsCardWidget({
     super.key,
@@ -36,7 +39,7 @@ class PendingDetailsCardWidget extends StatelessWidget {
     this.shareToDriveButtonColor,
     this.shareToDriveButtonTextColor,
     this.shareToDriveButtonIconColor,
-    required this.addedById,required this.addedByName,required this.addedByPhone
+    required this.addedById,required this.addedByName,required this.addedByPhone,required this.building
   });
 
   @override
@@ -114,144 +117,163 @@ class PendingDetailsCardWidget extends StatelessWidget {
         ),
 
         // Expanded Floor List
-        if (controller.isFloorListVisible) _buildFloorList(context),
+        if (controller.isFloorListVisible) _buildFloorList(context,addedById,addedByName,addedByPhone,building),
       ],
     );
   }
 
-  Widget _buildFloorList(BuildContext context) {
+  Widget _buildFloorList(
+      BuildContext context,
+      String addedById,
+      String addedByName,
+      String addedByPhone,
+      CustomerModel building,
+      ) {
     final controller = context.watch<SalesmanProvider_SalesManager>();
+    final provider = context.watch<AdminProvider>();
 
-    final List<String> floorNames = ["Floor 01", "Floor 02", "Floor 03"];
+    List<FloorModel> floorsList = provider.getFloorsList(building.buildingId ?? '');
+
+    if (floorsList.isEmpty) {
+      return const Center(child: Text("No floors found"));
+    }
 
     return ListView.builder(
       shrinkWrap: true,
-      itemCount: floorNames.length, // Use length from the floor list
       physics: const NeverScrollableScrollPhysics(),
-      itemBuilder: (context, index) => Column(
-        children: [
-          sizedBoxHT10,
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10),
-            height: 42,
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(13.6),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.grey.withOpacity(0.2),
-                  spreadRadius: 2,
-                  blurRadius: 13.5,
-                  offset: const Offset(0, 3),
+      itemCount: floorsList.length,
+      itemBuilder: (context, index) {
+        final floor = floorsList[index];
+        final customers = floor.customers; // List of CustomerModel
+
+        // Check if customers list is empty
+        if (customers.isEmpty) {
+          return Column(
+            children: [
+              sizedBoxHT10,
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10),
+                height: 42,
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(13.6),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.grey.withOpacity(0.2),
+                      spreadRadius: 2,
+                      blurRadius: 13.5,
+                      offset: const Offset(0, 3),
+                    ),
+                  ],
                 ),
-              ],
-            ),
-            child: Row(
-              children: [
-                const Icon(Icons.layers_outlined, color: blue3F9D),
-                sizedBoxWT10,
-                Text(
-                  floorNames[index], // Dynamically set the floor name
-                  style: const TextStyle(
-                      fontWeight: FontWeight.bold, color: blue3F9D),
+                child: Row(
+                  children: [
+                    const Icon(Icons.layers_outlined, color: blue3F9D),
+                    sizedBoxWT10,
+                    Text(
+                      floor.name,
+                      style: const TextStyle(fontWeight: FontWeight.bold, color: blue3F9D),
+                    ),
+                    sizedBoxWT20,
+                    Image.asset(
+                      'assets/icons/waterBottleIcon.png',
+                      color: blue3F9D,
+                    ),
+                    const SizedBox(width: 5),
+                    Text(
+                      floor.dsrBottles.toString(),
+                      style: const TextStyle(
+                        color: blue3F9D,
+                        fontWeight: FontWeight.w600,
+                        fontSize: 15,
+                      ),
+                    ),
+                    const Spacer(),
+                    OrderToggleButton(
+                      isVisible: controller.isDropdownOpen(index),
+                      onToggle: () {
+                        controller.toggleDropdown(index);
+                      },
+                    ),
+                  ],
                 ),
-                sizedBoxWT20,
-                Image.asset(
-                  'assets/icons/waterBottleIcon.png',
-                  color: blue3F9D,
+              ),
+              const SizedBox(height: 14),
+              if (controller.isDropdownOpen(index))
+                const Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 10),
+                  child: Text("No customers found for this floor"),
                 ),
-                const SizedBox(width: 5),
-                const Text(
-                  '60',
-                  style: TextStyle(
-                    color: blue3F9D,
-                    fontWeight: FontWeight.w600,
-                    fontSize: 15,
+            ],
+          );
+        }
+
+        // Iterate over customers for this floor
+        return Column(
+          children: [
+            sizedBoxHT10,
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10),
+              height: 42,
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(13.6),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.grey.withOpacity(0.2),
+                    spreadRadius: 2,
+                    blurRadius: 13.5,
+                    offset: const Offset(0, 3),
                   ),
-                ),
-                const Spacer(),
-                OrderToggleButton(
-                  isVisible: controller.isDropdownOpen(index),
-                  onToggle: () {
-                    controller.toggleDropdown(index);
-                  },
-                ),
-              ],
+                ],
+              ),
+              child: Row(
+                children: [
+                  const Icon(Icons.layers_outlined, color: blue3F9D),
+                  sizedBoxWT10,
+                  Text(
+                    floor.name,
+                    style: const TextStyle(fontWeight: FontWeight.bold, color: blue3F9D),
+                  ),
+                  sizedBoxWT20,
+                  Image.asset(
+                    'assets/icons/waterBottleIcon.png',
+                    color: blue3F9D,
+                  ),
+                  const SizedBox(width: 5),
+                  Text(
+                    floor.dsrBottles.toString(),
+                    style: const TextStyle(
+                      color: blue3F9D,
+                      fontWeight: FontWeight.w600,
+                      fontSize: 15,
+                    ),
+                  ),
+                  const Spacer(),
+                  OrderToggleButton(
+                    isVisible: controller.isDropdownOpen(index),
+                    onToggle: () {
+                      controller.toggleDropdown(index);
+                    },
+                  ),
+                ],
+              ),
             ),
-          ),
-          const SizedBox(height: 14),
-          if (controller.isDropdownOpen(index)) OrderCardList(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,),
-        ],
-      ),
+            const SizedBox(height: 14),
+            if (controller.isDropdownOpen(index))
+              OrderCardListAdmin(
+                addedByPhone: addedByPhone,
+                addedById: addedById,
+                addedByName: addedByName,
+                orders: customers, // Pass the entire customers list
+              ),
+          ],
+        );
+      },
     );
   }
 
-  // Widget _buildFloorList(BuildContext context) {
-  //   final controller = context
-  //       .watch<SalesmanController_SalesManager>();
-  //
-  //   return ListView.builder(
-  //     shrinkWrap: true,
-  //     itemCount: 3,
-  //     physics: const NeverScrollableScrollPhysics(),
-  //     itemBuilder: (context, index) =>
-  //         Column(
-  //           children: [
-  //             sizedBoxHT10,
-  //             Container(
-  //               padding: const EdgeInsets.symmetric(horizontal: 10),
-  //               height: 42,
-  //               decoration: BoxDecoration(
-  //                 color: Colors.white,
-  //                 borderRadius: BorderRadius.circular(13.6),
-  //                 boxShadow: [
-  //                   BoxShadow(
-  //                     color: Colors.grey.withOpacity(0.2),
-  //                     spreadRadius: 2,
-  //                     blurRadius: 13.5,
-  //                     offset: const Offset(0, 3),
-  //                   ),
-  //                 ],
-  //               ),
-  //               child: Row(
-  //                 children: [
-  //                   const Icon(Icons.layers_outlined, color: blue3F9D),
-  //                   sizedBoxWT10,
-  //                   const Text(
-  //                     "Floor 01",
-  //                     style: TextStyle(
-  //                         fontWeight: FontWeight.bold, color: blue3F9D),
-  //                   ),
-  //                   sizedBoxWT20,
-  //                   Image.asset(
-  //                     'assets/icons/waterBottleIcon.png',
-  //                     color: blue3F9D,
-  //                   ),
-  //                   const SizedBox(width: 5),
-  //                   const Text(
-  //                     '60',
-  //                     style: TextStyle(
-  //                       color: blue3F9D,
-  //                       fontWeight: FontWeight.w600,
-  //                       fontSize: 15,
-  //                     ),
-  //                   ),
-  //                   const Spacer(),
-  //                   OrderToggleButton(
-  //                       isVisible: controller.isDropdownOpen(index),
-  //                       onToggle: (){controller.toggleDropdown(index);}
-  //                   ),
-  //                 ],
-  //               ),
-  //             ),
-  //             const SizedBox(
-  //               height: 14,
-  //             ),
-  //             if (controller.isDropdownOpen(index)) OrderCardList(),
-  //           ],
-  //         ),
-  //   );
-  // }
+
 
   Widget _buildDeliveryButton(double width, double height,
       BuildContext context) {

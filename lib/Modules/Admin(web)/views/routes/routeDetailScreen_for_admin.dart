@@ -2546,32 +2546,34 @@ class _RouteDetailScreenForAdminState extends State<RouteDetailScreenForAdmin> {
   Widget _buildBuildingContainers(BuildContext context) {
     return Consumer<AdminProvider>(
       builder: (context, provider, child) {
+        if (provider.buildingNames.isEmpty) {
+          return const Center(child: Text("No buildings found"));
+        }
 
-        print(provider.buildingNames.length.toString()+"buildingss count");
-
-        return
-          provider.buildingNames.isNotEmpty
-            ? Row(
-          children: [
-            for (int i = 0; i < provider.buildingNames.length && i < 2; i++) // Limit to 2 for now
-              Expanded(
-                child: Padding(
-                  padding: EdgeInsets.only(right: i == 0 ? 20.0 : 0.0),
-                  child: PendingDetailsCardWidget(
-                    showFloorToggleButton: true,
-                    showDeliveryButton: true,
-                    bottleCount: provider.getTotalDSRBottlesForBuilding(provider.buildingNames[i].buildingId ?? '').toString(),
-                    locationName: provider.buildingNames[i].buildingName ?? 'Unknown Building',
-                    shareToDriveButtonName: 'Change Day or Route',
-                    addedByPhone: widget.addedByPhone,
-                    addedById: widget.addedById,
-                    addedByName: widget.addedByName,
-                  ),
-                ),
+        return ListView.builder(
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          itemCount: provider.buildingNames.length,
+          itemBuilder: (context, i) {
+            final building = provider.buildingNames[i];
+            return Padding(
+              padding: const EdgeInsets.only(bottom: 20.0),
+              child: PendingDetailsCardWidget(
+                showFloorToggleButton: true,
+                showDeliveryButton: true,
+                bottleCount: provider
+                    .getTotalDSRBottlesForBuilding(building.buildingId ?? '')
+                    .toString(),
+                locationName: building.buildingName ?? 'Unknown Building',
+                shareToDriveButtonName: 'Change Day or Route',
+                addedByPhone: widget.addedByPhone,
+                addedById: widget.addedById,
+                addedByName: widget.addedByName,
+                building: building, // Fixed: Pass the actual building object
               ),
-          ],
-        )
-            : Center(child: Text("No buildings found"),); // Show loading while data is fetched
+            );
+          },
+        );
       },
     );
   }

@@ -30,6 +30,7 @@ import '../../Admin(web)/models/adminModels.dart';
 import '../../Sales Executive/controller/salesExecutiveProvider.dart';
 import '../../Sales Executive/models/buildingModel.dart' hide ProductClass;
 import '../../SalesManager/modalClass/coupenModel.dart';
+import '../../Store Operator/modals/class.dart';
 import '../../Store Operator/modals/staffDetails.dart';
 import '../Widgets/Container/resultContainer.dart';
 import '../Widgets/showDialogs/MarkVacation_showDialog.dart';
@@ -38,6 +39,7 @@ import '../modalClass/Ticket.dart';
 import '../modalClass/activityModel.dart';
 import '../modalClass/customerSearch.dart';
 import '../modalClass/jobRoles.dart';
+import '../modalClass/notificationModel.dart';
 import '../views/AdvancedSearch.dart';
 import 'activityLogsProvider.dart';
 import 'customer.dart';
@@ -4590,10 +4592,24 @@ print("loadMoreCount");
 
       notifyListeners();
 
-      var querySnapshot = await db
-          .collection("CUSTOMERS")
-          .where("CUSTOMER_PHONE_NUMBERS", arrayContains: phoneNumber)
-          .get();
+      // var queryDoc = await db
+      //     .collection("CUSTOMERS");
+          // .where("CUSTOMER_PHONE_NUMBERS", arrayContains: phoneNumber)
+          // .get();
+
+      final isPhone = RegExp(r'^\d{5,15}$').hasMatch(phoneNumber);
+      var query;
+
+      if (isPhone) {
+        query = db.collection("CUSTOMERS")
+            .where("CUSTOMER_PHONE_NUMBERS", arrayContains: phoneNumber);
+      } else {
+        query = db.collection("CUSTOMERS")
+            .where("CUSTOMER_ID", isEqualTo: phoneNumber);
+      }
+
+      var querySnapshot = await query.get();
+
 
       customerDataForNewStructireHome = [];
       Set<String> existingDocIds = {};
@@ -11047,7 +11063,7 @@ print("fdgdfgdfiouiooi _selectedStatusForFilterActiveCustomer=$_selectedStatusFo
     try {
       final QuerySnapshot snapshot = await db
           .collection("REGIONS")
-          .orderBy("ADDED_DATE", descending: true)
+          .orderBy("ORDER_NO", descending: false)
           .get();
 
       if (snapshot.docs.isNotEmpty) {
@@ -13869,6 +13885,36 @@ void assignFixedAccessories(BuildContext context, String region) {
     serviceRequest_ResolvedCount = results[0].count??0;
     serviceRequest_PendingCount = results[1].count??0;
 
+    notifyListeners();
+  }
+
+List<NotificationModelCustCare>notificationModelList = [];
+  bool loadNotifications = false;
+
+  Future<void> fetchNotifications()async{
+    notificationModelList.clear();
+    loadNotifications = true;
+    notifyListeners();
+    try{
+      var query = await db.collection("NOTIFICATIONS")
+           .where("NOTIFICATION_JOB_ROLE",isEqualTo: "Customer Care")
+          .get();
+
+      if(query.docs.isNotEmpty){
+        for(var doc in query.docs){
+          notificationModelList.add(NotificationModelCustCare(
+              docId: doc.id,
+              title: doc["NOTIFICATION_TITLE"]??"",
+              description: doc["NOTIFICATION_DESCRIPTION"]??"",
+              dateTime: (doc["NOTIFICATION_ADDED_TIME"] as Timestamp?)?.toDate() ?? DateTime.now()
+          ));
+        }
+      }
+    }
+    catch(e){
+      print("failed to fetch notifications :$e");
+    }
+    loadNotifications = false;
     notifyListeners();
   }
 
