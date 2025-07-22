@@ -74,6 +74,8 @@ class RaiseATicketForCustomer extends StatelessWidget {
                           ),
                           TextFormField(
                             controller: value14.messageController,
+                            readOnly: true,
+
                             decoration: InputDecoration(
                               hintText: "",
 

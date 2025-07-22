@@ -56,7 +56,7 @@ class _HomeScreen_CustomerCareState extends State<HomeScreen_CustomerCare> {
       final alertProvider = Provider.of<CallbackAlertProvider>(context, listen: false);
       final homeProvider = Provider.of<HomeScreenProviderForCC>(context, listen: false);
       print(homeProvider.agentId);
-      print("homeProvider.agentPhone");
+      print("c");
       alertProvider.callbackAssignedListenAlert(homeProvider.agentId, context);
     });
   }
