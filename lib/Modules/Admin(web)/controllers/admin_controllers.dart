@@ -1030,6 +1030,7 @@ class AdminProvider with ChangeNotifier {
   List<LocationsModel> locationDetailsList = [];
 
 // Add function to get routes for a specific region
+
   List<String> getRoutesByRegion(BuildContext context, String region) {
     print('Region: $region');
     if (region == 'All') {

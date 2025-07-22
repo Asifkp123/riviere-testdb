@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/dashboardScreenControllerForAdmin.dart';
 import 'package:riviere/Modules/Admin(web)/views/routes/showDialogs/AddSalesExicutiveDialog.dart';
 
+
 import '../../../../Constants/SizedBox.dart';
 import '../../../../Constants/fontWeights.dart';
 import '../../../../Constants/myColors.dart';
@@ -21,6 +22,9 @@ import '../../../SalesManager/views/SalesManScreen/Widgets/pendingdetailsCard_wi
 import '../../../SalesManager/views/homeScreen.dart/route_Screen.dart';
 import '../../controllers/admin_controllers.dart';
 import '../../models/RoutesModel.dart';
+import 'addDriverForRoute.dart';
+import 'addSEforRoute.dart';
+import 'addSalesmanForRoute.dart';
 
 class RouteDetailScreenForAdmin extends StatefulWidget {
   String addedById;
@@ -1461,28 +1465,35 @@ class _RouteDetailScreenForAdminState extends State<RouteDetailScreenForAdmin> {
                         children: [
                           Text_Widget(
                               text: 'Sales Executive', fontSize: width / 120),
-                          Container(
-                            padding: EdgeInsets.symmetric(
-                                horizontal: width / 106, vertical: height / 400),
-                            decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(width / 64),
-                                border: Border.all(color: blue3F9D)),
-                            child: Row(
-                              children: [
-                                Icon(
-                                  CupertinoIcons.add_circled,
-                                  color: blue3F9D,
-                                  size: width / 128,
-                                ),
-                                SizedBox(
-                                  width: width / 384,
-                                ),
-                                Text_Widget(
-                                  text: 'Add',
-                                  fontSize: width / 137,
-                                  color: blue3F9D,
-                                )
-                              ],
+                          InkWell(
+
+                              onTap: () {
+                                callNext(AddSalesExecutiveForRoutePage(jobRole:'Sales Executive',routeName:widget.route.routeNo,region: widget.route.regionName,regionId:widget.route.regionID), context);
+                              },
+
+                            child: Container(
+                              padding: EdgeInsets.symmetric(
+                                  horizontal: width / 106, vertical: height / 400),
+                              decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(width / 64),
+                                  border: Border.all(color: blue3F9D)),
+                              child: Row(
+                                children: [
+                                  Icon(
+                                    CupertinoIcons.add_circled,
+                                    color: blue3F9D,
+                                    size: width / 128,
+                                  ),
+                                  SizedBox(
+                                    width: width / 384,
+                                  ),
+                                  Text_Widget(
+                                    text: 'Add',
+                                    fontSize: width / 137,
+                                    color: blue3F9D,
+                                  )
+                                ],
+                              ),
                             ),
                           )
                         ],
@@ -1748,7 +1759,7 @@ class _RouteDetailScreenForAdminState extends State<RouteDetailScreenForAdmin> {
                         Text_Widget(text: 'Salesmen', fontSize: width / 120),
                         InkWell(
                           onTap: () {
-                            showAddSalesExicutiveDialog(context);
+                            callNext(AddSalesManForRoutePage(jobRole:'Salesman',routeName:widget.route.routeNo,region: widget.route.regionName,regionId:widget.route.regionID), context);
                           },
                           child: Container(
                             padding: EdgeInsets.symmetric(
@@ -2095,7 +2106,9 @@ class _RouteDetailScreenForAdminState extends State<RouteDetailScreenForAdmin> {
                       children: [
                         Text_Widget(text: 'Driver', fontSize: width / 120),
                         InkWell(
-                          onTap: () => showAddSalesExicutiveDialog,
+                          onTap: () {
+                            callNext(AddDriverForRoutePage(jobRole:'Driver',routeName:widget.route.routeNo,region: widget.route.regionName,regionId:widget.route.regionID), context);
+                          },
                           child: Container(
                             padding: EdgeInsets.symmetric(
                                 horizontal: width / 106, vertical: height / 400),
