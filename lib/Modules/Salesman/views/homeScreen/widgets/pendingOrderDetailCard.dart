@@ -20,6 +20,7 @@ import '../../../../../Widgets/AlertBoxes/alertBox_Approved.dart';
 import '../../../../Sales Executive/models/EnquiryModel.dart';
 import '../../../../Sales Executive/models/customerDetailsModel.dart';
 import '../../../../Sales Executive/views/homeScreen/view/phoneOrderScreen/view/sales_details_screen.dart';
+import '../../../../SalesManager/modelsScreen/percentage_Model.dart';
 import '../../../controllers/salesmanHomeScreenController.dart';
 import '../../../models/SalesManPhoneOrderModel.dart';
 import '../../../widgets/completedSalesDetails.dart';
@@ -876,4 +877,192 @@ class CancelOrderDetailCard extends StatelessWidget {
 }
 
 
+class PendingOrderDetailCardAdmin extends StatelessWidget {
+  CustomerModel items;
+  final List<String>? ordersCount;
+  final String? customerName;
+  final bool isFromSalesmanRoute;
+  String addedById;
+  String addedByName;
+  String addedByPhone;
+  String from;
+  PendingOrderDetailCardAdmin({super.key, this.ordersCount,this.customerName,this.isFromSalesmanRoute = false,required this.items,required this.addedById,required this.addedByName,required this.addedByPhone,required this.from});
 
+  @override
+  Widget build(BuildContext context) {
+    var height = MediaQuery.of(context).size.height;
+    var width = MediaQuery.of(context).size.width;
+    SalesExecutiveProvider salesExecutivePro=Provider.of<SalesExecutiveProvider>(context,listen: false);
+    return Consumer2<SalesManProvider,SalesmenHomescreenProvider>(
+        builder: (context12,salesmanPro,salesmanHomePro,child) {
+          return InkWell(
+            onTap: () async {
+
+              if (salesmanPro.customerDetailsLoading) {
+                showCustomSnackBar(context);
+                return;
+              }
+              salesmanPro.customerDetailsLoader(true);
+              salesmanPro.toggleDismiss();
+
+              try {
+                switch (salesmanHomePro.selectedStatusCategory) {
+                  case "Pending":
+                    salesmanPro.toggleDismiss();
+                    salesmanPro.clearExtraAgreementControllers();
+                    salesmanPro.clearReturnControllers();
+                    salesmanPro.clearLostControllers();
+                    salesmanPro.clearCancelAgreement();
+                    salesmanPro.clearSaleDetailsControllers();
+                    salesmanPro.notifyAgreementPdf(false);
+                    var customerDetailsModel = await salesmanPro.getCustomerDetails(items.customerId);
+                    if (customerDetailsModel != null) {
+                      salesmanPro.checkStockAvailable(customerDetailsModel.routeId);
+                      salesExecutivePro.clearQrControllers();
+                      salesmanPro.showOtherProducts(customerDetailsModel);
+                      salesmanPro.salesDetailsGrandTotalSum(customerDetailsModel);
+                      salesmanPro.notifySalesShowCount(customerDetailsModel);
+                      if(from!='salesman'&&from!='driver')  {
+                        callNext(
+                          SalesDetailsScreen(
+                            customerData: customerDetailsModel,
+                            addedByPhone: addedByPhone,
+                            addedById: addedById,
+                            addedByName: addedByName, fromWhere: 'SALES', phoneOrderId: '', userDesignation: '',
+                          ),
+                          context,
+                        );
+                      }}
+                    else {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(content: Text('Customer details not found')),
+                      );
+                    }
+                    break;
+                  case "Completed":
+                    await salesmanPro.fetchSalesCompletedDetails(context, items.customerId, addedByPhone, addedById, addedByName,);
+                    break;
+                  case "Cancelled":
+                    await salesmanPro.fetchCustomerAndCancelledDetails(context, items.customerId, addedByPhone, addedById, addedByName,);
+                    break;
+                  default:
+                    break;
+                }
+              } finally {
+                salesmanPro.customerDetailsLoader(false); // Ensure loader resets
+              }
+            },
+            child: Container(
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 15),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(15),
+                color: whiteFFFF,
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      // Left Section: Customer Category
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 8),
+                        decoration: BoxDecoration(
+                          color: blueF3FF,
+                          borderRadius: BorderRadius.circular(16),
+                        ),
+                        child: Row(
+                          children: [
+                            const Icon(
+                              CupertinoIcons.person,
+                              color: blue3F9D,
+                              size: 13,
+                            ),
+                            Padding(
+                              padding: const EdgeInsets.only(top: 3, bottom: 3, left: 5),
+                              child: Text_Widget(
+                                text: items.customerCategory,
+                                fontSize: font11,
+                                color: blue3F9D,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+
+                      // Right Section: Icons Row
+                      Expanded(
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.end,
+                          children: [
+
+                            if (items.recentlyAdded == "YES")
+                              const Icon(
+                                Icons.circle,
+                                size: 13.5,
+                                color: greenCF08,
+                              ),
+                            if (items.dndStatus == "YES")
+                              const Icon(
+                                Icons.remove_circle,
+                                size: 13.5,
+                                color: red30000,
+                              ),
+
+                            // if (items.s == "YES")
+                            //   CircleAvatar(
+                            //     radius: 6,
+                            //     backgroundColor: yellowD200,
+                            //     child: Center(
+                            //       child: Image.asset(
+                            //         'assets/icons/markVacation_Img.png',
+                            //         color: whiteFFFF,
+                            //         fit: BoxFit.cover,
+                            //         scale: 6,
+                            //       ),
+                            //     ),
+                            //   ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Row(
+                        children: [
+                          const Icon(
+                            Icons.corporate_fare_outlined,
+                            color: black0000,
+                            size: 24,
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.only(left: 8,right: 10),
+                            child: SizedBox(
+                              width: width * 0.35,
+                              child: Text_Widget(
+                                text: items.buildingName,
+                                fontSize: font14,
+                                fontweight: wt500,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                  CustomerCardWidgetAdmin(items: items,
+                  )
+                ],
+              ),
+            ),
+          );
+        }
+    );
+  }
+}

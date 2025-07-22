@@ -9658,6 +9658,7 @@ class AdminProvider with ChangeNotifier {
   Map<String, List<CustomerModel>> floorsByBuilding = {};
 
   Future<List<CustomerModel>> getbuildingsnames(String routeno, String regionId) async {
+    print('Fetching buildings for routeNo: $routeno, regionId: $regionId');
     try {
       buildingNames.clear();
       floorsByBuilding.clear();
@@ -9717,11 +9718,59 @@ class AdminProvider with ChangeNotifier {
     }
   }
 
-  int getTotalDSRBottlesForBuilding(String buildingId) {
+
+
+
+
+
+  List<FloorModel> getFloorsList(String buildingId) {
+
     List<CustomerModel> customers = floorsByBuilding[buildingId] ?? [];
-    return customers.fold(0, (sum, customer) => sum + (customer.dsrBottles ?? 0));
+
+    Map<String, List<CustomerModel>> customersGroupedByFloor = {};
+
+    for (var customer in customers) {
+      String floorNumber = customer.floor;
+
+      if (!customersGroupedByFloor.containsKey(floorNumber)) {
+        customersGroupedByFloor[floorNumber] = [];
+      }
+      customersGroupedByFloor[floorNumber]!.add(customer);
+    }
+
+
+    List<FloorModel> floorsList = [];
+
+    customersGroupedByFloor.forEach((floorNumber, floorCustomers) {
+      int dsrBottles = 0;
+
+
+      if (floorCustomers.isNotEmpty) {
+        dsrBottles = floorCustomers.fold(0,
+                (sum, customer) => sum + (customer.dsrBottles ?? 0));
+      }
+
+      floorsList.add(FloorModel(
+        name: floorNumber,
+        customers: floorCustomers,
+        dsrBottles: dsrBottles,
+      ));
+    });
+
+    return floorsList;
   }
 
+  // dsr Total function ...
+  int getTotalDSRBottlesForBuilding(String buildingId) {
+    List<CustomerModel> customers = floorsByBuilding[buildingId] ?? [];
+    int totalBottles = 0;
+
+    for (var customer in customers) {
+      totalBottles += customer.dsrBottles ?? 0;
+    }
+
+    return totalBottles;
+  }
 
 
   void filterWithRouteNo(String routeNo) {
