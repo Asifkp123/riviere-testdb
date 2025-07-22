@@ -32,6 +32,7 @@ import '../../../../Sales Executive/controller/salesExecutiveProvider.dart';
 import '../../../../Sales Executive/models/EnquiryModel.dart';
 import '../../../../Sales Executive/views/salesReportScreen/reports_Screen.dart';
 import '../../../../Salesman/controllers/saleReportScreenController.dart';
+import '../../../../Salesman/controllers/salesManProvider.dart';
 import '../../../../Salesman/views/salesReportScreen.dart/salesReportScreen.dart';
 import '../../../../Store Operator/modals/class.dart';
 import '../../../controllers/Salesman/salesmanController_SalesManager.dart';
@@ -51,6 +52,7 @@ class SaleExecutiveForRoute extends StatefulWidget {
   final bool isSalesExecutive;
   final bool isDriver;
   final String route;
+  final String regionId;
   final int? damageCount;
   SaleExecutiveForRoute({
     super.key,
@@ -59,6 +61,7 @@ class SaleExecutiveForRoute extends StatefulWidget {
     this.isSalesExecutive = false,
     this.isDriver = false,
     required this.route,
+    required this.regionId,
      this.damageCount,
   });
 
@@ -911,12 +914,18 @@ class _SaleExecutiveForRouteState extends State<SaleExecutiveForRoute> {
                                       // label: "Stock\nTransfer",
                                       // ),
         
-                                      Consumer<SalesManagerMainProvider>(
-                                          builder: (context, provider, _) {
+                                      Consumer2<SalesManagerMainProvider,SalesManProvider>(
+                                          builder: (context, provider,salesmanPro ,child) {
                                           return InkWell(
-                                                  onTap:(){
+                                                  onTap:() async {
                                               print(widget.executive!.staffJobRole+"fffffff");
-                                              provider.fetchPhoneOrdersForSalesManagerByRoute(widget.executive!.staffRoute.first,'PENDING',widget.executive!.staffId);
+                                              await provider.fetchPhoneOrdersForSalesManagerByRoute(widget.executive!.staffRoute.first,'PENDING',widget.executive!.staffId);
+                                              provider.unseenNotificationsCount=0;
+                                              await provider.markOrdersAsViewed(widget.executive!.staffId );
+
+                                              print(widget.executive!.staffId);
+                                              print(provider.filterSaleManagerPhoneOrdersList.length);
+                                              print("werftyuuuuuuuuertyuio");
                                               Navigator.push(
                                               context,
                                               MaterialPageRoute(
@@ -925,28 +934,34 @@ class _SaleExecutiveForRouteState extends State<SaleExecutiveForRoute> {
                                               userName:widget.executive!.staffName ,userId:widget.executive!.staffId ,route: widget.executive!.staffRoute.first,from:widget.executive!.staffJobRole,whereFrom: 'route',
                                               ),
                                               ));
+
+
+
                                               },
                                                   child: _buildIconColumn(
         
                                                   iconWidget: Stack(
                                                   alignment: Alignment.topRight,
                                                   children: [
-                                                  Center(child: Icon(Icons.phone, color: Colors.white)),
-                                                  Positioned(
-                                                  right: 2,
-                                                  top: -2,
-                                                  child: Container(
-                                                  padding: EdgeInsets.all(3),
-                                                  decoration: BoxDecoration(
+                                                  const Center(child: Icon(Icons.phone, color: Colors.white)),
+                                            provider.unseenNotificationsCount > 0
+                                                ?Positioned(
+                                              right: 1,
+                                              top: -3,
+                                              child: Container(
+                                                padding: EdgeInsets.all(3),
+                                                decoration: const BoxDecoration(
                                                   color: Colors.red,
                                                   shape: BoxShape.circle,
-                                                  ),
-                                                  child: Text(
-                                                    provider.phoneOrderCount.toString(),
-                                                  style: TextStyle(color: Colors.white, fontSize: 8),
-                                                  ),
-                                                  ),
-                                                  ),
+                                                ),
+                                                child: Text(
+                                                  provider.unseenNotificationsCount.toString(),
+                                                  style: const TextStyle(color: Colors.white, fontSize: 8),
+                                                ),
+                                              ),
+                                            )
+                                                : const SizedBox.shrink(),
+
                                                   ],
                                                   ),
                                                   label: "Phone\nOrders",

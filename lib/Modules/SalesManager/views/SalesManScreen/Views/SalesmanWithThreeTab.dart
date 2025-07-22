@@ -17,6 +17,7 @@ import 'package:riviere/Modules/SalesManager/views/SalesManScreen/Widgets/comple
 import 'package:riviere/Widgets/appbarWidgets/appbar_Widget.dart';
 import 'package:riviere/Widgets/calendarWidgets/horizontalCalender_Widget.dart';
 import 'package:riviere/Widgets/searchBar_Widget.dart';
+import 'package:syncfusion_flutter_charts/charts.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../../Constants/my_functions.dart';
@@ -30,6 +31,7 @@ import '../../../../Salesman/controllers/salesManProvider.dart';
 import '../../../../Salesman/views/salesReportScreen.dart/salesReportScreen.dart';
 import '../../../controllers/salesExecutiveScreenController.dart';
 import '../../../controllers/salesmanager_Home_Screen_Controller.dart';
+import '../../../modalClass/deliveryOrdelModel.dart';
 import '../../salesExecutiveScreen/phone_orders_screen.dart';
 import '../../salesExecutiveScreen/vehicle_status.dart';
 import '../../serviceAgreement/serviceAgreementForSalesManager.dart';
@@ -594,8 +596,12 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
                   }
               ),
               sizedBoxHT10,
-              Consumer<SalesmanProvider_SalesManager>(
+              Consumer<SalesManagerMainProvider>(
                 builder: (context58, provider, child) {
+                  print(provider.pendingProgressItems.length);
+                  print(provider.cancelledProgressItems.length);
+                  print(provider.deliveredProgressItems.length);
+                  print("sdfgh");
                   return provider.pendingProgressItems.isNotEmpty&&provider.cancelledProgressItems.isNotEmpty&&provider.deliveredProgressItems.isNotEmpty?
                   ListView.separated(
                     separatorBuilder: (BuildContext context58, int index) {
@@ -639,21 +645,69 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
                             const SizedBox(
                               width: 10,
                             ),
-                            MultiSegmentLinearIndicatorCustom(
+                            // MultiSegmentLinearIndicatorCustom(
+                            //   width: MediaQuery.of(context).size.width * .56,
+                            //   lineHeight: 22.0,
+                            //   barRadius: const Radius.circular(4.0),
+                            //   animation: true,
+                            //   animationDuration: 1000,
+                            //   curve: Curves.easeInOut,
+                            //   animateFromLastPercent: false,
+                            //   segments: [
+                            //     SegmentLinearIndicatorCustom(percent:provider.deliveredProgressItems[index]/100.toDouble(), color: green34C7, originalCount: provider.deliveredProgressItems[index].toDouble()),
+                            //     SegmentLinearIndicatorCustom(percent:provider.cancelledProgressItems[index]/100.toDouble(), color: Colors.red.shade400, originalCount: provider.cancelledProgressItems[index].toDouble()),
+                            //     SegmentLinearIndicatorCustom(percent:provider.pendingProgressItems[index]/100.toDouble(), color: blue32AD, originalCount: provider.pendingProgressItems[index].toDouble()),
+                            //   ],
+                            // ),
+                            SizedBox(
                               width: MediaQuery.of(context).size.width * .56,
-                              lineHeight: 22.0,
-                              barRadius: const Radius.circular(4.0),
-                              animation: true,
-                              animationDuration: 1000,
-                              curve: Curves.easeInOut,
-                              animateFromLastPercent: false,
-                              segments: [
-                                SegmentLinearIndicatorCustom(percent:provider.deliveredProgressItems[index]/100.toDouble(), color: green34C7, originalCount: provider.deliveredProgressItems[index].toDouble()),
-                                SegmentLinearIndicatorCustom(percent:provider.cancelledProgressItems[index]/100.toDouble(), color: Colors.red.shade400, originalCount: provider.cancelledProgressItems[index].toDouble()),
-                                SegmentLinearIndicatorCustom(percent:provider.pendingProgressItems[index]/100.toDouble(), color: blue32AD, originalCount: provider.pendingProgressItems[index].toDouble()),
-                              ],
-                            ),
+                              height: 33,
+                              child: SfCartesianChart(
+                                  margin: EdgeInsets.zero,
+                                  plotAreaBorderWidth: 0,
+                                  primaryXAxis: const CategoryAxis(isVisible: false),
+                                  primaryYAxis: const NumericAxis(isVisible: false, maximum: 100),
+                                  series: <CartesianSeries>[
+                                    StackedBar100Series<ChartData, String>(
+                                      color: green34C7,
+                                      borderRadius: const BorderRadius.horizontal(left: Radius.circular(4)),
+                                      dataSource: provider.buildingOverViewFromRoute,
+                                      xValueMapper: (ChartData data, _) => '',
+                                      yValueMapper: (ChartData data, _) =>
+                                      data.delivered == 0 ? null : data.delivered,   // null hides the segment & label
+                                      dataLabelSettings: DataLabelSettings(
+                                        isVisible: provider.totalDeliveredBuilding!=0,
+                                        labelPosition: ChartDataLabelPosition.inside,
+                                        textStyle: GoogleFonts.inter(
+                                          color: whiteFFFF,
+                                          fontWeight: FontWeight.w600,
+                                          fontSize: 12,
+                                        ),
+                                      ),
+                                    ),
+                                    StackedBar100Series<ChartData, String>(
+                                      color: blue32AD,
+                                      borderRadius:  BorderRadius.horizontal(right: const Radius.circular(4),left: Radius.circular(
+                                          provider.totalDeliveredBuilding!=0?0:4)),
+                                      dataSource: provider.buildingOverViewFromRoute,
+                                      xValueMapper: (ChartData data, _) => '',
+                                      yValueMapper: (ChartData data, _) =>
+                                      data.pending == 0 ? null : data.pending,
+                                      dataLabelSettings: DataLabelSettings(
+                                        showZeroValue: false,
+                                        isVisible: provider.totalPendingBuilding!=0,
+                                        labelPosition: ChartDataLabelPosition.inside,
+                                        textStyle: GoogleFonts.inter(
+                                          color: whiteFFFF,
+                                          fontWeight: FontWeight.w600,
+                                          fontSize: 12,
+                                        ),
+                                      ),
+                                    ),
 
+                                  ]
+                              ),
+                            ),
                             const SizedBox(
                               width: 5,
                             ),
@@ -675,8 +729,17 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
                         ),
                       );
                     },
-                  ):
-                  Image.asset('assets/loading.gif', scale: 4.5,);
+                  ):Center(
+                    child: Text(
+                      "No data",
+                      style: TextStyle(
+                        color: grey5454,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  );
+
                 },
               ),
               sizedBoxHT10,

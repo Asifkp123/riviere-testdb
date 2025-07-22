@@ -2160,8 +2160,7 @@ notifyListeners();
       ThreeitemfilteractivityLogsList = querySnapshot.docs
           .map((doc) => ActivityModel.fromMap(doc.data() as Map<String, dynamic>))
           .toList();
-       print(ThreeitemfilteractivityLogsList.map((e) => e.callType,));
-            print("ThreeitemfilteractivityLogsList.map((e) => e.callType,)");
+
       // Notify listeners if this is part of a ChangeNotifier
       notifyListeners();
     }

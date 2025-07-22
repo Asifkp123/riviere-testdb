@@ -91,7 +91,9 @@ class transferReportDriver extends StatelessWidget {
     }).toList();
   }
 
-  Widget _buildSection(String filter, SalesManagerMainProvider provider) {
+  Widget _buildSection(String filter, SalesManagerMainProvider provider,BuildContext context ) {
+    var height = MediaQuery.of(context).size.height;
+
     return Consumer<SalesManagerMainProvider>(
         builder: (context, providerState, child) {
           provider.selectedFilter = filter;
@@ -102,15 +104,20 @@ class transferReportDriver extends StatelessWidget {
               builder: (context, snapshot) {
                 if (snapshot.connectionState == ConnectionState.waiting) {
 
-                  return Center(child: CircularProgressIndicator());
+                  return Container(   height: height/1.8,
+                      alignment: Alignment.center,child: CircularProgressIndicator());
                 }
 
                 if (snapshot.hasError) {
-                  return Center(child: Text('Error: ${snapshot.error}'));
+                  return Container(   height: height/1.8,
+                      alignment: Alignment.center,child: Text('Error: ${snapshot.error}'));
                 }
 
                 if (!snapshot.hasData || snapshot.data!.isEmpty) {
-                  return Center(child: Text('No data available'));
+                  return Container(
+                    height: height/1.8,
+                    alignment: Alignment.center,
+                      child: Text('No data available'));
                 }
 
                 List<StockTransferClass> transfers = snapshot.data!;
@@ -140,7 +147,10 @@ class transferReportDriver extends StatelessWidget {
                 }
 
                 if (filteredTransfers.isEmpty) {
-                  return Center(child: Text('No data available'));
+                  return Container(
+                      height: height/1.8,
+                      alignment: Alignment.center,
+                      child: Text('No data available'));
                 }
 
                 late List<List<String>> rowData;
@@ -153,7 +163,10 @@ class transferReportDriver extends StatelessWidget {
                     rowData = [...routeRows, ...executiveRows];
 
                     if (rowData.isEmpty) {
-                      return Center(child: Text('No data available'));
+                      return Container(
+                          height: height/1.8,
+                          alignment: Alignment.center,
+                          child: Text('No data available'));
                     }
 
                     return Column(
@@ -170,7 +183,10 @@ class transferReportDriver extends StatelessWidget {
                     rowData = provider.prepareRouteData(filteredTransfers,);
 
                     if (rowData.isEmpty) {
-                      return Center(child: Text('No data available'));
+                      return Container(
+                          height: height/1.8,
+                          alignment: Alignment.center,
+                          child: Text('No data available'));
                     }
 
                     return Column(children: [
@@ -187,7 +203,10 @@ class transferReportDriver extends StatelessWidget {
 
                     // Check if warehouse data is empty
                     if (rowData.isEmpty) {
-                      return Center(child: Text('No data available'));
+                      return Container(
+                          height: height/1.8,
+                          alignment: Alignment.center,
+                          child: Text('No data available'));
                     }
 
                     return Column(children: [
@@ -211,7 +230,10 @@ class transferReportDriver extends StatelessWidget {
                     rowData = provider.prepareExecutiveData(filteredTransfers);
 
                     if (rowData.isEmpty) {
-                      return Center(child: Text('No data available'));
+                      return Container(
+                          height: height/1.8,
+                          alignment: Alignment.center,
+                          child: Text('No data available'));
                     }
 
                     return Column(children: [
@@ -360,28 +382,28 @@ class transferReportDriver extends StatelessWidget {
 
                     sizedBoxHT10,
                     Consumer<MainProvider>(
-                      builder: (context, filterProvider, child) {
+                      builder: (context1, filterProvider, child) {
                         return Column(
                           children: [
                             if (filterProvider.selectedFilter == 'Route') ...[
                               // Row with dropdowns for 'Route'
                               Row(
                                 children: [
-                                  Expanded(
-                                    child: RouteSelectionWidget(width: width, staffId: addedById, regionId: regionId,),
-                                    flex: 2,
-                                  ),
-                                  sizedBoxWT10,
+                                  ///commented on 21/07/2025
+                                  // Expanded(
+                                  //   child: RouteSelectionWidget(width: width, staffId: addedById, regionId: regionId,),
+                                  //   flex: 2,
+                                  // ),
+                                  // sizedBoxWT10,
 
                                   // Product Dropdown..........
                                   Expanded(
-                                    flex: 3,
                                     child: Consumer<SalesManagerMainProvider>(
                                       builder: (context, productProvider, _) {
                                         String? currentValue = productProvider.productNamesListForReport.contains(productProvider.productController.text)
                                             ? productProvider.productController.text
                                             : null;
-
+                                    
                                         return Container(
                                           height: 46,
                                           decoration: BoxDecoration(
@@ -421,7 +443,7 @@ class transferReportDriver extends StatelessWidget {
                                   ),
                                 ],
                               ),
-                              _buildSection(filterProvider.selectedFilter,value1),
+                              _buildSection(filterProvider.selectedFilter,value1,context),
                             ],
                             if (filterProvider.selectedFilter != 'Route') ...[
                               SizedBox(
@@ -514,7 +536,7 @@ class transferReportDriver extends StatelessWidget {
                                 color: const Color(0xFFE6E6E6),
                               ),
                               // sizedBoxHT10,
-                              _buildSection(filterProvider.selectedFilter,value1),
+                              _buildSection(filterProvider.selectedFilter,value1,context),
                             ],
                           ],
                         );
