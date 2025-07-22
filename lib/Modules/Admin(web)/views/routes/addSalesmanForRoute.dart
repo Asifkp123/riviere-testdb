@@ -19,12 +19,14 @@ class AddSalesManForRoutePage extends StatelessWidget {
   final String jobRole;
   final String routeName;
   final String region;
+  final String regionId;
 
   AddSalesManForRoutePage({
     super.key,
     required this.jobRole,
     required this.routeName,
     required this.region,
+    required this.regionId,
   });
 
   @override
@@ -156,7 +158,7 @@ class AddSalesManForRoutePage extends StatelessWidget {
                                         borderRadius: BorderRadius.circular(14),
                                       ),
                                       child: Padding(
-                                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 15),
+                                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
                                         child: Text(
                                           jobRole,
                                           style: const TextStyle(
