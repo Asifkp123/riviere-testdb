@@ -70,7 +70,7 @@ class _RouteDetailScreenForAdminState extends State<RouteDetailScreenForAdmin> {
 
     // Combine all initial data fetching into a single Future
     _initialDataFuture = Future.wait<dynamic>([
-      provider.getbuildingsnames(widget.route.routeNo, widget.route.regionID),
+      // provider.getbuildingsnames(widget.route.routeNo, widget.route.regionID),
       dashboardProvider.fetchServiceAgreementsForSalesManager(
         widget.route.regionName,
         widget.route.routeNo,
@@ -85,7 +85,7 @@ class _RouteDetailScreenForAdminState extends State<RouteDetailScreenForAdmin> {
 
     ]);
 
-    _buildingFuture = provider.getbuildingsnames(widget.route.routeNo, widget.route.regionID);
+    // _buildingFuture = provider.getbuildingsnames(widget.route.routeNo, widget.route.regionID);
   }
 
   @override
@@ -2519,19 +2519,19 @@ class _RouteDetailScreenForAdminState extends State<RouteDetailScreenForAdmin> {
                       ],
                     ),
                     sizedBoxHT18,
-
-                    FutureBuilder<void>(
-                      future: _buildingFuture,
-                      builder: (context, snapshot) {
-                        if (snapshot.connectionState == ConnectionState.waiting) {
-                          return Center(child: CircularProgressIndicator());
-                        } else if (snapshot.hasError) {
-                          return Center(child: Text('Error: ${snapshot.error}'));
-                        } else {
-                          return _buildBuildingContainers(context);
-                        }
-                      },
-                    ),
+            _buildBuildingContainers(context)
+            //         FutureBuilder<void>(
+            //           future: _buildingFuture,
+            //           builder: (context, snapshot) {
+            //             if (snapshot.connectionState == ConnectionState.waiting) {
+            //               return Center(child: CircularProgressIndicator());
+            //             } else if (snapshot.hasError) {
+            //               return Center(child: Text('Error: ${snapshot.error}'));
+            //             } else {
+            //               return
+            //             }
+            //           },
+            //         ),
                     //
                   ],
                 ),
@@ -2546,16 +2546,18 @@ class _RouteDetailScreenForAdminState extends State<RouteDetailScreenForAdmin> {
   Widget _buildBuildingContainers(BuildContext context) {
     return Consumer<AdminProvider>(
       builder: (context, provider, child) {
-        if (provider.buildingNames.isEmpty) {
+        final relevantBuildings = provider.buildingNames
+            .where((building) => building.routeNumber == widget.route.routeNo)
+            .toList();
+        if (relevantBuildings.isEmpty) {
           return const Center(child: Text("No buildings found"));
         }
-
         return ListView.builder(
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
-          itemCount: provider.buildingNames.length,
+          itemCount:relevantBuildings.length,
           itemBuilder: (context, i) {
-            final building = provider.buildingNames[i];
+            final building = relevantBuildings[i];
             return Padding(
               padding: const EdgeInsets.only(bottom: 20.0),
               child: PendingDetailsCardWidget(
