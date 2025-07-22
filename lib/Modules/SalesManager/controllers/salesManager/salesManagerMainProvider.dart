@@ -3638,21 +3638,6 @@ resetFocDate(){
       productReportPetBottlesForSm.addAll(petBottlesMap.values.where((item) => item.count > 0));
       productReportAccessoriesForSm.addAll(accessoriesMap.values.where((item) => item.count > 0));
 
-      // print("Final Results:");
-      // print("Five Gallon Bottles: $fiveGallonBottleCountForSm bottles");
-      // print("Five Gallon Total Value: ${fiveGallonBottleCountForSm * fiveGallonPrice}");
-      // print("Pet Bottles: ${productReportPetBottlesForSm.length} types");
-      // print("Accessories: ${productReportAccessoriesForSm.length} types");
-
-      // Debug final totals
-      // for (var petBottle in productReportPetBottlesForSm) {
-      //   // print("${petBottle.productName}: ${petBottle.count} units = ${petBottle.productTotal}");
-      // }
-      //
-      // for (var accessory in productReportAccessoriesForSm) {
-      //   // print("${accessory.productName}: ${accessory.count} units = ${accessory.productTotal}");
-      // }
-
       productReportIsLoadingForSm = false;
       notifyListeners();
 
@@ -3666,8 +3651,120 @@ resetFocDate(){
     }
   }
 
+  Future<double> fetchTotalProductSalesAmount({
+    required String regionId,
+    required String regionName,
+    required DateTime startDate,
+    required DateTime endDate,
+  }) async {
+    double totalSales = 0.0;
 
-  double totalProductSaleAmount=0;
+    try {
+      // Step 1: Get region prices for Pet Bottles & Accessories
+      final productSnapshot = await db
+          .collection("PRODUCTS")
+          .where("PRODUCT_CATEGORY_NAME", whereIn: ['Pet Bottles', 'Accessories'])
+          .get();
+
+      final productPricesMap = <String, double>{};
+
+      for (var doc in productSnapshot.docs) {
+        final id = doc['PRODUCT_ID'];
+        final productPriceMap = doc['PRODUCT_PRICE'] as Map<String, dynamic>?;
+
+        if (productPriceMap != null && productPriceMap.containsKey(regionName)) {
+          final regionPriceData = productPriceMap[regionName] as Map<String, dynamic>?;
+          if (regionPriceData != null) {
+            productPricesMap[id] = (regionPriceData['PRICE'] ?? 0.0).toDouble();
+          }
+        }
+      }
+
+      // Step 2: Get region price for Five Gallon Bottle
+      double fiveGallonPrice = 0.0;
+      final fiveGallonSnapshot = await db
+          .collection("PRODUCTS")
+          .where("PRODUCT_CATEGORY_NAME", isEqualTo: "Five Gallon Bottle")
+          .get();
+
+      if (fiveGallonSnapshot.docs.isNotEmpty) {
+        final doc = fiveGallonSnapshot.docs.first;
+        final priceMap = doc['PRODUCT_PRICE'] as Map<String, dynamic>?;
+        if (priceMap != null && priceMap.containsKey(regionName)) {
+          final priceData = priceMap[regionName] as Map<String, dynamic>?;
+          if (priceData != null) {
+            fiveGallonPrice = (priceData['PRICE'] ?? 0.0).toDouble();
+          }
+        }
+      }
+
+      // Step 3: Get all bills
+      final billSnapshot = await db
+          .collection("BILLS")
+          .where("REGION_ID", isEqualTo: regionId)
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+          .orderBy("ADDED_BY_DATE", descending: true)
+          .get();
+
+      for (var bill in billSnapshot.docs) {
+        final billData = bill.data();
+
+        // Step 4: Add Five Gallon Bottle sales
+        final bottleData = billData["FIVE_GALLON_BOTTLE"];
+        if (bottleData is Map<String, dynamic>) {
+          final count = _safeIntConversion(bottleData["TOTAL_COUNT"]);
+          totalSales += count * fiveGallonPrice;
+        }
+
+        // Step 5: Add Pet Bottles & Accessories sales
+        final productData = billData["PRODUCTS"];
+        if (productData is Map<String, dynamic>) {
+          for (var productName in productData.keys) {
+            final productInfo = productData[productName];
+
+            if (productInfo is Map<String, dynamic>) {
+              final quantity = _safeIntConversion(productInfo['QUANTITY']);
+              final plan = productInfo['PLAN'] ?? '';
+              final category = productInfo['CATEGORY'] ?? '';
+              final productId = productInfo['PRODUCT_ID'] ?? '';
+
+              final regionPrice = productPricesMap[productId] ?? 0.0;
+              final isSale = plan == 'Sale' ||
+                  (category == 'Pet Bottles') ||
+                  (category == 'Accessories' && productName == 'Fresh RiviereTissue');
+
+              if (quantity > 0 && isSale) {
+                totalSales += quantity * regionPrice;
+              }
+            }
+          }
+        }
+      }
+    } catch (e) {
+      print("Error in fetchTotalProductSalesAmount: $e");
+    }
+
+    return totalSales;
+  }
+
+
+  double totalProductSales=0;
+  finalTotalProductSales( String regionId,
+       String regionName,
+       DateTime startDate,
+       DateTime endDate,) async {
+    totalProductSales=0;
+    totalProductSales = await fetchTotalProductSalesAmount(
+      regionId: regionId,
+      regionName: regionName,
+      startDate: startDate,
+      endDate:endDate,
+    );
+notifyListeners();
+  }
+
+
 
   //  productWiseSalesTotalAmount(String regionId, DateTime startDate, DateTime endDate) async {
   //    totalProductSaleAmount = 0.0;
@@ -3707,23 +3804,23 @@ resetFocDate(){
   //   print("dkmsjnjcni $totalProductSaleAmount");
   //   notifyListeners();
   // }
-  Future<double> productWiseSalesTotalAmount(
-      String regionId,
-      DateTime startDate,
-      DateTime endDate,
-      ) async {
-    final agg = await db
-        .collection('BILLS')
-        .where('REGION_ID', isEqualTo: regionId)
-        .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
-        .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
-        .aggregate(sum('GRAND_TOTAL'))   // <- aggregation happens here
-        .get();
-
-    totalProductSaleAmount = agg.getSum('GRAND_TOTAL') ?? 0.0;
-    notifyListeners();
-    return totalProductSaleAmount;
-  }
+  // Future<double> productWiseSalesTotalAmount(
+  //     String regionId,
+  //     DateTime startDate,
+  //     DateTime endDate,
+  //     ) async {
+  //   final agg = await db
+  //       .collection('BILLS')
+  //       .where('REGION_ID', isEqualTo: regionId)
+  //       .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
+  //       .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
+  //       .aggregate(sum('GRAND_TOTAL'))   // <- aggregation happens here
+  //       .get();
+  //
+  //   totalProductSaleAmount = agg.getSum('GRAND_TOTAL') ?? 0.0;
+  //   notifyListeners();
+  //   return totalProductSaleAmount;
+  // }
 
   Future<Map<String, String?>> getUserData() async {
     final prefs = await SharedPreferences.getInstance();

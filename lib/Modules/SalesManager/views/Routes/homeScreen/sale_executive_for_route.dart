@@ -1632,7 +1632,7 @@ class _SaleExecutiveForRouteState extends State<SaleExecutiveForRoute> {
 
   Widget salesTabView() {
     return Consumer<SalesManagerMainProvider>(
-      builder: (context, smProvider, child) {
+      builder: (context23, smProvider, child) {
         return Stack(
           children: [
             // Main content
@@ -1641,16 +1641,14 @@ class _SaleExecutiveForRouteState extends State<SaleExecutiveForRoute> {
               shrinkWrap: true,
               itemCount: smProvider.filterdriverEnquiryList.length,
               physics: const NeverScrollableScrollPhysics(),
-              itemBuilder: (context, index) {
+              itemBuilder: (context56, index) {
                 var item = smProvider.filterdriverEnquiryList[index];
                 return Padding(
                   padding: const EdgeInsets.only(bottom: 12),
                   child: InkWell(
                     onTap: () {
                       callNext(
-                        CustomerDetailScreenForSalesExecutive( customerData: item,customerRegion:  widget.executive!.staffRegion,),
-                        context,
-                      );
+                        CustomerDetailScreenForSalesExecutive( customerData: item,customerRegion:  widget.executive!.staffRegion,), context,);
                     },
                     child: Container(
                       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),

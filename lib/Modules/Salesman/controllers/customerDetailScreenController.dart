@@ -533,12 +533,11 @@ class CustomerDetailsProvider with ChangeNotifier {
           route: map["ROUTE_NUMBER"] ?? '',
           floor: map["FLOOR"] ?? '',
           addedDate: map["ADDED_DATE"]?.toDate() ?? DateTime.now(),
-          fiveGallonBottle: map["FIVE_GALLON_BOTTLE"] ?? 0,
           products: products,
           isExpanded: false,
           totalPrice: (map["GRAND_TOTAL"] ?? 0).toDouble(),
           serviceDay: map["DELIVERY_DAY"] ?? '',
-          email: map["EMAIL_ID"] ?? '',
+          email: map["EMAIL_ID"] ?? '', fiveGallonBottle: map["FIVE_GALLON_BOTTLE"] ?? 0,
         ));
       }
 
