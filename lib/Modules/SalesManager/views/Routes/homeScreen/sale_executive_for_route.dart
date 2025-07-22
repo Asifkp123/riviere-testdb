@@ -1023,333 +1023,383 @@ class _SaleExecutiveForRouteState extends State<SaleExecutiveForRoute> {
                                 SizedBox(
                                   height: 16,
                                 ),
-                                Consumer<SalesManagerMainProvider>(
-                                    builder: (context2, value, child) {
-                                  return FutureBuilder<Map<String, List<StockTransferClass>>>(
-                                      future: value.getStoreOperatorAddedStockTransferForSalesMen(widget.route),
-                                      builder: (context, snapshot) {
-                                        if (snapshot.connectionState ==
-                                            ConnectionState.waiting) {
-                                          return Center(
-                                              child: CircularProgressIndicator());
-                                        }
-        
-                                    if (snapshot.hasError) {
-                                      return Center(child: Text("Error: ${snapshot.error}"));
-                                    }
-        
-                                    List<StockTransferClass> allTransfers = [];
-        
-                                    if (snapshot.hasData) {
-                                      allTransfers = [
-                                        ...snapshot.data!['loadedOnly'] ?? [],
-                                        ...snapshot.data!['unloadedOnly'] ?? [],
-                                        ...snapshot.data!['loadedAndUnloaded'] ?? []
-                                      ];
-                                    }
-        
-                                    Map<String, dynamic> netInventory =
-                                    value.calculateNetInventory(allTransfers);
-        
-                                    Map<String, int> petBottlesMap = netInventory['petBottles'];
-                                    Map<String, int> accessoriesMap = netInventory['accessories'];
-        
-                                    List<MapEntry<String, int>> petBottlesList =
-                                    petBottlesMap.entries.toList();
-                                    List<MapEntry<String, int>> accessoriesList =
-                                    accessoriesMap.entries.toList();
-                                    return  Column(
-                                      children: [
-                                        Container(
-                                          height: 108,
-                                          width: double.infinity,
-                                          padding: const EdgeInsets.symmetric(
-                                              vertical: 14, horizontal: 26),
-                                          // margin: const EdgeInsets.symmetric(
-                                          //   horizontal: 16,
-                                          // ),
-                                          decoration: BoxDecoration(
-                                              color: blue4E9E,
-                                              borderRadius: BorderRadius.circular(17),
-                                              image: const DecorationImage(
-                                                image:
-                                                AssetImage('assets/bottleStatusBG_Img.png'),
-                                                fit: BoxFit.cover,
-                                              )),
-                                          child: Column(
-                                            children: [
-                                              FittedBox(
-                                                child: Text_Widget(
-                                                  text: '5 Gallon Bottles ',
-                                                  color: whiteFFFF,
-                                                  fontSize: font14,
-                                                  fontweight: wt600,
-                                                ),
-                                              ),
-                                              sizedBoxHT10,
-                                              SizedBox(
-                                                height: 50,
-                                                child: Row(
-                                                  children: [
-                                                    Expanded(
-                                                      child: Row(
-                                                        children: [
-                                                          SizedBox(
-                                                              height: 50,
-                                                              child: const Image(
-                                                                  image: AssetImage(
-                                                                      'assets/bottleFilled_Img.png'))),
-                                                          sizedBoxWT10,
-                                                          Expanded(
-                                                            child: Column(
-                                                              mainAxisAlignment:
-                                                              MainAxisAlignment.center,
-                                                              crossAxisAlignment:
-                                                              CrossAxisAlignment.start,
-                                                              children: [
-                                                                FittedBox(
-                                                                  child: Text_Widget(
-                                                                    text:
-                                                                    '${netInventory["filledBottles"].abs()}',
-                                                                    fontSize: font14,
-                                                                    fontweight: wt600,
-                                                                    color: whiteFFFF,
-                                                                  ),
-                                                                ),
-                                                                FittedBox(
-                                                                  child: Text_Widget(
-                                                                    text: "Filled",
-                                                                    fontSize: font12,
-                                                                    color: whiteFFFF,
-                                                                  ),
-                                                                ),
-                                                              ],
-                                                            ),
-                                                          ),
-                                                        ],
-                                                      ),
-                                                    ),
-                                                    Expanded(
-                                                      child: Row(
-                                                        children: [
-                                                          SizedBox(
-                                                              height: 50,
-                                                              child: const Image(
-                                                                  image: AssetImage(
-                                                                      'assets/bottleEmpty_Img.png'))),
-                                                          sizedBoxWT10,
-                                                          Expanded(
-                                                            child: Column(
-                                                              mainAxisAlignment:
-                                                              MainAxisAlignment.center,
-                                                              crossAxisAlignment:
-                                                              CrossAxisAlignment.start,
-                                                              children: [
-                                                                FittedBox(
-                                                                  child: Text_Widget(
-                                                                    text:
-                                                                    '${netInventory["emptyBottles"].abs()}',
-                                                                    fontSize: font14,
-                                                                    fontweight: wt600,
-                                                                    color: whiteFFFF,
-                                                                  ),
-                                                                ),
-                                                                FittedBox(
-                                                                  child: Text_Widget(
-                                                                    text: 'Empty',
-                                                                    fontSize: font12,
-                                                                    color: whiteFFFF,
-                                                                  ),
-                                                                ),
-                                                              ],
-                                                            ),
-                                                          ),
-                                                        ],
-                                                      ),
-                                                    ),
-                                                    Expanded(
-                                                      child: Row(
-                                                        children: [
-                                                          SizedBox(
-                                                              height: 50,
-                                                              child: const Image(
-                                                                  image: AssetImage(
-                                                                      'assets/bottleDamage_Img.png'))),
-                                                          sizedBoxWT10,
-                                                          Expanded(
-                                                            child: Column(
-                                                              mainAxisAlignment:
-                                                              MainAxisAlignment.center,
-                                                              crossAxisAlignment:
-                                                              CrossAxisAlignment.start,
-                                                              children: [
-                                                                FittedBox(
-                                                                  child: Text_Widget(
-                                                                    text:
-                                                                    widget.damageCount.toString(),
-                                                                    fontSize: font14,
-                                                                    fontweight: wt600,
-                                                                    color: whiteFFFF,
-                                                                  ),
-                                                                ),
-                                                                FittedBox(
-                                                                  child: Text_Widget(
-                                                                    text: 'Damaged',
-                                                                    fontSize: font12,
-                                                                    color: whiteFFFF,
-                                                                  ),
-                                                                ),
-                                                              ],
-                                                            ),
-                                                          ),
-                                                        ],
-                                                      ),
-                                                    ),
-                                                  ],
-                                                ),
-                                              )
-                                            ],
+                                sizedBoxHT10,
+                                Consumer<DriverProvider>(
+                                    builder: (context12, driverPro, child) {
+                                      if (driverPro.istockLoading) {
+                                        return const CircularProgressIndicator();
+                                      }
+
+                                      if (driverPro.driverCurrentStatus == "NO_DATA" ||
+                                          driverPro.driverCurrentStatus == null) {
+                                        return const Text("No Stock available");
+                                      }
+                                      return Column(
+                                        crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                        children: [
+
+                                          const SizedBox(
+                                            height: 13,
                                           ),
-                                        ),
-                                        SizedBox(
-                                          height: 20,
-                                        ),
-                                        Align(
-                                          alignment: AlignmentDirectional.topStart,
-                                          child: Text_Widget(
+
+                                          Container(
+                                            height: 108,
+                                            width: double.infinity,
+                                            padding: const EdgeInsets.symmetric(
+                                                vertical: 14, horizontal: 26),
+                                            // margin: const EdgeInsets.symmetric(
+                                            //   horizontal: 16,
+                                            // ),
+                                            decoration: BoxDecoration(
+                                                color: blue4E9E,
+                                                borderRadius: BorderRadius.circular(17),
+                                                image: const DecorationImage(
+                                                  image:
+                                                  AssetImage('assets/bottleStatusBG_Img.png'),
+                                                  fit: BoxFit.cover,
+                                                )),
+                                            child: Column(
+                                              children: [
+                                                FittedBox(
+                                                  child: Text_Widget(
+                                                    text: '5 Gallon Bottles ',
+                                                    color: whiteFFFF,
+                                                    fontSize: font14,
+                                                    fontweight: wt600,
+                                                  ),
+                                                ),
+                                                sizedBoxHT10,
+                                                SizedBox(
+                                                  height: 50,
+                                                  child: Row(
+                                                    children: [
+                                                      Expanded(
+                                                        child: Row(
+                                                          children: [
+                                                            const SizedBox(
+                                                                height: 50,
+                                                                child: Image(
+                                                                    image: AssetImage(
+                                                                        'assets/bottleFilled_Img.png'))),
+                                                            sizedBoxWT10,
+                                                            Expanded(
+                                                              child: Column(
+                                                                mainAxisAlignment:
+                                                                MainAxisAlignment.center,
+                                                                crossAxisAlignment:
+                                                                CrossAxisAlignment.start,
+                                                                children: [
+                                                                  driverPro.istockLoading?
+                                                                  Text("Loading...",style: TextStyle(color: Colors.white,fontSize: 12),) :
+                                                                  FittedBox(
+                                                                    child: Text_Widget(
+                                                                      text: '${driverPro.driverCurrentStatus!.filledFiveGallonStock}',
+                                                                      fontSize: font14,
+                                                                      fontweight: wt600,
+                                                                      color: whiteFFFF,
+                                                                    ),
+                                                                  ),
+                                                                  FittedBox(
+                                                                    child: Text_Widget(
+                                                                      text: "Filled",
+                                                                      fontSize: font12,
+                                                                      color: whiteFFFF,
+                                                                    ),
+                                                                  ),
+                                                                ],
+                                                              ),
+                                                            ),
+                                                          ],
+                                                        ),
+                                                      ),
+                                                      Expanded(
+                                                        child: Row(
+                                                          children: [
+                                                            const SizedBox(
+                                                                height: 50,
+                                                                child: Image(
+                                                                    image: AssetImage(
+                                                                        'assets/bottleEmpty_Img.png'))),
+                                                            sizedBoxWT10,
+                                                            Expanded(
+                                                              child: Column(
+                                                                mainAxisAlignment:
+                                                                MainAxisAlignment.center,
+                                                                crossAxisAlignment:
+                                                                CrossAxisAlignment.start,
+                                                                children: [
+                                                                  driverPro.istockLoading?
+                                                                  Text("Loading...",style: TextStyle(color: Colors.white,fontSize: 12),) :
+                                                                  FittedBox(
+                                                                    child: Text_Widget(
+                                                                      text: '${driverPro.driverCurrentStatus!.emptyFiveGallonStock}',
+                                                                      fontSize: font14,
+                                                                      fontweight: wt600,
+                                                                      color: whiteFFFF,
+                                                                    ),
+                                                                  ),
+                                                                  FittedBox(
+                                                                    child: Text_Widget(
+                                                                      text: 'Empty',
+                                                                      fontSize: font12,
+                                                                      color: whiteFFFF,
+                                                                    ),
+                                                                  ),
+                                                                ],
+                                                              ),
+                                                            ),
+                                                          ],
+                                                        ),
+                                                      ),
+                                                      Expanded(
+                                                        child: Row(
+                                                          children: [
+                                                            const SizedBox(
+                                                                height: 50,
+                                                                child: Image(
+                                                                    image: AssetImage(
+                                                                        'assets/bottleDamage_Img.png'))),
+                                                            sizedBoxWT10,
+                                                            Expanded(
+                                                              child: Column(
+                                                                mainAxisAlignment:
+                                                                MainAxisAlignment.center,
+                                                                crossAxisAlignment:
+                                                                CrossAxisAlignment.start,
+                                                                children: [
+                                                                  FittedBox(
+                                                                    child: Text_Widget(
+                                                                      text:
+                                                                      '${driverPro.totalDamagedCountHome}',
+                                                                      fontSize: font14,
+                                                                      fontweight: wt600,
+                                                                      color: whiteFFFF,
+                                                                    ),
+                                                                  ),
+                                                                  FittedBox(
+                                                                    child: Text_Widget(
+                                                                      text: 'Damaged',
+                                                                      fontSize: font12,
+                                                                      color: whiteFFFF,
+                                                                    ),
+                                                                  ),
+                                                                ],
+                                                              ),
+                                                            ),
+                                                          ],
+                                                        ),
+                                                      ),
+                                                    ],
+                                                  ),
+                                                )
+                                              ],
+                                            ),
+                                          ),
+                                          const SizedBox(
+                                            height: 20,
+                                          ),
+
+                                          Text_Widget(
                                             text: 'Pet Bottles',
                                             fontSize: font14,
                                             fontweight: wt600,
                                           ),
-                                        ),
-                                        petBottlesList.isNotEmpty?
-        
-                                        ListView.builder(
-                                          physics: const NeverScrollableScrollPhysics(),
-                                          itemCount: petBottlesList.length,
-                                          shrinkWrap: true,
-                                          itemBuilder: (BuildContext context, int index) {
-                                            final petBottle = petBottlesList[index];
-                                            return Container(
-                                              padding: const EdgeInsets.symmetric(
-                                                  vertical: 10, horizontal: 10),
-                                              margin: EdgeInsets.symmetric(
-                                                  horizontal: 3, vertical: 8),
-                                              width: width / 1.1,
-                                              decoration: BoxDecoration(
-                                                borderRadius: BorderRadius.circular(15),
-                                                color: whiteFFFF,
-                                              ),
-                                              child: Row(
-                                                children: [
-                                                  Container(
-                                                    height: 50,
-                                                    width: 50,
-                                                    margin: EdgeInsets.only(right: 10),
-                                                    padding: EdgeInsets.all(3),
-                                                    decoration: BoxDecoration(
-                                                      borderRadius: BorderRadius.circular(10),
-                                                      boxShadow: const [
-                                                        BoxShadow(
-                                                          color: grey0D0D,
-                                                          blurRadius: 1,
-                                                          spreadRadius: 1,
-                                                        ),
-                                                      ],
-                                                      color: whiteFFFF,
+                                          ListView.builder(
+                                            physics: const NeverScrollableScrollPhysics(),
+                                            itemCount: driverPro.driverCurrentStatus!.petBottles.length,
+                                            shrinkWrap: true,
+                                            itemBuilder: (BuildContext context, int index) {
+                                              final petBottle = driverPro.driverCurrentStatus!.petBottles[index];
+                                              final base64Str = petBottle.productImageBase64.split(',').last;
+                                              return Container(
+                                                padding: const EdgeInsets.symmetric(
+                                                    vertical: 10, horizontal: 10),
+                                                margin: const EdgeInsets.symmetric(
+                                                    horizontal: 3, vertical: 8),
+                                                width: width / 1.1,
+                                                decoration: BoxDecoration(
+                                                  borderRadius: BorderRadius.circular(15),
+                                                  color: whiteFFFF,
+                                                ),
+                                                child: Row(
+                                                  children: [
+                                                    Container(
+                                                      height: 40,
+                                                      width: 40,
+                                                      margin: const EdgeInsets.only(right: 10),
+                                                      padding: const EdgeInsets.all(3),
+                                                      decoration: BoxDecoration(
+                                                        borderRadius: BorderRadius.circular(10),
+                                                        boxShadow: const [
+                                                          BoxShadow(
+                                                            color: grey0D0D,
+                                                            blurRadius: 1,
+                                                            spreadRadius: 1,
+                                                          ),
+                                                        ],
+                                                        color: whiteFFFF,
+                                                      ),
+                                                      child:
+                                                      Image.network(petBottle.productImage,scale: 3,
+                                                        // scale: scales[index]
+                                                      ),
                                                     ),
-                                                    child: Image.asset(PetBottlesImages[index],
-                                                        scale: scales[index]),
-                                                  ),
-                                                  Text_Widget(
-                                                    text: petBottle.key,
-                                                    fontSize: font14,
-                                                  ),
-                                                  const Spacer(),
-                                                  Text_Widget(
-                                                    text: '${petBottle.value.abs()}',
-                                                    fontSize: font16,
-                                                    fontweight: wt600,
-                                                  ),
-                                                ],
-                                              ),
-                                            );
-                                          },
-                                        ):
-                                        Center(child: Text("No PetBottles Found"),),
-                                        Align(
-                                          alignment: AlignmentDirectional.topStart,
-                                          child: Text_Widget(
+                                                    Text_Widget(
+                                                      text: petBottle.name,
+                                                      fontSize: font14,
+                                                    ),
+                                                    const Spacer(),
+                                                    driverPro.istockLoading?
+                                                    Text("Loading...",style: TextStyle(color: Colors.black,fontSize: 13),) :
+                                                    Text_Widget(
+                                                      text: '${petBottle.stock}',
+                                                      fontSize: font16,
+                                                      fontweight: wt600,
+                                                    ),
+                                                  ],
+                                                ),
+                                              );
+                                            },
+                                          ),
+                                          Text_Widget(
                                             text: 'Accessories',
                                             fontSize: font14,
                                             fontweight: wt600,
                                           ),
-                                        ),
-                                        SizedBox(
-                                          height: 13,
-                                        ),
-                                        accessoriesList.isNotEmpty?
-                                        ListView.builder(
-                                          physics: NeverScrollableScrollPhysics(),
-                                          itemCount: accessoriesList.length,
-                                          shrinkWrap: true,
-                                          itemBuilder: (BuildContext context, int index) {
-                                            final accessory = accessoriesList[index];
-                                            return Container(
-                                              padding: const EdgeInsets.symmetric(
-                                                  vertical: 10, horizontal: 10),
-                                              margin: EdgeInsets.symmetric(
-                                                  horizontal: 3, vertical: 8),
-                                              width: width / 1.1,
-                                              decoration: BoxDecoration(
-                                                borderRadius: BorderRadius.circular(15),
-                                                color: whiteFFFF,
-                                              ),
-                                              child: Row(
-                                                children: [
-                                                  Container(
-                                                    height: height / 19,
-                                                    width: 50,
-                                                    margin: EdgeInsets.only(right: 10),
-                                                    padding: EdgeInsets.all(6),
-                                                    decoration: BoxDecoration(
-                                                      borderRadius: BorderRadius.circular(10),
-                                                      boxShadow: const [
-                                                        BoxShadow(
-                                                          color: grey0D0D,
-                                                          blurRadius: 1,
-                                                          spreadRadius: 1,
-                                                        ),
-                                                      ],
-                                                      color: whiteFFFF,
+                                          const SizedBox(
+                                            height: 13,
+                                          ),
+                                          ListView.builder(
+                                            physics: const NeverScrollableScrollPhysics(),
+                                            itemCount: driverPro.driverCurrentStatus!.accessories.length,
+                                            shrinkWrap: true,
+                                            itemBuilder: (BuildContext context, int index) {
+                                              final accessory = driverPro.driverCurrentStatus!.accessories[index];
+                                              return Container(
+                                                padding: const EdgeInsets.symmetric(
+                                                    vertical: 10, horizontal: 10),
+                                                margin: const EdgeInsets.symmetric(
+                                                    horizontal: 3, vertical: 8),
+                                                width: width / 1.1,
+                                                decoration: BoxDecoration(
+                                                  borderRadius: BorderRadius.circular(15),
+                                                  color: whiteFFFF,
+                                                ),
+                                                child: Row(
+                                                  children: [
+                                                    Container(
+                                                      height:40,
+                                                      width: 40,
+                                                      margin: const EdgeInsets.only(right: 10),
+                                                      padding: const EdgeInsets.all(6),
+                                                      decoration: BoxDecoration(
+                                                        borderRadius: BorderRadius.circular(10),
+                                                        boxShadow: const [
+                                                          BoxShadow(
+                                                            color: grey0D0D,
+                                                            blurRadius: 1,
+                                                            spreadRadius: 1,
+                                                          ),
+                                                        ],
+                                                        color: whiteFFFF,
+                                                      ),
+                                                      child: Image(
+                                                        image:
+                                                        NetworkImage(accessory.productImage,),
+                                                      ),
                                                     ),
-                                                    child: Image(
-                                                      image:
-                                                      AssetImage(PetBottlesImages[index]),
+                                                    Text_Widget(
+                                                      text: accessory.name,
+                                                      fontSize: font14,
                                                     ),
-                                                  ),
-                                                  Text_Widget(
-                                                    text: accessory.key,
-                                                    fontSize: font14,
-                                                  ),
-                                                  const Spacer(),
-                                                  Text_Widget(
-                                                    text: '${accessory.value.abs()}',
-                                                    fontSize: font16,
-                                                    fontweight: wt600,
-                                                  ),
-                                                ],
-                                              ),
-                                            );
-                                          },
-                                        ):
-                                        Center(child:Text("No accessories found")),
-                                      ],
-                                    );
-                                  }
-                              );
-                            }
-                            ),
+                                                    const Spacer(),
+                                                    driverPro.istockLoading?
+                                                    Text("Loading...",style: TextStyle(color: Colors.black,fontSize: 13),) :
+                                                    Text_Widget(
+                                                      text: '${accessory.stock}',
+                                                      fontSize: font16,
+                                                      fontweight: wt600,
+                                                    ),
+                                                  ],
+                                                ),
+                                              );
+                                            },
+                                          ),
+                                          const SizedBox(
+                                            height: 20,
+                                          ),
+                                          Text_Widget(
+                                            text: 'Others',
+                                            fontSize: font14,
+                                            fontweight: wt600,
+                                          ),
+                                          const SizedBox(
+                                            height: 13,
+                                          ),
+                                          ListView.builder(
+                                            physics: const NeverScrollableScrollPhysics(),
+                                            itemCount: driverPro.driverCurrentStatus!.others.length,
+                                            shrinkWrap: true,
+                                            itemBuilder: (BuildContext context, int index) {
+                                              final otherItem = driverPro.driverCurrentStatus!.others[index];
+                                              return Container(
+                                                padding: const EdgeInsets.symmetric(
+                                                    vertical: 10, horizontal: 10),
+                                                margin: const EdgeInsets.symmetric(
+                                                    horizontal: 3, vertical: 8),
+                                                width: width / 1.1,
+                                                decoration: BoxDecoration(
+                                                  borderRadius: BorderRadius.circular(15),
+                                                  color: whiteFFFF,
+                                                ),
+                                                child: Row(
+                                                  children: [
+                                                    Container(
+                                                      height: 40,
+                                                      width: 40,
+                                                      margin: const EdgeInsets.only(right: 10),
+                                                      padding: const EdgeInsets.all(6),
+                                                      decoration: BoxDecoration(
+                                                        borderRadius: BorderRadius.circular(10),
+                                                        boxShadow: const [
+                                                          BoxShadow(
+                                                            color: grey0D0D,
+                                                            blurRadius: 1,
+                                                            spreadRadius: 1,
+                                                          ),
+                                                        ],
+                                                        color: whiteFFFF,
+                                                      ),
+                                                      child:  Image(
+                                                        image:
+                                                        NetworkImage(otherItem.productImage,),
+                                                      ),
+                                                    ),
+                                                    Text_Widget(
+                                                      text: otherItem.name,
+                                                      fontSize: font14,
+                                                    ),
+                                                    const Spacer(),
+                                                    driverPro.istockLoading?
+                                                    Text("Loading...",style: TextStyle(color: Colors.black,fontSize: 13),) :
+                                                    Text_Widget(
+                                                      text: '${otherItem.stock}',
+                                                      fontSize: font16,
+                                                      fontweight: wt600,
+                                                    ),
+                                                  ],
+                                                ),
+                                              );
+                                            },
+                                          ),
+                                          sizedBoxHT25,
+
+
+                                        ],
+                                      );
+                                    }
+                                ),
                           ],
                                             );
                         }

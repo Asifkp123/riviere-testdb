@@ -6,6 +6,7 @@ import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Admin(web)/models/adminModels.dart';
+import 'package:riviere/Modules/Driver/Provider/Driver_provider.dart';
 import 'package:riviere/Modules/SalesManager/controllers/Route_Controllers.dart';
 import 'package:riviere/Modules/SalesManager/views/Routes/buidingWidget.dart';
 import 'package:riviere/Modules/SalesManager/views/Routes/homeScreen/sale_executive_for_route.dart';
@@ -708,6 +709,7 @@ class RouteDetailsScreen extends StatelessWidget {
 
   Widget _buildDriverContent(BuildContext context,) {
     final managerProvider = Provider.of<SalesManagerMainProvider>(context);
+    final driver = Provider.of<DriverProvider>(context);
 
 
     if (managerProvider.driverForRoute.isEmpty) {
@@ -727,6 +729,7 @@ class RouteDetailsScreen extends StatelessWidget {
 
               child: InkWell(
                 onTap: () async{
+                  driver.fetchDriverStatus(executive.staffRouteId.first);
                   String routeStr = "";
                   int damagedCount = await managerProvider.fetchDamagedBottlesCount(routeNumber);
 
