@@ -10,8 +10,9 @@ import 'package:riviere/Widgets/buttonWidgets/basicButton_Widget.dart';
 class CustomTabBarThree extends StatelessWidget {
   final Function(String) onCategorySelected;
   final bool? showServiceTab;
-  CustomTabBarThree(
-      {super.key, required this.onCategorySelected, this.showServiceTab});
+  final String customersCount;
+  const CustomTabBarThree(
+      {super.key, required this.onCategorySelected, this.showServiceTab,required this.customersCount});
 
   @override
   Widget build(BuildContext context) {
@@ -20,7 +21,7 @@ class CustomTabBarThree extends StatelessWidget {
     final categoryProvider = Provider.of<SalesmenHomescreenProvider>(context);
     String selectedCategory = categoryProvider.selectedStatusCategory;
     return Container(
-      width: width / 1,
+      // width: width / 1,
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
       decoration: BoxDecoration(
         border: Border.all(color: whiteE6E6),
@@ -33,9 +34,10 @@ class CustomTabBarThree extends StatelessWidget {
           children: [
             BasicButton_Widget(
               text: "Pending",
-              fontSize: font14,
+              numberText:selectedCategory,
+              fontSize: font13,
               fontweight: FontWeight.w400,
-              text1: '5',
+              text1:customersCount,
               onPressed: () {
                 categoryProvider.selectCategory("Pending");
                 onCategorySelected("Pending");
@@ -43,29 +45,13 @@ class CustomTabBarThree extends StatelessWidget {
               backgroundColor: selectedCategory == "Pending"
                   ? blue3F9D
                   : const Color.fromRGBO(243, 243, 243, 1),
-              textColor:
-                  selectedCategory == "Pending" ? Colors.white : Colors.black,
+              textColor: selectedCategory == "Pending" ? Colors.white : Colors.black,
             ),
             sizedBoxWT10,
-            if (showServiceTab == true)
-              BasicButton_Widget(
-                text: "Service Requests",
-                text1: '1',
-                onPressed: () {
-                  categoryProvider.selectCategory("Service Requests");
-                  onCategorySelected("Service Requests");
-                },
-                backgroundColor: selectedCategory == "Service Requests"
-                    ? blue3F9D
-                    : const Color.fromRGBO(243, 243, 243, 1),
-                textColor: selectedCategory == "Service Requests"
-                    ? Colors.white
-                    : Colors.black,
-              ),
-            sizedBoxWT10,
             BasicButton_Widget(
+              numberText:selectedCategory,
               text: "Completed",
-              text1: '3',
+              text1: customersCount,
               onPressed: () {
                 categoryProvider.selectCategory("Completed");
                 onCategorySelected("Completed");
@@ -78,8 +64,9 @@ class CustomTabBarThree extends StatelessWidget {
             ),
             sizedBoxWT10,
             BasicButton_Widget(
+              numberText:selectedCategory,
               text: "Cancelled",
-              text1: '',
+              text1: customersCount,
               onPressed: () {
                 categoryProvider.selectCategory("Cancelled");
                 onCategorySelected("Cancelled");

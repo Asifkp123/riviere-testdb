@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import 'package:provider/provider.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -8,6 +9,8 @@ import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 
+
+import '../../Customer Care (Web)/Controllers/CustomerCareWebMainProvider.dart';
 import '../../Sales Executive/models/buildingModel.dart';
 import '../../Store Operator/modals/staffDetails.dart';
 
@@ -1159,6 +1162,7 @@ class _KeyboardAutocompleteTextFieldNewState extends State<KeyboardAutocompleteT
   final ScrollController _scrollController = ScrollController();
   List<String> _filteredOptions = [];
 
+
   @override
   void initState() {
     super.initState();
@@ -1168,18 +1172,29 @@ class _KeyboardAutocompleteTextFieldNewState extends State<KeyboardAutocompleteT
     _controller.addListener(_filterOptions);
     _focusNode.addListener(_handleFocusChange);
     _filteredOptions = List.from(widget.options);
-    print(widget.options.toString()+"sdasdasdassssssssssss");
+    print(widget.options.toString()+" sdasdasdassssssssssss");
   }
 
   void _handleFocusChange() {
+
     if (mounted) {
+      print("focus changeddddddddddddddd ${_focusNode.hasFocus}");
+
       setState(() {
         _isDropdownOpen = _focusNode.hasFocus;
+        if(_focusNode.hasFocus) {
+          _filteredOptions.clear();
+          Future.delayed(const Duration(milliseconds: 200), (){
+            _filterOptions();
+          });
+
+        }
       });
     }
   }
 
   void _filterOptions() {
+    print("uuuuuuuuuuuuuuuuudfgd ");
     if (mounted) {
       setState(() {
         if (_controller.text.isEmpty) {
@@ -1235,6 +1250,12 @@ class _KeyboardAutocompleteTextFieldNewState extends State<KeyboardAutocompleteT
 
   @override
   Widget build(BuildContext context) {
+
+    print("location widget build called $_filteredOptions");
+    print(widget.options);
+    // if(_focusNode.hasFocus) {
+    //   _filterOptions();
+    // }
     return Column(
       children: [
         KeyboardListener(
@@ -1293,6 +1314,7 @@ class _KeyboardAutocompleteTextFieldNewState extends State<KeyboardAutocompleteT
                   controller: _controller,
                   focusNode: _focusNode,
                   decoration: InputDecoration(
+
                     hintText: widget.hint,
                     hintStyle: TextStyle(
                       fontSize: 13,
@@ -1340,6 +1362,7 @@ class _KeyboardAutocompleteTextFieldNewState extends State<KeyboardAutocompleteT
                       widget.onTap!();
                     }
                   },
+
                 ),
                 if (_isDropdownOpen)
                   Container(
@@ -1413,7 +1436,7 @@ class _KeyboardAutocompleteTextFieldNewState extends State<KeyboardAutocompleteT
   }
 }
 
-
+///old route text field
 class KeyboardAutocompleteTextFieldNewForRoute extends StatefulWidget {
   final List<RouteModel> options;
   final void Function(RouteModel)? onOptionSelected;
@@ -1515,19 +1538,24 @@ class _KeyboardAutocompleteTextFieldNewForRouteState
 
   void _selectOptions(RouteModel vendor) {
     print(vendor.routeName);
-    print("vendorvendor");
+    print("vendorvendorfffffffffffffffffffffffffffffffffff");
     if (mounted) {
-      setState(() {
+      setState(()  {
         _controller.text = vendor.routeNo; // Use routeNo for display
         _isDropdownOpen = false;
         _focusNode.unfocus();
 
         if (widget.onOptionSelected != null) {
-          widget.onOptionSelected!(vendor); // Pass the RouteModel object
+           widget.onOptionSelected!(vendor); // Pass the RouteModel object
         }
 
+
         if (widget.nextFocusNode != null) {
-          widget.nextFocusNode!.requestFocus();
+          Future.delayed(const Duration(milliseconds: 500), (){
+            print("hjhjdsgsdfiyoaisodf");
+            widget.nextFocusNode!.requestFocus();
+          });
+
         }
       });
     }
@@ -1535,7 +1563,7 @@ class _KeyboardAutocompleteTextFieldNewForRouteState
 
   @override
   Widget build(BuildContext context) {
-    print("build called");
+    CustomerCareWebMainProvider custPro = Provider.of<CustomerCareWebMainProvider>(context,listen: false);
     return Column(
       children: [
         KeyboardListener(
@@ -1579,6 +1607,34 @@ class _KeyboardAutocompleteTextFieldNewForRouteState
               }
             }
           },
+          // focusNode: FocusNode(skipTraversal: true, canRequestFocus: false),
+          // onKeyEvent: (event) {
+          //   if (!_isDropdownOpen) return;
+          //
+          //   if (event is KeyDownEvent) {
+          //     if (event.logicalKey == LogicalKeyboardKey.arrowDown) {
+          //       setState(() {
+          //         _selectedIndex = (_selectedIndex + 1) % _filteredOptionsRoute.length;
+          //         _scrollToIndex(_selectedIndex);
+          //       });
+          //     } else if (event.logicalKey == LogicalKeyboardKey.arrowUp) {
+          //       setState(() {
+          //         _selectedIndex = (_selectedIndex - 1 + _filteredOptionsRoute.length) %
+          //             _filteredOptionsRoute.length;
+          //         _scrollToIndex(_selectedIndex);
+          //       });
+          //     } else if (event.logicalKey == LogicalKeyboardKey.enter) {
+          //       if (_filteredOptionsRoute.isNotEmpty) {
+          //         _selectOptions(_filteredOptionsRoute[_selectedIndex]);
+          //       }
+          //     } else if (event.logicalKey == LogicalKeyboardKey.escape) {
+          //       setState(() {
+          //         _isDropdownOpen = false;
+          //         _focusNode.unfocus();
+          //       });
+          //     }
+          //   }
+          // },
           child: Container(
             decoration: BoxDecoration(
               color: Colors.white,
@@ -1605,12 +1661,14 @@ class _KeyboardAutocompleteTextFieldNewForRouteState
                         if (mounted) {
                           setState(() {
                             _controller.clear();
+                            custPro.locationController.clear();
                             print(widget.options.length.toString()+"asdasdasdasdad");
                             _filteredOptionsRoute = List.from(widget.options);
 
                             _isDropdownOpen = false;
                             _selectedIndex = 0;
                             _focusNode.unfocus();
+
                           });
                         }
                       },
@@ -1649,6 +1707,7 @@ class _KeyboardAutocompleteTextFieldNewForRouteState
                     if (mounted) {
                       setState(() {
                         _isDropdownOpen = true;
+                        // FocusScope.of(context).unfocus();
                       });
                     }
                     if (widget.onTap != null) {
@@ -1673,33 +1732,39 @@ class _KeyboardAutocompleteTextFieldNewForRouteState
                       ),
                     )
                         : ListView.builder(
-                      controller: _scrollController,
-                      itemCount: _filteredOptionsRoute.length,
-                      itemBuilder: (context, index) {
+                                              controller: _scrollController,
+                                              itemCount: _filteredOptionsRoute.length,
+                                              itemBuilder: (context, index) {
                         return Material(
                           color: Colors.transparent,
-                          child: InkWell(
-                            onTap: () => _selectOptions(_filteredOptionsRoute[index]),
-                            child: ListTile(
-                              title: Text(
-                                _filteredOptionsRoute[index].routeNo,
-                                style: TextStyle(
-                                  color: index == _selectedIndex
-                                      ? Colors.black87
-                                      : Colors.black87,
-                                  fontWeight: index == _selectedIndex
-                                      ? FontWeight.normal
-                                      : FontWeight.normal,
-                                ),
+                          child: ListTile(
+                            onTap: (){
+                              print("dssdsdsdsdsdsd");
+                              // Make sure the text field keeps focus so selection is not blocked
+                              // FocusScope.of(context).requestFocus(_focusNode);
+
+                              // Select the option
+                              _selectOptions(_filteredOptionsRoute[index]);
+                            },
+                            title: Text(
+                              _filteredOptionsRoute[index].routeNo,
+
+                              style: TextStyle(
+                                color: index == _selectedIndex
+                                    ? Colors.black87
+                                    : Colors.black87,
+                                fontWeight: index == _selectedIndex
+                                    ? FontWeight.normal
+                                    : FontWeight.normal,
                               ),
-                              tileColor: index == _selectedIndex
-                                  ? Colors.blue.withOpacity(0.3)
-                                  : null,
                             ),
+                            tileColor: index == _selectedIndex
+                                ? Colors.blue.withOpacity(0.3)
+                                : null,
                           ),
                         );
-                      },
-                    ),
+                                              },
+                                            ),
                   ),
               ],
             ),
@@ -1724,7 +1789,663 @@ class _KeyboardAutocompleteTextFieldNewForRouteState
   }
 }
 
+// class KeyboardAutocompleteTextFieldNewForRoute extends StatefulWidget {
+//   final List<RouteModel> options;
+//   final void Function(RouteModel)? onOptionSelected;
+//   final TextEditingController? controller;
+//   final FocusNode? focusNode;
+//   final String? hint;
+//   final FocusNode? nextFocusNode;
+//   final VoidCallback? onTap;
+//   final bool enabled;
+//
+//   const KeyboardAutocompleteTextFieldNewForRoute({
+//     Key? key,
+//     required this.options,
+//     this.onOptionSelected,
+//     this.controller,
+//     this.hint,
+//     this.focusNode,
+//     this.nextFocusNode,
+//     this.onTap,
+//     this.enabled = true,
+//   }) : super(key: key);
+//
+//   @override
+//   _KeyboardAutocompleteTextFieldNewForRouteState createState() =>
+//       _KeyboardAutocompleteTextFieldNewForRouteState();
+// }
+//
+// class _KeyboardAutocompleteTextFieldNewForRouteState
+//     extends State<KeyboardAutocompleteTextFieldNewForRoute> {
+//   late TextEditingController _controller;
+//   late FocusNode _focusNode;
+//
+//   // Added persistent FocusNode for KeyboardListener
+//   late FocusNode _keyboardListenerFocusNode;
+//
+//   bool _isDropdownOpen = false;
+//   int _selectedIndex = 0;
+//   final ScrollController _scrollController = ScrollController();
+//   List<RouteModel> _filteredOptionsRoute = [];
+//
+//   @override
+//   void initState() {
+//     super.initState();
+//     _controller = widget.controller ?? TextEditingController();
+//     _focusNode = widget.focusNode ?? FocusNode();
+//
+//     _keyboardListenerFocusNode = FocusNode(); // Initialized here
+//
+//     _controller.addListener(_filterOptions);
+//     _focusNode.addListener(_handleFocusChange);
+//     _filteredOptionsRoute = List.from(widget.options);
+//     print("initState called");
+//     print("widget.options length: ${widget.options.length}");
+//     print("_filteredOptionsRoute length: ${_filteredOptionsRoute.length}");
+//     if (widget.options.isEmpty) {
+//       print("Warning: widget.options is empty!");
+//     }
+//   }
+//
+//   void _handleFocusChange() {
+//     if (mounted) {
+//       setState(() {
+//         _isDropdownOpen = _focusNode.hasFocus;
+//       });
+//     }
+//   }
+//
+//   void _filterOptions() {
+//     if (mounted) {
+//       setState(() {
+//         if (_controller.text.isEmpty) {
+//           _filteredOptionsRoute = List.from(widget.options);
+//           print("Empty text, _filteredOptionsRoute length: ${_filteredOptionsRoute.length}");
+//         } else {
+//           _filteredOptionsRoute = widget.options
+//               .where((option) => option.routeNo
+//               .toLowerCase()
+//               .contains(_controller.text.toLowerCase()))
+//               .toList();
+//           print("Filtered text: ${_controller.text}, _filteredOptionsRoute length: ${_filteredOptionsRoute.length}");
+//         }
+//         _selectedIndex = 0;
+//       });
+//     }
+//   }
+//
+//   void _scrollToIndex(int index) {
+//     final itemHeight = 56.0;
+//     final targetOffset = index * itemHeight;
+//     final viewportHeight = _scrollController.position.viewportDimension;
+//
+//     double scrollOffset =
+//         targetOffset - (viewportHeight / 2) + (itemHeight / 2);
+//
+//     scrollOffset = scrollOffset.clamp(
+//         _scrollController.position.minScrollExtent,
+//         _scrollController.position.maxScrollExtent);
+//
+//     _scrollController.animateTo(
+//       scrollOffset,
+//       duration: const Duration(milliseconds: 200),
+//       curve: Curves.easeInOut,
+//     );
+//   }
+//
+//   void _selectOptions(RouteModel vendor) {
+//     print(vendor.routeName);
+//     print("vendorvendorfffffffffffffffffffffffffffffffffff");
+//     if (mounted) {
+//       setState(() {
+//         _controller.text = vendor.routeNo; // Use routeNo for display
+//         _isDropdownOpen = false;
+//         _focusNode.unfocus();
+//
+//         if (widget.onOptionSelected != null) {
+//           widget.onOptionSelected!(vendor); // Pass the RouteModel object
+//         }
+//
+//         if (widget.nextFocusNode != null) {
+//           Future.delayed(const Duration(milliseconds: 500), () {
+//             print("hjhjdsgsdfiyoaisodf");
+//             widget.nextFocusNode!.requestFocus();
+//           });
+//         }
+//       });
+//     }
+//   }
+//
+//   @override
+//   Widget build(BuildContext context) {
+//     CustomerCareWebMainProvider custPro =
+//     Provider.of<CustomerCareWebMainProvider>(context, listen: false);
+//     return Column(
+//       children: [
+//         KeyboardListener(
+//           focusNode: _keyboardListenerFocusNode, // Use persistent FocusNode here
+//           onKeyEvent: (event) {
+//             if (!_isDropdownOpen) return;
+//
+//             if (event is KeyDownEvent) {
+//               if (event.logicalKey == LogicalKeyboardKey.arrowDown) {
+//                 setState(() {
+//                   _selectedIndex = (_selectedIndex + 1) % _filteredOptionsRoute.length;
+//                   _scrollToIndex(_selectedIndex);
+//                 });
+//               } else if (event.logicalKey == LogicalKeyboardKey.arrowUp) {
+//                 setState(() {
+//                   _selectedIndex = (_selectedIndex - 1 + _filteredOptionsRoute.length) %
+//                       _filteredOptionsRoute.length;
+//                   _scrollToIndex(_selectedIndex);
+//                 });
+//               } else if (event.logicalKey == LogicalKeyboardKey.enter) {
+//                 if (_filteredOptionsRoute.isNotEmpty) {
+//                   _selectOptions(_filteredOptionsRoute[_selectedIndex]);
+//                 }
+//               } else if (event.logicalKey == LogicalKeyboardKey.escape) {
+//                 setState(() {
+//                   _isDropdownOpen = false;
+//                   _focusNode.unfocus();
+//                 });
+//               }
+//             }
+//           },
+//           child: Container(
+//             decoration: BoxDecoration(
+//               color: Colors.white,
+//               borderRadius: BorderRadius.circular(12.0),
+//             ),
+//             child: Column(
+//               children: [
+//                 TextField(
+//                   controller: _controller,
+//                   focusNode: _focusNode,
+//                   enabled: widget.enabled,
+//                   decoration: InputDecoration(
+//                     hintText: widget.hint,
+//                     hintStyle: TextStyle(
+//                       fontSize: 13,
+//                       color: Colors.grey[400],
+//                       fontFamily: 'Google Poppins',
+//                     ),
+//                     prefixIcon: const Icon(Icons.search, color: Colors.grey),
+//                     suffixIcon: _controller.text.isNotEmpty
+//                         ? IconButton(
+//                       icon: const Icon(Icons.clear),
+//                       onPressed: () {
+//                         if (mounted) {
+//                           setState(() {
+//                             _controller.clear();
+//                             custPro.locationController.clear();
+//                             print(
+//                                 widget.options.length.toString() +
+//                                     "asdasdasdasdad");
+//                             _filteredOptionsRoute = List.from(widget.options);
+//
+//                             _isDropdownOpen = false;
+//                             _selectedIndex = 0;
+//                             _focusNode.unfocus();
+//                           });
+//                         }
+//                       },
+//                     )
+//                         : IconButton(
+//                       icon: Icon(
+//                         _isDropdownOpen
+//                             ? Icons.arrow_drop_up
+//                             : Icons.arrow_drop_down,
+//                         color: Colors.grey,
+//                       ),
+//                       onPressed: () {
+//                         if (mounted) {
+//                           setState(() {
+//                             _isDropdownOpen = !_isDropdownOpen;
+//                             if (_isDropdownOpen) {
+//                               _focusNode.requestFocus();
+//                             } else {
+//                               _focusNode.unfocus();
+//                             }
+//                           });
+//                         }
+//                         if (_isDropdownOpen && widget.onTap != null) {
+//                           widget.onTap!();
+//                         }
+//                       },
+//                     ),
+//                     border: OutlineInputBorder(
+//                       borderRadius: BorderRadius.circular(12.0),
+//                       borderSide: BorderSide.none,
+//                     ),
+//                     contentPadding: const EdgeInsets.symmetric(
+//                         vertical: 16.0, horizontal: 16.0),
+//                   ),
+//                   onTap: () {
+//                     if (mounted) {
+//                       setState(() {
+//                         _isDropdownOpen = true;
+//                         // _focusNode.unfocus();
+//                       });
+//                     }
+//                     if (widget.onTap != null) {
+//                       widget.onTap!();
+//                     }
+//                   },
+//                 ),
+//                 if (_isDropdownOpen)
+//                   Container(
+//                     constraints: const BoxConstraints(maxHeight: 200),
+//                     decoration: BoxDecoration(
+//                       color: Colors.white,
+//                       border: Border(
+//                         top: BorderSide(color: Colors.grey.shade200),
+//                       ),
+//                     ),
+//                     child: _filteredOptionsRoute.isEmpty
+//                         ? const ListTile(
+//                       title: Text(
+//                         'No locations found',
+//                         style: TextStyle(color: Colors.grey),
+//                       ),
+//                     )
+//                         : ListView.builder(
+//                       controller: _scrollController,
+//                       itemCount: _filteredOptionsRoute.length,
+//
+//                       itemBuilder: (context, index) {
+//
+//                         return Material(
+//                           color: Colors.transparent,
+//                           child: InkWell(
+//                             onTap: (){
+//                               print("Tile tapped: ${_filteredOptionsRoute[index].routeName} 123");
+//                             },
+//                             child: ListTile(
+//                               hoverColor: Colors.green,
+//                               onTap: () {
+//                                 print(
+//                                     "Tile tapped: ${_filteredOptionsRoute[index].routeName}");
+//                                 // Make sure the text field keeps focus so selection is not blocked
+//                                 FocusScope.of(context).requestFocus(_focusNode);
+//
+//                                 // Select the option
+//                                 _selectOptions(_filteredOptionsRoute[index]);
+//                               },
+//
+//                               title: Text(
+//                                 _filteredOptionsRoute[index].routeNo,
+//                                 style: TextStyle(
+//                                   color: index == _selectedIndex
+//                                       ? Colors.black87
+//                                       : Colors.black87,
+//                                   fontWeight: index == _selectedIndex
+//                                       ? FontWeight.normal
+//                                       : FontWeight.normal,
+//                                 ),
+//                               ),
+//                               tileColor: index == _selectedIndex
+//                                   ? Colors.blue.withOpacity(0.3)
+//                                   : null,
+//                             ),
+//                           ),
+//                         );
+//                       },
+//                     ),
+//                   ),
+//               ],
+//             ),
+//           ),
+//         ),
+//       ],
+//     );
+//   }
+//
+//   @override
+//   void dispose() {
+//     _controller.removeListener(_filterOptions);
+//     _focusNode.removeListener(_handleFocusChange);
+//     _scrollController.dispose();
+//
+//     _keyboardListenerFocusNode.dispose(); // Dispose the keyboard listener focus node
+//
+//     if (widget.controller == null) {
+//       _controller.dispose();
+//     }
+//     if (widget.focusNode == null) {
+//       _focusNode.dispose();
+//     }
+//     super.dispose();
+//   }
+// }
+///
 
+// class KeyboardAutocompleteTextFieldNewForRoute extends StatefulWidget {
+//   final List<RouteModel> options;
+//   final void Function(RouteModel)? onOptionSelected;
+//   final TextEditingController? controller;
+//   final FocusNode? focusNode;
+//   final String? hint;
+//   final FocusNode? nextFocusNode;
+//   final VoidCallback? onTap;
+//   final bool enabled;
+//
+//   const KeyboardAutocompleteTextFieldNewForRoute({
+//     Key? key,
+//     required this.options,
+//     this.onOptionSelected,
+//     this.controller,
+//     this.hint,
+//     this.focusNode,
+//     this.nextFocusNode,
+//     this.onTap,
+//     this.enabled = true,
+//   }) : super(key: key);
+//
+//   @override
+//   _KeyboardAutocompleteTextFieldNewForRouteState createState() =>
+//       _KeyboardAutocompleteTextFieldNewForRouteState();
+// }
+//
+// class _KeyboardAutocompleteTextFieldNewForRouteState
+//     extends State<KeyboardAutocompleteTextFieldNewForRoute> {
+//   late TextEditingController _controller;
+//   late FocusNode _focusNode;
+//   late FocusNode _keyboardFocusNode;
+//   bool _isDropdownOpen = false;
+//   int _selectedIndex = 0;
+//   final ScrollController _scrollController = ScrollController();
+//   List<RouteModel> _filteredOptionsRoute = [];
+//
+//   @override
+//   void initState() {
+//     super.initState();
+//     _controller = widget.controller ?? TextEditingController();
+//     _focusNode = widget.focusNode ?? FocusNode();
+//     _keyboardFocusNode = FocusNode();
+//
+//     _controller.addListener(_filterOptions);
+//     _focusNode.addListener(_handleFocusChange);
+//     _filteredOptionsRoute = List.from(widget.options);
+//     print("initState called");
+//     print("widget.options length: ${widget.options.length}");
+//     print("_filteredOptionsRoute length: ${_filteredOptionsRoute.length}");
+//     if (widget.options.isEmpty) {
+//       print("Warning: widget.options is empty!");
+//     }
+//   }
+//
+//   void _handleFocusChange() {
+//     if (mounted) {
+//       setState(() {
+//         _isDropdownOpen = _focusNode.hasFocus;
+//       });
+//
+//       // Request keyboard focus when text field gains focus
+//       if (_focusNode.hasFocus) {
+//         Future.microtask(() {
+//           if (mounted && _focusNode.hasFocus) {
+//             _keyboardFocusNode.requestFocus();
+//           }
+//         });
+//       }
+//     }
+//   }
+//
+//   void _filterOptions() {
+//     if (mounted) {
+//       setState(() {
+//         if (_controller.text.isEmpty) {
+//           _filteredOptionsRoute = List.from(widget.options);
+//           print("Empty text, _filteredOptionsRoute length: ${_filteredOptionsRoute.length}");
+//         } else {
+//           _filteredOptionsRoute = widget.options
+//               .where((option) => option.routeNo
+//               .toLowerCase()
+//               .contains(_controller.text.toLowerCase()))
+//               .toList();
+//           print("Filtered text: ${_controller.text}, _filteredOptionsRoute length: ${_filteredOptionsRoute.length}");
+//         }
+//         _selectedIndex = 0;
+//       });
+//     }
+//   }
+//
+//   void _scrollToIndex(int index) {
+//     final itemHeight = 56.0;
+//     final targetOffset = index * itemHeight;
+//     final viewportHeight = _scrollController.position.viewportDimension;
+//
+//     double scrollOffset =
+//         targetOffset - (viewportHeight / 2) + (itemHeight / 2);
+//
+//     scrollOffset = scrollOffset.clamp(
+//         _scrollController.position.minScrollExtent,
+//         _scrollController.position.maxScrollExtent);
+//
+//     _scrollController.animateTo(
+//       scrollOffset,
+//       duration: const Duration(milliseconds: 200),
+//       curve: Curves.easeInOut,
+//     );
+//   }
+//
+//   void _selectOptions(RouteModel vendor) {
+//     print(vendor.routeName);
+//     print("vendorvendorfffffffffffffffffffffffffffffffffff");
+//     if (mounted) {
+//       setState(() {
+//         _controller.text = vendor.routeNo; // Use routeNo for display
+//         _isDropdownOpen = false;
+//         _focusNode.unfocus();
+//
+//         if (widget.onOptionSelected != null) {
+//           widget.onOptionSelected!(vendor); // Pass the RouteModel object
+//         }
+//
+//         if (widget.nextFocusNode != null) {
+//           widget.nextFocusNode!.requestFocus();
+//         }
+//       });
+//     }
+//   }
+//
+//   @override
+//   Widget build(BuildContext context) {
+//     return Column(
+//       children: [
+//         KeyboardListener(
+//           focusNode: _keyboardFocusNode,
+//           onKeyEvent: (event) {
+//             if (!_isDropdownOpen || _filteredOptionsRoute.isEmpty) return;
+//
+//             if (event is KeyDownEvent) {
+//               if (event.logicalKey == LogicalKeyboardKey.arrowDown) {
+//                 setState(() {
+//                   _selectedIndex = (_selectedIndex + 1) % _filteredOptionsRoute.length;
+//                   _scrollToIndex(_selectedIndex);
+//                 });
+//               } else if (event.logicalKey == LogicalKeyboardKey.arrowUp) {
+//                 setState(() {
+//                   _selectedIndex = (_selectedIndex - 1 + _filteredOptionsRoute.length) %
+//                       _filteredOptionsRoute.length;
+//                   _scrollToIndex(_selectedIndex);
+//                 });
+//               } else if (event.logicalKey == LogicalKeyboardKey.enter) {
+//                 if (_filteredOptionsRoute.isNotEmpty) {
+//                   _selectOptions(_filteredOptionsRoute[_selectedIndex]);
+//                 }
+//               } else if (event.logicalKey == LogicalKeyboardKey.escape) {
+//                 setState(() {
+//                   _isDropdownOpen = false;
+//                   _focusNode.unfocus();
+//                 });
+//               }
+//             }
+//           },
+//           child: Container(
+//             decoration: BoxDecoration(
+//               color: Colors.white,
+//               borderRadius: BorderRadius.circular(12.0),
+//             ),
+//             child: Column(
+//               children: [
+//                 TextField(
+//                   controller: _controller,
+//                   focusNode: _focusNode,
+//                   enabled: widget.enabled,
+//                   decoration: InputDecoration(
+//                     hintText: widget.hint,
+//                     hintStyle: TextStyle(
+//                       fontSize: 13,
+//                       color: Colors.grey[400],
+//                       fontFamily: 'Google Poppins',
+//                     ),
+//                     prefixIcon: const Icon(Icons.search, color: Colors.grey),
+//                     suffixIcon: _controller.text.isNotEmpty
+//                         ? IconButton(
+//                       icon: const Icon(Icons.clear),
+//                       onPressed: () {
+//                         if (mounted) {
+//                           setState(() {
+//                             _controller.clear();
+//                             print(widget.options.length.toString()+"asdasdasdasdad");
+//                             _filteredOptionsRoute = List.from(widget.options);
+//                             _isDropdownOpen = false;
+//                             _selectedIndex = 0;
+//                             _focusNode.unfocus();
+//                           });
+//                         }
+//                       },
+//                     )
+//                         : IconButton(
+//                       icon: Icon(
+//                         _isDropdownOpen
+//                             ? Icons.arrow_drop_up
+//                             : Icons.arrow_drop_down,
+//                         color: Colors.grey,
+//                       ),
+//                       onPressed: () {
+//                         if (mounted) {
+//                           setState(() {
+//                             _isDropdownOpen = !_isDropdownOpen;
+//                             if (_isDropdownOpen) {
+//                               _focusNode.requestFocus();
+//                               // Request keyboard focus after text field focus
+//                               Future.microtask(() {
+//                                 if (mounted && _focusNode.hasFocus) {
+//                                   _keyboardFocusNode.requestFocus();
+//                                 }
+//                               });
+//                             } else {
+//                               _focusNode.unfocus();
+//                             }
+//                           });
+//                         }
+//                         if (_isDropdownOpen && widget.onTap != null) {
+//                           widget.onTap!();
+//                         }
+//                       },
+//                     ),
+//                     border: OutlineInputBorder(
+//                       borderRadius: BorderRadius.circular(12.0),
+//                       borderSide: BorderSide.none,
+//                     ),
+//                     contentPadding: const EdgeInsets.symmetric(
+//                         vertical: 16.0, horizontal: 16.0),
+//                   ),
+//                   onTap: () {
+//                     if (mounted) {
+//                       setState(() {
+//                         _isDropdownOpen = true;
+//                       });
+//                       // Request focus for keyboard listener after text field has focus
+//                       Future.microtask(() {
+//                         if (mounted && _focusNode.hasFocus) {
+//                           _keyboardFocusNode.requestFocus();
+//                         }
+//                       });
+//                     }
+//                     if (widget.onTap != null) {
+//                       widget.onTap!();
+//                     }
+//                   },
+//                 ),
+//                 if (_isDropdownOpen)
+//                   Container(
+//                     constraints: const BoxConstraints(maxHeight: 200),
+//                     decoration: BoxDecoration(
+//                       color: Colors.white,
+//                       border: Border(
+//                         top: BorderSide(color: Colors.grey.shade200),
+//                       ),
+//                     ),
+//                     child: _filteredOptionsRoute.isEmpty
+//                         ? const ListTile(
+//                       title: Text(
+//                         'No locations found',
+//                         style: TextStyle(color: Colors.grey),
+//                       ),
+//                     )
+//                         : ListView.builder(
+//                       controller: _scrollController,
+//                       itemCount: _filteredOptionsRoute.length,
+//                       itemBuilder: (context, index) {
+//                         return Material(
+//                           color: Colors.transparent,
+//                           child: InkWell(
+//                             onTap: () {
+//                               print("dssdsdsdsdsdsd - ListTile tapped: ${_filteredOptionsRoute[index].routeNo}");
+//                               // Select the option immediately
+//                               _selectOptions(_filteredOptionsRoute[index]);
+//                             },
+//                             child: Container(
+//                               color: index == _selectedIndex
+//                                   ? Colors.blue.withOpacity(0.3)
+//                                   : null,
+//                               child: ListTile(
+//                                 title: Text(
+//                                   _filteredOptionsRoute[index].routeNo,
+//                                   style: TextStyle(
+//                                     color: index == _selectedIndex
+//                                         ? Colors.black87
+//                                         : Colors.black87,
+//                                     fontWeight: index == _selectedIndex
+//                                         ? FontWeight.normal
+//                                         : FontWeight.normal,
+//                                   ),
+//                                 ),
+//                               ),
+//                             ),
+//                           ),
+//                         );
+//                       },
+//                     ),
+//                   ),
+//               ],
+//             ),
+//           ),
+//         ),
+//       ],
+//     );
+//   }
+//
+//   @override
+//   void dispose() {
+//     _controller.removeListener(_filterOptions);
+//     _focusNode.removeListener(_handleFocusChange);
+//     _scrollController.dispose();
+//     _keyboardFocusNode.dispose();
+//     if (widget.controller == null) {
+//       _controller.dispose();
+//     }
+//     if (widget.focusNode == null) {
+//       _focusNode.dispose();
+//     }
+//     super.dispose();
+//   }
+// }
+///
 
 class KeyboardAutocompleteTextFieldNewForBuildingLocation extends StatefulWidget {
   final List<BuildingModel> options;
@@ -1783,6 +2504,9 @@ class _KeyboardAutocompleteTextFieldNewForBuildingLocationState
     if (mounted) {
       setState(() {
         _isDropdownOpen = _focusNode.hasFocus;
+        if(_focusNode.hasFocus){
+          _filterOptions();
+        }
       });
     }
   }

@@ -684,7 +684,7 @@ class RouteDetailsScreen extends StatelessWidget {
                     addedByPhone: addedByPhone,
                     addedByName: addedByName,
                     addedById: addedById,addedRegion: addedRegion,
-                    routeId: routeId, staffRegionId: executive.staffRegionId,
+                    routeId: routeId, staffRegionId: executive.staffRegionId,staffSection: executive.section,
                   ), context);
                 },
 
@@ -739,7 +739,16 @@ class RouteDetailsScreen extends StatelessWidget {
                   }
                   print("Selected route: " + routeStr);
                   managerProvider.listenToUnseenNotificationCount(routeNumber,regionId,executive!.staffId);
-                  callNext(SaleExecutiveForRoute(executive: executive,isDriver: true,route: routeStr,damageCount: damagedCount,regionId: regionId,), context);
+                  callNext(SaleExecutiveForRoute(
+                    executive: executive,
+                    isDriver: true,
+                    route: routeStr,
+                    damageCount: damagedCount,
+                    regionId: regionId,
+                      routeId:executive.staffRouteId.first,
+                    staffId: executive.staffId??'',
+
+                  ), context);
                 },
                 child: Container(
                   child:  _buildContainersCard(

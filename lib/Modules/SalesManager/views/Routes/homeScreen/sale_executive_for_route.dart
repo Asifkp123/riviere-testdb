@@ -54,6 +54,8 @@ class SaleExecutiveForRoute extends StatefulWidget {
   final String route;
   final String regionId;
   final int? damageCount;
+  final String? routeId;
+  final String? staffId;
   SaleExecutiveForRoute({
     super.key,
     this.executive,
@@ -63,6 +65,8 @@ class SaleExecutiveForRoute extends StatefulWidget {
     required this.route,
     required this.regionId,
      this.damageCount,
+     this.routeId,
+     this.staffId,
   });
 
   @override
@@ -1005,8 +1009,15 @@ class _SaleExecutiveForRouteState extends State<SaleExecutiveForRoute> {
                                       InkWell(
                                         onTap: () {
         
-                                          callNext(transferReportDriver(addedByName: '',addedById: widget.executive!.staffId,
-                                           addedByPhone: '',userRoute:widget.route,regionId: "",), context);
+                                          callNext(transferReportDriver(
+                                            addedByName: '',
+                                            addedById: widget.executive!.staffId,
+                                            addedByPhone: '',
+                                            userRoute:widget.route,
+                                            regionId: widget.regionId,
+                                            staffId: widget.staffId,
+                                            routeId: widget.routeId,
+                                          ), context);
                                           print("idddddddddddddddd${widget.executive!.staffId}");
         
                                         },
@@ -1632,7 +1643,7 @@ class _SaleExecutiveForRouteState extends State<SaleExecutiveForRoute> {
 
   Widget salesTabView() {
     return Consumer<SalesManagerMainProvider>(
-      builder: (context, smProvider, child) {
+      builder: (context23, smProvider, child) {
         return Stack(
           children: [
             // Main content
@@ -1641,16 +1652,14 @@ class _SaleExecutiveForRouteState extends State<SaleExecutiveForRoute> {
               shrinkWrap: true,
               itemCount: smProvider.filterdriverEnquiryList.length,
               physics: const NeverScrollableScrollPhysics(),
-              itemBuilder: (context, index) {
+              itemBuilder: (context56, index) {
                 var item = smProvider.filterdriverEnquiryList[index];
                 return Padding(
                   padding: const EdgeInsets.only(bottom: 12),
                   child: InkWell(
                     onTap: () {
                       callNext(
-                        CustomerDetailScreenForSalesExecutive( customerData: item,customerRegion:  widget.executive!.staffRegion,),
-                        context,
-                      );
+                        CustomerDetailScreenForSalesExecutive( customerData: item,customerRegion:  widget.executive!.staffRegion,), context,);
                     },
                     child: Container(
                       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),

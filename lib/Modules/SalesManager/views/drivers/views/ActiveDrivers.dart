@@ -35,6 +35,8 @@ Widget activeDrivers(BuildContext context) {
                     padding: const EdgeInsets.only(bottom: 12),
                     child: InkWell(
                       onTap: () {
+                        debugPrint("ssssssssss : ${item.staffRoute.first}, ${item.staffRegionId} ,${item.staffId} ");
+                        sales.listenToUnseenNotificationCount(item.staffRoute.first,item.staffRegionId,item.staffId);
                         driver.fetchDriverStatus(item.staffRouteId.first);
                         driver.getDamageDataForSalesManager(item.staffRouteId.first);
                         callNext(Driverview(
