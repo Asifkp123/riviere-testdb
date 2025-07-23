@@ -2,6 +2,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
+import 'package:provider/provider.dart';
 
 import '../../../../../Constants/SizedBox.dart';
 import '../../../../../Constants/fontWeights.dart';
@@ -9,29 +10,36 @@ import '../../../../../Constants/myColors.dart';
 import '../../../../../Widgets/searchBar_Widget.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../controllers/admin_controllers.dart';
+import '../../../models/RoutesModel.dart';
 
 class ExtraserviceagrimentForAdmin extends StatelessWidget {
-  const ExtraserviceagrimentForAdmin({super.key});
+  final List<ServiceAgreementModelForAdmin> agreements;
+
+  const ExtraserviceagrimentForAdmin({super.key, required this.agreements});
 
   @override
   Widget build(BuildContext context) {
-    AdminProvider mainPro = AdminProvider();
-
     var width = MediaQuery.of(context).size.width;
     var height = MediaQuery.of(context).size.height;
-    print(height);
-    print(width);
+    print('Height: $height, Width: $width');
+
+    final adminProvider = Provider.of<AdminProvider>(context);
+
+    // Filter agreements for 'Extra' category
+    final extraAgreements = agreements.where((agreement) => agreement.agreementType == 'EXTRA').toList();
+
+    // Calculate dynamic counts
+    final customerCount = extraAgreements.length;
+    final bottleCount = extraAgreements.fold<int>(0, (sum, agreement) => sum + (agreement.fiveGallonBottle.totalCount?.toInt() ?? 0));
+
     return Column(
       children: [
-        SizedBox(
-          height: height / 29,
-        ),
+        SizedBox(height: height / 29),
         SizedBox(
           height: height / 18,
           child: Row(
             children: [
               Expanded(
-                  child: SizedBox(
                 child: SearchBar_Widget(
                   length: width / 4,
                   borderRadius: width / 160,
@@ -41,25 +49,24 @@ class ExtraserviceagrimentForAdmin extends StatelessWidget {
                   iconColor: grey8181,
                   fontSize: width / 137,
                 ),
-              )),
-              SizedBox(
-                width: width / 70,
               ),
+              SizedBox(width: width / 70),
               Expanded(
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Expanded(
                       child: InkWell(
-                        onTap: () => mainPro.selectFromDate(context),
+                        onTap: () => adminProvider.selectFromDate(context),
                         child: AnimatedContainer(
                           duration: const Duration(milliseconds: 300),
                           width: width / 20,
                           padding: EdgeInsets.all(width / 140),
                           decoration: BoxDecoration(
-                              color: whiteFFFF,
-                              borderRadius: BorderRadius.circular(width / 160),
-                              border: Border.all(color: whiteEBEB)),
+                            color: whiteFFFF,
+                            borderRadius: BorderRadius.circular(width / 160),
+                            border: Border.all(color: whiteEBEB),
+                          ),
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
@@ -68,42 +75,42 @@ class ExtraserviceagrimentForAdmin extends StatelessWidget {
                                 color: black0000,
                                 size: width / 112,
                               ),
-                              sizedBoxWT8,
+                              const SizedBox(width: 8),
                               Flexible(
-                                child: mainPro.selectedFromDateMA != null
+                                child: adminProvider.selectedFromDateMA != null
                                     ? Text(
-                                        DateFormat('dd/MM/yyyy').format(
-                                            mainPro.selectedFromDateMA!),
-                                        overflow: TextOverflow.ellipsis,
-                                        style: GoogleFonts.poppins(
-                                          fontSize: width / 137,
-                                        ),
-                                      )
-                                    : Text("From Date",
-                                        overflow: TextOverflow.ellipsis,
-                                        style: GoogleFonts.poppins(
-                                          color: grey5454,
-                                          fontWeight: wt400,
-                                          fontSize: width / 137,
-                                        )),
+                                  DateFormat('dd/MM/yyyy').format(adminProvider.selectedFromDateMA!),
+                                  overflow: TextOverflow.ellipsis,
+                                  style: GoogleFonts.poppins(fontSize: width / 137),
+                                )
+                                    : Text(
+                                  "From Date",
+                                  overflow: TextOverflow.ellipsis,
+                                  style: GoogleFonts.poppins(
+                                    color: grey5454,
+                                    fontWeight: wt400,
+                                    fontSize: width / 137,
+                                  ),
+                                ),
                               ),
                             ],
                           ),
                         ),
                       ),
                     ),
-                    sizedBoxWT10,
+                    const SizedBox(width: 10),
                     Expanded(
                       child: InkWell(
-                        onTap: () => mainPro.selectToDate(context),
+                        onTap: () => adminProvider.selectToDate(context),
                         child: AnimatedContainer(
                           duration: const Duration(milliseconds: 300),
                           width: width / 25,
                           padding: EdgeInsets.all(width / 160),
                           decoration: BoxDecoration(
-                              color: whiteFFFF,
-                              borderRadius: BorderRadius.circular(width / 160),
-                              border: Border.all(color: whiteEBEB)),
+                            color: whiteFFFF,
+                            borderRadius: BorderRadius.circular(width / 160),
+                            border: Border.all(color: whiteEBEB),
+                          ),
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
@@ -112,24 +119,23 @@ class ExtraserviceagrimentForAdmin extends StatelessWidget {
                                 color: black0000,
                                 size: width / 112,
                               ),
-                              sizedBoxWT8,
+                              const SizedBox(width: 8),
                               Flexible(
-                                child: mainPro.selectedToDateMA != null
+                                child: adminProvider.selectedToDateMA != null
                                     ? Text(
-                                        DateFormat('dd/MM/yyyy')
-                                            .format(mainPro.selectedToDateMA!),
-                                        overflow: TextOverflow.ellipsis,
-                                        style: GoogleFonts.poppins(
-                                          fontSize: width / 137,
-                                        ),
-                                      )
-                                    : Text("To Date",
-                                        overflow: TextOverflow.ellipsis,
-                                        style: GoogleFonts.poppins(
-                                          color: grey5454,
-                                          fontWeight: FontWeight.w400,
-                                          fontSize: width / 137,
-                                        )),
+                                  DateFormat('dd/MM/yyyy').format(adminProvider.selectedToDateMA!),
+                                  overflow: TextOverflow.ellipsis,
+                                  style: GoogleFonts.poppins(fontSize: width / 137),
+                                )
+                                    : Text(
+                                  "To Date",
+                                  overflow: TextOverflow.ellipsis,
+                                  style: GoogleFonts.poppins(
+                                    color: grey5454,
+                                    fontWeight: wt400,
+                                    fontSize: width / 137,
+                                  ),
+                                ),
                               ),
                             ],
                           ),
@@ -142,9 +148,7 @@ class ExtraserviceagrimentForAdmin extends StatelessWidget {
             ],
           ),
         ),
-        SizedBox(
-          height: height / 29,
-        ),
+        SizedBox(height: height / 29),
         Align(
           alignment: Alignment.centerLeft,
           child: Container(
@@ -156,8 +160,9 @@ class ExtraserviceagrimentForAdmin extends StatelessWidget {
                   width: width / 4.5,
                   padding: EdgeInsets.all(width / 91.42),
                   decoration: BoxDecoration(
-                      color: blueDAEE,
-                      borderRadius: BorderRadius.circular(width / 128)),
+                    color: blueDAEE,
+                    borderRadius: BorderRadius.circular(width / 128),
+                  ),
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
@@ -167,14 +172,13 @@ class ExtraserviceagrimentForAdmin extends StatelessWidget {
                         height: width / 38.78,
                         color: blue008E,
                       ),
-                      sizedBoxWT10,
+                      const SizedBox(width: 10),
                       Flexible(
-                        // Added Flexible
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text_Widget(
-                              text: '4',
+                              text: customerCount.toString(),
                               fontSize: width / 80,
                               fontweight: wt600,
                               textOverflow: TextOverflow.ellipsis,
@@ -188,7 +192,7 @@ class ExtraserviceagrimentForAdmin extends StatelessWidget {
                             ),
                           ],
                         ),
-                      )
+                      ),
                     ],
                   ),
                 ),
@@ -196,8 +200,9 @@ class ExtraserviceagrimentForAdmin extends StatelessWidget {
                   width: width / 4.5,
                   padding: EdgeInsets.all(width / 91.42),
                   decoration: BoxDecoration(
-                      color: blueDAEE,
-                      borderRadius: BorderRadius.circular(width / 128)),
+                    color: blueDAEE,
+                    borderRadius: BorderRadius.circular(width / 128),
+                  ),
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
@@ -207,14 +212,13 @@ class ExtraserviceagrimentForAdmin extends StatelessWidget {
                         height: width / 38.78,
                         color: blue008E,
                       ),
-                      sizedBoxWT10,
+                      const SizedBox(width: 10),
                       Flexible(
-                        // Added Flexible
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text_Widget(
-                              text: '8',
+                              text: bottleCount.toString(),
                               fontSize: width / 80,
                               fontweight: wt600,
                               textOverflow: TextOverflow.ellipsis,
@@ -228,7 +232,7 @@ class ExtraserviceagrimentForAdmin extends StatelessWidget {
                             ),
                           ],
                         ),
-                      )
+                      ),
                     ],
                   ),
                 ),
@@ -236,135 +240,137 @@ class ExtraserviceagrimentForAdmin extends StatelessWidget {
             ),
           ),
         ),
-        SizedBox(
-          height: height / 29,
-        ),
-        ListView.builder(
-            shrinkWrap: true,
-            itemCount: 5,
-            itemBuilder: (context, i) {
-              return Padding(
-                padding: const EdgeInsets.symmetric(vertical: 10),
-                child: Container(
-                  // width: width/20,
-                  padding: EdgeInsets.all(width / 160),
-                  decoration: BoxDecoration(
+        SizedBox(height: height / 29),
+        Consumer<AdminProvider>(
+          builder: (context, adminProvider, child) {
+            // Apply date filter if dates are selected
+            final filteredAgreements = adminProvider.selectedFromDateMA != null && adminProvider.selectedToDateMA != null
+                ? extraAgreements.where((agreement) =>
+            agreement.addedDate.isAfter(adminProvider.selectedFromDateMA!) &&
+                agreement.addedDate.isBefore(adminProvider.selectedToDateMA!.add(const Duration(days: 1))))
+                .toList()
+                : extraAgreements;
+
+            return filteredAgreements.isEmpty
+                ? Center(
+              child: Padding(
+                padding: const EdgeInsets.all(8.0),
+                child: Text_Widget(
+                  text: 'No Extra Service Agreements',
+                  fontSize: width / 100,
+                  fontweight: wt400,
+                ),
+              ),
+            )
+                : ListView.builder(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              itemCount: filteredAgreements.length,
+              itemBuilder: (context, index) {
+                final agreement = filteredAgreements[index];
+                return Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 10),
+                  child: Container(
+                    padding: EdgeInsets.all(width / 160),
+                    decoration: BoxDecoration(
                       color: whiteFFFF,
                       borderRadius: BorderRadius.circular(width / 106.66),
-                      border: Border.all(color: whiteEBEB)),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Expanded(
-                        child: Container(
-                          // color: yellowFFC1,
+                      border: Border.all(color: whiteEBEB),
+                    ),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(
                           child: Column(
                             children: [
                               Row(
-                                mainAxisAlignment:
-                                    MainAxisAlignment.spaceBetween,
+                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                 children: [
                                   Text_Widget(
-                                    text: 'Five Gallon Bottle ',
+                                    text: 'Five Gallon Bottle',
                                     fontSize: width / 120,
                                     color: blue3F9D,
                                     fontweight: wt500,
                                   ),
                                   Text_Widget(
-                                    text: '20 AED / Bottle',
+                                    text: '${agreement.fiveGallonBottle.totalPrice.toStringAsFixed(2)} AED / Bottle',
                                     fontSize: width / 120,
                                     color: blue3F9D,
                                     fontweight: wt500,
                                   ),
                                 ],
                               ),
-                              SizedBox(
-                                height: height / 63,
-                              ),
+                              SizedBox(height: height / 63),
                               Row(
-                                mainAxisAlignment:
-                                    MainAxisAlignment.spaceBetween,
+                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                 children: [
                                   Text_Widget(
-                                    text: 'Deposit ',
+                                    text: 'Deposit',
                                     fontSize: width / 120,
                                     color: black0000,
                                     fontweight: wt600,
                                   ),
-                                  SizedBox(
-                                    child: Row(
-                                      children: [
-                                        Text_Widget(
-                                          text: '2',
-                                          fontSize: width / 120,
-                                          color: black0000,
-                                          fontweight: wt500,
+                                  Row(
+                                    children: [
+                                      Text_Widget(
+                                        text: '${agreement.fiveGallonBottle.deposit.toStringAsFixed(2)} AED',
+                                        fontSize: width / 120,
+                                        color: black0000,
+                                        fontweight: wt500,
+                                      ),
+                                      Padding(
+                                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                                        child: Container(
+                                          height: height / 70,
+                                          width: width / 1900,
+                                          color: grey5454,
                                         ),
-                                        Padding(
-                                          padding: const EdgeInsets.symmetric(
-                                              horizontal: 16),
-                                          child: Container(
-                                            height: height / 70,
-                                            width: width / 1900,
-                                            color: grey5454,
-                                          ),
-                                        ),
-                                        Text_Widget(
-                                          text: '40 AED',
-                                          fontSize: width / 120,
-                                          color: black0000,
-                                          fontweight: wt500,
-                                        ),
-                                      ],
-                                    ),
+                                      ),
+                                      Text_Widget(
+                                        text: '${agreement.fiveGallonBottle.depositPrice.toStringAsFixed(2)} AED',
+                                        fontSize: width / 120,
+                                        color: black0000,
+                                        fontweight: wt500,
+                                      ),
+                                    ],
                                   ),
                                 ],
                               ),
-                              SizedBox(
-                                height: height / 118,
-                              ),
+                              SizedBox(height: height / 118),
                               Row(
                                 children: [
-                                  SizedBox(
-                                    child: Row(
-                                      children: [
-                                        Icon(
-                                          CupertinoIcons.person,
-                                          color: black0000,
-                                          size: width / 96,
-                                        ),
-                                        SizedBox(
-                                          width: width / 240,
-                                        ),
-                                        Text_Widget(
-                                            text: 'Rahman Ali',
-                                            fontSize: width / 137.14)
-                                      ],
-                                    ),
-                                  )
+                                  Row(
+                                    children: [
+                                      Icon(
+                                        CupertinoIcons.person,
+                                        color: black0000,
+                                        size: width / 96,
+                                      ),
+                                      SizedBox(width: width / 240),
+                                      Text_Widget(
+                                        text: agreement.customerName,
+                                        fontSize: width / 137.14,
+                                      ),
+                                    ],
+                                  ),
                                 ],
                               ),
-                              SizedBox(
-                                height: height / 78,
-                              ),
+                              SizedBox(height: height / 78),
                               Container(
                                 padding: EdgeInsets.all(width / 160),
                                 decoration: BoxDecoration(
-                                    color: whiteFFFF,
-                                    borderRadius:
-                                        BorderRadius.circular(width / 106.66),
-                                    border: Border.all(color: whiteEBEB)),
+                                  color: whiteFFFF,
+                                  borderRadius: BorderRadius.circular(width / 106.66),
+                                  border: Border.all(color: whiteEBEB),
+                                ),
                                 child: Row(
                                   mainAxisAlignment: MainAxisAlignment.center,
                                   children: [
                                     Image(
-                                      image: AssetImage(
-                                          'assets/images/pdf_Img.png'),
+                                      image: const AssetImage('assets/images/pdf_Img.png'),
                                       width: width / 137,
                                     ),
-                                    SizedBox(
-                                      width: width / 192,
-                                    ),
+                                    SizedBox(width: width / 192),
                                     Text_Widget(
                                       text: 'Agreement PDF',
                                       fontSize: width / 137.14,
@@ -376,43 +382,31 @@ class ExtraserviceagrimentForAdmin extends StatelessWidget {
                             ],
                           ),
                         ),
-                      ),
-                      SizedBox(
-                        width: width / 48,
-                      ),
-                      Container(
-                        height: height / 6,
-                        width: width / 1920,
-                        color: grey9B9B,
-                      ),
-                      SizedBox(
-                        width: width / 48,
-                      ),
-                      Expanded(
-                        child: Container(
-                          //  color: yellowFFC1,
+                        SizedBox(width: width / 48),
+                        Container(
+                          height: height / 6,
+                          width: width / 1920,
+                          color: grey9B9B,
+                        ),
+                        SizedBox(width: width / 48),
+                        Expanded(
                           child: Column(
                             children: [
                               Row(
                                 children: [
                                   Image(
-                                    image: AssetImage(
-                                        'assets/icons/person2_Icon.png'),
+                                    image: const AssetImage('assets/icons/person2_Icon.png'),
                                     width: width / 106.66,
                                   ),
-                                  SizedBox(
-                                    width: width / 192,
-                                  ),
+                                  SizedBox(width: width / 192),
                                   Text_Widget(
-                                    text: 'Muhammed Irfan',
+                                    text: agreement.customerName,
                                     fontSize: width / 137.14,
                                     fontweight: wt500,
-                                  )
+                                  ),
                                 ],
                               ),
-                              SizedBox(
-                                height: height / 75,
-                              ),
+                              SizedBox(height: height / 75),
                               Row(
                                 children: [
                                   Icon(
@@ -420,19 +414,15 @@ class ExtraserviceagrimentForAdmin extends StatelessWidget {
                                     color: black0000,
                                     size: width / 106.66,
                                   ),
-                                  SizedBox(
-                                    width: width / 192,
-                                  ),
+                                  SizedBox(width: width / 192),
                                   Text_Widget(
-                                    text: '055 748 3347',
+                                    text: agreement.customerPhone,
                                     fontSize: width / 137.14,
                                     fontweight: wt500,
                                   ),
                                 ],
                               ),
-                              SizedBox(
-                                height: height / 75,
-                              ),
+                              SizedBox(height: height / 75),
                               Row(
                                 children: [
                                   Icon(
@@ -440,149 +430,93 @@ class ExtraserviceagrimentForAdmin extends StatelessWidget {
                                     color: black0000,
                                     size: width / 106.66,
                                   ),
-                                  SizedBox(
-                                    width: width / 192,
-                                  ),
+                                  SizedBox(width: width / 192),
                                   Text_Widget(
-                                    text: 'Shadiya Buliding - 101 A',
+                                    text: '${agreement.buildingName} - ${agreement.roomNumber}',
                                     fontSize: width / 137.14,
                                     fontweight: wt500,
                                   ),
                                 ],
                               ),
-                              SizedBox(
-                                height: height / 75,
-                              ),
+                              SizedBox(height: height / 75),
                               Row(
                                 children: [
-                                  SizedBox(
-                                    child: Row(
-                                      children: [
-                                        Image(
-                                          image: AssetImage(
-                                              'assets/icons/bottleOutlined.png'),
-                                          width: width / 200,
-                                        ),
-                                        SizedBox(
-                                          width: width / 192,
-                                        ),
-                                        Text_Widget(
-                                          text: '2',
-                                          fontSize: width / 137.14,
-                                          fontweight: wt500,
-                                        )
-                                      ],
-                                    ),
+                                  Image(
+                                    image: const AssetImage('assets/icons/bottleOutlined.png'),
+                                    width: width / 200,
                                   ),
-                                  SizedBox(
-                                    width: width / 80,
-                                  ),
-                                  SizedBox(
-                                    child: Row(
-                                      children: [
-                                        Icon(
-                                          CupertinoIcons.square_stack_3d_up,
-                                          color: black0000,
-                                          size: width / 106.66,
-                                        ),
-                                        SizedBox(
-                                          width: width / 192,
-                                        ),
-                                        Text_Widget(
-                                          text: '5',
-                                          fontSize: width / 137.14,
-                                          fontweight: wt500,
-                                        )
-                                      ],
-                                    ),
-                                  ),
-                                  SizedBox(
-                                    width: width / 80,
-                                  ),
-                                  SizedBox(
-                                    child: Row(
-                                      children: [
-                                        Icon(
-                                          Icons.bed_outlined,
-                                          color: black0000,
-                                          size: width / 106.66,
-                                        ),
-                                        SizedBox(
-                                          width: width / 192,
-                                        ),
-                                        Text_Widget(
-                                          text: '306',
-                                          fontSize: width / 137.14,
-                                          fontweight: wt500,
-                                        )
-                                      ],
-                                    ),
-                                  ),
-                                  SizedBox(
-                                    width: width / 80,
-                                  ),
-                                  SizedBox(
-                                    child: Row(
-                                      children: [
-                                        Image(
-                                          image: AssetImage(
-                                              'assets/icons/location.png'),
-                                          width: width / 106.66,
-                                        ),
-                                        SizedBox(
-                                          width: width / 192,
-                                        ),
-                                        Text_Widget(
-                                          text: 'Ajman',
-                                          fontSize: width / 137.14,
-                                          fontweight: wt500,
-                                        )
-                                      ],
-                                    ),
-                                  ),
-                                  SizedBox(
-                                    width: width / 80,
-                                  ),
-                                  SizedBox(
-                                    child: Row(
-                                      children: [
-                                        Image(
-                                          image: AssetImage(
-                                              'assets/icons/route-03New.png'),
-                                          color: black0000,
-                                          width: width / 106.66,
-                                        ),
-                                        SizedBox(
-                                          width: width / 192,
-                                        ),
-                                        Text_Widget(
-                                          text: '2',
-                                          fontSize: width / 137.14,
-                                          fontweight: wt500,
-                                        )
-                                      ],
-                                    ),
-                                  ),
-                                  SizedBox(
-                                    width: width / 80,
-                                  ),
-                                  Spacer(),
+                                  SizedBox(width: width / 192),
                                   Text_Widget(
-                                    text: '05-07-2024',
+                                    text: '${agreement.fiveGallonBottle.totalCount.toInt()}',
                                     fontSize: width / 137.14,
                                     fontweight: wt500,
-                                  )
+                                  ),
+                                  SizedBox(width: width / 80),
+                                  Icon(
+                                    CupertinoIcons.square_stack_3d_up,
+                                    color: black0000,
+                                    size: width / 106.66,
+                                  ),
+                                  SizedBox(width: width / 192),
+                                  Text_Widget(
+                                    text: '5', // Placeholder, replace with actual product count if needed
+                                    fontSize: width / 137.14,
+                                    fontweight: wt500,
+                                  ),
+                                  SizedBox(width: width / 80),
+                                  Icon(
+                                    Icons.bed_outlined,
+                                    color: black0000,
+                                    size: width / 106.66,
+                                  ),
+                                  SizedBox(width: width / 192),
+                                  Text_Widget(
+                                    text: agreement.roomNumber,
+                                    fontSize: width / 137.14,
+                                    fontweight: wt500,
+                                  ),
+                                  SizedBox(width: width / 80),
+                                  Image(
+                                    image: const AssetImage('assets/icons/location.png'),
+                                    width: width / 106.66,
+                                  ),
+                                  SizedBox(width: width / 192),
+                                  Text_Widget(
+                                    text: agreement.landMark,
+                                    fontSize: width / 137.14,
+                                    fontweight: wt500,
+                                  ),
+                                  SizedBox(width: width / 80),
+                                  Image(
+                                    image: const AssetImage('assets/icons/route-03New.png'),
+                                    color: black0000,
+                                    width: width / 106.66,
+                                  ),
+                                  SizedBox(width: width / 192),
+                                  Text_Widget(
+                                    text: agreement.route,
+                                    fontSize: width / 137.14,
+                                    fontweight: wt500,
+                                  ),
+                                  const Spacer(),
+                                  Text_Widget(
+                                    text: DateFormat('dd-MM-yyyy').format(agreement.addedDate),
+                                    fontSize: width / 137.14,
+                                    fontweight: wt500,
+                                  ),
                                 ],
                               ),
                             ],
                           ),
                         ),
-                      )
-                    ],
+                      ],
+                    ),
                   ),
-                ),
-              );
-            }),
+                );
+              },
+            );
+          },
+        ),
       ],
     );
   }

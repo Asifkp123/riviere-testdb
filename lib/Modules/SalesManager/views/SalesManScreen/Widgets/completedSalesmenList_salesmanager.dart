@@ -10,6 +10,7 @@ import 'package:riviere/Modules/SalesManager/views/salesExecutiveScreen/phone_or
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 import '../../../controllers/salesManager/salesManagerMainProvider.dart';
+import 'PendingSalesmenList_Salesmanager.dart';
 
 class completedSalesmenList_salesmanager extends StatelessWidget {
   String addedById;
@@ -158,16 +159,22 @@ String addedRegion;
               physics: const NeverScrollableScrollPhysics(),
               itemBuilder: (context, index) {
                 final building = buildings.values.elementAt(index);
-                return CompletedOrderList_Widget(
-                  showFloorToggleButton: true,
-                  showDeliveryButton: true,
-                  bottleCount: building.floors.values
-                      .fold(0, (total, floor) => total + floor.enquiries.length)
-                      .toString(),
-                  locationName: building.name,
-                  addedByPhone: addedByPhone,
-                  addedById: addedById,
-                  addedByName: addedByName,
+                // return CompletedOrderList_Widget(
+                //   showFloorToggleButton: true,
+                //   showDeliveryButton: true,
+                //   bottleCount: building.floors.values
+                //       .fold(0, (total, floor) => total + floor.enquiries.length)
+                //       .toString(),
+                //   locationName: building.name,
+                //   addedByPhone: addedByPhone,
+                //   addedById: addedById,
+                //   addedByName: addedByName,
+                // );
+                return BuildingTileForSm(
+                  fromWhere: "BUILDINGS",
+                  building: building,
+                  provider: smProvider,
+                  addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName, userJobRole: '',
                 );
               },
               separatorBuilder: (context, index) => sizedBoxHT10,
