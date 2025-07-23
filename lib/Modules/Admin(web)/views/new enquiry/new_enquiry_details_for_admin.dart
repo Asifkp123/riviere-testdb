@@ -10,6 +10,7 @@ import '../../../../Constants/fontWeights.dart';
 import '../../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
 import '../../../Sales Executive/models/EnquiryModel.dart';
 import '../../controllers/admin_controllers.dart';
+import '../../controllers/admin_web_controller.dart';
 import 'editEnquiryScreen.dart';
 
 class NewEnquiryDetailsForAdmin extends StatelessWidget {
@@ -20,6 +21,8 @@ class NewEnquiryDetailsForAdmin extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final width = MediaQuery.of(context).size.width;
+    final databaseWebProvider = Provider.of<AdminWebProvider>(context);
+
 
     return Scaffold(
       backgroundColor: whiteFFFF,
@@ -44,7 +47,7 @@ class NewEnquiryDetailsForAdmin extends StatelessWidget {
                   children: [
                     _buildHeader(width, context),
                     sizedBoxHT20,
-                    _buildCustomerDetailsCard(context, controller.isExpanded,enquiry),
+                    _buildCustomerDetailsCard(context, controller.isExpanded,enquiry,databaseWebProvider),
                   ],
                 ),
               ),
@@ -69,8 +72,11 @@ class NewEnquiryDetailsForAdmin extends StatelessWidget {
         Spacer(),
         InkWell(
           onTap: (){
+            final databaseProvider = Provider.of<AdminWebProvider>(context, listen: false);
 
              callNext(EditEnquiryScreen(adminName:addedBy,isEditing:true,existingEnquiry: enquiry,), context);
+             databaseProvider.fetchAndAssignEnquiryData(enquiry.enquiryId);
+
           },
           child: Container(
             height: 50,
@@ -117,18 +123,18 @@ class NewEnquiryDetailsForAdmin extends StatelessWidget {
     );
   }
 
-  Widget _buildCustomerDetailsCard(BuildContext context, bool isExpanded,AdminEnquiryModel enquiry) {
+  Widget _buildCustomerDetailsCard(BuildContext context, bool isExpanded,AdminEnquiryModel enquiry,AdminWebProvider pro) {
     return Padding(
       padding: const EdgeInsets.all(8.0),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _buildCustomerInfoGrid(isExpanded,enquiry),
+          _buildCustomerInfoGrid(isExpanded,enquiry,pro),
           if (isExpanded)
             _buildInfoItem(
               label: 'Remarks',
               value:
-               displayValue( enquiry.remark)  ,
+               displayValue( pro.remarkController.text)  ,
             ),
           sizedBoxHT10,
           _buildViewToggleButton(),
@@ -138,12 +144,13 @@ class NewEnquiryDetailsForAdmin extends StatelessWidget {
     );
   }
 
-  Widget _buildCustomerInfoGrid(bool isExpanded, AdminEnquiryModel enquiry) {
-    final List<String> phoneNumbers = enquiry.customerPhone ?? [];
+  Widget _buildCustomerInfoGrid(bool isExpanded, AdminEnquiryModel enquiry,AdminWebProvider pro) {
+
+    final List<String> phoneNumbers =pro.customerPhoneList;
     final List<Widget> column1BaseItems = [
       _buildInfoItem(
           label: 'Customer Name',
-          value: displayValue(enquiry.customerName),
+          value: displayValue(pro.enqcustomerNameController.text),
           valueColor: blue3F9D,
           valueWeight: wt700),
       phoneNumbers.length > 0
@@ -155,10 +162,15 @@ class NewEnquiryDetailsForAdmin extends StatelessWidget {
     ];
 
     final List<Widget> column1ExpandedItems = [
-      _buildInfoItem(label: 'Required Bottles', value:displayValue(enquiry.dsrBottles.toString()) ),
-      _buildInfoItem(label: 'Email', value:displayValue(enquiry.email) ),
-      _buildInfoItem(label: 'Street Name',value:displayValue(enquiry.street) ),
-      _buildInfoItem(label: 'Building Number', value: displayValue(enquiry.buildingNumber)),
+      _buildInfoItem(label: 'Required Bottles', value:displayValue(pro.requiredBottlesController.text) ),
+      Consumer<AdminWebProvider>(
+        builder: (context,pros,child) {
+          print("Email value: ${pros.emailController.text}");
+          return _buildInfoItem(label: 'Email', value:displayValue(pros.emailController.text) );
+        }
+      ),
+      _buildInfoItem(label: 'Street Name',value:displayValue(pro.streetNameController.text) ),
+      _buildInfoItem(label: 'Building Number', value: displayValue(pro.buildingNamesController.text)),
       _buildInfoItem(label: 'Previous Supplier', value: '-'),
       enquiry.addedType=='salesman'?_buildInfoItem(label: 'Salesman', value:displayValue(enquiry.salesman)):
       enquiry.addedType=='sales executive'?_buildInfoItem(label: 'Sales Executive', value:displayValue(enquiry.salesexecutive)):SizedBox(),
@@ -168,19 +180,19 @@ class NewEnquiryDetailsForAdmin extends StatelessWidget {
     final List<Widget> column2BaseItems = [
       _buildInfoItem(
           label: 'Customer Price',
-          value: '${enquiry.customerPrice} AED',
+          value: '${pro.customerPriceController.text} AED',
           valueColor: blue3F9D,
           valueWeight: wt700),
       phoneNumbers.length > 1
           ? _buildInfoItem(label: 'Phone Number 2', value: phoneNumbers[1])
           : const SizedBox(),
-      _buildInfoItem(label: 'WhatsApp Number', value: displayValue(enquiry.whatsappNumber)),
+      _buildInfoItem(label: 'WhatsApp Number', value: displayValue(pro.whatsappNumberController.text)),
     ];
 
     final List<Widget> column2ExpandedItems = [
-      _buildInfoItem(label: 'Service Day', value:  displayValue(enquiry.serviceDay)),
-      _buildInfoItem(label: 'Region', value:displayValue(enquiry.region) ),
-      _buildInfoItem(label: 'Main Road', value:displayValue(enquiry.road) ),
+      _buildInfoItem(label: 'Service Day', value:  displayValue(pro.serviceDayController.text)),
+      _buildInfoItem(label: 'Region', value:displayValue(pro.regionController.text) ),
+      _buildInfoItem(label: 'Main Road', value:displayValue(pro.mainRoadController.text) ),
       _buildInfoItem(label: 'Previous Weekly Consumption', value: '-'),
       _buildInfoItem(label: 'Floor', value: displayValue(enquiry.floor)),
 
@@ -199,11 +211,11 @@ class NewEnquiryDetailsForAdmin extends StatelessWidget {
     ];
 
     final List<Widget> column3ExpandedItems = [
-      _buildInfoItem(label: 'Next Service Date', value: displayValue(enquiry.serviceDay)),
-      _buildInfoItem(label: 'Location', value: displayValue(enquiry.location), valueColor: black1111),
-      _buildInfoItem(label: 'Landmark', value: displayValue(enquiry.landmark)),
-      _buildInfoItem(label: 'Building Name', value: displayValue(enquiry.buildingName)),
-      _buildInfoItem(label: 'Room Number', value: displayValue(enquiry.roomNumber)),
+      _buildInfoItem(label: 'Next Service Date', value: displayValue(pro.serviceDayController.text)),
+      _buildInfoItem(label: 'Location', value: displayValue(pro.locationController.text), valueColor: black1111),
+      _buildInfoItem(label: 'Landmark', value: displayValue(pro.landmarkController.text)),
+      _buildInfoItem(label: 'Building Name', value: displayValue(pro.buildingNamesController.text)),
+      _buildInfoItem(label: 'Room Number', value: displayValue(pro.roomNumberController.text)),
     ];
 
 

@@ -27,7 +27,7 @@ class PendingDetailsCardWidget extends StatelessWidget {
   String addedById;
   String addedByName;
   String addedByPhone;
-  CustomerModel building;
+  // CustomerModel building;
 
    PendingDetailsCardWidget({
     super.key,
@@ -39,7 +39,8 @@ class PendingDetailsCardWidget extends StatelessWidget {
     this.shareToDriveButtonColor,
     this.shareToDriveButtonTextColor,
     this.shareToDriveButtonIconColor,
-    required this.addedById,required this.addedByName,required this.addedByPhone,required this.building
+    required this.addedById,required this.addedByName,required this.addedByPhone,
+     // required this.building
   });
 
   @override
@@ -117,7 +118,7 @@ class PendingDetailsCardWidget extends StatelessWidget {
         ),
 
         // Expanded Floor List
-        if (controller.isFloorListVisible) _buildFloorList(context,addedById,addedByName,addedByPhone,building),
+        if (controller.isFloorListVisible) _buildFloorList(context,addedById,addedByName,addedByPhone),
       ],
     );
   }
@@ -127,12 +128,13 @@ class PendingDetailsCardWidget extends StatelessWidget {
       String addedById,
       String addedByName,
       String addedByPhone,
-      CustomerModel building,
+      // CustomerModel building,
       ) {
     final controller = context.watch<SalesmanProvider_SalesManager>();
     final provider = context.watch<AdminProvider>();
 
-    List<FloorModel> floorsList = provider.getFloorsList(building.buildingId ?? '');
+    // List<FloorModel> floorsList = provider.getFloorsList(building.buildingId ?? '');
+    List<FloorModel> floorsList = [];
 
     if (floorsList.isEmpty) {
       return const Center(child: Text("No floors found"));

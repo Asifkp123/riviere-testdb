@@ -206,6 +206,8 @@ adminProvider.getRegionsForAddRoute();
       switch (sidebarProvider.selectedIndex) {
         case 0:
           if (sidebarProvider.showEnquiryDetail == true) {
+
+
             return NewEnquiryDetailsForAdmin(enquiry:  sidebarProvider.selectedEnquirysss!,addedBy: widget.addedByName,);
           }
           return sections[0]; // NewEnquiriesForAdmin
@@ -223,6 +225,7 @@ adminProvider.getRegionsForAddRoute();
             return BuildingSettingsForAdmin();
           }
           if (sidebarProvider.showRouteDetail == true) {
+            adminProvider.getBuildingDetailsRoutes(sidebarProvider.selectedRoute!.routeNo);
             return RouteDetailScreenForAdmin(
               addedByName: widget.addedByName,
               addedById: widget.addedById,

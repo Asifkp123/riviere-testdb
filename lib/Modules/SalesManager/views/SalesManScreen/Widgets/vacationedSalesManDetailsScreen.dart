@@ -583,7 +583,7 @@ class _VacationedSalesManDetailsScreenState extends State<VacationedSalesManDeta
             addedByPhone: widget.addedByPhone,
             addedById: widget.addedById,
             addedByName: widget.addedByName,
-            addedRegion: region,
+            addedRegion: region, userJobRole: '',
           );
         case "Completed":
           await salesmanProvider.fetchRequiredBottlesForCompleteBuilding(firstDate, endDate, staffId, regionId,route);

@@ -490,7 +490,7 @@ class SalesManForRoute extends StatelessWidget {
     switch (category) {
       case "Pending":
         // return CompactModePendingDeliveryCardList();
-        return  PendingSalesmenList_Salesmanager(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,addedRegion: addedRegion);
+        return  PendingSalesmenList_Salesmanager(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,addedRegion: addedRegion, userJobRole: '',);
       case "Completed":
         return  completedSalesmenList_salesmanager(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,addedRegion: addedRegion);
       case "Cancelled":

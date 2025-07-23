@@ -718,11 +718,11 @@ class SalesManagerHomeScreen extends StatelessWidget {
                         return Consumer<SalesManagerHomeScreenProvider>(
                           builder: (context2,sPro,child) {
                             return InkWell(
-                              onTap: () {
+                              onTap: () async{
                                 print("cdmejfbrhgv "+addedById);
 
                                 value. setRouteForAssignedToMeCategory("Pending");
-                                sPro.getPhoneOrderAssignedFromCustomerCare(addedById);
+                                sPro.fetchCustomerTask(addedById);
 
                                 callNext( AssignedToMeScreen(addedById: addedById,addedByName: addedByName,
                                   addedByPhone: addedByPhone, addedRegion: addedRegion, regionId: regionId,), context);
@@ -1052,7 +1052,7 @@ class SalesManagerHomeScreen extends StatelessWidget {
                             DateTime day = DateTime.now();
                             DateTime firstDate = DateTime(day.year, day.month, day.day);
                             DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-                            salesManagerPro.fetchSalesManagerRoutes(regionId);
+                            // salesManagerPro.fetchSalesManagerRoutes(regionId);
                             // salesManagerPro.getRouteNumbersForChange(regionId);
                              salesManagerPro.fetchFOCStatusWiseData(addedRegion,'PENDING',firstDate,endDate);
 

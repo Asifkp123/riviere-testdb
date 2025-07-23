@@ -1714,6 +1714,90 @@ class AdminProvider with ChangeNotifier {
 
     notifyListeners();
   }
+  void addBuildingsFromRoute(String regionId,regionName,routeName) {
+
+
+
+    String buildingId = DateTime
+        .now()
+        .millisecondsSinceEpoch
+        .toString();
+    Map<String, dynamic> addBuildings = {
+      "BUILDING_ID": buildingId,
+      "REGION": regionName,
+      "REGION_ID": regionId,
+      "ROUTE_NUMBER": routeName,
+      "BUILDING_NAME": buildingNameController.text,
+      "BUILDING_NUMBER": buildingNumberController.text,
+      "STREET_NAME": buildingStreetNameController.text,
+      "ADDED_BY": "Admin",
+      "ADDED_DATE": DateTime.now(),
+      "SECTION": selectedSection
+    };
+
+    // Add to local list first for immediate UI update
+    buldingDetailsList.insert(
+      0,
+      BuildingsDetails(
+          buildingId,
+          _selectedBuildingRegion,
+          regionId,
+          buildingNameController.text,
+          buildingNumberController.text,
+          double.tryParse(buildingLatitudeController.text) ?? 0.0,
+          double.tryParse(buildingLongitudeController.text) ?? 0.0,
+          buildingStreetNameController.text,
+          _selectedBuildingRoute,
+          _selectedBuildingLocation,
+          ""
+      ),
+    );
+
+    // Then save to Firebase
+    db
+        .collection("BUILDINGS")
+        .doc(buildingId)
+        .set(addBuildings, SetOptions(merge: true));
+
+    notifyListeners();
+  }
+  Future<void> getBuildingDetailsRoutes(String routeno) async {
+    print("sdhfsjdhfjshdnj"+routeno);
+    buldingDetailsList.clear();
+
+    var datas = await db
+        .collection("BUILDINGS").where("ROUTE_NUMBER", isEqualTo: routeno)
+        .get();
+
+    if (datas.docs.isNotEmpty) {
+      buldingDetailsList.clear();
+
+      for (var element in datas.docs) {
+        Map<String, dynamic> map = element.data();
+
+        buildingId = map["BUILDING_ID"];
+
+        buldingDetailsList.add(BuildingsDetails(
+          map["BUILDING_ID"] ?? '',
+          map["REGION"] ?? '',
+          map["REGION_ID"] ?? '',
+          map["BUILDING_NAME"] ?? '',
+          map["BUILDING_NUMBER"] ?? '',
+          double.tryParse(map["LATITUDE"].toString()) ?? 0.0,
+          double.tryParse(map["LONGITUDE"].toString()) ?? 0.0,
+          map["STREET_NAME"] ?? '',
+          map["ROUTE_NUMBER"] ?? '',
+          map["LOCATION"] ?? '',
+          map["SECTION"] ?? '',
+        ));
+      }
+      print("8743hkghkjhgskhkshkjhsk"+buldingDetailsList.length.toString());
+      notifyListeners();
+    }
+  }
+
+
+
 
   // clear AddBuilding values.......
   void clearBuildingValues() {
@@ -6500,8 +6584,9 @@ class AdminProvider with ChangeNotifier {
   Future<void> getNotification() async {
     var datas = await db
         .collection("NOTIFICATIONS")
-        .orderBy("NOTIFICATION_ID", descending: true)
+        // .orderBy("NOTIFICATION_ID", descending: true)
         .get();
+    print("Total documents fetched: ${datas.docs.length}");
 
     if (datas.docs.isNotEmpty) {
       notificationList.clear();
@@ -6568,6 +6653,7 @@ class AdminProvider with ChangeNotifier {
         ));
       }
       _filteredStaffListForNotification = List.from(notificationList);
+      print(_filteredStaffListForNotification.length.toString()+"kjdfhkdfjnk");
       notifyListeners();
     }
   }
@@ -11315,6 +11401,58 @@ class AdminProvider with ChangeNotifier {
 
     return totalSales;
   }
+
+  ///change routes staff
+  bool changeRoute=false;
+  Future<void> updateRouteForStaff(
+      BuildContext context,
+    String staffId,
+
+  ) async {
+    changeRoute =true;
+    try {
+      String regionId = '';
+      for (RegionModel region in regionModelList) {
+        if (region.regionName == _selectedRegion) {
+          regionId = region.regionId;
+          break;
+        }
+      }
+
+      // Get route ID.... and store database to list array.........
+      List<String> selectedRouteIds = [];
+      for (String routeNo in _selectedRoutes) {
+        for (RouteDetails route in routeDetailsList) {
+          if (route.routeNo == routeNo) {
+            selectedRouteIds.add(route.routeId);
+            break;
+          }
+        }
+      }
+      final docRef = FirebaseFirestore.instance.collection("STAFF_DETAILS").doc(staffId);
+
+      await docRef.set({
+        "STAFF_ROUTE": _selectedRoutes,
+        "STAFF_ROUTE_LOWERCASE": _selectedRoutes.map((route) =>
+      route.toLowerCase()).toList(),
+        "STAFF_ROUTE_ID": selectedRouteIds,
+        "STAFF_REGION": _selectedRegion,
+        "STAFF_REGION_ID": regionId,
+        "STAFF_REGION_UPPERCASE": _selectedRegion.toUpperCase().replaceAll(' ', '_'),
+      }, SetOptions(merge: true));
+
+
+      changeRoute=false;
+     finish(context);// ✅ Close the alert/dialog
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Route updated successfully')),
+      );
+    } catch (e) {
+      print("Failed to update route: $e");
+    }
+  }
+
 
 
   double totalProductSalesAdmin=0;
