@@ -62,7 +62,6 @@ class SalesManagerSalesExecutiveScreen extends StatelessWidget {
                     textColor: grey9B9B,
                     onCustomerSelected: (salseExicutive) {
                       admin.getPhoneOrdersCount(addedById);
-                      // Navigate to customer details page when selected
                       Navigator.push(
                         context,
                         MaterialPageRoute(

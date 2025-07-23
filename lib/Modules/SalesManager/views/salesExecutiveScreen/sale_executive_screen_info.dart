@@ -844,6 +844,8 @@ class _SaleExecutiveScreenInfoState extends State<SaleExecutiveScreenInfo> {
               padding: const EdgeInsets.only(bottom: 12),
               child: InkWell(
                 onTap: () async {
+                  print('cliked');
+                  print('enquiry.customerId: ${enquiry.customerId}');
                   callNext(NewEnqueryCustomerDetailScreen(enquiry: enquiry,addedRegion: widget.staffRegion,), context);
                   // String enquiryId = enquiry.enquiryId ?? '';
                   // CustomerDetailsModel? customerDetails =
@@ -980,6 +982,8 @@ class _SaleExecutiveScreenInfoState extends State<SaleExecutiveScreenInfo> {
                   builder: (context15,salesExPro,mainPro,child) {
                   return InkWell(
                     onTap: () {
+                      print('cliked');
+                      print('sale.customerId: ${enquiry.customerId}');
                       final cDPro = Provider.of<CustomerDetailsProvider>(context, listen: false);
                       mainPro.toggleDismiss();
                       salesExPro.clearPickUpControllers();

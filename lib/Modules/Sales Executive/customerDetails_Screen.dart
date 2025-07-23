@@ -477,7 +477,7 @@ class CustomerDetailsScreen extends StatelessWidget {
                                         fontSize: font12),
                                     sizedBoxHT5,
                                     Text_Widget(
-                                        text: "Salesman Name",
+                                        text: "N/A",
                                         fontSize: font14),
                                   ],
                                 ),
