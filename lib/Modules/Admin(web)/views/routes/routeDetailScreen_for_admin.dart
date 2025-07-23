@@ -2561,6 +2561,7 @@ class _RouteDetailScreenForAdminState extends State<RouteDetailScreenForAdmin> {
                                 addedByPhone: widget.addedByPhone,
                                 addedById: widget.addedById,
                                 addedByName: widget.addedByName,
+                                buildingId: building.buildingId,
                                 // building: , // Fixed: Pass the actual building object
                               ),
                             );
@@ -2620,6 +2621,7 @@ class _RouteDetailScreenForAdminState extends State<RouteDetailScreenForAdmin> {
                 addedByPhone: widget.addedByPhone,
                 addedById: widget.addedById,
                 addedByName: widget.addedByName,
+                buildingId: building.buildingId,
                 // building: building, // Fixed: Pass the actual building object
               ),
             );

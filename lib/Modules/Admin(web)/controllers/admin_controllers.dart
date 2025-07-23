@@ -11041,7 +11041,7 @@ class AdminProvider with ChangeNotifier {
           }
         }
       }
-      final docRef = FirebaseFirestore.instance.collection("STAFF_DETAILS").doc(staffId);
+      final docRef = db.collection("STAFF_DETAILS").doc(staffId);
 
       await docRef.set({
         "STAFF_ROUTE": _selectedRoutes,
@@ -11064,6 +11064,52 @@ class AdminProvider with ChangeNotifier {
       print("Failed to update route: $e");
     }
   }
+  Future<void> updateRouteForBuilding(
+      BuildContext context,
+    String buidingId,
+
+  ) async {
+    changeRoute =true;
+    try {
+      String regionId = '';
+      for (RegionModel region in regionModelList) {
+        if (region.regionName == _selectedRegion) {
+          regionId = region.regionId;
+          break;
+        }
+      }
+
+      // Get route ID.... and store database to list array.........
+      String selectedRouteIds ='';
+      for (String routeNo in _selectedRoutes) {
+        for (RouteDetails route in routeDetailsList) {
+          if (route.routeNo == routeNo) {
+            selectedRouteIds = route.routeId;
+            break;
+          }
+        }
+      }
+      final docRef = db.collection("BUILDINGS").doc(buidingId);
+
+      await docRef.set({
+        "ROUTE_NUMBER": selectedRouteIds,
+        "REGION": _selectedRegion,
+        "REGION_ID": regionId,
+      }, SetOptions(merge: true));
+
+
+      changeRoute=false;
+      getBuildingDetailsRoutes(selectedRouteIds);
+     finish(context);// ✅ Close the alert/dialog
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Route updated successfully')),
+      );
+    } catch (e) {
+      print("Failed to update route: $e");
+    }
+  }
+
 
 
 
