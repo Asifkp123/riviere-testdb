@@ -29,374 +29,382 @@ class ServiceRequestForCustomerCare extends StatelessWidget {
 
     print(requestId+'wwwwwwwwww');
 
-    return Dialog(
-      insetPadding: const EdgeInsets.symmetric(horizontal: 10),
-      backgroundColor: whiteF7F7,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(20.0),
-      ),
-      child: Container(
-        width: 800,
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-        child: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              SizedBox(height: 5,),
-              Text_Widget(
-                text: 'Service Request',
-                fontSize: font16,
-                fontweight: wt600,
-                color: black1111,
-              ),
-              sizedBoxHT15,
+    return  WillPopScope(
+      onWillPop: () async{
+        return false;
+      },
+      child: Dialog(
+        insetPadding: const EdgeInsets.symmetric(horizontal: 10),
+        backgroundColor: whiteF7F7,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20.0),
+        ),
+        child: Container(
+          width: 800,
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                SizedBox(height: 5,),
+                Text_Widget(
+                  text: 'Service Request',
+                  fontSize: font16,
+                  fontweight: wt600,
+                  color: black1111,
+                ),
+                sizedBoxHT15,
 
-              // sizedBoxHT10,
-              Consumer<CustomerCareWebMainProvider>(
-                  builder: (context,value32,child) {
+                // sizedBoxHT10,
+                Consumer<CustomerCareWebMainProvider>(
+                    builder: (context,value32,child) {
+                      return Container(
+                        // height: height / 15,
+                        width: width / 1.1,
+                        decoration: BoxDecoration(
+                          border: Border.all(color: Colors.black12,width: 1),
+                          borderRadius: BorderRadius.circular(14),
+                          color: whiteFFFF,
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Padding(
+                              padding: const EdgeInsets.only(left: 5,top: 5,),
+                              child: Text_Widget(
+                                text: "Customer Message",
+                                fontSize: font13,
+                                fontweight: wt500,
+                                color: Colors.black,
+                              ),
+                            ),
+                            TextFormField(
+                              controller: value32.messageController,
+                              readOnly: true,
+
+
+                              keyboardType: TextInputType.name,
+                              decoration: InputDecoration(
+                                hintText: '',
+
+                                labelStyle: GoogleFonts.poppins(
+                                  textStyle: TextStyle(
+                                    fontSize: font14,
+                                    color: black0000,
+                                  ),
+                                ),
+                                floatingLabelBehavior: FloatingLabelBehavior.always,
+                                border: const OutlineInputBorder(
+                                  borderSide: BorderSide.none,
+                                ),
+                              ),
+                              validator: (value) {
+                                if (value == null || value.isEmpty) {
+                                  return 'Please enter Customer Message ';
+                                }
+                                return null;
+                              },
+                            ),
+                          ],
+                        ),
+                      );
+                    }
+                ),
+                SizedBox(height: 10,),
+                Row(
+                  children: [
+                    const SizedBox(
+                      width: 16,
+                    ),
+                    Text_Widget(
+                      text: 'Service ',
+                      fontSize: font11,
+                      color: grey5454,
+                      fontweight: wt400,
+                    ),
+                  ],
+                ),
+                const SizedBox(
+                  height: 2,
+                ),
+                Consumer<CustomerCareWebMainProvider>(
+                  builder: (context, value199, child) {
+                    print("dddddddddddd");
+                    print(value199.complaintList.length);
+                    if (value199.isLoadingComplaints) {
+                      return const Center(child: CircularProgressIndicator());
+                    }
+
                     return Container(
-                      // height: height / 15,
-                      width: width / 1.1,
                       decoration: BoxDecoration(
-                        border: Border.all(color: Colors.black12,width: 1),
                         borderRadius: BorderRadius.circular(14),
                         color: whiteFFFF,
                       ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Padding(
-                            padding: const EdgeInsets.only(left: 5,top: 5,),
-                            child: Text_Widget(
-                              text: "Customer Message",
-                              fontSize: font13,
-                              fontweight: wt500,
-                              color: Colors.black,
-                            ),
-                          ),
-                          TextFormField(
-                            controller: value32.messageController,
-                            keyboardType: TextInputType.name,
-                            decoration: InputDecoration(
-                              hintText: '',
+                      child:DropDownButton_Widget(
+                        label: 'Select Complaint',
+                        items: value199.complaintList,
+                        initialValue: value199.selectedComplaintForComplaintForm, // ✅ important
+                        onChanged: (String? selectedItem) {
+                          if (selectedItem != null) {
+                            value199.complaintSelection(selectedItem);
+                          }
+                        },
+                      ),
 
-                              labelStyle: GoogleFonts.poppins(
-                                textStyle: TextStyle(
-                                  fontSize: font14,
-                                  color: black0000,
-                                ),
-                              ),
-                              floatingLabelBehavior: FloatingLabelBehavior.always,
-                              border: const OutlineInputBorder(
-                                borderSide: BorderSide.none,
-                              ),
+                    );
+                  },
+                ),
+
+
+
+                // Consumer<CustomerCareWebMainProvider>(
+                //   builder: (context, value199, child) {
+                //     return Container(
+                //       decoration: BoxDecoration(
+                //         borderRadius: BorderRadius.circular(14),
+                //         color: whiteFFFF,
+                //       ),
+                //       child: DropDownButton_Widget(
+                //         label: 'Select Complaint',
+                //
+                //         items: value199.complaintCategoryList
+                //             .map((ComplaintModel item) => item.complaintName)
+                //             .toList(), // Ensure items is a List<String>
+                //         onChanged: (String? selectedItem) {
+                //           if (selectedItem != null) {
+                //             // value199.complaintSelection(selectedItem!);
+                //             // Handle dropdown selection
+                //           }
+                //         },
+                //       ),
+                //     );
+                //   },
+                // ),
+                // SizedBox(
+                //   width: width,
+                //   child: ComplaintForm(),
+                // ),
+                sizedBoxHT10,
+                Row(
+                  children: [
+                    const SizedBox(
+                      width: 16,
+                    ),
+                    Text_Widget(
+                      text: 'Brief the Complaint',
+                      fontSize: font13,
+                      color: grey5454,
+                      fontweight: wt400,
+                    ),
+                  ],
+                ),
+                const SizedBox(
+                  height: 2,
+                ),
+                Consumer<CustomerCareWebMainProvider>(
+                  builder: (context,value12,child) {
+                    return Container(
+                      height: height / 15,
+                      width: width / 1.1,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(14),
+                        color: whiteFFFF,
+                      ),
+                      child: TextFormField(
+                        controller:value12.briefTheComplaintCT,
+                        keyboardType: TextInputType.name,
+                        decoration: InputDecoration(
+                          hintText: '',
+                          hintStyle: GoogleFonts.poppins(
+                            textStyle: TextStyle(
+                              color: grey9B9B,
+                              fontSize: font12,
+                              fontWeight: wt400,
                             ),
-                            validator: (value) {
-                              if (value == null || value.isEmpty) {
-                                return 'Please enter Customer Message ';
-                              }
-                              return null;
-                            },
                           ),
-                        ],
+                          labelStyle: GoogleFonts.poppins(
+                            textStyle: TextStyle(
+                              fontSize: font14,
+                              color: black0000,
+                            ),
+                          ),
+                          floatingLabelBehavior: FloatingLabelBehavior.always,
+                          border: const OutlineInputBorder(
+                            borderSide: BorderSide.none,
+                          ),
+                        ),
+                        validator: (value) {
+                          if (value == null || value.isEmpty) {
+                            return 'Please enter Remarks';
+                          }
+                          return null;
+                        },
                       ),
                     );
                   }
-              ),
-              SizedBox(height: 10,),
-              Row(
-                children: [
-                  const SizedBox(
-                    width: 16,
-                  ),
-                  Text_Widget(
-                    text: 'Service ',
-                    fontSize: font11,
-                    color: grey5454,
-                    fontweight: wt400,
-                  ),
-                ],
-              ),
-              const SizedBox(
-                height: 2,
-              ),
-              Consumer<CustomerCareWebMainProvider>(
-                builder: (context, value199, child) {
-                  print("dddddddddddd");
-                  print(value199.complaintList.length);
-                  if (value199.isLoadingComplaints) {
-                    return const Center(child: CircularProgressIndicator());
-                  }
+                ),
+                const SizedBox(
+                  height: 10,
+                ),
 
-                  return Container(
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(14),
-                      color: whiteFFFF,
+                Row(
+                  children: [
+                    Text_Widget(
+                      text: "Assign to",
+                      fontSize: font10,
+                      fontweight: wt400,
+                      color: grey9B9B,
                     ),
-                    child:DropDownButton_Widget(
-                      label: 'Select Complaint',
-                      items: value199.complaintList,
-                      initialValue: value199.selectedComplaintForComplaintForm, // ✅ important
-                      onChanged: (String? selectedItem) {
-                        if (selectedItem != null) {
-                          value199.complaintSelection(selectedItem);
-                        }
-                      },
-                    ),
+                  ],
+                ),
+                Assigncheckboxforcustomer(),
+                sizedBoxHT5,
+                Consumer<CustomerCareWebMainProvider>(
+                    builder: (context1, provider, child) {
+                      return Align(
+                          alignment: Alignment.bottomLeft,
+                          child: Text( provider.selectedAgents.map((a) => a.agentName).join(', ')));
+                    }
+                ),
+                sizedBoxHT5,
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Expanded(
+                      child: InkWell(
+                        onTap: () {
+                          back(context);
+                        },
+                        child: Container(
+                          height: 40,
+                          decoration: BoxDecoration(
+                            color: whiteFFFF,
+                            boxShadow: [
+                              BoxShadow(
+                                  color: Colors.black12,
+                                  blurStyle: BlurStyle.outer,
+                                  blurRadius: 5
 
-                  );
-                },
-              ),
-
-
-
-              // Consumer<CustomerCareWebMainProvider>(
-              //   builder: (context, value199, child) {
-              //     return Container(
-              //       decoration: BoxDecoration(
-              //         borderRadius: BorderRadius.circular(14),
-              //         color: whiteFFFF,
-              //       ),
-              //       child: DropDownButton_Widget(
-              //         label: 'Select Complaint',
-              //
-              //         items: value199.complaintCategoryList
-              //             .map((ComplaintModel item) => item.complaintName)
-              //             .toList(), // Ensure items is a List<String>
-              //         onChanged: (String? selectedItem) {
-              //           if (selectedItem != null) {
-              //             // value199.complaintSelection(selectedItem!);
-              //             // Handle dropdown selection
-              //           }
-              //         },
-              //       ),
-              //     );
-              //   },
-              // ),
-              // SizedBox(
-              //   width: width,
-              //   child: ComplaintForm(),
-              // ),
-              sizedBoxHT10,
-              Row(
-                children: [
-                  const SizedBox(
-                    width: 16,
-                  ),
-                  Text_Widget(
-                    text: 'Brief the Complaint',
-                    fontSize: font13,
-                    color: grey5454,
-                    fontweight: wt400,
-                  ),
-                ],
-              ),
-              const SizedBox(
-                height: 2,
-              ),
-              Consumer<CustomerCareWebMainProvider>(
-                builder: (context,value12,child) {
-                  return Container(
-                    height: height / 15,
-                    width: width / 1.1,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(14),
-                      color: whiteFFFF,
-                    ),
-                    child: TextFormField(
-                      controller:value12.briefTheComplaintCT,
-                      keyboardType: TextInputType.name,
-                      decoration: InputDecoration(
-                        hintText: '',
-                        hintStyle: GoogleFonts.poppins(
-                          textStyle: TextStyle(
-                            color: grey9B9B,
-                            fontSize: font12,
-                            fontWeight: wt400,
+                              )
+                            ],
+                            borderRadius: BorderRadius.circular(25),
+                            border: Border.all(
+                              color: black0000.withAlpha(20),
+                            ),
                           ),
-                        ),
-                        labelStyle: GoogleFonts.poppins(
-                          textStyle: TextStyle(
-                            fontSize: font14,
-                            color: black0000,
-                          ),
-                        ),
-                        floatingLabelBehavior: FloatingLabelBehavior.always,
-                        border: const OutlineInputBorder(
-                          borderSide: BorderSide.none,
-                        ),
-                      ),
-                      validator: (value) {
-                        if (value == null || value.isEmpty) {
-                          return 'Please enter Remarks';
-                        }
-                        return null;
-                      },
-                    ),
-                  );
-                }
-              ),
-              const SizedBox(
-                height: 10,
-              ),
-
-              Row(
-                children: [
-                  Text_Widget(
-                    text: "Assign to",
-                    fontSize: font10,
-                    fontweight: wt400,
-                    color: grey9B9B,
-                  ),
-                ],
-              ),
-              Assigncheckboxforcustomer(),
-              sizedBoxHT5,
-              Consumer<CustomerCareWebMainProvider>(
-                  builder: (context1, provider, child) {
-                    return Align(
-                        alignment: Alignment.bottomLeft,
-                        child: Text( provider.selectedAgents.map((a) => a.agentName).join(', ')));
-                  }
-              ),
-              sizedBoxHT5,
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Expanded(
-                    child: InkWell(
-                      onTap: () {
-                        back(context);
-                      },
-                      child: Container(
-                        height: 40,
-                        decoration: BoxDecoration(
-                          color: whiteFFFF,
-                          boxShadow: [
-                            BoxShadow(
-                                color: Colors.black12,
-                                blurStyle: BlurStyle.outer,
-                                blurRadius: 5
-
-                            )
-                          ],
-                          borderRadius: BorderRadius.circular(25),
-                          border: Border.all(
-                            color: black0000.withAlpha(20),
-                          ),
-                        ),
-                        child: Center(
-                          child: Text_Widget(
-                            text: "Cancel",
-                            fontSize: font11,
-                            fontweight: wt600,
-                            color: blue3F9D,
+                          child: Center(
+                            child: Text_Widget(
+                              text: "Cancel",
+                              fontSize: font11,
+                              fontweight: wt600,
+                              color: blue3F9D,
+                            ),
                           ),
                         ),
                       ),
                     ),
-                  ),
-                  sizedBoxWT10,
-                  Consumer<CustomerCareWebMainProvider>(
-                    builder: (context1, value34, child) {
-                      return value34.submitServiceRequestloader
-                          ? const CircularProgressIndicator(color: Colors.blue)
-                          : Expanded(
-                        child: PrimaryButton_Widget(
-                          onPressed: () async {
-                            final jobRoleError = value34.jobRollValidation(
-                                selectedAgents: value34.selectedAgents);
+                    sizedBoxWT10,
+                    Consumer<CustomerCareWebMainProvider>(
+                      builder: (context1, value34, child) {
+                        return value34.submitServiceRequestloader
+                            ? const CircularProgressIndicator(color: Colors.blue)
+                            : Expanded(
+                          child: PrimaryButton_Widget(
+                            onPressed: () async {
+                              final jobRoleError = value34.jobRollValidation(
+                                  selectedAgents: value34.selectedAgents);
 
-                            if (jobRoleError != null) {
+                              if (jobRoleError != null) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    content: Text(jobRoleError),
+                                    backgroundColor: Colors.red,
+                                    duration: const Duration(seconds: 2),
+                                  ),
+                                );
+                                return;
+                              }
+
+                              TicketResult result;
+
+                              if (requestId != null && requestId!.isNotEmpty) {
+                                print(requestId+"dghkdfjgk");
+                                // Edit flow
+                                result = await value34.updateServiceRequest(
+                                    context, requestId!, cusID);
+                              } else {
+                                print(requestId+"adddddd");
+                                // Add flow
+                                result = await value34.submitServiceRequest(context, requestId);
+                              }
+
                               ScaffoldMessenger.of(context).showSnackBar(
                                 SnackBar(
-                                  content: Text(jobRoleError),
-                                  backgroundColor: Colors.red,
+                                  content: Text(result.message),
+                                  backgroundColor:
+                                  result.success ? Colors.green : Colors.red,
                                   duration: const Duration(seconds: 2),
                                 ),
                               );
-                              return;
-                            }
 
-                            TicketResult result;
+                              if (result.success) {
+                                back(context); // Close the dialog on success
+                              }
+                            },
+                            text:requestId != null && requestId!.isNotEmpty ? 'Update' : 'Submit',
+                          ),
+                        );
+                      },
+                    ),
 
-                            if (requestId != null && requestId!.isNotEmpty) {
-                              print(requestId+"dghkdfjgk");
-                              // Edit flow
-                              result = await value34.updateServiceRequest(
-                                  context, requestId!, cusID);
-                            } else {
-                              print(requestId+"adddddd");
-                              // Add flow
-                              result = await value34.submitServiceRequest(context, requestId);
-                            }
-
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                content: Text(result.message),
-                                backgroundColor:
-                                result.success ? Colors.green : Colors.red,
-                                duration: const Duration(seconds: 2),
-                              ),
-                            );
-
-                            if (result.success) {
-                              back(context); // Close the dialog on success
-                            }
-                          },
-                          text:requestId != null && requestId!.isNotEmpty ? 'Update' : 'Submit',
-                        ),
-                      );
-                    },
-                  ),
-
-                  // Consumer<CustomerCareWebMainProvider>(
-                  //   builder: (context1,value34,child) {
-                  //     return value34.submitServiceRequestloader?CircularProgressIndicator(color: Colors.blue,):Expanded(
-                  //       child: PrimaryButton_Widget(
-                  //         onPressed: () async {
-                  //           final jobRoleError = value34.jobRollValidation(selectedAgents: value34.selectedAgents);
-                  //
-                  //           if (jobRoleError == null) {
-                  //             // if (value34.validateForm()) {
-                  //               var result = await value34.submitServiceRequest(context, cusID);
-                  //               ScaffoldMessenger.of(context).showSnackBar(
-                  //                 SnackBar(
-                  //                   content: Text(result.message),
-                  //                   backgroundColor: result.success ? Colors.green : Colors.red,
-                  //                   duration: const Duration(seconds: 2),
-                  //                 ),
-                  //               );
-                  //             // }
-                  //             // else {
-                  //             //   ScaffoldMessenger.of(context).showSnackBar(
-                  //             //     const SnackBar(
-                  //             //       content: Text("Please select a complaint."),
-                  //             //       backgroundColor: Colors.red,
-                  //             //       duration: Duration(seconds: 2),
-                  //             //     ),
-                  //             //   );
-                  //             // }
-                  //           }
-                  //           else {
-                  //             ScaffoldMessenger.of(context).showSnackBar(
-                  //               SnackBar(
-                  //                 content: Text(jobRoleError),
-                  //                 backgroundColor: Colors.red,
-                  //                 duration: const Duration(seconds: 2),
-                  //               ),
-                  //             );
-                  //           }
-                  //
-                  //         },
-                  //         text: 'Submit',
-                  //       ),
-                  //     );
-                  //   }
-                  // ),
-                ],
-              ),
-            ],
+                    // Consumer<CustomerCareWebMainProvider>(
+                    //   builder: (context1,value34,child) {
+                    //     return value34.submitServiceRequestloader?CircularProgressIndicator(color: Colors.blue,):Expanded(
+                    //       child: PrimaryButton_Widget(
+                    //         onPressed: () async {
+                    //           final jobRoleError = value34.jobRollValidation(selectedAgents: value34.selectedAgents);
+                    //
+                    //           if (jobRoleError == null) {
+                    //             // if (value34.validateForm()) {
+                    //               var result = await value34.submitServiceRequest(context, cusID);
+                    //               ScaffoldMessenger.of(context).showSnackBar(
+                    //                 SnackBar(
+                    //                   content: Text(result.message),
+                    //                   backgroundColor: result.success ? Colors.green : Colors.red,
+                    //                   duration: const Duration(seconds: 2),
+                    //                 ),
+                    //               );
+                    //             // }
+                    //             // else {
+                    //             //   ScaffoldMessenger.of(context).showSnackBar(
+                    //             //     const SnackBar(
+                    //             //       content: Text("Please select a complaint."),
+                    //             //       backgroundColor: Colors.red,
+                    //             //       duration: Duration(seconds: 2),
+                    //             //     ),
+                    //             //   );
+                    //             // }
+                    //           }
+                    //           else {
+                    //             ScaffoldMessenger.of(context).showSnackBar(
+                    //               SnackBar(
+                    //                 content: Text(jobRoleError),
+                    //                 backgroundColor: Colors.red,
+                    //                 duration: const Duration(seconds: 2),
+                    //               ),
+                    //             );
+                    //           }
+                    //
+                    //         },
+                    //         text: 'Submit',
+                    //       ),
+                    //     );
+                    //   }
+                    // ),
+                  ],
+                ),
+              ],
+            ),
           ),
         ),
       ),

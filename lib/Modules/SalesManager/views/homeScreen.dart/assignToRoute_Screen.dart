@@ -140,7 +140,7 @@ class AssignToRouteScreen extends StatelessWidget {
                         context,
                         MaterialPageRoute(
                             builder: (context) =>
-                                AssignedToMeScreen(addedById:addedById,addedByName: addedByName,addedByPhone: addedByPhone,)), // Replace `NextScreen` with your desired screen widget
+                                AssignedToMeScreen(addedById:addedById,addedByName: addedByName,addedByPhone: addedByPhone, addedRegion: '', regionId: '',)), // Replace `NextScreen` with your desired screen widget
                       );
                     });
                   },

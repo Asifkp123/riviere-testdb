@@ -1005,7 +1005,14 @@ class ActivityNewConnectionTabScreenForCare extends StatelessWidget {
                                                             tableCellText(activity.customerCategory, width, height),
                                                             tableCellText(activity.customerName, width, height),
                                                             tableCellText(activity.customerId, width, height),
-                                                            tableCellText("${activity.customerPhoneNumber[0]}", width, height),
+                                                            // tableCellText("${activity.customerPhoneNumber[0]}", width, height),
+                                                            tableCellText(
+                                                                activity.customerPhoneNumber.isEmpty
+                                                                    ? "N/A"
+                                                                    : "${activity.customerPhoneNumber[0]}",
+                                                                width,
+                                                                height
+                                                            ),
                                                             tableCellText(activity.newRegion, width, height),
                                                             tableCellText(activity.newRoute, width, height),
                                                             tableCellText(activity.newCustomerCategory, width, height),

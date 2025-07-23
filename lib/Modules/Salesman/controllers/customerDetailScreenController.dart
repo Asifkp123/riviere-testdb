@@ -533,12 +533,11 @@ class CustomerDetailsProvider with ChangeNotifier {
           route: map["ROUTE_NUMBER"] ?? '',
           floor: map["FLOOR"] ?? '',
           addedDate: map["ADDED_DATE"]?.toDate() ?? DateTime.now(),
-          fiveGallonBottle: map["FIVE_GALLON_BOTTLE"] ?? 0,
           products: products,
           isExpanded: false,
           totalPrice: (map["GRAND_TOTAL"] ?? 0).toDouble(),
           serviceDay: map["DELIVERY_DAY"] ?? '',
-          email: map["EMAIL_ID"] ?? '',
+          email: map["EMAIL_ID"] ?? '', fiveGallonBottle: map["FIVE_GALLON_BOTTLE"] ?? 0,
         ));
       }
 
@@ -743,7 +742,7 @@ String productImage="";
       double totalProductsAmount = 0.0;
 
       results['products'].forEach((_, productData) {
-        print("product image : "+productData['image']);
+        // print("product image : "+productData['image']);
         productData['facility']['net'] = (productData['facility']['issued'] ?? 0.0) - (productData['facility']['return'] ?? 0.0);
         productData['sale']['net'] = (productData['sale']['issued'] ?? 0.0) - (productData['sale']['return'] ?? 0.0);
         productData['image'] = productData['image'];
@@ -778,6 +777,35 @@ String productImage="";
       notifyListeners();
     }
   }
+
+  /// weekly average (total bottles ÷ total weeks).
+
+  double weeklyAverage = 0.0;
+  Future<double> weeklyAverageConsumption(
+      String customerId,
+      ) async {
+    // 1. Aggregate total bottles
+    weeklyAverage = 0.0;
+    final aggSnap = await db
+        .collection('BILLS')
+        .where('CUSTOMER_ID', isEqualTo: customerId)
+        .aggregate(sum('DSR_BOTTLES'))
+        .get();
+    final totalBottles = (aggSnap.getSum('DSR_BOTTLES'))?.toDouble();
+    if (totalBottles == 0) return 0.0;
+
+    final countAgg = await db
+        .collection('BILLS')
+        .where('CUSTOMER_ID', isEqualTo: customerId)
+        .aggregate(count())
+        .get();
+    final deliveryCount = countAgg.count ?? 0;
+    if (deliveryCount == 0) return 0.0;
+    weeklyAverage= totalBottles! / deliveryCount;
+    notifyListeners();
+    return totalBottles! / deliveryCount;
+  }
+
   String salesFromDate="";
   DateTime? salesFromDateTime=DateTime.now();
 

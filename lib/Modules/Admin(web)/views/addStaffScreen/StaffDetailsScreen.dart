@@ -295,103 +295,107 @@ class StaffDetailsPage extends StatelessWidget {
                               ),
                             ),
                             SizedBox(width: 16),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Padding(
-                                    padding: const EdgeInsets.only(left: 8.0),
-                                    child: RichText(
-                                      text: TextSpan(
-                                        children: [
-                                          TextSpan(
-                                            text: 'Route ',
-                                            style: TextStyle(
-                                              fontSize: 12,
-                                              color: Colors.grey[600],
+                            Consumer<AdminProvider>(
+                                builder: (context1, value1, child) {
+                                return Visibility(
+                                  visible: value1.selectedRoutes.isNotEmpty,
+                                  child: Expanded(
+                                    child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Padding(
+                                          padding: const EdgeInsets.only(left: 8.0),
+                                          child: RichText(
+                                            text: TextSpan(
+                                              children: [
+                                                TextSpan(
+                                                  text: 'Route ',
+                                                  style: TextStyle(
+                                                    fontSize: 12,
+                                                    color: Colors.grey[600],
+                                                  ),
+                                                ),
+                                                TextSpan(
+                                                  text: '*',
+                                                  style: TextStyle(
+                                                    fontSize: 12,
+                                                    color: Colors.red,
+                                                  ),
+                                                ),
+                                              ],
                                             ),
                                           ),
-                                          TextSpan(
-                                            text: '*',
-                                            style: TextStyle(
-                                              fontSize: 12,
-                                              color: Colors.red,
-                                            ),
+                                        ),
+                                        SizedBox(height: 1),
+
+                                        Container(
+                                          // height: 59,
+                                          width: 500,
+                                          margin: EdgeInsets.symmetric(horizontal: 4),
+                                          padding: EdgeInsets.symmetric(
+                                              vertical: 14, horizontal: 8),
+                                          decoration: BoxDecoration(
+                                            color: Colors.white,
+                                            borderRadius: BorderRadius.circular(14),
                                           ),
-                                        ],
-                                      ),
+                                          child: Consumer<AdminProvider>(
+                                            builder: (context, categoryProvider,
+                                                child) {
+                                              return DropdownButtonHideUnderline(
+                                                  child: value1.isEditable
+                                                      ? MultiSelectDialogField<
+                                                          String>(
+                                                          items: categoryProvider
+                                                              .routeDetailsList
+                                                              .map((route) =>
+                                                                  MultiSelectItem<
+                                                                          String>(
+                                                                      route
+                                                                          .routeNo,
+                                                                      route
+                                                                          .routeNo))
+                                                              .toList(),
+                                                          initialValue: value1
+                                                              .selectedRoutes,
+                                                          title: Text(
+                                                              "Select Routes"),
+                                                          buttonText: Text(
+                                                            value1.selectedRoutes
+                                                                    .isNotEmpty
+                                                                ? value1
+                                                                    .selectedRoutes
+                                                                    .join(", ")
+                                                                : "Select Routes",
+                                                            style: TextStyle(
+                                                                color:
+                                                                    Colors.black),
+                                                          ),
+                                                          onConfirm: (values) {
+                                                            value1.updateRoutes(
+                                                                values);
+                                                          },
+                                                        )
+                                                      : Container(
+                                                          padding: EdgeInsets
+                                                              .symmetric(
+                                                                  vertical: 8),
+                                                          child: Text(
+                                                            value1.selectedRoutes
+                                                                .join(", "),
+                                                            style: TextStyle(
+                                                                fontSize: 16,
+                                                                color:
+                                                                    Colors.black),
+                                                          ),
+                                                        ));
+                                            },
+                                          ),
+                                        ),
+                                      ],
                                     ),
                                   ),
-                                  SizedBox(height: 1),
-                                  Container(
-                                    // height: 59,
-                                    width: 500,
-                                    margin: EdgeInsets.symmetric(horizontal: 4),
-                                    padding: EdgeInsets.symmetric(
-                                        vertical: 14, horizontal: 8),
-                                    decoration: BoxDecoration(
-                                      color: Colors.white,
-                                      borderRadius: BorderRadius.circular(14),
-                                    ),
-                                    child: Consumer<AdminProvider>(
-                                      builder: (context1, value1, child) {
-                                        return Consumer<AdminProvider>(
-                                          builder: (context, categoryProvider,
-                                              child) {
-                                            return DropdownButtonHideUnderline(
-                                                child: value1.isEditable
-                                                    ? MultiSelectDialogField<
-                                                        String>(
-                                                        items: categoryProvider
-                                                            .routeDetailsList
-                                                            .map((route) =>
-                                                                MultiSelectItem<
-                                                                        String>(
-                                                                    route
-                                                                        .routeNo,
-                                                                    route
-                                                                        .routeNo))
-                                                            .toList(),
-                                                        initialValue: value1
-                                                            .selectedRoutes,
-                                                        title: Text(
-                                                            "Select Routes"),
-                                                        buttonText: Text(
-                                                          value1.selectedRoutes
-                                                                  .isNotEmpty
-                                                              ? value1
-                                                                  .selectedRoutes
-                                                                  .join(", ")
-                                                              : "Select Routes",
-                                                          style: TextStyle(
-                                                              color:
-                                                                  Colors.black),
-                                                        ),
-                                                        onConfirm: (values) {
-                                                          value1.updateRoutes(
-                                                              values);
-                                                        },
-                                                      )
-                                                    : Container(
-                                                        padding: EdgeInsets
-                                                            .symmetric(
-                                                                vertical: 8),
-                                                        child: Text(
-                                                          value1.selectedRoutes
-                                                              .join(", "),
-                                                          style: TextStyle(
-                                                              fontSize: 16,
-                                                              color:
-                                                                  Colors.black),
-                                                        ),
-                                                      ));
-                                          },
-                                        );
-                                      },
-                                    ),
-                                  ),
-                                ],
-                              ),
+                                );
+                              }
                             ),
                           ],
                         ),

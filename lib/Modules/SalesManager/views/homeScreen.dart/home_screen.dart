@@ -105,8 +105,9 @@ class SalesManagerHomeScreen extends StatelessWidget {
                             final last  = first.add(const Duration(hours: 23, minutes: 59, seconds: 59));
                             await homePro.fetchTodayDeliveriesCount(regionId, first, last);
                             await homePro.fetchAllTabsCount(addedById,regionId,first, last);
-                             managerPro.productWiseSalesTotalAmount(regionId, first, last);
-
+                             // managerPro.productWiseSalesTotalAmount(regionId, first, last);
+                            managerPro.fetchProductSalesReportForSm(regionId: regionId, regionName: addedRegion, startDate: first, endDate: last);
+                            managerPro.finalTotalProductSales(regionId,addedRegion,first,last);
                             // 3. Close the overlay
                             if (context.mounted) Navigator.of(context).pop();
                           },
@@ -723,7 +724,8 @@ class SalesManagerHomeScreen extends StatelessWidget {
                                 value. setRouteForAssignedToMeCategory("Pending");
                                 sPro.getPhoneOrderAssignedFromCustomerCare(addedById);
 
-                                callNext( AssignedToMeScreen(addedById: addedById,addedByName: addedByName,addedByPhone: addedByPhone,), context);
+                                callNext( AssignedToMeScreen(addedById: addedById,addedByName: addedByName,
+                                  addedByPhone: addedByPhone, addedRegion: addedRegion, regionId: regionId,), context);
 
                                 // salesManagerProvider.fetchShiftLocationRequests();
                               },
@@ -1012,7 +1014,7 @@ class SalesManagerHomeScreen extends StatelessWidget {
                                   children: [
                                     Consumer<SalesManagerMainProvider>(
                                       builder: (context32,smMainPro,child) {
-                                        return Text("${amountFormat(smMainPro.totalProductSaleAmount)} AED",
+                                        return Text("${amountFormat(smMainPro.totalProductSales)} AED",
                                             style: GoogleFonts.inter(
                                               color: black1111,
                                               fontWeight: FontWeight.w600,
@@ -1043,16 +1045,16 @@ class SalesManagerHomeScreen extends StatelessWidget {
                         builder: (context32,salesManagerPro,smPro,child) {
                         return InkWell(
                           onTap: () {
-                            salesManagerPro.selectedRoute='';
-                            salesManagerPro.salesReportFromDate='';
-                            salesManagerPro.salesReportToDate='';
+                            MainProvider mainPro = Provider.of<MainProvider>(context, listen: false);
+                            salesManagerPro.selectedRoute='All';
+                            salesManagerPro.resetFocDate();
+                            mainPro.setFocScreenCategory('Pending');
                             DateTime day = DateTime.now();
                             DateTime firstDate = DateTime(day.year, day.month, day.day);
                             DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-                            salesManagerPro.getRouteNumbersForChange(regionId);
+                            salesManagerPro.fetchSalesManagerRoutes(regionId);
+                            // salesManagerPro.getRouteNumbersForChange(regionId);
                              salesManagerPro.fetchFOCStatusWiseData(addedRegion,'PENDING',firstDate,endDate);
-                            print("region id "+addedRegion);
-                            print("region  "+regionId);
 
 
                             // callNext(FocRequestsScreen(addedById: addedById,addedByName: addedByName,addedByPhone: addedByPhone, addedRegion: addedRegion,addedRegionId: regionId,), context);

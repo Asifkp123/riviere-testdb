@@ -89,7 +89,7 @@ class _FloorlistviewsectionState extends State<Floorlistviewsection> {
             if (_isOrderListVisible)
               SizedBox(
                 height: orderListexpandedHeight,
-                child: OrderCardList(addedByPhone: widget.addedByPhone,addedById: widget.addedById,addedByName: widget.addedByName,),
+                child: OrderCardList(addedByPhone: widget.addedByPhone,addedById: widget.addedById,addedByName: widget.addedByName,orders: [],),
               ),
           ],
         ),

@@ -1,5 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
@@ -10,6 +11,7 @@ import 'package:riviere/Modules/SalesManager/controllers/Route_Controllers.dart'
 import 'package:riviere/Modules/SalesManager/controllers/salesmanager_Home_Screen_Controller.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../../../../Constants/SearchableBottomSheetView.dart';
 import '../../../../../Constants/fontSize.dart';
 import '../../../../../Constants/myColors.dart';
 import '../../../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
@@ -20,348 +22,388 @@ import '../../../modalClass/MissingAndExcessModel.dart';
 import '../focRequestsScreen.dart';
 import '../salesManager_Alert_Screen.dart';
 
-class PendingFocRequestsScreen extends StatefulWidget {
+class PendingFocRequestsScreen extends StatelessWidget {
   final String addedById;
   final String addedByName;
   final String addedByPhone;
   final String addedRegion;
   final String regionId;
+  final String fromWhere;
 
-  PendingFocRequestsScreen({
+  const PendingFocRequestsScreen({
     super.key,
     required this.addedById,
     required this.addedByName,
     required this.addedByPhone,
     required this.addedRegion,
     required this.regionId,
+    required this.fromWhere,
   });
-
-  @override
-  _PendingFocRequestsScreenState createState() =>
-      _PendingFocRequestsScreenState();
-}
-
-class _PendingFocRequestsScreenState extends State<PendingFocRequestsScreen> {
-  @override
-  void initState() {
-    super.initState();
-    // Access the SalesManagerMainProvider and set the default route to "All"
-    final salesManagerPro = Provider.of<SalesManagerMainProvider>(context, listen: false);
-    salesManagerPro.selectRouteNumber("All");
-
-    // salesManagerPro.fetchSalesManagerRoutes(widget.regionId);
-    // Fetch all FOC requests for the region with a default date range
-    // DateTime defaultStartDate = DateTime.utc(2025, 1, 1);
-    // DateTime defaultEndDate = DateTime.utc(2025, 12, 31, 23, 59, 59, 999);
-    // salesManagerPro.fetchFOCStatusWiseData(
-    //   widget.addedRegion,
-    //   'PENDING',
-    //   defaultStartDate,
-    //   defaultEndDate,
-    // );
-  }
 
   @override
   Widget build(BuildContext context) {
     var width = MediaQuery.of(context).size.width;
     var height = MediaQuery.of(context).size.height;
-    return Container(
-      child: ListView(
-        children: [
-          sizedBoxHT10,
-          Consumer<SalesManagerMainProvider>(
-            builder: (context32, salesManagerPro, child) {
-              return PopupMenuButton<RoutesForSalesManagerModel>(
-                position: PopupMenuPosition.under,
-                color: Colors.white,
-                child: Container(
-                  width: width,
-                  padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 8),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    border: Border.all(color: Colors.white),
-                    borderRadius: BorderRadius.circular(14),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                        salesManagerPro.selectedRoute.isNotEmpty && salesManagerPro.selectedRoute != 'All'
-                            ? salesManagerPro.selectedRoute
-                            : 'All',
-                        style: const TextStyle(
-                          fontSize: 14,
-                          fontFamily: "Poppins",
-                          color: Colors.black,
-                        ),
-                      ),
-                      salesManagerPro.selectedRoute != 'All' && salesManagerPro.selectedRoute.isNotEmpty
-                          ? GestureDetector(
-                        // onTap: () {
-                        //   // Clear the selection and fetch "Route"
-                        //   salesManagerPro.selectRouteNumber('All');
-                        //   DateTime startDate = salesManagerPro.salesReportFromDateTime ?? DateTime.utc(2025, 1, 1);
-                        //   DateTime endDate = salesManagerPro.salesReportToDateTime ?? DateTime.utc(2025, 12, 31, 23, 59, 59, 999);
-                        //   salesManagerPro.fetchFOCStatusWiseData(widget.addedRegion, 'PENDING', startDate, endDate);
-                        // },
-                        onTap: () {
-                          salesManagerPro.selectRouteNumber('All');
-                          DateTime startDate, endDate;
+    return ListView(
+      children: [
+        sizedBoxHT10,
+        // Consumer<SalesManagerMainProvider>(
+        //   builder: (context32, salesManagerPro, child) {
+        //     return PopupMenuButton<RoutesForSalesManagerModel>(
+        //       position: PopupMenuPosition.under,
+        //       color: Colors.white,
+        //       child: Container(
+        //         width: width,
+        //         padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 8),
+        //         decoration: BoxDecoration(
+        //           color: Colors.white,
+        //           border: Border.all(color: Colors.white),
+        //           borderRadius: BorderRadius.circular(14),
+        //         ),
+        //         child: Row(
+        //           mainAxisSize: MainAxisSize.min,
+        //           mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        //           children: [
+        //             Text(
+        //               salesManagerPro.selectedRoute.isNotEmpty && salesManagerPro.selectedRoute != 'All'
+        //                   ? salesManagerPro.selectedRoute
+        //                   : 'All',
+        //               style: const TextStyle(
+        //                 fontSize: 14,
+        //                 fontFamily: "Poppins",
+        //                 color: Colors.black,
+        //               ),
+        //             ),
+        //             salesManagerPro.selectedRoute != 'All' && salesManagerPro.selectedRoute.isNotEmpty
+        //                 ? GestureDetector(
+        //               // onTap: () {
+        //               //   // Clear the selection and fetch "Route"
+        //               //   salesManagerPro.selectRouteNumber('All');
+        //               //   DateTime startDate = salesManagerPro.salesReportFromDateTime ?? DateTime.utc(2025, 1, 1);
+        //               //   DateTime endDate = salesManagerPro.salesReportToDateTime ?? DateTime.utc(2025, 12, 31, 23, 59, 59, 999);
+        //               //   salesManagerPro.fetchFOCStatusWiseData(widget.addedRegion, 'PENDING', startDate, endDate);
+        //               // },
+        //               onTap: () {
+        //                 salesManagerPro.selectRouteNumber('All');
+        //                 DateTime startDate, endDate;
+        //
+        //                 if (salesManagerPro.salesReportFromDateTime != null &&
+        //                     salesManagerPro.salesReportToDateTime != null) {
+        //                   DateTime fromDate = salesManagerPro.salesReportFromDateTime!;
+        //                   DateTime toDate = salesManagerPro.salesReportToDateTime!;
+        //                   startDate = DateTime(fromDate.year, fromDate.month, fromDate.day, 0, 0, 0);
+        //                   endDate = DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59);
+        //                 } else {
+        //                   DateTime now = DateTime.now();
+        //                   startDate = DateTime(now.year, now.month, now.day, 0, 0, 0);
+        //                   endDate = DateTime(now.year, now.month, now.day, 23, 59, 59);
+        //                 }
+        //                 salesManagerPro.fetchFOCStatusWiseData(
+        //                     widget.addedRegion,
+        //                     'PENDING',
+        //                     startDate,
+        //                     endDate
+        //                 );
+        //               },
+        //               child: Container(
+        //                   width:30,
+        //                   height:20,
+        //                   decoration: BoxDecoration(
+        //                       color: grey4F4F,shape: BoxShape.circle
+        //                   ),
+        //                   child: const Icon(Icons.clear, size: 20, color: Colors.red)),
+        //             )
+        //                 : const Icon(Icons.keyboard_arrow_down),
+        //           ],
+        //         ),
+        //       ),
+        //       // onSelected: (RoutesForSalesManagerModel newValue) {
+        //       //   salesManagerPro.selectRouteNumber(newValue.routeName);
+        //       //   // Fetch data for the selected route using fetchFOCStatusRouteWiseData
+        //       //   DateTime startDate = salesManagerPro.salesReportFromDateTime ?? DateTime.utc(2025, 1, 1);
+        //       //   DateTime endDate = salesManagerPro.salesReportToDateTime ?? DateTime.utc(2025, 12, 31, 23, 59, 59, 999);
+        //       //   if (newValue.routeName == "All") {
+        //       //     salesManagerPro.fetchFOCStatusWiseData(widget.addedRegion, 'PENDING', startDate, endDate);
+        //       //   } else {
+        //       //     salesManagerPro.fetchFOCStatusRouteWiseData(widget.addedRegion, 'PENDING', startDate, endDate, newValue.routeName);
+        //       //   }
+        //       // },
+        //       onSelected: (RoutesForSalesManagerModel newValue) {
+        //         salesManagerPro.selectRouteNumber(newValue.routeName);
+        //         DateTime startDate, endDate;
+        //
+        //         if (salesManagerPro.salesReportFromDateTime != null &&
+        //             salesManagerPro.salesReportToDateTime != null) {
+        //           DateTime fromDate = salesManagerPro.salesReportFromDateTime!;
+        //           DateTime toDate = salesManagerPro.salesReportToDateTime!;
+        //
+        //           startDate = DateTime(fromDate.year, fromDate.month, fromDate.day, 0, 0, 0);
+        //           endDate = DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59);
+        //         } else {
+        //           DateTime now = DateTime.now();
+        //           startDate = DateTime(now.year, now.month, now.day, 0, 0, 0);
+        //           endDate = DateTime(now.year, now.month, now.day, 23, 59, 59);
+        //         }
+        //         if (newValue.routeName == "All") {
+        //           salesManagerPro.fetchFOCStatusWiseData(widget.addedRegion, 'PENDING', startDate, endDate);
+        //         } else {
+        //           salesManagerPro.fetchFOCStatusRouteWiseData(widget.addedRegion, 'PENDING', startDate, endDate, newValue.routeName);
+        //         }
+        //       },
+        //       itemBuilder: (BuildContext context58) {
+        //         return salesManagerPro.salesManagerRoutes.map<PopupMenuEntry<RoutesForSalesManagerModel>>((RoutesForSalesManagerModel value) {
+        //           return PopupMenuItem<RoutesForSalesManagerModel>(
+        //             value: value,
+        //             child: Text(
+        //               value.routeName,
+        //               style: const TextStyle(
+        //                 fontSize: 14,
+        //                 fontFamily: "Poppins",
+        //                 color: Colors.black,
+        //               ),
+        //             ),
+        //           );
+        //         }).toList();
+        //       },
+        //     );
+        //   },
+        // ),
 
-                          if (salesManagerPro.salesReportFromDateTime != null &&
-                              salesManagerPro.salesReportToDateTime != null) {
-                            DateTime fromDate = salesManagerPro.salesReportFromDateTime!;
-                            DateTime toDate = salesManagerPro.salesReportToDateTime!;
-                            startDate = DateTime(fromDate.year, fromDate.month, fromDate.day, 0, 0, 0);
-                            endDate = DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59);
-                          } else {
-                            DateTime now = DateTime.now();
-                            startDate = DateTime(now.year, now.month, now.day, 0, 0, 0);
-                            endDate = DateTime(now.year, now.month, now.day, 23, 59, 59);
-                          }
-                          salesManagerPro.fetchFOCStatusWiseData(
-                              widget.addedRegion,
-                              'PENDING',
-                              startDate,
-                              endDate
-                          );
-                        },
-                        child: Container(
-                            width:30,
-                            height:20,
-                            decoration: BoxDecoration(
-                                color: grey4F4F,shape: BoxShape.circle
+        Consumer<SalesManagerMainProvider>(
+          builder: (context58, salesManagerPro, _) {
+            return GestureDetector(
+              onTap: () => SearchableBottomSheet.show<RoutesForSalesManagerModel>(
+                context: context,
+                items: salesManagerPro.salesManagerRoutes,
+                displayString: (r) => r.routeName,
+                height: height*.65,
+                onSelected: (r) {
+                  print("kkkkkkkkkkkk : ${r.routeName}");
+                  salesManagerPro.selectRouteNumber(r.routeName);
+                  salesManagerPro.reloadFOCData(addedRegion,r.routeName,fromWhere.toUpperCase());   // <- single call
+                },
+              ),
+              child: Container(
+                width: width,
+                padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 8),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  border: Border.all(color: Colors.white),
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      salesManagerPro.selectedRoute.isNotEmpty &&
+                          salesManagerPro.selectedRoute != 'All'
+                          ? salesManagerPro.selectedRoute
+                          : 'All',
+                      style: const TextStyle(
+                        fontSize: 14,
+                        fontFamily: "Poppins",
+                        color: Colors.black,
+                      ),
+                    ),
+                    salesManagerPro.selectedRoute != 'All' &&
+                        salesManagerPro.selectedRoute.isNotEmpty
+                        ? GestureDetector(
+                      onTap: () {
+                        salesManagerPro.selectRouteNumber('All');
+                        salesManagerPro.reloadFOCData(addedRegion,'All',fromWhere.toUpperCase());
+                      },
+                      child: Container(
+                        width: 35,
+                        height: 35,
+                        decoration: const BoxDecoration(
+                          color: Colors.white,
+                          shape: BoxShape.circle,
+                        ),
+                        child: const Icon(Icons.clear,
+                            size: 22, color: Colors.black),
+                      ),
+                    )
+                        : const Icon(Icons.keyboard_arrow_down),
+                  ],
+                ),
+              ),
+            );
+          },
+        ),
+        sizedBoxHT10,
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 2),
+          child: Row(
+            children: [
+              Consumer2<SalesManagerMainProvider, SalesManagerHomeScreenProvider>(
+                builder: (context32, salesManagerPro, smPro, child) {
+                  return Expanded(
+                    flex: 1,
+                    child: InkWell(
+                      onTap: () {
+                        selectDateDialogue(
+                          context: context,
+                          lastDate: DateTime.now(),
+                          firstDate: DateTime(2015),
+                          initialDate: DateTime.now(),
+                          iconColor: blue3F9D,
+                          onDateSelected: (DateTime selectedDate) async {
+                            if (salesManagerPro.selectedRoute != '') {
+                              DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day).toUtc();
+                              DateTime endDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59, 999).toUtc();
+                              salesManagerPro.setSalesReportFromDate(selectedDate);
+                              if (salesManagerPro.selectedRoute == "All") {
+                                salesManagerPro.fetchFOCStatusWiseData(addedRegion, fromWhere.toUpperCase(), firstDate, endDate);
+                              } else {
+                                salesManagerPro.fetchFOCStatusRouteWiseData(addedRegion, fromWhere.toUpperCase(), firstDate, endDate, salesManagerPro.selectedRoute);
+                              }
+                            } else {
+                              showSnackbar(context, "Please select route");
+                            }
+                          },
+                        );
+                      },
+                      child: Container(
+                        height: height / 17.5,
+                        padding: const EdgeInsets.symmetric(horizontal: 15),
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(14),
+                          color: whiteFFFF,
+                        ),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text_Widget(
+                              text: salesManagerPro.salesReportFromDate.isNotEmpty
+                                  ? salesManagerPro.salesReportFromDate
+                                  : "From Date",
+                              fontSize: font13,
                             ),
-                            child: const Icon(Icons.clear, size: 20, color: Colors.red)),
-                      )
-                          : const Icon(Icons.keyboard_arrow_down),
-                    ],
-                  ),
-                ),
-                // onSelected: (RoutesForSalesManagerModel newValue) {
-                //   salesManagerPro.selectRouteNumber(newValue.routeName);
-                //   // Fetch data for the selected route using fetchFOCStatusRouteWiseData
-                //   DateTime startDate = salesManagerPro.salesReportFromDateTime ?? DateTime.utc(2025, 1, 1);
-                //   DateTime endDate = salesManagerPro.salesReportToDateTime ?? DateTime.utc(2025, 12, 31, 23, 59, 59, 999);
-                //   if (newValue.routeName == "All") {
-                //     salesManagerPro.fetchFOCStatusWiseData(widget.addedRegion, 'PENDING', startDate, endDate);
-                //   } else {
-                //     salesManagerPro.fetchFOCStatusRouteWiseData(widget.addedRegion, 'PENDING', startDate, endDate, newValue.routeName);
-                //   }
-                // },
-                onSelected: (RoutesForSalesManagerModel newValue) {
-                  salesManagerPro.selectRouteNumber(newValue.routeName);
-                  DateTime startDate, endDate;
-
-                  if (salesManagerPro.salesReportFromDateTime != null &&
-                      salesManagerPro.salesReportToDateTime != null) {
-                    DateTime fromDate = salesManagerPro.salesReportFromDateTime!;
-                    DateTime toDate = salesManagerPro.salesReportToDateTime!;
-
-                    startDate = DateTime(fromDate.year, fromDate.month, fromDate.day, 0, 0, 0);
-                    endDate = DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59);
-                  } else {
-                    DateTime now = DateTime.now();
-                    startDate = DateTime(now.year, now.month, now.day, 0, 0, 0);
-                    endDate = DateTime(now.year, now.month, now.day, 23, 59, 59);
-                  }
-                  if (newValue.routeName == "All") {
-                    salesManagerPro.fetchFOCStatusWiseData(widget.addedRegion, 'PENDING', startDate, endDate);
-                  } else {
-                    salesManagerPro.fetchFOCStatusRouteWiseData(widget.addedRegion, 'PENDING', startDate, endDate, newValue.routeName);
-                  }
-                },
-                itemBuilder: (BuildContext context58) {
-                  return salesManagerPro.salesManagerRoutes.map<PopupMenuEntry<RoutesForSalesManagerModel>>((RoutesForSalesManagerModel value) {
-                    return PopupMenuItem<RoutesForSalesManagerModel>(
-                      value: value,
-                      child: Text(
-                        value.routeName,
-                        style: const TextStyle(
-                          fontSize: 14,
-                          fontFamily: "Poppins",
-                          color: Colors.black,
+                            const SizedBox(width: 7),
+                            const Icon(Icons.calendar_month_outlined, color: violet3F9D),
+                          ],
                         ),
                       ),
-                    );
-                  }).toList();
+                    ),
+                  );
                 },
-              );
-            },
-          ),
-
-          sizedBoxHT10,
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 2),
-            child: Row(
-              children: [
-                Consumer2<SalesManagerMainProvider, SalesManagerHomeScreenProvider>(
-                  builder: (context32, salesManagerPro, smPro, child) {
-                    return Expanded(
-                      flex: 1,
-                      child: InkWell(
-                        onTap: () {
-                          selectDateDialogue(
-                            context: context,
-                            lastDate: DateTime.now(),
-                            firstDate: DateTime(2015),
-                            initialDate: DateTime.now(),
-                            iconColor: blue3F9D,
-                            onDateSelected: (DateTime selectedDate) async {
-                              if (salesManagerPro.selectedRoute != '') {
-                                DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day).toUtc();
+              ),
+              sizedBoxWT15,
+              Consumer2<SalesManagerMainProvider, SalesManagerHomeScreenProvider>(
+                builder: (context32, salesManagerPro, smPro, child) {
+                  return Expanded(
+                    flex: 1,
+                    child: InkWell(
+                      onTap: () {
+                        selectDateDialogue(
+                          context: context,
+                          lastDate: DateTime.now(),
+                          firstDate: DateTime(2015),
+                          initialDate: DateTime.now(),
+                          iconColor: blue3F9D,
+                          onDateSelected: (DateTime selectedDate) async {
+                            if (salesManagerPro.salesReportFromDateTime != null) {
+                              if (!selectedDate.isBefore(salesManagerPro.salesReportFromDateTime!)) {
                                 DateTime endDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59, 999).toUtc();
-                                salesManagerPro.setSalesReportFromDate(selectedDate);
+                                salesManagerPro.setSalesReportToDate(selectedDate);
                                 if (salesManagerPro.selectedRoute == "All") {
-                                  salesManagerPro.fetchFOCStatusWiseData(widget.addedRegion, 'PENDING', firstDate, endDate);
+                                  salesManagerPro.fetchFOCStatusWiseData(
+                                    addedRegion,
+                                    fromWhere.toUpperCase(),
+                                    salesManagerPro.salesReportFromDateTime!,
+                                    endDate,
+                                  );
                                 } else {
-                                  salesManagerPro.fetchFOCStatusRouteWiseData(widget.addedRegion, 'PENDING', firstDate, endDate, salesManagerPro.selectedRoute);
+                                  salesManagerPro.fetchFOCStatusRouteWiseData(
+                                    addedRegion,
+                                    fromWhere.toUpperCase(),
+                                    salesManagerPro.salesReportFromDateTime!,
+                                    endDate,
+                                    salesManagerPro.selectedRoute,
+                                  );
                                 }
                               } else {
-                                showSnackbar(context, "Please select route");
+                                showSnackbar(context, "Please select a To Date that is after the From Date");
                               }
-                            },
-                          );
-                        },
-                        child: Container(
-                          height: height / 17.5,
-                          padding: const EdgeInsets.symmetric(horizontal: 15),
-                          alignment: Alignment.center,
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(14),
-                            color: whiteFFFF,
-                          ),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Text_Widget(
-                                text: salesManagerPro.salesReportFromDate.isNotEmpty
-                                    ? salesManagerPro.salesReportFromDate
-                                    : "From Date",
-                                fontSize: font13,
-                              ),
-                              const SizedBox(width: 7),
-                              const Icon(Icons.calendar_month_outlined, color: violet3F9D),
-                            ],
-                          ),
+                            } else {
+                              showSnackbar(context, "Please select from Date");
+                            }
+                          },
+                        );
+                      },
+                      child: Container(
+                        height: height / 17.5,
+                        padding: const EdgeInsets.symmetric(horizontal: 15),
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(14),
+                          color: whiteFFFF,
+                        ),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text_Widget(
+                              text: salesManagerPro.salesReportToDate.isNotEmpty
+                                  ? salesManagerPro.salesReportToDate
+                                  : "To Date",
+                              fontSize: font13,
+                            ),
+                            const SizedBox(width: 7),
+                            const Icon(Icons.calendar_month_outlined, color: violet3F9D),
+                          ],
                         ),
                       ),
-                    );
-                  },
-                ),
-                sizedBoxWT15,
-                Consumer2<SalesManagerMainProvider, SalesManagerHomeScreenProvider>(
-                  builder: (context32, salesManagerPro, smPro, child) {
-                    return Expanded(
-                      flex: 1,
-                      child: InkWell(
-                        onTap: () {
-                          selectDateDialogue(
-                            context: context,
-                            lastDate: DateTime.now(),
-                            firstDate: DateTime(2015),
-                            initialDate: DateTime.now(),
-                            iconColor: blue3F9D,
-                            onDateSelected: (DateTime selectedDate) async {
-                              if (salesManagerPro.salesReportFromDateTime != null) {
-                                if (!selectedDate.isBefore(salesManagerPro.salesReportFromDateTime!)) {
-                                  DateTime endDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59, 999).toUtc();
-                                  salesManagerPro.setSalesReportToDate(selectedDate);
-                                  if (salesManagerPro.selectedRoute == "All") {
-                                    salesManagerPro.fetchFOCStatusWiseData(
-                                      widget.addedRegion,
-                                      'PENDING',
-                                      salesManagerPro.salesReportFromDateTime!,
-                                      endDate,
-                                    );
-                                  } else {
-                                    salesManagerPro.fetchFOCStatusRouteWiseData(
-                                      widget.addedRegion,
-                                      'PENDING',
-                                      salesManagerPro.salesReportFromDateTime!,
-                                      endDate,
-                                      salesManagerPro.selectedRoute,
-                                    );
-                                  }
-                                } else {
-                                  showSnackbar(context, "Please select a To Date that is after the From Date");
-                                }
-                              } else {
-                                showSnackbar(context, "Please select from Date");
-                              }
-                            },
-                          );
-                        },
-                        child: Container(
-                          height: height / 17.5,
-                          padding: const EdgeInsets.symmetric(horizontal: 15),
-                          alignment: Alignment.center,
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(14),
-                            color: whiteFFFF,
-                          ),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Text_Widget(
-                                text: salesManagerPro.salesReportToDate.isNotEmpty
-                                    ? salesManagerPro.salesReportToDate
-                                    : "To Date",
-                                fontSize: font13,
-                              ),
-                              const SizedBox(width: 7),
-                              const Icon(Icons.calendar_month_outlined, color: violet3F9D),
-                            ],
-                          ),
-                        ),
-                      ),
-                    );
-                  },
-                ),
-              ],
-            ),
+                    ),
+                  );
+                },
+              ),
+            ],
           ),
-          const SizedBox(height: 9),
-          Consumer<SalesManagerMainProvider>(
-            builder: (context, val, child) {
-              if (val.isLoading) {
-                return const Center(child: CircularProgressIndicator());
-              }
-              List<FOCCombinedModel> customerType = val.combinedList;
-              if (customerType.isNotEmpty) {
-                return ListView.separated(
-                  physics: const NeverScrollableScrollPhysics(),
-                  shrinkWrap: true,
-                  itemCount: customerType.length,
-                  itemBuilder: (context, index) => FOCRequestedPendingDetailCard(
-                    showRedGreenIcon: false,
-                    customerType: customerType[index],
-                    index: index,
-                    addedId: widget.addedById,
-                    addedByName: widget.addedByName,
-                    addedByPhone: widget.addedByPhone,
-                    addedRegion: widget.addedRegion,
-                    id: customerType[index].id.toString(),
-                    status: customerType[index].status.toString(),
-                  ),
-                  separatorBuilder: (context, index) => sizedBoxHT10,
-                );
-              } else {
-                return const Center(child: Text("No records found"));
-              }
-            },
-          ),
-        ],
-      ),
+        ),
+        const SizedBox(height: 9),
+        Consumer2<SalesManagerMainProvider,RouteProvider>(
+          builder: (context58, val, routePro,child) {
+            if (val.isLoading) {
+              return  Center(child: Image.asset('assets/loading.gif', scale: 4.5));
+            }
+            if ( val.combinedList.isNotEmpty) {
+              return ListView.separated(
+                physics: const NeverScrollableScrollPhysics(),
+                shrinkWrap: true,
+                itemCount:  val.combinedList.length,
+                itemBuilder: (context1, index) {
+                  return FOCRequestedPendingDetailCard(
+                  showRedGreenIcon: false,
+                  customerType:  val.combinedList[index],
+                  index: index,
+                  addedId: addedById,
+                  addedByName: addedByName,
+                  addedByPhone: addedByPhone,
+                  addedRegion: addedRegion,
+                  id:  val.combinedList[index].id.toString(),
+                  status:  val.combinedList[index].status.toString(), fromWhere: fromWhere,
+                );},
+                separatorBuilder: (context25, index) => sizedBoxHT10,
+              );
+            } else {
+              return  SizedBox(
+                height: height/2,
+                  child: const Center(
+                    child: Text_Widget(
+                      text: "No records found",fontSize: 15,),
+                  ));
+            }
+          },
+        ),
+      ],
     );
   }
 }
 
-
-
 class FOCRequestedPendingDetailCard extends StatelessWidget {
-  FOCRequestedPendingDetailCard({
+  const FOCRequestedPendingDetailCard({
     super.key,
     required this.customerType,
     required this.showRedGreenIcon,
@@ -372,6 +414,7 @@ class FOCRequestedPendingDetailCard extends StatelessWidget {
     required this.addedRegion,
     required this.id,
     required this.status,
+    required this.fromWhere,
   });
 
   final FOCCombinedModel customerType;
@@ -383,6 +426,7 @@ class FOCRequestedPendingDetailCard extends StatelessWidget {
   final String addedRegion;
   final String id;
   final String status;
+  final String fromWhere;
 
   @override
   Widget build(BuildContext context) {
@@ -400,11 +444,11 @@ class FOCRequestedPendingDetailCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text_Widget(
-            text: 'New Customer',
-            fontSize: 13,
-            fontweight: wt400,
-          ),
+          // Text_Widget(
+          //   text: 'New Customer',
+          //   fontSize: 13,
+          //   fontweight: wt400,
+          // ),
           Text_Widget(
             text: customerType.remarks.toString(),
             fontSize: 13,
@@ -439,7 +483,10 @@ class FOCRequestedPendingDetailCard extends StatelessWidget {
                 ),
               ),
               Text_Widget(
-                text: customerType.requestDate?.toString() ?? "No date",
+                text: (fromWhere == "Pending"
+                    ? customerType.addedDate
+                    : customerType.requestedDate)
+                    ?.toString() ?? '',
                 fontSize: 13,
                 fontweight: wt400,
               )
@@ -485,6 +532,7 @@ class FOCRequestedPendingDetailCard extends StatelessWidget {
 
           ),
           sizedBoxHT8,
+          if(fromWhere=="Pending")
           Row(
             children: [
               Expanded(
@@ -497,7 +545,7 @@ class FOCRequestedPendingDetailCard extends StatelessWidget {
                     children: [
                       InkWell(
                         onTap: () => value1.decrementMissingFoc(index),
-                        child: CircleAvatar(
+                        child: const CircleAvatar(
                           radius: 15,
                           backgroundColor: blueF3FF,
                           child: Icon(
@@ -509,13 +557,13 @@ class FOCRequestedPendingDetailCard extends StatelessWidget {
                       ),
                       Text_Widget(
                         text:
-                        '${value1.valuesMissingCountFoc[index].toString()}',
+                        value1.valuesMissingCountFoc[index].toString(),
                         fontSize: font22,
                         fontweight: wt500,
                       ),
                       InkWell(
                         onTap: () => value1.incrementMissingFoc(index),
-                        child: CircleAvatar(
+                        child: const CircleAvatar(
                           radius: 15,
                           backgroundColor: blueF3FF,
                           child: Icon(
@@ -531,41 +579,66 @@ class FOCRequestedPendingDetailCard extends StatelessWidget {
               ),
               sizedBoxWT8,
               Consumer<RouteProvider>(
-                  builder: (context, routeProvider, child) {
-                    int incrementValue = routeProvider.valuesMissingCountFoc[index];
-                    int currentRequiredBottles = int.tryParse(customerType.numberOfBottles.toString()) ?? 0;
+                  builder: (context58, routeProvider, child) {
+
                   return Consumer<SalesManagerMainProvider>(
                       builder: (context32,salesManagerPro,child) {
                       return Expanded(
                         child: InkWell(
                           onTap: () async {
+                            // 1. Ask for confirmation
+                            final bool? shouldProceed = await showDialog<bool>(
+                              context: context,
+                              builder: (_) => AlertDialog(
+                                backgroundColor: Colors.white,
+                                content:  Text("Are you sure you want to send the request to the admin?",style: GoogleFonts.poppins(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w500
+                                ),),
+                                actions: [
+                                  TextButton(
+                                    onPressed: () => Navigator.pop(context, false),
+                                    child:  Text('Cancel',style: GoogleFonts.poppins(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w500
+                            )),
+                                  ),
+                                  TextButton(
+                                    onPressed: () => Navigator.pop(context, true),
+                                    child:  Text('Confirm',style: GoogleFonts.poppins(
+                                        fontSize: 15,
+                                        fontWeight: FontWeight.w500
+                                    )),
+                                  ),
+                                ],
+                              ),
+                            );
 
-                            DateTime startDate = salesManagerPro.salesReportFromDateTime ?? DateTime.utc(2025, 1, 1);
-                            DateTime endDate = salesManagerPro.salesReportToDateTime ?? DateTime.utc(2025, 12, 31, 23, 59, 59, 999);
+                            // 2. If user did NOT press “Confirm”, do nothing
+                            if (shouldProceed != true) return;
+
+                            // 3. Otherwise run the existing logic
+                            final incrementValue = routeProvider.valuesMissingCountFoc[index];
+                            final currentRequiredBottles = int.tryParse(customerType.numberOfBottles.toString()) ?? 0;
+
                             focProvider.toggleApprovalStatus(id);
-                            await Future.delayed(const Duration(seconds: 1));
-                            assignSuccessAlertDialog(context, addedId, addedByName, addedByPhone);
-                            await Future.delayed(const Duration(seconds: 2));
-                            await salesManagerPro.changeStatusOfFocRequest(
-                                id,
-                                addedId,
-                                addedByName,
-                                addedByPhone,
-                                context,
-                                addedRegion,
-                                incrementValue,
-                                currentRequiredBottles
+                            await salesManagerPro.changeStatusOfFocPending(
+                              id,
+                              addedId,
+                              addedByName,
+                              addedByPhone,
+                              context,
+                              addedRegion,
+                              incrementValue,
+                              currentRequiredBottles,
                             );
                             await salesManagerPro.removeApprovedItem(id);
                             routeProvider.resetIncrementValue(index);
                             focProvider.clearApprovalStatus(id);
-
-                            // routeProvider.clearIncrementValue(index);
-                            // salesManagerPro.fetchFOCStatusWiseData(addedRegion,'PENDING',startDate,endDate);
-                            back(context);
+                            // back(context);
                           },
                           child: Consumer<SalesManagerHomeScreenProvider>(
-                            builder: (context, focProvider, child) {
+                            builder: (context55, focProvider, child) {
 
                               bool isApproved = focProvider.getApprovalStatus(id);
                               final isPending= status=='PENDING';
@@ -583,8 +656,8 @@ class FOCRequestedPendingDetailCard extends StatelessWidget {
                                     child: Text_Widget(
                                       text
                                           : isApproved
-                                          ? "Approved"
-                                          : "Approve",
+                                          ? "Requested"
+                                          : "Send Request",
                                       fontSize: 16,
                                       fontweight: wt500,
                                       color: isApproved
@@ -612,7 +685,7 @@ class FOCRequestedPendingDetailCard extends StatelessWidget {
   Widget _buildCustomerIcon(String? category) {
     switch (category) {
       case "Residence Customer":
-        return Icon(
+        return const Icon(
           CupertinoIcons.person,
           color: blue3F9D,
           size: 13,
@@ -880,7 +953,7 @@ class CustomerCardWidgetForSalesManager extends StatelessWidget {
                     left: 15,
                     right: 15,
                     child: ClipRRect(
-                      borderRadius: BorderRadius.only(
+                      borderRadius: const BorderRadius.only(
                           topLeft: Radius.circular(2),
                           topRight: Radius.circular(2)),
                       child: Container(

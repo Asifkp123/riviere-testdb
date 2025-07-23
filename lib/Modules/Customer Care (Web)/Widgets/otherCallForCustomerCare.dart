@@ -21,52 +21,142 @@ class OtherCallForCustomerCare extends StatelessWidget {
     var width = MediaQuery.of(context).size.width;
     const formElementWidth = 800.0; // Adjust as needed for your design
 
-    return AlertDialog(
-      backgroundColor: whiteF7F7,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-      ),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          sizedBoxHT10,
-          Center(
-            child: Text_Widget(
-              text: "Other Call",
-              fontSize: font12,
-              fontweight: wt600,
-              color: black1111,
-            ),
-          ),
-          sizedBoxHT10,
-
-          Consumer<CustomerCareWebMainProvider>(
-            builder: (context, value14, child) {
-              return Container(
-                // height: height / 14,
-                width: width / 2,
-                decoration: BoxDecoration(
-                color: Colors.white,
-                border: Border.all(color: Colors.black45,width: 1),
-                borderRadius: BorderRadius.circular(13),
+    return  WillPopScope(
+      onWillPop: () async{
+        return false;
+      },
+      child: AlertDialog(
+        backgroundColor: whiteF7F7,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+        ),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            sizedBoxHT10,
+            Center(
+              child: Text_Widget(
+                text: "Other Call",
+                fontSize: font12,
+                fontweight: wt600,
+                color: black1111,
               ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+            ),
+            sizedBoxHT10,
 
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.only(left: 5,top: 5,),
-                      child: Text_Widget(
-                        text: "   Customer Message",
-                        fontSize: font13,
-                        fontweight: wt500,
-                        color: Colors.black,
+            Consumer<CustomerCareWebMainProvider>(
+              builder: (context, value14, child) {
+                return Container(
+                  // height: height / 14,
+                  width: width / 2,
+                  decoration: BoxDecoration(
+                  color: Colors.white,
+                  border: Border.all(color: Colors.black45,width: 1),
+                  borderRadius: BorderRadius.circular(13),
+                ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.only(left: 5,top: 5,),
+                        child: Text_Widget(
+                          text: "   Customer Message",
+                          fontSize: font13,
+                          fontweight: wt500,
+                          color: Colors.black,
+                        ),
                       ),
+                      TextFormField(
+                        controller: value14.messageController,
+                        readOnly: true,
+
+                        decoration: InputDecoration(
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            borderSide: BorderSide.none,
+                          ),
+                          filled: true,
+                          fillColor: whiteFFFF,
+                          contentPadding: const EdgeInsets.only(left: 10, top: 7),
+                          hoverColor: whiteFFFF
+                        ),
+                      ),
+                    ],
+                  ),
+                );
+              },
+            ),
+            sizedBoxHT10,
+            Consumer<CustomerCareWebMainProvider>(
+              builder: (context, value12, child) {
+                return value12.selectedOtherCallImage != null
+                    ? GestureDetector(
+                  onTap: () {
+                    value12.pickTicketImage(context,"othercall","",0);
+                  },
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(vertical: 10),
+                    height: 50,
+                    width: 500,
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(12),
                     ),
-                    TextFormField(
-                      controller: value14.messageController,
-                      decoration: InputDecoration(
+                    child: Image.memory(
+                      value12.selectedOtherCallImage!,
+                      fit: BoxFit.contain,
+                    ),
+                  ),
+                )
+                    : InkWell(
+                  onTap: () {
+                    value12.pickTicketImage(context,"othercall","",0);
+                  },
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10),
+                    height:50,
+                    width: 500,
+                    decoration: BoxDecoration(
+                      color: whiteFFFF,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text_Widget(
+                          text: "Upload Photo",
+                          fontSize: font11,
+                          fontweight: wt500,
+                          color: black1111,
+                        ),
+                        const Icon(
+                          Icons.add_photo_alternate_outlined,
+                          color: blue3F9D,
+                          size: 18,
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              },
+            ),
+            sizedBoxHT10,
+            Consumer<CustomerCareWebMainProvider>(
+              builder: (context, value, child) {
+                return SizedBox(
+                  height: height / 14,
+                  width: width / 2,
+                  child: TextFormField(
+                    controller: value.remarkForCallOtherCT,
+                    decoration: InputDecoration(
+                        hintText: "Remarks",
+                        hintStyle: TextStyle(
+                          fontSize: font11,
+                          fontWeight: wt400,
+                          color: black1111,
+                        ),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
                           borderSide: BorderSide.none,
@@ -75,235 +165,152 @@ class OtherCallForCustomerCare extends StatelessWidget {
                         fillColor: whiteFFFF,
                         contentPadding: const EdgeInsets.only(left: 10, top: 7),
                         hoverColor: whiteFFFF
-                      ),
                     ),
-                  ],
-                ),
-              );
-            },
-          ),
-          sizedBoxHT10,
-          Consumer<CustomerCareWebMainProvider>(
-            builder: (context, value12, child) {
-              return value12.selectedOtherCallImage != null
-                  ? GestureDetector(
-                onTap: () {
-                  value12.pickTicketImage(context,"othercall","",0);
-                },
-                child: Container(
-                  padding: const EdgeInsets.symmetric(vertical: 10),
-                  height: 50,
-                  width: 500,
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(12),
                   ),
-                  child: Image.memory(
-                    value12.selectedOtherCallImage!,
-                    fit: BoxFit.contain,
-                  ),
+                );
+              },
+            ),
+            sizedBoxHT10,
+            Row(
+              children: [
+                Text_Widget(
+                  text: "Assign to",
+                  fontSize: font10,
+                  fontweight: wt400,
+                  color: grey9B9B,
                 ),
-              )
-                  : InkWell(
-                onTap: () {
-                  value12.pickTicketImage(context,"othercall","",0);
-                },
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10),
-                  height:50,
-                  width: 500,
+              ],
+            ),
+            const Assigncheckboxforcustomer(),
+            sizedBoxHT5,
+            Consumer<CustomerCareWebMainProvider>(
+                builder: (context1, provider, child) {
+                  return Align(
+                      alignment: Alignment.bottomLeft,
+                      child: Text( provider.selectedAgents.map((a) => a.agentName).join(', ')));
+                }
+            ),
+
+
+            sizedBoxHT10,
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                GestureDetector(
+                  onTap: () {
+                    Navigator.pop(context);
+                  },
+                  child:  Container(
+                  height: height / 15,
+                    width: formElementWidth / 3 , // Half of form width minus spacing
+                    margin: EdgeInsets.only(right: 10),
                   decoration: BoxDecoration(
                     color: whiteFFFF,
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text_Widget(
-                        text: "Upload Photo",
-                        fontSize: font11,
-                        fontweight: wt500,
-                        color: black1111,
-                      ),
-                      const Icon(
-                        Icons.add_photo_alternate_outlined,
-                        color: blue3F9D,
-                        size: 18,
-                      ),
+                    borderRadius: BorderRadius.circular(25),
+                    boxShadow: [
+                      BoxShadow(
+                          color: Colors.black12,
+                          blurStyle: BlurStyle.outer,
+                          blurRadius: 5
+
+                      )
                     ],
+                    border: Border.all(
+                      color: black0000.withAlpha(20),
+                    ),
                   ),
-                ),
-              );
-            },
-          ),
-          sizedBoxHT10,
-          Consumer<CustomerCareWebMainProvider>(
-            builder: (context, value, child) {
-              return SizedBox(
-                height: height / 14,
-                width: width / 2,
-                child: TextFormField(
-                  controller: value.remarkForCallOtherCT,
-                  decoration: InputDecoration(
-                      hintText: "Remarks",
-                      hintStyle: TextStyle(
+                  child:Center(
+                      child: Text_Widget(
+                        text: "Cancel",
                         fontSize: font11,
-                        fontWeight: wt400,
-                        color: black1111,
+                        fontweight: wt600,
+                        color: blue3F9D,
                       ),
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
-                        borderSide: BorderSide.none,
-                      ),
-                      filled: true,
-                      fillColor: whiteFFFF,
-                      contentPadding: const EdgeInsets.only(left: 10, top: 7),
-                      hoverColor: whiteFFFF
-                  ),
-                ),
-              );
-            },
-          ),
-          sizedBoxHT10,
-          Row(
-            children: [
-              Text_Widget(
-                text: "Assign to",
-                fontSize: font10,
-                fontweight: wt400,
-                color: grey9B9B,
-              ),
-            ],
-          ),
-          const Assigncheckboxforcustomer(),
-          sizedBoxHT5,
-          Consumer<CustomerCareWebMainProvider>(
-              builder: (context1, provider, child) {
-                return Align(
-                    alignment: Alignment.bottomLeft,
-                    child: Text( provider.selectedAgents.map((a) => a.agentName).join(', ')));
-              }
-          ),
-
-
-          sizedBoxHT10,
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              GestureDetector(
-                onTap: () {
-                  Navigator.pop(context);
-                },
-                child:  Container(
-                height: height / 15,
-                  width: formElementWidth / 3 , // Half of form width minus spacing
-                  margin: EdgeInsets.only(right: 10),
-                decoration: BoxDecoration(
-                  color: whiteFFFF,
-                  borderRadius: BorderRadius.circular(25),
-                  boxShadow: [
-                    BoxShadow(
-                        color: Colors.black12,
-                        blurStyle: BlurStyle.outer,
-                        blurRadius: 5
-
-                    )
-                  ],
-                  border: Border.all(
-                    color: black0000.withAlpha(20),
-                  ),
-                ),
-                child:Center(
-                    child: Text_Widget(
-                      text: "Cancel",
-                      fontSize: font11,
-                      fontweight: wt600,
-                      color: blue3F9D,
                     ),
                   ),
                 ),
-              ),
-              Consumer<CustomerCareWebMainProvider>(
-                builder: (context1,value19,child) {
-                  return value19.isOtherCallLoad
-                      ? const CircularProgressIndicator()
-                      : GestureDetector(
-                    onTap: () async {
-                      final jobRoleError = value19.jobRollValidation(selectedAgents: value19.selectedAgents);
+                Consumer<CustomerCareWebMainProvider>(
+                  builder: (context1,value19,child) {
+                    return value19.isOtherCallLoad
+                        ? const CircularProgressIndicator()
+                        : GestureDetector(
+                      onTap: () async {
+                        final jobRoleError = value19.jobRollValidation(selectedAgents: value19.selectedAgents);
 
-                      if (jobRoleError == null) {
-                        if (value19.messageController.text.isNotEmpty) {
-                          final result = await value19.addOtherCallToFirestore(
-                            customerId: cusId,
-                            remark: value19.remarkForCallOtherCT.text,
-                            customerMessage: value19.messageController.text,
-                            context: context,
-                          );
+                        if (jobRoleError == null) {
+                          if (value19.messageController.text.isNotEmpty) {
+                            final result = await value19.addOtherCallToFirestore(
+                              customerId: cusId,
+                              remark: value19.remarkForCallOtherCT.text,
+                              customerMessage: value19.messageController.text,
+                              context: context,
+                            );
 
-                          Navigator.pop(context);
+                            Navigator.pop(context);
 
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: Text(result.message),
-                              backgroundColor: result.success ? Colors.green : Colors.red,
-                              duration: const Duration(seconds: 2),
-                            ),
-                          );
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text(result.message),
+                                backgroundColor: result.success ? Colors.green : Colors.red,
+                                duration: const Duration(seconds: 2),
+                              ),
+                            );
 
-                          if (result.success) {
-                            value19.clearCallOtherFormData();
+                            if (result.success) {
+                              value19.clearCallOtherFormData();
+                            }
+                          } else {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text("Please enter a customer message."),
+                                backgroundColor: Colors.red,
+                                duration: Duration(seconds: 2),
+                              ),
+                            );
                           }
                         } else {
                           ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
-                              content: Text("Please enter a customer message."),
+                            SnackBar(
+                              content: Text(jobRoleError),
                               backgroundColor: Colors.red,
-                              duration: Duration(seconds: 2),
+                              duration: const Duration(seconds: 2),
                             ),
                           );
                         }
-                      } else {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: Text(jobRoleError),
-                            backgroundColor: Colors.red,
-                            duration: const Duration(seconds: 2),
+
+      },
+                      child: Container(
+                        height: height / 15,
+                        width: formElementWidth / 3 , // Half of form width minus spacing
+                        margin: EdgeInsets.only(right: 10),
+                        decoration: BoxDecoration(
+                          color: blue3F9D,
+                          boxShadow: [
+                            BoxShadow(
+                                color: Colors.black12,
+                                blurStyle: BlurStyle.outer,
+                                blurRadius: 5
+
+                            )
+                          ],
+                          borderRadius: BorderRadius.circular(25),
+                        ),
+                        child: Center(
+                          child: Text_Widget(
+                            text: "Submit",
+                            fontSize: font11,
+                            fontweight: wt600,
+                            color: whiteFFFF,
                           ),
-                        );
-                      }
-
-    },
-                    child: Container(
-                      height: height / 15,
-                      width: formElementWidth / 3 , // Half of form width minus spacing
-                      margin: EdgeInsets.only(right: 10),
-                      decoration: BoxDecoration(
-                        color: blue3F9D,
-                        boxShadow: [
-                          BoxShadow(
-                              color: Colors.black12,
-                              blurStyle: BlurStyle.outer,
-                              blurRadius: 5
-
-                          )
-                        ],
-                        borderRadius: BorderRadius.circular(25),
-                      ),
-                      child: Center(
-                        child: Text_Widget(
-                          text: "Submit",
-                          fontSize: font11,
-                          fontweight: wt600,
-                          color: whiteFFFF,
                         ),
                       ),
-                    ),
-                  );
-                }
-              ),
-            ],
-          ),
-        ],
+                    );
+                  }
+                ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }

@@ -442,8 +442,7 @@ class ActivityLogs_Widget extends StatelessWidget {
   }
 
   Widget _buildLogCard(BuildContext context, ActivityModel log, String title, double height, double width) {
-    print(title+"dfffffff");
-    print(log.calledStatus+"dfffffff");
+
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 33),
       child: Container(

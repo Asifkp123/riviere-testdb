@@ -32,8 +32,11 @@ class MenuScreen extends StatelessWidget {
               ListContainer(
                   text: "Customers",
                   icon: "assets/icons/user-group.png",
-                  onPressed: () {
-                    admin.getCustomersDetailsSalesManager(addedregion);
+                  onPressed: () async {
+
+                      admin.getCustomersDetailsSalesManager(addedregion);
+                    print(admin.customersListSalesManager.length);
+                    print("wsedrtyu");
                     Navigator.push(
                         context,
                         MaterialPageRoute(

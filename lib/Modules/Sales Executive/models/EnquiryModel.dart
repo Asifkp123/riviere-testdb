@@ -5,6 +5,7 @@ import '../../Customer Care (Web)/modalClass/activityModel.dart';
 import '../../SalesManager/modalClass/SalesManagerPhoneOrderModel.dart';
 import '../../SalesManager/modalClass/cancelledDSRModelForSalemanager.dart';
 import '../../SalesManager/modalClass/modalClass.dart';
+import '../../SalesManager/modelsScreen/percentage_Model.dart';
 import '../../Salesman/models/SalesManPhoneOrderModel.dart';
 
 class EnquiryModel {
@@ -18,6 +19,7 @@ class EnquiryModel {
   String customerId;
   String route;
   String buildingNumber;
+  String buildingLocation;
   String dndStatus;
   String recentlyAdded;
   String vacationStatus;
@@ -46,6 +48,7 @@ class EnquiryModel {
   String addedBy;
   String remark;
   String section;
+
   String creditLimit;
   String paymentMode;
   String paymentTerm;
@@ -63,6 +66,7 @@ class EnquiryModel {
       this.customerId,
       this.route,
       this.buildingNumber,
+      this.buildingLocation,
       this.dndStatus,
       this.recentlyAdded,
       this.vacationStatus,
@@ -106,6 +110,7 @@ class EnquiryModel {
       "John Doe",
       "1234567890",
       "CT1740056145380",
+      "188",
       "188",
       "101",
       "NO",
@@ -156,7 +161,7 @@ class EnquiryModel {
       order.customerPhone,          // customerPhone
       order.customerId,             // customerId
       order.route,                  // route
-      order.buildingNumber,         // buildingNumber
+      order.buildingNumber,  '',       // buildingNumber
       order.dndStatus,              // dndStatus
       "NO",                         // recentlyAdded (default)
       order.customerStatus,             // vacationStatus (default)
@@ -198,7 +203,7 @@ class EnquiryModel {
         order.customerPhone,
         order.customerId,
         order.routeNumber,
-        order.buildingNumber,
+        order.buildingNumber,'',
         '',           // dndStatus
         "NO",         // recentlyAdded
         '',           // vacationStatus
@@ -237,7 +242,7 @@ class EnquiryModel {
       order.customerPhone,          // customerPhone
       order.customerId,             // customerId
       order.routeNumber,                  // route
-      order.buildingNumber,         // buildingNumber
+      order.buildingNumber,'',         // buildingNumber
       '',              // dndStatus
       "NO",                         // recentlyAdded (default)
       '',             // vacationStatus (default)
@@ -273,7 +278,8 @@ class EnquiryModel {
       order.customerMobileNumber ?? '', // customerPhone
       order.customerId ?? '',          // customerId
       order.customerRoute ?? '',       // routeNumber
-      order.customerBuildingNumber ?? '', // buildingNumber
+      order.customerBuildingNumber ?? '',
+        '',// buildingNumber
       '',                            // dndStatus
       "NO",                          // recentlyAdded (default)
       '',                            // vacationStatus (default)
@@ -309,7 +315,8 @@ class EnquiryModel {
       order.customerPhone ?? '', // customerPhone
       order.customerId ?? '',          // customerId
       order.route ?? '',       // routeNumber
-      order.buildingNumber ?? '', // buildingNumber
+      order.buildingNumber ?? '',
+        '',// buildingNumber
       '',                            // dndStatus
       "NO",                          // recentlyAdded (default)
       '',                            // vacationStatus (default)
@@ -335,7 +342,52 @@ class EnquiryModel {
     );
   }
 
-
+  factory EnquiryModel.fromCustomer(CustomerModel customer) {
+    return EnquiryModel(
+       customer.enquiryId??"",
+     customer.customerCategory,
+     customer.buildingName,
+      customer.buildingId,
+     0, // Default, as CustomerModel doesn't have sortNumber
+     customer.customerName,
+    customer.customerPhone,
+      customer.customerId,
+     customer.routeNumber,
+      customer.buildingNumber,
+       customer.buildingLocation,
+       customer.dndStatus,
+      customer.recentlyAdded,
+       customer.customerStatus, // Map customerStatus to vacationStatus
+       customer.enquiryStatus,
+ "", // Default, as CustomerModel doesn't have followUpStatus
+       customer.roomNumber,
+      customer.floor,
+       customer.requiredBottles,
+      customer.dsrBottles,
+  customer.customerPrice,
+       customer.enquiryDate.toDate(),
+     customer.followUpDate.toDate(),
+       customer.whatsappNumber,
+     customer.deliveryDay,
+      customer.emailId,
+       customer.location,
+      customer.streetName,
+       customer.mainRoad,
+       customer.addedByName,
+    customer.addedByName, // Map addedByName to salesexecutive
+       customer.latitude,
+       customer.longitude,
+      customer.addedAdminType,
+      customer.region,
+       customer.landMark,
+       customer.addedByName,
+       customer.remarks,
+      "", // Default, as CustomerModel doesn't have section
+       "", // Default, as CustomerModel doesn't have creditLimit
+      customer.paymentType.isNotEmpty ? customer.paymentType.join(", ") : "", // Join paymentType list
+       "", // Default, as CustomerModel doesn't have paymentTerm
+    );
+  }
   factory EnquiryModel.fromMap(Map<String, dynamic> map) {
     try {
       return EnquiryModel(
@@ -349,6 +401,7 @@ class EnquiryModel {
         _parseString(map["CUSTOMER_ID"]),
         _parseString(map["ROUTE_NUMBER"]),
         _parseString(map["BUILDING_NUMBER"]),
+        _parseString(map["BUILDING_LOCATION"]),
         _parseString(map["DND_STATUS"]),
         _parseString(map["RECENTLY_ADDED"]),
         _parseString(map["VACATION_STATUS"]),
@@ -384,7 +437,7 @@ class EnquiryModel {
       debugPrint('map["CUSTOMER_ID"]: ${map["CUSTOMER_ID"]}');
       debugPrint('EnquiryModel.fromMap error: $e\n$st');
       return EnquiryModel(
-        "", "", "", "", 0,"", "", "", "", "", "", "", "", "", "", "", "",
+        "", "", "", "", 0,"", "", "", "", "", "","", "", "", "", "", "", "",
         0, 0, 0.0, DateTime.now(), DateTime.now(),
         "", "", "", "", "", "", "", "", 0.0, 0.0,'','','','','','','','',''
       );
@@ -474,6 +527,7 @@ class EnquiryModel {
       "CUSTOMER_ID": customerId,
       "ROUTE_NUMBER": route,
       "BUILDING_NUMBER": buildingNumber,
+      "BUILDING_LOCATION": buildingLocation,
       "DND_STATUS": dndStatus,
       "RECENTLY_ADDED": recentlyAdded,
       "VACATION_STATUS": vacationStatus,
@@ -522,6 +576,7 @@ class AdminEnquiryModel {
   String customerId;
   String route;
   String buildingNumber;
+  String buildingLocation;
   String dndStatus;
   String recentlyAdded;
   String vacationStatus;
@@ -561,6 +616,7 @@ class AdminEnquiryModel {
       this.customerId,
       this.route,
       this.buildingNumber,
+      this.buildingLocation,
       this.dndStatus,
       this.recentlyAdded,
       this.vacationStatus,
@@ -610,6 +666,7 @@ class AdminEnquiryModel {
       "NOT_VIEWED",
       "201",
       "2",
+      "2",
       5,
       5,
       10.0,
@@ -653,7 +710,7 @@ class AdminEnquiryModel {
       order.customerPhone != null ? [order.customerPhone!] : [], // Ensure non-null
       order.customerId,
       order.route,
-      order.buildingNumber,
+      order.buildingNumber,'',
       order.dndStatus,
       "NO",
       order.customerStatus,
@@ -694,7 +751,7 @@ class AdminEnquiryModel {
         order.customerPhone != null ? [order.customerPhone!] : [], // Ensure non-null
         order.customerId,
         order.routeNumber,
-        order.buildingNumber,
+        order.buildingNumber,'',
         '',
         "NO",
         '',
@@ -735,7 +792,7 @@ class AdminEnquiryModel {
         order.customerPhone != null ? [order.customerPhone!] : [], // Ensure non-null
         order.customerId,
         order.routeNumber,
-        order.buildingNumber,
+        order.buildingNumber,'',
         '',
         "NO",
         '',
@@ -776,7 +833,7 @@ class AdminEnquiryModel {
         order.customerMobileNumber != null ? [order.customerMobileNumber!] : [], // Ensure non-null
         order.customerId ?? '',
         order.customerRoute ?? '',
-        order.customerBuildingNumber ?? '',
+        order.customerBuildingNumber ?? '','',
         '',
         "NO",
         '',
@@ -817,7 +874,7 @@ class AdminEnquiryModel {
         order.customerPhone != null ? [order.customerPhone!] : [], // Ensure non-null
         order.customerId ?? '',
         order.route ?? '',
-        order.buildingNumber ?? '',
+        order.buildingNumber ?? '','',
         '',
         "NO",
         '',
@@ -860,6 +917,7 @@ class AdminEnquiryModel {
         _parseString(map["CUSTOMER_ID"]),
         _parseString(map["ROUTE_NUMBER"]),
         _parseString(map["BUILDING_NUMBER"]),
+        _parseString(map["BUILDING_LOCATION"]),
         _parseString(map["DND_STATUS"]),
         _parseString(map["RECENTLY_ADDED"]),
         _parseString(map["VACATION_STATUS"]),
@@ -900,6 +958,7 @@ class AdminEnquiryModel {
         [],          // customerPhone (List<String>)
         "",          // customerId
         "",          // route
+        "",          // buildingNumber
         "",          // buildingNumber
         "",          // dndStatus
         "",          // recentlyAdded
@@ -977,6 +1036,7 @@ class AdminEnquiryModel {
       "CUSTOMER_ID": customerId,
       "ROUTE_NUMBER": route,
       "BUILDING_NUMBER": buildingNumber,
+      "BUILDING_LOCATION": buildingLocation,
       "DND_STATUS": dndStatus,
       "RECENTLY_ADDED": recentlyAdded,
       "VACATION_STATUS": vacationStatus,

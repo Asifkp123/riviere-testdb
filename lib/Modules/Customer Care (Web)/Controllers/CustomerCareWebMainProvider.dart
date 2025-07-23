@@ -30,6 +30,7 @@ import '../../Admin(web)/models/adminModels.dart';
 import '../../Sales Executive/controller/salesExecutiveProvider.dart';
 import '../../Sales Executive/models/buildingModel.dart' hide ProductClass;
 import '../../SalesManager/modalClass/coupenModel.dart';
+import '../../Store Operator/modals/class.dart';
 import '../../Store Operator/modals/staffDetails.dart';
 import '../Widgets/Container/resultContainer.dart';
 import '../Widgets/showDialogs/MarkVacation_showDialog.dart';
@@ -38,6 +39,7 @@ import '../modalClass/Ticket.dart';
 import '../modalClass/activityModel.dart';
 import '../modalClass/customerSearch.dart';
 import '../modalClass/jobRoles.dart';
+import '../modalClass/notificationModel.dart';
 import '../views/AdvancedSearch.dart';
 import 'activityLogsProvider.dart';
 import 'customer.dart';
@@ -97,6 +99,15 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
   void toggleDropdown() {
     _isDropdownVisible = !_isDropdownVisible;
+    notifyListeners();
+  }
+
+  bool _isOrderDetailsVisible = false;
+
+  bool get isOrderDetailsVisible => _isOrderDetailsVisible;
+
+  void toggleOrderDetailsVisible() {
+    _isOrderDetailsVisible = !_isOrderDetailsVisible;
     notifyListeners();
   }
 
@@ -498,13 +509,33 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           .doc(activityLogsPro.selectedCustomerID)
           .get();
       final customerData = customerDoc.data() ?? {};
+    // the count of products with category 'five gallon bottle'
+      // Calculate the total quantity of products with productName 'Filled Five Gallon Bottle'
+      int fiveGallonBottles = selectedProductsForCC
+          .where((product) => (product.productName ?? '').toLowerCase().trim() == 'filled five gallon bottle')
+          .fold(0, (total, product) {
+        print('Product Name: ${product.productName}');
+        print('Quantity Text: ${product.proQuantity.text}');
+        // Parse proQuantity.text as double and convert to int, default to 0 if parsing fails
+        try {
+          return total + (double.tryParse(product.proQuantity.text)?.toInt() ?? 0);
+        } catch (e) {
+          print('Error parsing quantity for ${product.productName}: ${product.proQuantity.text}');
+          return total;
+        }
+      });
 
+// Debug: Print the total quantity to verify
+      print('FIVE_GALLON_BOTTLE total quantity: $fiveGallonBottles');
+      print("fiveGallonBottle");
       // Prepare phone order data
       final phoneOrderData = {
         'DELIVERY_DATE': formattedDate,
         'DELIVERY_DATE_MILLIES': selectedDate,
         'PRODUCTS': convertProductsToMap(selectedProductsForCC),
         'PRODUCTS_IDS': convertProductsId(selectedProductsForCC),
+      'GRAND_TOTAL': selectedProductsForCC.fold(0.0, (total, product) => total + product.priceForFirebase),
+      "FIVE_GALLON_BOTTLE" :fiveGallonBottles,
         'DOCUMENT_IMAGE': '',
         'URGENT_ORDER': isUrgentOrderSelected ? 'Yes' : 'No',
         'PAYMENT_TYPE': _radioVal,
@@ -1361,8 +1392,20 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   void cleardata() {
     print("SDdssdsd");
     routeController.clear();
+    customerNameController.clear();
+    noOfDispenserController.clear();
+    remarkController.clear();
+    weeklyConsumptionController.clear();
+    emailController.clear();
+    floorController.clear();
+    roomController.clear();
+    buildingNumberController.clear();
     locationController.clear();
     buildingNameController.clear();
+    fiveGallonDepositController.clear();
+    fiveGallonFacilityController.clear();
+    customerBuildingLocation.clear();
+    streetNameController.clear();
     whatsappNumbers.clear(); // Use clear() instead of reassigning
     _regionName = 'Dubai'; // Reses='Dubai';
     notifyListeners(); // Notify widgets of the state change
@@ -3512,6 +3555,7 @@ bool searchLoader=false;
     String? customerCategoryQuery,
     String? customerIdQuery,
     String? mainRoadQuery,
+    String? buildingNoQuery,
   }) {
     List<String> filters = [];
     if (nameQuery != null && nameQuery.isNotEmpty) {
@@ -3566,6 +3610,8 @@ bool searchLoader=false;
     }
     if (mainRoadQuery != null && mainRoadQuery.isNotEmpty) {
       filters.add('MAIN_ROAD_LOWERCASE:${mainRoadQuery.toLowerCase()}');
+    } if (buildingNoQuery != null && buildingNoQuery.isNotEmpty) {
+      filters.add('BUILDING_NUMBER:${buildingNoQuery.toLowerCase()}');
     }
 print(filters);
 print("filtersfilters");
@@ -3601,15 +3647,18 @@ print("filtersfilters");
     String? customerCategoryQuery,
     String? customerIdQuery,
     String? mainRoadQuery,
+    String? buildingNoQuery,
 
   }) async {
     print(serviceDayQuery);
+    print(buildingNoQuery);
     print("serviceDayQuery");
+    print("buildingNoQuery");
     final combinedQuery = [
       nameQuery, emailQuery, placeQuery, phoneQuery, streetQuery, buildingQuery,
       whatsappQuery, emiratesQuery, routeQuery, floorQuery, roomQuery,
       landmarkQuery, serviceDayQuery, locationNameQuery, customerCategoryQuery,
-      customerIdQuery, mainRoadQuery,
+      customerIdQuery, mainRoadQuery,buildingNoQuery
     ].where((q) => q != null && q.isNotEmpty).join(' ').toLowerCase().trim();
 
     if (combinedQuery.isEmpty) return [];
@@ -3641,6 +3690,7 @@ print("loadMoreCount");
           customerCategoryQuery: customerCategoryQuery,
           customerIdQuery: customerIdQuery,
           mainRoadQuery: mainRoadQuery,
+          buildingNoQuery: buildingNoQuery,
         ),
       );
       final searchParams1 = SearchForHits(
@@ -4551,10 +4601,24 @@ print("loadMoreCount");
 
       notifyListeners();
 
-      var querySnapshot = await db
-          .collection("CUSTOMERS")
-          .where("CUSTOMER_PHONE_NUMBERS", arrayContains: phoneNumber)
-          .get();
+      // var queryDoc = await db
+      //     .collection("CUSTOMERS");
+          // .where("CUSTOMER_PHONE_NUMBERS", arrayContains: phoneNumber)
+          // .get();
+
+      final isPhone = RegExp(r'^\d{5,15}$').hasMatch(phoneNumber);
+      var query;
+
+      if (isPhone) {
+        query = db.collection("CUSTOMERS")
+            .where("CUSTOMER_PHONE_NUMBERS", arrayContains: phoneNumber);
+      } else {
+        query = db.collection("CUSTOMERS")
+            .where("CUSTOMER_ID", isEqualTo: phoneNumber);
+      }
+
+      var querySnapshot = await query.get();
+
 
       customerDataForNewStructireHome = [];
       Set<String> existingDocIds = {};
@@ -4945,6 +5009,7 @@ print("key   $key");
 
 
       messageController.text = tempCustomerMessageController.text;
+      customerMsgController.text = tempCustomerMessageController.text;
 
       String message = messageController.text.trim();
 
@@ -10072,6 +10137,21 @@ print("pro.selectedCustomerID");
     _isLoading = true;
     notifyListeners();
 
+    String? selectedStatus;
+    switch(_selectedStatusForFilterActiveCustomer){
+      case 'ACTIVE':
+        selectedStatus = 'ACTIVE';
+        break;
+      case 'NOT ACTIVE':
+        selectedStatus = 'INACTIVE';
+        break;
+      case 'ON VACATION':
+        selectedStatus = 'VACATION';
+        break;
+      default:
+        selectedStatus = 'ACTIVE';
+        break;
+    }
     try {
       firestore.Query baseQuery = db.collection('CUSTOMERS');
 
@@ -10092,9 +10172,12 @@ print("pro.selectedCustomerID");
         isActiveCustomerFilterBool = true;
       }
 
+      print("_selectedStatusForFilterActiveCustomer $_selectedStatusForFilterActiveCustomer");
       if (_selectedStatusForFilterActiveCustomer != null &&
           _selectedStatusForFilterActiveCustomer != 'Selected Status') {
-        baseQuery = baseQuery.where("CUSTOMER_STATUS", isEqualTo: _selectedStatusForFilterActiveCustomer);
+
+        // baseQuery = baseQuery.where("CUSTOMER_STATUS", isEqualTo: _selectedStatusForFilterActiveCustomer);
+        baseQuery = baseQuery.where("CUSTOMER_STATUS", isEqualTo: selectedStatus);
         isActiveCustomerFilterBool = true;
       }
 
@@ -11008,7 +11091,7 @@ print("fdgdfgdfiouiooi _selectedStatusForFilterActiveCustomer=$_selectedStatusFo
     try {
       final QuerySnapshot snapshot = await db
           .collection("REGIONS")
-          .orderBy("ADDED_DATE", descending: true)
+          .orderBy("ORDER_NO", descending: false)
           .get();
 
       if (snapshot.docs.isNotEmpty) {
@@ -11685,6 +11768,13 @@ print("fdgdfgdfiouiooi _selectedStatusForFilterActiveCustomer=$_selectedStatusFo
     return "Please select a job role.";
   }
 
+
+  void jobrollSelectionFalse(){
+    for (var role in jobRollsList) {
+      role.isJobRollSelected = false;
+    }
+    notifyListeners();
+  }
   DateTime? _shiftingDate;
 
   // Getters
@@ -12291,7 +12381,6 @@ print("salesExecutive");
         Map<String, dynamic> data = querySnapshot.docs.first.data() as Map<String, dynamic>;
         salesExecutive = data['STAFF_NAME'] ?? '';
 
-        print("kjnkndfgcva ${data['STAFF_NAME']}");
 
       }
 
@@ -12366,6 +12455,7 @@ print("salesExecutive");
         'ROOM_NUMBER': customerData['ROOM_NUMBER'] ?? '',
         'ROUTE_NUMBER': customerData['ROUTE_NUMBER'] ?? '',
         'ADDED_BY_NAME': forwardedByName,
+        'seen': false,
         'SEARCHABLE_FIELD': [
           customerData['CUSTOMER_NAME']?.toLowerCase() ?? '',
           customerData['CUSTOMER_PHONE'] ?? '',
@@ -12392,7 +12482,8 @@ print("salesExecutive");
       if (from == "ToOne") {
         ticketData["SPECIFIED_ASSIGNED_ID"] = selectedAgentID;
       }
-
+print("selectedAgentID");
+print(selectedAgentID);
       db.collection("CALL_BACK").doc(key).set(
           ticketData, SetOptions(merge: true));
 
@@ -13822,6 +13913,36 @@ void assignFixedAccessories(BuildContext context, String region) {
     serviceRequest_ResolvedCount = results[0].count??0;
     serviceRequest_PendingCount = results[1].count??0;
 
+    notifyListeners();
+  }
+
+List<NotificationModelCustCare>notificationModelList = [];
+  bool loadNotifications = false;
+
+  Future<void> fetchNotifications()async{
+    notificationModelList.clear();
+    loadNotifications = true;
+    notifyListeners();
+    try{
+      var query = await db.collection("NOTIFICATIONS")
+           .where("NOTIFICATION_JOB_ROLE",isEqualTo: "Customer Care")
+          .get();
+
+      if(query.docs.isNotEmpty){
+        for(var doc in query.docs){
+          notificationModelList.add(NotificationModelCustCare(
+              docId: doc.id,
+              title: doc["NOTIFICATION_TITLE"]??"",
+              description: doc["NOTIFICATION_DESCRIPTION"]??"",
+              dateTime: (doc["NOTIFICATION_ADDED_TIME"] as Timestamp?)?.toDate() ?? DateTime.now()
+          ));
+        }
+      }
+    }
+    catch(e){
+      print("failed to fetch notifications :$e");
+    }
+    loadNotifications = false;
     notifyListeners();
   }
 

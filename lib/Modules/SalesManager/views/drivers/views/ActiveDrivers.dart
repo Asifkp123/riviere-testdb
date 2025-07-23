@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/Modules/Driver/Provider/Driver_provider.dart';
 import 'package:riviere/Modules/SalesManager/controllers/salesManager/salesManagerMainProvider.dart';
 import 'package:riviere/Modules/SalesManager/views/Routes/homeScreen/edit_driver_for_route.dart';
 
@@ -15,8 +16,8 @@ Widget activeDrivers(BuildContext context) {
   var width = MediaQuery.of(context).size.width;
   var height = MediaQuery.of(context).size.height;
 
-      return Consumer2<SalesManagerMainProvider,SalesExecutiveProvider>(
-        builder: (context1,sales,exe,child) {
+      return Consumer3<SalesManagerMainProvider,SalesExecutiveProvider,DriverProvider>(
+        builder: (context1,sales,exe,driver,child) {
           return Column(
             children: [
               sales.driverDataloading?
@@ -34,6 +35,10 @@ Widget activeDrivers(BuildContext context) {
                     padding: const EdgeInsets.only(bottom: 12),
                     child: InkWell(
                       onTap: () {
+                        debugPrint("ssssssssss : ${item.staffRoute.first}, ${item.staffRegionId} ,${item.staffId} ");
+                        sales.listenToUnseenNotificationCount(item.staffRoute.first,item.staffRegionId,item.staffId);
+                        driver.fetchDriverStatus(item.staffRouteId.first);
+                        driver.getDamageDataForSalesManager(item.staffRouteId.first);
                         callNext(Driverview(
                           staffName: item.staffName??"",
                           staffImage: item.staffImage??"",
@@ -44,7 +49,10 @@ Widget activeDrivers(BuildContext context) {
                           staffLatitude: item.stafflatitude??"",
                           staffLongitude: item.stafflongitude??"",
                           staffregion: item.staffRegion??"",
-                          staffJobRole: item.staffJobRole??"", staffRouteId: item.staffRouteId.first, staffregionId: item.staffRegionId,
+                          staffJobRole: item.staffJobRole??"",
+                          staffRouteId: item.staffRouteId.first,
+                          staffregionId: item.staffRegionId,
+                          staffId: item.staffId??"",
                         ), context);
                       },
                       child:

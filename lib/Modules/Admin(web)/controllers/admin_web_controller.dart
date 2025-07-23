@@ -4,7 +4,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:excel/excel.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:universal_html/html.dart' as html;
+// import 'package:universal_html/html.dart' as html;
 
 import 'package:intl/intl.dart';
 import 'package:month_picker_dialog/month_picker_dialog.dart';
@@ -316,12 +316,12 @@ class AdminWebProvider with ChangeNotifier {
     try {
       final bytes = excel.save();
       if (kIsWeb && bytes != null) {
-        final blob = html.Blob([bytes], 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-        final url = html.Url.createObjectUrlFromBlob(blob);
-        final anchor = html.AnchorElement(href: url)
-          ..setAttribute("download", "enquiry_report.xlsx")
-          ..click();
-        html.Url.revokeObjectUrl(url);
+        // final blob = html.Blob([bytes], 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+        // final url = html.Url.createObjectUrlFromBlob(blob);
+        // final anchor = html.AnchorElement(href: url)
+        //   ..setAttribute("download", "enquiry_report.xlsx")
+        //   ..click();
+        // html.Url.revokeObjectUrl(url);
       } else if (bytes != null) {
         // Handle non-web platforms (e.g., save to local storage or share)
         // Example: await File('enquiry_report.xlsx').writeAsBytes(bytes);
@@ -523,6 +523,7 @@ class AdminWebProvider with ChangeNotifier {
             map["CUSTOMER_ID"] ?? "",
             map["ROUTE_NUMBER"] ?? "",
             map["BUILDING_NUMBER"] ?? "",
+            map["BUILDING_LOCATION"] ?? "",
             map["DND_STATUS"] ?? "",
             map["RECENTLY_ADDED"] ?? "",
             map["VACATION_STATUS"] ?? "",

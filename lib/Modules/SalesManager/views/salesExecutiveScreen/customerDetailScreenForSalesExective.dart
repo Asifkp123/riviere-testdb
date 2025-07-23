@@ -30,6 +30,7 @@ import '../../../Sales Executive/sales_Screen.dart';
 import '../../../Salesman/controllers/customerDetailScreenController.dart';
 import '../../../Salesman/controllers/serviceAgreementController.dart';
 import '../../../Salesman/views/customerScreen/views/PhoneOrderFroCustomer/ServiceAgreementForCustomerDetails/ServiceAgreementForCustomerDetails.dart';
+import '../../../Salesman/views/customerScreen/views/customerDetailsScreen/phoneOrdersScreen_ForSalesman.dart';
 import '../../../Salesman/views/customerScreen/views/customerDetailsScreen/salesScreen_ForSalesman.dart';
 import '../../controllers/salesExecutiveScreenController.dart';
 import '../../modalClass/SalesManagerPhoneOrderModel.dart';
@@ -718,68 +719,72 @@ class CustomerDetailScreenForSalesExecutive extends StatelessWidget {
                 ),
               );
             }),
-            Consumer<MainProvider>(builder: (context, value, child) {
-              return InkWell(
-                onTap: () {
-                  // value.updateServiceItem('Extra');
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                        builder: (context) => InhandProductsForExecutive()),
+            Consumer<CustomerDetailsProvider>(
+              builder: (context22,value22,child) {
+                return Consumer<MainProvider>(builder: (context, value, child) {
+                  return InkWell(
+                    onTap: () {
+                      value22.loadInHandProductData(customerData?.customerId??"");
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                            builder: (context) => InhandProductsForExecutive()),
+                      );
+                    },
+                    child: Container(
+                      margin:
+                          const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                      padding: const EdgeInsets.only(left: 15, top: 9, bottom: 9),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(8),
+                        color: whiteFFFF,
+                      ),
+                      child: Row(
+                        children: [
+                          const CircleAvatar(
+                            backgroundColor: violet00DA,
+                            child: ImageIcon(
+                                AssetImage('assets/icons/inHandIcon.png'),
+                                color: violet100DA,
+                                size: 20),
+                          ),
+                          sizedBoxWT10,
+                          Text_Widget(
+                            text: "In Hand Products",
+                            fontSize: font14,
+                          ),
+                          const Spacer(),
+                          IconButton(
+                            onPressed: () {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                    builder: (context) =>
+                                        InhandProductsForExecutive()),
+                              );
+                            },
+                            icon: Icon(
+                              Icons.navigate_next_outlined,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
                   );
-                },
-                child: Container(
-                  margin:
-                      const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                  padding: const EdgeInsets.only(left: 15, top: 9, bottom: 9),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(8),
-                    color: whiteFFFF,
-                  ),
-                  child: Row(
-                    children: [
-                      const CircleAvatar(
-                        backgroundColor: violet00DA,
-                        child: ImageIcon(
-                            AssetImage('assets/icons/inHandIcon.png'),
-                            color: violet100DA,
-                            size: 20),
-                      ),
-                      sizedBoxWT10,
-                      Text_Widget(
-                        text: "In Hand Products",
-                        fontSize: font14,
-                      ),
-                      const Spacer(),
-                      IconButton(
-                        onPressed: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                                builder: (context) =>
-                                    InhandProductsForExecutive()),
-                          );
-                        },
-                        icon: Icon(
-                          Icons.navigate_next_outlined,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              );
-            }),
+                });
+              }
+            ),
             Consumer<CustomerDetailsProvider>(
                 builder: (context25,customerPro,child) {
                   return InkWell(
                     onTap: () {
+
                       DateTime day = DateTime.now();
                       DateTime firstDate = DateTime(day.year, day.month, day.day);
                       DateTime endDate = DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
-                      customerPro.phoneOrderFromDate='';
-                      customerPro.phoneOrderToDate='';
-                      customerPro.fetchPhoneOrdersForCustomerDetailsById(customerData?.customerId??"",);
-                      callNext( PhoneOrdersForCustomer(customerId: customerData?.customerId??"",), context);
+                      customerPro.fetchPhoneOrdersForCustomer(customerData!.customerId,firstDate,endDate);
+                      customerPro.defaultPhoneOrderDate(day);
+                      callNext(PhoneOrderScreenForSalesman(customerId:customerData!.customerId,), context);
                     },
                   child: Container(
                     margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),

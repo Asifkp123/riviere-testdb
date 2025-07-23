@@ -78,8 +78,8 @@ class Assigncheckboxforcustomer extends StatelessWidget {
         ),
         Text_Widget(
           text: provider.jobRollsList[index].jobRollName,
-          fontSize: font11,
-          fontweight: wt500,
+          fontSize: font16,
+          fontweight: wt400,
           color: black1111,
         ),
       ],

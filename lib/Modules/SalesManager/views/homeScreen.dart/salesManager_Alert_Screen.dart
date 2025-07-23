@@ -40,7 +40,7 @@ void assignSuccessAlertDialog(BuildContext context, String addedById, String add
               builder: (context) => AssignedToMeScreen(
                 addedById: addedById,
                 addedByName: addedByName,
-                addedByPhone: addedByPhone,
+                addedByPhone: addedByPhone, addedRegion: '', regionId: '',
               ),
             ),
           );

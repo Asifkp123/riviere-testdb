@@ -145,6 +145,119 @@ class ServiceAgreementScreen extends StatelessWidget {
                       },
                     ),
                   ),
+                  // Container(
+                  //   width: width / 2.25,
+                  //   decoration: BoxDecoration(
+                  //     borderRadius: BorderRadius.circular(14),
+                  //     color: whiteFFFF,
+                  //   ),
+                  //   child: Consumer<MainProvider>(
+                  //     builder: (context1, provider, child) {
+                  //       // Handle loading state
+                  //       if (provider.regionRoutes.isEmpty || provider.regionRoutes.contains('Loading...')) {
+                  //         return TextField(
+                  //           enabled: false,
+                  //           decoration: InputDecoration(
+                  //             labelText: 'Loading...',
+                  //             labelStyle: TextStyle(color: black1111),
+                  //             border: OutlineInputBorder(
+                  //               borderRadius: BorderRadius.circular(14),
+                  //             ),
+                  //           ),
+                  //         );
+                  //       }
+                  //       // Handle error state
+                  //       if (provider.regionRoutes.contains('Error Fetching Routes')) {
+                  //         return TextField(
+                  //           enabled: false,
+                  //           decoration: InputDecoration(
+                  //             labelText: 'Error Fetching Routes',
+                  //             labelStyle: TextStyle(color: black1111),
+                  //             border: OutlineInputBorder(
+                  //               borderRadius: BorderRadius.circular(14),
+                  //             ),
+                  //           ),
+                  //         );
+                  //       }
+                  //       // Handle no routes state
+                  //       if (provider.regionRoutes.contains('No Routes Available')) {
+                  //         return TextField(
+                  //           enabled: false,
+                  //           decoration: InputDecoration(
+                  //             labelText: 'No Routes Available',
+                  //             labelStyle: TextStyle(color: black1111),
+                  //             border: OutlineInputBorder(
+                  //               borderRadius: BorderRadius.circular(14),
+                  //             ),
+                  //           ),
+                  //         );
+                  //       }
+                  //
+                  //       // Display fetched routes with Autocomplete
+                  //       return Autocomplete<String>(
+                  //         initialValue: TextEditingValue(text: provider.regionRoutes.isNotEmpty ? provider.regionRoutes[0] : 'Select Route'),
+                  //         optionsBuilder: (TextEditingValue textEditingValue) {
+                  //           if (textEditingValue.text.isEmpty) {
+                  //             return provider.regionRoutes;
+                  //           }
+                  //           return provider.regionRoutes.where((String option) {
+                  //             return option.toLowerCase().contains(textEditingValue.text.toLowerCase());
+                  //           });
+                  //         },
+                  //         onSelected: (String newValue) {
+                  //           if (newValue != 'Select Route') {
+                  //             print('Selected route: $newValue');
+                  //             // Add logic to filter serviceAgreementsBySalesManager by route if needed
+                  //             // For example: provider.filterAgreementsByRoute(newValue);
+                  //           }
+                  //         },
+                  //         fieldViewBuilder: (context, textEditingController, focusNode, onFieldSubmitted) {
+                  //           return TextField(
+                  //             controller: textEditingController,
+                  //             focusNode: focusNode,
+                  //             style: TextStyle(color: black1111),
+                  //             decoration: InputDecoration(
+                  //               labelText: provider.regionRoutes.isNotEmpty ? provider.regionRoutes[0] : 'Select Route',
+                  //               labelStyle: TextStyle(color: black1111),
+                  //               border: OutlineInputBorder(
+                  //                 borderRadius: BorderRadius.circular(14),
+                  //               ),
+                  //             ),
+                  //             onSubmitted: (value) => onFieldSubmitted(),
+                  //           );
+                  //         },
+                  //         optionsViewBuilder: (context, onSelected, options) {
+                  //           return Align(
+                  //             alignment: Alignment.topLeft,
+                  //             child: Material(
+                  //               elevation: 4.0,
+                  //               borderRadius: BorderRadius.circular(14),
+                  //               child: Container(
+                  //                 width: width / 2.25,
+                  //                  color: Colors.white,
+                  //                 constraints: const BoxConstraints(maxHeight: 200),
+                  //                 child: ListView.builder(
+                  //                   shrinkWrap: true,
+                  //                   itemCount: options.length,
+                  //                   itemBuilder: (context, index) {
+                  //                     final String option = options.elementAt(index);
+                  //                     return ListTile(
+                  //                       title: Text(
+                  //                         option,
+                  //                         style: const TextStyle(color: black1111),
+                  //                       ),
+                  //                       onTap: () => onSelected(option),
+                  //                     );
+                  //                   },
+                  //                 ),
+                  //               ),
+                  //             ),
+                  //           );
+                  //         },
+                  //       );
+                  //     },
+                  //   ),
+                  // ),
                   Container(
                     width: width / 2.25,
                     decoration: BoxDecoration(

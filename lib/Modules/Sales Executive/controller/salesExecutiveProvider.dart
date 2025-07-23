@@ -107,8 +107,8 @@ requestSendForFocWatchMan(BuildContext context,String addedId,String addedName,S
   }else{
     String key = "FR${DateTime.now().millisecondsSinceEpoch}";
     HashMap<String, Object> focMap = HashMap();
-    focMap["REQUEST_DATE"]=DateTime.now();
-    focMap["REQUEST_DATE_MILLI"]=DateTime.now().millisecondsSinceEpoch;
+    focMap["ADDED_DATE"]=DateTime.now();
+    focMap["ADDED_DATE_MILLI"]=DateTime.now().millisecondsSinceEpoch;
     focMap["REMARKS"]=watchmanFocRemarkCt.text;
     focMap["NUMBER_OF_BOTTLES"]=int.parse(enquiryCustomerFOCBottleCt.text);
     focMap["REGION"]=region;
@@ -124,6 +124,7 @@ requestSendForFocWatchMan(BuildContext context,String addedId,String addedName,S
     focMap["CUSTOMER_EXISTING_CUSTOMER"] = isExistingCustomer?"YES":"NO";
     focMap["CREDIT_CUSTOMER"] = isCreditCustomer?"YES":"NO";
     focMap["SAME_AS_MOBILE"]=isSameAsMobile;
+    focMap["CUSTOMER_NAME"]=enquiryCustomerNameCt.text;
     List<String> phoneNumbers = customerPhoneControllers.map((controller) => controller.text.trim()).toList();
     focMap["CUSTOMER_PHONE"]=phoneNumbers.first.toString();
     focMap["CUSTOMER_PHONE_NUMBERS"]=phoneNumbers;
@@ -644,9 +645,7 @@ clearExtraAgreements(){
             );
 
         }
-        productsList.forEach((element){
-          debugPrint(" productList  category: ${element.productCategory}   productname:${element.productName} ");
-        });
+
         petBottleList = productsList
             .where((item) => item.productCategory == "Pet Bottles")
             .toList();
@@ -1301,6 +1300,7 @@ if(addedType=="Continue"){
         customerId,
         route,
         enquiryCustomerBuildingNumberCt.text,
+        enquiryCustomerBuildingLocationCt.text,
         enquiryDndStatus ? "YES" : "NO",
         enquiryStatus,
         recentlyAdded,
@@ -1789,6 +1789,7 @@ if(fromWhere == "NEW"){
         customerId,
         route,
         enquiryCustomerBuildingNumberCt.text,
+        enquiryCustomerBuildingLocationCt.text,
         enquiryDndStatus ? "YES" : "NO",
         enquiryStatus,
         recentlyAdded,
@@ -3148,10 +3149,13 @@ homeListLoaderOn(){
           map["BUILDING_ID"] ?? "",
           map["SORT_NUMBER"] ?? 0,
           map["CUSTOMER_NAME"] ?? "",
-          map["CUSTOMER_PHONE"] ?? "",
+          (map["CUSTOMER_PHONE_NUMBERS"] as List?)?.isNotEmpty == true
+              ? (map["CUSTOMER_PHONE_NUMBERS"] as List)[0].toString()
+              : (map["CUSTOMER_PHONE"] ?? "").toString(),
           map["CUSTOMER_ID"] ?? "",
           map["ROUTE_NUMBER"] ?? "",
           map["BUILDING_NUMBER"] ?? "",
+          map["BUILDING_LOCATION"] ?? "",
           map["DND_STATUS"] ?? "",
           map["RECENTLY_ADDED"] ?? "",
             map["VACATION_STATUS"] ?? "",
@@ -3424,6 +3428,7 @@ fetchCustomers(var startDate,var endDate,String fromWhere,String userId,String r
            element.id,
             map["ROUTE_NUMBER"] ?? "",
             map["BUILDING_NUMBER"] ?? "",
+            map["BUILDING_LOCATION"] ?? "",
             map["DND_STATUS"] ?? "",
             map["RECENTLY_ADDED"] ?? "",
             map["VACATION_STATUS"] ?? "",
@@ -3586,6 +3591,7 @@ fetchCustomers(var startDate,var endDate,String fromWhere,String userId,String r
           element.id,
           map["ROUTE_NUMBER"] ?? "",
           map["BUILDING_NUMBER"] ?? "",
+          map["BUILDING_LOCATION"] ?? "",
           map["DND_STATUS"] ?? "",
           map["RECENTLY_ADDED"] ?? "",
           map["VACATION_STATUS"] ?? "",
