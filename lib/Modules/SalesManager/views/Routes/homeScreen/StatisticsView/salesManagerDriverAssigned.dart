@@ -28,10 +28,11 @@ class SalesmanAssignedDriverScreen extends StatelessWidget {
   String userId;
   String userName;
   String userPhone;
+  String userJobRole;
   String userRouteNumber;
   String userRegionId;
   SalesmanAssignedDriverScreen({super.key,required this.userId,required this.userName,
-    required this.userPhone,required this.userRouteNumber,required this.userRegionId});
+    required this.userPhone, required this.userJobRole,required this.userRouteNumber,required this.userRegionId});
 
   @override
   Widget build(BuildContext context) {
@@ -249,7 +250,7 @@ class SalesmanAssignedDriverScreen extends StatelessWidget {
                               fromWhere: "SHARED",
                               building: building,
                               provider: driverPro,
-                              addedByPhone: userPhone,addedById: userId,addedByName: userName,
+                              addedByPhone: userPhone,addedById: userId,addedByName: userName, userJobRole: userJobRole,
                             );
                           },
                         );
@@ -323,6 +324,7 @@ class SharedBuildingTile extends StatelessWidget {
   String addedById;
   String addedByName;
   String addedByPhone;
+  String userJobRole;
   String fromWhere;
 
   SharedBuildingTile({
@@ -331,6 +333,7 @@ class SharedBuildingTile extends StatelessWidget {
     required this.provider,
     required this.addedById,required this.addedByName,
     required this.addedByPhone,
+    required this.userJobRole,
     required this.fromWhere,
   });
 
@@ -433,13 +436,13 @@ class SharedBuildingTile extends StatelessWidget {
           const SizedBox(height: 5),
           // Floor list (visible when expanded)
           if (isExpanded)
-            _buildFloorsList(context, building,addedById,addedByName,addedByPhone),
+            _buildFloorsList(context, building,addedById,addedByName,addedByPhone,userJobRole),
         ],
       ),
     );
   }
 
-  Widget _buildFloorsList(BuildContext context, dynamic building,String addedById,String addedByName,String addedByPhone) {
+  Widget _buildFloorsList(BuildContext context, dynamic building,String addedById,String addedByName,String addedByPhone,String userJobRole) {
     return Container(
       decoration: const BoxDecoration(
         color: Colors.white,
@@ -457,7 +460,7 @@ class SharedBuildingTile extends StatelessWidget {
             building: building,
             floor: building.floorsList[index],
             provider: provider,
-            addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,
+            addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName, userJobRole: userJobRole,
           );
         },
       ),
@@ -471,13 +474,14 @@ class SharedFloorTile extends StatelessWidget {
   String addedById;
   String addedByName;
   String addedByPhone;
+  String userJobRole;
 
   SharedFloorTile({
     super.key,
     required this.building,
     required this.floor,
     required this.provider,
-    required this.addedById,required this.addedByName,required this.addedByPhone
+    required this.addedById,required this.addedByName,required this.addedByPhone,required this.userJobRole
   });
 
   @override
@@ -552,13 +556,13 @@ class SharedFloorTile extends StatelessWidget {
 
           // Enquiry list (visible when expanded)
           if (isExpanded)
-            _buildDriverEnquiriesList(context,addedById,addedByName,addedByPhone),
+            _buildDriverEnquiriesList(context,addedById,addedByName,addedByPhone,userJobRole),
         ],
       ),
     );
   }
 
-  Widget _buildDriverEnquiriesList(BuildContext context,String addedById,String addedByName,String addedByPhone) {
+  Widget _buildDriverEnquiriesList(BuildContext context,String addedById,String addedByName,String addedByPhone,String userJobRole) {
     // Use ListView.builder instead of generating all items at once
     return ListView.builder(
       physics: const NeverScrollableScrollPhysics(),
@@ -567,7 +571,8 @@ class SharedFloorTile extends StatelessWidget {
       itemBuilder: (context56, index) {
         return Padding(
           padding: const EdgeInsets.only(top: 8.0),
-          child: PendingOrderDetailForDriver(items: floor.enquiries[index],addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName, userDesignation: '',),
+          child: PendingOrderDetailForDriver(items: floor.enquiries[index],addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,
+            userDesignation: '', userJobRole:userJobRole,),
         );
       },
     );

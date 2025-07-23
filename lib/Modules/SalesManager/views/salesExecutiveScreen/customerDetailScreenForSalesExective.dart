@@ -45,6 +45,7 @@ class CustomerDetailScreenForSalesExecutive extends StatelessWidget {
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
+    final cDPro = Provider.of<CustomerDetailsProvider>(context, listen: false);
     var container = Container(
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       padding: const EdgeInsets.only(left: 15, top: 9, bottom: 9),
@@ -89,6 +90,7 @@ class CustomerDetailScreenForSalesExecutive extends StatelessWidget {
         child: Column(
           children: [
             Consumer<MainProvider>(builder: (context, value, child) {
+
               return AnimatedContainer(
                 duration: const Duration(milliseconds: 300),
                 padding:
@@ -226,7 +228,7 @@ class CustomerDetailScreenForSalesExecutive extends StatelessWidget {
                                   ),
                                   sizedBoxHT5,
                                   Text_Widget(
-                                    text: '14',
+                                    text:cDPro.weeklyAverage.toString(),
                                     fontSize: 16,
                                     fontweight: wt700,
                                     color: blue8ED0,
@@ -490,8 +492,11 @@ class CustomerDetailScreenForSalesExecutive extends StatelessWidget {
                                         color: grey9B9B,
                                         fontSize: font12),
                                     sizedBoxHT5,
+                                    customerData?.addedType =="salesman"?
                                     Text_Widget(
                                         text: customerData?.salesman??'test',
+                                        fontSize: font14): Text_Widget(
+                                        text: 'N/A',
                                         fontSize: font14),
                                   ],
                                 ),
@@ -506,8 +511,11 @@ class CustomerDetailScreenForSalesExecutive extends StatelessWidget {
                                         color: grey9B9B,
                                         fontSize: font12),
                                     sizedBoxHT5,
+                                    customerData?.addedType =="sales executive"?
                                     Text_Widget(
-                                        text: customerData?.salesexecutive??'test',
+                                        text: customerData?.salesman??'test',
+                                        fontSize: font14): Text_Widget(
+                                        text: 'N/A',
                                         fontSize: font14),
                                   ],
                                 ),

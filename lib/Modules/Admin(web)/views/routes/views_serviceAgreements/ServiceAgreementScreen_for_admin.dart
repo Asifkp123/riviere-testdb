@@ -2,6 +2,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/fontWeights.dart';
+import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/dashboardScreenControllerForAdmin.dart';
 import 'package:riviere/Modules/Admin(web)/views/routes/views_serviceAgreements/cancellServiceAgreement_for_admin.dart';
 import 'package:riviere/Modules/Admin(web)/views/routes/views_serviceAgreements/extraServiceAgriment_for_admin.dart';
@@ -9,99 +10,155 @@ import 'package:riviere/Modules/Admin(web)/views/routes/views_serviceAgreements/
 
 import '../../../../../Constants/myColors.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../../../Sales Executive/models/customerDetailsModel.dart';
 import 'lostServiceAgreement_for_admin.dart';
 import 'newServiceAgreements_for_admin.dart';
 
-class ServiceAgreementScreenForAdmin extends StatelessWidget {
+class ServiceAgreementScreenForAdmin extends StatefulWidget {
   const ServiceAgreementScreenForAdmin({super.key});
+
+  @override
+  _ServiceAgreementScreenForAdminState createState() => _ServiceAgreementScreenForAdminState();
+}
+
+class _ServiceAgreementScreenForAdminState extends State<ServiceAgreementScreenForAdmin> {
+  late Future<void> _initialDataFuture;
+
+  @override
+  void initState() {
+    super.initState();
+    final adminProvider = Provider.of<AdminProvider>(context, listen: false);
+    final dashboardProvider = Provider.of<DashboardScreenProviderForAdmin>(context, listen: false);
+
+    _initialDataFuture = adminProvider.fetchServiceAgreementsForAdmin(
+      dashboardProvider.selectedRegionForAgreements ?? '',
+      dashboardProvider.selectedRouteForAgreements ?? '',
+
+
+      "NEW", // Initial fetch for 'New' tab
+      DateTime.now(),
+      DateTime.now(),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     var width = MediaQuery.of(context).size.width;
     var height = MediaQuery.of(context).size.height;
 
-    final provider = Provider.of<DashboardScreenProviderForAdmin>(context);
-    return Scaffold(
-      appBar: AppBar(
-        backgroundColor: transparent,
-        elevation: 0,
-        leading: IconButton(
-          onPressed: () {
-            provider.backToRoutScreen();
-          },
-          icon: Icon(CupertinoIcons.back),
-          color: black0000,
-          iconSize: width / 60,
-        ),
-        title: Text_Widget(
-          text: 'Service Agreements',
-          fontSize: width / 87,
-          fontweight: wt500,
-        ),
-      ),
-      body: Container(
-        margin: const EdgeInsets.symmetric(horizontal: 30, vertical: 10),
-        decoration: BoxDecoration(
-            color: whiteFFFF,
-            borderRadius: BorderRadius.circular(width / 106.66),
-            border: Border.all(color: whiteEBEB)),
-        child: SingleChildScrollView(
-          physics: const ScrollPhysics(),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Column(
-              children: [
-                SizedBox(
-                  height: height / 29,
-                ),
-                FilterButtons(),
-                provider.currentServiceTab == 'New'
-                    ? NewServiceAgreementsForAdmin()
-                    : provider.currentServiceTab == 'Extra'
-                        ? ExtraserviceagrimentForAdmin()
-                        : provider.currentServiceTab == 'Return'
-                            ? ReturnServiceAgreementsForAdmin()
-                            : provider.currentServiceTab == 'Lost'
-                                ? LostServiceAgreementsForAdmin()
-                                : CancelServiceAgreementsForAdmin()
-              ],
+    final dashboardProvider = Provider.of<DashboardScreenProviderForAdmin>(context);
+    final adminProvider = Provider.of<AdminProvider>(context);
+
+    return FutureBuilder<void>(
+      future: _initialDataFuture,
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return const Center(child: CircularProgressIndicator());
+        }
+        if (snapshot.hasError) {
+          return Center(
+            child: Text_Widget(
+              text: 'Error: ${snapshot.error}',
+              fontSize: width / 100,
+              fontweight: wt400,
+            ),
+          );
+        }
+
+        return Scaffold(
+          appBar: AppBar(
+            backgroundColor: transparent,
+            elevation: 0,
+            leading: IconButton(
+              onPressed: () {
+                dashboardProvider.backToRoutScreen();
+              },
+              icon: const Icon(CupertinoIcons.back),
+              color: black0000,
+              iconSize: width / 60,
+            ),
+            title: Text_Widget(
+              text: 'Service Agreements',
+              fontSize: width / 87,
+              fontweight: wt500,
             ),
           ),
-        ),
-      ),
+          body: Container(
+            margin: const EdgeInsets.symmetric(horizontal: 30, vertical: 10),
+            decoration: BoxDecoration(
+              color: whiteFFFF,
+              borderRadius: BorderRadius.circular(width / 106.66),
+              border: Border.all(color: whiteEBEB),
+            ),
+            child: SingleChildScrollView(
+              physics: const ScrollPhysics(),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: Column(
+                  children: [
+                    SizedBox(height: height / 29),
+                    FilterButtons(),
+                    dashboardProvider.currentServiceTab == 'New'
+                        ? NewServiceAgreementsForAdmin(agreements: adminProvider.filterserviceAgreementsByAdmin)
+                        : dashboardProvider.currentServiceTab == 'Extra'
+                        ? ExtraserviceagrimentForAdmin(agreements: adminProvider.filterserviceAgreementsByAdmin)
+                        : dashboardProvider.currentServiceTab == 'Return'
+                        ? ReturnServiceAgreementsForAdmin(agreements: adminProvider.filterserviceAgreementsByAdmin)
+                        : dashboardProvider.currentServiceTab == 'Lost'
+                        ? LostServiceAgreementsForAdmin(agreements: adminProvider.filterserviceAgreementsByAdmin)
+                        : CancelServiceAgreementsForAdmin(agreements: adminProvider.filterserviceAgreementsByAdmin),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        );
+      },
     );
   }
 }
 
 class FilterButtons extends StatelessWidget {
-  FilterButtons({
-    Key? key,
-  }) : super(key: key);
-
   final List<String> categories = ['New', 'Extra', 'Return', 'Lost', 'Cancel'];
+
+  FilterButtons({Key? key}) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
     var width = MediaQuery.of(context).size.width;
     var height = MediaQuery.of(context).size.height;
 
-    final filterProvider =
-        Provider.of<DashboardScreenProviderForAdmin>(context);
+    final dashboardProvider = Provider.of<DashboardScreenProviderForAdmin>(context);
+    final adminProvider = Provider.of<AdminProvider>(context);
+
     return SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
+      scrollDirection: Axis.horizontal,
       physics: const ScrollPhysics(),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: categories.map((category) {
+          final count = adminProvider.filterserviceAgreementsByAdmin
+              .where((agreement) => agreement.agreementType == category)
+              .length;
           return Padding(
             padding: const EdgeInsets.only(right: 8),
             child: GestureDetector(
               onTap: () {
-                filterProvider.updateServiceTab(category);
+                dashboardProvider.updateServiceTab(category);
+                final adminProvider = Provider.of<AdminProvider>(context, listen: false);
+                adminProvider.fetchServiceAgreementsForAdmin(
+                  dashboardProvider.selectedRegionForAgreements ?? '',
+                  dashboardProvider.selectedRouteForAgreements ?? '',
+                  category.toUpperCase(),
+                  adminProvider.selectedFromDateMA ?? DateTime.now(),
+                  adminProvider.selectedToDateMA ?? DateTime.now(),
+                );
               },
               child: Container(
                 padding: EdgeInsets.symmetric(
-                    horizontal: width / 20, vertical: height / 96),
+                  horizontal: width / 20,
+                  vertical: height / 96,
+                ),
                 decoration: BoxDecoration(
                   boxShadow: const [
                     BoxShadow(
@@ -112,7 +169,7 @@ class FilterButtons extends StatelessWidget {
                     )
                   ],
                   borderRadius: BorderRadius.circular(width / 20),
-                  color: filterProvider.currentServiceTab == category
+                  color: dashboardProvider.currentServiceTab == category
                       ? blue8ED0
                       : Colors.white,
                 ),
@@ -120,9 +177,9 @@ class FilterButtons extends StatelessWidget {
                   child: Row(
                     children: [
                       Image(
-                        image: AssetImage('assets/icons/documentSign.png'),
+                        image: const AssetImage('assets/icons/documentSign.png'),
                         width: width / 180,
-                        color: filterProvider.currentServiceTab == category
+                        color: dashboardProvider.currentServiceTab == category
                             ? Colors.white
                             : Colors.black,
                       ),
@@ -130,28 +187,32 @@ class FilterButtons extends StatelessWidget {
                       Text_Widget(
                         text: category,
                         fontSize: width / 130,
-                        color: filterProvider.currentServiceTab == category
+                        color: dashboardProvider.currentServiceTab == category
                             ? Colors.white
                             : Colors.black,
                       ),
                       Container(
-                        margin: EdgeInsets.only(left: 10),
+                        margin: const EdgeInsets.only(left: 10),
                         decoration: BoxDecoration(
-                            color: filterProvider.currentServiceTab == category
-                                ? whiteop2FF
-                                : whiteF5F5,
-                            borderRadius: BorderRadius.circular(15)),
-                        padding: EdgeInsets.symmetric(vertical: 3, horizontal: 8),
+                          color: dashboardProvider.currentServiceTab == category
+                              ? whiteop2FF
+                              : whiteF5F5,
+                          borderRadius: BorderRadius.circular(15),
+                        ),
+                        padding: const EdgeInsets.symmetric(
+                          vertical: 3,
+                          horizontal: 8,
+                        ),
                         child: Center(
                           child: Text_Widget(
-                            text: '10',
+                            text: count.toString(),
                             fontSize: width / 130,
-                            color: filterProvider.currentServiceTab == category
+                            color: dashboardProvider.currentServiceTab == category
                                 ? Colors.white
                                 : Colors.black,
                           ),
                         ),
-                      )
+                      ),
                     ],
                   ),
                 ),

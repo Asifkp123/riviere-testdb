@@ -32,7 +32,7 @@ class PendingOrdersList_Driver extends StatelessWidget {
               },
               child: PendingOrderDetailCard(
                 customerName: customerName[index], items: EnquiryModel.dummy(),
-                addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,from:'driver'
+                addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,from:'driver', userJobRole: '',
               ),
             ),
         separatorBuilder: (context, index) => sizedBoxHT10,

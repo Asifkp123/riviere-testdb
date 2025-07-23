@@ -32,7 +32,7 @@ class PrimaryButton_Widget extends StatelessWidget {
     this.fontSize,
     this.focusNode,
     this.nextFocusNode,
-    this.showLoader,
+    this.showLoader=false,
     this.child,
   });
 

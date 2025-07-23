@@ -49,7 +49,7 @@ String addedByPhone,String addedRegion) {
                       staffLatitude: item.stafflatitude,
                       staffLongitude: item.stafflongitude,
                     startdate: item.vacationFrom,
-                    endDate: item.vacationTo,routeId:item.staffRouteId.first,staffRegionId: item.staffRegionId,), context);
+                    endDate: item.vacationTo,routeId:item.staffRouteId.first,staffRegionId: item.staffRegionId, staffSection: item.section,), context);
                   },
                   child: Container(
                     padding: const EdgeInsets.all(8),
