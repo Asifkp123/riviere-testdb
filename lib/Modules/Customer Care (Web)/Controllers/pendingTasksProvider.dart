@@ -663,7 +663,7 @@ print("hrer reachedddddd calltype= $type");
     notifyListeners();
     CustomerCareWebMainProvider pro =
     Provider.of<CustomerCareWebMainProvider>(context, listen: false);
-    try {
+    // try {
       final prefs = await SharedPreferences.getInstance();
       String userID = prefs.getString('id') ?? 'Unknown';
       print("User ID: $userID");
@@ -757,12 +757,12 @@ print("hrer reachedddddd calltype= $type");
         filterpendingTaskList.clear();
         pendingTaskCurrentPageIndex = -1;
       }
-    } catch (e) {
-      print("Error fetching initial pending tasks: $e");
-    } finally {
+    // } catch (e) {
+    //   print("Error fetching initial pending tasks: $e");
+    // } finally {
       isLoadingFetchpendingTask = false;
       notifyListeners();
-    }
+    // }
   }
 
   Future<void> fetchNextActivity(String callType) async {
@@ -1360,24 +1360,24 @@ print("pro.selectedComplaintType");
       }
       String formattedTime = "-";
       if (map["TIME"] != null && map["TIME"] is String) {
-        try {
+        // try {
           DateTime parsedTime = DateTime.parse("2000-01-01 ${map["TIME"]}");
           formattedTime = DateFormat('hh:mm a').format(parsedTime);
-        } catch (e) {
-          formattedTime = map["TIME"];
-        }
+        // } catch (e) {
+        //   formattedTime = map["TIME"];
+        // }
       }
       String formattedDate = "-";
       if (map["DATE"] != null) {
         if (map["DATE"] is Timestamp) {
           formattedDate = DateFormat('dd-MM-yyyy').format((map["DATE"] as Timestamp).toDate());
         } else if (map["DATE"] is String) {
-          try {
+          // try {
             DateTime parsedDate = DateTime.parse(map["DATE"]);
             formattedDate = DateFormat('dd-MM-yyyy').format(parsedDate);
-          } catch (e) {
-            formattedDate = map["DATE"];
-          }
+          // } catch (e) {
+          //   formattedDate = map["DATE"];
+          // }
         }
       }
       String formattedVacationFromDate = "-";
@@ -1385,12 +1385,12 @@ print("pro.selectedComplaintType");
         if (map["VACATION_FROM"] is Timestamp) {
           formattedVacationFromDate = DateFormat('dd-MM-yyyy').format((map["VACATION_FROM"] as Timestamp).toDate());
         } else if (map["VACATION_FROM"] is String) {
-          try {
+          // try {
             DateTime parsedDate = DateTime.parse(map["VACATION_FROM"]);
             formattedVacationFromDate = DateFormat('dd-MM-yyyy').format(parsedDate);
-          } catch (e) {
-            formattedVacationFromDate = map["VACATION_FROM"];
-          }
+          // } catch (e) {
+          //   formattedVacationFromDate = map["VACATION_FROM"];
+          // }
         }
       }
       String formattedNextDeliveryDate = "-";
@@ -1398,12 +1398,12 @@ print("pro.selectedComplaintType");
         if (map["VACATION_NEXT_DELIVERY_DATE"] is Timestamp) {
           formattedNextDeliveryDate = DateFormat('dd-MM-yyyy').format((map["VACATION_NEXT_DELIVERY_DATE"] as Timestamp).toDate());
         } else if (map["VACATION_NEXT_DELIVERY_DATE"] is String) {
-          try {
+          // try {
             DateTime parsedDate = DateTime.parse(map["VACATION_NEXT_DELIVERY_DATE"]);
             formattedNextDeliveryDate = DateFormat('dd-MM-yyyy').format(parsedDate);
-          } catch (e) {
-            formattedNextDeliveryDate = map["VACATION_NEXT_DELIVERY_DATE"];
-          }
+          // } catch (e) {
+          //   formattedNextDeliveryDate = map["VACATION_NEXT_DELIVERY_DATE"];
+          // }
         }
       }
       String formattedVacationToDate = "-";
@@ -1411,12 +1411,12 @@ print("pro.selectedComplaintType");
         if (map["VACATION_TO"] is Timestamp) {
           formattedVacationToDate = DateFormat('dd-MM-yyyy').format((map["VACATION_TO"] as Timestamp).toDate());
         } else if (map["VACATION_TO"] is String) {
-          try {
+          // try {
             DateTime parsedDate = DateTime.parse(map["VACATION_TO"]);
             formattedVacationToDate = DateFormat('dd-MM-yyyy').format(parsedDate);
-          } catch (e) {
-            formattedVacationToDate = map["VACATION_TO"];
-          }
+          // } catch (e) {
+          //   formattedVacationToDate = map["VACATION_TO"];
+          // }
         }
       }
       String shiftedDate = "-";
@@ -1424,12 +1424,12 @@ print("pro.selectedComplaintType");
         if (map["SHIFTING_DATE"] is Timestamp) {
           shiftedDate = DateFormat('dd-MM-yyyy').format((map["SHIFTING_DATE"] as Timestamp).toDate());
         } else if (map["SHIFTING_DATE"] is String) {
-          try {
+          // try {
             DateTime parsedDate = DateTime.parse(map["SHIFTING_DATE"]);
             shiftedDate = DateFormat('dd-MM-yyyy').format(parsedDate);
-          } catch (e) {
-            shiftedDate = map["SHIFTING_DATE"];
-          }
+          // } catch (e) {
+          //   shiftedDate = map["SHIFTING_DATE"];
+          // }
         }
       }
 
@@ -1476,15 +1476,15 @@ print("pro.selectedComplaintType");
       String? imageUrl;
       Uint8List? imageBytes;
       if (map["image"] != null) {
-        try {
+        // try {
           if (map["image"] is Blob) {
             imageBytes = (map["image"] as Blob).bytes;
           } else if (map["image"] is String) {
             imageUrl = map["image"];
           }
-        } catch (e) {
-          print("Error handling image data: $e");
-        }
+        // } catch (e) {
+        //   print("Error handling image data: $e");
+        // }
       }
 
       String phoneOrderDeliveryDate = "-";
