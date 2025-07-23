@@ -38,33 +38,33 @@ class _PendingServiceRequestState extends State<PendingServiceRequest> {
           .fetchInitalPendingTasks("SERVICE_REQUEST",context);
       Provider.of<PendingTasksProvider>(context, listen: false)
           .fetchAllPendingServiceRequestCount();
-      print(
-          Provider.of<PendingTasksProvider>(context, listen: false)
-              .pendingTaskList
-              .map((e) =>
-             'customer Id: ' +e.customerId +
-                 'customer name: ' +e.customerName +
-                 'Id: ' + e.id +
-                 'customer region: ' +e.customerRegion +
-                 'Route: ' + e.customerRoute +
-                 'agent name: ' +e.agentName +
-                 'category: ' +e.customerCategory +
-                 'phone number: ' +e.customerPhoneNumber[0] +
-                 'service day: ' +e.deliveryDay +
-                 'building name:' +e.customerBuildingName +
-                 'floor: ' + e.customerFloorNo +
-                 'room no: ' +e.customerRoomNo +
-                 'requested date: ' + e.date +
-                 'requested time: ' +e.time +
-                 'complaint category: ' +e.mainIssue +
-                 'complain: ' +e.complaintBrief +
-                 'assigned to: ' +e.assignedTo +
-                 'status: ' +e.customerStatus
-          )
-              .toList()
-      );
-
-      print("cvhjbvhjzjxhbhjv");
+      // print(
+      //     Provider.of<PendingTasksProvider>(context, listen: false)
+      //         .pendingTaskList
+      //         .map((e) =>
+      //        'customer Id: ' +e.customerId +
+      //            'customer name: ' +e.customerName +
+      //            'Id: ' + e.id +
+      //            'customer region: ' +e.customerRegion +
+      //            'Route: ' + e.customerRoute +
+      //            'agent name: ' +e.agentName +
+      //            'category: ' +e.customerCategory +
+      //            'phone number: ' +e.customerPhoneNumber[0] +
+      //            'service day: ' +e.deliveryDay +
+      //            'building name:' +e.customerBuildingName +
+      //            'floor: ' + e.customerFloorNo +
+      //            'room no: ' +e.customerRoomNo +
+      //            'requested date: ' + e.date +
+      //            'requested time: ' +e.time +
+      //            'complaint category: ' +e.mainIssue +
+      //            'complain: ' +e.complaintBrief +
+      //            'assigned to: ' +e.assignedTo +
+      //            'status: ' +e.customerStatus
+      //     )
+      //         .toList()
+      // );
+      //
+      // print("cvhjbvhjzjxhbhjv");
     });
   }
 
