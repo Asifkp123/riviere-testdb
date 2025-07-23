@@ -2261,7 +2261,7 @@ class AdminProvider with ChangeNotifier {
 
 
       await fetchStaffDetails();
-      finish(context);
+
       isStaffLoading = false;
       notifyListeners();
     } catch (e) {
@@ -9658,16 +9658,20 @@ class AdminProvider with ChangeNotifier {
   Map<String, List<CustomerModel>> floorsByBuilding = {};
 
   Future<List<CustomerModel>> getbuildingsnames(String routeno, String regionId) async {
+    print('Fetching buildings for routeNo: $routeno, regionId: $regionId');
     try {
+      // Clear previous data
       buildingNames.clear();
       floorsByBuilding.clear();
+      notifyListeners();
 
-      if (regionId.isEmpty) {
-        print('Region ID is empty');
+      if (regionId.isEmpty || routeno.isEmpty) {
+        print('Invalid input: regionId or routeNo is empty');
         notifyListeners();
         return [];
       }
 
+      // Query Firestore with strict filters
       QuerySnapshot customersSnapshot = await db
           .collection('CUSTOMERS')
           .where('REGION_ID', isEqualTo: regionId)
@@ -9681,17 +9685,24 @@ class AdminProvider with ChangeNotifier {
           Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
           CustomerModel customer = CustomerModel.fromJson(data);
 
+          // Double-check routeNo to ensure data consistency
+          if (customer.routeNumber != routeno) {
+            print('Skipping customer with mismatched routeNo: ${customer.routeNumber}');
+            continue;
+          }
+
           String buildingId = customer.buildingId ?? '';
+          if (buildingId.isEmpty) {
+            print('Skipping customer with empty buildingId');
+            continue;
+          }
 
           if (!uniqueBuildingsMap.containsKey(buildingId)) {
             uniqueBuildingsMap[buildingId] = customer;
-
-            if (!floorsByBuilding.containsKey(buildingId)) {
-              floorsByBuilding[buildingId] = [];
-            }
+            floorsByBuilding[buildingId] = [customer];
+          } else {
+            floorsByBuilding[buildingId]!.add(customer);
           }
-
-          floorsByBuilding[buildingId]!.add(customer);
         } catch (e) {
           print('Error processing customer: $e');
         }
@@ -9702,10 +9713,10 @@ class AdminProvider with ChangeNotifier {
       if (buildingNames.isNotEmpty) {
         print('Building Names List:');
         buildingNames.forEach((customer) {
-          print('Building ID: ${customer.buildingId ?? 'N/A'}, Building Name: ${customer.buildingName ?? 'N/A'}');
+          print('Building ID: ${customer.buildingId ?? 'N/A'}, Building Name: ${customer.buildingName ?? 'N/A'}, Route: ${customer.routeNumber ?? 'N/A'}');
         });
       } else {
-        print('No building names found.');
+        print('No building names found for routeNo: $routeno');
       }
 
       notifyListeners();
@@ -9717,11 +9728,59 @@ class AdminProvider with ChangeNotifier {
     }
   }
 
-  int getTotalDSRBottlesForBuilding(String buildingId) {
+
+
+
+
+
+  List<FloorModel> getFloorsList(String buildingId) {
+
     List<CustomerModel> customers = floorsByBuilding[buildingId] ?? [];
-    return customers.fold(0, (sum, customer) => sum + (customer.dsrBottles ?? 0));
+
+    Map<String, List<CustomerModel>> customersGroupedByFloor = {};
+
+    for (var customer in customers) {
+      String floorNumber = customer.floor;
+
+      if (!customersGroupedByFloor.containsKey(floorNumber)) {
+        customersGroupedByFloor[floorNumber] = [];
+      }
+      customersGroupedByFloor[floorNumber]!.add(customer);
+    }
+
+
+    List<FloorModel> floorsList = [];
+
+    customersGroupedByFloor.forEach((floorNumber, floorCustomers) {
+      int dsrBottles = 0;
+
+
+      if (floorCustomers.isNotEmpty) {
+        dsrBottles = floorCustomers.fold(0,
+                (sum, customer) => sum + (customer.dsrBottles ?? 0));
+      }
+
+      floorsList.add(FloorModel(
+        name: floorNumber,
+        customers: floorCustomers,
+        dsrBottles: dsrBottles,
+      ));
+    });
+
+    return floorsList;
   }
 
+  // dsr Total function ...
+  int getTotalDSRBottlesForBuilding(String buildingId) {
+    List<CustomerModel> customers = floorsByBuilding[buildingId] ?? [];
+    int totalBottles = 0;
+
+    for (var customer in customers) {
+      totalBottles += customer.dsrBottles ?? 0;
+    }
+
+    return totalBottles;
+  }
 
 
   void filterWithRouteNo(String routeNo) {

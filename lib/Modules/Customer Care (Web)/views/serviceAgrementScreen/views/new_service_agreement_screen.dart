@@ -1,4 +1,5 @@
 import 'package:dropdown_button2/dropdown_button2.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
@@ -18,7 +19,8 @@ import '../../../Controllers/home_screen_provider.dart';
 import '../../../modalClass/modals.dart';
 import '../../PendingTasksForCustomerCare/pending_task_location_task_widget.dart';
 import 'PaginationForServiceAgrement.dart';
-
+// import 'dart:html' as html;
+// import 'dart:ui' as ui;
 
 
 
@@ -800,19 +802,57 @@ class _NewServiceAgreementScreenState extends State<NewServiceAgreementScreen> {
               return Align(
                 alignment: Alignment.centerLeft,
                 child: InkWell(
+                  // onTap: () async {
+                  //   servicePro.setDownloading(agreement.agreementId, true);
+                  //   try {
+                  //     await ServiceAgreementServiceAgreementPDF
+                  //         .createAndDownloadServiceAgreementPdf(
+                  //       agreement: agreement,
+                  //     );
+                  //   } catch (e) {
+                  //     print('Error generating PDF: $e');
+                  //   } finally {
+                  //     servicePro.setDownloading(agreement.agreementId, false);
+                  //   }
+                  // },
                   onTap: () async {
                     servicePro.setDownloading(agreement.agreementId, true);
                     try {
-                      await ServiceAgreementServiceAgreementPDF
-                          .createAndDownloadServiceAgreementPdf(
-                        agreement: agreement,
-                      );
+                      final pdfBytes = await ServiceAgreementServiceAgreementPDF
+                          .createAndDownloadServiceAgreementPdf(agreement: agreement);
+
+                      // For Web: show in dialog
+                      if (kIsWeb) {
+                        // final blob = html.Blob([pdfBytes], 'application/pdf');
+                        // final url = html.Url.createObjectUrlFromBlob(blob);
+
+                        // ignore: undefined_prefixed_name
+                        // ui.platformViewRegistry.registerViewFactory(
+                        //   'pdf-view-${agreement.agreementId}',
+                        //       // (int viewId) => html.IFrameElement()
+                        //     // ..src = url
+                        //     // ..style.border = 'none',
+                        // );
+
+                        showDialog(
+                          context: context,
+                          builder: (_) => AlertDialog(
+                            contentPadding: EdgeInsets.zero,
+                            content: SizedBox(
+                              width: 600,
+                              height: 800,
+                              child: HtmlElementView(viewType: 'pdf-view-${agreement.agreementId}'),
+                            ),
+                          ),
+                        );
+                      }
                     } catch (e) {
                       print('Error generating PDF: $e');
                     } finally {
                       servicePro.setDownloading(agreement.agreementId, false);
                     }
                   },
+
                   child: Container(
                     decoration: BoxDecoration(
                       color: blue8ED0,

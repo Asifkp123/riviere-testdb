@@ -141,6 +141,8 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                                       TextFormField(
                                         // initialValue: provider.messageController.text,
                                         controller:provider.messageController ,
+                                        readOnly: true,
+
                                         decoration: textFieldDecoration.copyWith(
                                           contentPadding: const EdgeInsets.only(top: 5),
                                         ),

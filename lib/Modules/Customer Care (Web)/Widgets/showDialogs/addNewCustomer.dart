@@ -21,12 +21,14 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import '../../../../Constants/my_functions.dart';
 import '../../../../GoogleMapLocation/locationPicker.dart';
 import '../../../../GoogleMapLocation/locationPickerWeb.dart';
+import '../../../../Models/callBackModel.dart';
 import '../../../../Models/newProductModel.dart';
 import '../../../Sales Executive/controller/salesExecutiveProvider.dart';
 import '../../../Sales Executive/models/buildingModel.dart';
 import '../../../Store Operator/modals/staffDetails.dart';
 import '../../Controllers/activityLogsProvider.dart';
 import '../../Controllers/mapProvider.dart';
+import '../../modalClass/jobRoles.dart';
 import '../../views/widgets/customerFormData.dart';
 import '../AssignCheckBoxForCustomer.dart';
 import '../product_accessory_count_list_widget.dart';
@@ -1520,7 +1522,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                                 child: Row(
                                                   children: [
                                                     Text(
-                                                      'Weekly Consumption',
+                                                      'Previous Weekly Consumption',
                                                       style: TextStyle(
                                                         fontSize: 12,
                                                         fontWeight: FontWeight.w500,
@@ -2862,7 +2864,8 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                 text: log.selectedCustomerType == "Watchman"? "Request and Submit":'Submit',
                                 onPressed: () {
                                   final log = Provider.of<CustomerCareWebMainProvider>(context, listen: false);
-                                  final salesPro = Provider.of<SalesExecutiveProvider>(context, listen: false);
+                                  final salesPro = Provider.of<SalesExecutiveProvider>(context, listen: false);print(log.jobRollsList.length);
+                                          print("kvjbnkjvnbj");
 
                                   final validationResult = validateForm(
                                     selectedRegion: _selectedRegion,
@@ -2876,7 +2879,8 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                     buildingNumber: log.buildingNumberController.text,
                                     floor: log.floorController.text,
                                     room: log.roomController.text,
-                                  );
+                                  assignTo: log.jobRollsList,
+                                          );
 
                                   if (validationResult['isValid']) {
                                     if (_formKey.currentState!.validate()) {
@@ -3924,6 +3928,7 @@ Map<String, dynamic> validateForm({
   required String buildingNumber,
   required String floor,
   required String room,
+  required List<JobRolls> assignTo,
 }) {
   final Map<String, dynamic> validationResult = {
     'isValid': true,
@@ -4014,6 +4019,11 @@ Map<String, dynamic> validateForm({
     validationResult['isValid'] = false;
     validationResult['errors']['room'] = 'Room is required';
   }
+  if (!assignTo.any((e) => e.isJobRollSelected)) {
+    validationResult['isValid'] = false;
+    validationResult['errors']['Assigned'] = 'Assigned to is required';
+  }
+
 
   return validationResult;
 }

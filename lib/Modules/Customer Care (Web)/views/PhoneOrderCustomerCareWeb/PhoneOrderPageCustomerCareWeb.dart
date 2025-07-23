@@ -109,6 +109,7 @@ class PhoneOrderPage_CustomerCareWeb extends StatelessWidget {
                             ),
                             TextFormField(
                               controller: value14.messageController,
+                              readOnly: true,
                               decoration: InputDecoration(
                                 hintText: "",
 
@@ -491,136 +492,147 @@ class PhoneOrderPage_CustomerCareWeb extends StatelessWidget {
                            AddOtherProductDropDown(region: region, from: 'phoneorder',),
                           sizedBoxHT10,
                           const PaymentType_Widget(),
-                          sizedBoxHT10,
+                          // sizedBoxHT5,
                           // Uplode Document....
-                          Text_Widget(
-                              text: "upload Document",
-                            fontSize: font14,
-                            fontweight: wt400,
-                            color: Color(0xfff545454),
-                          ), sizedBoxHT5,
 
-                          Align(
-                            alignment: Alignment.centerLeft,
-                            child:
+                          value.radioVal == "Bank Transfer"?
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
 
-                            value.selectedPhoneOrderImage !=null?
-                            InkWell(
-                              onTap: () {
-                                value.pickTicketImage(context,"phone_order","",0);
+                            children: [
+                              Text_Widget(
+                                  text: "upload Document",
+                                fontSize: font14,
+                                fontweight: wt400,
+                                color: Color(0xfff545454),
+                              ),
+                              SizedBox(height: 10,),
+                              Align(
+                                alignment: Alignment.centerLeft,
+                                child:
+
+                                value.selectedPhoneOrderImage !=null?
+                                InkWell(
+                                  onTap: () {
+                                    value.pickTicketImage(context,"phone_order","",0);
 
 
-                              },
-                              child: DottedBorder(
-                                color: Colors.blue.shade700, // Border color
-                                strokeWidth: 1,
-                                dashPattern: [6, 3], // Dotted pattern
-                                borderType: BorderType.RRect,
-                                radius: const Radius.circular(10),
-                                child: Container(
-                                  height: height / 4,
-                                  width: width / 2,
-                                  decoration: BoxDecoration(
-                                    color: whiteF4F4,
-                                    borderRadius: BorderRadius.circular(12),
+                                  },
+                                  child: DottedBorder(
+                                    color: Colors.blue.shade700, // Border color
+                                    strokeWidth: 1,
+                                    dashPattern: [6, 3], // Dotted pattern
+                                    borderType: BorderType.RRect,
+                                    radius: const Radius.circular(10),
+                                    child: Container(
+                                      height: height / 4,
+                                      width: width / 2,
+                                      decoration: BoxDecoration(
+                                        color: whiteF4F4,
+                                        borderRadius: BorderRadius.circular(12),
+                                      ),
+                                      child: Image.memory(
+                                        value.selectedPhoneOrderImage!,
+                                        fit: BoxFit.contain,
+                                      ),
+                                    ),
                                   ),
-                                  child: Image.memory(
-                                    value.selectedPhoneOrderImage!,
-                                    fit: BoxFit.contain,
+                                ):  InkWell(
+                                  onTap: () {
+                                    value.pickTicketImage(context, "phone_order", "", 0);
+                                  },
+                                  child: DottedBorder(
+                                    color: Colors.blue.shade700, // Border color
+                                    strokeWidth: 1,
+                                    dashPattern: [6, 3], // Dotted pattern
+                                    borderType: BorderType.RRect,
+                                    radius: const Radius.circular(10),
+                                    child: Container(
+                                      margin: const EdgeInsets.symmetric(vertical: 5),
+                                      width: width/5.3,
+                                      height: height / 13,
+
+                                      decoration: BoxDecoration(
+
+                                        color: const Color(0xFFE8F5FF), // Light blue background
+                                        borderRadius: BorderRadius.circular(10),
+                                      ),
+                                      padding: const EdgeInsets.symmetric(horizontal: 10),
+                                      child: Row(
+                                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                        children: [
+                                          Text_Widget(
+                                            text: "Upload Transaction Document",
+                                            fontSize: font12,
+                                            fontweight: wt500,
+                                            color: black1111,
+                                          ),
+                                          const Icon(
+                                            Icons.add_photo_alternate,
+                                            color: Color(0xFF3F9DFF), // Matches your image
+                                            size: 21,
+                                          ),
+                                        ],
+                                      ),
+                                    ),
                                   ),
                                 ),
+
+                                // Container(
+                                //   width: width/5.3,
+                                //   height: height / 13,
+                                //   decoration: BoxDecoration(
+                                //       color: greyF4F4,
+                                //       borderRadius: BorderRadius.circular(15)),
+                                //   child: Row(
+                                //     // mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                //     children: [
+                                //
+                                //
+                                //       InkWell(
+                                //         onTap: () {
+                                //           value.pickTicketImage(context,"phone_order","",0);
+                                //
+                                //         },
+                                //         child: Container(
+                                //           margin: const EdgeInsets.symmetric(vertical: 5),
+                                //           width: width/5.3,
+                                //           height: height / 10,
+                                //           decoration: BoxDecoration(
+                                //               color: whiteFFFF,
+                                //               borderRadius: BorderRadius.circular(10)),
+                                //           child: Padding(
+                                //             padding: const EdgeInsets.symmetric(
+                                //                 horizontal: 10),
+                                //             child: Row(
+                                //               mainAxisAlignment:
+                                //               MainAxisAlignment.spaceBetween,
+                                //               children: [
+                                //                 Text_Widget(
+                                //                   text: "Upload Transaction Document",
+                                //                   fontSize: font12,
+                                //                   fontweight: wt500,
+                                //                   color: black1111,
+                                //                 ),
+                                //                 const Icon(
+                                //                   Icons.add_photo_alternate,
+                                //                   color: blue3F9D,
+                                //                   size: 21,
+                                //                 ),
+                                //               ],
+                                //             ),
+                                //           ),
+                                //         ),
+                                //       ),
+                                //     ],
+                                //   ),
+                                // ),
                               ),
-                            ):  InkWell(
-                              onTap: () {
-                                value.pickTicketImage(context, "phone_order", "", 0);
-                              },
-                              child: DottedBorder(
-                                color: Colors.blue.shade700, // Border color
-                                strokeWidth: 1,
-                                dashPattern: [6, 3], // Dotted pattern
-                                borderType: BorderType.RRect,
-                                radius: const Radius.circular(10),
-                                child: Container(
-                                  margin: const EdgeInsets.symmetric(vertical: 5),
-                                  width: width/5.3,
-                                  height: height / 13,
 
-                                  decoration: BoxDecoration(
+                            ],
+                          ):SizedBox(),
+                          sizedBoxHT5,
 
-                                    color: const Color(0xFFE8F5FF), // Light blue background
-                                    borderRadius: BorderRadius.circular(10),
-                                  ),
-                                  padding: const EdgeInsets.symmetric(horizontal: 10),
-                                  child: Row(
-                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                    children: [
-                                      Text_Widget(
-                                        text: "Upload Transaction Document",
-                                        fontSize: font12,
-                                        fontweight: wt500,
-                                        color: black1111,
-                                      ),
-                                      const Icon(
-                                        Icons.add_photo_alternate,
-                                        color: Color(0xFF3F9DFF), // Matches your image
-                                        size: 21,
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                            ),
-
-                            // Container(
-                            //   width: width/5.3,
-                            //   height: height / 13,
-                            //   decoration: BoxDecoration(
-                            //       color: greyF4F4,
-                            //       borderRadius: BorderRadius.circular(15)),
-                            //   child: Row(
-                            //     // mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            //     children: [
-                            //
-                            //
-                            //       InkWell(
-                            //         onTap: () {
-                            //           value.pickTicketImage(context,"phone_order","",0);
-                            //
-                            //         },
-                            //         child: Container(
-                            //           margin: const EdgeInsets.symmetric(vertical: 5),
-                            //           width: width/5.3,
-                            //           height: height / 10,
-                            //           decoration: BoxDecoration(
-                            //               color: whiteFFFF,
-                            //               borderRadius: BorderRadius.circular(10)),
-                            //           child: Padding(
-                            //             padding: const EdgeInsets.symmetric(
-                            //                 horizontal: 10),
-                            //             child: Row(
-                            //               mainAxisAlignment:
-                            //               MainAxisAlignment.spaceBetween,
-                            //               children: [
-                            //                 Text_Widget(
-                            //                   text: "Upload Transaction Document",
-                            //                   fontSize: font12,
-                            //                   fontweight: wt500,
-                            //                   color: black1111,
-                            //                 ),
-                            //                 const Icon(
-                            //                   Icons.add_photo_alternate,
-                            //                   color: blue3F9D,
-                            //                   size: 21,
-                            //                 ),
-                            //               ],
-                            //             ),
-                            //           ),
-                            //         ),
-                            //       ),
-                            //     ],
-                            //   ),
-                            // ),
-                          ),
                           // urgent botton..........
                           sizedBoxHT10,
                           Container(
