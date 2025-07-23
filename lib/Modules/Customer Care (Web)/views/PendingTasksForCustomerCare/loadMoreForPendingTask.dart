@@ -23,6 +23,7 @@ class PaginationForPendingTaskWidget extends StatelessWidget {
         int currentPage = val.pendingTaskCurrentPageIndex;
 
         print("totalPages=$totalPages, currentPage=$currentPage");
+        print("docCount=${val.pendingTaskDocCount}, pageSize=${val.pendingTaskPageSize}");
 
         if (totalPages <= 1) return const SizedBox.shrink();
 

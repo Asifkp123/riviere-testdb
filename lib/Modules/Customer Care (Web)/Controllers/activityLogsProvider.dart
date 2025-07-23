@@ -396,6 +396,7 @@ String selectedCustomerID="";
 String selectedCustomerRegion="";
 String selectedCustomerRouteId="";
 String selectedCustomerRouteName="";
+String selectedCustomerPrice="";
 
   Future<void> applyInitalActivityLogs(String callType) async {
 

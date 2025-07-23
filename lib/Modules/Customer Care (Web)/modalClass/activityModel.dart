@@ -721,3 +721,48 @@ class CustomerModel2 {
     required this.customerMainNumber,
   });
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+class CustomerModel3 {
+
+  final List<dynamic> customerPhones;
+  final String customerWhatsapp;
+  final String customerEmail;
+  final String customerFloor;
+  final String customerRoomNo;
+
+
+
+
+  CustomerModel3({
+
+    required this.customerPhones,
+    required this.customerWhatsapp,
+    required this.customerEmail,
+
+    required this.customerFloor,
+    required this.customerRoomNo,
+
+
+  });
+}

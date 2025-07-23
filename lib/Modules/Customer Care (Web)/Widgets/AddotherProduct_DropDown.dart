@@ -189,7 +189,7 @@ class AddOtherProductDropDown extends StatelessWidget {
 
                 // Get price based on region
                 final priceData = item.productPrices[region] ?? ProductPrice(price: 0.0, offerPrice: 0.0, offPrice: 0.0);
-                final price = priceData.offerPrice > 0 ? priceData.offerPrice : priceData.price;
+                final price =  priceData.price;
 
                 return InkWell(
                   onTap: () {
