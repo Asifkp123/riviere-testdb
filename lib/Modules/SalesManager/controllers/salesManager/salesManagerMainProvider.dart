@@ -30,6 +30,7 @@ import '../../modalClass/modalClass.dart';
 import '../../modalClass/staffModel.dart';
 import '../../modelsScreen/percentage_Model.dart';
 import '../../views/homeScreen.dart/salesManager_Alert_Screen.dart';
+import '../salesExecutiveScreenController.dart';
 import '../salesmanager_Home_Screen_Controller.dart';
 
 class SalesManagerMainProvider with ChangeNotifier {
@@ -503,6 +504,58 @@ class SalesManagerMainProvider with ChangeNotifier {
   //     print("❌ Error fetching customers444444444444: $e");
   //   }
   // }
+  void resetCustomerFiltersAndRefresh(String region) {
+    // Reset dropdowns and input
+    setRoutes("Select Route");
+    setSalesExecutives("Select Sales Executive");
+    dsrBottles.clear();
+    selectedDateForCustomer = null;
+
+  }
+
+  void filterCustomerListSalesManagerInactive() {
+    List<CustomerDetailsSalesManager> filteredList = [...customersListSalesManagerInactive];
+
+    // DSR Bottles
+    String dsrBottleValue = dsrBottles.text.trim();
+
+    filteredList = filteredList.where((customer) {
+      bool matchesRoute = true;
+      bool matchesExecutive = true;
+      bool matchesDsr = true;
+
+      // Route filter
+      if (routes.isNotEmpty &&
+          routes != "Select Route" &&
+          customer.customerRoute != routes) {
+        matchesRoute = false;
+      }
+
+      // Sales Executive filter
+      if (salesExecutive.isNotEmpty &&
+          salesExecutive != "Select Sales Executive" &&
+          customer.authorityName != salesExecutive) {
+        matchesExecutive = false;
+      }
+
+      // DSR Bottles filter (customerCategoryId match with string)
+      if (dsrBottleValue.isNotEmpty &&
+          customer.customerCategoryId != dsrBottleValue) {
+        matchesDsr = false;
+      }
+
+      // Combine all filters
+      return matchesRoute && matchesExecutive && matchesDsr;
+    }).toList();
+
+    // Sort descending by customerId (optional)
+    filteredList.sort((a, b) => (b.customerId ?? '').compareTo(a.customerId ?? ''));
+
+    customersListSalesManagerInactive = filteredList;
+    notifyListeners();
+  }
+
+
   Future<void> getCustomersDetailsSalesManagerInactive(String addedRegion) async {
     try {
       print("🔍 Trying to fetch customers for REGION: $addedRegion");
@@ -913,6 +966,17 @@ class SalesManagerMainProvider with ChangeNotifier {
   List<StaffDetailsClass> driverList = [];
   List<StaffDetailsClass> activedriverList = [];
   List<StaffDetailsClass> vacationdriverList = [];
+  List<StaffDetailsClass> searchDrivers(String query,BuildContext context) {
+    SalesExecutiveScreenProvider provider=Provider.of(context,listen: false);
+    final listToSearch = provider.driverScreenSelectedTab == 'Active'
+        ? activedriverList
+        : vacationdriverList;
+
+    return listToSearch.where((driver) {
+      return driver.staffEmployeeId.toLowerCase().contains(query.toLowerCase()) ||
+          driver.staffName.toLowerCase().contains(query.toLowerCase());
+    }).toList();
+  }
   bool driverDataloading = false;
 
 

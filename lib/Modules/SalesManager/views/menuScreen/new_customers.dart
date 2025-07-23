@@ -362,70 +362,73 @@ class NewCustomersForSalesManager extends StatelessWidget {
                         sizedBoxWT5,
                         Expanded(
                           child: GestureDetector(
-                            onTap: () {
-                              int? dsrBottleCount;
-                              if (value.dsrBottles.text.isNotEmpty) {
-                                dsrBottleCount =
-                                    int.tryParse(value.dsrBottles.text);
-                              }
-
-                              var filteredList =
-                                  value.customersListSalesManagerInactive;
-
-                              // Route filter
-                              if (value.routes != "" &&
-                                  value.routes != "") {
-                                filteredList = filteredList
-                                    .where((customer) =>
-                                        customer.customerRoute == value.routes)
-                                    .toList();
-                              }
-
-                              // Sales Executive filter
-                              if (value.salesExecutive != "" &&
-                                  value.salesExecutive !=
-                                      "") {
-                                filteredList = filteredList
-                                    .where((customer) =>
-                                        customer.authorityName ==
-                                        value.salesExecutive)
-                                    .toList();
-                              }
-
-                              // DSR Bottles filter
-                              if (dsrBottleCount != null) {
-                                filteredList = filteredList
-                                    .where((customer) =>
-                                        customer.customerCategoryId ==
-                                        value.dsrBottles)
-                                    .toList();
-                              }
-
-                              // Date filter
-                              if (value.selectedDateForCustomer != null) {
-                                final selectedDate =
-                                    value.selectedDateForCustomer!;
-                                filteredList = filteredList.where((customer) {
-                                  if (customer.customerDeliveryDate == null)
-                                    return false;
-                                  try {
-                                    final customerDate = DateTime.parse(
-                                        customer.customerDeliveryDate!);
-                                    return customerDate.year ==
-                                            selectedDate.year &&
-                                        customerDate.month ==
-                                            selectedDate.month &&
-                                        customerDate.day == selectedDate.day;
-                                  } catch (_) {
-                                    return false;
-                                  }
-                                }).toList();
-                              }
-                              // Optional sort
-                              filteredList.sort((a, b) => (b.customerId ?? '')
-                                  .compareTo(a.customerId ?? ''));
-                              value.customersListSalesManagerInactive = filteredList;
-                              value.notifyListeners();
+                            // onTap: () {
+                            //   int? dsrBottleCount;
+                            //   if (value.dsrBottles.text.isNotEmpty) {
+                            //     dsrBottleCount =
+                            //         int.tryParse(value.dsrBottles.text);
+                            //   }
+                            //
+                            //   var filteredList =
+                            //       value.customersListSalesManagerInactive;
+                            //
+                            //   // Route filter
+                            //   if (value.routes != "" &&
+                            //       value.routes != "") {
+                            //     filteredList = filteredList
+                            //         .where((customer) =>
+                            //             customer.customerRoute == value.routes)
+                            //         .toList();
+                            //   }
+                            //
+                            //   // Sales Executive filter
+                            //   if (value.salesExecutive != "" &&
+                            //       value.salesExecutive !=
+                            //           "") {
+                            //     filteredList = filteredList
+                            //         .where((customer) =>
+                            //             customer.authorityName ==
+                            //             value.salesExecutive)
+                            //         .toList();
+                            //   }
+                            //
+                            //   // DSR Bottles filter
+                            //   if (dsrBottleCount != null) {
+                            //     filteredList = filteredList
+                            //         .where((customer) =>
+                            //             customer.customerCategoryId ==
+                            //             value.dsrBottles)
+                            //         .toList();
+                            //   }
+                            //
+                            //   // Date filter
+                            //   if (value.selectedDateForCustomer != null) {
+                            //     final selectedDate =
+                            //         value.selectedDateForCustomer!;
+                            //     filteredList = filteredList.where((customer) {
+                            //       if (customer.customerDeliveryDate == null)
+                            //         return false;
+                            //       try {
+                            //         final customerDate = DateTime.parse(
+                            //             customer.customerDeliveryDate!);
+                            //         return customerDate.year ==
+                            //                 selectedDate.year &&
+                            //             customerDate.month ==
+                            //                 selectedDate.month &&
+                            //             customerDate.day == selectedDate.day;
+                            //       } catch (_) {
+                            //         return false;
+                            //       }
+                            //     }).toList();
+                            //   }
+                            //   // Optional sort
+                            //   filteredList.sort((a, b) => (b.customerId ?? '')
+                            //       .compareTo(a.customerId ?? ''));
+                            //   value.customersListSalesManagerInactive = filteredList;
+                            //   value.notifyListeners();
+                            // },
+                            onTap: (){
+                              value.filterCustomerListSalesManagerInactive();
                             },
                             child: Container(
                               width: width,
@@ -457,12 +460,13 @@ class NewCustomersForSalesManager extends StatelessWidget {
                         Expanded(
                           child: GestureDetector(
                             onTap: () {
-                              value.setRoutes("Select Route");
-                              value.setSalesExecutives("Select Sales Executive");
-                              value.dsrBottles.clear();
-                              value.selectedDateForCustomer = null;
-                              value.getCustomersDetailsSalesManagerInactive(
-                                  addedRegion);
+                              value.resetCustomerFiltersAndRefresh(addedRegion);
+                              // value.setRoutes("Select Route");
+                              // value.setSalesExecutives("Select Sales Executive");
+                              // value.dsrBottles.clear();
+                              // value.selectedDateForCustomer = null;
+                              // value.getCustomersDetailsSalesManagerInactive(
+                              //     addedRegion);
                             },
                             child: Container(
                               width: width,
