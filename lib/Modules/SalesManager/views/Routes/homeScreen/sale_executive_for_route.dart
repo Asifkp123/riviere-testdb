@@ -31,6 +31,7 @@ import '../../../../Sales Executive/controller/salesExecutiveHomeScreenProvider.
 import '../../../../Sales Executive/controller/salesExecutiveProvider.dart';
 import '../../../../Sales Executive/models/EnquiryModel.dart';
 import '../../../../Sales Executive/views/salesReportScreen/reports_Screen.dart';
+import '../../../../Salesman/controllers/customerDetailScreenController.dart';
 import '../../../../Salesman/controllers/saleReportScreenController.dart';
 import '../../../../Salesman/controllers/salesManProvider.dart';
 import '../../../../Salesman/views/salesReportScreen.dart/salesReportScreen.dart';
@@ -989,7 +990,7 @@ class _SaleExecutiveForRouteState extends State<SaleExecutiveForRoute> {
                                                           userId:widget.executive!.staffId,
                                                           userPhone: widget.executive!.staffPhoneNumber,
                                                           userName: widget.executive!.staffName, userRouteNumber: widget.executive!.staffRoute.first,
-                                                                userRegionId: widget.executive!.staffRegionId,
+                                                                userRegionId: widget.executive!.staffRegionId, userJobRole:widget.executive!.staffJobRole,
                                                           ),
                                                           ));
         
@@ -1543,6 +1544,9 @@ class _SaleExecutiveForRouteState extends State<SaleExecutiveForRoute> {
                 padding: const EdgeInsets.only(bottom: 12),
                 child: InkWell(
                   onTap: () {
+                    final cDPro = Provider.of<CustomerDetailsProvider>(context, listen: false);
+                    cDPro.weeklyAverageConsumption(item.customerId);
+                    print('Tapped item at index cutomerId $index: ${item.customerId}');
                     print('Tapped item at index $index: ${item.customerName}');
                     // ScaffoldMessenger.of(context).showSnackBar(
                     //   SnackBar(content: Text('Tapped ${item.customerName}')),
@@ -1657,8 +1661,12 @@ class _SaleExecutiveForRouteState extends State<SaleExecutiveForRoute> {
                 return Padding(
                   padding: const EdgeInsets.only(bottom: 12),
                   child: InkWell(
-                    onTap: () {
+                    onTap: () async{
+                      final cDPro = Provider.of<CustomerDetailsProvider>(context, listen: false);
+                      await cDPro.weeklyAverageConsumption(item.customerId);
+                      print('Tapped item at index salesTabView cutomerId $index: ${item.customerId}');
                       callNext(
+
                         CustomerDetailScreenForSalesExecutive( customerData: item,customerRegion:  widget.executive!.staffRegion,), context,);
                     },
                     child: Container(
@@ -1739,6 +1747,7 @@ class _SaleExecutiveForRouteState extends State<SaleExecutiveForRoute> {
                   padding: const EdgeInsets.only(bottom: 12),
                   child: InkWell(
                     onTap: () {
+
                       callNext(CustomerDetailScreenForSalesExecutive( customerData: item,customerRegion:  widget.executive!.staffRegion,), context);
                     },
                     child: Container(

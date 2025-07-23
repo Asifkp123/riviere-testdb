@@ -282,9 +282,12 @@ class DashboardScreenProviderForAdmin with ChangeNotifier {
     showProductSalesReport = true;
     notifyListeners();
   }
-
-  void showServiceAgreementScreen() {
+  String? selectedRouteForAgreements;
+  String? selectedRegionForAgreements;
+  void showServiceAgreementScreen(String route,String regionId) {
     showServiceAgreement = true;
+    selectedRouteForAgreements=route;
+    selectedRegionForAgreements=regionId;
     notifyListeners();
   }
 

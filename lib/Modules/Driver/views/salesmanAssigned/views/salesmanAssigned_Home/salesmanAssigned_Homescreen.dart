@@ -566,7 +566,7 @@ class SharedFloorTile extends StatelessWidget {
       itemBuilder: (context56, index) {
         return Padding(
           padding: const EdgeInsets.only(top: 8.0),
-          child: PendingOrderDetailForDriver(items: floor.enquiries[index],addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName, userDesignation: '',),
+          child: PendingOrderDetailForDriver(items: floor.enquiries[index],addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName, userDesignation: '', userJobRole: '',),
         );
       },
     );

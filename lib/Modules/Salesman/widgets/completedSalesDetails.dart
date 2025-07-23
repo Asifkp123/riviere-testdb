@@ -819,9 +819,11 @@ class CompletedSalesDetailsScreen extends StatelessWidget {
         ),
       ),
       floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
+
       floatingActionButton: Consumer2<SalesManProvider,SalesmenHomescreenProvider>(
           builder: (context12,salesmanPro,salesmanHomePro,child) {
-          return Container(
+              return from!="Sales Manager"?
+                Container(
             height: 45,
             width: width,
             margin: const EdgeInsets.symmetric(horizontal: 15,vertical: 10),
@@ -894,7 +896,8 @@ class CompletedSalesDetailsScreen extends StatelessWidget {
                 ),
               ),
             ),
-          );
+          ):const SizedBox.shrink();
+
         }
       ) ,
     );

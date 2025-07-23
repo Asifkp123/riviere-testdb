@@ -471,7 +471,7 @@ class Driverview extends StatelessWidget {
                                               SalesmanAssignedDriverScreen(
                                                 userId:staffEid,
                                                 userPhone:staffPhoneNumber,
-                                                userName: staffName, userRouteNumber: staffRoute, userRegionId: staffregionId,
+                                                userName: staffName, userRouteNumber: staffRoute, userRegionId: staffregionId, userJobRole: '',
                                               ),
                                         ));
                                   },

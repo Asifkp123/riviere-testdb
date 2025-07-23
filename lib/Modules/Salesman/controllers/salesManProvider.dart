@@ -1052,6 +1052,9 @@ bool customerDetailsLoading=false;
          return;
        }
        final completedDetails = await fetchBillsForCustomer(customerId: customerId, startDate: firstDate, endDate: endDate);
+       SharedPreferences prefs = await SharedPreferences.getInstance();
+       String? jobRole = prefs.getString('job_role');
+
        if (completedDetails.isNotEmpty) {
          clearLoadingStates();
          toggleDismiss();
@@ -1060,7 +1063,7 @@ bool customerDetailsLoading=false;
              addedByPhone: addedByPhone,
              addedById: addedById,
              addedByName: addedByName,
-             customerData: customerDetailsModel, summaryData: completedDetails, from: '',
+             customerData: customerDetailsModel, summaryData: completedDetails, from: jobRole!,
            ),
            context,
          );
@@ -1096,7 +1099,7 @@ bool customerDetailsLoading=false;
        return null;
      }
    }
-   Future<void> fetchCustomerAndCancelledDetails(BuildContext context, String customerId, String addedByPhone, String addedById, String addedByName) async {
+   Future<void> fetchCustomerAndCancelledDetails(BuildContext context, String customerId, String addedByPhone, String addedById, String addedByName,String loginJobRole) async {
      try {
        DateTime firstDate = DateTime(salesManHomeDateTime.year, salesManHomeDateTime.month,salesManHomeDateTime.day);
        DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
@@ -1105,6 +1108,8 @@ bool customerDetailsLoading=false;
          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Customer details not found')));
          return;
        }
+       SharedPreferences prefs = await SharedPreferences.getInstance();
+       String? jobRole = prefs.getString('job_role');
        final cancelledDetails = await getCancelledDetails(customerId, firstDate, endDate);
        if (cancelledDetails != null) {
          callNext(
@@ -1112,7 +1117,7 @@ bool customerDetailsLoading=false;
              addedByPhone: addedByPhone,
              addedById: addedById,
              addedByName: addedByName,
-             customerData: customerDetailsModel, cancelledData: cancelledDetails,
+             customerData: customerDetailsModel, cancelledData: cancelledDetails,loginJobRole: jobRole!,
            ),
            context,
          );

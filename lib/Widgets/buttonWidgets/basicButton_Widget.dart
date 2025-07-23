@@ -43,7 +43,7 @@ class BasicButton_Widget extends StatelessWidget {
     return InkWell(
       onTap: onPressed,
       child: Container(
-        padding: EdgeInsets.symmetric(horizontal: 24),
+        padding: const EdgeInsets.symmetric(horizontal: 8),
         height: height ?? 30,
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(8),
@@ -51,9 +51,9 @@ class BasicButton_Widget extends StatelessWidget {
         ),
         child: Consumer<MainProvider>(builder: (context1, val, child) {
           return Row(
-            mainAxisAlignment: MainAxisAlignment.center,
+            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
             children: [
-              val.currentItem == text
+              numberText== text
                   ? Row(
                       children: [
                         Text_Widget(
@@ -69,7 +69,7 @@ class BasicButton_Widget extends StatelessWidget {
                             radius: radius,
                             child: Text_Widget(
                               text: text1,
-                              fontSize: fontSize ?? font13,
+                              fontSize: fontSize ?? font12,
                               color: textColor,
                             ),
                           ),

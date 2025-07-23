@@ -35,6 +35,7 @@ import '../views/routes/routeDetailScreen_for_admin.dart';
 import '../widgets/filter_buttons_for_admin.dart';
 import 'dashboardScreenControllerForAdmin.dart';
 import 'package:universal_html/html.dart' as html;
+import '../../Sales Executive/models/customerDetailsModel.dart';
 
 class AdminProvider with ChangeNotifier {
   AdminProvider() {
@@ -9879,8 +9880,112 @@ class AdminProvider with ChangeNotifier {
     filteradminViewRoutesList = List.from(adminViewRoutesList);
     notifyListeners();
   }
+  List<ServiceAgreementModelForAdmin>serviceAgreementsByAdmin=[];
+  List<ServiceAgreementModelForAdmin>filterserviceAgreementsByAdmin=[];
+  Future<void> fetchServiceAgreementsForAdmin(
+      String addedByRegion,
+      String addedRoute,
+      String agreementType,
+      DateTime startDate,
+      DateTime endDate,
+      ) async {
+    print("serviceagreemnet function called");
+    try {
+      // Clear existing data
+      serviceAgreementsByAdmin.clear();
+      filterserviceAgreementsByAdmin.clear();
+      notifyListeners();
 
+      // Normalize dates to start and end of the day (July 23, 2025)
+      DateTime normalizedStartDate = DateTime(startDate.year, startDate.month, startDate.day, 0, 0, 0);
+      DateTime normalizedEndDate = DateTime(endDate.year, endDate.month, endDate.day, 23, 59, 59);
 
+      print("Fetching for date range: $normalizedStartDate to $normalizedEndDate");
+
+      // Fetch service agreements
+      final billQuerySnapshot = await FirebaseFirestore.instance
+          .collection("SERVICE_AGREEMENTS")
+          .where("REGION_ID", isEqualTo: addedByRegion)
+          .where("ROUTE_NUMBER", isEqualTo: addedRoute)
+          .where("AGREEMENT_TYPE", isEqualTo: agreementType)
+          .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: normalizedStartDate)
+          .where('ADDED_BY_DATE', isLessThanOrEqualTo: normalizedEndDate)
+          .orderBy('ADDED_BY_DATE', descending: true)
+          .get();
+
+      if (billQuerySnapshot.docs.isNotEmpty) {
+        serviceAgreementsByAdmin.clear(); // Clear again to avoid duplicates
+        for (var element in billQuerySnapshot.docs) {
+          Map<dynamic, dynamic> map = element.data();
+
+          Map<String, ProductsModel> products = {};
+          if (map['PRODUCTS'] != null) {
+            try {
+              final productsMap = map['PRODUCTS'] as Map<String, dynamic>;
+              productsMap.forEach((key, value) {
+                if (value["CATEGORY"] == 'Accessories') {
+                  products[key] = ProductsModel.fromMap(value as Map<String, dynamic>);
+                }
+              });
+            } catch (e) {
+              print('Error parsing PRODUCTS: $e');
+            }
+          }
+
+          FiveGallonBottleModel fiveGallonBottle = FiveGallonBottleModel(
+            deposit: 0,
+            facility: 0,
+            totalPrice: 0,
+            totalCount: 0,
+            depositPrice: 0,
+            facilityPrice: 0,
+          );
+          if (map['FIVE_GALLON_BOTTLE'] != null) {
+            try {
+              fiveGallonBottle = FiveGallonBottleModel.fromMap(
+                  map['FIVE_GALLON_BOTTLE'] as Map<String, dynamic>);
+            } catch (e) {
+              print('Error parsing FIVE_GALLON_BOTTLE: $e');
+            }
+          }
+
+          serviceAgreementsByAdmin.add(ServiceAgreementModelForAdmin(
+            billId: map["BILL_ID"] ?? '',
+            customerId: map["CUSTOMER_ID"] ?? '',
+            customerName: map["CUSTOMER_NAME"] ?? '',
+            customerPhone: map["CUSTOMER_PHONE"] ?? '',
+            agreementType: map["AGREEMENT_TYPE"] ?? '',
+            buildingName: map["BUILDING_NAME"] ?? '',
+            buildingNumber: map["BUILDING_NUMBER"] ?? '',
+            buildingId: map["BUILDING_ID"] ?? '',
+            region: map["REGION"] ?? '',
+            regionId: map["REGION_ID"] ?? '',
+            landMark: map["LANDMARK"] ?? "",
+            roomNumber: map["ROOM_NUMBER"] ?? '',
+            route: map["ROUTE_NUMBER"] ?? '',
+            floor: map["FLOOR"] ?? '',
+            addedDate: (map["ADDED_BY_DATE"] as Timestamp).toDate(), // Ensure Timestamp
+            fiveGallonBottle: fiveGallonBottle,
+            products: products,
+            isExpanded: false,
+            totalPrice: map["TOTAL_PRICE"] ?? 0,
+            serviceDay: map["DELIVERY_DAY"] ?? '',
+            email: map["EMAIL_ID"] ?? '',
+          ));
+        }
+        filterserviceAgreementsByAdmin = List.from(serviceAgreementsByAdmin); // Use List.from to avoid reference issues
+        print("${serviceAgreementsByAdmin.length} + lengthhhhh");
+      } else {
+        print("No service agreements found for region: $addedByRegion, route: $addedRoute, agreementType: $agreementType");
+        serviceAgreementsByAdmin.clear();
+      }
+      notifyListeners();
+    } catch (e) {
+      print("Error fetching service agreements: $e");
+      serviceAgreementsByAdmin.clear();
+      notifyListeners();
+    }
+  }
   List<RegionModelNew> allRegionsList = [];
 
   void fetchAllRegions() {

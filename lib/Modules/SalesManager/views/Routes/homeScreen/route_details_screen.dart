@@ -684,7 +684,7 @@ class RouteDetailsScreen extends StatelessWidget {
                     addedByPhone: addedByPhone,
                     addedByName: addedByName,
                     addedById: addedById,addedRegion: addedRegion,
-                    routeId: routeId, staffRegionId: executive.staffRegionId,
+                    routeId: routeId, staffRegionId: executive.staffRegionId,staffSection: executive.section,
                   ), context);
                 },
 

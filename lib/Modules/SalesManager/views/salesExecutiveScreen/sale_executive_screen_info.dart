@@ -224,7 +224,6 @@ class _SaleExecutiveScreenInfoState extends State<SaleExecutiveScreenInfo> {
                                               print('map Button clicked');
                                               final double latitude = double.tryParse(widget.staffLatitude.toString()) ?? 0.0;
                                               final double longitude = double.tryParse(widget.staffLongitude.toString()) ?? 0.0;
-
                                               launchMaps(latitude, longitude);
                                             },
                                             child: Image.asset(
@@ -232,7 +231,7 @@ class _SaleExecutiveScreenInfoState extends State<SaleExecutiveScreenInfo> {
                                               scale: 3,
                                             ),
                                           ),
-                                          SizedBox(width: 10,),
+                                          const SizedBox(width: 10,),
                                           InkWell(
                                             onTap: () {
                                               whatsappLaunch(number:widget.staffPhoneNumber, message: '');
@@ -844,6 +843,8 @@ class _SaleExecutiveScreenInfoState extends State<SaleExecutiveScreenInfo> {
               padding: const EdgeInsets.only(bottom: 12),
               child: InkWell(
                 onTap: () async {
+                  print('cliked');
+                  print('enquiry.customerId: ${enquiry.customerId}');
                   callNext(NewEnqueryCustomerDetailScreen(enquiry: enquiry,addedRegion: widget.staffRegion,), context);
                   // String enquiryId = enquiry.enquiryId ?? '';
                   // CustomerDetailsModel? customerDetails =
@@ -980,6 +981,8 @@ class _SaleExecutiveScreenInfoState extends State<SaleExecutiveScreenInfo> {
                   builder: (context15,salesExPro,mainPro,child) {
                   return InkWell(
                     onTap: () {
+                      print('cliked');
+                      print('sale.customerId: ${enquiry.customerId}');
                       final cDPro = Provider.of<CustomerDetailsProvider>(context, listen: false);
                       mainPro.toggleDismiss();
                       salesExPro.clearPickUpControllers();

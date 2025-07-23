@@ -14,7 +14,7 @@ import '../modelsScreen/percentage_Model.dart';
 import '../views/homeScreen.dart/salesManager_Alert_Screen.dart';
 
 class SalesManagerHomeScreenProvider with ChangeNotifier {
-  final FirebaseFirestore db=FirebaseFirestore.instance;
+  final FirebaseFirestore db = FirebaseFirestore.instance;
   bool? isSubmitButtonClicked;
   void submitButtonClick() {
     isSubmitButtonClicked = true;
@@ -28,6 +28,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
     selectedDateForHome = date;
     notifyListeners();
   }
+
   String dsrClearanceTabHome = "Pending";
   void updateDsrClearanceHome(String item) {
     dsrClearanceTabHome = item;
@@ -159,12 +160,14 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
     approvalStatus[documentId] = !(approvalStatus[documentId] ?? false);
     notifyListeners();
   }
+
   // bool getApprovalStatus(int index) {
   //   return approvalStatus[index] ?? false;
   // }
   bool getApprovalStatus(String documentId) {
     return approvalStatus[documentId] ?? false;
   }
+
   void clearApprovalStatus(String documentId) {
     approvalStatus.remove(documentId);
     notifyListeners();
@@ -236,82 +239,59 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
     _selectedIndexSalesManger = index;
     notifyListeners();
   }
-  List<CustomerCareTaskModel> pendingCustomerCareList = [];
-  List<CustomerCareTaskModel> filteredPendingCustomerCareList = [];
-  bool pendingPhoneOrdersLoading = false;
 
   List<CustomerCareTaskModel> assignedCustomerCaretList = [];
   List<CustomerCareTaskModel> filteredAssignedCustomerList = [];
+
   bool assignedPendingLoading = false;
 
-  Future<void> getPhoneOrderAssignedFromCustomerCare(String loginid) async {
+  List<CustomerCareTaskClass> pendingCustomerCareList = [];
+  List<CustomerCareTaskClass> filteredPendingCustomerCareList = [];
+  bool pendingPhoneOrdersLoading = false;
+  Future fetchCustomerTask(String staffId) async {
     pendingPhoneOrdersLoading = true;
     notifyListeners();
-print("ggggggggggggggg : $loginid");
+
+    print("Searching for sstsffId: $staffId");
+
     try {
-      QuerySnapshot snapshot = await db.collection("CUSTOMER_CARE_LOGS")
-
-          .where('CALL_TYPE', whereIn:["OTHERCALL","TICKET","SERVICE_REQUEST","MARK VACATION","SHIFT_LOCATION","NEW_CONNECTION"])
-          // .where("ASSIGNED_TO", isEqualTo: "Sales Manager")
-          .where("ASSIGNED_STAFF_ID", arrayContains: loginid)
-          // .where("CUSTOMER_STATUS", isEqualTo: "ASSIGNED")
-          .orderBy("CREATED_AT",descending: true)
+      QuerySnapshot snapshot = await db
+          .collection("CUSTOMER_CARE_LOGS")
+          .where('CALL_TYPE', whereIn: [
+            "OTHERCALL",
+            "TICKET",
+            "SERVICE_REQUEST",
+            "NEW_CONNECTION",
+            "SHIFT_LOCATION",
+          ])
+          .where("ASSIGNED_STAFF_ID", arrayContains: staffId)
+          .orderBy("CREATED_AT", descending: true)
           .get();
-
-
-      print("Total logs assigned to Store Manager: ${snapshot.docs.length}");
       pendingCustomerCareList.clear();
-      if(snapshot.docs.isNotEmpty){
+      if (snapshot.docs.isNotEmpty) {
         for (var doc in snapshot.docs) {
           try {
             Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
 
-
-            print("Processing document ID: ${doc.id}");
-            String dateString = data["DATE"] is DateTime
-                ? data["DATE"].toString()
-                : data["DATE"] ?? DateTime.now().toString();
-
-            // Safely access fields with null checks
-            pendingCustomerCareList.add( CustomerCareTaskModel(
-                data["ID"]??"-",
-                data["CUSTOMER_ID"] ?? "-",
-                data["REGION"] ?? "-",
-                data["ROUTE"] ?? "-",
-                data["LOCATION"] ?? "-",
-                data["MAIN_ROAD"] ?? "-",
-                data["STREET_NAME"] ?? "-",
-                data["BUILDING_NAME"] ?? "-",
-                data["BUILDING_NUMBER"] ?? "-",
-                data["FLOOR"] ?? "-",
-                data["ROOM_NUMBER"] ?? "-",
-                data["REMARKS"] ?? "-",
-                dateString,
-                data["CUSTOMER_STATUS"] ?? "-",
-                data["ADDED_ADMIN_TYPE"] ?? "-"
-            ));
-
-            print("Customer Care Log: $data");
-            print("Successfully added customer care task for: ${data["CUSTOMER_ID"] ?? "Unknown"}");
+            CustomerCareTaskClass customerCareTask =
+                CustomerCareTaskClass.fromJson(data);
+            pendingCustomerCareList.add(customerCareTask);
           } catch (docError) {
             print("Error processing document: $docError");
           }
         }
-
-        // filteredPendingCustomerCareList = List.from(pendingCustomerCareList);
-        filteredPendingCustomerCareList = List<CustomerCareTaskModel>.from(pendingCustomerCareList);
-
-      }// Clear previous data
-
-
-      print("Successfully processed ${pendingCustomerCareList.length} customer care tasks");
+        filteredPendingCustomerCareList = List.from(pendingCustomerCareList);
+      } else {
+        print("No documents found matching the criteria");
+      }
     } catch (e) {
-      print("Error fetching data from customer care to sales manager: $e");
+      print("Error fetching data from customer care: $e");
     } finally {
       pendingPhoneOrdersLoading = false;
       notifyListeners();
     }
   }
+
   List<CustomerCareTaskModel> newAssignedList = [];
   void fetchAssignedPhoneOrders(String loginid) async {
     print("fetching assigned phone orders....");
@@ -323,7 +303,7 @@ print("ggggggggggggggg : $loginid");
           .collection('CUSTOMER_CARE_LOGS')
           .where('CUSTOMER_STATUS', isEqualTo: 'ASSIGNED')
           .where("ASSIGNED_STAFF_ID", arrayContains: loginid)
-          .orderBy("CREATED_AT",descending: true)
+          .orderBy("CREATED_AT", descending: true)
           .get();
       assignedCustomerCaretList.clear();
 
@@ -334,7 +314,7 @@ print("ggggggggggggggg : $loginid");
             ? data["DATE"].toString()
             : data["DATE"] ?? DateTime.now().toString();
 
-        newAssignedList.add( CustomerCareTaskModel(
+        newAssignedList.add(CustomerCareTaskModel(
             doc.id,
             data["CUSTOMER_ID"] ?? "-",
             data["REGION"] ?? "",
@@ -349,17 +329,15 @@ print("ggggggggggggggg : $loginid");
             data["REMARKS"] ?? "",
             dateString,
             data["CUSTOMER_STATUS"] ?? "",
-            data["ADDED_ADMIN_TYPE"] ?? ""
-        ));
+            data["ADDED_ADMIN_TYPE"] ?? ""));
         print("aaaaaaaaaa");
       }
       assignedCustomerCaretList = newAssignedList;
       // filteredAssignedCustomerList = List.from(assignedCustomerCaretList);
-      filteredAssignedCustomerList = List<CustomerCareTaskModel>.from(assignedCustomerCaretList);
+      filteredAssignedCustomerList =
+          List<CustomerCareTaskModel>.from(assignedCustomerCaretList);
 
       print("Loaded ${assignedCustomerCaretList.length} assigned items");
-
-
     } catch (e) {
       debugPrint("Error fetching assigned shift location requests: $e");
     } finally {
@@ -368,15 +346,8 @@ print("ggggggggggggggg : $loginid");
     }
   }
 
-
-
-  Future<void> assignPendingRequest(
-      BuildContext context,
-      String requestId,
-      String addedById,
-      String addedByName,
-      String addedByPhone
-      ) async {
+  Future<void> assignPendingRequest(BuildContext context, String requestId,
+      String addedById, String addedByName, String addedByPhone) async {
     try {
       showDialog(
         context: context,
@@ -391,25 +362,24 @@ print("ggggggggggggggg : $loginid");
       print("sadddasdasd");
       print(requestId);
 
-
       // Update the request status in Firestore
       await db.collection('CUSTOMER_CARE_LOGS').doc(requestId).set({
         'CUSTOMER_STATUS': 'ASSIGNED',
       }, SetOptions(merge: true));
       await db.collection('CUSTOMER_CARE_PENDING_TASKS').doc(requestId).set({
         'CUSTOMER_STATUS': 'ASSIGNED',
-      },SetOptions(merge: true));
+      }, SetOptions(merge: true));
 
       await db.collection('PHONE_ORDERS').doc("CCE_$requestId").set({
         'CUSTOMER_STATUS': 'ASSIGNED',
-      },SetOptions(merge: true));
+      }, SetOptions(merge: true));
       await db.collection('PHONE_ORDER_CUSTOMER').doc(requestId).set({
         'CUSTOMER_STATUS': 'ASSIGNED',
-      },SetOptions(merge: true));
+      }, SetOptions(merge: true));
 
       print("knblk");
-      pendingCustomerCareList.removeWhere((element) => element.docId==requestId,);
-      filteredPendingCustomerCareList.removeWhere((element) => element.docId==requestId,);
+      // pendingCustomerCareList.removeWhere((element) => element.docId==requestId,);
+      // filteredPendingCustomerCareList.removeWhere((element) => element.docId==requestId,);
       taskCount--;
       // Close the loading dialog
       Navigator.pop(context);
@@ -420,7 +390,6 @@ print("ggggggggggggggg : $loginid");
           // backgroundColor: ,
         ),
       );
-
 
       // fetchShiftLocationRequests();
       fetchAssignedPhoneOrders(addedById);
@@ -439,7 +408,6 @@ print("ggggggggggggggg : $loginid");
       print('Error assigning shift location request: $e');
     }
   }
-
 
   // Set of expanded items
   Set<int> expandedItems = {};
@@ -462,8 +430,8 @@ print("ggggggggggggggg : $loginid");
   /// home screen over view
 
   int totalPetBottles = 0;
- fetchPetBottlesOverview(String regionId,DateTime startDate) async {
-   totalPetBottles = 0;
+  fetchPetBottlesOverview(String regionId, DateTime startDate) async {
+    totalPetBottles = 0;
     final String today = DateFormat('EEEE').format(startDate);
     final querySnap = await db
         .collection('CUSTOMERS')
@@ -474,12 +442,12 @@ print("ggggggggggggggg : $loginid");
     if (querySnap.docs.isEmpty) return 0;
     for (final doc in querySnap.docs) {
       final productsRaw = doc.data()['PRODUCTS'];
-      if (productsRaw is! Map) continue;               // skip if malformed
+      if (productsRaw is! Map) continue; // skip if malformed
       final products = Map<String, dynamic>.from(productsRaw);
       totalPetBottles += products.values
           .where((p) =>
-      (p['CATEGORY'] as String).trim() == 'Pet Bottles' &&
-          (p['PLAN'] as String).trim() == 'Weekly')
+              (p['CATEGORY'] as String).trim() == 'Pet Bottles' &&
+              (p['PLAN'] as String).trim() == 'Weekly')
           .map((p) => p['QUANTITY'] as num? ?? 0)
           .fold<int>(0, (total, q) => total + q.toInt());
     }
@@ -487,24 +455,24 @@ print("ggggggggggggggg : $loginid");
     notifyListeners();
   }
 
-  int totalCustomersCount=0;
-  int completedCustomersCount=0;
-  int cancelledCustomersCount=0;
-  double totalBottlesCount=0;
-  double totalCompletedBottlesCount=0;
-  double totalCancelledBottlesCount=0;
-  int totalPhoneOrders=0;
-  int completedPhoneOrders=0;
-  int cancelledPhoneOrders=0;
+  int totalCustomersCount = 0;
+  int completedCustomersCount = 0;
+  int cancelledCustomersCount = 0;
+  double totalBottlesCount = 0;
+  double totalCompletedBottlesCount = 0;
+  double totalCancelledBottlesCount = 0;
+  int totalPhoneOrders = 0;
+  int completedPhoneOrders = 0;
+  int cancelledPhoneOrders = 0;
   List<ProgressBarItemRoute> _routeProgressBarsCount = [];
-  List<ProgressBarItemRoute> get routeProgressBarsCount => _routeProgressBarsCount;
+  List<ProgressBarItemRoute> get routeProgressBarsCount =>
+      _routeProgressBarsCount;
   // ---------- State in your provider ----------
 
   List<ProgressBarItemRoute> _filteredRouteProgressBars = [];
   List<ProgressBarItemRoute> get filteredrouteProgressBarsCount =>
       _filteredRouteProgressBars;
   // active filter → return hits only
-
 
   void searchRouteProgressBars(String query) {
     final text = query.trim().toLowerCase();
@@ -521,13 +489,12 @@ print("ggggggggggggggg : $loginid");
     notifyListeners();
   }
 
-
-
   bool isRouteProgressLoading = false;
-setRouteProgressLoading(bool value) {
+  setRouteProgressLoading(bool value) {
     isRouteProgressLoading = value;
     notifyListeners();
   }
+
   Future<void> fetchTodayDeliveriesCountProgress(
       String regionId, DateTime startDate, DateTime endDate) async {
     setRouteProgressLoading(true);
@@ -591,7 +558,8 @@ setRouteProgressLoading(bool value) {
             .get(),
 
         // Query 5: Get completed bottles count
-        db.collection("BILLS")
+        db
+            .collection("BILLS")
             .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
             .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
             .where("STATUS", isEqualTo: "COMPLETED")
@@ -655,7 +623,8 @@ setRouteProgressLoading(bool value) {
       final billQuerySnapshot = results[3] as QuerySnapshot;
       final billCompletedBottleQuery = results[4] as AggregateQuerySnapshot;
       final cancelBillQuerySnapshot = results[5] as QuerySnapshot;
-      final cancelBillCancelledBottleQuery = results[6] as AggregateQuerySnapshot;
+      final cancelBillCancelledBottleQuery =
+          results[6] as AggregateQuerySnapshot;
       final totalPhoneOrderCount = results[7] as AggregateQuerySnapshot;
       final completedPhoneOrderCount = results[8] as AggregateQuerySnapshot;
       final cancelledPhoneOrderCount = results[9] as AggregateQuerySnapshot;
@@ -676,29 +645,37 @@ setRouteProgressLoading(bool value) {
 
       // Completed bills
       List<String> billCustomerIds = billQuerySnapshot.docs
-          .map((doc) => (doc.data() as Map<String, dynamic>)["CUSTOMER_ID"]?.toString() ?? "")
+          .map((doc) =>
+              (doc.data() as Map<String, dynamic>)["CUSTOMER_ID"]?.toString() ??
+              "")
           .where((id) => id.isNotEmpty)
           .toList();
 
       List<Map<String, dynamic>> filteredCustomers = rawData
-          .where((customerData) => billCustomerIds.contains(customerData["id"]?.toString()))
+          .where((customerData) =>
+              billCustomerIds.contains(customerData["id"]?.toString()))
           .toList();
 
       // Cancelled bills
       List<String> cancelBillCustomerIds = cancelBillQuerySnapshot.docs
-          .map((doc) => (doc.data() as Map<String, dynamic>)["CUSTOMER_ID"]?.toString() ?? "")
+          .map((doc) =>
+              (doc.data() as Map<String, dynamic>)["CUSTOMER_ID"]?.toString() ??
+              "")
           .where((id) => id.isNotEmpty)
           .toList();
 
       List<Map<String, dynamic>> cancelFilteredCustomers = rawData
-          .where((customerData) => cancelBillCustomerIds.contains(customerData["id"]?.toString()))
+          .where((customerData) =>
+              cancelBillCustomerIds.contains(customerData["id"]?.toString()))
           .toList();
 
       // Assign counts
       completedCustomersCount = filteredCustomers.length;
-      totalCompletedBottlesCount = billCompletedBottleQuery.getSum('DSR_BOTTLES') ?? 0;
+      totalCompletedBottlesCount =
+          billCompletedBottleQuery.getSum('DSR_BOTTLES') ?? 0;
       cancelledCustomersCount = cancelFilteredCustomers.length;
-      totalCancelledBottlesCount = cancelBillCancelledBottleQuery.getSum('DSR_BOTTLES') ?? 0;
+      totalCancelledBottlesCount =
+          cancelBillCancelledBottleQuery.getSum('DSR_BOTTLES') ?? 0;
 
       // Calculate route progress
       for (var routeDoc in routesSnapshot.docs) {
@@ -706,18 +683,22 @@ setRouteProgressLoading(bool value) {
 
         // Filter customers for this route
         List<Map<String, dynamic>> routeCustomers = rawData
-            .where((customer) => customer['ROUTE_NUMBER']?.toString() == routeNumber)
+            .where((customer) =>
+                customer['ROUTE_NUMBER']?.toString() == routeNumber)
             .toList();
 
         int totalRouteCustomers = routeCustomers.length;
         int deliveredCount = filteredCustomers
-            .where((customer) => customer['ROUTE_NUMBER']?.toString() == routeNumber)
+            .where((customer) =>
+                customer['ROUTE_NUMBER']?.toString() == routeNumber)
             .length;
 
         int cancelledCount = cancelFilteredCustomers
-            .where((customer) => customer['ROUTE_NUMBER']?.toString() == routeNumber)
+            .where((customer) =>
+                customer['ROUTE_NUMBER']?.toString() == routeNumber)
             .length;
-        int pendingCount = totalRouteCustomers - (deliveredCount + cancelledCount);
+        int pendingCount =
+            totalRouteCustomers - (deliveredCount + cancelledCount);
 
         // Calculate flex values based on counts relative to total
         int totalCount = deliveredCount + cancelledCount + pendingCount;
@@ -748,16 +729,16 @@ setRouteProgressLoading(bool value) {
   }
 
   bool isLoadingCounts = false;
-  setLoadingCounts(bool value){
-    isLoadingCounts=value;
+  setLoadingCounts(bool value) {
+    isLoadingCounts = value;
     notifyListeners();
   }
 
   Future<void> fetchTodayDeliveriesCount(
-      String regionId,
-      DateTime startDate,
-      DateTime endDate,
-      ) async {
+    String regionId,
+    DateTime startDate,
+    DateTime endDate,
+  ) async {
     // ---------- reset ----------
     totalCustomersCount = 0;
     completedCustomersCount = 0;
@@ -800,19 +781,20 @@ setRouteProgressLoading(bool value) {
       for (final d in custSnap.docs) d.id: d.data()..['id'] = d.id,
     };
 
-    int sum(List<QueryDocumentSnapshot> docs, String field) => docs
-        .fold<int>(0, (p, e) => p + ((e[field] as int?) ?? 0));
+    int sum(List<QueryDocumentSnapshot> docs, String field) =>
+        docs.fold<int>(0, (p, e) => p + ((e[field] as int?) ?? 0));
 
     // ---------- CUSTOMERS ----------
     totalCustomersCount = custSnap.docs.length;
-    totalBottlesCount =
-        custSnap.docs.fold<int>(0, (p, e) => p + ((e['DSR_BOTTLES'] as int?) ?? 0)).toDouble();
+    totalBottlesCount = custSnap.docs
+        .fold<int>(0, (p, e) => p + ((e['DSR_BOTTLES'] as int?) ?? 0))
+        .toDouble();
 
     // ---------- BILLS ----------
     final completedBills =
-    billSnap.docs.where((b) => b['STATUS'] == 'COMPLETED').toList();
+        billSnap.docs.where((b) => b['STATUS'] == 'COMPLETED').toList();
     final cancelledBills =
-    billSnap.docs.where((b) => b['STATUS'] == 'CANCELLED').toList();
+        billSnap.docs.where((b) => b['STATUS'] == 'CANCELLED').toList();
 
     final completedCustIds = completedBills
         .map((b) => (b['CUSTOMER_ID'] as String?) ?? '')
@@ -848,75 +830,74 @@ setRouteProgressLoading(bool value) {
     notifyListeners();
   }
 
-List<int>totalProgressItems=[];
-List<int>deliveredProgressItems=[];
-List<int>pendingProgressItems=[];
-List<int>cancelledProgressItems=[];
-
+  List<int> totalProgressItems = [];
+  List<int> deliveredProgressItems = [];
+  List<int> pendingProgressItems = [];
+  List<int> cancelledProgressItems = [];
 
   double smCurrentPercent = 0;
   Future<void> updatePercentage() async {
     print("heree count");
-    print("heree count"+completedCustomersCount.toString());
-    print("heree count"+cancelledCustomersCount.toString());
-    print("heree count"+totalCustomersCount.toString());
+    print("heree count" + completedCustomersCount.toString());
+    print("heree count" + cancelledCustomersCount.toString());
+    print("heree count" + totalCustomersCount.toString());
     smCurrentPercent = 0;
     if (completedCustomersCount > 0) {
-      smCurrentPercent = ((completedCustomersCount+cancelledCustomersCount) / totalCustomersCount)*100;
+      smCurrentPercent = ((completedCustomersCount + cancelledCustomersCount) /
+              totalCustomersCount) *
+          100;
     } else {
       smCurrentPercent = 0;
     }
     notifyListeners();
   }
 
-
-
-
-
-
-  int totalCancelledBottles=0;
+  int totalCancelledBottles = 0;
   int totalBuildings = 0;
   int totalCancelledBuildings = 0;
   int totalDeliveredBuilding = 0;
   int totalPendingBuilding = 0;
   List<ChartData> buildingOverView = [];
 
-  fetchTodayOverView(String regionId,DateTime startDate, DateTime endDate) async {
-    buildingOverView=[];
-   totalProgressItems=[];
-   deliveredProgressItems=[];
-   pendingProgressItems=[];
-   cancelledProgressItems=[];
-     totalCancelledBottles=0;
-     totalBuildings = 0;
-      totalCancelledBuildings = 0;
-     totalPendingBuilding = 0;
-      totalDeliveredBuilding = 0;
+  fetchTodayOverView(
+      String regionId, DateTime startDate, DateTime endDate) async {
+    buildingOverView = [];
+    totalProgressItems = [];
+    deliveredProgressItems = [];
+    pendingProgressItems = [];
+    cancelledProgressItems = [];
+    totalCancelledBottles = 0;
+    totalBuildings = 0;
+    totalCancelledBuildings = 0;
+    totalPendingBuilding = 0;
+    totalDeliveredBuilding = 0;
     String today = DateFormat('EEEE').format(startDate);
-     final results = await Future.wait([
-       db.collection('CUSTOMERS')
-           .where("REGION_ID", isEqualTo: regionId)
-           .where("DELIVERY_DAY", isEqualTo: today)
-           .where("CUSTOMER_STATUS", isEqualTo: "ACTIVE")
-           .get(),
-       db.collection("BILLS")
-           .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
-           .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
-           .where("REGION_ID", isEqualTo: regionId)
-           .where("STATUS", isEqualTo: "COMPLETED")
-           .get(),
-       db.collection("BILLS")
-           .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
-           .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
-           .where("REGION_ID", isEqualTo: regionId)
-           .where("STATUS", isEqualTo: "CANCELLED")
-           .get(),
+    final results = await Future.wait([
+      db
+          .collection('CUSTOMERS')
+          .where("REGION_ID", isEqualTo: regionId)
+          .where("DELIVERY_DAY", isEqualTo: today)
+          .where("CUSTOMER_STATUS", isEqualTo: "ACTIVE")
+          .get(),
+      db
+          .collection("BILLS")
+          .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
+          .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
+          .where("REGION_ID", isEqualTo: regionId)
+          .where("STATUS", isEqualTo: "COMPLETED")
+          .get(),
+      db
+          .collection("BILLS")
+          .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
+          .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
+          .where("REGION_ID", isEqualTo: regionId)
+          .where("STATUS", isEqualTo: "CANCELLED")
+          .get(),
+    ]);
 
-     ]);
-
-     final customersQuery = results[0];
-     final completedBillsQuery = results[1];
-     final cancelledBillsQuery = results[2];
+    final customersQuery = results[0];
+    final completedBillsQuery = results[1];
+    final cancelledBillsQuery = results[2];
 
     final Set<String> uniqueBuildings = {};
 
@@ -934,7 +915,6 @@ List<int>cancelledProgressItems=[];
 // Track unique completed building IDs
     final Set<String> uniqueCompletedBuildings = {};
 
-
     for (final doc in completedBillsQuery.docs) {
       final bid = doc.data()['BUILDING_ID'] as String?;
       if (bid != null && bid.isNotEmpty) {
@@ -946,7 +926,6 @@ List<int>cancelledProgressItems=[];
     }
     final Set<String> uniqueCancelledBuildings = {};
 
-
     for (final doc in cancelledBillsQuery.docs) {
       final bid = doc.data()['BUILDING_ID'] as String?;
       if (bid != null && bid.isNotEmpty) {
@@ -957,52 +936,56 @@ List<int>cancelledProgressItems=[];
       }
     }
 
-    int totalDelivered=totalDeliveredBuilding+totalCancelledBuildings;
-    totalPendingBuilding=totalBuildings-totalDelivered;
-    buildingOverView=[
+    int totalDelivered = totalDeliveredBuilding + totalCancelledBuildings;
+    totalPendingBuilding = totalBuildings - totalDelivered;
+    buildingOverView = [
       ChartData(
-       delivered: totalDelivered, pending: totalPendingBuilding, cancelled: totalCancelledBuildings,
+        delivered: totalDelivered,
+        pending: totalPendingBuilding,
+        cancelled: totalCancelledBuildings,
       ),
     ];
 
-    totalProgressItems=[
+    totalProgressItems = [
       totalCustomersCount,
       totalBottlesCount.toInt(),
       totalPhoneOrders,
       totalPetBottles
     ];
-    cancelledProgressItems=[
+    cancelledProgressItems = [
       cancelledCustomersCount,
       totalCancelledBottlesCount.toInt(),
       cancelledPhoneOrders,
       0
     ];
-    deliveredProgressItems=[
+    deliveredProgressItems = [
       completedCustomersCount,
       totalCompletedBottlesCount.toInt(),
-      completedPhoneOrders,0
+      completedPhoneOrders,
+      0
     ];
-    pendingProgressItems=[
-      totalCustomersCount-(completedCustomersCount+cancelledCustomersCount),
-      (totalBottlesCount-(totalCompletedBottlesCount+totalCancelledBottlesCount)).toInt(),
+    pendingProgressItems = [
+      totalCustomersCount - (completedCustomersCount + cancelledCustomersCount),
+      (totalBottlesCount -
+              (totalCompletedBottlesCount + totalCancelledBottlesCount))
+          .toInt(),
       // (totalBottlesCount-(totalCompletedBottlesCount+totalCancelledBottlesCount)),
-      totalPhoneOrders-(completedPhoneOrders+cancelledPhoneOrders),0
-
+      totalPhoneOrders - (completedPhoneOrders + cancelledPhoneOrders), 0
     ];
 
-notifyListeners();
+    notifyListeners();
   }
 
   /// home screen all tabs count
 
-  int taskCount=0;
-  int cancelledDRSCount=0;
-  int serviceAgreementCount=0;
-  int missingExcessCount=0;
-  int productWiseSalesReportCount=0;
-  int focRequestCount=0;
-  int newEnquiryCount=0;
-  int dSRClearenceRequestCount=0;
+  int taskCount = 0;
+  int cancelledDRSCount = 0;
+  int serviceAgreementCount = 0;
+  int missingExcessCount = 0;
+  int productWiseSalesReportCount = 0;
+  int focRequestCount = 0;
+  int newEnquiryCount = 0;
+  int dSRClearenceRequestCount = 0;
 //   Future<void> fetchAllTabsCount(
 //       String loginid,
 //       // String addedByRegion,String agreementType
@@ -1118,9 +1101,11 @@ notifyListeners();
 //   }
 
   Future<void> fetchAllTabsCount(
-      String loginid,
-      String regionId,DateTime firstDate, DateTime endDate,
-      ) async {
+    String loginid,
+    String regionId,
+    DateTime firstDate,
+    DateTime endDate,
+  ) async {
     // reset counters
     taskCount = 0;
     newEnquiryCount = 0;
@@ -1139,9 +1124,14 @@ notifyListeners();
       // 1) CUSTOMER_CARE_LOGS  -----------------------------------------------
 
       final taskFuture = applyDateRange(
-        db.collection('CUSTOMER_CARE_LOGS')
-            .where('CALL_TYPE', whereIn:["OTHERCALL","TICKET","SERVICE_REQUEST","MARK VACATION","SHIFT_LOCATION","NEW_CONNECTION"])
-            .where("ASSIGNED_STAFF_ID", arrayContains: loginid),
+        db.collection('CUSTOMER_CARE_LOGS').where('CALL_TYPE', whereIn: [
+          "OTHERCALL",
+          "TICKET",
+          "SERVICE_REQUEST",
+          "MARK VACATION",
+          "SHIFT_LOCATION",
+          "NEW_CONNECTION"
+        ]).where("ASSIGNED_STAFF_ID", arrayContains: loginid),
         'CREATED_AT',
       ).count().get().then((r) => r.count ?? 0);
       // 2) CANCELLED BILLS  ---------------------------------------------------
@@ -1194,7 +1184,7 @@ notifyListeners();
         db
             .collection('SERVICE_AGREEMENTS')
             .where('REGION_ID', isEqualTo: regionId),
-            // .where('AGREEMENT_TYPE', isEqualTo: 'NEW'),
+        // .where('AGREEMENT_TYPE', isEqualTo: 'NEW'),
         'ADDED_BY_DATE',
       ).count().get().then((r) => r.count ?? 0);
 
@@ -1202,21 +1192,21 @@ notifyListeners();
       // Fire all in parallel and destructure the record
       // ------------------------------------------------------------------
       final (
-      task,
-      cancelled,
-      shortage,
-      foc,
-      enquiry,
-      dsr,
-      sa,
+        task,
+        cancelled,
+        shortage,
+        foc,
+        enquiry,
+        dsr,
+        sa,
       ) = await (
-      taskFuture,
-      cancelledFuture,
-      shortageFuture,
-      focFuture,
-      enquiryFuture,
-      dsrFuture,
-      saFuture,
+        taskFuture,
+        cancelledFuture,
+        shortageFuture,
+        focFuture,
+        enquiryFuture,
+        dsrFuture,
+        saFuture,
       ).wait; // Dart 3 syntax; same as Future.wait([...])
 
       taskCount = task;
@@ -1232,6 +1222,7 @@ notifyListeners();
       print('Error fetching tab counts: $e\n$st');
     }
   }
+
   String _selectedCategory = "New";
 
   String get selectedServiceCategory => _selectedCategory;
@@ -1266,8 +1257,8 @@ notifyListeners();
   void updateSelectDateExtra(DateTime date, String route, {String? staffId}) {
     _selectDateExtra = DateFormat('dd/MM/yyyy').format(date);
     if (_selectedCategory != null && _selectedCategory.isNotEmpty) {
-      fetchServiceAgreementsForSalesMan(
-          date, route, agreementType: _selectedCategory.toUpperCase(),staffId:staffId);
+      fetchServiceAgreementsForSalesMan(date, route,
+          agreementType: _selectedCategory.toUpperCase(), staffId: staffId);
     }
     notifyListeners();
   }
@@ -1275,9 +1266,7 @@ notifyListeners();
   // Return
   DateTime _selectedDateReturn = DateTime.now();
 
-
   DateTime get selectedDateReturn => _selectedDateReturn;
-
 
   void updateSelectedDateReturn(DateTime date) {
     _selectedDateReturn = date;
@@ -1390,9 +1379,8 @@ notifyListeners();
 
   void toggleExtra(int index) {
     for (int i = 0; i < serviceAgreementsBySalesMan.length; i++) {
-      serviceAgreementsBySalesMan[i].isExpanded = i == index
-          ? !serviceAgreementsBySalesMan[i].isExpanded
-          : false;
+      serviceAgreementsBySalesMan[i].isExpanded =
+          i == index ? !serviceAgreementsBySalesMan[i].isExpanded : false;
     }
     notifyListeners();
   }
@@ -1516,8 +1504,8 @@ notifyListeners();
     DateTime effectiveDate = selectedDate ?? DateTime.now();
 
     // Set default route number if not provided
-    String effectiveRoute = route ??
-        "DEFAULT_ROUTE"; // Replace with your default route number
+    String effectiveRoute =
+        route ?? "DEFAULT_ROUTE"; // Replace with your default route number
 
     // Define start and end of the day for the selected date
     DateTime startOfDay = DateTime(
@@ -1531,7 +1519,8 @@ notifyListeners();
 
     try {
       // Build Firestore query
-      Query query = db.collection("SERVICE_AGREEMENTS")
+      Query query = db
+          .collection("SERVICE_AGREEMENTS")
           // .where("ADDED_ADMIN_TYPE", whereIn: ["SALES EXECUTIVE", "SALESMAN"])
           .where("ROUTE_NUMBER", isEqualTo: "8181")
           .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startTimestamp)
@@ -1553,8 +1542,10 @@ notifyListeners();
       print("Error fetching service agreements: $e");
     }
   }
-  Future<void> fetchServiceAgreementsForSalesMan(DateTime selectedDate,
-      String route, {String? agreementType, String? staffId}) async {
+
+  Future<void> fetchServiceAgreementsForSalesMan(
+      DateTime selectedDate, String route,
+      {String? agreementType, String? staffId}) async {
     serviceAgreementsBySalesMan.clear();
     SharedPreferences prefs = await SharedPreferences.getInstance();
     String regionId = prefs.getString('regionId') ?? '';
@@ -1568,16 +1559,16 @@ notifyListeners();
     Timestamp endTimestamp = Timestamp.fromDate(endOfDay);
 
     QuerySnapshot billQuerySnapshot;
-      billQuerySnapshot = await db.collection("SERVICE_AGREEMENTS")
-          .where("ADDED_ADMIN_TYPE", whereIn: ["SALES EXECUTIVE", "SALESMAN"])
-          .where("AGREEMENT_TYPE", isEqualTo: agreementType)
-          .where('ADDED_DATE', isGreaterThanOrEqualTo: startTimestamp)
-          .where('ADDED_DATE', isLessThanOrEqualTo: endTimestamp)
-          .where('ROUTE_NUMBER', isEqualTo: route)
-          .where('REGION_ID', isEqualTo: regionId)
-          .orderBy('ADDED_DATE', descending: true)
-          .get();
-
+    billQuerySnapshot = await db
+        .collection("SERVICE_AGREEMENTS")
+        .where("ADDED_ADMIN_TYPE", whereIn: ["SALES EXECUTIVE", "SALESMAN"])
+        .where("AGREEMENT_TYPE", isEqualTo: agreementType)
+        .where('ADDED_DATE', isGreaterThanOrEqualTo: startTimestamp)
+        .where('ADDED_DATE', isLessThanOrEqualTo: endTimestamp)
+        .where('ROUTE_NUMBER', isEqualTo: route)
+        .where('REGION_ID', isEqualTo: regionId)
+        .orderBy('ADDED_DATE', descending: true)
+        .get();
 
     if (billQuerySnapshot.docs.isNotEmpty) {
       serviceAgreementsBySalesMan.clear();
@@ -1649,40 +1640,44 @@ notifyListeners();
     }
   }
 
-List<DsrClearanceRequestsModelForSM>dsrClearanceRequestsList=[];
-List<DsrClearanceRequestsModelForSM>filterDsrClearanceRequestsList=[];
+  List<DsrClearanceRequestsModelForSM> dsrClearanceRequestsList = [];
+  List<DsrClearanceRequestsModelForSM> filterDsrClearanceRequestsList = [];
 
-  String dsrClearReqToDate="";
+  String dsrClearReqToDate = "";
 
-  dsrClearReqTodDate(DateTime date){
-    dsrClearReqToDate=DateFormat('dd-MM-yyyy').format(date);
-    notifyListeners();
-  }
-  String selectedDsrClearanceRoute="";
-
-  setDsrClearanceRoute(String route){
-    selectedDsrClearanceRoute=route;
-    dsrClearReqToDate=DateFormat('dd-MM-yyyy').format(DateTime.now());
-    dsrClearReqFromDate=DateFormat('dd-MM-yyyy').format(DateTime.now());
-    notifyListeners();
-  }
-  dsrClearReqControllers(){
-    dsrClearReqToDate=DateFormat('dd-MM-yyyy').format(DateTime.now());
-    dsrClearReqFromDate=DateFormat('dd-MM-yyyy').format(DateTime.now());
-    dsrClearReqFromDateTime=null;
-    selectedDsrClearanceRoute="All";
-    notifyListeners();
-  }
-  String dsrClearReqFromDate="";
-  DateTime? dsrClearReqFromDateTime=DateTime.now();
-  setDsrClearReqFromDate(DateTime date){
-    dsrClearReqToDate="";
-    dsrClearReqFromDateTime=date;
-    dsrClearReqFromDate=DateFormat('dd-MM-yyyy').format(date);
+  dsrClearReqTodDate(DateTime date) {
+    dsrClearReqToDate = DateFormat('dd-MM-yyyy').format(date);
     notifyListeners();
   }
 
-  fetchDsrClearanceRequests(DateTime startDate, DateTime endDate, String status, String regionId, String routeNumber) async {
+  String selectedDsrClearanceRoute = "";
+
+  setDsrClearanceRoute(String route) {
+    selectedDsrClearanceRoute = route;
+    dsrClearReqToDate = DateFormat('dd-MM-yyyy').format(DateTime.now());
+    dsrClearReqFromDate = DateFormat('dd-MM-yyyy').format(DateTime.now());
+    notifyListeners();
+  }
+
+  dsrClearReqControllers() {
+    dsrClearReqToDate = DateFormat('dd-MM-yyyy').format(DateTime.now());
+    dsrClearReqFromDate = DateFormat('dd-MM-yyyy').format(DateTime.now());
+    dsrClearReqFromDateTime = null;
+    selectedDsrClearanceRoute = "All";
+    notifyListeners();
+  }
+
+  String dsrClearReqFromDate = "";
+  DateTime? dsrClearReqFromDateTime = DateTime.now();
+  setDsrClearReqFromDate(DateTime date) {
+    dsrClearReqToDate = "";
+    dsrClearReqFromDateTime = date;
+    dsrClearReqFromDate = DateFormat('dd-MM-yyyy').format(date);
+    notifyListeners();
+  }
+
+  fetchDsrClearanceRequests(DateTime startDate, DateTime endDate, String status,
+      String regionId, String routeNumber) async {
     print("testtttt");
     print(status + "status");
 
@@ -1690,27 +1685,30 @@ List<DsrClearanceRequestsModelForSM>filterDsrClearanceRequestsList=[];
     filterDsrClearanceRequestsList.clear();
 
     final querySnapshot = routeNumber == "All"
-        ? await db.collection("DSR_CLEARANCE_REQUESTS")
-        .where('REGION_ID', isEqualTo: regionId)
-        .where('STATUS', isEqualTo: status)
-        .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
-        .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
-        .orderBy('ADDED_DATE', descending: true)
-        .get()
-        : await db.collection("DSR_CLEARANCE_REQUESTS")
-        .where('REGION_ID', isEqualTo: regionId)
-        .where('ROUTE_NUMBER', isEqualTo: routeNumber)
-        .where('STATUS', isEqualTo: status)
-        .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
-        .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
-        .orderBy('ADDED_DATE', descending: true)
-        .get();
+        ? await db
+            .collection("DSR_CLEARANCE_REQUESTS")
+            .where('REGION_ID', isEqualTo: regionId)
+            .where('STATUS', isEqualTo: status)
+            .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
+            .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+            .orderBy('ADDED_DATE', descending: true)
+            .get()
+        : await db
+            .collection("DSR_CLEARANCE_REQUESTS")
+            .where('REGION_ID', isEqualTo: regionId)
+            .where('ROUTE_NUMBER', isEqualTo: routeNumber)
+            .where('STATUS', isEqualTo: status)
+            .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
+            .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+            .orderBy('ADDED_DATE', descending: true)
+            .get();
 
     // Process and store fetched data
     if (querySnapshot.docs.isNotEmpty) {
       for (var element in querySnapshot.docs) {
         Map<dynamic, dynamic> map = element.data();
-        final addedDate = (map['ADDED_BY_DATE'] as Timestamp?)?.toDate() ?? DateTime.now();
+        final addedDate =
+            (map['ADDED_BY_DATE'] as Timestamp?)?.toDate() ?? DateTime.now();
         dsrClearanceRequestsList.add(DsrClearanceRequestsModelForSM(
           element.id,
           map["CUSTOMER_CATEGORY"] ?? "",
@@ -1746,31 +1744,40 @@ List<DsrClearanceRequestsModelForSM>filterDsrClearanceRequestsList=[];
     print(dsrClearanceRequestsList.length.toString() + " length");
   }
 
-
   TextEditingController dsrClearanceRemarkForSMCt = TextEditingController();
 
-addDSRClearanceRemarkForSm(String docId){
-  dsrClearanceRequestsList[dsrClearanceRequestsList.indexWhere((e)=>e.docId==docId)].managerRemarkStatus="YES";
-  db.collection("DSR_CLEARANCE_REQUESTS").doc(docId).set({"MANAGER_REMARK":dsrClearanceRemarkForSMCt.text,"MANAGER_REMARK_ADDED_STATUS":"YES"},SetOptions(merge: true));
-notifyListeners();
-}
+  addDSRClearanceRemarkForSm(String docId) {
+    dsrClearanceRequestsList[
+            dsrClearanceRequestsList.indexWhere((e) => e.docId == docId)]
+        .managerRemarkStatus = "YES";
+    db.collection("DSR_CLEARANCE_REQUESTS").doc(docId).set({
+      "MANAGER_REMARK": dsrClearanceRemarkForSMCt.text,
+      "MANAGER_REMARK_ADDED_STATUS": "YES"
+    }, SetOptions(merge: true));
+    notifyListeners();
+  }
 
-sendDsrClearanceRequestFromSM(BuildContext context,String docId,String addedbyname,String addedbyid){
-
-  dsrClearanceRequestsList[dsrClearanceRequestsList.indexWhere((e)=>e.docId==docId)].status="REQUESTED";
-  db.collection("DSR_CLEARANCE_REQUESTS").doc(docId).set({"STATUS":"REQUESTED",
-  "REQUEST_APPROVED_BY_ID":addedbyid,"REQUEST_APPROVED_BY_NAME":addedbyname,"REQUEST_ADDED_DATE":DateTime.now()
-  },SetOptions(merge: true));
-  dsrClearanceRequestsList.removeWhere((element) => element.docId==docId,);
-  notifyListeners();
-  ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-    backgroundColor: Colors.green,
-    content: Text("Request sended"),
-    duration: Duration(milliseconds: 3000),
-  ));
-}
-
-
+  sendDsrClearanceRequestFromSM(BuildContext context, String docId,
+      String addedbyname, String addedbyid) {
+    dsrClearanceRequestsList[
+            dsrClearanceRequestsList.indexWhere((e) => e.docId == docId)]
+        .status = "REQUESTED";
+    db.collection("DSR_CLEARANCE_REQUESTS").doc(docId).set({
+      "STATUS": "REQUESTED",
+      "REQUEST_APPROVED_BY_ID": addedbyid,
+      "REQUEST_APPROVED_BY_NAME": addedbyname,
+      "REQUEST_ADDED_DATE": DateTime.now()
+    }, SetOptions(merge: true));
+    dsrClearanceRequestsList.removeWhere(
+      (element) => element.docId == docId,
+    );
+    notifyListeners();
+    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+      backgroundColor: Colors.green,
+      content: Text("Request sended"),
+      duration: Duration(milliseconds: 3000),
+    ));
+  }
 
   Future<void> updateStockProductsWithImages() async {
     print("🔄 Starting update of stock product images...");
@@ -1797,12 +1804,11 @@ sendDsrClearanceRequestFromSM(BuildContext context,String docId,String addedbyna
     for (var stockDoc in stocksSnapshot.docs) {
       stockIndex++;
       final stockId = stockDoc.id;
-      print("📦 Processing stock [$stockIndex/${stocksSnapshot.docs.length}]: $stockId");
+      print(
+          "📦 Processing stock [$stockIndex/${stocksSnapshot.docs.length}]: $stockId");
 
-      final productsSubcollection = firestore
-          .collection('STOCKS')
-          .doc(stockId)
-          .collection('PRODUCTS');
+      final productsSubcollection =
+          firestore.collection('STOCKS').doc(stockId).collection('PRODUCTS');
 
       final subProductsSnapshot = await productsSubcollection.get();
 
@@ -1837,4 +1843,5 @@ sendDsrClearanceRequestFromSM(BuildContext context,String docId,String addedbyna
     }
 
     print("🎉 All product images and base64 updates completed.");
-  }}
+  }
+}

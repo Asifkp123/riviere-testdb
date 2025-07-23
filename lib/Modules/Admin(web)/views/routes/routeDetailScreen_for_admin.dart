@@ -67,26 +67,25 @@ class _RouteDetailScreenForAdminState extends State<RouteDetailScreenForAdmin> {
   void initState() {
     super.initState();
     final provider = Provider.of<AdminProvider>(context, listen: false);
-    final dashboardProvider = Provider.of<DashboardScreenProviderForAdmin>(context, listen: false);
+    final dashboardProvider = Provider.of<DashboardScreenProviderForAdmin>(
+        context, listen: false);
 
     // Combine all initial data fetching into a single Future
     _initialDataFuture = Future.wait<dynamic>([
       // provider.getbuildingsnames(widget.route.routeNo, widget.route.regionID),
-      dashboardProvider.fetchServiceAgreementsForSalesManager(
-        widget.route.regionName,
+      provider.fetchServiceAgreementsForAdmin(
+        widget.route.regionID,
         widget.route.routeNo,
-        DateTime.now(),
-        DateTime.now(),
+        "NEW",
+        DateTime.now(), // Start date
+        DateTime.now(), // End date
       ),
       dashboardProvider.fetchTodayDeliveriesCount(
         widget.route.routeNo,
         DateTime.now(),
         DateTime.now(),
       ),
-
     ]);
-
-    // _buildingFuture = provider.getbuildingsnames(widget.route.routeNo, widget.route.regionID);
   }
 
   @override
@@ -1321,7 +1320,7 @@ class _RouteDetailScreenForAdminState extends State<RouteDetailScreenForAdmin> {
                             return Expanded(
                               child: InkWell(
                                 onTap: () {
-                                  provider.showServiceAgreementScreen();
+                                  provider.showServiceAgreementScreen(widget.route.routeNo,widget.route.regionID);
                                 },
                                 child: Container(
                                   width: width / 2.25,
