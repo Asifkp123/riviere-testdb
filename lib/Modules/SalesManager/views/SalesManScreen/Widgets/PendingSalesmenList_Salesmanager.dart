@@ -19,8 +19,10 @@ class PendingSalesmenList_Salesmanager extends StatelessWidget {
   String addedById;
   String addedByName;
   String addedByPhone;
+  String userJobRole;
   String addedRegion;
-   PendingSalesmenList_Salesmanager({super.key,required this.addedById,required this.addedByName,required this.addedByPhone,required this.addedRegion});
+   PendingSalesmenList_Salesmanager({super.key,required this.addedById,required this.addedByName,
+     required this.addedByPhone, required this.userJobRole,required this.addedRegion});
 
   @override
   Widget build(BuildContext context) {
@@ -228,11 +230,11 @@ class PendingSalesmenList_Salesmanager extends StatelessWidget {
     itemCount: buildingsList.length,
     itemBuilder: (context, index) {
     final building = buildingsList[index];
-    return BuildingTile(
+    return BuildingTileForSm(
     fromWhere: "BUILDINGS",
     building: building,
     provider: provider,
-    addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,
+    addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName, userJobRole: userJobRole,
     );
     },
     );
@@ -240,20 +242,22 @@ class PendingSalesmenList_Salesmanager extends StatelessWidget {
     )],);
   }
 }
-class BuildingTile extends StatelessWidget {
+class BuildingTileForSm extends StatelessWidget {
   final dynamic building;
   final SalesManagerMainProvider provider;
   String addedById;
   String addedByName;
   String addedByPhone;
+  String userJobRole;
   String fromWhere;
 
-  BuildingTile({
+  BuildingTileForSm({
     super.key,
     required this.building,
     required this.provider,
     required this.addedById,required this.addedByName,
     required this.addedByPhone,
+    required this.userJobRole,
     required this.fromWhere,
   });
 
@@ -403,13 +407,13 @@ class BuildingTile extends StatelessWidget {
           const SizedBox(height: 5),
           // Floor list (visible when expanded)
           if (isExpanded)
-            _buildFloorsList(context, building,addedById,addedByName,addedByPhone),
+            _buildFloorsList(context, building,addedById,addedByName,addedByPhone,userJobRole),
         ],
       ),
     );
   }
 
-  Widget _buildFloorsList(BuildContext context, dynamic building,String addedById,String addedByName,String addedByPhone) {
+  Widget _buildFloorsList(BuildContext context, dynamic building,String addedById,String addedByName,String addedByPhone,String userJobRole) {
     return Container(
       decoration: const BoxDecoration(
         color: Colors.white,
@@ -423,31 +427,32 @@ class BuildingTile extends StatelessWidget {
         shrinkWrap: true,
         itemCount: building.floorsList.length,
         itemBuilder: (context56, index) {
-          return FloorTile(
+          return FloorTileForSm(
             building: building,
             floor: building.floorsList[index],
             provider: provider,
-            addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,
+            addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName, userJobRole: userJobRole,
           );
         },
       ),
     );
   }
 }
-class FloorTile extends StatelessWidget {
+class FloorTileForSm extends StatelessWidget {
   final dynamic building;
   final dynamic floor;
   final SalesManagerMainProvider provider;
   String addedById;
   String addedByName;
   String addedByPhone;
+  String userJobRole;
 
-  FloorTile({
+  FloorTileForSm({
     super.key,
     required this.building,
     required this.floor,
     required this.provider,
-    required this.addedById,required this.addedByName,required this.addedByPhone
+    required this.addedById,required this.addedByName,required this.addedByPhone,required this.userJobRole
   });
 
   @override
@@ -522,13 +527,13 @@ class FloorTile extends StatelessWidget {
 
           // Enquiry list (visible when expanded)
           if (isExpanded)
-            _buildEnquiriesList(context,addedById,addedByName,addedByPhone),
+            _buildEnquiriesList(context,addedById,addedByName,addedByPhone,userJobRole),
         ],
       ),
     );
   }
 
-  Widget _buildEnquiriesList(BuildContext context,String addedById,String addedByName,String addedByPhone) {
+  Widget _buildEnquiriesList(BuildContext context,String addedById,String addedByName,String addedByPhone,String userJobRole) {
     // Use ListView.builder instead of generating all items at once
     return ListView.builder(
       physics: const NeverScrollableScrollPhysics(),
@@ -537,7 +542,8 @@ class FloorTile extends StatelessWidget {
       itemBuilder: (context56, index) {
         return Padding(
           padding: const EdgeInsets.only(top: 8.0),
-          child: PendingOrderDetailCard(items: floor.enquiries[index],addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,from:'salesman'),
+          child: PendingOrderDetailCard(items: floor.enquiries[index],addedByPhone: addedByPhone,
+              addedById: addedById,addedByName: addedByName,from:'salesman',userJobRole: userJobRole,),
         );
       },
     );

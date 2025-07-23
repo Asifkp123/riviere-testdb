@@ -5381,6 +5381,30 @@ print("totalPetBottles");
       print("Error fetching route numbers: $e");
     }
   }
+
+  Future<void> activateOnVacationStaff(String regionId) async {
+    DateTime today = DateTime.now();
+    DateTime startOfDay = DateTime(today.year, today.month, today.day, 0, 0, 0);
+    DateTime endOfDay = DateTime(today.year, today.month, today.day, 23, 59, 59);
+
+    QuerySnapshot querySnapshot = await db
+        .collection("STAFF_DETAILS")
+        .where("VACATION_STATUS", isEqualTo: "On Vacation")
+        .where("VACATION_TO", isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+        .where("VACATION_TO", isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
+        .get();
+
+    if (querySnapshot.docs.isNotEmpty) {
+      for (var staff in querySnapshot.docs) {
+        print("vacation staff : ${staff.id} ");
+        await db.collection("STAFF_DETAILS").doc(staff.id).set({
+          "VACATION_STATUS": "ACTIVE",
+          "ACTIVE_DATE": FieldValue.serverTimestamp(),
+        }, SetOptions(merge: true));
+      }
+    }
+  }
+
   Future<Map<String, List<StockTransferClass>>> getStoreOperatorAddedStockTransferDriver(addedRegion,Staffid) async {
     List<StockTransferClass> loadedOnlyList = [];
     List<StockTransferClass> unloadedOnlyList = [];

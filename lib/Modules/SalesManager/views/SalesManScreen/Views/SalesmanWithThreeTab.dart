@@ -1181,7 +1181,7 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
             addedByPhone: widget.addedByPhone,
             addedById: widget.addedById,
             addedByName: widget.addedByName,
-            addedRegion: widget.addedRegion,
+            addedRegion: widget.addedRegion, userJobRole: '',
           );
         case "Completed":
           await salesmanProvider.fetchRequiredBottlesForCompleteBuilding(firstDate, endDate, staffId, regionId,route);
