@@ -3041,6 +3041,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         map["ADDED_BY_CUSTOMER_CATEGORY"] = customerData["CUSTOMER_CATEGORY"] ?? "";
         map["ADDED_BY_CUSTOMER_NAME"] = customerData["CUSTOMER_NAME"] ?? "";
         map["ADDED_BY_BUILDING_NAME"] = customerData["BUILDING_NAME"] ?? "";
+        map['CALL_TYPE_STATUS'] =  customerData['CALL_TYPE_STATUS'] ?? '';
+        map['DOC_ID'] =  id;
+
 
         WriteBatch batch = db.batch();
         batch.set(
@@ -5634,6 +5637,8 @@ print("key   $key");
       }
 
       if (activitySearchController.text.isNotEmpty) {
+        print(activitySearchController.text);
+        print("activitySearchController.text");
         baseQuery = baseQuery.where("SEARCHABLE_FIELD", arrayContainsAny: [activitySearchController.text]);
         isActivityFilterActive = true;
       }
@@ -5683,15 +5688,15 @@ print("key   $key");
           isActivityFilterActive = true;
         }
       }
-      if (callType == "NEW CUSTOMER") {
-        print("Clicking status");
-        if (SelectedNewStatus.value != null &&
-            SelectedNewStatus.value!.isNotEmpty) {
-          baseQuery = baseQuery.where("CUSTOMER_STATUS",
-              isEqualTo: SelectedNewStatus.value);
-          isActivityFilterActive = true;
-        }
-      }
+      // if (callType == "NEW CUSTOMER") {
+      //   print("Clicking status");
+      //   if (SelectedNewStatus.value != null &&
+      //       SelectedNewStatus.value!.isNotEmpty) {
+      //     baseQuery = baseQuery.where("CUSTOMER_STATUS",
+      //         isEqualTo: SelectedNewStatus.value);
+      //     isActivityFilterActive = true;
+      //   }
+      // }
 
       // Get total document count
       final countQuery = baseQuery.count();
@@ -9167,6 +9172,12 @@ bool addTicketToloader=false;
         'CALL_TYPE': "TICKET",
         'COMPLAINT_STATUS': "PENDING",
         'ADDED_ADMIN_TYPE': type,
+        'LOCATION': customerData['LOCATION'] ?? '-',
+        'MAIN_ROAD': customerData['MAIN_ROAD'] ?? '-',
+        'STREET_NAME': customerData['STREET_NAME'] ?? '-',
+        'REGION_ID': customerData['REGION_ID'] ?? '-',
+        'CALL_TYPE_STATUS': customerData['CALL_TYPE_STATUS'] ?? '-',
+        'DOC_ID': key,
 
       };
 
@@ -9304,6 +9315,12 @@ bool addTicketToloader=false;
           customerData['CUSTOMER_PHONE'],
           customerId
         ],
+        'LOCATION': customerData['LOCATION'] ?? '-',
+        'MAIN_ROAD': customerData['MAIN_ROAD'] ?? '-',
+        'STREET_NAME': customerData['STREET_NAME'] ?? '-',
+        'REGION_ID': customerData['REGION_ID'] ?? '-',
+        'CALL_TYPE_STATUS': customerData['CALL_TYPE_STATUS'] ?? '-',
+        'DOC_ID': key,
       };
 
       // Handle image upload to Firebase Storage
@@ -9470,6 +9487,7 @@ print("pro.selectedCustomerID");
 
       Map<String, dynamic> customerData =
       customerDoc.data() as Map<String, dynamic>;
+      print("1111111111111111111");
 
       // Retrieve forwarded user details from SharedPreferences
       final prefs = await SharedPreferences.getInstance();
@@ -9478,6 +9496,12 @@ print("pro.selectedCustomerID");
       String designationID = prefs.getString('Designation_id') ?? 'Unknown';
       String? type = prefs.getString('Designation');
 
+
+      print(forwardedById);
+      print(forwardedByName);
+      print(designationID);
+      print(type);
+      print("typetypetypetypetypetype");
       final ticketData = {
         'CUSTOMER_ID': customerData['CUSTOMER_ID']??"",
         'BUILDING_NAME': customerData['BUILDING_NAME'] ?? '',
@@ -9511,6 +9535,12 @@ print("pro.selectedCustomerID");
         "REQUEST_STATUS": "PENDING",
         'ADDED_ADMIN_TYPE': type,
         'SERVICE_REQUEST_ID':key,
+        'LOCATION': customerData['LOCATION'] ?? '-',
+        'MAIN_ROAD': customerData['MAIN_ROAD'] ?? '-',
+        'STREET_NAME': customerData['STREET_NAME'] ?? '-',
+        'REGION_ID': customerData['REGION_ID'] ?? '-',
+        'CALL_TYPE_STATUS': customerData['CALL_TYPE_STATUS'] ?? '-',
+        'DOC_ID': key,
 
         'SEARCHABLE_FIELD': [
           customerData['CUSTOMER_NAME']?.toLowerCase(),
@@ -9531,6 +9561,9 @@ print("pro.selectedCustomerID");
 
       db.collection("CUSTOMER_LOGS").doc(key).set(ticketData, SetOptions(merge: true));
       pro.fetchLastThreeActivityLogs(pro.selectedCustomerID);
+      print(designationID);
+      print(selectedJobRollID);
+      print("selectedJobRollIDselectedJobRollID");
       if (designationID == selectedJobRollID) {
         db
             .collection("CUSTOMER_CARE_PENDING_TASKS")
@@ -11225,7 +11258,13 @@ print("fdgdfgdfiouiooi _selectedStatusForFilterActiveCustomer=$_selectedStatusFo
           customerData['CUSTOMER_PHONE'] ?? '',
           pro.selectedCustomerID
         ],
-        'SHIFTED_STATUS': "PENDING"
+        'SHIFTED_STATUS': "PENDING",
+        'LOCATION': customerData['LOCATION'] ?? '-',
+        'MAIN_ROAD': customerData['MAIN_ROAD'] ?? '-',
+        'STREET_NAME': customerData['STREET_NAME'] ?? '-',
+        'REGION_ID': customerData['REGION_ID'] ?? '-',
+        'CALL_TYPE_STATUS': customerData['CALL_TYPE_STATUS'] ?? '-',
+        'DOC_ID': key,
       };
 
 
@@ -11434,6 +11473,7 @@ print("fdgdfgdfiouiooi _selectedStatusForFilterActiveCustomer=$_selectedStatusFo
           .doc(docId)
           .set(updatedData, SetOptions(merge: true));
 
+      String key = DateTime.now().millisecondsSinceEpoch.toString();
       /// Build complete ticket data for updating logs
       final fullTicketData = {
         ...customerData,
@@ -11451,7 +11491,13 @@ print("fdgdfgdfiouiooi _selectedStatusForFilterActiveCustomer=$_selectedStatusFo
           customerData['CUSTOMER_PHONE'] ?? '',
           customerId
         ],
-        'CUSTOMER_STATUS': 'PENDING'
+        'CUSTOMER_STATUS': 'PENDING',
+        'LOCATION': customerData['LOCATION'] ?? '-',
+        'MAIN_ROAD': customerData['MAIN_ROAD'] ?? '-',
+        'STREET_NAME': customerData['STREET_NAME'] ?? '-',
+        'REGION_ID': customerData['REGION_ID'] ?? '-',
+        'CALL_TYPE_STATUS': customerData['CALL_TYPE_STATUS'] ?? '-',
+        'DOC_ID': key,
       };
       // print("\n📦 Final Merged Ticket Data to Update:");
       // fullTicketData.forEach((key, value) {
@@ -12210,11 +12256,23 @@ print(item.phoneOrderDeliveryDate);
     notifyListeners();
   }
 
+  // void selectAllAgents() {
+  //   selectedAll = true;
+  //   selectedAgents.clear();
+  //   notifyListeners();
+  // }
+
   void selectAllAgents() {
     selectedAll = true;
     selectedAgents.clear();
+    for (var agent in salesAgentList) {
+      if (!selectedAgents.any((a) => a.agentID == agent.agentID)) {
+        selectedAgents.add(agent);
+      }
+    }
     notifyListeners();
   }
+
 
   bool isAgentSelected(Callbackmodel agent) {
     return selectedAgents.any((a) => a.agentID == agent.agentID);
@@ -13945,6 +14003,7 @@ List<NotificationModelCustCare>notificationModelList = [];
     loadNotifications = false;
     notifyListeners();
   }
+
 
 
 }
