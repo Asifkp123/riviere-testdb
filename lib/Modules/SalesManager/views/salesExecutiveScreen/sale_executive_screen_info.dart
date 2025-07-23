@@ -224,7 +224,6 @@ class _SaleExecutiveScreenInfoState extends State<SaleExecutiveScreenInfo> {
                                               print('map Button clicked');
                                               final double latitude = double.tryParse(widget.staffLatitude.toString()) ?? 0.0;
                                               final double longitude = double.tryParse(widget.staffLongitude.toString()) ?? 0.0;
-
                                               launchMaps(latitude, longitude);
                                             },
                                             child: Image.asset(
@@ -232,7 +231,7 @@ class _SaleExecutiveScreenInfoState extends State<SaleExecutiveScreenInfo> {
                                               scale: 3,
                                             ),
                                           ),
-                                          SizedBox(width: 10,),
+                                          const SizedBox(width: 10,),
                                           InkWell(
                                             onTap: () {
                                               whatsappLaunch(number:widget.staffPhoneNumber, message: '');

@@ -211,7 +211,7 @@ adminProvider.getRegionsForAddRoute();
           return sections[0]; // NewEnquiriesForAdmin
         case 2:
           if (sidebarProvider.showServiceAgreement == true) {
-            return const ServiceAgreementScreenForAdmin();
+            return  ServiceAgreementScreenForAdmin();
           }
           if (sidebarProvider.showMissingAdjustment == true) {
             return MissingAdjustmentsForAdmin();

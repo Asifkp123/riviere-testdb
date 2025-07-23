@@ -990,7 +990,7 @@ class _SaleExecutiveForRouteState extends State<SaleExecutiveForRoute> {
                                                           userId:widget.executive!.staffId,
                                                           userPhone: widget.executive!.staffPhoneNumber,
                                                           userName: widget.executive!.staffName, userRouteNumber: widget.executive!.staffRoute.first,
-                                                                userRegionId: widget.executive!.staffRegionId,
+                                                                userRegionId: widget.executive!.staffRegionId, userJobRole:widget.executive!.staffJobRole,
                                                           ),
                                                           ));
         

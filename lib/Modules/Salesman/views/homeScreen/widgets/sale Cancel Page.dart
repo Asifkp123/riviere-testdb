@@ -147,9 +147,11 @@ class CancelSalesDetailsScreenForBuilding extends StatelessWidget {
   String addedById;
   String addedByName;
   String addedByPhone;
+  String loginJobRole;
   final CustomerDetailsModel customerData;
   final CancelledModel cancelledData;
-  CancelSalesDetailsScreenForBuilding({super.key,required this.addedById,required this.addedByName,required this.addedByPhone,required this.customerData,required this.cancelledData});
+  CancelSalesDetailsScreenForBuilding({super.key,required this.addedById,required this.addedByName,required this.addedByPhone,
+    required this.customerData,required this.cancelledData,required this.loginJobRole});
 
   @override
   Widget build(BuildContext context) {
@@ -221,7 +223,8 @@ class CancelSalesDetailsScreenForBuilding extends StatelessWidget {
       floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
       floatingActionButton: Consumer2<SalesManProvider,SalesmenHomescreenProvider>(
           builder: (context12,salesmanPro,salesmanHomePro,child) {
-            return Container(
+            return loginJobRole!="Sales Manager"?
+              Container(
               height: 45,
               width: width,
               margin: const EdgeInsets.symmetric(horizontal: 15,vertical: 10),
@@ -293,7 +296,7 @@ class CancelSalesDetailsScreenForBuilding extends StatelessWidget {
                   ),
                 ),
               ),
-            );
+            ):const SizedBox.shrink();
           }
       ) ,
 
