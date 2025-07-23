@@ -483,9 +483,13 @@ class NewEnqueryCustomerDetailScreen extends StatelessWidget {
                                           color: grey9B9B,
                                           fontSize: font12),
                                       sizedBoxHT5,
+                                      enquiry.addedType =="salesman"?
                                       Text_Widget(
                                           text: enquiry.salesman,
-                                          fontSize: font14),
+                                          fontSize: font14):
+                                      Text_Widget(
+                                          text: 'N/A',
+                                          fontSize: font14)
                                     ],
                                   ),
                                 ),
@@ -500,9 +504,13 @@ class NewEnqueryCustomerDetailScreen extends StatelessWidget {
                                           color: grey9B9B,
                                           fontSize: font12),
                                       sizedBoxHT5,
+                                      enquiry.addedType =="sales executive" ?
                                       Text_Widget(
-                                          text: enquiry.salesexecutive,
-                                          fontSize: font14),
+                                          text: enquiry.salesman,
+                                          fontSize: font14):
+                                      Text_Widget(
+                                          text: 'N/A',
+                                          fontSize: font14)
                                     ],
                                   ),
                                 )

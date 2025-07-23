@@ -719,11 +719,11 @@ class SalesManagerHomeScreen extends StatelessWidget {
                         return Consumer<SalesManagerHomeScreenProvider>(
                           builder: (context2,sPro,child) {
                             return InkWell(
-                              onTap: () {
+                              onTap: () async{
                                 print("cdmejfbrhgv "+addedById);
 
                                 value. setRouteForAssignedToMeCategory("Pending");
-                                sPro.getPhoneOrderAssignedFromCustomerCare(addedById);
+                                sPro.fetchCustomerTask(addedById);
 
                                 callNext( AssignedToMeScreen(addedById: addedById,addedByName: addedByName,
                                   addedByPhone: addedByPhone, addedRegion: addedRegion, regionId: regionId,), context);
