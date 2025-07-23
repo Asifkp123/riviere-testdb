@@ -73,6 +73,12 @@ class _RouteDetailScreenForAdminState extends State<RouteDetailScreenForAdmin> {
     // Combine all initial data fetching into a single Future
     _initialDataFuture = Future.wait<dynamic>([
       // provider.getbuildingsnames(widget.route.routeNo, widget.route.regionID),
+      provider.fetchAllReportsCount( widget.route.routeNo,widget.route.regionID,
+
+        DateTime.now(), // Start date
+        DateTime.now(),),
+      provider.finalTotalProductSalesAdmin(widget.route.regionID,widget.route.regionName,    DateTime.now(), // Start date
+          DateTime.now(),widget.route.routeNo),
       provider.fetchServiceAgreementsForAdmin(
         widget.route.regionID,
         widget.route.routeNo,
@@ -91,6 +97,7 @@ class _RouteDetailScreenForAdminState extends State<RouteDetailScreenForAdmin> {
   @override
   Widget build(BuildContext context) {
     final provider = Provider.of<DashboardScreenProviderForAdmin>(context);
+    final adprovider = Provider.of<AdminProvider>(context, listen: false);
     var width = MediaQuery.of(context).size.width;
     var height = MediaQuery.of(context).size.height;
     return FutureBuilder<void>(
@@ -1227,47 +1234,47 @@ class _RouteDetailScreenForAdminState extends State<RouteDetailScreenForAdmin> {
                     ),
                     Row(
                       children: [
-                        Expanded(
-                          child: InkWell(
-                            onTap: () {},
-                            child: Container(
-                              width: width / 2.3,
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 10, vertical: 12),
-                              decoration: BoxDecoration(
-                                  color: whiteFFFF,
-                                  border: Border.all(color: whiteEEEE),
-                                  borderRadius: BorderRadius.circular(10)),
-                              child: Row(
-                                crossAxisAlignment: CrossAxisAlignment.center,
-                                children: [
-                                  Image.asset(
-                                    "assets/icons/2Persons.png",
-                                    scale: 2,
-                                  ),
-                                  const SizedBox(
-                                    width: 5,
-                                  ),
-                                  Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      Text_Widget(
-                                        text: '18',
-                                        fontSize: 16,
-                                        fontweight: wt600,
-                                      ),
-                                      Text_Widget(
-                                        text: 'Tasks',
-                                        fontSize: 10,
-                                        fontweight: wt500,
-                                      ),
-                                    ],
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                        ),
+                        // Expanded(
+                        //   child: InkWell(
+                        //     onTap: () {},
+                        //     child: Container(
+                        //       width: width / 2.3,
+                        //       padding: const EdgeInsets.symmetric(
+                        //           horizontal: 10, vertical: 12),
+                        //       decoration: BoxDecoration(
+                        //           color: whiteFFFF,
+                        //           border: Border.all(color: whiteEEEE),
+                        //           borderRadius: BorderRadius.circular(10)),
+                        //       child: Row(
+                        //         crossAxisAlignment: CrossAxisAlignment.center,
+                        //         children: [
+                        //           Image.asset(
+                        //             "assets/icons/2Persons.png",
+                        //             scale: 2,
+                        //           ),
+                        //           const SizedBox(
+                        //             width: 5,
+                        //           ),
+                        //           Column(
+                        //             crossAxisAlignment: CrossAxisAlignment.start,
+                        //             children: [
+                        //               Text_Widget(
+                        //                 text: '18',
+                        //                 fontSize: 16,
+                        //                 fontweight: wt600,
+                        //               ),
+                        //               Text_Widget(
+                        //                 text: 'Tasks',
+                        //                 fontSize: 10,
+                        //                 fontweight: wt500,
+                        //               ),
+                        //             ],
+                        //           ),
+                        //         ],
+                        //       ),
+                        //     ),
+                        //   ),
+                        // ),
                         SizedBox(
                           width: width / 100,
                         ),
@@ -1296,7 +1303,7 @@ class _RouteDetailScreenForAdminState extends State<RouteDetailScreenForAdmin> {
                                     crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
                                       Text_Widget(
-                                        text: '280',
+                                        text: adprovider.adminnewEnquiryCount.toString(),
                                         fontSize: 16,
                                         fontweight: wt600,
                                       ),
@@ -1345,7 +1352,7 @@ class _RouteDetailScreenForAdminState extends State<RouteDetailScreenForAdmin> {
                                         crossAxisAlignment: CrossAxisAlignment.start,
                                         children: [
                                           Text_Widget(
-                                            text: provider.serviceAgreementsCount.toString(),
+                                            text: adprovider.adminserviceAgreementCount.toString(),
                                             fontSize: 16,
                                             fontweight: wt600,
                                           ),
@@ -1393,7 +1400,7 @@ class _RouteDetailScreenForAdminState extends State<RouteDetailScreenForAdmin> {
                                     crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
                                       Text_Widget(
-                                        text: '78',
+                                        text: adprovider.adminmissingexceessCount.toString(),
                                         fontSize: 16,
                                         fontweight: wt600,
                                       ),
@@ -1415,6 +1422,12 @@ class _RouteDetailScreenForAdminState extends State<RouteDetailScreenForAdmin> {
                         Expanded(
                           child: InkWell(
                             onTap: () {
+                              DateTime day = DateTime.now();
+                              DateTime firstDate = DateTime(day.year, day.month, day.day);
+                              DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                              adprovider.setSalesReportFromDate(day);
+                              adprovider.setSalesReportToDate(day);
+                              adprovider.fetchProductSalesReportForAdmin(regionId: widget.route.regionID, startDate: firstDate, endDate: endDate,regionName: widget.route.regionName,routeName:widget.route.routeNo);
                               provider.showProductSalesReportScreen();
                             },
                             child: Container(
@@ -1439,10 +1452,9 @@ class _RouteDetailScreenForAdminState extends State<RouteDetailScreenForAdmin> {
                                     crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
                                       Text_Widget(
-                                        text: '1,200 AED',
+                                        text: ("${amountFormat(adprovider.totalProductSalesAdmin)} AED"),
                                         fontSize: 16,
-                                        fontweight: wt600,
-                                      ),
+                                        fontweight: wt600,),
                                       Text_Widget(
                                         text: 'Product Sales Report ',
                                         fontSize: 10,
