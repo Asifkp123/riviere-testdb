@@ -105,8 +105,9 @@ class SalesManagerHomeScreen extends StatelessWidget {
                             final last  = first.add(const Duration(hours: 23, minutes: 59, seconds: 59));
                             await homePro.fetchTodayDeliveriesCount(regionId, first, last);
                             await homePro.fetchAllTabsCount(addedById,regionId,first, last);
-                             managerPro.productWiseSalesTotalAmount(regionId, first, last);
-
+                             // managerPro.productWiseSalesTotalAmount(regionId, first, last);
+                            managerPro.fetchProductSalesReportForSm(regionId: regionId, regionName: addedRegion, startDate: first, endDate: last);
+                            managerPro.finalTotalProductSales(regionId,addedRegion,first,last);
                             // 3. Close the overlay
                             if (context.mounted) Navigator.of(context).pop();
                           },
@@ -723,7 +724,8 @@ class SalesManagerHomeScreen extends StatelessWidget {
                                 value. setRouteForAssignedToMeCategory("Pending");
                                 sPro.getPhoneOrderAssignedFromCustomerCare(addedById);
 
-                                callNext( AssignedToMeScreen(addedById: addedById,addedByName: addedByName,addedByPhone: addedByPhone,), context);
+                                callNext( AssignedToMeScreen(addedById: addedById,addedByName: addedByName,
+                                  addedByPhone: addedByPhone, addedRegion: addedRegion, regionId: regionId,), context);
 
                                 // salesManagerProvider.fetchShiftLocationRequests();
                               },
@@ -1012,7 +1014,7 @@ class SalesManagerHomeScreen extends StatelessWidget {
                                   children: [
                                     Consumer<SalesManagerMainProvider>(
                                       builder: (context32,smMainPro,child) {
-                                        return Text("${amountFormat(smMainPro.totalProductSaleAmount)} AED",
+                                        return Text("${amountFormat(smMainPro.totalProductSales)} AED",
                                             style: GoogleFonts.inter(
                                               color: black1111,
                                               fontWeight: FontWeight.w600,

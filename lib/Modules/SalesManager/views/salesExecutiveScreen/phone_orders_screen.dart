@@ -29,7 +29,7 @@ class PhoneOrdersScreen extends StatelessWidget {
     var height = MediaQuery.of(context).size.height;
     return Scaffold(
       backgroundColor: whiteF4F4,
-      appBar: Appbar_Widget(
+      appBar: const Appbar_Widget(
         title: 'Phone Orders',
       ),
       body: SingleChildScrollView(
@@ -513,8 +513,11 @@ Widget pendingForPhoneOrders(BuildContext context,String userName,String route,S
               );
             },
           ):
-            Center(
-              child: Text("No phone orders"),
+            const Padding(
+              padding: EdgeInsets.only(top: 80),
+              child: Center(
+                child: Text("No phone orders found"),
+              ),
             );
         }
       )
@@ -942,8 +945,11 @@ Widget completedForPhoneOrders(BuildContext context,String userName,String route
               );
             },
           ):
-            Center(
-              child: Text("No phone orders"),
+            const Padding(
+              padding: EdgeInsets.only(top: 80),
+              child: Center(
+                child: Text("No phone orders found"),
+              ),
             );
         }
       )
@@ -1370,8 +1376,11 @@ Widget cancelledForPhoneOrders(BuildContext context,String userName,String route
                 ),
               );
             },
-          ):  Center(
-                child: Text("No phone orders"),
+          ):  const Padding(
+                padding: EdgeInsets.only(top: 80),
+                child: Center(
+                  child: Text("No phone orders found"),
+                ),
               );
         }
       )

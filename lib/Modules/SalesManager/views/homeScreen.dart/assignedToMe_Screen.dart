@@ -24,7 +24,9 @@ class AssignedToMeScreen extends StatelessWidget {
   String addedById;
   String addedByName;
   String addedByPhone;
-  AssignedToMeScreen({super.key,required this.addedById,required this.addedByName,required this.addedByPhone});
+  String addedRegion;
+  String regionId;
+  AssignedToMeScreen({super.key,required this.addedById,required this.addedByName,required this.addedByPhone,required this.addedRegion,required this.regionId,});
 
   @override
   Widget build(BuildContext context) {
@@ -37,12 +39,13 @@ class AssignedToMeScreen extends StatelessWidget {
           fontSize: 16,
           fontWeight: wt500,
           onBackPressed: () {
-            Navigator.pushAndRemoveUntil(
-              context,
-              MaterialPageRoute(
-                  builder: (context) => SalesManagerNavBarScreen(addedByName: addedByName,addedById: addedById,addedByPhone: addedByPhone,salesmanRegion: '', sMRegionId: '',)),
-                  (route) => false,
-            );
+            finish(context);
+            // Navigator.pushAndRemoveUntil(
+            //   context,
+            //   MaterialPageRoute(
+            //       builder: (context) => SalesManagerNavBarScreen(addedByName: addedByName,addedById: addedById,addedByPhone: addedByPhone,salesmanRegion:addedRegion, sMRegionId: regionId,)),
+            //       (route) => false,
+            // );
           },
         ),
         body: Padding(
@@ -73,7 +76,7 @@ class AssignedToMeScreen extends StatelessWidget {
                   height: 16,
                 ),
                 _getContentForSelectedCategoryForSalesManagerRouter(
-                    selectedCategoryForAssignedToMe, context,addedById,addedByName,addedByPhone),
+                    selectedCategoryForAssignedToMe, context,addedById,addedByName,addedByPhone,addedRegion,regionId),
               ],
             );
           }),
@@ -85,7 +88,10 @@ class AssignedToMeScreen extends StatelessWidget {
 
 Widget pending(BuildContext context, String addedById,
     String addedByName,
-    String addedByPhone) {
+    String addedByPhone,
+    String addedRegion,
+    String regionId
+    ) {
 
   var height = MediaQuery.of(context).size.height;
   var width = MediaQuery.of(context).size.width;
@@ -102,8 +108,13 @@ Widget pending(BuildContext context, String addedById,
           }
 
 
-          final items = provider.filteredPendingCustomerCareList;
 
+          final items = provider.filteredPendingCustomerCareList;
+          if (items.isEmpty) {
+            return  Center(child: Text("No tasks found",style: GoogleFonts.poppins(
+              fontSize: 15
+            ),));
+          }
           return ListView.separated(
               separatorBuilder: (BuildContext context, int index) {
                 return const SizedBox(height: 10);
@@ -247,7 +258,7 @@ Widget pending(BuildContext context, String addedById,
                                       builder: (context) => AssignedToMeScreen(
                                         addedById: addedById,
                                         addedByName: addedByName,
-                                        addedByPhone: addedByPhone,
+                                        addedByPhone: addedByPhone,regionId: addedRegion,addedRegion: addedRegion,
                                       ),
                                     ),
                                         (route) => false, // Clear the stack
@@ -579,10 +590,13 @@ Widget Assigned(BuildContext context) {
 Widget _getContentForSelectedCategoryForSalesManagerRouter(
     String category, BuildContext context,String addedById,
     String addedByName,
-    String addedByPhone) {
+    String addedByPhone,
+    String addedRegion,
+    String regionId,
+    ) {
   switch (category) {
     case "Pending":
-      return pending(context,addedById,addedByName,addedByPhone);
+      return pending(context,addedById,addedByName,addedByPhone,addedRegion,regionId);
     case "Assigned":
       return Assigned(context);
     default:
