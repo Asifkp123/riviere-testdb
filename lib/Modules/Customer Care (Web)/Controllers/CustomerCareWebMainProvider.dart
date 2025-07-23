@@ -100,6 +100,15 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  bool _isOrderDetailsVisible = false;
+
+  bool get isOrderDetailsVisible => _isOrderDetailsVisible;
+
+  void toggleOrderDetailsVisible() {
+    _isOrderDetailsVisible = !_isOrderDetailsVisible;
+    notifyListeners();
+  }
+
 // delivery date picker.....
   DateTime? _selectedDate;
 
@@ -4964,6 +4973,7 @@ print("key   $key");
 
 
       messageController.text = tempCustomerMessageController.text;
+      customerMsgController.text = tempCustomerMessageController.text;
 
       String message = messageController.text.trim();
 
@@ -10091,6 +10101,21 @@ print("pro.selectedCustomerID");
     _isLoading = true;
     notifyListeners();
 
+    String? selectedStatus;
+    switch(_selectedStatusForFilterActiveCustomer){
+      case 'ACTIVE':
+        selectedStatus = 'ACTIVE';
+        break;
+      case 'NOT ACTIVE':
+        selectedStatus = 'INACTIVE';
+        break;
+      case 'ON VACATION':
+        selectedStatus = 'VACATION';
+        break;
+      default:
+        selectedStatus = 'ACTIVE';
+        break;
+    }
     try {
       firestore.Query baseQuery = db.collection('CUSTOMERS');
 
@@ -10111,9 +10136,12 @@ print("pro.selectedCustomerID");
         isActiveCustomerFilterBool = true;
       }
 
+      print("_selectedStatusForFilterActiveCustomer $_selectedStatusForFilterActiveCustomer");
       if (_selectedStatusForFilterActiveCustomer != null &&
           _selectedStatusForFilterActiveCustomer != 'Selected Status') {
-        baseQuery = baseQuery.where("CUSTOMER_STATUS", isEqualTo: _selectedStatusForFilterActiveCustomer);
+
+        // baseQuery = baseQuery.where("CUSTOMER_STATUS", isEqualTo: _selectedStatusForFilterActiveCustomer);
+        baseQuery = baseQuery.where("CUSTOMER_STATUS", isEqualTo: selectedStatus);
         isActiveCustomerFilterBool = true;
       }
 
