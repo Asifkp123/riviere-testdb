@@ -1,5 +1,5 @@
-
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 
@@ -12,402 +12,127 @@ import '../../../../Widgets/buttonWidgets/secondaryButton_Widget.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../Controllers/CustomerCareWebMainProvider.dart';
 
-class EditCustomerCareDetails extends StatelessWidget {
-  String cusID;
-  EditCustomerCareDetails({super.key,required this.cusID});
+class EditCustomerCareDetails extends StatefulWidget {
+  final String cusID;
+
+  const EditCustomerCareDetails({super.key, required this.cusID});
+
+  @override
+  State<EditCustomerCareDetails> createState() => _EditCustomerCareDetailsState();
+}
+
+class _EditCustomerCareDetailsState extends State<EditCustomerCareDetails> {
+  final List<TextEditingController> _phoneControllers = List.generate(4, (_) => TextEditingController());
+  final List<FocusNode> _phoneFocusNodes = List.generate(4, (_) => FocusNode());
+  List<String> _phoneNumbers = [];
+
+  @override
+  void initState() {
+    super.initState();
+    final provider = Provider.of<CustomerCareWebMainProvider>(context, listen: false);
+    _loadInitialPhoneNumbers(provider);
+  }
+
+  void _loadInitialPhoneNumbers(CustomerCareWebMainProvider provider) {
+    final phones = provider.customerDetailsForExistingCustomer?['CUSTOMER_PHONE_NUMBERS'] ?? [];
+    _phoneNumbers = List<String>.from(phones.take(4)); // Limit to 4 numbers
+    for (int i = 0; i < _phoneNumbers.length && i < 4; i++) {
+      _phoneControllers[i].text = _phoneNumbers[i];
+    }
+  }
+
+  void _updatePhoneNumbers() {
+    _phoneNumbers = _phoneControllers.where((controller) => controller.text.isNotEmpty).map((controller) => controller.text.trim()).toList();
+    final provider = Provider.of<CustomerCareWebMainProvider>(context, listen: false);
+    provider.customerDetailsForExistingCustomer?['CUSTOMER_PHONE_NUMBERS'] = _phoneNumbers;
+    provider.notifyListeners();
+  }
+
+  Widget _buildPhoneField(int index) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            const SizedBox(width: 16),
+            Text_Widget(text: 'Phone Number ${index + 1}', fontSize: font13, color: grey5454, fontweight: wt400),
+          ],
+        ),
+        const SizedBox(height: 2),
+        Container(
+          height: MediaQuery.of(context).size.height / 15,
+          width: MediaQuery.of(context).size.width / 1.1,
+          decoration: BoxDecoration(borderRadius: BorderRadius.circular(14), color: whiteFFFF),
+          child: Row(
+            children: [
+              Expanded(
+                child: TextFormField(
+                  controller: _phoneControllers[index],
+                  focusNode: _phoneFocusNodes[index],
+                  keyboardType: TextInputType.phone,
+                  inputFormatters: [
+
+                    LengthLimitingTextInputFormatter(10), FilteringTextInputFormatter.digitsOnly],
+                  decoration: InputDecoration(
+                    hintText: 'Enter phone number ${index + 1}',
+                    hintStyle: GoogleFonts.poppins(
+                      textStyle: TextStyle(color: grey9B9B, fontSize: font12, fontWeight: wt400),
+                    ),
+                    border: const OutlineInputBorder(borderSide: BorderSide.none),
+                  ),
+                  validator: (value) => value?.isEmpty ?? true ? 'Please enter phone number' : null,
+                  onChanged: (_) => _updatePhoneNumbers(),
+                ),
+              ),
+              // if (index < 3) // Add button only for first 3 fields
+              //   IconButton(
+              //     icon: const Icon(Icons.add, color: Colors.black),
+              //     onPressed: () {
+              //       if (_phoneControllers.where((c) => c.text.isNotEmpty).length < 4) {
+              //         setState(() {});
+              //         _updatePhoneNumbers();
+              //       }
+              //     },
+              //   ),
+            ],
+          ),
+        ),
+        sizedBoxHT10,
+      ],
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
-    var height = MediaQuery.of(context).size.height;
-    var width = MediaQuery.of(context).size.width;
+    final height = MediaQuery.of(context).size.height;
+    final width = MediaQuery.of(context).size.width;
 
     return Dialog(
       insetPadding: const EdgeInsets.symmetric(horizontal: 10),
       backgroundColor: whiteF7F7,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(20.0),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20.0)),
       child: Container(
         width: 800,
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+        padding: const EdgeInsets.all(10),
         child: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text_Widget(
-                text: 'Customer Details',
-                fontSize: font13,
-                fontweight: wt600,
-                color: black1111,
-              ),
+              Text_Widget(text: 'Customer Details', fontSize: font13, fontweight: wt600, color: black1111),
               sizedBoxHT20,
 
-              ///customer name
-              // sizedBoxHT10,
-              // Column(
-              //   children: [
-              //     Row(
-              //       children: [
-              //         const SizedBox(
-              //           width: 16,
-              //         ),
-              //         Text_Widget(
-              //           text: 'Customer Message',
-              //           fontSize: font13,
-              //           color: grey5454,
-              //           fontweight: wt400,
-              //         ),
-              //       ],
-              //     ),
-              //     Consumer<CustomerCareWebMainProvider>(
-              //         builder: (context,value32,child) {
-              //           return Container(
-              //             height: height / 15,
-              //             width: width / 1.1,
-              //             decoration: BoxDecoration(
-              //               borderRadius: BorderRadius.circular(14),
-              //               color: whiteFFFF,
-              //             ),
-              //             child: TextFormField(
-              //               controller: value32.messageController,
-              //               keyboardType: TextInputType.name,
-              //               decoration: InputDecoration(
-              //                 hintText: 'Customer Message',
-              //                 hintStyle: GoogleFonts.poppins(
-              //                   textStyle: TextStyle(
-              //                     color: grey9B9B,
-              //                     fontSize: font12,
-              //                     fontWeight: wt400,
-              //                   ),
-              //                 ),
-              //                 labelStyle: GoogleFonts.poppins(
-              //                   textStyle: TextStyle(
-              //                     fontSize: font14,
-              //                     color: black0000,
-              //                   ),
-              //                 ),
-              //                 floatingLabelBehavior: FloatingLabelBehavior.always,
-              //                 border: const OutlineInputBorder(
-              //                   borderSide: BorderSide.none,
-              //                 ),
-              //               ),
-              //               validator: (value) {
-              //                 if (value == null || value.isEmpty) {
-              //                   return 'Please enter Customer Message ';
-              //                 }
-              //                 return null;
-              //               },
-              //             ),
-              //           );
-              //         }
-              //     ),
-              //   ],
-              // ),
+              // Phone Number Fields (up to 4)
+              for (int i = 0; i < 4; i++) _buildPhoneField(i),
 
-              ///phone number
-              sizedBoxHT10,
-              Row(
-                children: [
-                  const SizedBox(
-                    width: 16,
-                  ),
-                  Text_Widget(
-                    text: 'Phone Number',
-                    fontSize: font13,
-                    color: grey5454,
-                    fontweight: wt400,
-                  ),
-                ],
-              ),
-              const SizedBox(
-                height: 2,
-              ),
-              Consumer<CustomerCareWebMainProvider>(
-                  builder: (context,value12,child) {
-                    return Container(
-                      height: height / 15,
-                      width: width / 1.1,
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(14),
-                        color: whiteFFFF,
-                      ),
-                      child: TextFormField(
-                        controller:value12.mobileNumberController,
-                        keyboardType: TextInputType.name,
-                        decoration: InputDecoration(
-                          hintText: 'Phone Number',
-                          hintStyle: GoogleFonts.poppins(
-                            textStyle: TextStyle(
-                              color: grey9B9B,
-                              fontSize: font12,
-                              fontWeight: wt400,
-                            ),
-                          ),
-                          labelStyle: GoogleFonts.poppins(
-                            textStyle: TextStyle(
-                              fontSize: font14,
-                              color: black0000,
-                            ),
-                          ),
-                          floatingLabelBehavior: FloatingLabelBehavior.always,
-                          border: const OutlineInputBorder(
-                            borderSide: BorderSide.none,
-                          ),
-                        ),
-                        validator: (value) {
-                          if (value == null || value.isEmpty) {
-                            return 'Please enter mobile number';
-                          }
-                          return null;
-                        },
-                      ),
-                    );
-                  }
-              ),
-
-              sizedBoxHT10,
-
-              ///whatsappnumber
-              Row(
-                children: [
-                  const SizedBox(
-                    width: 16,
-                  ),
-                  Text_Widget(
-                    text: 'Whatsapp Number',
-                    fontSize: font13,
-                    color: grey5454,
-                    fontweight: wt400,
-                  ),
-                ],
-              ),
-              const SizedBox(
-                height: 2,
-              ),
-              Consumer<CustomerCareWebMainProvider>(
-                  builder: (context,value12,child) {
-                    return Container(
-                      height: height / 15,
-                      width: width / 1.1,
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(14),
-                        color: whiteFFFF,
-                      ),
-                      child: TextFormField(
-                        controller:value12.whatsAppNumberController,
-                        keyboardType: TextInputType.name,
-                        decoration: InputDecoration(
-                          hintText: 'Whatsapp Number',
-                          hintStyle: GoogleFonts.poppins(
-                            textStyle: TextStyle(
-                              color: grey9B9B,
-                              fontSize: font12,
-                              fontWeight: wt400,
-                            ),
-                          ),
-                          labelStyle: GoogleFonts.poppins(
-                            textStyle: TextStyle(
-                              fontSize: font14,
-                              color: black0000,
-                            ),
-                          ),
-                          floatingLabelBehavior: FloatingLabelBehavior.always,
-                          border: const OutlineInputBorder(
-                            borderSide: BorderSide.none,
-                          ),
-                        ),
-                        validator: (value) {
-                          if (value == null || value.isEmpty) {
-                            return 'Please enter whatsapp number';
-                          }
-                          return null;
-                        },
-                      ),
-                    );
-                  }
-              ),
-
-
-
-              /// email
-              Row(
-                children: [
-                  const SizedBox(
-                    width: 16,
-                  ),
-                  Text_Widget(
-                    text: 'Email',
-                    fontSize: font13,
-                    color: grey5454,
-                    fontweight: wt400,
-                  ),
-                ],
-              ),
-              const SizedBox(
-                height: 2,
-              ),
-              Consumer<CustomerCareWebMainProvider>(
-                  builder: (context,value12,child) {
-                    return Container(
-                      height: height / 15,
-                      width: width / 1.1,
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(14),
-                        color: whiteFFFF,
-                      ),
-                      child: TextFormField(
-                        controller:value12.emailController,
-                        keyboardType: TextInputType.name,
-                        decoration: InputDecoration(
-                          hintText: 'Email',
-                          hintStyle: GoogleFonts.poppins(
-                            textStyle: TextStyle(
-                              color: grey9B9B,
-                              fontSize: font12,
-                              fontWeight: wt400,
-                            ),
-                          ),
-                          labelStyle: GoogleFonts.poppins(
-                            textStyle: TextStyle(
-                              fontSize: font14,
-                              color: black0000,
-                            ),
-                          ),
-                          floatingLabelBehavior: FloatingLabelBehavior.always,
-                          border: const OutlineInputBorder(
-                            borderSide: BorderSide.none,
-                          ),
-                        ),
-                        validator: (value) {
-                          if (value == null || value.isEmpty) {
-                            return 'Please enter email';
-                          }
-                          return null;
-                        },
-                      ),
-                    );
-                  }
-              ),
-
-              ///floor
-              Row(
-                children: [
-                  const SizedBox(
-                    width: 16,
-                  ),
-                  Text_Widget(
-                    text: 'Floor',
-                    fontSize: font13,
-                    color: grey5454,
-                    fontweight: wt400,
-                  ),
-                ],
-              ),
-              const SizedBox(
-                height: 2,
-              ),
-              Consumer<CustomerCareWebMainProvider>(
-                  builder: (context,value12,child) {
-                    return Container(
-                      height: height / 15,
-                      width: width / 1.1,
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(14),
-                        color: whiteFFFF,
-                      ),
-                      child: TextFormField(
-                        controller:value12.floorController,
-                        keyboardType: TextInputType.name,
-                        decoration: InputDecoration(
-                          hintText: 'Floor',
-                          hintStyle: GoogleFonts.poppins(
-                            textStyle: TextStyle(
-                              color: grey9B9B,
-                              fontSize: font12,
-                              fontWeight: wt400,
-                            ),
-                          ),
-                          labelStyle: GoogleFonts.poppins(
-                            textStyle: TextStyle(
-                              fontSize: font14,
-                              color: black0000,
-                            ),
-                          ),
-                          floatingLabelBehavior: FloatingLabelBehavior.always,
-                          border: const OutlineInputBorder(
-                            borderSide: BorderSide.none,
-                          ),
-                        ),
-                        validator: (value) {
-                          if (value == null || value.isEmpty) {
-                            return 'Please enter floor';
-                          }
-                          return null;
-                        },
-                      ),
-                    );
-                  }
-              ),
-
-              ///room number
-              Row(
-                children: [
-                  const SizedBox(
-                    width: 16,
-                  ),
-                  Text_Widget(
-                    text: 'Room Number',
-                    fontSize: font13,
-                    color: grey5454,
-                    fontweight: wt400,
-                  ),
-                ],
-              ),
-              const SizedBox(
-                height: 2,
-              ),
-              Consumer<CustomerCareWebMainProvider>(
-                  builder: (context,value12,child) {
-                    return Container(
-                      height: height / 15,
-                      width: width / 1.1,
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(14),
-                        color: whiteFFFF,
-                      ),
-                      child: TextFormField(
-                        controller:value12.roomController,
-                        keyboardType: TextInputType.name,
-                        decoration: InputDecoration(
-                          hintText: 'Room Number',
-                          hintStyle: GoogleFonts.poppins(
-                            textStyle: TextStyle(
-                              color: grey9B9B,
-                              fontSize: font12,
-                              fontWeight: wt400,
-                            ),
-                          ),
-                          labelStyle: GoogleFonts.poppins(
-                            textStyle: TextStyle(
-                              fontSize: font14,
-                              color: black0000,
-                            ),
-                          ),
-                          floatingLabelBehavior: FloatingLabelBehavior.always,
-                          border: const OutlineInputBorder(
-                            borderSide: BorderSide.none,
-                          ),
-                        ),
-                        validator: (value) {
-                          if (value == null || value.isEmpty) {
-                            return 'Please enter room';
-                          }
-                          return null;
-                        },
-                      ),
-                    );
-                  }
-              ),
+              // Other fields
+              _buildFormField(context, 'Whatsapp Number', (value) => value.whatsAppNumberController,
+                  validator: (value) => value?.isEmpty ?? true ? 'Please enter whatsapp number' : null),
+              _buildFormField(context, 'Email', (value) => value.emailController,
+                  validator: (value) => value?.isEmpty ?? true ? 'Please enter email' : null),
+              _buildFormField(context, 'Floor', (value) => value.floorController,
+                  validator: (value) => value?.isEmpty ?? true ? 'Please enter floor' : null),
+              _buildFormField(context, 'Room Number', (value) => value.roomController,
+                  validator: (value) => value?.isEmpty ?? true ? 'Please enter room' : null),
 
               sizedBoxHT20,
               Row(
@@ -417,32 +142,71 @@ class EditCustomerCareDetails extends StatelessWidget {
                     child: SecondaryButton_Widget(
                       text: 'Cancel',
                       fontSize: font12,
-                      onPressed: () {
-                        Navigator.pop(context);
-                      },
+                      onPressed: () => Navigator.pop(context),
                     ),
                   ),
-                  const SizedBox(
-                    width: 5,
-                  ),
-                  Consumer<CustomerCareWebMainProvider>(
-                      builder: (context1,value34,child) {
-                        return Expanded(
-                          child: PrimaryButton_Widget(
-                            onPressed: () {
-                              value34.submitAfterEditCustomerDetails(context,cusID);
-                            },
-                            text: 'Submit',
-                          ),
-                        );
-                      }
-                  ),
-                ],
+                  const SizedBox(width: 5),
+                  Expanded(
+                    child: Consumer<CustomerCareWebMainProvider>(
+                      builder: (context, value, child) => value.editBool
+                          ? const Center(child: CircularProgressIndicator(color: blue3F9D))
+                          : PrimaryButton_Widget(
+                        onPressed: () => value.submitAfterEditCustomerDetails(context, widget.cusID),
+                        text: 'Submit',
+                      ),
+                    ),
+                  ),                ],
               ),
             ],
           ),
         ),
       ),
     );
+  }
+
+  Widget _buildFormField(BuildContext context, String label, TextEditingController Function(CustomerCareWebMainProvider) controllerGetter,
+      {String? Function(String?)? validator}) {
+    final value = Provider.of<CustomerCareWebMainProvider>(context, listen: false);
+    final controller = controllerGetter(value);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            const SizedBox(width: 16),
+            Text_Widget(text: label, fontSize: font13, color: grey5454, fontweight: wt400),
+          ],
+        ),
+        const SizedBox(height: 2),
+        Container(
+          height: MediaQuery.of(context).size.height / 15,
+          width: MediaQuery.of(context).size.width / 1.1,
+          decoration: BoxDecoration(borderRadius: BorderRadius.circular(14), color: whiteFFFF),
+          child: TextFormField(
+            controller: controller,
+            keyboardType: TextInputType.name,
+            decoration: InputDecoration(
+              hintText: label,
+              hintStyle: GoogleFonts.poppins(
+                textStyle: TextStyle(color: grey9B9B, fontSize: font12, fontWeight: wt400),
+              ),
+              labelStyle: GoogleFonts.poppins(textStyle: TextStyle(fontSize: font14, color: black0000)),
+              floatingLabelBehavior: FloatingLabelBehavior.always,
+              border: const OutlineInputBorder(borderSide: BorderSide.none),
+            ),
+            validator: validator,
+          ),
+        ),
+        sizedBoxHT10,
+      ],
+    );
+  }
+
+  @override
+  void dispose() {
+    for (var controller in _phoneControllers) controller.dispose();
+    for (var focusNode in _phoneFocusNodes) focusNode.dispose();
+    super.dispose();
   }
 }

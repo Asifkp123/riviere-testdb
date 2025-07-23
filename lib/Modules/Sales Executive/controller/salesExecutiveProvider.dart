@@ -671,6 +671,7 @@ clearExtraAgreements(){
           );
         }).toList();
 
+
         existingAccessoriesList.forEach((element){
           debugPrint("fdgkshdjfgsdgf productList  category: ${element.productCategory}   productname:${element.productName} ");
         });

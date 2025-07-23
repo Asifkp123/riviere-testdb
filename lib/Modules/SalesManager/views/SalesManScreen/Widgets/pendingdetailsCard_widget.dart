@@ -26,7 +26,7 @@ class PendingDetailsCardWidget extends StatelessWidget {
   final Color? shareToDriveButtonIconColor;
   String addedById;
   String addedByName;
-  String addedByPhone;
+  String addedByPhone;String buildingId;
   // CustomerModel building;
 
    PendingDetailsCardWidget({
@@ -39,7 +39,7 @@ class PendingDetailsCardWidget extends StatelessWidget {
     this.shareToDriveButtonColor,
     this.shareToDriveButtonTextColor,
     this.shareToDriveButtonIconColor,
-    required this.addedById,required this.addedByName,required this.addedByPhone,
+    required this.addedById,required this.addedByName,required this.addedByPhone,required this.buildingId,
      // required this.building
   });
 
@@ -101,13 +101,13 @@ class PendingDetailsCardWidget extends StatelessWidget {
                         ),
                         const Spacer(),
                         if (showDeliveryButton)
-                          _buildDeliveryButton(width, height, context),
+                          _buildDeliveryButton(width, height, context,buildingId),
                         sizedBoxWT10,
-                        if (showFloorToggleButton)
-                          FloorToggleButton(
-                            isVisible: controller.isFloorListVisible,
-                            onToggle: controller.toggleFloorListVisibility,
-                          ),
+                        // if (showFloorToggleButton)
+                        //   FloorToggleButton(
+                        //     isVisible: controller.isFloorListVisible,
+                        //     onToggle: controller.toggleFloorListVisibility,
+                        //   ),
                       ],
                     ),
                   ],
@@ -278,11 +278,11 @@ class PendingDetailsCardWidget extends StatelessWidget {
 
 
   Widget _buildDeliveryButton(double width, double height,
-      BuildContext context) {
+      BuildContext context,String buildingId) {
     return InkWell(
       onTap: () {
-        if (shareToDriveButtonName == "Change Day or Route") {
-          showChangeDayOrRouteDialog(context);
+        if (shareToDriveButtonName == "Change Route") {
+          showChangeDayOrRouteDialog(context,buildingId);
         }
       },
       borderRadius: BorderRadius.circular(16),
@@ -322,7 +322,7 @@ class PendingDetailsCardWidget extends StatelessWidget {
     );
   }
 
-  void showChangeDayOrRouteDialog(BuildContext context) {
+  void showChangeDayOrRouteDialog(BuildContext context,String buildngId) {
     showDialog(
       context: context,
       barrierDismissible: false,
@@ -341,53 +341,155 @@ class PendingDetailsCardWidget extends StatelessWidget {
               children: [
                 sizedBoxHT10,
                 Text_Widget(
-                  text: 'Change Day or Route',
+                  text: 'Change Route',
                   fontSize: font14,
                   fontweight: wt600,
                   color: black1111,
                 ),
-                const DropDownButton_Widget(
-                  items: [
-                    'Route 101',
-                    'Route 102',
-                    'Route 103',
-                    'Route 104',
-                    'Route 105'
-                  ],
-                  label: 'Route',
-                  title: 'Category',
+                Container(
+                  height: 59,
+                  width: 500,
+                  margin:
+                  const EdgeInsets.symmetric(horizontal: 4),
+                  padding: const EdgeInsets.symmetric(
+                      vertical: 3, horizontal: 8),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  child: Consumer<AdminProvider>(
+                    builder:
+                        (context, categoryProvider, child) {
+                      return DropdownButtonHideUnderline(
+                        child:DropdownButton<String>(
+                          value: categoryProvider.regionModelList
+                              .map((e) => e.regionName)
+                              .contains(categoryProvider.selectedRegion)
+                              ? categoryProvider.selectedRegion
+                              : null,
+                          hint: const Text("Select Region", style: TextStyle(color: Colors.black)),
+                          items: categoryProvider.regionModelList.map((region) {
+                            return DropdownMenuItem<String>(
+                              value: region.regionName,
+                              child: Text(
+                                region.regionName,
+                                style: const TextStyle(fontSize: 16, color: Colors.black),
+                              ),
+                            );
+                          }).toList(),
+                          onChanged: categoryProvider.regionEditable
+                              ? (value) {
+                            categoryProvider.updateRegion(value!, context);
+                          }
+                              : null,
+                          icon: const Icon(Icons.keyboard_arrow_down_outlined, color: Colors.black),
+                        ),
+
+                      );
+                    },
+                  ),
                 ),
                 sizedBoxHT10,
-                const DropDownButton_Widget(
-                  items: [
-                    'Route 101',
-                    'Route 102',
-                    'Route 103',
-                    'Route 104',
-                    'Route 105'
-                  ],
-                  label: 'Route',
-                  title: 'Change to',
+                Consumer<AdminProvider>(
+                    builder: (context,provider,child) {
+                      return Container(
+                        height: 59,
+                        width: double.infinity,
+                        margin: const EdgeInsets.symmetric(horizontal: 4),
+                        padding: const EdgeInsets.symmetric(vertical: 3, horizontal: 3),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                        child: provider.selectedRegion.isEmpty
+                            ? Container(
+                          alignment: Alignment.centerLeft,
+                          padding: const EdgeInsets.symmetric(horizontal: 10),
+                          child: Text(
+                            "Please select a region",
+                            style: TextStyle(
+                              color: Colors.grey[600],
+                              fontSize: 14,
+                            ),
+                          ),
+                        )
+                            : Builder(
+                          builder: (_) {
+                            // Filter routes based on selected region
+                            final filteredRoutes = provider.routeDetailsList
+                                .where((route) => route.region == provider.selectedRegion)
+                                .map((route) => route.routeNo)
+                                .toList();
+
+                            if (filteredRoutes.isEmpty) {
+                              return Padding(
+                                padding: const EdgeInsets.all(8.0),
+                                child: Text(
+                                  "No routes available ",
+                                  style: TextStyle(
+                                    color: Colors.grey[600],
+                                    fontSize: 14,
+                                  ),
+                                ),
+                              );
+                            }
+
+                            return DropdownButtonFormField<String>(
+                              value: provider.selectedRoutes.isNotEmpty &&
+                                  filteredRoutes.contains(provider.selectedRoutes.first)
+                                  ? provider.selectedRoutes.first
+                                  : null,
+                              decoration: const InputDecoration(
+                                border: InputBorder.none,
+                                contentPadding: EdgeInsets.symmetric(horizontal: 10),
+                              ),
+                              hint: const Text("Select Route", style: TextStyle(color: Colors.black)),
+                              items: filteredRoutes.map((routeNo) {
+                                return DropdownMenuItem<String>(
+                                  value: routeNo,
+                                  child: Text(routeNo),
+                                );
+                              }).toList(),
+                              onChanged: (selected) {
+                                if (selected != null) {
+                                  provider.updateRoutes([selected]);
+                                }
+                              },
+                              icon: const Icon(Icons.keyboard_arrow_down_outlined, color: Colors.black),
+                            );
+                          },
+                        ),
+                      );
+                    }
                 ),
                 sizedBoxHT20,
-                Row(
-                  children: [
-                    Expanded(
-                        child: SecondaryButton_Widget(
-                            text: 'Cancel',
-                            onPressed: () {
-                              Navigator.pop(context);
-                            })),
-                    sizedBoxWT10,
-                    Expanded(
-                      child: PrimaryButton_Widget(
-                        text: "Send Request",
-                        onPressed: () {
-                          Navigator.pop(context);
-                        },
-                      ),
-                    ),
-                  ],
+                Consumer<AdminProvider>(
+                  builder: (context,value,child) {
+                    return Row(
+                      children: [
+                        Expanded(
+                            child: SecondaryButton_Widget(
+                                text: 'Cancel',
+                                onPressed: () {
+                                  Navigator.pop(context);
+                                })),
+                        sizedBoxWT10,
+                        Expanded(
+                          child: PrimaryButton_Widget(
+                            text: "Submit",
+                            showLoader: value.changeRoute,
+                            onPressed: () async {
+                              value.changeRoute=true;
+                              await value.updateRouteForBuilding(context, buildngId);
+                              value.changeRoute=false;
+
+
+                            },
+                          ),
+                        ),
+                      ],
+                    );
+                  }
                 ),
               ],
             ),

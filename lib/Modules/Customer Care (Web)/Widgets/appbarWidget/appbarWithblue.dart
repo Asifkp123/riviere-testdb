@@ -8,8 +8,11 @@ import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/CustomerCare
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 import '../../../../Constants/my_functions.dart';
+import '../../../Sales Executive/controller/salesExecutiveProvider.dart';
+import '../../../Salesman/controllers/customerDetailScreenController.dart';
 import '../../Controllers/activityLogsProvider.dart';
 import '../../modalClass/customerSearch.dart';
+import '../../views/AdvancedSearch.dart';
 import '../../views/ExistingCustomer_Details.dart';
 
 class appbarWithblue extends StatelessWidget {
@@ -54,8 +57,8 @@ class appbarWithblue extends StatelessWidget {
                   ),
                 ),
                 sizedBoxWT15,
-                Consumer<ActivityLogsProvider>(
-                  builder: (context,activityLogPro,value) {
+                Consumer4<CustomerCareWebMainProvider, ActivityLogsProvider, CustomerDetailsProvider,SalesExecutiveProvider>(
+                    builder: (context1, carePro, activityLogPro, customerPro,salesExePro, value) {
                     return Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: carePro.recentSearches.asMap().entries.map((entry) {
@@ -80,27 +83,70 @@ class appbarWithblue extends StatelessWidget {
                                 onTap: () async {
                                   print(' KEMKRNFRJRNF ');
 
-                                  carePro.customers  = (await carePro.fetchCustomerDetailsNewStructure(customer.customerPhone,context))!;
-                                  if (carePro.customers  != null) {
-                                    String? region = carePro.customers .first['REGION']; // Use first customer's region
-                                    String? cusID = carePro.customers .first['CUSTOMER_ID'];
-                                    carePro.getAllProducts(region);
+                                var  customers  = (await carePro.fetchCustomerDetailsNewStructure(customer.customerPhone,context))!;
+                                  // if (carePro.customers  != null) {
+                                  //   String? region = carePro.customers .first['REGION']; // Use first customer's region
+                                  //   String? cusID = carePro.customers .first['CUSTOMER_ID'];
+                                  //   carePro.getAllProducts(region);
+                                  //
+                                  //   activityLogPro.applyInitalActivityLogs("");
+                                  //   activityLogPro.fetchLastThreeActivityLogs(activityLogPro.selectedCustomerID);
+                                  //   activityLogPro.getUserName();
+                                  //   carePro.getGreetingMessage();
+                                  //
+                                  //   callNextReplacement(
+                                  //     ExistingCustomer_Details(
+                                  //       customer: activityLogPro.selectedCustomerID,
+                                  //       region: activityLogPro.selectedCustomerRegion,
+                                  //       customers:carePro.customers  ,
+                                  //
+                                  //     ),
+                                  //     context,
+                                  //   );
+                                  // }
+                                  if (carePro.customers != null) {
+                                    String? region = customers.first['REGION']?.toString() ?? '-';
+                                    String? cusID = customers.first['CUSTOMER_ID']?.toString() ?? '-';
+                                    String? routID = customers.first['ROUTE_ID']?.toString() ?? '-';
+                                    String? routNumber = customers.first['ROUTE_NUMBER']?.toString() ?? '-';
+                                    String? customerPrice = customers.first['CUSTOMER_PRICE']?.toString() ?? '-';
 
+                                    // String? cusID = customers.first['CUSTOMER_ID']?.toString() ?? '-';
+                                    // showLoadingDialog(context);
+
+                                    await  carePro.setCustomerID(
+                                      cusID,
+                                      context,
+                                      (region.isNotEmpty ? region ?? '-' : '-'),
+                                      (routID.isNotEmpty ? routID ?? '-' : '-'),
+                                      (routNumber.isNotEmpty ?routNumber ?? '-' : '-'),
+                                      (customerPrice.isNotEmpty ?customerPrice ?? '-' : '-'),
+
+                                    );
+
+                                    print("Customer ID set: ${activityLogPro.selectedCustomerID}");
+                                    carePro.fetchConsumptionHistory(activityLogPro.selectedCustomerID);
+                                    carePro.getAllProducts(region,customerPrice);
                                     activityLogPro.applyInitalActivityLogs("");
                                     activityLogPro.fetchLastThreeActivityLogs(activityLogPro.selectedCustomerID);
                                     activityLogPro.getUserName();
-                                    carePro.getGreetingMessage();
+                                    salesExePro.fetchPetBottlesAndAccessories(carePro.regionList[0].regionName);
 
-                                    callNextReplacement(
+                                    await customerPro.loadInHandProductData(activityLogPro.selectedCustomerID);
+                                    print("Navigating to ExistingCustomer_Details");
+                                    print(activityLogPro.selectedCustomerRegion);
+                                    finish(context);
+
+                                    callNext(
                                       ExistingCustomer_Details(
-                                        customer: activityLogPro.selectedCustomerID,
-                                        region: activityLogPro.selectedCustomerRegion,
-                                        customers:carePro.customers  ,
-
+                                              customer: activityLogPro.selectedCustomerID,
+                                              region: activityLogPro.selectedCustomerRegion,
+                                        customers: customers,
                                       ),
                                       context,
                                     );
                                   }
+
                                   print(carePro.customers.toString()+' FLERKFMKERJFNER ');
                                   showCustomerDetailsDialog(context, customer);
                                   // Dialog code moved outside of this callback
