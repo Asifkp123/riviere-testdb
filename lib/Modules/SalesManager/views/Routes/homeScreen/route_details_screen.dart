@@ -739,7 +739,16 @@ class RouteDetailsScreen extends StatelessWidget {
                   }
                   print("Selected route: " + routeStr);
                   managerProvider.listenToUnseenNotificationCount(routeNumber,regionId,executive!.staffId);
-                  callNext(SaleExecutiveForRoute(executive: executive,isDriver: true,route: routeStr,damageCount: damagedCount,regionId: regionId,), context);
+                  callNext(SaleExecutiveForRoute(
+                    executive: executive,
+                    isDriver: true,
+                    route: routeStr,
+                    damageCount: damagedCount,
+                    regionId: regionId,
+                      routeId:executive.staffRouteId.first,
+                    staffId: executive.staffId??'',
+
+                  ), context);
                 },
                 child: Container(
                   child:  _buildContainersCard(

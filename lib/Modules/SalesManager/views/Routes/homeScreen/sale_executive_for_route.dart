@@ -54,6 +54,8 @@ class SaleExecutiveForRoute extends StatefulWidget {
   final String route;
   final String regionId;
   final int? damageCount;
+  final String? routeId;
+  final String? staffId;
   SaleExecutiveForRoute({
     super.key,
     this.executive,
@@ -63,6 +65,8 @@ class SaleExecutiveForRoute extends StatefulWidget {
     required this.route,
     required this.regionId,
      this.damageCount,
+     this.routeId,
+     this.staffId,
   });
 
   @override
@@ -1005,8 +1009,15 @@ class _SaleExecutiveForRouteState extends State<SaleExecutiveForRoute> {
                                       InkWell(
                                         onTap: () {
         
-                                          callNext(transferReportDriver(addedByName: '',addedById: widget.executive!.staffId,
-                                           addedByPhone: '',userRoute:widget.route,regionId: "",), context);
+                                          callNext(transferReportDriver(
+                                            addedByName: '',
+                                            addedById: widget.executive!.staffId,
+                                            addedByPhone: '',
+                                            userRoute:widget.route,
+                                            regionId: widget.regionId,
+                                            staffId: widget.staffId,
+                                            routeId: widget.routeId,
+                                          ), context);
                                           print("idddddddddddddddd${widget.executive!.staffId}");
         
                                         },
