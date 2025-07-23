@@ -1284,7 +1284,7 @@ String selectedCustomerRouteName="";
           formattedTime,
           data["BUILDING_NAME"]?.toString() ?? "-",
           data["CUSTOMER_CATEGORY"]?.toString() ?? "-",
-          data["DELIVARY_DAY"]?.toString() ?? "-",
+          data["DELIVARY_DATE"]?.toString() ?? "-",
           data["FLOOR"]?.toString() ?? "-",
           data["ROOM_NUMBER"]?.toString() ?? "-",
           formattedVacationFromDate,
@@ -1990,7 +1990,7 @@ notifyListeners();
   void resetAndFetchActivityLogProvider(String callType) {
     resetActivityLogsFilters();
     applyInitalActivityLogs(callType);
-    applyInitalActivityLogsAll();
+    // applyInitalActivityLogsAll();
   }
 
 
@@ -2000,15 +2000,16 @@ notifyListeners();
 
   int selectedTabIndex = 0;
   final List<Map<String, dynamic>> tabOptions = [
-    {
-      'label': 'All',
-      'Image': 'assets/icons/otherIconBlkColor.png',
-      'tab': 'All',
-      'action': (ActivityLogsProvider carePro) {
-        carePro.fetchActivityRegions();
-        carePro.applyInitalActivityLogsAll();
-      },// Replace with actual function
-    },
+    ///shib commented
+    // {
+    //   'label': 'All',
+    //   'Image': 'assets/icons/otherIconBlkColor.png',
+    //   'tab': 'All',
+    //   'action': (ActivityLogsProvider carePro) {
+    //     carePro.fetchActivityRegions();
+    //     carePro.applyInitalActivityLogsAll();
+    //   },// Replace with actual function
+    // },
     {
       'label': 'Tickets Raised',
       'Image': 'assets/icons/ticketRaiseBlackColor.png',
@@ -2055,6 +2056,15 @@ notifyListeners();
         carePro.applyInitalActivityLogs("OTHERCALL");
       },
     },
+    {
+      'label': 'New Connection',
+      'Image':'assets/icons/newCustomerBlkColor.png',
+      'tab': 'NEW_CONNECTION',
+      'action': (ActivityLogsProvider carePro) {
+        carePro.fetchActivityRegions();
+        carePro.applyInitalActivityLogs("NEW_CONNECTION");
+      },
+    },
 
     {
       'label': 'Service Request',
@@ -2065,6 +2075,7 @@ notifyListeners();
         carePro.applyInitalActivityLogs("SERVICE_REQUEST");
       },
     },
+
 
   ];
 
@@ -2169,7 +2180,7 @@ notifyListeners();
       ThreeitemfilteractivityLogsList = [];
       notifyListeners();
     }
-    print("fetch ENDED");
+    print("fetch ENDED ${ThreeitemfilteractivityLogsList.length}");
 
     notifyListeners();
 

@@ -2999,7 +2999,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
   Future<void> addNewCustomerForCC(
       BuildContext context, String? connectionAddedBy, String fromWhere, List<ExistingProductModel> existingAccessoriesList) async {
-    print("Starting addNewCustomerForCC");
+    print("Starting addNewCustomerForCC $connectionAddedBy");
+    final pro = Provider.of<ActivityLogsProvider>(context, listen: false);
     try {
       addNewCustomerForCCloader = true;
       notifyListeners();
@@ -3320,6 +3321,10 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       } else {
         print("Added to CUSTOMER_CARE_LOGS");
         await db.collection("CUSTOMER_CARE_LOGS").doc(id).set(map, SetOptions(merge: true));
+        map["CUSTOMER_ID"] = connectionAddedBy;
+        map["ROUTE"] = _selectedRoutes ?? "";
+        db.collection("CUSTOMER_LOGS").doc(id).set(map, SetOptions(merge: true));
+        pro.fetchLastThreeActivityLogs(connectionAddedBy!);
       }
 
       debugPrint("Added customer with ID: $id");
@@ -9231,7 +9236,7 @@ bool addTicketToloader=false;
     String? customerMessage,
     required BuildContext context
   }) async {
-    // print("1111111");
+    print("1111111FGHFGFHGD $customerId");
     final pro = Provider.of<ActivityLogsProvider>(context, listen: false);
 
     otherCallLoading();
