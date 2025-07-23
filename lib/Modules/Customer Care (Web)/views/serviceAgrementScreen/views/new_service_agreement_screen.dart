@@ -20,7 +20,7 @@ import '../../../modalClass/modals.dart';
 import '../../PendingTasksForCustomerCare/pending_task_location_task_widget.dart';
 import 'PaginationForServiceAgrement.dart';
 // import 'dart:html' as html;
-import 'dart:ui' as ui;
+// import 'dart:ui' as ui;
 
 
 
@@ -822,30 +822,30 @@ class _NewServiceAgreementScreenState extends State<NewServiceAgreementScreen> {
                           .createAndDownloadServiceAgreementPdf(agreement: agreement);
 
                       // For Web: show in dialog
-                      // if (kIsWeb) {
-                      //   final blob = html.Blob([pdfBytes], 'application/pdf');
-                      //   final url = html.Url.createObjectUrlFromBlob(blob);
-                      //
-                      //   // ignore: undefined_prefixed_name
-                      //   ui.platformViewRegistry.registerViewFactory(
-                      //     'pdf-view-${agreement.agreementId}',
-                      //         (int viewId) => html.IFrameElement()
-                      //       ..src = url
-                      //       ..style.border = 'none',
-                      //   );
-                      //
-                      //   showDialog(
-                      //     context: context,
-                      //     builder: (_) => AlertDialog(
-                      //       contentPadding: EdgeInsets.zero,
-                      //       content: SizedBox(
-                      //         width: 600,
-                      //         height: 800,
-                      //         child: HtmlElementView(viewType: 'pdf-view-${agreement.agreementId}'),
-                      //       ),
-                      //     ),
-                      //   );
-                      // }
+                      if (kIsWeb) {
+                        // final blob = html.Blob([pdfBytes], 'application/pdf');
+                        // final url = html.Url.createObjectUrlFromBlob(blob);
+
+                        // ignore: undefined_prefixed_name
+                        // ui.platformViewRegistry.registerViewFactory(
+                        //   'pdf-view-${agreement.agreementId}',
+                        //       // (int viewId) => html.IFrameElement()
+                        //     // ..src = url
+                        //     // ..style.border = 'none',
+                        // );
+
+                        showDialog(
+                          context: context,
+                          builder: (_) => AlertDialog(
+                            contentPadding: EdgeInsets.zero,
+                            content: SizedBox(
+                              width: 600,
+                              height: 800,
+                              child: HtmlElementView(viewType: 'pdf-view-${agreement.agreementId}'),
+                            ),
+                          ),
+                        );
+                      }
                     } catch (e) {
                       print('Error generating PDF: $e');
                     } finally {
