@@ -247,59 +247,63 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
   Future<void> getPhoneOrderAssignedFromCustomerCare(String loginid) async {
     pendingPhoneOrdersLoading = true;
     notifyListeners();
-
+print("ggggggggggggggg : $loginid");
     try {
       QuerySnapshot snapshot = await db.collection("CUSTOMER_CARE_LOGS")
 
-          .where('CALL_TYPE', isNotEqualTo: 'PHONEORDER')
+          .where('CALL_TYPE', whereIn:["OTHERCALL","TICKET","SERVICE_REQUEST","MARK VACATION","SHIFT_LOCATION","NEW_CONNECTION"])
           // .where("ASSIGNED_TO", isEqualTo: "Sales Manager")
           .where("ASSIGNED_STAFF_ID", arrayContains: loginid)
-          .where("CUSTOMER_STATUS", isNotEqualTo: "ASSIGNED")
+          // .where("CUSTOMER_STATUS", isEqualTo: "ASSIGNED")
           .orderBy("CREATED_AT",descending: true)
           .get();
 
 
       print("Total logs assigned to Store Manager: ${snapshot.docs.length}");
-      pendingCustomerCareList.clear(); // Clear previous data
+      pendingCustomerCareList.clear();
+      if(snapshot.docs.isNotEmpty){
+        for (var doc in snapshot.docs) {
+          try {
+            Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
 
-      for (var doc in snapshot.docs) {
-        try {
-          Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
 
+            print("Processing document ID: ${doc.id}");
+            String dateString = data["DATE"] is DateTime
+                ? data["DATE"].toString()
+                : data["DATE"] ?? DateTime.now().toString();
 
-          print("Processing document ID: ${doc.id}");
-          String dateString = data["DATE"] is DateTime
-              ? data["DATE"].toString()
-              : data["DATE"] ?? DateTime.now().toString();
+            // Safely access fields with null checks
+            pendingCustomerCareList.add( CustomerCareTaskModel(
+                data["ID"]??"-",
+                data["CUSTOMER_ID"] ?? "-",
+                data["REGION"] ?? "-",
+                data["ROUTE"] ?? "-",
+                data["LOCATION"] ?? "-",
+                data["MAIN_ROAD"] ?? "-",
+                data["STREET_NAME"] ?? "-",
+                data["BUILDING_NAME"] ?? "-",
+                data["BUILDING_NUMBER"] ?? "-",
+                data["FLOOR"] ?? "-",
+                data["ROOM_NUMBER"] ?? "-",
+                data["REMARKS"] ?? "-",
+                dateString,
+                data["CUSTOMER_STATUS"] ?? "-",
+                data["ADDED_ADMIN_TYPE"] ?? "-"
+            ));
 
-          // Safely access fields with null checks
-          pendingCustomerCareList.add( CustomerCareTaskModel(
-              data["ID"]??"-",
-              data["CUSTOMER_ID"] ?? "-",
-              data["REGION"] ?? "-",
-              data["ROUTE"] ?? "-",
-              data["LOCATION"] ?? "-",
-              data["MAIN_ROAD"] ?? "-",
-              data["STREET_NAME"] ?? "-",
-              data["BUILDING_NAME"] ?? "-",
-              data["BUILDING_NUMBER"] ?? "-",
-              data["FLOOR"] ?? "-",
-              data["ROOM_NUMBER"] ?? "-",
-              data["REMARKS"] ?? "-",
-              dateString,
-              data["CUSTOMER_STATUS"] ?? "-",
-              data["ADDED_ADMIN_TYPE"] ?? "-"
-          ));
-
-          print("Customer Care Log: $data");
-          print("Successfully added customer care task for: ${data["CUSTOMER_ID"] ?? "Unknown"}");
-        } catch (docError) {
-          print("Error processing document: $docError");
+            print("Customer Care Log: $data");
+            print("Successfully added customer care task for: ${data["CUSTOMER_ID"] ?? "Unknown"}");
+          } catch (docError) {
+            print("Error processing document: $docError");
+          }
         }
-      }
 
-      // filteredPendingCustomerCareList = List.from(pendingCustomerCareList);
-      filteredPendingCustomerCareList = List<CustomerCareTaskModel>.from(pendingCustomerCareList);
+        // filteredPendingCustomerCareList = List.from(pendingCustomerCareList);
+        filteredPendingCustomerCareList = List<CustomerCareTaskModel>.from(pendingCustomerCareList);
+
+      }// Clear previous data
+
+
       print("Successfully processed ${pendingCustomerCareList.length} customer care tasks");
     } catch (e) {
       print("Error fetching data from customer care to sales manager: $e");
@@ -1133,19 +1137,13 @@ notifyListeners();
 
     try {
       // 1) CUSTOMER_CARE_LOGS  -----------------------------------------------
-      final taskFuture = () async {
-        final snap = await db
-            .collection('CUSTOMER_CARE_LOGS')
-            .where('ASSIGNED_STAFF_ID', arrayContains: loginid)
-            .get();
 
-        return snap.docs
-            .where((doc) =>
-        (doc.data()['CALL_TYPE'] ?? '') != 'PHONEORDER' &&
-            (doc.data()['CUSTOMER_STATUS'] ?? '') != 'ASSIGNED')
-            .length;
-      }();
-
+      final taskFuture = applyDateRange(
+        db.collection('CUSTOMER_CARE_LOGS')
+            .where('CALL_TYPE', whereIn:["OTHERCALL","TICKET","SERVICE_REQUEST","MARK VACATION","SHIFT_LOCATION","NEW_CONNECTION"])
+            .where("ASSIGNED_STAFF_ID", arrayContains: loginid),
+        'CREATED_AT',
+      ).count().get().then((r) => r.count ?? 0);
       // 2) CANCELLED BILLS  ---------------------------------------------------
       final cancelledFuture = applyDateRange(
         db
@@ -1195,8 +1193,8 @@ notifyListeners();
       final saFuture = applyDateRange(
         db
             .collection('SERVICE_AGREEMENTS')
-            .where('REGION_ID', isEqualTo: regionId)
-            .where('AGREEMENT_TYPE', isEqualTo: 'NEW'),
+            .where('REGION_ID', isEqualTo: regionId),
+            // .where('AGREEMENT_TYPE', isEqualTo: 'NEW'),
         'ADDED_BY_DATE',
       ).count().get().then((r) => r.count ?? 0);
 

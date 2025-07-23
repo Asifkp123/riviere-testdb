@@ -30,6 +30,7 @@ import '../../../Sales Executive/sales_Screen.dart';
 import '../../../Salesman/controllers/customerDetailScreenController.dart';
 import '../../../Salesman/controllers/serviceAgreementController.dart';
 import '../../../Salesman/views/customerScreen/views/PhoneOrderFroCustomer/ServiceAgreementForCustomerDetails/ServiceAgreementForCustomerDetails.dart';
+import '../../../Salesman/views/customerScreen/views/customerDetailsScreen/phoneOrdersScreen_ForSalesman.dart';
 import '../../../Salesman/views/customerScreen/views/customerDetailsScreen/salesScreen_ForSalesman.dart';
 import '../../controllers/salesExecutiveScreenController.dart';
 import '../../modalClass/SalesManagerPhoneOrderModel.dart';
@@ -777,13 +778,13 @@ class CustomerDetailScreenForSalesExecutive extends StatelessWidget {
                 builder: (context25,customerPro,child) {
                   return InkWell(
                     onTap: () {
+
                       DateTime day = DateTime.now();
                       DateTime firstDate = DateTime(day.year, day.month, day.day);
                       DateTime endDate = DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
-                      customerPro.phoneOrderFromDate='';
-                      customerPro.phoneOrderToDate='';
-                      customerPro.fetchPhoneOrdersForCustomerDetailsById(customerData?.customerId??"",);
-                      callNext( PhoneOrdersForCustomer(customerId: customerData?.customerId??"",), context);
+                      customerPro.fetchPhoneOrdersForCustomer(customerData!.customerId,firstDate,endDate);
+                      customerPro.defaultPhoneOrderDate(day);
+                      callNext(PhoneOrderScreenForSalesman(customerId:customerData!.customerId,), context);
                     },
                   child: Container(
                     margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
