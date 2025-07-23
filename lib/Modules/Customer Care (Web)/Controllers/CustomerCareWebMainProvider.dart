@@ -61,7 +61,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     // getCustomerPhoneOrder();
     // fetchData();
     // getCustomerStatusCounts();
-    getAllProducts("");
+    getAllProducts("","");
     getGreetingMessage();
     fetchAllProducts();
     fetchRegions();
@@ -3314,14 +3314,22 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         await db.collection("CUSTOMERS").doc(id).set(map, SetOptions(merge: true));
       }
         print("jobroll");
-      if (designationID == selectedJobRoll.jobRollID) {
-        print("Added to CUSTOMER_CARE_PENDING_TASKS");
-        await db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(id).set(map, SetOptions(merge: true));
-      } else {
-        print("Added to CUSTOMER_CARE_LOGS");
-        await db.collection("CUSTOMER_CARE_LOGS").doc(id).set(map, SetOptions(merge: true));
-      }
+      if(selectedIndex==0){
+        if (designationID == selectedJobRoll.jobRollID) {
+          print("Added to CUSTOMER_CARE_PENDING_TASKS");
+          await db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(id).set(map, SetOptions(merge: true));
+        } else {
+          print("Added to CUSTOMER_CARE_LOGS");
+          print("Added to CUSTOMER_CARE_LOGS");
+          await db.collection("CUSTOMER_CARE_LOGS").doc(id).set(map, SetOptions(merge: true));
 
+        }
+
+      }else{
+        await db.collection("CUSTOMER_CARE_LOGS").doc(id).set(map, SetOptions(merge: true));
+
+      }
+      db.collection("CUSTOMER_LOGS").doc(id).set(map, SetOptions(merge: true));
       debugPrint("Added customer with ID: $id");
       showGreenSnackbar(context, "Successfully added customer.");
       _resetFormValues();
@@ -4277,119 +4285,154 @@ print("loadMoreCount");
         //   return null; // Return null on error
         // }
       }
-      Future<List<Map<String, dynamic>>?> fetchCustomerDetailsForExistingCus(
+
+  Future<List<Map<String, dynamic>>?> fetchCustomerDetailsForExistingCusNew(String cusID) async {
+    errorMessage = '';
+    notifyListeners();
+
+    try {
+      final querySnapshot = await db.collection("CUSTOMERS").where("CUSTOMER_ID", isEqualTo: cusID).get();
+      if (querySnapshot.docs.isNotEmpty) {
+        final data = querySnapshot.docs.first.data() as Map<String, dynamic>;
+        customerDetailsForExistingCustomer = data;
+
+        final customer = CustomerModel3(
+          customerPhones: data['CUSTOMER_PHONE_NUMBERS'] ?? [],
+          customerWhatsapp: data['WHATSAPP_NUMBER'] ?? "",
+          customerEmail: data['EMAIL'] ?? '-',
+          customerFloor: (data['FLOOR']?.toString() ?? '-'),
+          customerRoomNo: data['ROOM_NUMBER'] ?? '-',
+        );
+        customerDataListForExistingCustomerNew.add(customer);
+        notifyListeners();
+        return [data];
+      } else {
+        customerDetailsForExistingCustomer = null;
+        errorMessage = "Customer not found.";
+        notifyListeners();
+        return null;
+      }
+    } catch (e) {
+      errorMessage = "Error fetching customer details: $e";
+      notifyListeners();
+      return null;
+    }
+    notifyListeners();
+
+  }
+
+
+  Future<List<Map<String, dynamic>>?> fetchCustomerDetailsForExistingCus(
       String cusID) async {
     // try {
-           errorMessage = '';
-          notifyListeners();
+    errorMessage = '';
+    notifyListeners();
 
-          // First, try to find the customer by CUSTOMER_ID
-          // var querySnapshot = await db.collection("CUSTOMERS").where("CUSTOMER_ID", isEqualTo: id).get();
+    // First, try to find the customer by CUSTOMER_ID
+    // var querySnapshot = await db.collection("CUSTOMERS").where("CUSTOMER_ID", isEqualTo: id).get();
 
-          // If no customer found by ID, try finding by phone number
-          // if (querySnapshot.docs.isEmpty) {
-          var   querySnapshot = await db.collection("CUSTOMERS").where("CUSTOMER_ID", isEqualTo: cusID).get();
-          // }
+    // If no customer found by ID, try finding by phone number
+    // if (querySnapshot.docs.isEmpty) {
+    var   querySnapshot = await db.collection("CUSTOMERS").where("CUSTOMER_ID", isEqualTo: cusID).get();
+    // }
 
-           if (querySnapshot.docs.isNotEmpty) {
-             Map<String, dynamic> data = querySnapshot.docs.first.data() as Map<String, dynamic>;
-             customerDetailsForExistingCustomer = data;
+    if (querySnapshot.docs.isNotEmpty) {
+      Map<String, dynamic> data = querySnapshot.docs.first.data() as Map<String, dynamic>;
+      customerDetailsForExistingCustomer = data;
 
-             print("Customer found with ID: ${customerDetailsForExistingCustomer!["CUSTOMER_ID"]}");
+      print("Customer found with ID: ${customerDetailsForExistingCustomer!["CUSTOMER_ID"]}");
 
-             CustomerModel2 customer = CustomerModel2(
-               customerCategory: data['CUSTOMER_CATEGORY'] ?? '-',
-               customerName: data['CUSTOMER_NAME'] ?? '-',
-               bachelorStatus: data['BACHELOR'] ?? '-',
-               customerPhone: data['CUSTOMER_PHONE_NUMBERS'] ?? [],
-               customerWhatsapp: data['WHATSAPP_NUMBER'] ?? "",
-               customerEmail: data['EMAIL'] ?? '-',
-               customerLatitude: data['LATITUDE'] ?? 0,
-               customerLongitude: data['LONGITUDE'] ?? 0,
-               customerStreet: data['STREET_NAME'] ?? '-',
-               customerMainRoad: data['MAIN_ROAD'] ?? '-',
-               customerLandmark: data['LANDMARK'] ?? '-',
-               customerBuildingName: data['BUILDING_NAME'] ?? '-',
-               customerBuildingNumber: (data['BUILDING_NUMBER']?.toString() ?? '-'), // Convert to String
-               customerRegion: data['REGION'] ?? '-',
-               customerRoute: data['ROUTE_NUMBER'] ?? '-',
-               customerDeliveryDay: data['DELIVERY_DAY'] ?? '-',
-               customerFloor: (data['FLOOR']?.toString() ?? '-'), // Convert to String
-               customerRoomNo: data['ROOM_NUMBER'] ?? '-',
-               customerCurrentSupplier: data['CURRENT_SUPPLIER'] ?? '-',
-               customerCurrentWeeklyConsumption: data['CURRENT_WEEKLY_CONSUMPTION'] ?? '-',
-               customerRequiredBottleCount: data['REQUIRED_BOTTLES'] ?? 0,
-               customerBottlePrice: data['BOTTLE_PRICE'] ?? 0,
-               customerTypeOfDispenser: data['NUMBER_OF_DISPENSER'] ?? '-',
-               customerDndStatus: data['DND_STATUS'] ?? '-',
-               customerFollowupDate: (data['FOLLOW_UP_DATE'] as Timestamp?)?.toDate() ?? DateTime.now(),
-               customerId: data['CUSTOMER_ID'],
-               customerStatus: data['CUSTOMER_STATUS'] ?? '-',
-               addedById: data['ADDED_BY_ID'] ?? '-',
-               addedByName: data['ADDED_BY_NAME'] ?? '-',
-               addedByPhone: data['ADDED_BY_PHONE'] ?? '-',
-               addedByDate: (data['ADDED_BY_DATE'] as Timestamp?)?.toDate() ?? DateTime.now(),
-               addedAdminType: data['ADDED_ADMIN_TYPE'] ?? '-',
-               addedByDateMillis: data['ADDED_BY_DATE_MILLIS'] ?? 0,
-               customerMainNumber: data['CUSTOMER_PHONE'] ?? "",
-             );
+      CustomerModel2 customer = CustomerModel2(
+        customerCategory: data['CUSTOMER_CATEGORY'] ?? '-',
+        customerName: data['CUSTOMER_NAME'] ?? '-',
+        bachelorStatus: data['BACHELOR'] ?? '-',
+        customerPhone: data['CUSTOMER_PHONE_NUMBERS'] ?? [],
+        customerWhatsapp: data['WHATSAPP_NUMBER'] ?? "",
+        customerEmail: data['EMAIL'] ?? '-',
+        customerLatitude: data['LATITUDE'] ?? 0,
+        customerLongitude: data['LONGITUDE'] ?? 0,
+        customerStreet: data['STREET_NAME'] ?? '-',
+        customerMainRoad: data['MAIN_ROAD'] ?? '-',
+        customerLandmark: data['LANDMARK'] ?? '-',
+        customerBuildingName: data['BUILDING_NAME'] ?? '-',
+        customerBuildingNumber: (data['BUILDING_NUMBER']?.toString() ?? '-'), // Convert to String
+        customerRegion: data['REGION'] ?? '-',
+        customerRoute: data['ROUTE_NUMBER'] ?? '-',
+        customerDeliveryDay: data['DELIVERY_DAY'] ?? '-',
+        customerFloor: (data['FLOOR']?.toString() ?? '-'), // Convert to String
+        customerRoomNo: data['ROOM_NUMBER'] ?? '-',
+        customerCurrentSupplier: data['CURRENT_SUPPLIER'] ?? '-',
+        customerCurrentWeeklyConsumption: data['CURRENT_WEEKLY_CONSUMPTION'] ?? '-',
+        customerRequiredBottleCount: data['REQUIRED_BOTTLES'] ?? 0,
+        customerBottlePrice: data['BOTTLE_PRICE'] ?? 0,
+        customerTypeOfDispenser: data['NUMBER_OF_DISPENSER'] ?? '-',
+        customerDndStatus: data['DND_STATUS'] ?? '-',
+        customerFollowupDate: (data['FOLLOW_UP_DATE'] as Timestamp?)?.toDate() ?? DateTime.now(),
+        customerId: data['CUSTOMER_ID'],
+        customerStatus: data['CUSTOMER_STATUS'] ?? '-',
+        addedById: data['ADDED_BY_ID'] ?? '-',
+        addedByName: data['ADDED_BY_NAME'] ?? '-',
+        addedByPhone: data['ADDED_BY_PHONE'] ?? '-',
+        addedByDate: (data['ADDED_BY_DATE'] as Timestamp?)?.toDate() ?? DateTime.now(),
+        addedAdminType: data['ADDED_ADMIN_TYPE'] ?? '-',
+        addedByDateMillis: data['ADDED_BY_DATE_MILLIS'] ?? 0,
+        customerMainNumber: data['CUSTOMER_PHONE'] ?? "",
+      );
 
-             print("Customer found with IDadddddddd: ${customerDetailsForExistingCustomer!["CUSTOMER_ID"]}");
+      print("Customer found with IDadddddddd: ${customerDetailsForExistingCustomer!["CUSTOMER_ID"]}");
 
-             customerDataListForExistingCustomer.add(customer);
+      customerDataListForExistingCustomer.add(customer);
 
-             // 🔽 Add to recentSearches
-             print("reached here1111");
+      // 🔽 Add to recentSearches
+      print("reached here1111");
 
-             CustomerSearch search = CustomerSearch(
-                 customer.customerId,
-                 customer.customerName,
-                 customer.customerMainNumber ?? "",
-                 customer.customerRegion,
-                 customer.customerMainRoad,
-                 customer.customerBuildingName,
-                 customer.customerBuildingNumber, // Already a String
-                 customer.customerRoute,
-                 customer.customerFloor, // Already a String
-                 customer.customerRoomNo,
-                 customer.customerDeliveryDay
-             );
-             print("reached here");
+      CustomerSearch search = CustomerSearch(
+          customer.customerId,
+          customer.customerName,
+          customer.customerMainNumber ?? "",
+          customer.customerRegion,
+          customer.customerMainRoad,
+          customer.customerBuildingName,
+          customer.customerBuildingNumber, // Already a String
+          customer.customerRoute,
+          customer.customerFloor, // Already a String
+          customer.customerRoomNo,
+          customer.customerDeliveryDay
+      );
+      print("reached here");
 
-             // Add to start of the list (most recent first)
-             recentSearches.insert(0, search);
+      // Add to start of the list (most recent first)
+      recentSearches.insert(0, search);
 
-             print(recentSearches.length.toString() + "asdasdasdasaaaaaassd");
+      print(recentSearches.length.toString() + "asdasdasdasaaaaaassd");
 
-             // Remove duplicates by CUSTOMER_ID (optional)
-             final seen = <String>{};
-             recentSearches = recentSearches.where((entry) => seen.add(entry.customerPhone[0])).toList();
+      // Remove duplicates by CUSTOMER_ID (optional)
+      final seen = <String>{};
+      recentSearches = recentSearches.where((entry) => seen.add(entry.customerPhone[0])).toList();
 
-             // Keep only latest 3
-             if (recentSearches.length > 3) {
-               recentSearches = recentSearches.sublist(0, 3);
-             }
-
-             // Save to shared prefs
-             await saveRecentSearches();
-
-             notifyListeners();
-           } else {
-             customerDetailsForExistingCustomer = null;
-             errorMessage = "Customer not found.";
-             notifyListeners();
-             return null;
-           }
-        // }
-        // catch (e) {
-        //   errorMessage = "Unable to fetch customer details: ${e.toString()}";
-        //   print("Unable to fetch the customerDetailssssssssssssssssssss: ${e.toString()}");
-        //   notifyListeners();
-        //   return null; // Return null on error
-        // }
+      // Keep only latest 3
+      if (recentSearches.length > 3) {
+        recentSearches = recentSearches.sublist(0, 3);
       }
 
+      // Save to shared prefs
+      await saveRecentSearches();
 
+      notifyListeners();
+    } else {
+      customerDetailsForExistingCustomer = null;
+      errorMessage = "Customer not found.";
+      notifyListeners();
+      return null;
+    }
+    // }
+    // catch (e) {
+    //   errorMessage = "Unable to fetch customer details: ${e.toString()}";
+    //   print("Unable to fetch the customerDetailssssssssssssssssssss: ${e.toString()}");
+    //   notifyListeners();
+    //   return null; // Return null on error
+    // }
+  }
 
   int _selectedIndexForNewStructure = 0;
 
@@ -4734,16 +4777,18 @@ print("loadMoreCount");
 
 
 
-  Future<void> setCustomerID(String cutomerID,BuildContext context,String region,String routeId,String routeName)async {
+  Future<void> setCustomerID(String cutomerID,BuildContext context,String region,String routeId,String routeName,String customerPrice)async {
     final pro = Provider.of<ActivityLogsProvider>(context, listen: false);
     pro.selectedCustomerID=cutomerID;
     pro.selectedCustomerRegion=region;
     pro.selectedCustomerRouteId=routeId;
     pro.selectedCustomerRouteName=routeName;
+    pro.selectedCustomerPrice=customerPrice;
     print( "selected customeridddddddd +${pro.selectedCustomerID}");
     print( "selected customeridddddddd12121 +${pro.selectedCustomerRegion}");
     print( "selected customerid11111111111 +${pro.selectedCustomerRouteId}");
     print( "selected customerid +${pro.selectedCustomerRouteName}");
+    print( "selected custoemrPrice +${pro.selectedCustomerPrice}");
     notifyListeners();
   }
 
@@ -4833,15 +4878,11 @@ print("key   $key");
 
   List<CustomerModel2> customerDataList = [];
   List<CustomerModel2> customerDataListForExistingCustomer = [];
+  List<CustomerModel3> customerDataListForExistingCustomerNew = [];
 
   Future<void> loadCustomerForEdit(String customerId) async {
-    print("llllllll");
-    // First, fetch the customer details
-    await fetchCustomerDetailsForExistingCus(customerId);
-    print("Testingg");
-    // Then populate the controllers with the fetched data
+     fetchCustomerDetailsForExistingCusNew(customerId);
     if (customerDetailsForExistingCustomer != null) {
-      print("Set values in the controllers");
       messageController.text = getCustomerValue("CUSTOMER_MESSAGE", "");
       customerNameController.text = getCustomerValue("CUSTOMER_NAME", "");
       mobileNumberController.text = getCustomerValue("CUSTOMER_PHONE", "");
@@ -4850,37 +4891,42 @@ print("key   $key");
       floorController.text = getCustomerValue("FLOOR", "");
       roomController.text = getCustomerValue("ROOM_NUMBER", "");
     }
-
     notifyListeners();
   }
-
-  Future<void> submitAfterEditCustomerDetails(BuildContext context,
-      String cusID) async {
+  bool editBool=false;
+  void editLoading(){
+    editBool= !editBool;
+    notifyListeners();
+  }
+  Future<void> submitAfterEditCustomerDetails(BuildContext context, String cusID) async {
     try {
+      editLoading();
       final prefs = await SharedPreferences.getInstance();
       String forwardedById = prefs.getString('id') ?? 'Unknown';
       String forwardedByName = prefs.getString('user_name') ?? 'Unknown';
       String designationID = prefs.getString('Designation_id') ?? 'Unknown';
       String? type = prefs.getString('Designation');
       String? phone = prefs.getString('phone');
-      // First attempt to find customer by CUSTOMER_ID
-      var querySnapshot = await db.collection("CUSTOMERS").where(
-          "CUSTOMER_ID", isEqualTo: cusID).get();
 
-      // If not found by ID, try by phone number
+      // First attempt to find customer by CUSTOMER_ID
+      var querySnapshot = await db.collection("CUSTOMERS").where("CUSTOMER_ID", isEqualTo: cusID).get();
+
+      // If not found by ID, try by phone number (using the first phone number as a fallback)
       if (querySnapshot.docs.isEmpty) {
-        querySnapshot = await db.collection("CUSTOMERS").where(
-            "CUSTOMER_PHONE", isEqualTo: cusID).get();
+        final firstPhone = customerDetailsForExistingCustomer?['CUSTOMER_PHONE_NUMBERS']?.isNotEmpty == true
+            ? customerDetailsForExistingCustomer!['CUSTOMER_PHONE_NUMBERS'][0]
+            : cusID;
+        querySnapshot = await db.collection("CUSTOMERS").where("CUSTOMER_PHONE_NUMBERS", arrayContains: firstPhone).get();
       }
 
       if (querySnapshot.docs.isNotEmpty) {
         String docId = querySnapshot.docs.first.id;
 
-        // Create a map of the updated fields for reuse
+        // Create a map of the updated fields, including the list of phone numbers
         Map<String, dynamic> updatedFields = {
           "CUSTOMER_MESSAGE": messageController.text,
           "CUSTOMER_NAME": customerNameController.text,
-          "CUSTOMER_PHONE": mobileNumberController.text,
+          "CUSTOMER_PHONE_NUMBERS": customerDetailsForExistingCustomer?['CUSTOMER_PHONE_NUMBERS'] ?? [],
           "WHATSAPP_NUMBER": whatsAppNumberController.text,
           "EMAIL_ID": emailController.text,
           "FLOOR": floorController.text,
@@ -4890,42 +4936,38 @@ print("key   $key");
           "EDITED_BY_NAME": forwardedByName,
           "EDITED_BY_PHONE": phone,
           "EDITED_BY_ADMIN_TYPE": type,
-          "EDITED_BY_DATE_MILLIS": DateTime
-              .now()
-              .microsecondsSinceEpoch
-          // Add any other fields you need to update
+          "EDITED_BY_DATE_MILLIS": DateTime.now().microsecondsSinceEpoch,
         };
 
-         db.collection("CUSTOMERS").doc(docId).update(updatedFields);
+        // Update the CUSTOMERS collection
+        await db.collection("CUSTOMERS").doc(docId).update(updatedFields);
 
-        var careLogsSnapshot = await db.collection("CUSTOMER_CARE_LOGS")
-            .where("CUSTOMER_ID", isEqualTo: cusID)
-            .get();
+        // Update CUSTOMER_CARE_LOGS collection
+        var careLogsSnapshot = await db.collection("CUSTOMER_CARE_LOGS").where("CUSTOMER_ID", isEqualTo: cusID).get();
 
-        // If not found by ID, try by phone number
+        // If not found by ID, try by phone number (using the first phone as a fallback)
         if (careLogsSnapshot.docs.isEmpty) {
-          careLogsSnapshot = await db.collection("CUSTOMER_CARE_LOGS")
-              .where("CUSTOMER_PHONE", isEqualTo: cusID)
-              .get();
+          final firstPhone = customerDetailsForExistingCustomer?['CUSTOMER_PHONE_NUMBERS']?.isNotEmpty == true
+              ? customerDetailsForExistingCustomer!['CUSTOMER_PHONE_NUMBERS'][0]
+              : cusID;
+          careLogsSnapshot = await db.collection("CUSTOMER_CARE_LOGS").where("CUSTOMER_PHONE_NUMBERS", arrayContains: firstPhone).get();
         }
 
         if (careLogsSnapshot.docs.isNotEmpty) {
           String careLogsDocId = careLogsSnapshot.docs.first.id;
-          await db.collection("CUSTOMER_CARE_LOGS").doc(careLogsDocId).update(
-              updatedFields);
+          await db.collection("CUSTOMER_CARE_LOGS").doc(careLogsDocId).update(updatedFields);
           print("Updated both collections successfully");
         } else {
-          print(
-              "Customer care log not found, only updated CUSTOMERS collection");
+          print("Customer care log not found, only updated CUSTOMERS collection");
         }
 
         // Show success message
         showGreenSnackbar(context, "Customer details updated successfully");
 
-
-        // Close the dialog
+        // Close the dialog and refresh data
         Navigator.pop(context);
-        fetchCustomerDetailsForExistingCus(cusID);
+        await fetchCustomerDetailsForExistingCus(cusID);
+
       } else {
         print("No customer found with ID or phone: $cusID");
         showSnackbar(context, "Customer not found");
@@ -4933,6 +4975,10 @@ print("key   $key");
     } catch (e) {
       print("Error updating customer: $e");
       showSnackbar(context, "Failed to update customer: $e");
+    }
+    finally {
+      editLoading();
+      notifyListeners();
     }
   }
 
@@ -11913,7 +11959,7 @@ print("fdgdfgdfiouiooi _selectedStatusForFilterActiveCustomer=$_selectedStatusFo
   //   }
   // }
 
-  Future<void> getAllProducts(String? religion) async {
+  Future<void> getAllProducts(String? religion,String?  customerPrice) async {
     isLoadingProducts = true;
     notifyListeners();
 
@@ -11960,18 +12006,18 @@ print("fdgdfgdfiouiooi _selectedStatusForFilterActiveCustomer=$_selectedStatusFo
               productName: product.productName,
             ));
 
-            String price = '0';
-            if (product.productPrices.isNotEmpty) {
-              ProductPrice? selectedPrice =
-                  product.productPrices[religion] ?? product.productPrices.values.first;
-              price = selectedPrice.price.toString();
-            }
+            // String price = '0';
+            // if (product.productPrices.isNotEmpty) {
+            //   ProductPrice? selectedPrice =
+            //       product.productPrices[religion] ?? product.productPrices.values.first;
+            //   price = selectedPrice.price.toString();
+            // }
 
             selectedProductsForCC.add(SelectedProduct(
               productID: doc.id,
               productName: product.productName,
               productCategory: product.productCategoryName,
-              price: price,
+              price: customerPrice!,
               quantity: 1.0,
             ));
             break;

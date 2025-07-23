@@ -152,7 +152,7 @@ class MapProvider with ChangeNotifier {
 
       if (response.statusCode == 200) {
         final data = jsonDecode(response.body);
-        debugPrint('Nominatim details: $data');
+        // debugPrint('Nominatim details: $data');
 
         if (data['address'] != null) {
           _address = data['name'];

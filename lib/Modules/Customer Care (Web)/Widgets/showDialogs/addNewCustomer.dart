@@ -2819,8 +2819,11 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                         );
                       }),
                     ),
+
                     Consumer<CustomerCareWebMainProvider>(
                       builder: (context, provider, child) {
+
+
                         if (provider.isLoadingJobRoles) {
                           return const Center(child: CircularProgressIndicator());
                         }
@@ -2831,7 +2834,9 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                           return const Center(child: Text('No job roles available'));
                         }
 
-                        return _buildAssignmentSection(provider); // pass provider to use the list
+                        return
+                          log.selectedIndex == 0 ?
+                          _buildAssignmentSection(provider):SizedBox(); // pass provider to use the list
                       },
                     ),
 
@@ -2880,6 +2885,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                     floor: log.floorController.text,
                                     room: log.roomController.text,
                                   assignTo: log.jobRollsList,
+                                    log: log
                                           );
 
                                   if (validationResult['isValid']) {
@@ -3929,6 +3935,7 @@ Map<String, dynamic> validateForm({
   required String floor,
   required String room,
   required List<JobRolls> assignTo,
+  required CustomerCareWebMainProvider log
 }) {
   final Map<String, dynamic> validationResult = {
     'isValid': true,
@@ -4019,10 +4026,14 @@ Map<String, dynamic> validateForm({
     validationResult['isValid'] = false;
     validationResult['errors']['room'] = 'Room is required';
   }
-  if (!assignTo.any((e) => e.isJobRollSelected)) {
-    validationResult['isValid'] = false;
-    validationResult['errors']['Assigned'] = 'Assigned to is required';
+
+  if(log.selectedIndex == 0){
+    if (!assignTo.any((e) => e.isJobRollSelected)) {
+      validationResult['isValid'] = false;
+      validationResult['errors']['Assigned'] = 'Assigned to is required';
+    }
   }
+
 
 
   return validationResult;

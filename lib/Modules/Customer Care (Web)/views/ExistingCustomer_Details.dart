@@ -89,7 +89,10 @@ class ExistingCustomer_Details extends StatelessWidget {
                                         return GestureDetector(
                                           onTap: () {
                                             // print('Code Print hhhhhh h h eereee');
-                                            carePro.setCustomerID(customer['CUSTOMER_ID'], context, customer['REGION'],customer['ROUTE_ID'],customer['ROUTE_NUMBER'],);
+                                            carePro.setCustomerID(customer['CUSTOMER_ID'], context, customer['REGION'],customer['ROUTE_ID']
+                                              ,customer['ROUTE_NUMBER'],customer['CUSTOMER_PRICE'],
+
+                                            );
                                             carePro.setSelectedIndexNewStructure(index);
                                             logsPro.fetchLastThreeActivityLogs(logsPro.selectedCustomerID);
                                             carePro.fetchCustomerDetailsForExistingCus(logsPro.selectedCustomerID);
