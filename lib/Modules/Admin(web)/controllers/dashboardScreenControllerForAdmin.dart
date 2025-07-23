@@ -677,7 +677,7 @@ int showCustomerIndex = 0;
     totalPhoneOrders=0;
     completedPhoneOrders=0;
     cancelledPhoneOrders=0;
-    notifyListeners();
+    // notifyListeners();
 
     String today = DateFormat('EEEE').format(DateTime.now());
 
