@@ -281,6 +281,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
           }
         }
         filteredPendingCustomerCareList = List.from(pendingCustomerCareList);
+        print("Final List Length: ${filteredPendingCustomerCareList.length}");
       } else {
         print("No documents found matching the criteria");
       }
