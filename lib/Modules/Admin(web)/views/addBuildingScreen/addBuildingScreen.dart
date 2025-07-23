@@ -53,7 +53,7 @@ class AddBuildingScreen extends StatelessWidget {
                       fontSize: 19,
                       fontweight: wt500,
                       onPressed: () {
-                        callNext(CreateBuildingScreen(), context);
+                        callNext(CreateBuildingScreen(from: '',regionId: '',regionName: '',routeName: '',), context);
                         value1.clearBuildingValues();
                       },
                       height: 50,
@@ -749,7 +749,8 @@ class AddBuildingScreen extends StatelessWidget {
 
 // Add buildings
 class CreateBuildingScreen extends StatelessWidget {
-  CreateBuildingScreen({super.key});
+  String from,regionId, regionName, routeName;
+  CreateBuildingScreen({required this.from,required this.regionId,required this.regionName,required this.routeName,super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -783,7 +784,7 @@ class CreateBuildingScreen extends StatelessWidget {
                 sizedBoxHT5,
                 Row(
                   children: [
-                    Expanded(
+                    from =="routescreen"?SizedBox():Expanded(
                       child: Column(
                         children: [
                           Align(
@@ -885,7 +886,7 @@ class CreateBuildingScreen extends StatelessWidget {
                   ],
                 ),
                 sizedBoxHT10,
-                Row(
+                from =="routescreen"?SizedBox(): Row(
                   children: [
                     Expanded(
                       child: Column(
@@ -1023,7 +1024,7 @@ class CreateBuildingScreen extends StatelessWidget {
                   ],
                 ),
                 sizedBoxHT10,
-                Row(
+                from =="routescreen"?SizedBox():Row(
                   children: [
                     Expanded(
                       child: Column(
@@ -1257,7 +1258,7 @@ class CreateBuildingScreen extends StatelessWidget {
                 ),
 
                 //section dropdown
-                Consumer<AdminProvider>(
+                from =="routescreen"?SizedBox():Consumer<AdminProvider>(
                   builder: (context, staffValue, child) {
                     return Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -1333,7 +1334,40 @@ class CreateBuildingScreen extends StatelessWidget {
                 ),
 
                 sizedBoxHT20,
-                Row(
+                from =="routescreen"?Row(
+                  children: [
+                    Expanded(
+                      child: PrimaryButton_Widget(
+                        text: 'Add',
+                        onPressed: () {
+                          if (addBuilding.buildingNameController.text.isEmpty ||
+                              addBuilding
+                                  .buildingNumberController.text.isEmpty ||
+
+                              addBuilding
+                                  .buildingStreetNameController.text.isEmpty) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text('Please fill all fields'),
+                                backgroundColor: Colors.red,
+                              ),
+                            );
+                          } else {
+                            addBuilding.addBuildingsFromRoute(regionId, regionName, routeName);
+                            addBuilding.clearBuildingValues();
+                            back(context);
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text('Building successfully added'),
+                                backgroundColor: Colors.green,
+                              ),
+                            );
+                          }
+                        },
+                      ),
+                    )
+                  ],
+                ):Row(
                   children: [
                     Expanded(
                       child: PrimaryButton_Widget(
