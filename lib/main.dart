@@ -538,6 +538,7 @@ class PreventHistoryScrollingBehavior extends MaterialScrollBehavior {
 
   @override
   bool shouldNotify(ScrollBehavior oldDelegate) {
+
     return true;
   }
 
