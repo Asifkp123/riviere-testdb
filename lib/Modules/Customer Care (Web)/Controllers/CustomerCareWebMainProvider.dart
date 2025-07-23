@@ -6609,7 +6609,7 @@ print("key   $key");
 //     notifyListeners();
 //   }
   ///3
-  void processFetchedActivities(List<DocumentSnapshot> docs) {
+  Future<void> processFetchedActivities(List<DocumentSnapshot> docs) async {
     print("Fetch data");
     activityList.clear();
     filterActivityList.clear();
@@ -6630,6 +6630,21 @@ print("key   $key");
       try {
         var doc = docs[i];
         Map<String, dynamic> map = doc.data() as Map<String, dynamic>;
+
+        //fetching dsr bottle count
+        String dsrCount = '0';
+        if(map["CUSTOMER_ID"] != null){
+          String customerId = map["CUSTOMER_ID"];
+          await db.collection("CUSTOMERS").doc(customerId).get().then((value){
+            if(value.exists){
+              Map<String, dynamic> custMap = value.data() as Map<String, dynamic>;
+              if(custMap['DSR_BOTTLES'] != null){
+                dsrCount = custMap['DSR_BOTTLES'].toString();
+              }
+            }
+          });
+        }
+
         String callType = map["CALL_TYPE"]?.toString().toUpperCase() ??
             "EXISTING CUSTOMER";
 
@@ -7072,7 +7087,8 @@ String mainIssue = "";
             map["SHIFTED_STREET_NAME"] ?? "-",
             map["SHIFTED_REGION"] ?? "-",
             map["SHIFTED_ROUTE"] ?? "-",
-            map["WEEKLY_CONSUMPTION"] ?? "-",
+            // map["WEEKLY_CONSUMPTION"] ?? "-",
+          dsrCount,
             map["LOCATION"] ?? "-",
             map["STREET_NAME"] ?? "-",
             map["MAIN_ROAD"] ?? "-",
