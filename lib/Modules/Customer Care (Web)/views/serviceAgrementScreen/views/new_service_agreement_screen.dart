@@ -19,8 +19,8 @@ import '../../../Controllers/home_screen_provider.dart';
 import '../../../modalClass/modals.dart';
 import '../../PendingTasksForCustomerCare/pending_task_location_task_widget.dart';
 import 'PaginationForServiceAgrement.dart';
-import 'dart:html' as html;
-import 'dart:ui' as ui;
+// import 'dart:html' as html;
+// import 'dart:ui' as ui;
 
 
 
@@ -823,16 +823,16 @@ class _NewServiceAgreementScreenState extends State<NewServiceAgreementScreen> {
 
                       // For Web: show in dialog
                       if (kIsWeb) {
-                        final blob = html.Blob([pdfBytes], 'application/pdf');
-                        final url = html.Url.createObjectUrlFromBlob(blob);
+                        // final blob = html.Blob([pdfBytes], 'application/pdf');
+                        // final url = html.Url.createObjectUrlFromBlob(blob);
 
                         // ignore: undefined_prefixed_name
-                        ui.platformViewRegistry.registerViewFactory(
-                          'pdf-view-${agreement.agreementId}',
-                              (int viewId) => html.IFrameElement()
-                            ..src = url
-                            ..style.border = 'none',
-                        );
+                        // ui.platformViewRegistry.registerViewFactory(
+                        //   'pdf-view-${agreement.agreementId}',
+                        //       // (int viewId) => html.IFrameElement()
+                        //     // ..src = url
+                        //     // ..style.border = 'none',
+                        // );
 
                         showDialog(
                           context: context,

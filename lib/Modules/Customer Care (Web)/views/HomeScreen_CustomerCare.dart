@@ -1280,7 +1280,7 @@ class _HomeScreen_CustomerCareState extends State<HomeScreen_CustomerCare> {
                                                   ),
                                                   sizedBoxWT5,
                                                   Text_Widget(
-                                                    text: "Active Customers",
+                                                    text: "Customers",
                                                     fontSize: font11,
                                                     fontweight: wt600,
                                                     color: black0000,

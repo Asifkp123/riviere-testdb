@@ -533,12 +533,11 @@ class CustomerDetailsProvider with ChangeNotifier {
           route: map["ROUTE_NUMBER"] ?? '',
           floor: map["FLOOR"] ?? '',
           addedDate: map["ADDED_DATE"]?.toDate() ?? DateTime.now(),
-          fiveGallonBottle: map["FIVE_GALLON_BOTTLE"] ?? 0,
           products: products,
           isExpanded: false,
           totalPrice: (map["GRAND_TOTAL"] ?? 0).toDouble(),
           serviceDay: map["DELIVERY_DAY"] ?? '',
-          email: map["EMAIL_ID"] ?? '',
+          email: map["EMAIL_ID"] ?? '', fiveGallonBottle: map["FIVE_GALLON_BOTTLE"] ?? 0,
         ));
       }
 
@@ -743,7 +742,7 @@ String productImage="";
       double totalProductsAmount = 0.0;
 
       results['products'].forEach((_, productData) {
-        print("product image : "+productData['image']);
+        // print("product image : "+productData['image']);
         productData['facility']['net'] = (productData['facility']['issued'] ?? 0.0) - (productData['facility']['return'] ?? 0.0);
         productData['sale']['net'] = (productData['sale']['issued'] ?? 0.0) - (productData['sale']['return'] ?? 0.0);
         productData['image'] = productData['image'];

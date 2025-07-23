@@ -895,7 +895,6 @@ class _SalesExecutiveDetailsPageSearchState  extends State<SalesExecutiveDetails
 }
 
 // DriverHome.......Search......
-
 class DriverSearch extends StatefulWidget {
   final List<StaffDetailsClass> staffDetailPageListDriver;
   final Function(StaffDetailsClass) onCustomerSelected;
@@ -935,6 +934,7 @@ class _DriverSearchState extends State<DriverSearch> {
   void initState() {
     super.initState();
     widget.controller.addListener(_onSearchChanged);
+    print("Initial driver list size: ${widget.staffDetailPageListDriver.length}"); // Debug
   }
 
   @override
@@ -945,7 +945,11 @@ class _DriverSearchState extends State<DriverSearch> {
   }
 
   void _onSearchChanged() {
-    if (widget.controller.text.isEmpty) {
+    final query = widget.controller.text.trim().toLowerCase();
+    print("Search query: '$query'"); // Debug
+    print("Input list size: ${widget.staffDetailPageListDriver.length}"); // Debug
+
+    if (query.isEmpty) {
       setState(() {
         _filteredDriverList = [];
         _showSuggestions = false;
@@ -953,12 +957,14 @@ class _DriverSearchState extends State<DriverSearch> {
       return;
     }
 
-    final query = widget.controller.text.toLowerCase();
     final results = widget.staffDetailPageListDriver.where((customer) {
-      return (customer.staffName?.toLowerCase().contains(query) ?? false) ||
-          (customer.staffPhoneNumber.toLowerCase().contains(query) ?? false);
+      final name = customer.staffName?.toLowerCase() ?? '';
+      final phone = customer.staffPhoneNumber?.toLowerCase() ?? '';
+      final empId = customer.staffEmployeeId?.toLowerCase() ?? '';
+      return name.contains(query) || phone.contains(query) || empId.contains(query);
     }).toList();
 
+    print("Filtered results: ${results.length}"); // Debug
     setState(() {
       _filteredDriverList = results;
       _showSuggestions = true;
@@ -994,7 +1000,7 @@ class _DriverSearchState extends State<DriverSearch> {
           height: widget.boxHeight ?? 50,
           width: widget.length ?? width,
           child: TextField(
-            controller: widget.controller, // Use the passed controller
+            controller: widget.controller,
             focusNode: _focusNode,
             decoration: InputDecoration(
               contentPadding: const EdgeInsets.only(bottom: 11),
@@ -1015,7 +1021,7 @@ class _DriverSearchState extends State<DriverSearch> {
               suffixIcon: widget.controller.text.isNotEmpty
                   ? IconButton(
                 icon: const Icon(Icons.clear),
-                onPressed: _clearSearch, // Use the updated _clearSearch
+                onPressed: _clearSearch,
               )
                   : null,
               border: OutlineInputBorder(
@@ -1023,18 +1029,14 @@ class _DriverSearchState extends State<DriverSearch> {
                   color: widget.borderColor ?? greyDEDEDE,
                   width: 1.0,
                 ),
-                borderRadius: BorderRadius.circular(
-                  (widget.borderRadius ?? 12),
-                ),
+                borderRadius: BorderRadius.circular(widget.borderRadius ?? 12),
               ),
               enabledBorder: OutlineInputBorder(
                 borderSide: BorderSide(
                   color: widget.borderColor ?? greyDEDEDE,
                   width: 1.0,
                 ),
-                borderRadius: BorderRadius.circular(
-                  (widget.borderRadius ?? 12),
-                ),
+                borderRadius: BorderRadius.circular(widget.borderRadius ?? 12),
               ),
               focusedBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(widget.borderRadius ?? 12),
@@ -1045,11 +1047,12 @@ class _DriverSearchState extends State<DriverSearch> {
               ),
             ),
             onTap: () {
-              if (widget.controller.text.isNotEmpty) {
-                setState(() {
-                  _showSuggestions = true;
-                });
-              }
+              setState(() {
+                _showSuggestions = true;
+                _filteredDriverList = widget.controller.text.isEmpty
+                    ? widget.staffDetailPageListDriver
+                    : _filteredDriverList;
+              });
             },
           ),
         ),
@@ -1075,6 +1078,7 @@ class _DriverSearchState extends State<DriverSearch> {
               itemCount: _filteredDriverList.length,
               itemBuilder: (context, index) {
                 final customer = _filteredDriverList[index];
+                print("Rendering suggestion: ${customer.staffName}"); // Debug
                 return ListTile(
                   title: Text(
                     customer.staffName ?? 'No Name',

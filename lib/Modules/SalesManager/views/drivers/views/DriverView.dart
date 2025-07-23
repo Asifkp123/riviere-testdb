@@ -15,6 +15,7 @@ import '../../../../../Constants/fontSize.dart';
 import '../../../../../Constants/fontWeights.dart';
 import '../../../../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../../../Salesman/controllers/salesManProvider.dart';
 import '../../../../Store Operator/modals/class.dart';
 import '../../../controllers/salesManager/salesManagerMainProvider.dart';
 import '../../Routes/homeScreen/StatisticsView/salesManagerDriverAssigned.dart';
@@ -36,6 +37,8 @@ class Driverview extends StatelessWidget {
   final String staffregionId;
   final String staffJobRole;
   final String staffRouteId;
+  final String staffId;
+
   Driverview({super.key,
   required this.staffName,
   required this.staffEmpId,
@@ -49,7 +52,9 @@ class Driverview extends StatelessWidget {
   required this.staffregionId,
   required this.staffJobRole,
   required this.staffRouteId,
+  required this.staffId,
   });
+
   List<String> PetBottlesImages = [
     "assets/petBottles/petBottle.png",
     "assets/petBottles/petBottle.png",
@@ -352,49 +357,103 @@ class Driverview extends StatelessWidget {
                           // label: "Stock\nTransfer",
                           // ),
 
-                          Consumer<SalesManagerMainProvider>(
-                              builder: (context,value,child) {
-                              return InkWell(
-                                onTap:(){
-                                  print(staffJobRole+"fffffff");
-                                  Navigator.push(
-                                      context,
-                                      MaterialPageRoute(
-                                        builder: (context) =>
-                                            PhoneOrdersScreen(userPhone:staffPhoneNumber,userDesignation:staffJobRole ,
-                                              userName:staffName ,userId:staffEid ,route: staffRoute,from:staffJobRole,whereFrom: 'route',
+                          // Consumer<SalesManagerMainProvider>(
+                          //     builder: (context,value,child) {
+                          //     return InkWell(
+                          //       onTap:(){
+                          //         print(staffJobRole+"fffffff");
+                          //         Navigator.push(
+                          //             context,
+                          //             MaterialPageRoute(
+                          //               builder: (context) =>
+                          //                   PhoneOrdersScreen(userPhone:staffPhoneNumber,userDesignation:staffJobRole ,
+                          //                     userName:staffName ,userId:staffEid ,route: staffRoute,from:staffJobRole,whereFrom: 'route',
+                          //                   ),
+                          //             ));
+                          //       },
+                          //       child: _buildIconColumn(
+                          //
+                          //         iconWidget: Stack(
+                          //           alignment: Alignment.topRight,
+                          //           children: [
+                          //             Center(child: Icon(Icons.phone, color: Colors.white)),
+                          //             Positioned(
+                          //               right: 2,
+                          //               top: -2,
+                          //               child: Container(
+                          //                 padding: EdgeInsets.all(3),
+                          //                 decoration: BoxDecoration(
+                          //                   color: Colors.red,
+                          //                   shape: BoxShape.circle,
+                          //                 ),
+                          //                 child: Text(
+                          //                   value.phoneOrderCount.toString(),
+                          //                   style: TextStyle(color: Colors.white, fontSize: 8),
+                          //                 ),
+                          //               ),
+                          //             ),
+                          //           ],
+                          //         ),
+                          //         label: "Phone\nOrders",
+                          //       ),
+                          //     );
+                          //   }
+                          // ),
+
+                          Consumer2<SalesManagerMainProvider,SalesManProvider>(
+                              builder: (context, provider,salesmanPro ,child) {
+                                return InkWell(
+                                  onTap:() async {
+                                    provider.clearPhoneOrderCount();
+                                    await provider.fetchPhoneOrdersForSalesManagerByRoute(staffRoute,'PENDING',staffEid);
+                                    
+                                    await provider.markOrdersAsViewed(staffEid);
+
+                                    print(provider.filterSaleManagerPhoneOrdersList.length);
+                                    print("werftyuuuuuuuuertyuio");
+                                    Navigator.push(
+                                        context,
+                                        MaterialPageRoute(
+                                          builder: (context) =>
+                                              PhoneOrdersScreen(userPhone:staffPhoneNumber,userDesignation:staffJobRole ,
+                                                userName:staffName ,userId:staffEid,route:staffRoute,from:staffJobRole,whereFrom: 'route',
+                                              ),
+                                        ));
+
+
+
+                                  },
+                                  child: _buildIconColumn(
+
+                                    iconWidget: Stack(
+                                      alignment: Alignment.topRight,
+                                      children: [
+                                        const Center(child: Icon(Icons.phone, color: Colors.white)),
+                                        provider.unseenNotificationsCount >0
+                                            ?Positioned(
+                                          right: 1,
+                                          top: -3,
+                                          child: Container(
+                                            padding: EdgeInsets.all(3),
+                                            decoration: const BoxDecoration(
+                                              color: Colors.red,
+                                              shape: BoxShape.circle,
                                             ),
-                                      ));
-                                },
-                                child: _buildIconColumn(
+                                            child: Text(
+                                              provider.unseenNotificationsCount.toString(),
+                                              style: const TextStyle(color: Colors.white, fontSize: 8),
+                                            ),
+                                          ),
+                                        )
+                                            : const SizedBox.shrink(),
 
-                                  iconWidget: Stack(
-                                    alignment: Alignment.topRight,
-                                    children: [
-                                      Center(child: Icon(Icons.phone, color: Colors.white)),
-                                      Positioned(
-                                        right: 2,
-                                        top: -2,
-                                        child: Container(
-                                          padding: EdgeInsets.all(3),
-                                          decoration: BoxDecoration(
-                                            color: Colors.red,
-                                            shape: BoxShape.circle,
-                                          ),
-                                          child: Text(
-                                            value.phoneOrderCount.toString(),
-                                            style: TextStyle(color: Colors.white, fontSize: 8),
-                                          ),
-                                        ),
-                                      ),
-                                    ],
+                                      ],
+                                    ),
+                                    label: "Phone\nOrders",
                                   ),
-                                  label: "Phone\nOrders",
-                                ),
-                              );
-                            }
+                                );
+                              }
                           ),
-
                           Consumer<DriverProvider>(
                               builder: (context1,driverPro,child) {
                                 return InkWell(
@@ -430,9 +489,10 @@ class Driverview extends StatelessWidget {
 
                           InkWell(
                             onTap: () {
-
+                              print("staffRouteId: $staffRouteId");
+                              print("staffName: $staffName");
                               callNext(transferReportDriver(addedByName: '',addedById: staffEid,
-                                addedByPhone: '',userRoute:staffRoute,regionId: "",), context);
+                                addedByPhone: '',userRoute:staffRoute,regionId:staffregionId,routeId: staffRouteId,staffId: staffId,), context);
                               print("idddddddddddddddd${staffEid}");
 
                             },

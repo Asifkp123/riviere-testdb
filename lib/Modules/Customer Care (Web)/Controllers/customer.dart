@@ -64,8 +64,10 @@ class Customer {
       custWhatsppNumber: map['WHATSAPP_NUMBER'],
       deliveryDay: map['DELIVERY_DAY'],
       building_numbert: map['BUILDING_NUMBER'],
-      customer_price: map['CUSTOMER_PRICE'],
-
+      // customer_price: map['CUSTOMER_PRICE'],
+      customer_price: map['CUSTOMER_PRICE'] is String
+          ? double.tryParse(map['CUSTOMER_PRICE']) ?? 0.0
+          : (map['CUSTOMER_PRICE'] as double?),
 
     );
   }
