@@ -56,6 +56,7 @@ class SalesmanDetailsWithThreeTab extends StatefulWidget {
   final String status;
   final String staffLatitude;
   final String staffLongitude;
+  final String staffSection;
    String? routeId;
    SalesmanDetailsWithThreeTab({super.key,
      required this.staffName,
@@ -71,6 +72,7 @@ class SalesmanDetailsWithThreeTab extends StatefulWidget {
      required this.addedByPhone,
      required this.staffLatitude,
      required this.staffLongitude,
+     required this.staffSection,
      required this.addedRegion,
      required this.staffRegionId,
      this.routeId
@@ -96,7 +98,8 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
     contentFuture = getContentForSelectedCategory(
       _currentCategory!,
       widget.staffId,
-      widget.addedRegion,widget.staffRoutes,
+      widget.staffId,
+      widget.staffRegionId,widget.staffRoutes,widget.staffSection,
       context,
       selectedDate, // Add the selectedDate
     );
@@ -111,8 +114,10 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
         contentFuture = getContentForSelectedCategory(
           _currentCategory!,
           widget.staffId,
-          widget.addedRegion,
+          widget.staffId,
+          widget.staffRegionId,
           widget.staffRoutes,
+          widget.staffSection,
           context,
           selectedDate,
         );
@@ -134,8 +139,10 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
         contentFuture = getContentForSelectedCategory(
           category,
           widget.staffId,
-          widget.addedRegion,
+          widget.staffId,
+          widget.staffRegionId,
           widget.staffRoutes,
+          widget.staffSection,
           context,
           selectedDate,
         );
@@ -165,7 +172,7 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
 
     if (phoneOrderProvider.selectedSalesMenCategory != _currentCategory) {
       _currentCategory = phoneOrderProvider.selectedSalesMenCategory;
-      contentFuture = getContentForSelectedCategory(_currentCategory!, widget.addedById, widget.addedRegion, widget.staffRoutes,context,selectedDate);
+      contentFuture = getContentForSelectedCategory(_currentCategory!, widget.addedById,widget.staffId, widget.staffRegionId, widget.staffRoutes,widget.staffSection,context,selectedDate);
     }
     void showChangeRouteDialog(BuildContext context) {
       showDialog(
@@ -490,7 +497,7 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
               ),
               sizedBoxHT5,
         Consumer2<SalesExecutiveScreenProvider, SalesManagerMainProvider>(
-          builder: (context, provider, managerPro, _) {
+          builder: (context4, provider, managerPro, _) {
             return Container(
               padding: EdgeInsets.symmetric(vertical: 17),
               decoration: BoxDecoration(
@@ -515,7 +522,8 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
                     contentFuture = getContentForSelectedCategory(
                       _currentCategory ?? "Pending", // Fallback to "Pending" if null
                       widget.addedById,
-                      widget.addedRegion,widget.staffRoutes,
+                      widget.staffId,
+                      widget.staffRegionId,widget.staffRoutes,widget.staffSection,
                       context,
                       selectedDate,
                     );
@@ -885,7 +893,7 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
               ),
               sizedBoxHT18,
               Container(
-                padding: EdgeInsets.symmetric(horizontal: 5, vertical: 16),
+                padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 16),
                 // height: height / 7,
                 width: width / 1,
                 decoration: BoxDecoration(
@@ -1047,11 +1055,16 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
                 ),
               ),
               sizedBoxHT10,
-              CustomTabBarThree(
-              showServiceTab: false,
-              onCategorySelected: (category) => _debouncedCategoryChange(category, phoneOrderProvider),
+              Consumer<SalesManagerMainProvider>(
+                  builder: (context58, smMainPro, child) {
+                  return CustomTabBarThree(
+                  showServiceTab: false,
+                  onCategorySelected: (category) => _debouncedCategoryChange(category, phoneOrderProvider),
+                    customersCount:smMainPro.buildingCustomerCount.toString() ,
 
-    ),
+                      );
+                }
+              ),
 
               sizedBoxHT10,
                SearchBar_Widget(
@@ -1069,7 +1082,10 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
     future: contentFuture,
     builder: (BuildContext context, AsyncSnapshot<Widget> snapshot) {
     if (snapshot.connectionState == ConnectionState.waiting) {
-    return Center(child: CircularProgressIndicator());
+    return const Center(child: Padding(
+      padding: EdgeInsets.only(top: 20),
+      child: CircularProgressIndicator(),
+    ));
     } else if (snapshot.hasError) {
     return Center(child: Text('Error: ${snapshot.error}'));
     } else if (!snapshot.hasData) {
@@ -1143,7 +1159,7 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
   //   }
   // }
   Future<Widget> getContentForSelectedCategory(
-      String categoryn, String id, String region,String route, BuildContext context, DateTime selectedDate) async {
+      String categoryn, String id, String staffId, String regionId,String route,String section, BuildContext context, DateTime selectedDate) async {
     final salesmanProvider = Provider.of<SalesManagerMainProvider>(context, listen: false);
     bool showPhoneOrderButton = categoryn != "Pending" && categoryn != "Cancelled";
 
@@ -1155,7 +1171,7 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
       switch (categoryn) {
         case "Pending":
           print('Fetching Pending data for ID: $id');
-          await salesmanProvider.fetchRequiredBottlesForPendingBuilding(firstDate, endDate, id, region,route);
+          await salesmanProvider.fetchRequiredBottlesForPendingBuilding(firstDate, endDate, id, regionId,route,section);
           if (salesmanProvider.filterSalesBuildingsSMData == null ||
               salesmanProvider.filterSalesBuildingsSMData!.buildings.isEmpty) {
             print('No buildings fetched for Pending');
@@ -1168,7 +1184,7 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
             addedRegion: widget.addedRegion,
           );
         case "Completed":
-          await salesmanProvider.fetchRequiredBottlesForCompleteBuilding(firstDate, endDate, id, region,route);
+          await salesmanProvider.fetchRequiredBottlesForCompleteBuilding(firstDate, endDate, staffId, regionId,route);
           if (salesmanProvider.filterSalesBuildingsSMData?.buildings.isNotEmpty ?? false) {
             salesmanProvider.collapseAllBuildings();
           }
@@ -1179,7 +1195,7 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
             addedRegion: widget.addedRegion,
           );
         case "Cancelled":
-          await salesmanProvider.fetchCancelledForBuilding(firstDate, endDate);
+          await salesmanProvider.fetchCancelledForBuilding(firstDate, endDate,staffId, regionId,route);
           if (salesmanProvider.filterSalesBuildingsSMData?.buildings.isNotEmpty ?? false) {
             salesmanProvider.collapseAllBuildings();
           }

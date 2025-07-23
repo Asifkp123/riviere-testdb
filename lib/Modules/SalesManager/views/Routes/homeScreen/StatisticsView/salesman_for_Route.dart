@@ -463,7 +463,7 @@ class SalesManForRoute extends StatelessWidget {
                 showServiceTab: false,
                 onCategorySelected: (category) {
                   phoneOrderProvider.onCategorySelected(category);
-                },
+                }, customersCount: '',
               ),
               sizedBoxHT10,
 

@@ -47,6 +47,7 @@ class VacationedSalesManDetailsScreen extends StatefulWidget {
   final String status;
   final String staffLatitude;
   final String staffLongitude;
+  final String staffSection;
   final String startdate;
   final String endDate;
   String? routeId;
@@ -66,6 +67,7 @@ class VacationedSalesManDetailsScreen extends StatefulWidget {
     required this.status,
     required this.staffLatitude,
     required this.staffLongitude,
+    required this.staffSection,
     required this.startdate,
     required this.endDate,
     required this.staffRegionId,
@@ -85,7 +87,7 @@ class _VacationedSalesManDetailsScreenState extends State<VacationedSalesManDeta
   void initState() {
     super.initState();
     _currentCategory = Provider.of<SalesmanProvider_SalesManager>(context, listen: false).selectedSalesMenCategory;
-    contentFuture = getContentForSelectedCategory(_currentCategory!, widget.addedById, widget.addedRegion,widget.staffRoutes, context);
+    contentFuture = getContentForSelectedCategory(_currentCategory!, widget.staffId, widget.addedRegion,widget.staffRegionId,widget.staffRoutes,widget.staffSection, context);
   }
 
   void _debouncedCategoryChange(String category, SalesmanProvider_SalesManager provider) {
@@ -94,7 +96,7 @@ class _VacationedSalesManDetailsScreenState extends State<VacationedSalesManDeta
       provider.setSalesMenCategory(category);
       setState(() {
         _currentCategory = category;
-        contentFuture = getContentForSelectedCategory(category, widget.addedById, widget.addedRegion,widget.staffRoutes, context);
+        contentFuture = getContentForSelectedCategory(category, widget.staffId, widget.addedRegion,widget.staffRegionId,widget.staffRoutes,widget.staffSection, context);
       });
     });
   }
@@ -525,9 +527,14 @@ class _VacationedSalesManDetailsScreenState extends State<VacationedSalesManDeta
                   ),
                 ),
                 sizedBoxHT10,
-                CustomTabBarThree(
-                  showServiceTab: false,
-                  onCategorySelected: (category) => _debouncedCategoryChange(category, phoneOrderProvider),
+                Consumer<SalesManagerMainProvider>(
+                    builder: (context58, provider, child) {
+                    return CustomTabBarThree(
+                      showServiceTab: false,
+                      onCategorySelected: (category) => _debouncedCategoryChange(category, phoneOrderProvider),
+                        customersCount:provider.buildingCustomerCount.toString()
+                    );
+                  }
                 ),
                 sizedBoxHT10,
                 const SearchBar_Widget(label: "Search"),
@@ -556,7 +563,7 @@ class _VacationedSalesManDetailsScreenState extends State<VacationedSalesManDeta
   }
 
   Future<Widget> getContentForSelectedCategory(
-      String category, String id, String region,String route, BuildContext context) async {
+      String category, String staffId, String region,String regionId,String route,String section, BuildContext context) async {
     final salesmanProvider = Provider.of<SalesManagerMainProvider>(context, listen: false);
     DateTime day = DateTime.now();
     DateTime firstDate = DateTime(day.year, day.month, day.day);
@@ -565,8 +572,8 @@ class _VacationedSalesManDetailsScreenState extends State<VacationedSalesManDeta
     try {
       switch (category) {
         case "Pending":
-          print('Fetching Pending data for ID: $id');
-          await salesmanProvider.fetchRequiredBottlesForPendingBuilding(firstDate, endDate, id, region,route);
+          print('Fetching Pending data for ID: $staffId');
+          await salesmanProvider.fetchRequiredBottlesForPendingBuilding(firstDate, endDate, staffId, regionId,route,section);
           if (salesmanProvider.filterSalesBuildingsSMData == null ||
               salesmanProvider.filterSalesBuildingsSMData!.buildings.isEmpty) {
             print('No buildings fetched for Pending');
@@ -579,7 +586,7 @@ class _VacationedSalesManDetailsScreenState extends State<VacationedSalesManDeta
             addedRegion: region,
           );
         case "Completed":
-          await salesmanProvider.fetchRequiredBottlesForCompleteBuilding(firstDate, endDate, id, region,route);
+          await salesmanProvider.fetchRequiredBottlesForCompleteBuilding(firstDate, endDate, staffId, regionId,route);
           if (salesmanProvider.filterSalesBuildingsSMData?.buildings.isNotEmpty ?? false) {
             salesmanProvider.collapseAllBuildings();
           }
@@ -590,7 +597,7 @@ class _VacationedSalesManDetailsScreenState extends State<VacationedSalesManDeta
             addedRegion: region,
           );
         case "Cancelled":
-          await salesmanProvider.fetchCancelledForBuilding(firstDate, endDate);
+          await salesmanProvider.fetchCancelledForBuilding(firstDate, endDate,staffId, regionId,route);
           if (salesmanProvider.filterSalesBuildingsSMData?.buildings.isNotEmpty ?? false) {
             salesmanProvider.collapseAllBuildings();
           }
