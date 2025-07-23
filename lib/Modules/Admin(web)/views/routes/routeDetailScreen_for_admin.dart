@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/dashboardScreenControllerForAdmin.dart';
 import 'package:riviere/Modules/Admin(web)/views/routes/showDialogs/AddSalesExicutiveDialog.dart';
+import 'package:riviere/Modules/Admin(web)/views/addBuildingScreen/addBuildingScreen.dart';
 
 
 import '../../../../Constants/SizedBox.dart';
@@ -66,31 +67,37 @@ class _RouteDetailScreenForAdminState extends State<RouteDetailScreenForAdmin> {
   void initState() {
     super.initState();
     final provider = Provider.of<AdminProvider>(context, listen: false);
-    final dashboardProvider = Provider.of<DashboardScreenProviderForAdmin>(context, listen: false);
+    final dashboardProvider = Provider.of<DashboardScreenProviderForAdmin>(
+        context, listen: false);
 
     // Combine all initial data fetching into a single Future
     _initialDataFuture = Future.wait<dynamic>([
       // provider.getbuildingsnames(widget.route.routeNo, widget.route.regionID),
-      dashboardProvider.fetchServiceAgreementsForSalesManager(
-        widget.route.regionName,
+      provider.fetchAllReportsCount( widget.route.routeNo,widget.route.regionID,
+
+        DateTime.now(), // Start date
+        DateTime.now(),),
+      provider.finalTotalProductSalesAdmin(widget.route.regionID,widget.route.regionName,    DateTime.now(), // Start date
+          DateTime.now(),widget.route.routeNo),
+      provider.fetchServiceAgreementsForAdmin(
+        widget.route.regionID,
         widget.route.routeNo,
-        DateTime.now(),
-        DateTime.now(),
+        "NEW",
+        DateTime.now(), // Start date
+        DateTime.now(), // End date
       ),
       dashboardProvider.fetchTodayDeliveriesCount(
         widget.route.routeNo,
         DateTime.now(),
         DateTime.now(),
       ),
-
     ]);
-
-    // _buildingFuture = provider.getbuildingsnames(widget.route.routeNo, widget.route.regionID);
   }
 
   @override
   Widget build(BuildContext context) {
     final provider = Provider.of<DashboardScreenProviderForAdmin>(context);
+    final adprovider = Provider.of<AdminProvider>(context, listen: false);
     var width = MediaQuery.of(context).size.width;
     var height = MediaQuery.of(context).size.height;
     return FutureBuilder<void>(
@@ -1227,47 +1234,47 @@ class _RouteDetailScreenForAdminState extends State<RouteDetailScreenForAdmin> {
                     ),
                     Row(
                       children: [
-                        Expanded(
-                          child: InkWell(
-                            onTap: () {},
-                            child: Container(
-                              width: width / 2.3,
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 10, vertical: 12),
-                              decoration: BoxDecoration(
-                                  color: whiteFFFF,
-                                  border: Border.all(color: whiteEEEE),
-                                  borderRadius: BorderRadius.circular(10)),
-                              child: Row(
-                                crossAxisAlignment: CrossAxisAlignment.center,
-                                children: [
-                                  Image.asset(
-                                    "assets/icons/2Persons.png",
-                                    scale: 2,
-                                  ),
-                                  const SizedBox(
-                                    width: 5,
-                                  ),
-                                  Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      Text_Widget(
-                                        text: '18',
-                                        fontSize: 16,
-                                        fontweight: wt600,
-                                      ),
-                                      Text_Widget(
-                                        text: 'Tasks',
-                                        fontSize: 10,
-                                        fontweight: wt500,
-                                      ),
-                                    ],
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                        ),
+                        // Expanded(
+                        //   child: InkWell(
+                        //     onTap: () {},
+                        //     child: Container(
+                        //       width: width / 2.3,
+                        //       padding: const EdgeInsets.symmetric(
+                        //           horizontal: 10, vertical: 12),
+                        //       decoration: BoxDecoration(
+                        //           color: whiteFFFF,
+                        //           border: Border.all(color: whiteEEEE),
+                        //           borderRadius: BorderRadius.circular(10)),
+                        //       child: Row(
+                        //         crossAxisAlignment: CrossAxisAlignment.center,
+                        //         children: [
+                        //           Image.asset(
+                        //             "assets/icons/2Persons.png",
+                        //             scale: 2,
+                        //           ),
+                        //           const SizedBox(
+                        //             width: 5,
+                        //           ),
+                        //           Column(
+                        //             crossAxisAlignment: CrossAxisAlignment.start,
+                        //             children: [
+                        //               Text_Widget(
+                        //                 text: '18',
+                        //                 fontSize: 16,
+                        //                 fontweight: wt600,
+                        //               ),
+                        //               Text_Widget(
+                        //                 text: 'Tasks',
+                        //                 fontSize: 10,
+                        //                 fontweight: wt500,
+                        //               ),
+                        //             ],
+                        //           ),
+                        //         ],
+                        //       ),
+                        //     ),
+                        //   ),
+                        // ),
                         SizedBox(
                           width: width / 100,
                         ),
@@ -1296,7 +1303,7 @@ class _RouteDetailScreenForAdminState extends State<RouteDetailScreenForAdmin> {
                                     crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
                                       Text_Widget(
-                                        text: '280',
+                                        text: adprovider.adminnewEnquiryCount.toString(),
                                         fontSize: 16,
                                         fontweight: wt600,
                                       ),
@@ -1320,7 +1327,7 @@ class _RouteDetailScreenForAdminState extends State<RouteDetailScreenForAdmin> {
                             return Expanded(
                               child: InkWell(
                                 onTap: () {
-                                  provider.showServiceAgreementScreen();
+                                  provider.showServiceAgreementScreen(widget.route.routeNo,widget.route.regionID);
                                 },
                                 child: Container(
                                   width: width / 2.25,
@@ -1345,7 +1352,7 @@ class _RouteDetailScreenForAdminState extends State<RouteDetailScreenForAdmin> {
                                         crossAxisAlignment: CrossAxisAlignment.start,
                                         children: [
                                           Text_Widget(
-                                            text: provider.serviceAgreementsCount.toString(),
+                                            text: adprovider.adminserviceAgreementCount.toString(),
                                             fontSize: 16,
                                             fontweight: wt600,
                                           ),
@@ -1393,7 +1400,7 @@ class _RouteDetailScreenForAdminState extends State<RouteDetailScreenForAdmin> {
                                     crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
                                       Text_Widget(
-                                        text: '78',
+                                        text: adprovider.adminmissingexceessCount.toString(),
                                         fontSize: 16,
                                         fontweight: wt600,
                                       ),
@@ -1415,6 +1422,12 @@ class _RouteDetailScreenForAdminState extends State<RouteDetailScreenForAdmin> {
                         Expanded(
                           child: InkWell(
                             onTap: () {
+                              DateTime day = DateTime.now();
+                              DateTime firstDate = DateTime(day.year, day.month, day.day);
+                              DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                              adprovider.setSalesReportFromDate(day);
+                              adprovider.setSalesReportToDate(day);
+                              adprovider.fetchProductSalesReportForAdmin(regionId: widget.route.regionID, startDate: firstDate, endDate: endDate,regionName: widget.route.regionName,routeName:widget.route.routeNo);
                               provider.showProductSalesReportScreen();
                             },
                             child: Container(
@@ -1439,10 +1452,9 @@ class _RouteDetailScreenForAdminState extends State<RouteDetailScreenForAdmin> {
                                     crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
                                       Text_Widget(
-                                        text: '1,200 AED',
+                                        text: ("${amountFormat(adprovider.totalProductSalesAdmin)} AED"),
                                         fontSize: 16,
-                                        fontweight: wt600,
-                                      ),
+                                        fontweight: wt600,),
                                       Text_Widget(
                                         text: 'Product Sales Report ',
                                         fontSize: 10,
@@ -1511,6 +1523,7 @@ class _RouteDetailScreenForAdminState extends State<RouteDetailScreenForAdmin> {
                       itemCount:widget.route.salesExecutiveList.length,
                       itemBuilder: (context, index) {
                         final person = widget.route.salesExecutiveList[index];
+                        final id= person is Map ? person['id'] ?? person['ID'] ?? '' : person.toString();
                         final name = person is Map ? person['name'] ?? person['NAME'] ?? '' : person.toString();
                         final phone = person is Map ? person['phone'] ?? person['PHONE'] ?? '' : '';
                         final empid = person is Map ? person['empid'] ?? person['EMAIL'] ?? '' : '';
@@ -1631,6 +1644,8 @@ class _RouteDetailScreenForAdminState extends State<RouteDetailScreenForAdmin> {
                                     ),
                                     InkWell(
                                         onTap: () {
+
+                                          print("staff id"+id);
                                           callNext(EditSalesExecutiveForRoute(),
                                               context);
                                         },
@@ -1802,6 +1817,7 @@ class _RouteDetailScreenForAdminState extends State<RouteDetailScreenForAdmin> {
                       itemCount:widget.route.salesmanList.length,
                       itemBuilder: (context, index) {
                         final person = widget.route.salesmanList[index];
+                        final id= person is Map ? person['id'] ?? person['ID'] ?? '' : person.toString();
                         final name = person is Map ? person['name'] ?? person['NAME'] ?? '' : person.toString();
                         final phone = person is Map ? person['phone'] ?? person['PHONE'] ?? '' : '';
                         final empid = person is Map ? person['empid'] ?? person['EMAIL'] ?? '' : '';
@@ -1919,7 +1935,8 @@ class _RouteDetailScreenForAdminState extends State<RouteDetailScreenForAdmin> {
                                     ),
                                     InkWell(
                                         onTap: () {
-                                          showChangeRouteDialog(context);
+                                          showChangeRouteDialog(context,id);
+                                          print("staff id"+id);
                                         },
                                         child: Container(
                                           padding: EdgeInsets.symmetric(
@@ -2151,6 +2168,7 @@ class _RouteDetailScreenForAdminState extends State<RouteDetailScreenForAdmin> {
                       itemCount:widget.route.driversList.length,
                       itemBuilder: (context, index) {
                         final person = widget.route.driversList[index];
+                        final id= person is Map ? person['id'] ?? person['ID'] ?? '' : person.toString();
                         final name = person is Map ? person['name'] ?? person['NAME'] ?? '' : person.toString();
                         final phone = person is Map ? person['phone'] ?? person['PHONE'] ?? '' : '';
                         final empid = person is Map ? person['empid'] ?? person['EMAIL'] ?? '' : '';
@@ -2267,8 +2285,10 @@ class _RouteDetailScreenForAdminState extends State<RouteDetailScreenForAdmin> {
                                     ),
                                     InkWell(
                                         onTap: () {
-                                          callNext(EditSalesExecutiveForRoute(),
-                                              context);
+                                          showChangeRouteDialog(context,id);
+                                          print("staff id"+id);
+                                          // callNext(EditSalesExecutiveForRoute(),
+                                          //     context);
                                         },
                                         child: Container(
                                           padding: EdgeInsets.symmetric(
@@ -2453,73 +2473,115 @@ class _RouteDetailScreenForAdminState extends State<RouteDetailScreenForAdmin> {
                       },
                     ),
                     SizedBox(height: height / 50),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Expanded(
-                            child:
-                                Text_Widget(text: 'Buildings', fontSize: width / 120)),
-                        InkWell(
-                          onTap: () {},
-                          child: Container(
-                            padding: EdgeInsets.symmetric(
-                                horizontal: width / 106, vertical: height / 400),
-                            decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(width / 64),
-                                border: Border.all(color: blue3F9D)),
-                            child: Row(
-                              children: [
-                                Icon(
-                                  CupertinoIcons.add_circled,
-                                  color: blue3F9D,
-                                  size: width / 128,
+                    Consumer<AdminProvider>(
+                      builder: (context,value,child) {
+                        return Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Expanded(
+                                child:
+                                    Text_Widget(text: 'Buildings', fontSize: width / 120)),
+                            InkWell(
+                              onTap: () {
+                                print(widget.route.regionName+"sdhfksdjjk"+widget.route.routeNo);
+                                value.clearBuildingValues();
+
+                                callNext(CreateBuildingScreen(from: "routescreen",routeName: widget.route.routeNo,regionName: widget.route.regionName,regionId: widget.route.regionID,), context);
+
+                              },
+                              child: Container(
+                                padding: EdgeInsets.symmetric(
+                                    horizontal: width / 106, vertical: height / 400),
+                                decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(width / 64),
+                                    border: Border.all(color: blue3F9D)),
+                                child: Row(
+                                  children: [
+                                    Icon(
+                                      CupertinoIcons.add_circled,
+                                      color: blue3F9D,
+                                      size: width / 128,
+                                    ),
+                                    SizedBox(
+                                      width: width / 384,
+                                    ),
+                                    Text_Widget(
+                                      text: 'Add Building',
+                                      fontSize: width / 137,
+                                      color: blue3F9D,
+                                    )
+                                  ],
                                 ),
-                                SizedBox(
-                                  width: width / 384,
-                                ),
-                                Text_Widget(
-                                  text: 'Add Building',
-                                  fontSize: width / 137,
-                                  color: blue3F9D,
-                                )
-                              ],
+                              ),
                             ),
-                          ),
-                        ),
-                        sizedBoxWT8,
-                        InkWell(
-                          onTap: () {
-                            provider.showBuildSettingsScreen();
-                          },
-                          child: Container(
-                            padding: EdgeInsets.symmetric(
-                                horizontal: width / 106, vertical: height / 400),
-                            decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(width / 64),
-                                border: Border.all(color: blue3F9D)),
-                            child: Row(
-                              children: [
-                                Icon(
-                                  Icons.settings_outlined,
-                                  color: blue3F9D,
-                                  size: width / 128,
+                            sizedBoxWT8,
+                            InkWell(
+                              onTap: () {
+                                provider.showBuildSettingsScreen();
+                              },
+                              child: Container(
+                                padding: EdgeInsets.symmetric(
+                                    horizontal: width / 106, vertical: height / 400),
+                                decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(width / 64),
+                                    border: Border.all(color: blue3F9D)),
+                                child: Row(
+                                  children: [
+                                    Icon(
+                                      Icons.settings_outlined,
+                                      color: blue3F9D,
+                                      size: width / 128,
+                                    ),
+                                    SizedBox(
+                                      width: width / 384,
+                                    ),
+                                    Text_Widget(
+                                      text: 'Building Settings',
+                                      fontSize: width / 137,
+                                      color: blue3F9D,
+                                    )
+                                  ],
                                 ),
-                                SizedBox(
-                                  width: width / 384,
-                                ),
-                                Text_Widget(
-                                  text: 'Building Settings',
-                                  fontSize: width / 137,
-                                  color: blue3F9D,
-                                )
-                              ],
-                            ),
-                          ),
-                        )
-                      ],
+                              ),
+                            )
+                          ],
+                        );
+                      }
                     ),
                     sizedBoxHT18,
-            _buildBuildingContainers(context)
+                    Consumer<AdminProvider>(
+                      builder: (context,provider,child) {
+                        if (provider.buldingDetailsList.isEmpty) {
+                          return const Center(child: Text("No buildings found"));
+                        }
+                        return ListView.builder(
+                          shrinkWrap: true,
+                          physics: const NeverScrollableScrollPhysics(),
+                          itemCount:provider.buldingDetailsList.length,
+                          itemBuilder: (context, i) {
+                            final building = provider.buldingDetailsList[i];
+                            return Padding(
+                              padding: const EdgeInsets.only(bottom: 20.0),
+                              child: PendingDetailsCardWidget(
+                                showFloorToggleButton: true,
+                                showDeliveryButton: true,
+                                bottleCount: provider
+                                    .getTotalDSRBottlesForBuilding(building.buildingId ?? '')
+                                    .toString(),
+                                locationName: building.buildingName ?? 'Unknown Building',
+                                shareToDriveButtonName: 'Change Route',
+                                addedByPhone: widget.addedByPhone,
+                                addedById: widget.addedById,
+                                addedByName: widget.addedByName,
+                                buildingId: building.buildingId,
+                                // building: , // Fixed: Pass the actual building object
+                              ),
+                            );
+                          },
+                        );
+                      }
+                    )
+            // _buildBuildingContainers(context)
             //         FutureBuilder<void>(
             //           future: _buildingFuture,
             //           builder: (context, snapshot) {
@@ -2571,7 +2633,8 @@ class _RouteDetailScreenForAdminState extends State<RouteDetailScreenForAdmin> {
                 addedByPhone: widget.addedByPhone,
                 addedById: widget.addedById,
                 addedByName: widget.addedByName,
-                building: building, // Fixed: Pass the actual building object
+                buildingId: building.buildingId,
+                // building: building, // Fixed: Pass the actual building object
               ),
             );
           },

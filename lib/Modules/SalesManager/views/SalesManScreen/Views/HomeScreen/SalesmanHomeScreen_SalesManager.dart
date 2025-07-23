@@ -23,10 +23,12 @@ class SalesmanHomeScreen_SalesManager extends StatelessWidget {
   String addedByPhone;
   String addedRegion;
    SalesmanHomeScreen_SalesManager({super.key,required this.addedById,required this.addedByName,required this.addedByPhone,required this.addedRegion});
-  final TextEditingController _controller = TextEditingController();
+
   final FocusNode _focusNode = FocusNode();
+
   @override
   Widget build(BuildContext context) {
+    final TextEditingController controller = TextEditingController();
     final admin = Provider.of<SalesManagerMainProvider>(context, listen: false);
 
     // WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -52,7 +54,7 @@ class SalesmanHomeScreen_SalesManager extends StatelessWidget {
                       onCategorySelected: (category) {
                         value.setSalesMenCategory(category);
                         admin.clearSalesmanList(category);
-                        _controller.clear();
+                        controller.clear();
                         FocusScope.of(context).unfocus();
                       },
                       onTabIndexChanged: (index) {
@@ -66,7 +68,7 @@ class SalesmanHomeScreen_SalesManager extends StatelessWidget {
                           height:  50,
                           width: width,
                           child: TextField(
-                            controller: _controller,
+                            controller: controller,
                             focusNode: _focusNode,
                             onChanged: (s) {
                               salesVal.searchSalesmanForSM(
@@ -90,11 +92,11 @@ class SalesmanHomeScreen_SalesManager extends StatelessWidget {
                                 Icons.search,
                                 color: black0000,
                               ),
-                              suffixIcon: _controller.text.isNotEmpty
+                              suffixIcon: controller.text.isNotEmpty
                                   ? IconButton(
                                   icon: const Icon(Icons.clear),
                                   onPressed:() {
-                                    _controller.clear();
+                                    controller.clear();
                                     FocusScope.of(context).unfocus();
                                     salesVal.clearSalesmanList(value.selectedSalesMenCategory);
                                   }

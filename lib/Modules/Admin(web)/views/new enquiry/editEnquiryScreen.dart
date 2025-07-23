@@ -36,27 +36,27 @@ class _EditEnquiryScreenState extends State<EditEnquiryScreen> {
     // Initialize controllers with existing data if editing
     final databaseProvider = Provider.of<AdminProvider>(context, listen: false);
     final enquiry = widget.existingEnquiry;
-    databaseProvider .enqcustomerNameController = TextEditingController(text: enquiry?.customerName ?? '');
-    databaseProvider.phoneNumber1Controller.text = (enquiry?.customerPhone?.isNotEmpty ?? false) ? (enquiry?.customerPhone![0] ?? '') : '';
-    databaseProvider.phoneNumber2Controller.text = (enquiry?.customerPhone?.length ?? 0) > 1 ? (enquiry?.customerPhone![1] ?? '') : '';
-    databaseProvider.phoneNumber3Controller.text = (enquiry?.customerPhone?.length ?? 0) > 2 ? (enquiry?.customerPhone![2] ?? '') : '';
-    databaseProvider.phoneNumber4Controller.text = (enquiry?.customerPhone?.length ?? 0) > 3 ? (enquiry?.customerPhone![3] ?? '') : '';
-    databaseProvider.whatsappNumberController = TextEditingController(text: enquiry?.whatsappNumber ?? '');
-    databaseProvider.emailController = TextEditingController(text: enquiry?.email ?? '');
-    databaseProvider.streetNameController = TextEditingController(text: enquiry?.street ?? '');
-    databaseProvider.buildingNumbersController = TextEditingController(text: enquiry?.buildingNumber ?? '');
-    databaseProvider.floorController = TextEditingController(text: enquiry?.floor ?? '');
-    databaseProvider.roomNumberController = TextEditingController(text: enquiry?.roomNumber ?? '');
-    databaseProvider.requiredBottlesController = TextEditingController(text: enquiry?.dsrBottles?.toString() ?? '');
-    databaseProvider.customerPriceController = TextEditingController(text: enquiry?.customerPrice?.toString() ?? '');
-    databaseProvider.customerTypeController = TextEditingController(text: enquiry?.customerCategory ?? '');
-    databaseProvider.regionController = TextEditingController(text: enquiry?.region ?? '');
-    databaseProvider.locationController = TextEditingController(text: enquiry?.location ?? '');
-    databaseProvider.buildingNamesController = TextEditingController(text: enquiry?.buildingName ?? '');
-    databaseProvider.landmarkController = TextEditingController(text: enquiry?.landmark ?? '');
-    databaseProvider.mainRoadController = TextEditingController(text: enquiry?.road ?? '');
-    databaseProvider.serviceDayController = TextEditingController(text: enquiry?.serviceDay ?? '');
-    databaseProvider.remarkController = TextEditingController(text: enquiry?.remark ?? '');
+    // databaseProvider .enqcustomerNameController = TextEditingController(text: enquiry?.customerName ?? '');
+    // databaseProvider.phoneNumber1Controller.text = (enquiry?.customerPhone?.isNotEmpty ?? false) ? (enquiry?.customerPhone![0] ?? '') : '';
+    // databaseProvider.phoneNumber2Controller.text = (enquiry?.customerPhone?.length ?? 0) > 1 ? (enquiry?.customerPhone![1] ?? '') : '';
+    // databaseProvider.phoneNumber3Controller.text = (enquiry?.customerPhone?.length ?? 0) > 2 ? (enquiry?.customerPhone![2] ?? '') : '';
+    // databaseProvider.phoneNumber4Controller.text = (enquiry?.customerPhone?.length ?? 0) > 3 ? (enquiry?.customerPhone![3] ?? '') : '';
+    // databaseProvider.whatsappNumberController = TextEditingController(text: enquiry?.whatsappNumber ?? '');
+    // databaseProvider.emailController = TextEditingController(text: enquiry?.email ?? '');
+    // databaseProvider.streetNameController = TextEditingController(text: enquiry?.street ?? '');
+    // databaseProvider.buildingNumbersController = TextEditingController(text: enquiry?.buildingNumber ?? '');
+    // databaseProvider.floorController = TextEditingController(text: enquiry?.floor ?? '');
+    // databaseProvider.roomNumberController = TextEditingController(text: enquiry?.roomNumber ?? '');
+    // databaseProvider.requiredBottlesController = TextEditingController(text: enquiry?.dsrBottles?.toString() ?? '');
+    // databaseProvider.customerPriceController = TextEditingController(text: enquiry?.customerPrice?.toString() ?? '');
+    // databaseProvider.customerTypeController = TextEditingController(text: enquiry?.customerCategory ?? '');
+    // databaseProvider.regionController = TextEditingController(text: enquiry?.region ?? '');
+    // databaseProvider.locationController = TextEditingController(text: enquiry?.location ?? '');
+    // databaseProvider.buildingNamesController = TextEditingController(text: enquiry?.buildingName ?? '');
+    // databaseProvider.landmarkController = TextEditingController(text: enquiry?.landmark ?? '');
+    // databaseProvider.mainRoadController = TextEditingController(text: enquiry?.road ?? '');
+    // databaseProvider.serviceDayController = TextEditingController(text: enquiry?.serviceDay ?? '');
+    // databaseProvider.remarkController = TextEditingController(text: enquiry?.remark ?? '');
   }
 
   Widget buildTextField(String label, TextEditingController controller) {
@@ -122,9 +122,9 @@ class _EditEnquiryScreenState extends State<EditEnquiryScreen> {
     // Row 1: Customer Name, Region
     Row(
     children: [
-    Expanded(child: buildTextField("Customer Name", databaseProvider.enqcustomerNameController)),
+    Expanded(child: buildTextField("Customer Name", databaseWebProvider.enqcustomerNameController)),
     const SizedBox(width: 16),
-      Expanded(child: buildTextField("Main Road", databaseProvider.mainRoadController))
+      Expanded(child: buildTextField("Main Road", databaseWebProvider.mainRoadController))
     ],
     ),
     const SizedBox(height: 16),
@@ -168,35 +168,35 @@ class _EditEnquiryScreenState extends State<EditEnquiryScreen> {
               ],
             ),),
           const SizedBox(width: 16),
-          Expanded(child: buildTextField("LandMark", databaseProvider.landmarkController)),
+          Expanded(child: buildTextField("LandMark", databaseWebProvider.landmarkController)),
         ],
       ),
       const SizedBox(height: 16),
     Row(
     children: [
-    Expanded(child: buildTextField("Phone Number 1", databaseProvider.phoneNumber1Controller)),
+    Expanded(child: buildTextField("Phone Number 1", databaseWebProvider.phoneNumber1Controller)),
     const SizedBox(width: 16),
-      Expanded(child: buildTextField("Building Name", databaseProvider.buildingNamesController)),
+      Expanded(child: buildTextField("Building Name", databaseWebProvider.buildingNamesController)),
     ],
     ),
     const SizedBox(height: 16),
       Row(
         children: [
-          Expanded(child: buildTextField("Phone Number 2", databaseProvider.phoneNumber2Controller)),
+          Expanded(child: buildTextField("Phone Number 2", databaseWebProvider.phoneNumber2Controller)),
           const SizedBox(width: 16),
           Expanded(
               child: Row(
                 children: [
                   Flexible(
-                    child: buildTextField("Building Number", databaseProvider.buildingNumbersController),
+                    child: buildTextField("Building Number", databaseWebProvider.buildingNumbersController),
                   ),
                   const SizedBox(width: 8),
                   Flexible(
-                    child: buildTextField("Floor", databaseProvider.floorController),
+                    child: buildTextField("Floor", databaseWebProvider.floorController),
                   ),
                   const SizedBox(width: 8),
                   Flexible(
-                    child: buildTextField("Room Number", databaseProvider.roomNumberController),
+                    child: buildTextField("Room Number", databaseWebProvider.roomNumberController),
                   ),
             ],
           )),
@@ -206,50 +206,62 @@ class _EditEnquiryScreenState extends State<EditEnquiryScreen> {
     // Row 4: WhatsApp Number, Email
     Row(
     children: [
-    Expanded(child: buildTextField("WhatsApp Number", databaseProvider.whatsappNumberController)),
+    Expanded(child: buildTextField("WhatsApp Number", databaseWebProvider.whatsappNumberController)),
     const SizedBox(width: 16),
-    Expanded(child: buildTextField("Current Supplier", databaseProvider.currentSupplierController)),
+    Expanded(child: buildTextField("Current Supplier", databaseWebProvider.currentSupplierController)),
     ],
     ),
     const SizedBox(height: 16),
     // Row 5: Street Name, Building Number
     Row(
     children: [
-    Expanded(child: buildTextField("Email", databaseProvider.emailController)),
+    Expanded(child: buildTextField("Email", databaseWebProvider.emailController)),
     const SizedBox(width: 16),
-      Expanded(child:   Container(
-        padding: EdgeInsets.symmetric(horizontal: 10),
-        decoration: BoxDecoration(
-            color: Color(0xffF5F5F5),
-            borderRadius: BorderRadius.circular(10)),
+      Expanded(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              "Region",
+              style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
+            ),
+            const SizedBox(height: 6),
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(horizontal: 10),
+              decoration: BoxDecoration(
+                color: const Color(0xffF5F5F5),
 
-        child: Consumer<AdminProvider>(
-          builder: (context, categoryProvider, child) {
-            return DropdownButtonHideUnderline(
-              child: DropdownButton<String>(
-                value: categoryProvider
-                    .selectedBuildingRegion.isNotEmpty
-                    ? categoryProvider
-                    .selectedBuildingRegion
-                    : null,
-                items: categoryProvider.regionModelList
-                    .map((region) {
-                  return DropdownMenuItem<String>(
-                    value: region.regionName,
-                    child: Text(region.regionName),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Consumer<AdminProvider>(
+                builder: (context, categoryProvider, child) {
+                  return DropdownButtonHideUnderline(
+                    child: DropdownButton<String>(
+                      value: categoryProvider.selectedBuildingRegion.isNotEmpty
+                          ? categoryProvider.selectedBuildingRegion
+                          : null,
+                      isExpanded: true,
+                      items: categoryProvider.regionModelList.map((region) {
+                        return DropdownMenuItem<String>(
+                          value: region.regionName,
+                          child: Text(region.regionName),
+                        );
+                      }).toList(),
+                      onChanged: (value) {
+                        if (value != null) {
+                          categoryProvider.updateBuildingRegion(value);
+                        }
+                      },
+                    ),
                   );
-                }).toList(),
-                onChanged: (value) {
-                  if (value != null) {
-                    categoryProvider
-                        .updateBuildingRegion(value);
-                  }
                 },
               ),
-            );
-          },
+            ),
+          ],
         ),
-      ),),
+      ),
+
     ],
     ),
 
@@ -257,9 +269,9 @@ class _EditEnquiryScreenState extends State<EditEnquiryScreen> {
     // Row 7: Required Bottles, Customer Price
     Row(
     children: [
-    Expanded(child: buildTextField("Required Bottles", databaseProvider.bottlePrizeControllerForAddCustomer)),
+    Expanded(child: buildTextField("Required Bottles", databaseWebProvider.requiredBottlesController)),
     const SizedBox(width: 16),
-    Expanded(child: buildTextField("Customer Price", databaseProvider.customerPriceController)),
+    Expanded(child: buildTextField("Customer Price", databaseWebProvider.customerPriceController)),
     ],
     ),
 
@@ -267,9 +279,9 @@ class _EditEnquiryScreenState extends State<EditEnquiryScreen> {
     // Row 9: Building Name, Landmark
     Row(
     children: [
-    Expanded(child: buildTextField("Location", databaseProvider.locationController)),
+    Expanded(child: buildTextField("Location", databaseWebProvider.locationController)),
     const SizedBox(width: 16),
-    Expanded(child: buildTextField("Number of dispenser", databaseProvider.requiredBottlesController)),
+    Expanded(child: buildTextField("Number of dispenser", databaseWebProvider.requiredBottlesController)),
     ],
     ),
     const SizedBox(height: 16),
@@ -278,16 +290,16 @@ class _EditEnquiryScreenState extends State<EditEnquiryScreen> {
     children: [
       Expanded(child: buildTextField(" Building location", databaseProvider.buildingNumberController)),
     const SizedBox(width: 16),
-    Expanded(child: buildTextField("Service Day", databaseProvider.serviceDayController)),
+    Expanded(child: buildTextField("Service Day", databaseWebProvider.serviceDayController)),
     ],
     ),
     const SizedBox(height: 16),
     // Row 11: Remarks
     Row(
     children: [
-    Expanded(child: buildTextField("Street Name", databaseProvider.streetNameController)),
+    Expanded(child: buildTextField("Street Name", databaseWebProvider.streetNameController)),
       SizedBox(width: 16,),
-      Expanded(child: buildTextField("Remarks", databaseProvider.remarkController)),
+      Expanded(child: buildTextField("Remarks", databaseWebProvider.remarkController)),
 
     ],
     ),
@@ -304,18 +316,34 @@ class _EditEnquiryScreenState extends State<EditEnquiryScreen> {
           ),
           const SizedBox(width: 16),
           Expanded(
-            child: PrimaryButton_Widget(
-              focusNode: databaseProvider.enterButtonFocusNode,
-              text: 'Save' ,
-              onPressed: () async {
-                print("ugfiergfuegfh");
-              saveEditedEnquiry(context, widget.existingEnquiry!);
+            child: Consumer<AdminWebProvider>(
+              builder: (context, databaseWebProvider, _) {
+                return PrimaryButton_Widget(
+                  focusNode: databaseProvider.enterButtonFocusNode,
+                  text: 'Save',
+                  onPressed: databaseWebProvider.editLoader
+                      ? null
+                      : () {
+                    // Allow time for editLoader=true to rebuild UI before long task
+                    Future.microtask(() {
+                      databaseWebProvider.saveEditedEnquiry(context, widget.existingEnquiry!);
+                    });
+                  },
 
-
-                // finish(context);
-                // _submitForm(context);
+                  child: databaseWebProvider.editLoader
+                      ? const SizedBox(
+                    width: 20,
+                    height: 20,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                    ),
+                  )
+                      : null, // fallback to `text` property
+                );
               },
-            ),
+            )
+
           ),
         ],
       ),
@@ -328,54 +356,5 @@ class _EditEnquiryScreenState extends State<EditEnquiryScreen> {
     );
   }
 
-  Future<void> saveEditedEnquiry(BuildContext context, AdminEnquiryModel enquiry) async {
-    final provider = Provider.of<AdminProvider>(context, listen: false);
-    final providerweb = Provider.of<AdminWebProvider>(context, listen: false);
-    final docID = enquiry.enquiryId;
-
-    final List<String> customerPhones = [];
-    if (provider.phoneNumber1Controller.text.trim().isNotEmpty) customerPhones.add(provider.phoneNumber1Controller.text.trim());
-    if (provider.phoneNumber2Controller.text.trim().isNotEmpty) customerPhones.add(provider.phoneNumber2Controller.text.trim());
-    if (provider.phoneNumber3Controller.text.trim().isNotEmpty) customerPhones.add(provider.phoneNumber3Controller.text.trim());
-    if (provider.phoneNumber4Controller.text.trim().isNotEmpty) customerPhones.add(provider.phoneNumber4Controller.text.trim());
-
-    final dataToUpdate = {
-      'CUSTOMER_NAME': provider.enqcustomerNameController.text.trim(),
-      'CUSTOMER_PHONE': customerPhones,
-      'WHATSAPP_NUMBER': provider.whatsappNumberController.text.trim(),
-      'EMAIL_ID': provider.emailController.text.trim(),
-      'STREET_NAME': provider.streetNameController.text.trim(),
-      'BUILDING_NUMBER': provider.buildingNumbersController.text.trim(),
-      'FLOOR': provider.floorController.text.trim(),
-      'ROOM_NUMBER': provider.roomNumberController.text.trim(),
-      'REQUIRED_BOTTLES': int.tryParse(provider.requiredBottlesController.text.trim()) ?? 0,
-      'CUSTOMER_PRICE': double.tryParse(provider.customerPriceController.text.trim()) ?? 0.0,
-      'CUSTOMER_CATEGORY': provider.customerTypeController.text.trim(),
-      'REGION': provider.regionController.text.trim(),
-      'LOCATION': provider.locationController.text.trim(),
-      'BUILDING_NAME': provider.buildingNamesController.text.trim(),
-      'LAND_MARK': provider.landmarkController.text.trim(),
-      'MAIN_ROAD': provider.mainRoadController.text.trim(),
-      'DELIVERY_DAY': provider.serviceDayController.text.trim(),
-      'REMARKS': provider.remarkController.text.trim(),
-      'LAST_EDITED_AT': FieldValue.serverTimestamp(),
-    };
-
-    try {
-      await FirebaseFirestore.instance.collection('ENQUIRIES').doc(docID).update(dataToUpdate);
-      print('Enquiry $docID updated successfully.');
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("Enquiry updated successfully")));
-      providerweb.fetchEnquiries(
-        'SAVED',
-        DateTime.now().subtract(Duration(hours: DateTime.now().hour, minutes: DateTime.now().minute, seconds: DateTime.now().second)),
-        DateTime.now(),
-      );
-      finish(context);
-
-    } catch (e) {
-      print('Error updating enquiry: $e');
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("Failed to update enquiry")));
-    }
-  }
 
 }

@@ -33,8 +33,10 @@ class PendingOrderDetailCard extends StatelessWidget {
   String addedById;
   String addedByName;
   String addedByPhone;
+  String userJobRole;
   String from;
-   PendingOrderDetailCard({super.key, this.ordersCount,this.customerName,this.isFromSalesmanRoute = false,required this.items,required this.addedById,required this.addedByName,required this.addedByPhone,required this.from});
+   PendingOrderDetailCard({super.key, this.ordersCount,this.customerName,this.isFromSalesmanRoute = false,
+     required this.items,required this.addedById,required this.addedByName,required this.addedByPhone,required this.userJobRole,required this.from});
 
   @override
   Widget build(BuildContext context) {
@@ -91,7 +93,7 @@ class PendingOrderDetailCard extends StatelessWidget {
                   await salesmanPro.fetchSalesCompletedDetails(context, items.customerId, addedByPhone, addedById, addedByName,);
                   break;
                 case "Cancelled":
-                  await salesmanPro.fetchCustomerAndCancelledDetails(context, items.customerId, addedByPhone, addedById, addedByName,);
+                  await salesmanPro.fetchCustomerAndCancelledDetails(context, items.customerId, addedByPhone, addedById, addedByName,userJobRole);
                   break;
                 default:
                   break;
@@ -224,8 +226,10 @@ class PendingOrderDetailForDriver extends StatelessWidget {
   String addedById;
   String addedByName;
   String addedByPhone;
+  String userJobRole;
   String userDesignation;
-  PendingOrderDetailForDriver({super.key, this.ordersCount,this.customerName,this.isFromSalesmanRoute = false,required this.items,required this.addedById,required this.addedByName,required this.addedByPhone,required this.userDesignation});
+  PendingOrderDetailForDriver({super.key, this.ordersCount,this.customerName,this.isFromSalesmanRoute = false,
+    required this.items,required this.addedById,required this.addedByName,required this.addedByPhone,required this.userJobRole,required this.userDesignation});
 
   @override
   Widget build(BuildContext context) {
@@ -247,8 +251,8 @@ class PendingOrderDetailForDriver extends StatelessWidget {
               switch (driverPro.currentTabAssigned) {
                 case "Pending":
                   salesmanPro.toggleDismiss();
-                  final prefs = await SharedPreferences.getInstance();
-                  List<String>? staffRouteId = prefs.getStringList('routeId');
+                  // final prefs = await SharedPreferences.getInstance();
+                  // List<String>? staffRouteId = prefs.getStringList('routeId');
                   salesmanPro.clearExtraAgreementControllers();
                   salesmanPro.clearReturnControllers();
                   salesmanPro.clearLostControllers();
@@ -257,7 +261,7 @@ class PendingOrderDetailForDriver extends StatelessWidget {
                   salesmanPro.notifyAgreementPdf(false);
                   var customerDetailsModel = await salesmanPro.getCustomerDetails(items.customerId);
                   if (customerDetailsModel != null) {
-                    salesmanPro.checkStockAvailable(staffRouteId!.first);
+                    salesmanPro.checkStockAvailable(customerDetailsModel!.route);
                     salesExecutivePro.clearQrControllers();
                     salesmanPro.showOtherProducts(customerDetailsModel);
                     salesmanPro.salesDetailsGrandTotalSum(customerDetailsModel);
@@ -283,7 +287,7 @@ class PendingOrderDetailForDriver extends StatelessWidget {
                   await salesmanPro.fetchSalesCompletedDetails(context, items.customerId, addedByPhone, addedById, addedByName,);
                   break;
                 case "Cancelled":
-                  await salesmanPro.fetchCustomerAndCancelledDetails(context, items.customerId, addedByPhone, addedById, addedByName,);
+                  await salesmanPro.fetchCustomerAndCancelledDetails(context, items.customerId, addedByPhone, addedById, addedByName,userJobRole);
                   break;
                 default:
                   break;
@@ -885,8 +889,10 @@ class PendingOrderDetailCardAdmin extends StatelessWidget {
   String addedById;
   String addedByName;
   String addedByPhone;
+  String userJobRole;
   String from;
-  PendingOrderDetailCardAdmin({super.key, this.ordersCount,this.customerName,this.isFromSalesmanRoute = false,required this.items,required this.addedById,required this.addedByName,required this.addedByPhone,required this.from});
+  PendingOrderDetailCardAdmin({super.key, this.ordersCount,this.customerName,this.isFromSalesmanRoute = false,
+    required this.items,required this.addedById,required this.addedByName,required this.addedByPhone,required this.userJobRole,required this.from});
 
   @override
   Widget build(BuildContext context) {
@@ -943,7 +949,7 @@ class PendingOrderDetailCardAdmin extends StatelessWidget {
                     await salesmanPro.fetchSalesCompletedDetails(context, items.customerId, addedByPhone, addedById, addedByName,);
                     break;
                   case "Cancelled":
-                    await salesmanPro.fetchCustomerAndCancelledDetails(context, items.customerId, addedByPhone, addedById, addedByName,);
+                    await salesmanPro.fetchCustomerAndCancelledDetails(context, items.customerId, addedByPhone, addedById, addedByName,userJobRole);
                     break;
                   default:
                     break;

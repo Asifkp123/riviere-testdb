@@ -20,68 +20,40 @@ class Product {
   });
 }
 
+class ProductDetail {
+  final String productId;
+  final String productName;
+  final String imageUrl;
+  final int count;
+  final double productTotal;
+
+  ProductDetail({
+    required this.productId,
+    required this.productName,
+    required this.imageUrl,
+    required this.count,
+    required this.productTotal,
+  });
+
+  ProductDetail copyWith({
+    String? productId,
+    String? productName,
+    String? imageUrl,
+    int? count,
+    double? productTotal,
+  }) {
+    return ProductDetail(
+      productId: productId ?? this.productId,
+      productName: productName ?? this.productName,
+      imageUrl: imageUrl ?? this.imageUrl,
+      count: count ?? this.count,
+      productTotal: productTotal ?? this.productTotal,
+    );
+  }
+}
+
 class ProductWiseSalesReportForAdmin extends StatelessWidget {
   ProductWiseSalesReportForAdmin({super.key});
-
-  final List<Product> petBottlesData = [
-    const Product(
-      image: 'assets/petBottles/petBottle.png',
-      text: '220 ml x 1 Carton',
-      count: '4000',
-      amount: 2000,
-    ),
-    const Product(
-      image: 'assets/petBottles/petBottle.png',
-      text: '330 ml x 24 Pcs',
-      count: '4000',
-      amount: 2000,
-    ),
-    const Product(
-      image: 'assets/petBottles/petBottle.png',
-      text: '500 ml x 24 Pcs',
-      count: '4000',
-      amount: 2000,
-    ),
-    const Product(
-      image: 'assets/petBottles/petBottle.png',
-      text: '1.5 Ltr x 12 Pcs',
-      count: '4000',
-      amount: 2000,
-    ),
-  ];
-
-  final List<Product> accessoriesData = [
-    const Product(
-      image: 'assets/hot&Cool Dispenser.png',
-      text: 'Hot & Cool Dispenser',
-      count: '350',
-      amount: 2000,
-    ),
-    const Product(
-      image: 'assets/bottleRak.png',
-      text: 'Bottle Rak',
-      count: '350',
-      amount: 2000,
-    ),
-    const Product(
-      image: 'assets/icons/miniwaterdispenser.png',
-      text: 'Mini Water Dispenser',
-      count: '350',
-      amount: 2000,
-    ),
-    const Product(
-      image: 'assets/manual pump.png',
-      text: 'Manual Pump',
-      count: '350',
-      amount: 2000,
-    ),
-    const Product(
-      image: 'assets/Tissue.png',
-      text: 'Tissue 1*5 150 double ply',
-      count: '350',
-      amount: 2000,
-    ),
-  ];
 
   @override
   Widget build(BuildContext context) {
@@ -131,8 +103,8 @@ class ProductWiseSalesReportForAdmin extends StatelessWidget {
     );
   }
 
-  Widget _buildDateSelection(
-      BuildContext context, double width, double height) {
+  Widget _buildDateSelection(BuildContext context, double width,
+      double height) {
     return Row(
       children: [
         Expanded(
@@ -143,7 +115,7 @@ class ProductWiseSalesReportForAdmin extends StatelessWidget {
               color: Colors.white,
               borderRadius: BorderRadius.circular(22),
             ),
-            child:  HorizontalCalendar(staffRegionId: '',),
+            child: HorizontalCalendar(staffRegionId: ''),
           ),
         ),
         const SizedBox(width: 10),
@@ -154,27 +126,29 @@ class ProductWiseSalesReportForAdmin extends StatelessWidget {
 
   Widget _buildDateButtons(BuildContext context, double width, double height) {
     return Consumer<AdminProvider>(
-      builder: (context, provider, _) => Column(
-        children: [
-          _buildDateButton(
-            width: width,
-            height: height,
-            text: provider.selectedProductWiseFromDate != null
-                ? "From: ${_formatDate(provider.selectedProductWiseFromDate!)}"
-                : "From Date",
-            onPressed: () => provider.selectProductWiseFromDate(context),
+      builder: (context, provider, _) =>
+          Column(
+            children: [
+              _buildDateButton(
+                width: width,
+                height: height,
+                text: provider.selectedProductWiseFromDate != null
+                    ? "From: ${_formatDate(
+                    provider.selectedProductWiseFromDate!)}"
+                    : "From Date",
+                onPressed: () => provider.selectProductWiseFromDate(context),
+              ),
+              const SizedBox(height: 8),
+              _buildDateButton(
+                width: width,
+                height: height,
+                text: provider.selectedProductWiseToDate != null
+                    ? "To: ${_formatDate(provider.selectedProductWiseToDate!)}"
+                    : "To Date",
+                onPressed: () => provider.selectProductWiseToDate(context),
+              ),
+            ],
           ),
-          const SizedBox(height: 8),
-          _buildDateButton(
-            width: width,
-            height: height,
-            text: provider.selectedProductWiseToDate != null
-                ? "To: ${_formatDate(provider.selectedProductWiseToDate!)}"
-                : "To Date",
-            onPressed: () => provider.selectProductWiseToDate(context),
-          ),
-        ],
-      ),
     );
   }
 
@@ -215,14 +189,16 @@ class ProductWiseSalesReportForAdmin extends StatelessWidget {
                 size: width / 60,
               ),
             ),
-            Text(text,
-                style: GoogleFonts.poppins(
-                  textStyle: TextStyle(
-                    fontSize: width / 100,
-                    fontWeight: FontWeight.w500,
-                    color: const Color(0xFF545454),
-                  ),
-                )),
+            Text(
+              text,
+              style: GoogleFonts.poppins(
+                textStyle: TextStyle(
+                  fontSize: width / 100,
+                  fontWeight: FontWeight.w500,
+                  color: const Color(0xFF545454),
+                ),
+              ),
+            ),
           ],
         ),
       ),
@@ -230,46 +206,113 @@ class ProductWiseSalesReportForAdmin extends StatelessWidget {
   }
 
   Widget _buildProductList(double width, double height) {
-    return Container(
-      padding: EdgeInsets.symmetric(
-        horizontal: width / 80,
-        vertical: width / 80,
-      ),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        border: Border.all(color: const Color(0xFFEBEBEB)),
-      ),
-      child: Column(
-        children: [
-          _buildProductSection(
-            title: "Five Gallon Bottle",
-            products: [
-              const Product(
-                image: 'assets/bottle_Img.png',
-                text: 'Five Gallon Bottle',
-                count: '2000',
-                amount: 40000,
+    return Consumer<AdminProvider>(
+      builder: (context, adPro, child) {
+        if (adPro.productReportIsLoadingForAdmin) {
+          return const Center(child: CircularProgressIndicator());
+        }
+
+        // Check if all data is empty
+        if (adPro.fiveGallonBottleCountForAdmin == 0 &&
+            adPro.productReportPetBottlesForAdmin.isEmpty &&
+            adPro.productReportAccessoriesForAdmin.isEmpty) {
+          return Center(
+            child: Text(
+              'No data found',
+              style: GoogleFonts.poppins(
+                textStyle: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w500,
+                  color: Colors.black54,
+                ),
               ),
+            ),
+          );
+        }  return Container(
+          padding: EdgeInsets.symmetric(
+            horizontal: width / 80,
+            vertical: width / 80,
+          ),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            border: Border.all(color: const Color(0xFFEBEBEB)),
+          ),
+          child: Column(
+            children: [
+              adPro.fiveGallonBottleCountForAdmin > 0
+                  ? _buildProductSection(
+                title: "Five Gallon Bottle",
+                products: [
+                  Product(
+                    image: 'assets/bottle_Img.png',
+                    text: 'Five Gallon Bottle',
+                    count: adPro.fiveGallonBottleCountForAdmin.toString(),
+                    amount: adPro.fiveGallonBottleCountForAdmin *
+                        adPro.fiveGallonPriceForAdmin,
+                  ),
+                ],
+                width: width,
+                height: height,
+              )
+                  : const SizedBox.shrink(),
+              const SizedBox(height: 15),
+              adPro.productReportPetBottlesForAdmin.isNotEmpty
+                  ? _buildProductSection(
+                title: "Pet Bottles",
+                products: adPro.productReportPetBottlesForAdmin
+                    .map((item) =>
+                    Product(
+                      image:  'assets/petBottles/petBottle.png',
+                      text: item.productName,
+                      count: item.count.toString(),
+                      amount: item.productTotal,
+                    ))
+                    .toList(),
+                width: width,
+                height: height,
+              )
+                  : const SizedBox.shrink(),
+              const SizedBox(height: 15),
+              adPro.productReportAccessoriesForAdmin.isNotEmpty
+                  ? _buildProductSection(
+                title: "Accessories",
+                products: adPro.productReportAccessoriesForAdmin.map((item) {
+                  // Map productName to the corresponding image path from accessoriesData
+                  String imagePath;
+                  switch (item.productName) {
+                    case 'Hot & Cool Dispenser':
+                      imagePath = 'assets/hot&Cool Dispenser.png';
+                      break;
+                    case 'Bottle Rak':
+                      imagePath = 'assets/bottleRak.png';
+                      break;
+                    case 'Mini Water Dispenser':
+                      imagePath = 'assets/icons/miniwaterdispenser.png';
+                      break;
+                    case 'Manual Pump':
+                      imagePath = 'assets/manual pump.png';
+                      break;
+                    case 'Tissue 1*5 150 double ply':
+                      imagePath = 'assets/Tissue.png';
+                      break;
+                    default:
+                      imagePath = 'assets/hot&Cool Dispenser.png'; // Fallback image
+                  }
+                  return Product(
+                    image: imagePath,
+                    text: item.productName,
+                    count: item.count.toString(),
+                    amount: item.productTotal,
+                  );
+                }).toList(),
+                width: width,
+                height: height,
+              )
+                  : const SizedBox.shrink(),
             ],
-            width: width,
-            height: height,
           ),
-          const SizedBox(height: 15),
-          _buildProductSection(
-            title: "Pet Bottles",
-            products: petBottlesData,
-            width: width,
-            height: height,
-          ),
-          const SizedBox(height: 15),
-          _buildProductSection(
-            title: "Accessories",
-            products: accessoriesData,
-            width: width,
-            height: height,
-          ),
-        ],
-      ),
+        );
+      },
     );
   }
 
@@ -295,11 +338,12 @@ class ProductWiseSalesReportForAdmin extends StatelessWidget {
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
             itemCount: products.length,
-            itemBuilder: (context, index) => _buildProductRow(
-              product: products[index],
-              width: width,
-              height: height,
-            ),
+            itemBuilder: (context, index) =>
+                _buildProductRow(
+                  product: products[index],
+                  width: width,
+                  height: height,
+                ),
           ),
         ],
       ),
@@ -311,38 +355,44 @@ class ProductWiseSalesReportForAdmin extends StatelessWidget {
       children: [
         Expanded(
           flex: 2,
-          child: Text('Product',
+          child: Text(
+            'Product',
+            style: GoogleFonts.poppins(
+              textStyle: const TextStyle(
+                color: Color(0xFF545454),
+                fontWeight: FontWeight.w500,
+                fontSize: 14,
+              ),
+            ),
+          ),
+        ),
+        Expanded(
+          child: Center(
+            child: Text(
+              'Quantity',
               style: GoogleFonts.poppins(
                 textStyle: const TextStyle(
                   color: Color(0xFF545454),
                   fontWeight: FontWeight.w500,
                   fontSize: 14,
                 ),
-              )),
-        ),
-        Expanded(
-          child: Center(
-            child: Text('Quantity',
-                style: GoogleFonts.poppins(
-                  textStyle: const TextStyle(
-                    color: Color(0xFF545454),
-                    fontWeight: FontWeight.w500,
-                    fontSize: 14,
-                  ),
-                )),
+              ),
+            ),
           ),
         ),
         Expanded(
           child: Align(
             alignment: Alignment.centerRight,
-            child: Text('Amount',
-                style: GoogleFonts.poppins(
-                  textStyle: const TextStyle(
-                    color: Color(0xFF545454),
-                    fontWeight: FontWeight.w500,
-                    fontSize: 14,
-                  ),
-                )),
+            child: Text(
+              'Amount',
+              style: GoogleFonts.poppins(
+                textStyle: const TextStyle(
+                  color: Color(0xFF545454),
+                  fontWeight: FontWeight.w500,
+                  fontSize: 14,
+                ),
+              ),
+            ),
           ),
         ),
       ],
@@ -367,39 +417,47 @@ class ProductWiseSalesReportForAdmin extends StatelessWidget {
                   width: width,
                   height: height,
                 ),
-                Text(product.text,
+                Flexible(
+                  child: Text(
+                    product.text,
                     style: GoogleFonts.poppins(
                       textStyle: const TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w500,
                       ),
-                    )),
+                    ),
+                  ),
+                ),
               ],
             ),
           ),
           Expanded(
             child: Center(
-              child: Text(product.count,
-                  style: GoogleFonts.poppins(
-                    textStyle: const TextStyle(
-                      color: Colors.black,
-                      fontWeight: FontWeight.w600,
-                      fontSize: 14,
-                    ),
-                  )),
+              child: Text(
+                product.count,
+                style: GoogleFonts.poppins(
+                  textStyle: const TextStyle(
+                    color: Colors.black,
+                    fontWeight: FontWeight.w600,
+                    fontSize: 14,
+                  ),
+                ),
+              ),
             ),
           ),
           Expanded(
             child: Align(
               alignment: Alignment.centerRight,
-              child: Text('${product.amount.toStringAsFixed(0)} AED',
-                  style: GoogleFonts.poppins(
-                    textStyle: const TextStyle(
-                      color: Colors.black,
-                      fontWeight: FontWeight.w600,
-                      fontSize: 14,
-                    ),
-                  )),
+              child: Text(
+                '${product.amount.toStringAsFixed(0)} AED',
+                style: GoogleFonts.poppins(
+                  textStyle: const TextStyle(
+                    color: Colors.black,
+                    fontWeight: FontWeight.w600,
+                    fontSize: 14,
+                  ),
+                ),
+              ),
             ),
           ),
         ],
@@ -407,8 +465,7 @@ class ProductWiseSalesReportForAdmin extends StatelessWidget {
     );
   }
 
-  Widget _buildProductImage(
-    String image, {
+  Widget _buildProductImage(String image, {
     required double width,
     required double height,
   }) {
@@ -428,7 +485,13 @@ class ProductWiseSalesReportForAdmin extends StatelessWidget {
         ],
         color: Colors.white,
       ),
-      child: Image.asset(
+      child: image.startsWith('http')
+          ? Image.network(
+        image,
+        fit: BoxFit.contain,
+        errorBuilder: (context, error, stackTrace) => const Icon(Icons.error),
+      )
+          : Image.asset(
         image,
         fit: BoxFit.contain,
       ),
@@ -444,14 +507,16 @@ class ProductWiseSalesReportForAdmin extends StatelessWidget {
           child: Icon(Icons.arrow_back_ios_new, size: width / 53.33),
         ),
         const SizedBox(width: 5),
-        Text('Product wise sales Report',
-            style: GoogleFonts.poppins(
-              textStyle: TextStyle(
-                fontSize: width / 71.11,
-                fontWeight: FontWeight.w500,
-                color: Colors.black,
-              ),
-            )),
+        Text(
+          'Product wise sales Report',
+          style: GoogleFonts.poppins(
+            textStyle: TextStyle(
+              fontSize: width / 71.11,
+              fontWeight: FontWeight.w500,
+              color: Colors.black,
+            ),
+          ),
+        ),
       ],
     );
   }
