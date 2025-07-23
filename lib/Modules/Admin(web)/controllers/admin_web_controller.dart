@@ -40,6 +40,75 @@ class AdminWebProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  ///edit enquiry ///
+  TextEditingController enqcustomerNameController = TextEditingController();
+  TextEditingController phoneNumber1Controller = TextEditingController();
+  TextEditingController phoneNumber2Controller = TextEditingController();
+  TextEditingController phoneNumber3Controller = TextEditingController();
+  TextEditingController phoneNumber4Controller = TextEditingController();
+  TextEditingController whatsappNumberController = TextEditingController();
+  TextEditingController emailController = TextEditingController();
+  TextEditingController streetNameController = TextEditingController();
+  TextEditingController buildingNumbersController = TextEditingController();
+  TextEditingController floorController = TextEditingController();
+  TextEditingController roomNumberController = TextEditingController();
+  TextEditingController requiredBottlesController = TextEditingController();
+  TextEditingController customerPriceController = TextEditingController();
+  TextEditingController customerTypeController = TextEditingController();
+  TextEditingController regionController = TextEditingController();
+  TextEditingController locationController = TextEditingController();
+  TextEditingController buildingNamesController = TextEditingController();
+  TextEditingController landmarkController = TextEditingController();
+  TextEditingController mainRoadController = TextEditingController();
+  TextEditingController serviceDayController = TextEditingController();
+  TextEditingController remarkController = TextEditingController();
+  TextEditingController currentSupplierController = TextEditingController();
+  List<String> customerPhoneList = [];
+  Future<void> fetchAndAssignEnquiryData(String enquiryId) async {
+    final doc = await FirebaseFirestore.instance.collection("ENQUIRIES").doc(enquiryId).get();
+
+    if (!doc.exists) {
+      print("No enquiry found for ID: $enquiryId");
+      return;
+    }
+
+    final map = doc.data()!;
+    print(map["EMAIL_ID"]+"enquiry found ");
+
+    // Assign directly to controllers
+    enqcustomerNameController.text = map["CUSTOMER_NAME"] ?? "";
+
+    // Handle PHONE NUMBERS
+
+    if (map["CUSTOMER_PHONE"] != null) {
+      customerPhoneList = List<String>.from(map["CUSTOMER_PHONE_NUMBERS"]);
+    }
+    phoneNumber1Controller.text = customerPhoneList.isNotEmpty ? customerPhoneList[0] : '';
+    phoneNumber2Controller.text = customerPhoneList.length > 1 ? customerPhoneList[1] : '';
+    phoneNumber3Controller.text = customerPhoneList.length > 2 ? customerPhoneList[2] : '';
+    phoneNumber4Controller.text = customerPhoneList.length > 3 ? customerPhoneList[3] : '';
+
+    whatsappNumberController.text = map["WHATSAPP_NUMBER"] ?? "";
+    emailController.text = map["EMAIL_ID"] ?? "";
+    streetNameController.text = map["STREET_NAME"] ?? "";
+    buildingNumbersController.text = map["BUILDING_NUMBER"] ?? "";
+    floorController.text = map["FLOOR"] ?? "";
+    roomNumberController.text = map["ROOM_NUMBER"] ?? "";
+    requiredBottlesController.text = (map["REQUIRED_BOTTLES"] ?? "").toString();
+    customerPriceController.text = (map["CUSTOMER_PRICE"] ?? "").toString();
+    customerTypeController.text = map["CUSTOMER_CATEGORY"] ?? "";
+    regionController.text = map["REGION"] ?? "";
+    locationController.text = map["LOCATION"] ?? "";
+    buildingNamesController.text = map["BUILDING_NAME"] ?? "";
+    landmarkController.text = map["LAND_MARK"] ?? "";
+    mainRoadController.text = map["MAIN_ROAD"] ?? "";
+    serviceDayController.text = map["DELIVERY_DAY"] ?? "";
+    remarkController.text = map["REMARKS"] ?? "";
+    currentSupplierController.text = map["CUSTOMER_STATUS"] ?? "";
+    notifyListeners();
+  }
+
+
   List<EnquiryModel> enquiriesList = [];
   List<EnquiryModel> filterEnquiriesList = [];
   List<EnquiryModel> followedUpEnquiriesList = [];
@@ -305,6 +374,62 @@ class AdminWebProvider with ChangeNotifier {
     if (value is int || value is double) return value.toString();
     return value.toString();
   }
+  bool editLoader = false;
+  Future<void> saveEditedEnquiry(BuildContext context, AdminEnquiryModel enquiry) async {
+    editLoader=true;
+    notifyListeners();
+    final provider = Provider.of<AdminProvider>(context, listen: false);
+    final providerweb = Provider.of<AdminWebProvider>(context, listen: false);
+    final docID = enquiry.enquiryId;
+
+    final List<String> customerPhones = [];
+    if (phoneNumber1Controller.text.trim().isNotEmpty) customerPhones.add(phoneNumber1Controller.text.trim());
+    if (phoneNumber2Controller.text.trim().isNotEmpty) customerPhones.add(phoneNumber2Controller.text.trim());
+    if (phoneNumber3Controller.text.trim().isNotEmpty) customerPhones.add(phoneNumber3Controller.text.trim());
+    if (phoneNumber4Controller.text.trim().isNotEmpty) customerPhones.add(phoneNumber4Controller.text.trim());
+
+    final dataToUpdate = {
+      'CUSTOMER_NAME': enqcustomerNameController.text.trim(),
+      'CUSTOMER_PHONE_NUMBERS': customerPhones,
+      'CUSTOMER_PHONE': customerPhones[0],
+      'WHATSAPP_NUMBER': whatsappNumberController.text.trim(),
+      'EMAIL_ID': emailController.text.trim(),
+      'STREET_NAME': streetNameController.text.trim(),
+      'BUILDING_NUMBER': buildingNumbersController.text.trim(),
+      'FLOOR': floorController.text.trim(),
+      'ROOM_NUMBER': roomNumberController.text.trim(),
+      'REQUIRED_BOTTLES': int.tryParse(requiredBottlesController.text.trim()) ?? 0,
+      'CUSTOMER_PRICE': double.tryParse(customerPriceController.text.trim()) ?? 0.0,
+      'CUSTOMER_CATEGORY': customerTypeController.text.trim(),
+      'REGION': regionController.text.trim(),
+      'LOCATION': locationController.text.trim(),
+      'BUILDING_NAME': buildingNamesController.text.trim(),
+      'LAND_MARK': landmarkController.text.trim(),
+      'MAIN_ROAD': mainRoadController.text.trim(),
+      'DELIVERY_DAY': serviceDayController.text.trim(),
+      'REMARKS': remarkController.text.trim(),
+      'LAST_EDITED_AT': FieldValue.serverTimestamp(),
+    };
+
+    try {
+      await FirebaseFirestore.instance.collection('ENQUIRIES').doc(docID).update(dataToUpdate);
+      print('Enquiry $docID updated successfully.');
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("Enquiry updated successfully")));
+      providerweb.fetchEnquiries(
+        'SAVED',
+        DateTime.now().subtract(Duration(hours: DateTime.now().hour, minutes: DateTime.now().minute, seconds: DateTime.now().second)),
+        DateTime.now(),
+      );
+      editLoader=false;
+      notifyListeners();
+      finish(context);
+
+    } catch (e) {
+      print('Error updating enquiry: $e');
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("Failed to update enquiry")));
+    }
+  }
+
   Future<void> fetchEnquiries(String enquiryStatus, DateTime startDate, DateTime endDate) async {
     print('fetchEnquiries called with status: $enquiryStatus, startDate: $startDate, endDate: $endDate, selectedCityRegion: $selectedCityRegion');
 
@@ -406,7 +531,7 @@ class AdminWebProvider with ChangeNotifier {
             map["ROOM_NUMBER"] ?? '',
             map["FLOOR"] ?? '',
             bottleCount,
-            map["DSR_BOTTLES"] ?? 0,
+            map["REQUIRED_BOTTLES"] ?? 0,
             map["CUSTOMER_PRICE"] ?? 0,
             enquiryDate,
             followUpDate,
@@ -1038,51 +1163,6 @@ class AdminProviderTwo with ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> saveEditedEnquiry(BuildContext context, AdminEnquiryModel enquiry) async {
-    final provider = Provider.of<AdminProvider>(context, listen: false);
-    // final providerweb = Provider.of<AdminWebProvider>(context, listen: false);
-    final docID = enquiry.enquiryId;
-
-    final List<String> customerPhones = [];
-    if (provider.phoneNumber1Controller.text.trim().isNotEmpty) customerPhones.add(provider.phoneNumber1Controller.text.trim());
-    if (provider.phoneNumber2Controller.text.trim().isNotEmpty) customerPhones.add(provider.phoneNumber2Controller.text.trim());
-    if (provider.phoneNumber3Controller.text.trim().isNotEmpty) customerPhones.add(provider.phoneNumber3Controller.text.trim());
-    if (provider.phoneNumber4Controller.text.trim().isNotEmpty) customerPhones.add(provider.phoneNumber4Controller.text.trim());
-
-    final dataToUpdate = {
-      'CUSTOMER_NAME': provider.enqcustomerNameController.text.trim(),
-      'CUSTOMER_PHONE': customerPhones,
-      'WHATSAPP_NUMBER': provider.whatsappNumberController.text.trim(),
-      'EMAIL_ID': provider.emailController.text.trim(),
-      'STREET_NAME': provider.streetNameController.text.trim(),
-      'BUILDING_NUMBER': provider.buildingNumbersController.text.trim(),
-      'FLOOR': provider.floorController.text.trim(),
-      'ROOM_NUMBER': provider.roomNumberController.text.trim(),
-      'REQUIRED_BOTTLES': int.tryParse(provider.requiredBottlesController.text.trim()) ?? 0,
-      'CUSTOMER_PRICE': double.tryParse(provider.customerPriceController.text.trim()) ?? 0.0,
-      'CUSTOMER_CATEGORY': provider.customerTypeController.text.trim(),
-      'REGION': provider.regionController.text.trim(),
-      'LOCATION': provider.locationController.text.trim(),
-      'BUILDING_NAME': provider.buildingNamesController.text.trim(),
-      'LAND_MARK': provider.landmarkController.text.trim(),
-      'MAIN_ROAD': provider.mainRoadController.text.trim(),
-      'DELIVERY_DAY': provider.serviceDayController.text.trim(),
-      'REMARKS': provider.remarkController.text.trim(),
-      'LAST_EDITED_AT': FieldValue.serverTimestamp(),
-    };
-
-    try {
-      await FirebaseFirestore.instance.collection('ENQUIRIES').doc(docID).update(dataToUpdate);
-      print('Enquiry $docID updated successfully.');
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("Enquiry updated successfully")));
-
-      finish(context);
-
-    } catch (e) {
-      print('Error updating enquiry: $e');
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("Failed to update enquiry")));
-    }
-  }
 
 
 

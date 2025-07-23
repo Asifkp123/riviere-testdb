@@ -59,10 +59,13 @@ Widget allContent(BuildContext context, String selectedCity, List<AdminEnquiryMo
           return Padding(
             padding: const EdgeInsets.only(bottom: 10),
             child: InkWell(
-              onTap: () {
-                print("dfhdkfjdfkgdkf");
+              onTap: () async {
+
                 provider.setSelectedEnquiry(enquiry);
                 provider.showEnquiryDetailScreen();
+                await adminPro.fetchAndAssignEnquiryData(enquiry.enquiryId);
+                print("dfhdkfjdfkgdkf"+adminPro.emailController.text);
+
               },
               child: Container(
                 padding: const EdgeInsets.all(8),

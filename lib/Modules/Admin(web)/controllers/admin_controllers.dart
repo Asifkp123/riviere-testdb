@@ -6289,8 +6289,9 @@ class AdminProvider with ChangeNotifier {
   Future<void> getNotification() async {
     var datas = await db
         .collection("NOTIFICATIONS")
-        .orderBy("NOTIFICATION_ID", descending: true)
+        // .orderBy("NOTIFICATION_ID", descending: true)
         .get();
+    print("Total documents fetched: ${datas.docs.length}");
 
     if (datas.docs.isNotEmpty) {
       notificationList.clear();
@@ -6357,6 +6358,7 @@ class AdminProvider with ChangeNotifier {
         ));
       }
       _filteredStaffListForNotification = List.from(notificationList);
+      print(_filteredStaffListForNotification.length.toString()+"kjdfhkdfjnk");
       notifyListeners();
     }
   }
