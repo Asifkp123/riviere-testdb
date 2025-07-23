@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:intl/intl.dart';
 
 class CustomerCategoryClass {
   String customerCategoryId;
@@ -166,7 +167,7 @@ class CustomerCareTaskClass {
   String buildingName;
   String buildingNumber;
   String callType;
-  DateTime? createdAt; // Correctly set to DateTime? for CREATED_AT
+  DateTime? createdAt;
   String customerCategory;
   String customerId;
   String customerMessage;
@@ -255,6 +256,7 @@ class CustomerCareTaskClass {
   String? shiftedStreetName;
   String? shiftingDate;
   String? shiftingLocation;
+  String? callTypeStatus;
 
   CustomerCareTaskClass({
     required this.addedAdminType,
@@ -355,8 +357,88 @@ class CustomerCareTaskClass {
     this.shiftedStreetName,
     this.shiftingDate,
     this.shiftingLocation,
+    this.callTypeStatus,
   });
+  String get formattedDate {
+    try {
+      DateTime? parsedDate;
 
+      List<String> dateFormats = [
+        'yyyy-MM-dd',
+        'dd-MM-yyyy',
+        'MM/dd/yyyy',
+        'dd/MM/yyyy',
+        'yyyy/MM/dd',
+        'dd-MM-yy',
+        'MM-dd-yyyy',
+      ];
+
+      for (String format in dateFormats) {
+        try {
+          parsedDate = DateFormat(format).parse(date);
+          break;
+        } catch (e) {
+          continue;
+        }
+      }
+
+      parsedDate ??= DateTime.tryParse(date);
+
+      if (parsedDate != null) {
+        return DateFormat('dd/MM/yy').format(parsedDate);
+      }
+    } catch (e) {
+    }
+    return date;
+  }
+
+  String get formattedTime {
+    try {
+      DateTime? parsedTime;
+      if (time.contains('-') || time.contains('/')) {
+        parsedTime = DateTime.tryParse(time);
+      } else {
+        List<String> timeFormats = [
+          'HH:mm',
+          'hh:mm a',
+          'H:mm',
+          'h:mm a',
+          'HH:mm:ss',
+          'hh:mm:ss a',
+        ];
+
+        for (String format in timeFormats) {
+          try {
+            parsedTime = DateFormat(format).parse(time);
+            break;
+          } catch (e) {
+            continue;
+          }
+        }
+        if (parsedTime == null) {
+          int? timeInt = int.tryParse(time);
+          if (timeInt != null) {
+            // Assume it's milliseconds if large number, otherwise seconds
+            if (timeInt > 10000000000) {
+              parsedTime = DateTime.fromMillisecondsSinceEpoch(timeInt);
+            } else {
+              parsedTime = DateTime.fromMillisecondsSinceEpoch(timeInt * 1000);
+            }
+          }
+        }
+      }
+
+      if (parsedTime != null) {
+        return DateFormat('h:mm a').format(parsedTime);
+      }
+    } catch (e) {
+    }
+    return time;
+  }
+
+  String get formattedDateTime {
+    return '$formattedDate $formattedTime';
+  }
   factory CustomerCareTaskClass.fromJson(Map<String, dynamic> json) {
     return CustomerCareTaskClass(
       addedAdminType: json['ADDED_ADMIN_TYPE'] ?? '-',
@@ -401,7 +483,7 @@ class CustomerCareTaskClass {
           ? double.tryParse(json['GRAND_TOTAL']) ?? 0.0
           : json['GRAND_TOTAL'] ?? 0.0)
           .toDouble(),
-      id: json['ID'] ?? '-',
+      id: json['DOC_ID'] ?? '-',
       location: json['LOCATION'] ?? '-',
       mainRoad: json['MAIN_ROAD'] ?? '-',
       orderTime: json['ORDER_TIME']?.toString() ?? '-',
@@ -481,6 +563,7 @@ class CustomerCareTaskClass {
       shiftedStreetName: json['SHIFTED_STREET_NAME'] ?? '-',
       shiftingDate: json['SHIFTING_DATE']?.toString() ?? '-',
       shiftingLocation: json['SHIFTING_LOCATION'] ?? '-',
+      callTypeStatus: json['CALL_TYPE_STATUS'] ?? '-',
     );
   }
 
