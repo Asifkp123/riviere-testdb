@@ -1235,9 +1235,10 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
           "SERVICE_REQUEST",
           "MARK VACATION",
           "SHIFT_LOCATION",
-          "NEW_CONNECTION"
-        ]).where("ASSIGNED_STAFF_ID", arrayContains: loginid),
-        'CREATED_AT',
+          "NEW_CONNECTION"])
+            .where("CALL_TYPE_STATUS", isEqualTo: "PENDING")
+            .where("ASSIGNED_STAFF_ID", arrayContains: loginid), 'CREATED_AT',
+
       ).count().get().then((r) => r.count ?? 0);
       // 2) CANCELLED BILLS  ---------------------------------------------------
       final cancelledFuture = applyDateRange(
