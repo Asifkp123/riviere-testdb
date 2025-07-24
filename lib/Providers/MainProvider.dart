@@ -2578,42 +2578,43 @@ class MainProvider with ChangeNotifier {
     notifyListeners();
   }
   Future<void> fetchServiceAgreementsForSalesManager(
-      String addedByRegion, String agreementType, DateTime startDate, DateTime endDate) async {
+      String addedByRegionId,
+      String agreementType,
+      DateTime startDate,
+      DateTime endDate,
+      ) async {
     try {
-      // Fetch routes for the region
-      // regionRoutes = await fetchRoutesForRegion(addedByRegion);
+      // Clear previous data
       serviceAgreementsBySalesManager.clear();
-      notifyListeners();
+      filterserviceAgreementsBySalesManager.clear();
 
-      // Fetch service agreements
       final billQuerySnapshot = await FirebaseFirestore.instance
           .collection("SERVICE_AGREEMENTS")
-          .where("REGION", isEqualTo: addedByRegion)
+          .where("REGION_ID", isEqualTo: addedByRegionId)
           .where("AGREEMENT_TYPE", isEqualTo: agreementType)
           .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
           .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
           .orderBy('ADDED_BY_DATE', descending: true)
           .get();
 
+      // Process documents if available
       if (billQuerySnapshot.docs.isNotEmpty) {
-        serviceAgreementsBySalesManager.clear();
-        for (var element in billQuerySnapshot.docs) {
-          Map<dynamic, dynamic> map = element.data();
+        for (var doc in billQuerySnapshot.docs) {
+          final map = doc.data();
 
-          Map<String, ProductsModel> products = {};
-          if (map['PRODUCTS'] != null) {
-            try {
-              final productsMap = map['PRODUCTS'] as Map<String, dynamic>;
-              productsMap.forEach((key, value) {
-                if (value["CATEGORY"] == 'Accessories') {
-                  products[key] = ProductsModel.fromMap(value as Map<String, dynamic>);
-                }
-              });
-            } catch (e) {
-              print('Error parsing PRODUCTS: $e');
+          // Parse products (only 'Accessories' category)
+          final Map<String, ProductsModel> products = {};
+          if (map['PRODUCTS'] != null && map['PRODUCTS'] is Map<String, dynamic>) {
+            final productsMap = map['PRODUCTS'] as Map<String, dynamic>;
+            for (var entry in productsMap.entries) {
+              final value = entry.value;
+              if (value is Map<String, dynamic> && value["CATEGORY"] == 'Accessories') {
+                products[entry.key] = ProductsModel.fromMap(value);
+              }
             }
           }
 
+          // Parse five gallon bottle info
           FiveGallonBottleModel fiveGallonBottle = FiveGallonBottleModel(
             deposit: 0,
             facility: 0,
@@ -2622,15 +2623,15 @@ class MainProvider with ChangeNotifier {
             depositPrice: 0,
             facilityPrice: 0,
           );
-          if (map['FIVE_GALLON_BOTTLE'] != null) {
+          if (map['FIVE_GALLON_BOTTLE'] != null && map['FIVE_GALLON_BOTTLE'] is Map<String, dynamic>) {
             try {
-              fiveGallonBottle = FiveGallonBottleModel.fromMap(
-                  map['FIVE_GALLON_BOTTLE'] as Map<String, dynamic>);
+              fiveGallonBottle = FiveGallonBottleModel.fromMap(map['FIVE_GALLON_BOTTLE']);
             } catch (e) {
               print('Error parsing FIVE_GALLON_BOTTLE: $e');
             }
           }
 
+          // Create and add service agreement
           serviceAgreementsBySalesManager.add(ServiceAgreementModelForSalesmanager(
             billId: map["BILL_ID"] ?? '',
             customerId: map["CUSTOMER_ID"] ?? '',
@@ -2645,30 +2646,40 @@ class MainProvider with ChangeNotifier {
             roomNumber: map["ROOM_NUMBER"] ?? '',
             route: map["ROUTE_NUMBER"] ?? '',
             floor: map["FLOOR"] ?? '',
-            addedDate: map["ADDED_BY_DATE"].toDate(),
+            addedDate: (map["ADDED_BY_DATE"] as Timestamp).toDate(),
             fiveGallonBottle: fiveGallonBottle,
             products: products,
             isExpanded: false,
             totalPrice: map["TOTAL_PRICE"] ?? 0,
             serviceDay: map["DELIVERY_DAY"] ?? '',
             email: map["EMAIL_ID"] ?? '',
-            addedByName: map['ADDED_BY_NAME']??'',
-              addedBy:map['ADDED_ADMIN_TYPE']??''
+            addedByName: map['ADDED_BY_NAME'] ?? '',
+            addedBy: map['ADDED_ADMIN_TYPE'] ?? '',
           ));
         }
-        filterserviceAgreementsBySalesManager = serviceAgreementsBySalesManager;
+
+        // Copy to filtered list
+        filterserviceAgreementsBySalesManager = [...serviceAgreementsBySalesManager];
       } else {
-        print("No service agreements found for region: $addedByRegion :$agreementType");
-        serviceAgreementsBySalesManager.clear();
+        print("No service agreements found for region: $addedByRegionId : $agreementType");
       }
-      notifyListeners();
     } catch (e) {
       print("Error fetching service agreements: $e");
-      serviceAgreementsBySalesManager.clear();
       regionRoutes = ['Error Fetching Routes'];
       selectedRoute = null;
+    } finally {
+      // Always notify listeners
       notifyListeners();
     }
+  }
+
+  filterServiceAgreementsRouteWise(String routeNumber){
+    if(routeNumber=="All"){
+      filterserviceAgreementsBySalesManager=serviceAgreementsBySalesManager;
+    }else{
+      filterserviceAgreementsBySalesManager=serviceAgreementsBySalesManager.where((e)=>e.route==routeNumber).toSet().toList();
+    }
+    notifyListeners();
   }
 
   bool showDateRow = false;

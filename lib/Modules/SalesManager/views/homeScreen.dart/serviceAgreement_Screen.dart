@@ -16,6 +16,7 @@ import '../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../Salesman/controllers/serviceAgreementController.dart';
 import '../../../Salesman/pdfGenerate/invoicePdfForSalesMan.dart';
 import '../../controllers/salesManager/salesManagerMainProvider.dart';
+import '../../controllers/salesmanager_Home_Screen_Controller.dart';
 import '../../modalClass/MissingAndExcessModel.dart';
 
 class ServiceAgreementScreen extends StatelessWidget {
@@ -33,18 +34,25 @@ class ServiceAgreementScreen extends StatelessWidget {
 
     final DateTime? picked = await showDatePicker(
       context: context,
-      initialDate: dateProvider.selectedDate,
+      initialDate: dateProvider.serviceAgreementDate,
+     builder: (context, child) {
+      return Theme(
+        data: Theme.of(context).copyWith(
+          colorScheme: const ColorScheme.light(primary: blue3F9D),
+        ),
+        child: child!,
+      );
+    },
       firstDate: DateTime(2000),
       lastDate: DateTime.now(),
     );
-    if (picked != null && picked != dateProvider.selectedDate) {
-      dateProvider.updateDate(picked); // Update the date via provider
-      // Fetch agreements for the selected date
+    if (picked != null && picked != dateProvider.serviceAgreementDate) {
+      dateProvider.initializeServiceAgreementDate(picked);
       DateTime firstDate = DateTime(picked.year, picked.month, picked.day);
       DateTime endDate = DateTime(picked.year, picked.month, picked.day, 23, 59, 59, 999);
       final currentCategory = categoryProvider.selectedSalesManagerCategory;
       categoryProvider.fetchServiceAgreementsForSalesManager(
-        userRegion,
+        userRegionId,
         currentCategory.toUpperCase(), // Use current category
         firstDate,
         endDate,
@@ -80,7 +88,7 @@ class ServiceAgreementScreen extends StatelessWidget {
                   DateTime firstDate = DateTime(day.year, day.month, day.day);
                   DateTime endDate = DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
                   categoryProvider.setSalesManagerCategory(category);
-                  categoryProvider.fetchServiceAgreementsForSalesManager(userRegion,category.toUpperCase(),firstDate,endDate);
+                  categoryProvider.fetchServiceAgreementsForSalesManager(userRegionId,category.toUpperCase(),firstDate,endDate);
                   homeProvider.clearDate();
                 },
                 ServiceNew: categoryProvider.serviceAgreementsBySalesManager.length,
@@ -89,7 +97,7 @@ class ServiceAgreementScreen extends StatelessWidget {
                 ServiceLost: categoryProvider.serviceAgreementsBySalesManager.length,
                 ServiceCancel: categoryProvider.serviceAgreementsBySalesManager.length,
               ),
-              SizedBox(
+              const SizedBox(
                 height: 16,
               ),
               Row(
@@ -150,12 +158,13 @@ class ServiceAgreementScreen extends StatelessWidget {
                   // ),
                   Container(
                     width: width / 2.25,
+                    alignment: Alignment.center,
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(14),
                       color: whiteFFFF,
                     ),
-                    child:Consumer<SalesManagerMainProvider>(
-                        builder: (context32, salesManagerPro, child) {
+                    child:Consumer2<MainProvider,SalesManagerMainProvider>(
+                        builder: (context32, mainPro,salesManagerPro, child) {
                         return Autocomplete<RoutesForSalesManagerModel>(
                           optionsBuilder: (TextEditingValue textEditingValue) async {
                             // Only show suggestions if no route is selected or text is being typed
@@ -183,8 +192,10 @@ class ServiceAgreementScreen extends StatelessWidget {
                               onTap: () {
                                 if (controller.text == salesManagerPro.selectedRoute) {
                                   controller.clear();
+                                  salesManagerPro.notifyListeners();
                                 }
                               },
+
                               decoration: InputDecoration(
                                 hintText: "Route",
                                 hintStyle: GoogleFonts.poppins(
@@ -193,7 +204,7 @@ class ServiceAgreementScreen extends StatelessWidget {
                                   color: Colors.black,
                                 ),
                                 border: InputBorder.none,
-                                contentPadding: const EdgeInsets.symmetric(vertical: 8),
+                                contentPadding: const EdgeInsets.symmetric(horizontal: 10,vertical: 10),
                                 suffixIcon: const Icon(Icons.keyboard_arrow_down),
                               ),
                               onSubmitted: (value) => onFieldSubmitted(),
@@ -256,14 +267,8 @@ class ServiceAgreementScreen extends StatelessWidget {
                           },
                           onSelected: (RoutesForSalesManagerModel suggestion) {
                             salesManagerPro.selectRouteNumber(suggestion.routeName);
-                            // salesManagerPro.setSalesReportFromDate(DateTime.now());
-                            // salesManagerPro.setSalesReportToDate(DateTime.now());
-                            // salesManagerPro.fetchCancelledDsrRouteWise(
-                            //   DateTime.now(),
-                            //   DateTime.now(),
-                            //   regionId,
-                            //   salesManagerPro.selectedRoute,
-                            // );
+                            final mainPro =Provider.of<MainProvider>(context, listen: false);
+                            mainPro.filterServiceAgreementsRouteWise(suggestion.routeName);
                             FocusScope.of(context).unfocus(); // Unfocus after selection
                           },
                         );
@@ -296,8 +301,7 @@ class ServiceAgreementScreen extends StatelessWidget {
                             const SizedBox(width: 8),
                             // Display the selected date here
                             Text(
-                              DateFormat('dd/MM/yyyy')
-                                  .format(homeProvider.selectedDate),
+                              homeProvider.serviceAgreementDateTime,
                               style: GoogleFonts.poppins(
                                 color: grey5454,
                                 fontWeight: FontWeight.w400,
