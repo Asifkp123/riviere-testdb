@@ -414,7 +414,7 @@ class AdminWebProvider with ChangeNotifier {
     try {
       await FirebaseFirestore.instance.collection('ENQUIRIES').doc(docID).update(dataToUpdate);
       print('Enquiry $docID updated successfully.');
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("Enquiry updated successfully")));
+      // ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("Enquiry updated successfully")));
       providerweb.fetchEnquiries(
         'SAVED',
         DateTime.now().subtract(Duration(hours: DateTime.now().hour, minutes: DateTime.now().minute, seconds: DateTime.now().second)),
@@ -426,7 +426,7 @@ class AdminWebProvider with ChangeNotifier {
 
     } catch (e) {
       print('Error updating enquiry: $e');
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("Failed to update enquiry")));
+      // ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("Failed to update enquiry")));
     }
   }
 

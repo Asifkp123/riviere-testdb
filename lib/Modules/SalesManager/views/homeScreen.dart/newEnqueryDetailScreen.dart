@@ -152,6 +152,16 @@ class EnqueryDetailCard extends StatelessWidget {
                   ],
                 ),
               ),
+
+              Padding(
+                padding:
+                const EdgeInsets.only(top: 3, bottom: 3, left: 5),
+                child: Text_Widget(
+                  text: customerType.addedBy.toString(),
+                  fontSize: font11,
+                  color: blue3F9D,
+                ),
+              ),
             ],
           ),
           sizedBoxHT5,
