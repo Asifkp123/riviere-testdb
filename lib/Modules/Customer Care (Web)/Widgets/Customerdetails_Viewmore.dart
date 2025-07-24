@@ -1007,12 +1007,11 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
                           sizedBoxWT20,
                           InkWell(
                             onTap: () async {
+                              final value = Provider.of<CustomerCareWebMainProvider>(context, listen: false);
                               if (value.customerDetailsForExistingCustomer != null) {
-                                showDialog(
+                                await showDialog(
                                   context: context,
-                                  builder: (BuildContext context) {
-                                    return EditCustomerCareDetails(cusID: widget.CustID);
-                                  },
+                                  builder: (BuildContext context) => EditCustomerCareDetails(cusID: widget.CustID),
                                 );
                               } else {
                                 ScaffoldMessenger.of(context).showSnackBar(
@@ -1031,23 +1030,13 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
                               child: Row(
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
-                                  const Icon(
-                                    Icons.edit,
-                                    color: whiteFFFF,
-                                    size: 15,
-                                  ),
+                                  const Icon(Icons.edit, color: whiteFFFF, size: 15),
                                   sizedBoxWT5,
-                                  Text_Widget(
-                                    text: "Edit",
-                                    fontSize: font10,
-                                    fontweight: wt500,
-                                    color: whiteFFFF,
-                                  ),
+                                  Text_Widget(text: "Edit", fontSize: font10, fontweight: wt500, color: whiteFFFF),
                                 ],
                               ),
                             ),
-                          ),
-                        ],
+                          ),                        ],
                       ),
                     ],
                   ),

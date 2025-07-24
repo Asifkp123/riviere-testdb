@@ -72,8 +72,8 @@ class ActivityLogs_Widget extends StatelessWidget {
                           ),
                           InkWell(
                             onTap: () {
-                              // value.applyInitalActivityLogs("TICKET");
-                              value.applyInitalActivityLogsAll();
+                              value.applyInitalActivityLogs("TICKET");
+                              // value.applyInitalActivityLogsAll();
                               value.setSecondFilter(0);
 
                               callNext(const Activitylogsscreen(), context);
@@ -117,7 +117,7 @@ class ActivityLogs_Widget extends StatelessWidget {
 
                             case "CALL_BACK":
                             return _buildLogCard(context, log, "Call Back", height, width);
-                          case "NEW CONNECTION":
+                          case "NEW_CONNECTION":
                             return _buildLogCard(context, log, "New Connection", height, width);
                           case "SERVICE_REQUEST":
                             return _buildLogCard(context, log, "Service Request", height, width);
@@ -502,7 +502,8 @@ class ActivityLogs_Widget extends StatelessWidget {
     text: title=="Shift - Location"?
     log.shiftingLocation:title=="Mark Vacation"?
     log.customerMessage:title=="Ticket Raised"?log.customerMessage:
-    title=="Call Back"?log.customerMessage
+    title=="Call Back"?log.customerMessage:
+    title=="New Connection"?log.customerName
         :log.complaintBrief,
     fontSize: font12,
     fontweight: wt400,

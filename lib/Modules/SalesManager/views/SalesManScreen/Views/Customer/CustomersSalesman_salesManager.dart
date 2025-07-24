@@ -15,6 +15,7 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 import '../../../../../../Widgets/buttonWidgets/iconTextButton_Widget.dart';
 import '../../../../../Admin(web)/models/adminModels.dart';
+import '../../../../../Salesman/controllers/customerDetailScreenController.dart';
 import '../../../../controllers/salesManager/salesManagerMainProvider.dart';
 import '../../../Routes/homeScreen/active_customer_details_for_route.dart';
 import '../../../salesExecutiveScreen/widgets/customtabbar_for_salesenquiries.dart';
@@ -150,7 +151,9 @@ class CustomersSalesman_salesManager extends StatelessWidget {
                     itemBuilder: (context, index) {
                       final customerItem = customerList[index];
                       return InkWell(
-                        onTap: (){
+                        onTap: ()async{
+                          final cDPro = Provider.of<CustomerDetailsProvider>(context, listen: false);
+                         await cDPro.weeklyAverageConsumption(customerItem.customerId);
                           callNext( ActiveCustomerDetailsForRoute(customerData:customerProvider.filteredCustomerListForSalesMen[index] ,), context);
                           // callNext( CustomerDetails_salesmanSalesManager(customerData:customerProvider.salesmenCustomerList[index]!, addedById: '', addedByName: '', addedByPhone: '' ,), context);
 

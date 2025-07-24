@@ -280,15 +280,15 @@ class _ActivitiesCustomTabCareWebState
                                         ),
                                         actions: [
                                           TextButton(
-                                            onPressed: () => Navigator.pop(context),
-                                            child: const Text("OK"),
-                                          ),
-                                          TextButton(
                                             onPressed: () {
-
                                               carePro.setActivityAllDateClear();
+                                              finish(context);
                                             },
                                             child: const Text("Clear"),
+                                          ),
+                                          TextButton(
+                                            onPressed: () => Navigator.pop(context),
+                                            child: const Text("OK"),
                                           ),
                                         ],
                                       ),

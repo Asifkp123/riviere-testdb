@@ -963,7 +963,7 @@ class ActivitiesExistingTabScreenForCare extends StatelessWidget {
                                                   tableCellText(activity.customerRoute, width, height),
                                                   tableCellText(activity.customerName, width, height),
                                                   tableCellText(activity.customerId, width, height),
-                                                  tableCellText("${activity.customerPhoneNumber[0]}", width, height),
+                                                  tableCellText("${activity.customerPhoneNumber[0]?? '-'}", width, height),
                                                   tableCellText(activity.deliveryDay, width, height),
                                                   tableCellText(activity.dsrBottles, width, height),
                                                   tableCellText(activity.fiveGallon, width, height),

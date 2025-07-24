@@ -255,6 +255,10 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
     print("Searching for sstsffId: $staffId");
 
     try {
+      DateTime day = DateTime.now();
+      DateTime firstDate = DateTime(day.year, day.month, day.day);
+      DateTime endDate = firstDate.add(Duration(hours: 23, seconds: 59, minutes: 59));
+
       QuerySnapshot snapshot = await db
           .collection("CUSTOMER_CARE_LOGS")
           .where('CALL_TYPE', whereIn: [
@@ -265,9 +269,13 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
             "SHIFT_LOCATION",
           ])
           .where("ASSIGNED_STAFF_ID", arrayContains: staffId)
+          .where("CALL_TYPE_STATUS", isEqualTo: "PENDING")
+          .where('CREATED_AT', isGreaterThanOrEqualTo: firstDate)
+          .where('CREATED_AT', isLessThanOrEqualTo: endDate)
           .orderBy("CREATED_AT", descending: true)
           .get();
       pendingCustomerCareList.clear();
+      filteredPendingCustomerCareList.clear();
       if (snapshot.docs.isNotEmpty) {
         for (var doc in snapshot.docs) {
           try {
@@ -281,6 +289,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
           }
         }
         filteredPendingCustomerCareList = List.from(pendingCustomerCareList);
+        print("Final List Length: ${filteredPendingCustomerCareList.length}");
       } else {
         print("No documents found matching the criteria");
       }
@@ -291,6 +300,115 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       notifyListeners();
     }
   }
+  Future fetchCustomerTaskAssigned(String staffId) async {
+    pendingPhoneOrdersLoading = true;
+    notifyListeners();
+
+    print("Searching for sstsffId: $staffId");
+
+    try {
+      DateTime day = DateTime.now();
+      DateTime firstDate = DateTime(day.year, day.month, day.day);
+      DateTime endDate = firstDate.add(Duration(hours: 23, seconds: 59, minutes: 59));
+      QuerySnapshot snapshot = await db
+          .collection("CUSTOMER_CARE_LOGS")
+          .where('CALL_TYPE', whereIn: [
+        "OTHERCALL",
+        "TICKET",
+        "SERVICE_REQUEST",
+        "NEW_CONNECTION",
+        "SHIFT_LOCATION",
+      ])
+          .where("ASSIGNED_STAFF_ID", arrayContains: staffId)
+          .where("CALL_TYPE_STATUS", isEqualTo: "REQUESTED")
+          .where('CREATED_AT', isGreaterThanOrEqualTo: firstDate)
+          .where('CREATED_AT', isLessThanOrEqualTo: endDate)
+          .orderBy("REQUESTED_DATE", descending: true)
+          .get();
+      pendingCustomerCareList.clear();
+      filteredPendingCustomerCareList.clear();
+      if (snapshot.docs.isNotEmpty) {
+        for (var doc in snapshot.docs) {
+          try {
+            Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+
+            CustomerCareTaskClass customerCareTask =
+            CustomerCareTaskClass.fromJson(data);
+            pendingCustomerCareList.add(customerCareTask);
+          } catch (docError) {
+            print("Error processing document: $docError");
+          }
+        }
+        filteredPendingCustomerCareList = List.from(pendingCustomerCareList);
+        print("Final List Length: ${filteredPendingCustomerCareList.length}");
+      } else {
+        print("No documents found matching the criteria");
+      }
+    } catch (e) {
+      print("Error fetching data from customer care: $e");
+    } finally {
+      pendingPhoneOrdersLoading = false;
+      notifyListeners();
+    }
+  }
+  bool isUpdating = false;
+  Set<String> updatingTaskIds = {};
+  Future<void> updateTaskOnAssign({
+    required BuildContext context,
+    required String addedById,
+    required String docId,
+    required String addedByName,
+    required String regionId,
+  }) async {
+    try {
+      updatingTaskIds.add(docId);
+      notifyListeners();
+
+      final docRef = FirebaseFirestore.instance.collection('CUSTOMER_CARE_LOGS').doc(docId);
+      final docSnapshot = await docRef.get();
+
+      if (docSnapshot.exists) {
+        await docRef.set({
+          'REQUESTED_TYPE_ID': addedById,
+          'REQUESTED_REGION_ID': regionId,
+          'REQUESTED_TYPE_NAME': addedByName,
+          'REQUESTED_DATE': DateTime.now(),
+          'CALL_TYPE_STATUS': 'REQUESTED',
+        }, SetOptions(merge: true));
+
+        pendingCustomerCareList.removeWhere((task) => task.id == docId);
+        filteredPendingCustomerCareList.removeWhere((task) => task.id == docId);
+
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Task successfully updated.'),
+            backgroundColor: Colors.green,
+          ),
+        );
+      } else {
+        print('Document does not exist, so not updating.');
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Document does not exist.'),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+    } catch (e) {
+      print('Error updating task: $e');
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Error updating task.'),
+          backgroundColor: Colors.red,
+        ),
+      );
+    } finally {
+      updatingTaskIds.remove(docId);
+      notifyListeners();
+    }
+  }
+
 
   List<CustomerCareTaskModel> newAssignedList = [];
   void fetchAssignedPhoneOrders(String loginid) async {
@@ -1130,9 +1248,10 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
           "SERVICE_REQUEST",
           "MARK VACATION",
           "SHIFT_LOCATION",
-          "NEW_CONNECTION"
-        ]).where("ASSIGNED_STAFF_ID", arrayContains: loginid),
-        'CREATED_AT',
+          "NEW_CONNECTION"])
+            .where("CALL_TYPE_STATUS", isEqualTo: "PENDING")
+            .where("ASSIGNED_STAFF_ID", arrayContains: loginid), 'CREATED_AT',
+
       ).count().get().then((r) => r.count ?? 0);
       // 2) CANCELLED BILLS  ---------------------------------------------------
       final cancelledFuture = applyDateRange(

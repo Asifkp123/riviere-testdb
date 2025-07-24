@@ -500,7 +500,7 @@ class ProductDisplayWidget extends StatelessWidget {
                   children: [
                     SizedBox(height: 20),
                     Text_Widget(
-                      text: "Deposit",
+                      text:productName == "Five Gallon Bottle"? "Deposit":"Total",
                       fontSize: font9,
                       color: grey5454,
                       fontweight: wt500,
