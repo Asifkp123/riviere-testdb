@@ -290,8 +290,12 @@ class DashboardScreenProviderForAdmin with ChangeNotifier {
     selectedRegionForAgreements=regionId;
     notifyListeners();
   }
+  String? selectedRouteForAdjustments;
+  String? selectedRegionForAdjustments;
+  void showMissingAdjustmentScreen(String route,String region) {
 
-  void showMissingAdjustmentScreen() {
+    selectedRouteForAdjustments=route;
+    selectedRegionForAdjustments=region;
     showMissingAdjustment = true;
     notifyListeners();
   }
