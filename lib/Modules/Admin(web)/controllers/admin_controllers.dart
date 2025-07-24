@@ -11912,7 +11912,7 @@ class AdminProvider with ChangeNotifier {
           whatsappNumber: firstCustomer.whatsappNumber,
         );
       }).toList();
-
+      print(buildingSettingsListAdmin.length.toString()+"lengthhhh");
       setLoadingForBuildingSettingsAdmin(false);
       notifyListeners();
     } catch (e) {
