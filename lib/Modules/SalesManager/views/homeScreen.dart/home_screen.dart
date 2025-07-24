@@ -59,6 +59,7 @@ class SalesManagerHomeScreen extends StatelessWidget {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.start,
             children: [
+
               Consumer2< SalesManagerMainProvider,SalesManagerHomeScreenProvider>(
                   builder: (context55,  managerPro,homePro, _) {
                     return Container(
