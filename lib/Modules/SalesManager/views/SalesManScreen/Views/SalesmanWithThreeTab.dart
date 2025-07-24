@@ -920,11 +920,11 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
                                 return InkWell(
                                   onTap: () async{
                                     // value11.fetchSalesMenStatus(widget.routeId??'');
+                                    value11.fetchDailyClosingStatus(widget.routeId??'',widget.staffRegionId);
                                     value22.fetchDriverStatus(widget.routeId??'');
                                     print("routeId............${widget.routeId ?? ''}");
                                     print("regionid............${widget.staffRegionId}");
                                     value22.getDamageDataForSalesManager(widget.routeId??'');
-                                  await  value11.fetchDailyClosingStatus(widget.routeId??'',widget.staffRegionId);
                                     value11.fetchAccountClosingStatusSalesMen(widget.staffId);
                                     callNext(VehicleStatusForSalesMen(
                                       addedByName:widget.addedByName,addedById:widget.addedById,
