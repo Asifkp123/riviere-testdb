@@ -5108,14 +5108,16 @@ class AdminProvider with ChangeNotifier {
     } catch (e) {
       print("Error adding product: $e");
       if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Failed to add product: $e'),
-            backgroundColor: Colors.red,
-            behavior: SnackBarBehavior.floating,
-            duration: const Duration(seconds: 3),
-          ),
-        );
+        finish(context);
+        clearForm();
+        // ScaffoldMessenger.of(context).showSnackBar(
+        //   SnackBar(
+        //     content: Text('Failed to add product: $e'),
+        //     backgroundColor: Colors.red,
+        //     behavior: SnackBarBehavior.floating,
+        //     duration: const Duration(seconds: 3),
+        //   ),
+        // );
       }
       isAddProductLoading = false;
       notifyListeners();
@@ -6584,7 +6586,7 @@ class AdminProvider with ChangeNotifier {
   Future<void> getNotification() async {
     var datas = await db
         .collection("NOTIFICATIONS")
-        // .orderBy("NOTIFICATION_ID", descending: true)
+        .where("NOTIFICATION_ADDED_BY", isEqualTo: "ADMIN")
         .get();
     print("Total documents fetched: ${datas.docs.length}");
 
@@ -11045,7 +11047,7 @@ class AdminProvider with ChangeNotifier {
     adminnewEnquiryCount = 0;
     adminserviceAgreementCount = 0;
     adminproductWiseSalesReportCount = 0;
-
+    adminmissingexceessCount=0;
     final now = DateTime.now().toUtc();
     final todayStart = DateTime(now.year, now.month, now.day, 0, 0, 0);
     final todayEnd = DateTime(now.year, now.month, now.day, 23, 59, 59);
@@ -11080,11 +11082,19 @@ class AdminProvider with ChangeNotifier {
         print('Service Agreement count: ${r.count}');
         return r.count ?? 0;
       });
+      final shortageFuture = applyDateRange(
+        db
+            .collection('SHORTAGE_OR_EXCESS')
+            .where('REGION_ID', isEqualTo: regionId)
+            .where('TYPE', isEqualTo: 'Shortage'),
+        'ADDED_DATE',
+      ).count().get().then((r) => r.count ?? 0);
 
-    final (enquiry, sa) = await (enquiryFuture, saFuture).wait;
+    final (enquiry, sa,missing) = await (enquiryFuture, saFuture,shortageFuture).wait;
 
     adminnewEnquiryCount = enquiry;
     adminserviceAgreementCount = sa;
+    adminmissingexceessCount=missing;
 
     print('Final counts: Enquiries=$enquiry, Service Agreements=$sa');
     // Delay notifyListeners until after the build phase
@@ -11097,6 +11107,7 @@ class AdminProvider with ChangeNotifier {
     adminserviceAgreementCount = 0;
     admintaskCount = 0;
     adminproductWiseSalesReportCount = 0;
+    adminmissingexceessCount = 0;
     // Delay notifyListeners until after the build phase
     WidgetsBinding.instance.addPostFrameCallback((_) {
     notifyListeners();
@@ -11516,7 +11527,319 @@ class AdminProvider with ChangeNotifier {
     );
     notifyListeners();
   }
+  List<MissingAndExcessModel>excessProductsListAdmin=[];
+  Future<void> fetchExcessProductsAdmin(DateTime startDate, DateTime endDate, String regionId,String routeNumber) async {
+    try {
+      excessProductsListAdmin.clear();
+      var querySnapshot;
+
+        print("dnjsnncuhnuhcnuh");
+        querySnapshot = await db
+            .collection('SHORTAGE_OR_EXCESS')
+            .where("REGION_ID", isEqualTo: regionId).where('ROUTE_NUMBER',isEqualTo: routeNumber)
+            .where("TYPE", isEqualTo: 'Excess')
+            .where("ROUTE_NUMBER",arrayContains:routeNumber)
+            .where("ADDED_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ADDED_DATE", isLessThanOrEqualTo: endDate)
+            .get();
 
 
+      for (final doc in querySnapshot.docs) {
+        final data = doc.data();
+        String routeNumber = '';
+        if (data.containsKey('ROUTE_NUMBER')) {
+          final routeList = data['ROUTE_NUMBER'];
+          if (routeList is List && routeList.isNotEmpty) {
+            routeNumber = routeList.first.toString();
+          }
+        }
 
+        DateTime addedDate = DateTime.now();
+        if (data['ADDED_BY_DATE'] is Timestamp) {
+          addedDate = (data['ADDED_BY_DATE'] as Timestamp).toDate();
+        }
+
+        List<ProductsForSalesManagerModel> productList = [];
+        final otherProducts = data['OTHER_PRODUCTS'];
+        if (otherProducts is List) {
+          for (var item in otherProducts) {
+            if (item is Map<String, dynamic>) {
+              productList.add(
+                ProductsForSalesManagerModel(
+                  item["productId"] ?? "",
+                  item["productCategory"] ?? "",
+                  item["productName"] ?? "",
+                  item["quantity"] ?? 0,
+                  (item["price"] ?? 0).toDouble(),
+                ),
+              );
+            }
+          }
+        }
+
+        excessProductsListAdmin.add(
+          MissingAndExcessModel(
+            doc.id,
+            routeNumber,
+            data["ORDER_STATUS"] ?? "",
+            data["TYPE"] ?? "",
+            productList,
+            addedDate,
+          ),
+        );
+      }
+      notifyListeners();
+    }catch(e){}
+  }
+  List<MissingAndExcessModel>missingProductsListAdmin=[];
+  int totalMissingRequestsCount=0;
+  int totalCompanyAdjustedCount=0;
+  Future<void> fetchMissingProductsAdmin(DateTime startDate, DateTime endDate, String regionId,String routeNumber) async {
+    totalMissingRequestsCount=0;
+    totalCompanyAdjustedCount=0;
+    final now = DateTime.now().toUtc();
+    final todayStart = DateTime(now.year, now.month, now.day, 0, 0, 0);
+    final todayEnd = DateTime(now.year, now.month, now.day, 23, 59, 59);
+
+    try {
+      missingProductsListAdmin.clear();
+      var querySnapshot;
+      final results = await Future.wait([
+        db.collection('SHORTAGE_OR_EXCESS')
+            .where("REGION_ID", isEqualTo: regionId).where('ROUTE_NUMBER', arrayContains: routeNumber)
+            .where("TYPE", isEqualTo: "Shortage")
+            .where("ADDED_DATE", isGreaterThanOrEqualTo: todayStart)
+            .where("ADDED_DATE", isLessThanOrEqualTo:todayEnd)
+            .count().get(),
+        db.collection('SHORTAGE_OR_EXCESS')
+            .where("REGION_ID", isEqualTo: regionId).where('ROUTE_NUMBER', arrayContains: routeNumber)
+            .where("ORDER_STATUS", isEqualTo: "APPROVED")
+            .where("APPROVAL_REQUEST_DATE", isGreaterThanOrEqualTo: todayStart)
+            .where("APPROVAL_REQUEST_DATE", isLessThanOrEqualTo:todayEnd)
+            .count().get(),
+      ]);
+      totalMissingRequestsCount = results[0].count ?? 0;
+      totalCompanyAdjustedCount = results[1].count ?? 0;
+      notifyListeners();
+
+        querySnapshot = await db
+            .collection('SHORTAGE_OR_EXCESS')
+            .where("REGION_ID", isEqualTo: regionId)
+            .where("TYPE", isEqualTo: 'Shortage')
+            .where("ROUTE_NUMBER",arrayContains:routeNumber)
+            .where("ADDED_DATE", isGreaterThanOrEqualTo: todayStart)
+            .where("ADDED_DATE", isLessThanOrEqualTo: todayEnd)
+            .get();
+
+      for (final doc in querySnapshot.docs) {
+        final data = doc.data();
+        String routeNumber = '';
+        if (data.containsKey('ROUTE_NUMBER')) {
+          final routeList = data['ROUTE_NUMBER'];
+          if (routeList is List && routeList.isNotEmpty) {
+            routeNumber = routeList.first.toString();
+          }
+        }
+
+        DateTime addedDate = DateTime.now();
+        if (data['ADDED_BY_DATE'] is Timestamp) {
+          addedDate = (data['ADDED_BY_DATE'] as Timestamp).toDate();
+        }
+
+        List<ProductsForSalesManagerModel> productList = [];
+        final otherProducts = data['OTHER_PRODUCTS'];
+        if (otherProducts is List) {
+          for (var item in otherProducts) {
+            if (item is Map<String, dynamic>) {
+              productList.add(
+                ProductsForSalesManagerModel(
+                  item["productId"] ?? "",
+                  item["productCategory"] ?? "",
+                  item["productName"] ?? "",
+                  item["quantity"] ?? 0,
+                  (item["price"] ?? 0).toDouble(),
+                ),
+              );
+            }
+          }
+        }
+
+        missingProductsListAdmin.add(
+          MissingAndExcessModel(
+            doc.id,
+            routeNumber,
+            data["ORDER_STATUS"] ?? "",
+            data["TYPE"] ?? "",
+            productList,
+            addedDate,
+          ),
+        );
+      }
+      print(missingProductsListAdmin.length.toString()+"dddffdfdfddf");
+      notifyListeners();
+    } catch (e, stacktrace) {
+      debugPrint('🔥 Error in fetchMissingAndExcess: $e');
+    }
+  }
+  void incrementMissing(ProductsForSalesManagerModel product) {
+    product.quantity++;
+    notifyListeners();
+  }
+  void decrementMissing(ProductsForSalesManagerModel product) {
+    if (product.quantity>0) {
+      product.quantity--;
+    }
+    notifyListeners();
+  }
+  List<CustomerModel> buildingSettingsListAdmin = [];
+  bool isLoadingForBuildingSettingsAdmin = false;
+  String sectionASalesmanNameByAdmin = '';
+  String sectionBSalesmanNameByAdmin = '';
+  Map<String, String> buildingToSectionMap = {}; // buildingNumber -> Section A/B
+
+  setLoadingForBuildingSettingsAdmin(bool value) {
+    isLoadingForBuildingSettingsAdmin = value;
+    notifyListeners();
+  }
+
+  Future<void> getSalesmenAdmin(String routeNumber, String regionId) async {
+    try {
+      QuerySnapshot querySnapshot = await db
+          .collection('STAFF_DETAILS')
+          .where('STAFF_JOB_ROLE', isEqualTo: 'Salesman')
+          .where('STAFF_REGION_ID', isEqualTo: regionId)
+          .where('STAFF_ROUTE', arrayContains: routeNumber)
+          .where('SECTION', whereIn: ['Section A', 'Section B'])
+          .get();
+
+      for (var doc in querySnapshot.docs) {
+        final data = doc.data() as Map<String, dynamic>;
+        final section = data['SECTION']?.toString() ?? '';
+        final name = data['STAFF_NAME']?.toString() ?? '';
+
+        if (section == 'Section A' && sectionASalesmanNameByAdmin.isEmpty) {
+          sectionASalesmanNameByAdmin = name;
+        } else if (section == 'Section B' && sectionBSalesmanNameByAdmin.isEmpty) {
+          sectionBSalesmanNameByAdmin = name;
+        }
+
+        if (sectionASalesmanNameByAdmin.isNotEmpty && sectionBSalesmanNameByAdmin.isNotEmpty) {
+          break;
+        }
+      }
+
+      notifyListeners();
+    } catch (e) {
+      print('Error fetching salesman names: $e');
+    }
+  }
+
+  Future<void> getBuildingSettingsAdmin(String routeNumber, String regionId) async {
+    setLoadingForBuildingSettingsAdmin(true);
+    try {
+      if (regionId.isEmpty) {
+        notifyListeners();
+        return;
+      }
+
+      QuerySnapshot buildingsSnapshot = await db
+          .collection('CUSTOMERS')
+          .where('REGION_ID', isEqualTo: regionId)
+          .where('ROUTE_NUMBER', isEqualTo: routeNumber)
+          .where('CUSTOMER_STATUS', isEqualTo: 'ACTIVE')
+          .get();
+
+      Map<String, List<CustomerModel>> buildingGroupMap = {};
+      for (var doc in buildingsSnapshot.docs) {
+        CustomerModel customer = CustomerModel.fromJson(doc.data() as Map<String, dynamic>);
+
+        if (customer.buildingNumber.isNotEmpty) {
+          buildingGroupMap.putIfAbsent(customer.buildingNumber, () => []);
+          buildingGroupMap[customer.buildingNumber]!.add(customer);
+
+          // Identify which section the building belongs to based on addedByName
+          final addedBy = customer.addedByName?.toLowerCase() ?? '';
+          if (addedBy == sectionASalesmanNameByAdmin.toLowerCase()) {
+            buildingToSectionMap[customer.buildingNumber] = 'Section A';
+          } else if (addedBy == sectionBSalesmanNameByAdmin.toLowerCase()) {
+            buildingToSectionMap[customer.buildingNumber] = 'Section B';
+          }
+        }
+      }
+
+      buildingSettingsListAdmin = buildingGroupMap.entries.map((entry) {
+        int totalBuildingBottles = entry.value.fold(0, (sum, customer) => sum + customer.dsrBottles);
+        CustomerModel firstCustomer = entry.value.first;
+        return CustomerModel(
+          addedAdminType: firstCustomer.addedAdminType,
+          customerPhoneNumbers: firstCustomer.customerPhoneNumbers,
+          addedByDate: firstCustomer.addedByDate,
+          addedByDateMillis: firstCustomer.addedByDateMillis,
+          addedById: firstCustomer.addedById,
+          addedByName: firstCustomer.addedByName,
+          addedByPhone: firstCustomer.addedByPhone,
+          addedDate: firstCustomer.addedDate,
+          bachelor: firstCustomer.bachelor,
+          buildingId: firstCustomer.buildingId,
+          buildingLocation: firstCustomer.buildingLocation,
+          buildingName: firstCustomer.buildingName,
+          buildingNameSearch: firstCustomer.buildingNameSearch,
+          buildingNumber: firstCustomer.buildingNumber,
+          coupons: firstCustomer.coupons,
+          couponAmount: firstCustomer.couponAmount,
+          couponCount: firstCustomer.couponCount,
+          couponPurchased: firstCustomer.couponPurchased,
+          currentPrize: firstCustomer.currentPrize,
+          currentSupplier: firstCustomer.currentSupplier,
+          currentWeeklyConsumption: firstCustomer.currentWeeklyConsumption,
+          customerCategory: firstCustomer.customerCategory,
+          customerId: firstCustomer.customerId,
+          customerName: firstCustomer.customerName,
+          customerPhone: firstCustomer.customerPhone,
+          customerPrice: firstCustomer.customerPrice,
+          customerStatus: firstCustomer.customerStatus,
+          deliveryDay: firstCustomer.deliveryDay,
+          dndStatus: firstCustomer.dndStatus,
+          dsrBottles: totalBuildingBottles,
+          emailId: firstCustomer.emailId,
+          enquiryDate: firstCustomer.enquiryDate,
+          enquiryId: firstCustomer.enquiryId,
+          enquiryStatus: firstCustomer.enquiryStatus,
+          existingCustomer: firstCustomer.existingCustomer,
+          fiveGallonBottle: firstCustomer.fiveGallonBottle,
+          floor: firstCustomer.floor,
+          followUpDate: firstCustomer.followUpDate,
+          followUpDateMillis: firstCustomer.followUpDateMillis,
+          landMark: firstCustomer.landMark,
+          latitude: firstCustomer.latitude,
+          location: firstCustomer.location,
+          longitude: firstCustomer.longitude,
+          mainRoad: firstCustomer.mainRoad,
+          nameSearch: firstCustomer.nameSearch,
+          numberOfDispenser: firstCustomer.numberOfDispenser,
+          paymentType: firstCustomer.paymentType,
+          products: firstCustomer.products,
+          recentlyAdded: firstCustomer.recentlyAdded,
+          region: firstCustomer.region,
+          regionId: firstCustomer.regionId,
+          remarks: firstCustomer.remarks,
+          requiredBottles: firstCustomer.requiredBottles,
+          roomNumber: firstCustomer.roomNumber,
+          routeNumber: firstCustomer.routeNumber,
+          saleDate: firstCustomer.saleDate,
+          saleDateMilli: firstCustomer.saleDateMilli,
+          sameAsMobile: firstCustomer.sameAsMobile,
+          streetName: firstCustomer.streetName,
+          totalAmount: firstCustomer.totalAmount,
+          whatsappNumber: firstCustomer.whatsappNumber,
+        );
+      }).toList();
+
+      setLoadingForBuildingSettingsAdmin(false);
+      notifyListeners();
+    } catch (e) {
+      setLoadingForBuildingSettingsAdmin(false);
+      print('Error fetching buildings: $e');
+    }
+  }
 }
