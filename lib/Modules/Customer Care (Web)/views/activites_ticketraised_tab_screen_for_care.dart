@@ -705,7 +705,8 @@ class ActivitesTicketraisedTabScreenForCare extends StatelessWidget {
                                                   ],
                                                 ),
                                               );
-                                            } else {  return  Table(
+                                            }
+                                            else {  return  Table(
                                               columnWidths: {
                                                 0: FixedColumnWidth(width / 17),
                                                 1: FixedColumnWidth(width / 8),
