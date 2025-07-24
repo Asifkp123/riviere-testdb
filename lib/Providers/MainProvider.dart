@@ -2581,7 +2581,7 @@ class MainProvider with ChangeNotifier {
       String addedByRegion, String agreementType, DateTime startDate, DateTime endDate) async {
     try {
       // Fetch routes for the region
-      regionRoutes = await fetchRoutesForRegion(addedByRegion);
+      // regionRoutes = await fetchRoutesForRegion(addedByRegion);
 
       notifyListeners();
 

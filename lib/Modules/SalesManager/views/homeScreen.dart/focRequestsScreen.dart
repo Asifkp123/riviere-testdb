@@ -46,7 +46,7 @@ class FocRequestsScreen extends StatelessWidget {
           return Column(
             children: [
               Consumer<SalesManagerMainProvider>(
-                builder: (context, salesManagerPro, child) {
+                builder: (context25, salesManagerPro, child) {
                   return
                        CustomToggleSwitchForRoute(
                     categories: const ['Pending', 'Requested','Approved'],
@@ -142,7 +142,7 @@ class FocRequestsScreen extends StatelessWidget {
           regionId: addedRegionId, fromWhere: 'Requested',
         );
       case "Approved":
-        return ApprovedFocRequestsScreen(addedRegion: addedRegion);
+        return ApprovedFocRequestsScreen(addedRegion: addedRegion,regionId: addedRegionId,fromWhere: 'Approved');
       default:
         return const Center(child: Text("No Data Available"));
     }
