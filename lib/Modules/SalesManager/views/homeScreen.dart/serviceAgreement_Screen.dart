@@ -87,9 +87,11 @@ class ServiceAgreementScreen extends StatelessWidget {
                   DateTime day =DateTime.now();
                   DateTime firstDate = DateTime(day.year, day.month, day.day);
                   DateTime endDate = DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
+                  final smPro =Provider.of<SalesManagerMainProvider>(context, listen: false);
                   categoryProvider.setSalesManagerCategory(category);
+                  smPro.selectedRoute="All";
                   categoryProvider.fetchServiceAgreementsForSalesManager(userRegionId,category.toUpperCase(),firstDate,endDate);
-                  homeProvider.clearDate();
+
                 },
                 ServiceNew: categoryProvider.serviceAgreementsBySalesManager.length,
                 SerivceExtra: categoryProvider.serviceAgreementsBySalesManager.length,

@@ -850,10 +850,12 @@ class SalesManagerHomeScreen extends StatelessWidget {
                           child: InkWell(
                             onTap: () async {
                               final dateProvider =Provider.of<ServiceAgreementProviderForSalesMan>(context, listen: false);
+                              final smPro =Provider.of<SalesManagerMainProvider>(context, listen: false);
                               DateTime now = DateTime.now();
                               DateTime firstDate = DateTime(now.year, now.month, now.day);
                               DateTime endDate = DateTime(now.year, now.month, now.day, 23, 59, 59, 999);
                               dateProvider.initializeServiceAgreementDate(now);
+                              smPro.selectedRoute="All";
                               // Optionally, fetch data before navigation
                                mainpro.fetchServiceAgreementsForSalesManager(
                                 regionId,
