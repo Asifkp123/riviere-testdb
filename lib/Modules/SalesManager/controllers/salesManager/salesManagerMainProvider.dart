@@ -8474,8 +8474,8 @@ List<StaffDetailsClass> filteredExecutivesForRoute = [];
       final query=await db.collection("DAILY_CLOSING")
           .where("ADDED_ROUTE_ID",isEqualTo: routeId)
           .where("ADDED_BY_REGION_ID",isEqualTo: regionId)
-          .where("ADDED_BY_DATE",isGreaterThanOrEqualTo: firstDate)
-          .where("ADDED_BY_DATE",isLessThanOrEqualTo: endDate)
+          .where("ADDED_DATE",isGreaterThanOrEqualTo: firstDate)
+          .where("ADDED_DATE",isLessThanOrEqualTo: endDate)
           .get();
 
       if (query.docs.isNotEmpty) {
