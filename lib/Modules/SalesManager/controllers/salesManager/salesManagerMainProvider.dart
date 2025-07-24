@@ -6827,7 +6827,7 @@ List<StaffDetailsClass> filteredExecutivesForRoute = [];
   final Map<String, List<CustomerModel>> _cachedCustomersForExecutive = {};
   final Map<String, List<CustomerModel>> _cachedCustomersForSalesMen = {};
   bool _isExecutive = false;
-  String _currentStatus = ''; // Track the current status
+  String _currentStatus = '';
   Future<void> getCustomers(
       String staffId, bool isExecutive, String regionId, String status) async {
     _isExecutive = isExecutive;
@@ -6860,10 +6860,15 @@ List<StaffDetailsClass> filteredExecutivesForRoute = [];
     notifyListeners();
 
     try {
-      final customersRef = FirebaseFirestore.instance.collection("CUSTOMERS");
+      DateTime day = DateTime.now();
+      DateTime firstDate = DateTime(day.year, day.month, day.day);
+      DateTime endDate = firstDate.add(Duration(hours: 23, seconds: 59, minutes: 59));
+      final customersRef = FirebaseFirestore.instance.collection("ENQUIRIES");
       QuerySnapshot querySnapshot = await customersRef
           .where("ADDED_BY_ID", isEqualTo: staffId)
           .where("ENQUIRY_STATUS", isEqualTo: status)
+          .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: firstDate)
+          .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
           .get();
 
       final newCustomers = <CustomerModel>[];
