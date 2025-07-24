@@ -503,6 +503,7 @@ class Activitylogsothercallscreen extends StatelessWidget {
                   height: height / 1.2,
                   decoration: BoxDecoration(borderRadius: BorderRadius.circular(8), color: Colors.white),
                   child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Flexible(
                         fit: FlexFit.tight,
@@ -521,38 +522,38 @@ class Activitylogsothercallscreen extends StatelessWidget {
                                       width: width / 19,
                                       child: Text("  SL.No", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
                                     ),
-                                    SizedBox(
-                                      width: width / 10,
-                                      child: Text("Region", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
-                                    ),
-                                    SizedBox(
-                                      width: width / 10,
-                                      child: Text("Route", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
-                                    ),
+                                    // SizedBox(
+                                    //   width: width / 10,
+                                    //   child: Text("Region", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
+                                    // ),
+                                    // SizedBox(
+                                    //   width: width / 10,
+                                    //   child: Text("Route", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
+                                    // ),
                                     SizedBox(
                                       width: width / 9,
                                       child: Text("Agent Name", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
                                     ),
-                                    SizedBox(
-                                      width: width / 7,
-                                      child: Text("Customer Type", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
-                                    ),
-                                    SizedBox(
-                                      width: width / 7,
-                                      child: Text("Customer Name", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
-                                    ),
-                                    SizedBox(
-                                      width: width / 9,
-                                      child: Text("Customer ID", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
-                                    ),
-                                    SizedBox(
-                                      width: width / 9,
-                                      child: Text("Mobile Number", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
-                                    ),
-                                    SizedBox(
-                                      width: width / 9.5,
-                                      child: Text("Service Day", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
-                                    ),
+                                    // SizedBox(
+                                    //   width: width / 7,
+                                    //   child: Text("Customer Type", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
+                                    // ),
+                                    // SizedBox(
+                                    //   width: width / 7,
+                                    //   child: Text("Customer Name", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
+                                    // ),
+                                    // SizedBox(
+                                    //   width: width / 9,
+                                    //   child: Text("Customer ID", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
+                                    // ),
+                                    // SizedBox(
+                                    //   width: width / 9,
+                                    //   child: Text("Mobile Number", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
+                                    // ),
+                                    // SizedBox(
+                                    //   width: width / 9.5,
+                                    //   child: Text("Service Day", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
+                                    // ),
                                     SizedBox(
                                       width: width / 9.5,
                                       child: Text("Date", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
@@ -619,17 +620,17 @@ class Activitylogsothercallscreen extends StatelessWidget {
                                           return Table(
                                             columnWidths: {
                                               0: FixedColumnWidth(width / 19), // SL.No
-                                              1: FixedColumnWidth(width / 10), // Region
-                                              2: FixedColumnWidth(width / 10), // Route
-                                              3: FixedColumnWidth(width / 9), // Agent Name
-                                              4: FixedColumnWidth(width / 7), // Customer Type
-                                              5: FixedColumnWidth(width / 7), // Customer Name
-                                              6: FixedColumnWidth(width / 9), // Customer ID
-                                              7: FixedColumnWidth(width / 9), // Mobile Number
-                                              8: FixedColumnWidth(width / 9.5), // Service Day
-                                              9: FixedColumnWidth(width / 9.5), // Date
-                                              10: FixedColumnWidth(width / 9), // Time
-                                              11: FixedColumnWidth(width / 7), // Customer Message
+                                              // 1: FixedColumnWidth(width / 10), // Region
+                                              // 2: FixedColumnWidth(width / 10), // Route
+                                              1: FixedColumnWidth(width / 9), // Agent Name
+                                              // 4: FixedColumnWidth(width / 7), // Customer Type
+                                              // 5: FixedColumnWidth(width / 7), // Customer Name
+                                              // 6: FixedColumnWidth(width / 9), // Customer ID
+                                              // 7: FixedColumnWidth(width / 9), // Mobile Number
+                                              // 8: FixedColumnWidth(width / 9.5), // Service Day
+                                              2: FixedColumnWidth(width / 9.5), // Date
+                                              3: FixedColumnWidth(width / 9), // Time
+                                              4: FixedColumnWidth(width / 7), // Customer Message
                                             },
                                             children: List.generate(tValue.activityLogsList.length, (index) {
                                               var activity = tValue.activityLogsList[index];
@@ -638,14 +639,14 @@ class Activitylogsothercallscreen extends StatelessWidget {
                                                 decoration: BoxDecoration(color: colorRow),
                                                 children: [
                                                   tableCellText(('       ${activity.sl}').toString(), width, height, customHeight: height / 20),
-                                                  tableCellText(activity.customerRegion ?? "N/A", width, height),
-                                                  tableCellText(activity.customerRoute ?? "N/A", width, height),
+                                                  // tableCellText(activity.customerRegion ?? "N/A", width, height),
+                                                  // tableCellText(activity.customerRoute ?? "N/A", width, height),
                                                   tableCellText(activity.agentName ?? "N/A", width, height),
-                                                  tableCellText(activity.customerCategory ?? "N/A", width, height),
-                                                  tableCellText(activity.customerName ?? "N/A", width, height),
-                                                  tableCellText(activity.customerId ?? "N/A", width, height),
-                                                  tableCellText("${activity.customerPhoneNumber[0]}", width, height),
-                                                  tableCellText(activity.deliveryDay ?? "N/A", width, height),
+                                                  // tableCellText(activity.customerCategory ?? "N/A", width, height),
+                                                  // tableCellText(activity.customerName ?? "N/A", width, height),
+                                                  // tableCellText(activity.customerId ?? "N/A", width, height),
+                                                  // tableCellText("${activity.customerPhoneNumber[0]}", width, height),
+                                                  // tableCellText(activity.deliveryDay ?? "N/A", width, height),
                                                   tableCellText(activity.date ?? "N/A", width, height),
                                                   tableCellText(activity.time ?? "N/A", width, height),
                                                   tableCellText(activity.customerMessage ?? "N/A", width, height),
