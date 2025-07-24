@@ -2999,7 +2999,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
   Future<void> addNewCustomerForCC(
       BuildContext context, String? connectionAddedBy, String fromWhere, List<ExistingProductModel> existingAccessoriesList) async {
-    print("Starting addNewCustomerForCC");
+    print("Starting addNewCustomerForCC $connectionAddedBy");
+    final pro = Provider.of<ActivityLogsProvider>(context, listen: false);
     try {
       addNewCustomerForCCloader = true;
       notifyListeners();
@@ -3323,10 +3324,12 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           await db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(id).set(map, SetOptions(merge: true));
         } else {
           print("Added to CUSTOMER_CARE_LOGS");
-          print("Added to CUSTOMER_CARE_LOGS");
-          await db.collection("CUSTOMER_CARE_LOGS").doc(id).set(map, SetOptions(merge: true));
-
-        }
+          print("Added to CUSTOMER_CARE_LOGS");await db.collection("CUSTOMER_CARE_LOGS").doc(id).set(map, SetOptions(merge: true));
+        map["CUSTOMER_ID"] = connectionAddedBy;
+        map["ROUTE"] = _selectedRoutes ?? "";
+        db.collection("CUSTOMER_LOGS").doc(id).set(map, SetOptions(merge: true));
+        pro.fetchLastThreeActivityLogs(connectionAddedBy!);
+      }
 
       }else{
         await db.collection("CUSTOMER_CARE_LOGS").doc(id).set(map, SetOptions(merge: true));
@@ -6655,7 +6658,7 @@ print("key   $key");
 //     notifyListeners();
 //   }
   ///3
-  void processFetchedActivities(List<DocumentSnapshot> docs) {
+  Future<void> processFetchedActivities(List<DocumentSnapshot> docs) async {
     print("Fetch data");
     activityList.clear();
     filterActivityList.clear();
@@ -6676,6 +6679,21 @@ print("key   $key");
       try {
         var doc = docs[i];
         Map<String, dynamic> map = doc.data() as Map<String, dynamic>;
+
+        //fetching dsr bottle count
+        String dsrCount = '0';
+        if(map["CUSTOMER_ID"] != null){
+          String customerId = map["CUSTOMER_ID"];
+          await db.collection("CUSTOMERS").doc(customerId).get().then((value){
+            if(value.exists){
+              Map<String, dynamic> custMap = value.data() as Map<String, dynamic>;
+              if(custMap['DSR_BOTTLES'] != null){
+                dsrCount = custMap['DSR_BOTTLES'].toString();
+              }
+            }
+          });
+        }
+
         String callType = map["CALL_TYPE"]?.toString().toUpperCase() ??
             "EXISTING CUSTOMER";
 
@@ -7118,7 +7136,8 @@ String mainIssue = "";
             map["SHIFTED_STREET_NAME"] ?? "-",
             map["SHIFTED_REGION"] ?? "-",
             map["SHIFTED_ROUTE"] ?? "-",
-            map["WEEKLY_CONSUMPTION"] ?? "-",
+            // map["WEEKLY_CONSUMPTION"] ?? "-",
+          dsrCount,
             map["LOCATION"] ?? "-",
             map["STREET_NAME"] ?? "-",
             map["MAIN_ROAD"] ?? "-",
@@ -9288,7 +9307,7 @@ bool addTicketToloader=false;
     String? customerMessage,
     required BuildContext context
   }) async {
-    // print("1111111");
+    print("1111111FGHFGFHGD $customerId");
     final pro = Provider.of<ActivityLogsProvider>(context, listen: false);
 
     otherCallLoading();
