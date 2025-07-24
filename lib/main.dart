@@ -1,6 +1,8 @@
 import 'dart:ui';
 
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
@@ -160,8 +162,29 @@ void main() async {
     }
   } else {
     await Firebase.initializeApp();
-    FirebaseDatabase.instance.databaseURL =
-        "https://riviere-a1ff4-default-rtdb.firebaseio.com";
+    FirebaseDatabase.instance.databaseURL = "https://riviere-a1ff4-default-rtdb.firebaseio.com";
+
+    await FirebaseCrashlytics.instance.setCrashlyticsCollectionEnabled(true);
+    bool weWantFatalErrorRecording = true;
+
+    FlutterError.onError = (errorDetails) {
+      if (weWantFatalErrorRecording) {
+        FirebaseCrashlytics.instance.recordFlutterFatalError(errorDetails);
+      }
+    };
+
+    PlatformDispatcher.instance.onError = (error, stack) {
+      FirebaseCrashlytics.instance.recordError(error, stack, fatal: true);
+      return true;
+    };
+
+    FirebaseDatabase database = FirebaseDatabase.instance;
+    database.setPersistenceEnabled(true);
+    database.setPersistenceCacheSizeBytes(10000000);
+
+    // NotificationService notificationService = NotificationService();
+    // await notificationService.initialize();
+    FirebaseFirestore.instance.settings = const Settings(persistenceEnabled: false);
   }
 
   runApp(
@@ -493,7 +516,7 @@ class MyApp extends StatelessWidget {
             // home: SplashScreenForServiceTechnician(),
             // home: SplashScreenForHeadCashier(),
             // home: LoginScreenForHC(),
-            //  home: SplashScreen(),
+             home: SplashScreen(),
             // home:LoginScreenForStoreManager(),
             // home:SplashScreenForFinanceManager(),
             // home:SplashScreenForBranchManager(),

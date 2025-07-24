@@ -49,7 +49,7 @@ class Cancelleddsrscreen extends StatelessWidget {
               children: [
                 sizedBoxHT15,
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 14.0),
+                  padding: const EdgeInsets.symmetric(horizontal: 10.0),
                   child: Consumer<SalesManagerMainProvider>(
                     builder: (context32, salesManagerPro, child) {
                       return Container(
@@ -180,7 +180,7 @@ class Cancelleddsrscreen extends StatelessWidget {
                   height: 8,
                 ),
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 15),
+                  padding: const EdgeInsets.symmetric(horizontal: 10),
                   child: Row(
                     children: [
                       Consumer2<SalesManagerMainProvider,

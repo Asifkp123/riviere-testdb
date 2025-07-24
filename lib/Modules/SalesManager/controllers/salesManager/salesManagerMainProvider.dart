@@ -3980,10 +3980,6 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
 
       print("🔥 Docs found: ${querySnapshot.docs.length}");
 
-      // Log each document to inspect its data
-      for (var doc in querySnapshot.docs) {
-        // print("Document data: ${doc.data()}");
-      }
 
       // Add each route to the list
       for (final doc in querySnapshot.docs) {
@@ -4171,20 +4167,41 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
   Map<String, Map<String, int>> routeCustomerCounts = {};
 
   Future<void> getSalesManagerRoutes(String regionId) async {
+    routesForListing.clear();
+    salesManagerRoutes.clear();
+    filteredRoutesForListing.clear();
     try {
       // 1. fetch routes
+      salesManagerRoutes.add(RoutesForSalesManagerModel(
+        "", "All", "", '',
+      ));
       final routesSnapshot = await db
           .collection('ROUTES')
           .where('REGION_ID', isEqualTo: regionId)
           .get();
+      if(routesSnapshot.docs.isNotEmpty){
+        for (final doc in routesSnapshot.docs) {
+          final data = doc.data();
 
-      routesForListing = routesSnapshot.docs
-          .map((d) => d.data())
-          .toList();
-      filteredRoutesForListing = List.from(routesForListing);
-      await populateCustomerCounts(regionId);
+          // Ensure data fields are present, log any missing fields
+          final routeId = data["ROUTE_ID"] ?? "";
+          final routeName = data["ROUTE_NO"] ?? "";
+          final regionName = data["REGION_NAME"] ?? "";
 
-      notifyListeners();
+
+          // Add the route to the list
+          salesManagerRoutes.add(RoutesForSalesManagerModel(
+            routeId, routeName, regionName, regionId,
+          ));
+        }
+        routesForListing = routesSnapshot.docs
+            .map((d) => d.data())
+            .toList();
+        filteredRoutesForListing = List.from(routesForListing);
+        await populateCustomerCounts(regionId);
+
+        notifyListeners();
+      }
     } catch (e) {
       error = 'Routes not get.............: $e';
       notifyListeners();
