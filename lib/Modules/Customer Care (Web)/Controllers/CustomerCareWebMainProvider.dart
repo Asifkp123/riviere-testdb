@@ -5686,8 +5686,6 @@ print("key   $key");
       }
 
       if (activitySearchController.text.isNotEmpty) {
-        print(activitySearchController.text);
-        print("activitySearchController.text");
         baseQuery = baseQuery.where("SEARCHABLE_FIELD", arrayContainsAny: [activitySearchController.text]);
         isActivityFilterActive = true;
       }
