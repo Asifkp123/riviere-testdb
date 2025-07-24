@@ -235,7 +235,7 @@ class AddRoutesScreen extends StatelessWidget {
                                 ));
                           }else{
                             if(from=="edit"){
-                              provider.updateRouteDetails(context,routeId);
+                              // provider.updateRouteDetails(context,routeId);
                             }
                             else
                               {
