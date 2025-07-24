@@ -17,6 +17,7 @@ import '../../Controllers/pendingTasksProvider.dart';
 import '../activity_serviceRequest_tab_screen_for-care.dart';
 import 'activityLogLocationShiftScreen.dart';
 import 'activityLogOnVacation.dart';
+import 'activityLogsNewConnectionScreen.dart';
 import 'activityLogsOtherCallScreen.dart';
 import 'activityLogsPhoneOrder.dart';
 import 'activityLogsServiceRequestsScreen.dart';
@@ -552,7 +553,7 @@ class _ActivitiesCustomTabCareWebState extends State<Activitylogsscreen> {
                 // sizedBoxHT26,
                 Expanded(
                   child: IndexedStack(
-                    index: selectedTabIndex,
+                    index: carePro.selectedTabIndex,
                     children:
                     [
                       TabContent(tabName: "Tickets Raised"), // Index 0
@@ -560,7 +561,8 @@ class _ActivitiesCustomTabCareWebState extends State<Activitylogsscreen> {
                       TabContent(tabName: "Location Shifted"), // Index 2
                       TabContent(tabName: "On vacation"),    // Index 3
                       TabContent(tabName: "Other"),          // Index 4
-                      TabContent(tabName: "Service Request"), // Index 5
+                      TabContent(tabName: "New Connection"), // Index 5
+                      TabContent(tabName: "Service Request"), // Index 6
                     ]
                   ),
                 ),
@@ -640,6 +642,7 @@ class TabContent extends StatelessWidget {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
 
+
     switch (tabName) {
       case "Tickets Raised":
         return ActivityLogsTicketRisedScreen();
@@ -650,10 +653,11 @@ class TabContent extends StatelessWidget {
       case "On vacation":
         return ActivityLogOnVacation();
       case "Other":
-        return
-          Activitylogsothercallscreen();
+        return Activitylogsothercallscreen();
       case "Service Request":
         return ActivitylogsServiceRequestsScreen();
+      case "New Connection":
+        return ActivityLogsNewConnectionScreen();
       default:
         print("No matching tab for: $tabName");
         return SizedBox();

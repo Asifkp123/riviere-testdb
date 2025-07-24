@@ -3,6 +3,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:provider/provider.dart';
 
 import '../../../../../Constants/SizedBox.dart';
 import '../../../../../Constants/fontSize.dart';
@@ -13,6 +14,7 @@ import '../../../../../Widgets/buttonWidgets/secondaryButton_Widget.dart';
 import '../../../../../Widgets/searchBar_Widget.dart';
 import '../../../../../Widgets/textWidget/dropDownButton_Widget.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../../controllers/admin_controllers.dart';
 
 List<String> routeNumbers=["111","123","345","349"];
 
@@ -305,11 +307,12 @@ void showAddSalesExicutiveDialog(
       });
 }
 
-void showChangeRouteDialog(BuildContext context) {
+void showChangeRouteDialog(BuildContext context,String staffId,) {
   showDialog(
     context: context,
     barrierDismissible: false,
     builder: (BuildContext context) {
+
       return AlertDialog(
         backgroundColor: whiteF4F4,
         insetPadding: const EdgeInsets.symmetric(horizontal: 10),
@@ -329,30 +332,154 @@ void showChangeRouteDialog(BuildContext context) {
                 fontweight: wt600,
                 color: black1111,
               ),
-              const DropDownButton_Widget(items: ['Dubai','Ajman','Sharjah',],label: 'Change Route',title: 'Region',),
+              Container(
+                height: 59,
+                width: 500,
+                margin:
+                const EdgeInsets.symmetric(horizontal: 4),
+                padding: const EdgeInsets.symmetric(
+                    vertical: 3, horizontal: 8),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Consumer<AdminProvider>(
+                  builder:
+                      (context, categoryProvider, child) {
+                    return DropdownButtonHideUnderline(
+                      child:DropdownButton<String>(
+                        value: categoryProvider.regionModelList
+                            .map((e) => e.regionName)
+                            .contains(categoryProvider.selectedRegion)
+                            ? categoryProvider.selectedRegion
+                            : null,
+                        hint: const Text("Select Region", style: TextStyle(color: Colors.black)),
+                        items: categoryProvider.regionModelList.map((region) {
+                          return DropdownMenuItem<String>(
+                            value: region.regionName,
+                            child: Text(
+                              region.regionName,
+                              style: const TextStyle(fontSize: 16, color: Colors.black),
+                            ),
+                          );
+                        }).toList(),
+                        onChanged: categoryProvider.regionEditable
+                            ? (value) {
+                          categoryProvider.updateRegion(value!, context);
+                        }
+                            : null,
+                        icon: const Icon(Icons.keyboard_arrow_down_outlined, color: Colors.black),
+                      ),
+
+                    );
+                  },
+                ),
+              ),
               sizedBoxHT10,
-              const DropDownButton_Widget(items: ['101',' 102','103','104','105'],label: 'Change Route',title: 'Change to',),
+              Consumer<AdminProvider>(
+                builder: (context,provider,child) {
+                  return Container(
+                    height: 59,
+                    width: double.infinity,
+                    margin: const EdgeInsets.symmetric(horizontal: 4),
+                    padding: const EdgeInsets.symmetric(vertical: 3, horizontal: 3),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    child: provider.selectedRegion.isEmpty
+                        ? Container(
+                      alignment: Alignment.centerLeft,
+                      padding: const EdgeInsets.symmetric(horizontal: 10),
+                      child: Text(
+                        "Please select a region",
+                        style: TextStyle(
+                          color: Colors.grey[600],
+                          fontSize: 14,
+                        ),
+                      ),
+                    )
+                        : Builder(
+                      builder: (_) {
+                        // Filter routes based on selected region
+                        final filteredRoutes = provider.routeDetailsList
+                            .where((route) => route.region == provider.selectedRegion)
+                            .map((route) => route.routeNo)
+                            .toList();
+
+                        if (filteredRoutes.isEmpty) {
+                          return Padding(
+                            padding: const EdgeInsets.all(8.0),
+                            child: Text(
+                              "No routes available ",
+                              style: TextStyle(
+                                color: Colors.grey[600],
+                                fontSize: 14,
+                              ),
+                            ),
+                          );
+                        }
+
+                        return DropdownButtonFormField<String>(
+                          value: provider.selectedRoutes.isNotEmpty &&
+                              filteredRoutes.contains(provider.selectedRoutes.first)
+                              ? provider.selectedRoutes.first
+                              : null,
+                          decoration: const InputDecoration(
+                            border: InputBorder.none,
+                            contentPadding: EdgeInsets.symmetric(horizontal: 10),
+                          ),
+                          hint: const Text("Select Route", style: TextStyle(color: Colors.black)),
+                          items: filteredRoutes.map((routeNo) {
+                            return DropdownMenuItem<String>(
+                              value: routeNo,
+                              child: Text(routeNo),
+                            );
+                          }).toList(),
+                          onChanged: (selected) {
+                            if (selected != null) {
+                              provider.updateRoutes([selected]);
+                            }
+                          },
+                          icon: const Icon(Icons.keyboard_arrow_down_outlined, color: Colors.black),
+                        );
+                      },
+                    ),
+                  );
+                }
+              ),
+
               sizedBoxHT20,
               const DropDownButton_Widget(items: ['Salesman A',' 102Salesman B','Salesman B','Salesman C','Salesman D'],label: 'Change Route',title: 'Building Section',),
               sizedBoxHT20,
-              Row(
-                children: [
-                  Expanded(
-                      child: SecondaryButton_Widget(
-                          text: 'Cancel',
-                          onPressed: () {
-                            Navigator.pop(context);
-                          })),
-                  sizedBoxWT10,
-                  Expanded(
-                    child: PrimaryButton_Widget(
-                      text: "Submit",
-                      onPressed: () {
-                        Navigator.pop(context);
-                      },
-                    ),
-                  ),
-                ],
+              Consumer<AdminProvider>(
+                builder: (context,value,child) {
+                  return Row(
+                    children: [
+                      Expanded(
+                          child: SecondaryButton_Widget(
+                              text: 'Cancel',
+                              onPressed: () {
+                                Navigator.pop(context);
+                              })),
+                      sizedBoxWT10,
+                      Expanded(
+                        child: PrimaryButton_Widget(
+                          text: "Submit",
+                          showLoader: value.changeRoute,
+                          onPressed: () async {
+                            value.changeRoute=true;
+                            await value.updateRouteForStaff(context, staffId);
+                            value.changeRoute=false;
+                            // value.updateRouteForStaff(context,staffId);
+
+                            // Navigator.pop(context);
+                          },
+                        ),
+                      ),
+                    ],
+                  );
+                }
               ),
             ],
           ),

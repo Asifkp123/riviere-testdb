@@ -802,7 +802,7 @@ print("hrer reachedddddd calltype= $type");
       }
       if (selectedPendingTaskRoute.value != null &&
           selectedPendingTaskRoute.value != "Select Route") {
-        baseQuery = baseQuery.where("ROUTE", isEqualTo: selectedPendingTaskRoute.value);
+        baseQuery = baseQuery.where("ROUTE_NUMBER", isEqualTo: selectedPendingTaskRoute.value);
       }
 
       var query = baseQuery.orderBy("CREATED_AT", descending: true).limit(pendingTaskPageSize);
@@ -883,6 +883,7 @@ print("hrer reachedddddd calltype= $type");
 
   ///********************************* old pending fetch changed for pagination
   Future<void> applyInitialPendingFilterOld(String callType,BuildContext context) async {
+
 
 
     CustomerCareWebMainProvider pro =

@@ -78,6 +78,7 @@ class _SearchCustomerWidgetState extends State<SearchCustomerWidget> {
           String? cusID = customers.first['CUSTOMER_ID']?.toString() ?? '-';
           String? routID = customers.first['ROUTE_ID']?.toString() ?? '-';
           String? routNumber = customers.first['ROUTE_NUMBER']?.toString() ?? '-';
+          String? customerPrice = customers.first['CUSTOMER_PRICE']?.toString() ?? '-';
           // String? cusID = customers.first['CUSTOMER_ID']?.toString() ?? '-';
           print("Regionsss: $routID, Customer ID: $cusID");
           print("ROUTE_NUMBEReeeeeeeeeeeeeeee: $routID, Customer ID: $routNumber");
@@ -88,12 +89,13 @@ class _SearchCustomerWidgetState extends State<SearchCustomerWidget> {
             (region.isNotEmpty ? region ?? '-' : '-'),
             (routID.isNotEmpty ? routID ?? '-' : '-'),
             (routNumber.isNotEmpty ?routNumber ?? '-' : '-'),
+            (customerPrice.isNotEmpty ?customerPrice ?? '-' : '-'),
           );
 
           print("Customer ID set: ${activityLogPro.selectedCustomerID}");
           carePro.fetchConsumptionHistory(activityLogPro.selectedCustomerID);
           carePro.getGreetingMessage();
-          carePro.getAllProducts(region);
+          carePro.getAllProducts(region,customerPrice);
           activityLogPro.applyInitalActivityLogs("");
           activityLogPro.fetchLastThreeActivityLogs(activityLogPro.selectedCustomerID);
           activityLogPro.getUserName();
