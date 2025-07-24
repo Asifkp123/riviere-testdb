@@ -4738,8 +4738,10 @@ print("totalPetBottles");
 
     notifyListeners();
   }
-
+bool isDeliveryLoading = false;
   Future<void> fetchTodayDeliveriesCount(String regionId,String rote, DateTime startDate, DateTime endDate) async {
+    isDeliveryLoading = true;
+    notifyListeners();
     print("DEBUG: Route=$rote, StartDate=$startDate, EndDate=$endDate");
     print("DEBUG: regionId  =$regionId");
 
@@ -4895,7 +4897,7 @@ print("totalPetBottles");
     await fetchTodayOverView(regionId,rote, startDate, endDate);
 
     await fetchPetBottlesOverview(regionId,rote);
-
+    isDeliveryLoading = true;
     notifyListeners();
   }
 
@@ -8460,14 +8462,18 @@ List<StaffDetailsClass> filteredExecutivesForRoute = [];
 
   fetchDailyClosingStatus(String routeId,String regionId,) async {
     dailyClosingStatus = "No Status";
+    print("=== DEBUG DAILY CLOSING STATUS ===");
+    print("Searching in collection: DAILY_CLOSING");
+    print("RouteId: $routeId");
+    print("RegionId: $regionId");
     DateTime now = DateTime.now();
     DateTime firstDate = DateTime(now.year, now.month, now.day);
     DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
 
     try {
       final query=await db.collection("DAILY_CLOSING")
-          .where("APPROVED_BY_REGION_ID",isEqualTo: regionId)
-          .where("APPROVED_ROUTE_NUMBER",isEqualTo: routeNumber)
+          .where("ADDED_ROUTE_ID",isEqualTo: routeId)
+          .where("ADDED_BY_REGION_ID",isEqualTo: regionId)
           .where("ADDED_BY_DATE",isGreaterThanOrEqualTo: firstDate)
           .where("ADDED_BY_DATE",isLessThanOrEqualTo: endDate)
           .get();

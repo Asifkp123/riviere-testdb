@@ -658,15 +658,15 @@ class RouteDetailsScreen extends StatelessWidget {
               child: InkWell(
                 onTap: () async {
                   managerProvider.getRouteNumbersForChange(regionId);
+                  print("1111111111111111");
                   managerProvider.getDriverEnquiry(addedById,'SAVED',addedRegion,filterByDate: true,
                     filterDate: DateTime.now(),);
                   // final today = DateFormat('EEEE').format(date);
                   DateTime date=DateTime.now();
                   final first = DateTime(date.year, date.month, date.day);
-                  print(routeNumber);
-                  print("routeNumber");
                   final last  = first.add(const Duration(hours: 23, minutes: 59, seconds: 59));
                   await managerProvider.fetchTodayDeliveriesCount(regionId,routeNumber, first, last);
+                  print("222222222222222");
 
 
                   print("werftgh");
@@ -687,6 +687,7 @@ class RouteDetailsScreen extends StatelessWidget {
                     routeId: routeId, staffRegionId: executive.staffRegionId,staffSection: executive.section,
                   ), context);
                 },
+
 
                   // callNext(SaleExecutiveForRoute(executive: executive,isSalesMen: true,route: routeNumber), context);
 
