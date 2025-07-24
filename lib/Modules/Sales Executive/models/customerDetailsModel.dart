@@ -68,6 +68,7 @@ class CustomerDetailsModel {
   final DateTime? inActiveDate;
   final String? section;
   final int? focBottlesCount;
+  final bool? enableDndStatus;
 
   CustomerDetailsModel({
     required this.addedByName,
@@ -134,6 +135,7 @@ class CustomerDetailsModel {
     this.inActiveDate,
      this.section,
      this.focBottlesCount,
+     this.enableDndStatus,
   });
 
   factory CustomerDetailsModel.fromAgreement(ServiceAgreementModelForSalesman order) {
@@ -334,6 +336,7 @@ class CustomerDetailsModel {
     DateTime? inActiveDate,
     final String? section,
     final int? focBottlesCount,
+    final bool? enableDndStatus,
   }) {
     return CustomerDetailsModel(
       addedByName: addedByName ?? this.addedByName,
@@ -399,7 +402,8 @@ class CustomerDetailsModel {
       lastServiceDate: lastServiceDate ?? this.lastServiceDate,
       inActiveDate:lastServiceDate ?? this.lastServiceDate,
       section: section?? this.section,
-      focBottlesCount: focBottlesCount??this.focBottlesCount
+      focBottlesCount: focBottlesCount??this.focBottlesCount,
+        enableDndStatus: enableDndStatus??this.enableDndStatus
     );
   }
 
@@ -532,7 +536,7 @@ class CustomerDetailsModel {
       inActiveDate: lastServiceDate != null
           ? DateTime.fromMillisecondsSinceEpoch(lastServiceDate!.millisecondsSinceEpoch)
           : null,
-      section: section
+      section: section,enableDndStatus: enableDndStatus,
     );
   }
 
@@ -669,7 +673,9 @@ class CustomerDetailsModel {
       lastServiceDate:  map['LAST_SERVICE_DATE'] != null ? (map['LAST_SERVICE_DATE'] as Timestamp).toDate():null,
       inActiveDate:  map['INACTIVE_DATE'] != null ? (map['INACTIVE_DATE'] as Timestamp).toDate():null,
       section: map["SECTION"]??"",
-      focBottlesCount:map["NUMBER_OF_FOC_BOTTLES"]??0
+      focBottlesCount:map["NUMBER_OF_FOC_BOTTLES"]??0,
+      enableDndStatus: (map["DND_STATUS"] ?? "") == "YES" ? true : false,
+
     );
   }
 
@@ -745,7 +751,8 @@ class CustomerDetailsModel {
       'INACTIVE_DATE':  inActiveDate != null
     ? Timestamp.fromDate(inActiveDate!)
         : FieldValue.serverTimestamp(),
-      "SECTION":section
+      "SECTION":section,
+      "DND_STATUS": enableDndStatus! ? "YES" : "NO",
     };
   }
 }

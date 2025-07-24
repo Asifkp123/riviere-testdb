@@ -399,7 +399,7 @@ class ServiceAgreementScreen extends StatelessWidget {
               //     ),
               //   ],
               // ),
-              SizedBox(
+              const SizedBox(
                 height: 16,
               ),
               Container(
