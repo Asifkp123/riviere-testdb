@@ -1924,14 +1924,14 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     }
   }
 
-  bool isProductSelected(String productId) {
-    print(productId);
-    print("productIdproductId");
-    print(selectedProductsForCC.map((item) => item.productID).toList());
-    print("productIdproductIddddddddddd");
+    bool isProductSelected(String productId) {
+      print(productId);
+      print("productIdproductId");
+      print(selectedProductsForCC.map((item) => item.productID).toList());
+      print("productIdproductIddddddddddd");
 
-    return selectedProductsForCC.any((item) => item.productID == productId);
-  }
+      return selectedProductsForCC.any((item) => item.productID == productId);
+    }
   void updateProductPricesForRegion(String newRegion,
       AdminProvider adminProvider) {
     // Update prices for all products in selectedProductsForCC
