@@ -1376,7 +1376,13 @@ class _RouteDetailScreenForAdminState extends State<RouteDetailScreenForAdmin> {
                         Expanded(
                           child: InkWell(
                             onTap: () {
-                              provider.showMissingAdjustmentScreen();
+                              DateTime day = DateTime.now();
+                              DateTime firstDate = DateTime(day.year, day.month, day.day);
+                              DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                              mainPro.setRouteCategoryForMissingOrExcessAdjust("Missing");
+                              adprovider.fetchExcessProductsAdmin(firstDate,endDate,widget.route.regionID,widget.route.routeNo);
+                              adprovider.fetchMissingProductsAdmin(firstDate,endDate,widget.route.regionID,widget.route.routeNo);
+                              provider.showMissingAdjustmentScreen(widget.route.routeNo,widget.route.regionName,);
                             },
                             child: Container(
                               width: width / 2.25,
@@ -2517,6 +2523,8 @@ class _RouteDetailScreenForAdminState extends State<RouteDetailScreenForAdmin> {
                             sizedBoxWT8,
                             InkWell(
                               onTap: () {
+                                value.getSalesmenAdmin(widget.route.routeNo,widget.route.regionID);
+                                value.getBuildingSettingsAdmin(widget.route.routeNo,widget.route.regionID);
                                 provider.showBuildSettingsScreen();
                               },
                               child: Container(
