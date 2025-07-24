@@ -532,56 +532,56 @@ class ActivityLogLocationShiftScreen extends StatelessWidget {
                                       width: width / 8,
                                       child: Text("Agent Name", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
                                     ),
-                                    SizedBox(
-                                      width: width / 9,
-                                      child: Text("Customer type", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
-                                    ),
-                                    SizedBox(
-                                      width: width / 9,
-                                      child: Text("Customer Name", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
-                                    ),
-                                    SizedBox(
-                                      width: width / 7,
-                                      child: Text("Customer ID", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
-                                    ),
+                                    // SizedBox(
+                                    //   width: width / 9,
+                                    //   child: Text("Customer type", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
+                                    // ),
+                                    // SizedBox(
+                                    //   width: width / 9,
+                                    //   child: Text("Customer Name", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
+                                    // ),
+                                    // SizedBox(
+                                    //   width: width / 7,
+                                    //   child: Text("Customer ID", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
+                                    // ),
+                                    // SizedBox(
+                                    //   width: width / 10,
+                                    //   child: Text("Mobile Number", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
+                                    // ),
+                                    // SizedBox(
+                                    //   width: width / 9,
+                                    //   child: Text("Service Day", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
+                                    // ),
+                                    // SizedBox(
+                                    //   width: width / 9,
+                                    //   child: Text("DSR Bottles", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
+                                    // ),
+                                    // SizedBox(
+                                    //   width: width / 9.5,
+                                    //   child: Text("Previous Region", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
+                                    // ),
+                                    // SizedBox(
+                                    //   width: width / 9.5,
+                                    //   child: Text("Previous Route", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
+                                    // ),
+                                    // SizedBox(
+                                    //   width: width / 9,
+                                    //   child: Text("Previous Building", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
+                                    // ),
+                                    // SizedBox(
+                                    //   width: width / 8,
+                                    //   child: Text("Previous Floor", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
+                                    // ),
+                                    // SizedBox(
+                                    //   width: width / 9,
+                                    //   child: Text("Previous Room", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
+                                    // ),
                                     SizedBox(
                                       width: width / 10,
-                                      child: Text("Mobile Number", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
-                                    ),
-                                    SizedBox(
-                                      width: width / 9,
-                                      child: Text("Service Day", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
-                                    ),
-                                    SizedBox(
-                                      width: width / 9,
-                                      child: Text("DSR Bottles", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
-                                    ),
-                                    SizedBox(
-                                      width: width / 9.5,
-                                      child: Text("Previous Region", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
-                                    ),
-                                    SizedBox(
-                                      width: width / 9.5,
-                                      child: Text("Previous Route", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
-                                    ),
-                                    SizedBox(
-                                      width: width / 9,
-                                      child: Text("Previous Building", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
-                                    ),
-                                    SizedBox(
-                                      width: width / 8,
-                                      child: Text("Previous Floor", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
-                                    ),
-                                    SizedBox(
-                                      width: width / 9,
-                                      child: Text("Previous Room", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
-                                    ),
-                                    SizedBox(
-                                      width: width / 7,
                                       child: Text("Date", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
                                     ),
                                     SizedBox(
-                                      width: width / 9,
+                                      width: width / 10,
                                       child: Text("Time", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
                                     ),
                                     SizedBox(
@@ -593,7 +593,7 @@ class ActivityLogLocationShiftScreen extends StatelessWidget {
                                       child: Text("Shifted Route", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
                                     ),
                                     SizedBox(
-                                      width: width / 10,
+                                      width: width / 8,
                                       child: Text("Address", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
                                     ),
                                     SizedBox(
@@ -618,7 +618,7 @@ class ActivityLogLocationShiftScreen extends StatelessWidget {
                                     ),
                                     SizedBox(
                                       width: width / 9,
-                                      child: Text("Edit", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
+                                      child: Text("Customer Message", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
                                     ),
                                     SizedBox(
                                       width: width / 9,
@@ -674,29 +674,29 @@ class ActivityLogLocationShiftScreen extends StatelessWidget {
                                           columnWidths: {
                                             0: FixedColumnWidth(width / 19), // SL.No
                                             1: FixedColumnWidth(width / 8), // Agent Name
-                                            2: FixedColumnWidth(width / 9), // Customer type
-                                            3: FixedColumnWidth(width / 9), // Customer Name
-                                            4: FixedColumnWidth(width / 7), // Customer ID
-                                            5: FixedColumnWidth(width / 10), // Mobile Number
-                                            6: FixedColumnWidth(width / 9), // Service Day
-                                            7: FixedColumnWidth(width / 9), // DSR Bottles
-                                            8: FixedColumnWidth(width / 9.5), // Previous Region
-                                            9: FixedColumnWidth(width / 9.5), // Previous Route
-                                            10: FixedColumnWidth(width / 9), // Previous Building
-                                            11: FixedColumnWidth(width / 8), // Previous Floor
-                                            12: FixedColumnWidth(width / 9), // Previous Room
-                                            13: FixedColumnWidth(width / 7), // Date
-                                            14: FixedColumnWidth(width / 9), // Time
-                                            15: FixedColumnWidth(width / 8.5), // Shifted Region
-                                            16: FixedColumnWidth(width / 9), // Shifted Route
-                                            17: FixedColumnWidth(width / 10), // Address
-                                            18: FixedColumnWidth(width / 10), // Location
-                                            19: FixedColumnWidth(width / 9), // Shifted Building
-                                            20: FixedColumnWidth(width / 9), // Shifted Floor
-                                            21: FixedColumnWidth(width / 9), // Shifted Room
-                                            22: FixedColumnWidth(width / 10), // Assigned To
-                                            23: FixedColumnWidth(width / 9), // Edit
-                                            24: FixedColumnWidth(width / 9), // Status
+                                            // 2: FixedColumnWidth(width / 9), // Customer type
+                                            // 3: FixedColumnWidth(width / 9), // Customer Name
+                                            // 4: FixedColumnWidth(width / 7), // Customer ID
+                                            // 5: FixedColumnWidth(width / 10), // Mobile Number
+                                            // 6: FixedColumnWidth(width / 9), // Service Day
+                                            // 7: FixedColumnWidth(width / 9), // DSR Bottles
+                                            // 8: FixedColumnWidth(width / 9.5), // Previous Region
+                                            // 9: FixedColumnWidth(width / 9.5), // Previous Route
+                                            // 10: FixedColumnWidth(width / 9), // Previous Building
+                                            // 11: FixedColumnWidth(width / 8), // Previous Floor
+                                            // 12: FixedColumnWidth(width / 9), // Previous Room
+                                            2: FixedColumnWidth(width / 10), // Date
+                                            3: FixedColumnWidth(width / 10), // Time
+                                            4: FixedColumnWidth(width / 8.5), // Shifted Region
+                                            5: FixedColumnWidth(width / 9), // Shifted Route
+                                            6: FixedColumnWidth(width / 8), // Address
+                                            7: FixedColumnWidth(width / 10), // Location
+                                            8: FixedColumnWidth(width / 9), // Shifted Building
+                                            9: FixedColumnWidth(width / 9), // Shifted Floor
+                                            10: FixedColumnWidth(width / 9), // Shifted Room
+                                            11: FixedColumnWidth(width / 10), // Assigned To
+                                            12: FixedColumnWidth(width / 9), // Customer Message
+                                            13: FixedColumnWidth(width / 9), // Status
                                           },
                                           children: List.generate(tval.activityLogsList.length, (index) {
                                             var activity = tval.activityLogsList[index];
@@ -706,27 +706,29 @@ class ActivityLogLocationShiftScreen extends StatelessWidget {
                                               children: [
                                                 tableCellText(('       ${activity.sl}').toString(), width, height, customHeight: height / 20),
                                                 tableCellText(activity.agentName, width, height),
-                                                tableCellText(activity.customerCategory, width, height),
-                                                tableCellText(activity.customerName, width, height),
-                                                tableCellText(activity.customerId, width, height),
-                                                tableCellText("${activity.customerPhoneNumber[0]}", width, height),
-                                                tableCellText(activity.deliveryDay, width, height),
-                                                tableCellText(activity.dsrShift, width, height),
-                                                tableCellText(activity.customerRegion, width, height),
-                                                tableCellText(activity.customerRoute, width, height),
-                                                tableCellText(activity.customerBuildingName, width, height),
-                                                tableCellText(activity.customerFloorNo, width, height),
-                                                tableCellText(activity.customerRoomNo, width, height),
+                                                // tableCellText(activity.customerCategory, width, height),
+                                                // tableCellText(activity.customerName, width, height),
+                                                // tableCellText(activity.customerId, width, height),
+                                                // tableCellText("${activity.customerPhoneNumber[0]}", width, height),
+                                                // tableCellText(activity.deliveryDay, width, height),
+                                                // tableCellText(activity.dsrShift, width, height),
+                                                // tableCellText(activity.customerRegion, width, height),
+                                                // tableCellText(activity.customerRoute, width, height),
+                                                // tableCellText(activity.customerBuildingName, width, height),
+                                                // tableCellText(activity.customerFloorNo, width, height),
+                                                // tableCellText(activity.customerRoomNo, width, height),
                                                 tableCellText(activity.shiftedDate, width, height),
                                                 tableCellText(activity.time, width, height),
                                                 tableCellText(activity.shiftedRegion, width, height),
                                                 tableCellText(activity.shiftedRoute, width, height),
                                                 tableCellText("${activity.shiftedStreet}, ${activity.shiftedLandmark}", width, height),
-                                                tableCellText(activity.shiftedLandmark, width, height),
+                                                // tableCellText(activity.shiftedLandmark, width, height),
+                                                tableCellText(convertToDMS(activity.shiftedLocLat, activity.shiftedLocLong), width, height),
                                                 tableCellText(activity.shiftedBuildingName, width, height),
                                                 tableCellText(activity.shiftedFloor, width, height),
                                                 tableCellText(activity.shiftedRoomNo, width, height),
                                                 tableCellText(activity.assignedTo, width, height),
+                                                tableCellText(activity.customerMessage, width, height),
                                                 // TableCell(
                                                 //   child: InkWell(
                                                 //     onTap: () async {
@@ -774,12 +776,12 @@ class ActivityLogLocationShiftScreen extends StatelessWidget {
                                                       width: width / 18,
                                                       height: height / 26,
                                                       decoration: BoxDecoration(
-                                                        color: activity.customerStatus.trim().toLowerCase() == "verified" ? webFC7 : webBC8,
+                                                        color: activity.shiftedStatus.trim().toLowerCase() == "verified" ? webFC7 : webBC8,
                                                         borderRadius: BorderRadius.circular(12),
                                                       ),
                                                       child: Center(
                                                         child: Text_Widget(
-                                                          text: activity.customerStatus,
+                                                          text: activity.shiftedStatus,
                                                           fontSize: width / 135,
                                                           color: Colors.black,
                                                           fontweight: FontWeight.w500,
@@ -812,6 +814,30 @@ class ActivityLogLocationShiftScreen extends StatelessWidget {
         },
       ),
     );
+
+
+  }
+
+  String convertToDMS(double lat, double lon) {
+    String latitude = _convert(lat, isLat: true);
+    String longitude = _convert(lon, isLat: false);
+    return "$latitude $longitude";
+  }
+
+  String _convert(double decimalDegree, {required bool isLat}) {
+    final direction = isLat
+        ? (decimalDegree >= 0 ? 'N' : 'S')
+        : (decimalDegree >= 0 ? 'E' : 'W');
+
+    double absValue = decimalDegree.abs();
+
+    int degrees = absValue.floor();
+    double minutesFull = (absValue - degrees) * 60;
+    int minutes = minutesFull.floor();
+    double seconds = (minutesFull - minutes) * 60;
+
+    // Format with 1 decimal place for seconds
+    return "$degrees°${minutes.toString().padLeft(2, '0')}'${seconds.toStringAsFixed(1).padLeft(4, '0')}$direction";
   }
 
   Widget tableCellText(String text, double width, double height, {double? customHeight}) {

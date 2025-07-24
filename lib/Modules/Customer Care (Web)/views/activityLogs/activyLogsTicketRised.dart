@@ -518,50 +518,50 @@ class ActivityLogsTicketRisedScreen extends StatelessWidget {
                                         width: width / 19,
                                         child: Text("  SL.No", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
                                       ),
-                                      SizedBox(
-                                        width: width / 8,
-                                        child: Text("Region", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
-                                      ),
-                                      SizedBox(
-                                        width: width / 9,
-                                        child: Text("Route", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
-                                      ),
+                                      // SizedBox(
+                                      //   width: width / 8,
+                                      //   child: Text("Region", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
+                                      // ),
+                                      // SizedBox(
+                                      //   width: width / 9,
+                                      //   child: Text("Route", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
+                                      // ),
                                       SizedBox(
                                         width: width / 9,
                                         child: Text("Agent Name", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
                                       ),
-                                      SizedBox(
-                                        width: width / 7,
-                                        child: Text("Customer type", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
-                                      ),
-                                      SizedBox(
-                                        width: width / 10,
-                                        child: Text("Customer Name", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
-                                      ),
-                                      SizedBox(
-                                        width: width / 9,
-                                        child: Text("Customer ID", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
-                                      ),
-                                      SizedBox(
-                                        width: width / 9,
-                                        child: Text("Mobile Number", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
-                                      ),
-                                      SizedBox(
-                                        width: width / 9.5,
-                                        child: Text("Service Day", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
-                                      ),
-                                      SizedBox(
-                                        width: width / 9.5,
-                                        child: Text("Building Name", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
-                                      ),
-                                      SizedBox(
-                                        width: width / 9,
-                                        child: Text("Floor Number", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
-                                      ),
-                                      SizedBox(
-                                        width: width / 8,
-                                        child: Text("Room Number", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
-                                      ),
+                                      // SizedBox(
+                                      //   width: width / 7,
+                                      //   child: Text("Customer type", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
+                                      // ),
+                                      // SizedBox(
+                                      //   width: width / 10,
+                                      //   child: Text("Customer Name", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
+                                      // ),
+                                      // SizedBox(
+                                      //   width: width / 9,
+                                      //   child: Text("Customer ID", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
+                                      // ),
+                                      // SizedBox(
+                                      //   width: width / 9,
+                                      //   child: Text("Mobile Number", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
+                                      // ),
+                                      // SizedBox(
+                                      //   width: width / 9.5,
+                                      //   child: Text("Service Day", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
+                                      // ),
+                                      // SizedBox(
+                                      //   width: width / 9.5,
+                                      //   child: Text("Building Name", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
+                                      // ),
+                                      // SizedBox(
+                                      //   width: width / 9,
+                                      //   child: Text("Floor Number", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
+                                      // ),
+                                      // SizedBox(
+                                      //   width: width / 8,
+                                      //   child: Text("Room Number", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
+                                      // ),
                                       SizedBox(
                                         width: width / 9,
                                         child: Text("Ticket Raised Date", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
@@ -581,6 +581,10 @@ class ActivityLogsTicketRisedScreen extends StatelessWidget {
                                       SizedBox(
                                         width: width / 10,
                                         child: Text("Assigned to", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
+                                      ),
+                                      SizedBox(
+                                        width: width / 7,
+                                        child: Text("Customer Message", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
                                       ),
                                       SizedBox(
                                         width: width / 9,
@@ -655,24 +659,24 @@ class ActivityLogsTicketRisedScreen extends StatelessWidget {
                                           return Table(
                                             columnWidths: {
                                               0: FixedColumnWidth(width / 19),
-                                              1: FixedColumnWidth(width / 8),
+                                              // 1: FixedColumnWidth(width / 8),
+                                              // 2: FixedColumnWidth(width / 9),
+                                              1: FixedColumnWidth(width / 9),
+                                              // 4: FixedColumnWidth(width / 7),
+                                              // 5: FixedColumnWidth(width / 10),
+                                              // 6: FixedColumnWidth(width / 9),
+                                              // 7: FixedColumnWidth(width / 9),
+                                              // 8: FixedColumnWidth(width / 9.5),
+                                              // 9: FixedColumnWidth(width / 9.5),
+                                              // 10: FixedColumnWidth(width / 9),
+                                              // 11: FixedColumnWidth(width / 8),
                                               2: FixedColumnWidth(width / 9),
-                                              3: FixedColumnWidth(width / 9),
-                                              4: FixedColumnWidth(width / 7),
-                                              5: FixedColumnWidth(width / 10),
-                                              6: FixedColumnWidth(width / 9),
-                                              7: FixedColumnWidth(width / 9),
-                                              8: FixedColumnWidth(width / 9.5),
-                                              9: FixedColumnWidth(width / 9.5),
-                                              10: FixedColumnWidth(width / 9),
-                                              11: FixedColumnWidth(width / 8),
-                                              12: FixedColumnWidth(width / 9),
-                                              13: FixedColumnWidth(width / 7),
-                                              14: FixedColumnWidth(width / 9),
-                                              15: FixedColumnWidth(width / 8.5),
-                                              16: FixedColumnWidth(width / 10),
-                                              17: FixedColumnWidth(width / 10),
-                                              18: FixedColumnWidth(width / 9),
+                                              3: FixedColumnWidth(width / 7),
+                                              4: FixedColumnWidth(width / 9),
+                                              5: FixedColumnWidth(width / 8.5),
+                                              6: FixedColumnWidth(width / 10),
+                                              7: FixedColumnWidth(width / 7),
+                                              8: FixedColumnWidth(width / 9),
                                             },
                                             children: List.generate(tValue.activityLogsList.length, (index) {
                                               var activity = tValue.activityLogsList[index];
@@ -681,22 +685,23 @@ class ActivityLogsTicketRisedScreen extends StatelessWidget {
                                                 decoration: BoxDecoration(color: colorRow),
                                                 children: [
                                                   tableCellText(('       ${activity.sl}').toString(), width, height, customHeight: height / 20),
-                                                  tableCellText(activity.customerRegion, width, height),
-                                                  tableCellText(activity.customerRoute, width, height),
+                                                  // tableCellText(activity.customerRegion, width, height),
+                                                  // tableCellText(activity.customerRoute, width, height),
                                                   tableCellText(activity.agentName, width, height),
-                                                  tableCellText(activity.customerCategory, width, height),
-                                                  tableCellText(activity.customerName, width, height),
-                                                  tableCellText(activity.customerId, width, height),
-                                                  tableCellText(" ${activity.customerMainPhoneNumber}", width, height),
-                                                  tableCellText(activity.deliveryDay, width, height),
-                                                  tableCellText(activity.customerBuildingName, width, height),
-                                                  tableCellText(activity.customerFloorNo, width, height),
-                                                  tableCellText(activity.customerRoomNo, width, height),
+                                                  // tableCellText(activity.customerCategory, width, height),
+                                                  // tableCellText(activity.customerName, width, height),
+                                                  // tableCellText(activity.customerId, width, height),
+                                                  // tableCellText(" ${activity.customerMainPhoneNumber}", width, height),
+                                                  // tableCellText(activity.deliveryDay, width, height),
+                                                  // tableCellText(activity.customerBuildingName, width, height),
+                                                  // tableCellText(activity.customerFloorNo, width, height),
+                                                  // tableCellText(activity.customerRoomNo, width, height),
                                                   tableCellText(activity.date, width, height),
                                                   tableCellText(activity.time, width, height),
                                                   tableCellText(activity.mainIssue, width, height),
                                                   tableCellText(activity.complaintBrief, width, height),
                                                   tableCellText(activity.assignedTo, width, height),
+                                                  tableCellText(activity.customerMessage, width, height),
                                                   TableCell(
                                                     child: Container(
                                                       alignment: Alignment.centerLeft,
@@ -705,12 +710,12 @@ class ActivityLogsTicketRisedScreen extends StatelessWidget {
                                                         width: width / 18,
                                                         height: height / 26,
                                                         decoration: BoxDecoration(
-                                                          color: activity.customerStatus.trim().toLowerCase() == "resolved" ? webFC7 : webBC8,
+                                                          color: activity.complaintStatus.trim().toLowerCase() == "resolved" ? webFC7 : webBC8,
                                                           borderRadius: BorderRadius.circular(12),
                                                         ),
                                                         child: Center(
                                                           child: Text_Widget(
-                                                            text: activity.customerStatus,
+                                                            text: activity.complaintStatus,
                                                             fontSize: width / 135,
                                                             color: Colors.black,
                                                             fontweight: FontWeight.w500,

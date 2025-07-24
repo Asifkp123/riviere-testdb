@@ -1,3 +1,6 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:intl/intl.dart';
+
 class CustomerCategoryClass {
   String customerCategoryId;
   String customerCategoryName;
@@ -113,8 +116,6 @@ class ShiftLocationRequestModel {
     required this.addedByType,
   });
 }
-
-
 class CustomerCareTaskModel{
   String docId;
   String customerId;
@@ -151,6 +152,11 @@ class CustomerCareTaskModel{
 }
 
 
+
+
+
+
+
 class CustomerCareTaskClass {
   String addedAdminType;
   String addedByName;
@@ -161,7 +167,7 @@ class CustomerCareTaskClass {
   String buildingName;
   String buildingNumber;
   String callType;
-  DateTime? createdAt; // Changed to DateTime to match CREATED_AT (timestamp)
+  DateTime? createdAt;
   String customerCategory;
   String customerId;
   String customerMessage;
@@ -198,60 +204,59 @@ class CustomerCareTaskClass {
   String time;
   String urgentOrder;
   String viewedBy;
-
-  // New variables added for missing database fields
-  String? addedByCustomerCategory; // ADDED_BY_CUSTOMER_CATEGORY
-  String? addedByCustomerName; // ADDED_BY_CUSTOMER_NAME
-  double? addedByDateMillis; // ADDED_BY_DATE_MILLIS
-  String? addedByRegion; // ADDED_BY_REGION
-  String? addedByRouteNumber; // ADDED_BY_ROUTE_NUMBER
-  String? buildingId; // BUILDING_ID
-  String? buildingLocation; // BUILDING_LOCATION
-  String? buildingLocationLowercase; // BUILDING_LOCATION_LOWERCASE
-  String? buildingNameLowercase; // BUILDING_NAME_LOWERCASE
-  String? customerCategoryLowercase; // CUSTOMER_CATEGORY_LOWERCASE
-  String? customerNameLowercase; // CUSTOMER_NAME_LOWERCASE
-  String? customerWhatsapp; // CUSTOMER_WHATSAP
-  List<String>? customerWhatsappNumbers; // CUSTOMER_WHATSAPP_NUMBERS
-  String? dndStatus; // DND_STATUS
-  String? emailId; // EMAIL_ID
-  String? emailIdLowercase; // EMAIL_ID_LOWERCASE
-  Map<String, dynamic>? fiveGallonBottleDetails; // FIVE_GALLON_BOTTLE (map)
-  String? landMark; // LAND_MARK
-  String? landMarkLowercase; // LAND_MARK_LOWERCASE
-  String? mainRoadLowercase; // MAIN_ROAD_LOWERCASE
-  String? newConnectionAddedBy; // NEW_CONNECTION_ADDED_BY
-  String? newConnectionAddedTo; // NEW_CONNECTION_ADDED_TO
-  Map<String, dynamic>? orderedProducts; // ORDERED_PRODUCTS
-  String? remarks; // REMARKS
-  String? section; // SECTION
-  String? streetNameLowercase; // STREET_NAME_LOWERCASE
-  String? weeklyConsumption; // WEEKLY_CONSUMPTION
-  String? complaintBrief; // COMPLAINT_BRIEF (for SERVICE_REQUEST, TICKET, OTHERCALL)
-  String? complaintStatus; // COMPLAINT_STATUS (for TICKET)
-  String? forwardedByName; // FORWARDED_BY_NAME
-  String? mainIssue; // MAIN_ISSUE (for SERVICE_REQUEST, TICKET)
-  String? mainIssueId; // MAIN_ISSUE_ID (for TICKET)
-  String? role; // ROLE
-  String? requestStatus; // REQUEST_STATUS (for SERVICE_REQUEST)
-  String? serviceRequestId; // SERVICE_REQUEST_ID (for SERVICE_REQUEST)
-  String? subDetailsIssue; // SUB_DETAILS_ISSUE (for TICKET)
-  String? subIssue; // SUB_ISSUE (for TICKET)
-  int? dsrBottles; // DSR_BOTTLES (for SHIFT_LOCATION)
-  String? dsrInShift; // DSR_IN_SHIFT (for SHIFT_LOCATION)
-  String? shiftedBuildingName; // SHIFTED_BUILDING_NAME (for SHIFT_LOCATION)
-  String? shiftedBuildingNumber; // SHIFTED_BUILDING_NUMBER (for SHIFT_LOCATION)
-  String? shiftedFloor; // SHIFTED_FLOOR (for SHIFT_LOCATION)
-  String? shiftedLandMark; // SHIFTED_LAND_MARK (for SHIFT_LOCATION)
-  String? shiftedRegion; // SHIFTED_REGION (for SHIFT_LOCATION)
-  String? shiftedRoomNumber; // SHIFTED_ROOM_NUMBER (for SHIFT_LOCATION)
-  String? shiftedRoute; // SHIFTED_ROUTE (for SHIFT_LOCATION)
-  String? shiftedStatus; // SHIFTED_STATUS (for SHIFT_LOCATION)
-  double? shiftedStreetLat; // SHIFTED_STREET_LAT (for SHIFT_LOCATION)
-  double? shiftedStreetLong; // SHIFTED_STREET_LONG (for SHIFT_LOCATION)
-  String? shiftedStreetName; // SHIFTED_STREET_NAME (for SHIFT_LOCATION)
-  String? shiftingDate; // SHIFTING_DATE (for SHIFT_LOCATION)
-  String? shiftingLocation; // SHIFTING_LOCATION (for SHIFT_LOCATION)
+  String? addedByCustomerCategory;
+  String? addedByCustomerName;
+  double? addedByDateMillis;
+  String? addedByRegion;
+  String? addedByRouteNumber;
+  String? buildingId;
+  String? buildingLocation;
+  String? buildingLocationLowercase;
+  String? buildingNameLowercase;
+  String? customerCategoryLowercase;
+  String? customerNameLowercase;
+  String? customerWhatsapp;
+  List<String>? customerWhatsappNumbers;
+  String? dndStatus;
+  String? emailId;
+  String? emailIdLowercase;
+  Map<String, dynamic>? fiveGallonBottleDetails;
+  String? landMark;
+  String? landMarkLowercase;
+  String? mainRoadLowercase;
+  String? newConnectionAddedBy;
+  String? newConnectionAddedTo;
+  Map<String, dynamic>? orderedProducts;
+  String? remarks;
+  String? section;
+  String? streetNameLowercase;
+  String? weeklyConsumption;
+  String? complaintBrief;
+  String? complaintStatus;
+  String? forwardedByName;
+  String? mainIssue;
+  String? mainIssueId;
+  String? role;
+  String? requestStatus;
+  String? serviceRequestId;
+  String? subDetailsIssue;
+  String? subIssue;
+  int? dsrBottles;
+  String? dsrInShift;
+  String? shiftedBuildingName;
+  String? shiftedBuildingNumber;
+  String? shiftedFloor;
+  String? shiftedLandMark;
+  String? shiftedRegion;
+  String? shiftedRoomNumber;
+  String? shiftedRoute;
+  String? shiftedStatus;
+  double? shiftedStreetLat;
+  double? shiftedStreetLong;
+  String? shiftedStreetName;
+  String? shiftingDate;
+  String? shiftingLocation;
+  String? callTypeStatus;
 
   CustomerCareTaskClass({
     required this.addedAdminType,
@@ -352,8 +357,88 @@ class CustomerCareTaskClass {
     this.shiftedStreetName,
     this.shiftingDate,
     this.shiftingLocation,
+    this.callTypeStatus,
   });
+  String get formattedDate {
+    try {
+      DateTime? parsedDate;
 
+      List<String> dateFormats = [
+        'yyyy-MM-dd',
+        'dd-MM-yyyy',
+        'MM/dd/yyyy',
+        'dd/MM/yyyy',
+        'yyyy/MM/dd',
+        'dd-MM-yy',
+        'MM-dd-yyyy',
+      ];
+
+      for (String format in dateFormats) {
+        try {
+          parsedDate = DateFormat(format).parse(date);
+          break;
+        } catch (e) {
+          continue;
+        }
+      }
+
+      parsedDate ??= DateTime.tryParse(date);
+
+      if (parsedDate != null) {
+        return DateFormat('dd/MM/yy').format(parsedDate);
+      }
+    } catch (e) {
+    }
+    return date;
+  }
+
+  String get formattedTime {
+    try {
+      DateTime? parsedTime;
+      if (time.contains('-') || time.contains('/')) {
+        parsedTime = DateTime.tryParse(time);
+      } else {
+        List<String> timeFormats = [
+          'HH:mm',
+          'hh:mm a',
+          'H:mm',
+          'h:mm a',
+          'HH:mm:ss',
+          'hh:mm:ss a',
+        ];
+
+        for (String format in timeFormats) {
+          try {
+            parsedTime = DateFormat(format).parse(time);
+            break;
+          } catch (e) {
+            continue;
+          }
+        }
+        if (parsedTime == null) {
+          int? timeInt = int.tryParse(time);
+          if (timeInt != null) {
+            // Assume it's milliseconds if large number, otherwise seconds
+            if (timeInt > 10000000000) {
+              parsedTime = DateTime.fromMillisecondsSinceEpoch(timeInt);
+            } else {
+              parsedTime = DateTime.fromMillisecondsSinceEpoch(timeInt * 1000);
+            }
+          }
+        }
+      }
+
+      if (parsedTime != null) {
+        return DateFormat('h:mm a').format(parsedTime);
+      }
+    } catch (e) {
+    }
+    return time;
+  }
+
+  String get formattedDateTime {
+    return '$formattedDate $formattedTime';
+  }
   factory CustomerCareTaskClass.fromJson(Map<String, dynamic> json) {
     return CustomerCareTaskClass(
       addedAdminType: json['ADDED_ADMIN_TYPE'] ?? '-',
@@ -365,9 +450,11 @@ class CustomerCareTaskClass {
       buildingName: json['BUILDING_NAME'] ?? '-',
       buildingNumber: json['BUILDING_NUMBER'] ?? '-',
       callType: json['CALL_TYPE'] ?? '-',
-      createdAt: json['CREATED_AT'] != null
+      createdAt: json['CREATED_AT'] is Timestamp
+          ? (json['CREATED_AT'] as Timestamp).toDate()
+          : json['CREATED_AT'] is String
           ? DateTime.tryParse(json['CREATED_AT']) ?? DateTime.now()
-          : null,
+          : DateTime.now(),
       customerCategory: json['CUSTOMER_CATEGORY'] ?? '-',
       customerId: json['CUSTOMER_ID'] ?? '-',
       customerMessage: json['CUSTOMER_MESSAGE'] ?? '-',
@@ -379,8 +466,8 @@ class CustomerCareTaskClass {
           : json['CUSTOMER_PRICE'] ?? 0.0)
           .toDouble(),
       customerStatus: json['CUSTOMER_STATUS'] ?? '-',
-      date: json['DATE'] ?? '-',
-      deliveryDate: json['DELIVERY_DATE'] ?? '-',
+      date: json['DATE']?.toString() ?? '-',
+      deliveryDate: json['DELIVERY_DATE']?.toString() ?? '-',
       deliveryDateMillies: json['DELIVERY_DATE_MILLIES']?.toString() ?? '-',
       deliveryDay: json['DELIVERY_DAY'] ?? '-',
       documentImage: json['DOCUMENT_IMAGE'] ?? '-',
@@ -390,13 +477,13 @@ class CustomerCareTaskClass {
           json['FIVE_GALLON_BOTTLE']['TOTAL_COUNT'] != null
           ? json['FIVE_GALLON_BOTTLE']['TOTAL_COUNT'] ?? 0
           : 0,
-      floor: json['FLOOR'] ?? '-',
-      forwardedById: json['FORWARDED_BY_ID'] ?? '-',
+      floor: json['FLOOR']?.toString() ?? '-',
+      forwardedById: json['FORWARDED_BY_ID']?.toString() ?? '-',
       grandTotal: (json['GRAND_TOTAL'] is String
           ? double.tryParse(json['GRAND_TOTAL']) ?? 0.0
           : json['GRAND_TOTAL'] ?? 0.0)
           .toDouble(),
-      id: json['ID'] ?? '-',
+      id: json['DOC_ID'] ?? '-',
       location: json['LOCATION'] ?? '-',
       mainRoad: json['MAIN_ROAD'] ?? '-',
       orderTime: json['ORDER_TIME']?.toString() ?? '-',
@@ -404,15 +491,15 @@ class CustomerCareTaskClass {
       phoneOrderDeliveryDate: json['PHONE_ORDER_DELIVERY_DATE']?.toString() ?? '-',
       phoneOrderId: json['PHONE_ORDER_ID'] ?? '-',
       phoneOrderStatus: json['PHONE_ORDER_STATUS'] ?? '-',
-      products: json['PRODUCTS'] ?? {},
+      products: Map<String, dynamic>.from(json['PRODUCTS'] ?? {}),
       productsIds: List<String>.from(json['PRODUCTS_IDS'] ?? []),
       region: json['REGION'] ?? '-',
-      regionId: json['REGION_ID'] ?? '-',
-      roomNumber: json['ROOM_NUMBER'] ?? '-',
-      routeNumber: json['ROUTE_NUMBER'] ?? '-',
+      regionId: json['REGION_ID']?.toString() ?? '-',
+      roomNumber: json['ROOM_NUMBER']?.toString() ?? '-',
+      routeNumber: json['ROUTE_NUMBER']?.toString() ?? '-',
       searchableField: List<String>.from(json['SEARCHABLE_FIELD'] ?? []),
       streetName: json['STREET_NAME'] ?? '-',
-      time: json['TIME'] ?? '-',
+      time: json['TIME']?.toString() ?? '-',
       urgentOrder: json['URGENT_ORDER']?.toString() ?? '-',
       viewedBy: json['VIEWED_BY']?.toString() ?? '-',
       addedByCustomerCategory: json['ADDED_BY_CUSTOMER_CATEGORY'] ?? '-',
@@ -422,25 +509,25 @@ class CustomerCareTaskClass {
           : json['ADDED_BY_DATE_MILLIS'] ?? 0.0)
           .toDouble(),
       addedByRegion: json['ADDED_BY_REGION'] ?? '-',
-      addedByRouteNumber: json['ADDED_BY_ROUTE_NUMBER'] ?? '-',
-      buildingId: json['BUILDING_ID'] ?? '-',
+      addedByRouteNumber: json['ADDED_BY_ROUTE_NUMBER']?.toString() ?? '-',
+      buildingId: json['BUILDING_ID']?.toString() ?? '-',
       buildingLocation: json['BUILDING_LOCATION'] ?? '-',
       buildingLocationLowercase: json['BUILDING_LOCATION_LOWERCASE'] ?? '-',
       buildingNameLowercase: json['BUILDING_NAME_LOWERCASE'] ?? '-',
       customerCategoryLowercase: json['CUSTOMER_CATEGORY_LOWERCASE'] ?? '-',
       customerNameLowercase: json['CUSTOMER_NAME_LOWERCASE'] ?? '-',
-      customerWhatsapp: json['CUSTOMER_WHATSAP'] ?? '-',
+      customerWhatsapp: json['CUSTOMER_WHATSAP']?.toString() ?? '-',
       customerWhatsappNumbers: List<String>.from(json['CUSTOMER_WHATSAPP_NUMBERS'] ?? []),
-      dndStatus: json['DND_STATUS'] ?? '-',
+      dndStatus: json['DND_STATUS']?.toString() ?? '-',
       emailId: json['EMAIL_ID'] ?? '-',
       emailIdLowercase: json['EMAIL_ID_LOWERCASE'] ?? '-',
-      fiveGallonBottleDetails: json['FIVE_GALLON_BOTTLE'] is Map ? json['FIVE_GALLON_BOTTLE'] : null,
+      fiveGallonBottleDetails: json['FIVE_GALLON_BOTTLE'] is Map ? Map<String, dynamic>.from(json['FIVE_GALLON_BOTTLE']) : null,
       landMark: json['LAND_MARK'] ?? '-',
       landMarkLowercase: json['LAND_MARK_LOWERCASE'] ?? '-',
       mainRoadLowercase: json['MAIN_ROAD_LOWERCASE'] ?? '-',
-      newConnectionAddedBy: json['NEW_CONNECTION_ADDED_BY'] ?? '-',
-      newConnectionAddedTo: json['NEW_CONNECTION_ADDED_TO'] ?? '-',
-      orderedProducts: json['ORDERED_PRODUCTS'] ?? {},
+      newConnectionAddedBy: json['NEW_CONNECTION_ADDED_BY']?.toString() ?? '-',
+      newConnectionAddedTo: json['NEW_CONNECTION_ADDED_TO']?.toString() ?? '-',
+      orderedProducts: json['ORDERED_PRODUCTS'] is Map ? Map<String, dynamic>.from(json['ORDERED_PRODUCTS']) : null,
       remarks: json['REMARKS'] ?? '-',
       section: json['SECTION'] ?? '-',
       streetNameLowercase: json['STREET_NAME_LOWERCASE'] ?? '-',
@@ -449,21 +536,21 @@ class CustomerCareTaskClass {
       complaintStatus: json['COMPLAINT_STATUS'] ?? '-',
       forwardedByName: json['FORWARDED_BY_NAME'] ?? '-',
       mainIssue: json['MAIN_ISSUE'] ?? '-',
-      mainIssueId: json['MAIN_ISSUE_ID'] ?? '-',
+      mainIssueId: json['MAIN_ISSUE_ID']?.toString() ?? '-',
       role: json['ROLE'] ?? '-',
       requestStatus: json['REQUEST_STATUS'] ?? '-',
-      serviceRequestId: json['SERVICE_REQUEST_ID'] ?? '-',
+      serviceRequestId: json['SERVICE_REQUEST_ID']?.toString() ?? '-',
       subDetailsIssue: json['SUB_DETAILS_ISSUE'] ?? '-',
       subIssue: json['SUB_ISSUE'] ?? '-',
-      dsrBottles: json['DSR_BOTTLES'] ?? 0,
-      dsrInShift: json['DSR_IN_SHIFT'] ?? '-',
+      dsrBottles: json['DSR_BOTTLES'] is int ? json['DSR_BOTTLES'] ?? 0 : 0,
+      dsrInShift: json['DSR_IN_SHIFT']?.toString() ?? '-',
       shiftedBuildingName: json['SHIFTED_BUILDING_NAME'] ?? '-',
-      shiftedBuildingNumber: json['SHIFTED_BUILDING_NUMBER'] ?? '-',
-      shiftedFloor: json['SHIFTED_FLOOR'] ?? '-',
+      shiftedBuildingNumber: json['SHIFTED_BUILDING_NUMBER']?.toString() ?? '-',
+      shiftedFloor: json['SHIFTED_FLOOR']?.toString() ?? '-',
       shiftedLandMark: json['SHIFTED_LAND_MARK'] ?? '-',
       shiftedRegion: json['SHIFTED_REGION'] ?? '-',
-      shiftedRoomNumber: json['SHIFTED_ROOM_NUMBER'] ?? '-',
-      shiftedRoute: json['SHIFTED_ROUTE'] ?? '-',
+      shiftedRoomNumber: json['SHIFTED_ROOM_NUMBER']?.toString() ?? '-',
+      shiftedRoute: json['SHIFTED_ROUTE']?.toString() ?? '-',
       shiftedStatus: json['SHIFTED_STATUS'] ?? '-',
       shiftedStreetLat: (json['SHIFTED_STREET_LAT'] is String
           ? double.tryParse(json['SHIFTED_STREET_LAT']) ?? 0.0
@@ -474,8 +561,9 @@ class CustomerCareTaskClass {
           : json['SHIFTED_STREET_LONG'] ?? 0.0)
           .toDouble(),
       shiftedStreetName: json['SHIFTED_STREET_NAME'] ?? '-',
-      shiftingDate: json['SHIFTING_DATE'] ?? '-',
+      shiftingDate: json['SHIFTING_DATE']?.toString() ?? '-',
       shiftingLocation: json['SHIFTING_LOCATION'] ?? '-',
+      callTypeStatus: json['CALL_TYPE_STATUS'] ?? '-',
     );
   }
 
@@ -490,7 +578,7 @@ class CustomerCareTaskClass {
       'BUILDING_NAME': buildingName,
       'BUILDING_NUMBER': buildingNumber,
       'CALL_TYPE': callType,
-      'CREATED_AT': createdAt?.toIso8601String(),
+      'CREATED_AT': createdAt != null ? Timestamp.fromDate(createdAt!) : null,
       'CUSTOMER_CATEGORY': customerCategory,
       'CUSTOMER_ID': customerId,
       'CUSTOMER_MESSAGE': customerMessage,
