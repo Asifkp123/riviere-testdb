@@ -255,6 +255,10 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
     print("Searching for sstsffId: $staffId");
 
     try {
+      DateTime day = DateTime.now();
+      DateTime firstDate = DateTime(day.year, day.month, day.day);
+      DateTime endDate = firstDate.add(Duration(hours: 23, seconds: 59, minutes: 59));
+
       QuerySnapshot snapshot = await db
           .collection("CUSTOMER_CARE_LOGS")
           .where('CALL_TYPE', whereIn: [
@@ -266,9 +270,12 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
           ])
           .where("ASSIGNED_STAFF_ID", arrayContains: staffId)
           .where("CALL_TYPE_STATUS", isEqualTo: "PENDING")
+          .where('CREATED_AT', isGreaterThanOrEqualTo: firstDate)
+          .where('CREATED_AT', isLessThanOrEqualTo: endDate)
           .orderBy("CREATED_AT", descending: true)
           .get();
       pendingCustomerCareList.clear();
+      filteredPendingCustomerCareList.clear();
       if (snapshot.docs.isNotEmpty) {
         for (var doc in snapshot.docs) {
           try {
@@ -300,6 +307,9 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
     print("Searching for sstsffId: $staffId");
 
     try {
+      DateTime day = DateTime.now();
+      DateTime firstDate = DateTime(day.year, day.month, day.day);
+      DateTime endDate = firstDate.add(Duration(hours: 23, seconds: 59, minutes: 59));
       QuerySnapshot snapshot = await db
           .collection("CUSTOMER_CARE_LOGS")
           .where('CALL_TYPE', whereIn: [
@@ -311,9 +321,12 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       ])
           .where("ASSIGNED_STAFF_ID", arrayContains: staffId)
           .where("CALL_TYPE_STATUS", isEqualTo: "REQUESTED")
+          .where('CREATED_AT', isGreaterThanOrEqualTo: firstDate)
+          .where('CREATED_AT', isLessThanOrEqualTo: endDate)
           .orderBy("REQUESTED_DATE", descending: true)
           .get();
       pendingCustomerCareList.clear();
+      filteredPendingCustomerCareList.clear();
       if (snapshot.docs.isNotEmpty) {
         for (var doc in snapshot.docs) {
           try {

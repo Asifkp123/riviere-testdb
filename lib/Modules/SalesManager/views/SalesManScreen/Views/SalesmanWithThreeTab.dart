@@ -534,6 +534,9 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
             );
           },
         ),
+
+
+              /// progress bar ............
               sizedBoxHT10,
               Consumer<SalesmanProvider_SalesManager>(
                   builder: (context58, provider, child) {
@@ -830,6 +833,11 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
               //   ],
               // ),
               // Service Agreement ...
+
+
+
+
+
               sizedBoxHT10,
               InkWell(
                 onTap: () async{
@@ -956,10 +964,8 @@ class _SalesmanDetailsWithThreeTabState extends State<SalesmanDetailsWithThreeTa
                               // print("Is Sales Executive: $isSalesExecutive");
                               // print("Is Sales Men: $isSalesMen");
                               print(widget.staffId+"idididdidid");
-                              provider.getCustomers(
-                                  widget.staffId!,
-                               false,
-                                  widget.staffRoutes,'SAVED');
+                              print(widget.staffRoutes+"route salesMen");
+                              provider.getCustomers(widget.staffId!, false, widget.staffRoutes,'SAVED');
                             }
                             callNext(CustomersSalesman_salesManager(addedById: widget.addedById, addedByName: widget.addedByName, addedByPhone: widget.addedByPhone,staffRoute: widget.staffRoutes,staffId:widget.staffId ,staffRegion: widget.addedRegion,), context);
                           },

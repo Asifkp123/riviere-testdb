@@ -47,11 +47,141 @@ class PendingFocRequestsScreen extends StatelessWidget {
     return ListView(
       children: [
         sizedBoxHT10,
+
+        Consumer<SalesManagerMainProvider>(
+          builder: (context32, salesManagerPro, child) {
+            return Container(
+              width: width,
+              height: 40,
+              padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 8),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                border: Border.all(color: Colors.white),
+                borderRadius: BorderRadius.circular(14),
+              ),
+              child: Autocomplete<RoutesForSalesManagerModel>(
+                optionsBuilder: (TextEditingValue textEditingValue) async {
+                  // Only show suggestions if no route is selected or text is being typed
+                  final pattern = textEditingValue.text;
+                  return salesManagerPro.salesManagerRoutes
+                      .where((route) => route.routeName.toLowerCase().contains(pattern.toLowerCase()))
+                      .toList();
+                },
+                displayStringForOption: (RoutesForSalesManagerModel option) => option.routeName,
+
+                fieldViewBuilder: (context, controller, focusNode, onFieldSubmitted) {
+                  // Initialize controller with the selected route only if not already set
+                  if (controller.text != salesManagerPro.selectedRoute) {
+                    controller.text = salesManagerPro.selectedRoute.isNotEmpty
+                        ? salesManagerPro.selectedRoute
+                        : '';
+                  }
+                  return TextField(
+                    controller: controller,
+                    focusNode: focusNode,
+                    style: GoogleFonts.poppins(
+                      fontSize: 14,
+                      color: Colors.black,
+                    ),
+                    // Prevent re-selection of the same route and clear focus
+                    onTap: () {
+                      if (controller.text == salesManagerPro.selectedRoute) {
+                        controller.clear();
+                      }
+                    },
+                    decoration: InputDecoration(
+                      hintText: "Route",
+                      hintStyle: GoogleFonts.poppins(
+                        height: 1.4,
+                        fontSize: 14,
+                        color: Colors.black,
+                      ),
+                      border: InputBorder.none,
+                      contentPadding: const EdgeInsets.symmetric(vertical: 8),
+                      suffixIcon: const Icon(Icons.keyboard_arrow_down),
+                    ),
+                    onSubmitted: (value) => onFieldSubmitted(),
+                  );
+                },
+                optionsViewBuilder: (context, onSelected, options) {
+                  return Align(
+                    alignment: Alignment.topLeft,
+                    child: Material(
+                      elevation: 1.0,
+                      borderRadius: BorderRadius.circular(14),
+                      child: Container(
+                        constraints: const BoxConstraints(maxHeight: 200,maxWidth:200),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(14),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withOpacity(0.1),
+                              spreadRadius: 1,
+                              blurRadius: 4,
+                              offset: const Offset(0, 2),
+                            ),
+                          ],
+                        ),
+                        child: options.isEmpty
+                            ? const Padding(
+                          padding: EdgeInsets.all(8.0),
+                          child: Text(
+                            'No routes found',
+                            style: TextStyle(
+                              fontSize: 14,
+                              fontFamily: "Poppins",
+                              color: Colors.black,
+                            ),
+                          ),
+                        )
+                            : ListView.builder(
+                          shrinkWrap: true,
+                          itemCount: options.length,
+                          itemBuilder: (context, index) {
+                            final RoutesForSalesManagerModel suggestion = options.elementAt(index);
+                            return ListTile(
+
+                              title: Text(
+                                suggestion.routeName,
+                                style: const TextStyle(
+                                  fontSize: 14,
+                                  fontFamily: "Poppins",
+                                  color: Colors.black,
+                                ),
+                              ),
+                              onTap: () => onSelected(suggestion),
+                            );
+                          },
+                        ),
+                      ),
+                    ),
+                  );
+                },
+                onSelected: (RoutesForSalesManagerModel suggestion) {
+                  print("kkkkkkkkkkkk : ${suggestion.routeName}");
+                  salesManagerPro.selectRouteNumber(suggestion.routeName);
+                  salesManagerPro.reloadFOCData(addedRegion,suggestion.routeName,fromWhere.toUpperCase());
+                  FocusScope.of(context).unfocus(); // Unfocus after selection
+                },
+              ),
+            );
+          },
+        ),
         // Consumer<SalesManagerMainProvider>(
-        //   builder: (context32, salesManagerPro, child) {
-        //     return PopupMenuButton<RoutesForSalesManagerModel>(
-        //       position: PopupMenuPosition.under,
-        //       color: Colors.white,
+        //   builder: (context58, salesManagerPro, _) {
+        //     return GestureDetector(
+        //       onTap: () => SearchableBottomSheet.show<RoutesForSalesManagerModel>(
+        //         context: context,
+        //         items: salesManagerPro.salesManagerRoutes,
+        //         displayString: (r) => r.routeName,
+        //         height: height*.65,
+        //         onSelected: (r) {
+        //           print("kkkkkkkkkkkk : ${r.routeName}");
+        //           salesManagerPro.selectRouteNumber(r.routeName);
+        //           salesManagerPro.reloadFOCData(addedRegion,r.routeName,fromWhere.toUpperCase());   // <- single call
+        //         },
+        //       ),
         //       child: Container(
         //         width: width,
         //         padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 8),
@@ -65,7 +195,8 @@ class PendingFocRequestsScreen extends StatelessWidget {
         //           mainAxisAlignment: MainAxisAlignment.spaceBetween,
         //           children: [
         //             Text(
-        //               salesManagerPro.selectedRoute.isNotEmpty && salesManagerPro.selectedRoute != 'All'
+        //               salesManagerPro.selectedRoute.isNotEmpty &&
+        //                   salesManagerPro.selectedRoute != 'All'
         //                   ? salesManagerPro.selectedRoute
         //                   : 'All',
         //               style: const TextStyle(
@@ -74,163 +205,31 @@ class PendingFocRequestsScreen extends StatelessWidget {
         //                 color: Colors.black,
         //               ),
         //             ),
-        //             salesManagerPro.selectedRoute != 'All' && salesManagerPro.selectedRoute.isNotEmpty
+        //             salesManagerPro.selectedRoute != 'All' &&
+        //                 salesManagerPro.selectedRoute.isNotEmpty
         //                 ? GestureDetector(
-        //               // onTap: () {
-        //               //   // Clear the selection and fetch "Route"
-        //               //   salesManagerPro.selectRouteNumber('All');
-        //               //   DateTime startDate = salesManagerPro.salesReportFromDateTime ?? DateTime.utc(2025, 1, 1);
-        //               //   DateTime endDate = salesManagerPro.salesReportToDateTime ?? DateTime.utc(2025, 12, 31, 23, 59, 59, 999);
-        //               //   salesManagerPro.fetchFOCStatusWiseData(widget.addedRegion, 'PENDING', startDate, endDate);
-        //               // },
         //               onTap: () {
         //                 salesManagerPro.selectRouteNumber('All');
-        //                 DateTime startDate, endDate;
-        //
-        //                 if (salesManagerPro.salesReportFromDateTime != null &&
-        //                     salesManagerPro.salesReportToDateTime != null) {
-        //                   DateTime fromDate = salesManagerPro.salesReportFromDateTime!;
-        //                   DateTime toDate = salesManagerPro.salesReportToDateTime!;
-        //                   startDate = DateTime(fromDate.year, fromDate.month, fromDate.day, 0, 0, 0);
-        //                   endDate = DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59);
-        //                 } else {
-        //                   DateTime now = DateTime.now();
-        //                   startDate = DateTime(now.year, now.month, now.day, 0, 0, 0);
-        //                   endDate = DateTime(now.year, now.month, now.day, 23, 59, 59);
-        //                 }
-        //                 salesManagerPro.fetchFOCStatusWiseData(
-        //                     widget.addedRegion,
-        //                     'PENDING',
-        //                     startDate,
-        //                     endDate
-        //                 );
+        //                 salesManagerPro.reloadFOCData(addedRegion,'All',fromWhere.toUpperCase());
         //               },
         //               child: Container(
-        //                   width:30,
-        //                   height:20,
-        //                   decoration: BoxDecoration(
-        //                       color: grey4F4F,shape: BoxShape.circle
-        //                   ),
-        //                   child: const Icon(Icons.clear, size: 20, color: Colors.red)),
+        //                 width: 35,
+        //                 height: 35,
+        //                 decoration: const BoxDecoration(
+        //                   color: Colors.white,
+        //                   shape: BoxShape.circle,
+        //                 ),
+        //                 child: const Icon(Icons.clear,
+        //                     size: 22, color: Colors.black),
+        //               ),
         //             )
         //                 : const Icon(Icons.keyboard_arrow_down),
         //           ],
         //         ),
         //       ),
-        //       // onSelected: (RoutesForSalesManagerModel newValue) {
-        //       //   salesManagerPro.selectRouteNumber(newValue.routeName);
-        //       //   // Fetch data for the selected route using fetchFOCStatusRouteWiseData
-        //       //   DateTime startDate = salesManagerPro.salesReportFromDateTime ?? DateTime.utc(2025, 1, 1);
-        //       //   DateTime endDate = salesManagerPro.salesReportToDateTime ?? DateTime.utc(2025, 12, 31, 23, 59, 59, 999);
-        //       //   if (newValue.routeName == "All") {
-        //       //     salesManagerPro.fetchFOCStatusWiseData(widget.addedRegion, 'PENDING', startDate, endDate);
-        //       //   } else {
-        //       //     salesManagerPro.fetchFOCStatusRouteWiseData(widget.addedRegion, 'PENDING', startDate, endDate, newValue.routeName);
-        //       //   }
-        //       // },
-        //       onSelected: (RoutesForSalesManagerModel newValue) {
-        //         salesManagerPro.selectRouteNumber(newValue.routeName);
-        //         DateTime startDate, endDate;
-        //
-        //         if (salesManagerPro.salesReportFromDateTime != null &&
-        //             salesManagerPro.salesReportToDateTime != null) {
-        //           DateTime fromDate = salesManagerPro.salesReportFromDateTime!;
-        //           DateTime toDate = salesManagerPro.salesReportToDateTime!;
-        //
-        //           startDate = DateTime(fromDate.year, fromDate.month, fromDate.day, 0, 0, 0);
-        //           endDate = DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59);
-        //         } else {
-        //           DateTime now = DateTime.now();
-        //           startDate = DateTime(now.year, now.month, now.day, 0, 0, 0);
-        //           endDate = DateTime(now.year, now.month, now.day, 23, 59, 59);
-        //         }
-        //         if (newValue.routeName == "All") {
-        //           salesManagerPro.fetchFOCStatusWiseData(widget.addedRegion, 'PENDING', startDate, endDate);
-        //         } else {
-        //           salesManagerPro.fetchFOCStatusRouteWiseData(widget.addedRegion, 'PENDING', startDate, endDate, newValue.routeName);
-        //         }
-        //       },
-        //       itemBuilder: (BuildContext context58) {
-        //         return salesManagerPro.salesManagerRoutes.map<PopupMenuEntry<RoutesForSalesManagerModel>>((RoutesForSalesManagerModel value) {
-        //           return PopupMenuItem<RoutesForSalesManagerModel>(
-        //             value: value,
-        //             child: Text(
-        //               value.routeName,
-        //               style: const TextStyle(
-        //                 fontSize: 14,
-        //                 fontFamily: "Poppins",
-        //                 color: Colors.black,
-        //               ),
-        //             ),
-        //           );
-        //         }).toList();
-        //       },
         //     );
         //   },
         // ),
-
-        Consumer<SalesManagerMainProvider>(
-          builder: (context58, salesManagerPro, _) {
-            return GestureDetector(
-              onTap: () => SearchableBottomSheet.show<RoutesForSalesManagerModel>(
-                context: context,
-                items: salesManagerPro.salesManagerRoutes,
-                displayString: (r) => r.routeName,
-                height: height*.65,
-                onSelected: (r) {
-                  print("kkkkkkkkkkkk : ${r.routeName}");
-                  salesManagerPro.selectRouteNumber(r.routeName);
-                  salesManagerPro.reloadFOCData(addedRegion,r.routeName,fromWhere.toUpperCase());   // <- single call
-                },
-              ),
-              child: Container(
-                width: width,
-                padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 8),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  border: Border.all(color: Colors.white),
-                  borderRadius: BorderRadius.circular(14),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(
-                      salesManagerPro.selectedRoute.isNotEmpty &&
-                          salesManagerPro.selectedRoute != 'All'
-                          ? salesManagerPro.selectedRoute
-                          : 'All',
-                      style: const TextStyle(
-                        fontSize: 14,
-                        fontFamily: "Poppins",
-                        color: Colors.black,
-                      ),
-                    ),
-                    salesManagerPro.selectedRoute != 'All' &&
-                        salesManagerPro.selectedRoute.isNotEmpty
-                        ? GestureDetector(
-                      onTap: () {
-                        salesManagerPro.selectRouteNumber('All');
-                        salesManagerPro.reloadFOCData(addedRegion,'All',fromWhere.toUpperCase());
-                      },
-                      child: Container(
-                        width: 35,
-                        height: 35,
-                        decoration: const BoxDecoration(
-                          color: Colors.white,
-                          shape: BoxShape.circle,
-                        ),
-                        child: const Icon(Icons.clear,
-                            size: 22, color: Colors.black),
-                      ),
-                    )
-                        : const Icon(Icons.keyboard_arrow_down),
-                  ],
-                ),
-              ),
-            );
-          },
-        ),
         sizedBoxHT10,
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 2),
