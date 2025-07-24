@@ -464,6 +464,7 @@ class ManageNotificationsScreen extends StatelessWidget {
                 ),
 
                 SizedBox(height: 16),
+
                 admin.filteredStaffListForNotification.isNotEmpty
                     ? MasonryGridView.count(
                         shrinkWrap: true,
@@ -473,6 +474,7 @@ class ManageNotificationsScreen extends StatelessWidget {
                         itemCount:
                             admin.filteredStaffListForNotification.length,
                         itemBuilder: (context, index) {
+                          print(  admin.filteredStaffListForNotification.length.toString()+"ddsdssdds");
                           var data =
                               admin.filteredStaffListForNotification[index];
                           return Container(

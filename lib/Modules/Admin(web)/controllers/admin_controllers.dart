@@ -5108,14 +5108,16 @@ class AdminProvider with ChangeNotifier {
     } catch (e) {
       print("Error adding product: $e");
       if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Failed to add product: $e'),
-            backgroundColor: Colors.red,
-            behavior: SnackBarBehavior.floating,
-            duration: const Duration(seconds: 3),
-          ),
-        );
+        finish(context);
+        clearForm();
+        // ScaffoldMessenger.of(context).showSnackBar(
+        //   SnackBar(
+        //     content: Text('Failed to add product: $e'),
+        //     backgroundColor: Colors.red,
+        //     behavior: SnackBarBehavior.floating,
+        //     duration: const Duration(seconds: 3),
+        //   ),
+        // );
       }
       isAddProductLoading = false;
       notifyListeners();
@@ -6584,7 +6586,7 @@ class AdminProvider with ChangeNotifier {
   Future<void> getNotification() async {
     var datas = await db
         .collection("NOTIFICATIONS")
-        // .orderBy("NOTIFICATION_ID", descending: true)
+        .where("NOTIFICATION_ADDED_BY", isEqualTo: "ADMIN")
         .get();
     print("Total documents fetched: ${datas.docs.length}");
 
