@@ -91,7 +91,6 @@ class ExistingCustomer_Details extends StatelessWidget {
                                             // print('Code Print hhhhhh h h eereee');
                                             carePro.setCustomerID(customer['CUSTOMER_ID'], context, customer['REGION'],customer['ROUTE_ID']
                                               ,customer['ROUTE_NUMBER'],customer['CUSTOMER_PRICE'],
-
                                             );
                                             carePro.setSelectedIndexNewStructure(index);
                                             logsPro.fetchLastThreeActivityLogs(logsPro.selectedCustomerID);
