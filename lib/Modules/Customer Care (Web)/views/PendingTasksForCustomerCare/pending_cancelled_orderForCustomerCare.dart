@@ -856,7 +856,7 @@ class _PendingCancelledOrderforcustomercareState extends State<PendingCancelledO
                               SizedBox(
                                 width: width / 10,
                                 child: Text(
-                                  "Edit",
+                                  "Call",
                                   style: GoogleFonts.poppins(
                                     color: Colors.black,
                                     fontWeight: FontWeight.w500,
@@ -1113,7 +1113,7 @@ class _PendingCancelledOrderforcustomercareState extends State<PendingCancelledO
                                                 ),
                                                 child: Center(
                                                   child: Text_Widget(
-                                                    text: "Edit",
+                                                    text: "Call",
                                                     fontSize: width / 135,
                                                     color: Colors.white,
                                                   ),

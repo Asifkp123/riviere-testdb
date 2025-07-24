@@ -1111,7 +1111,7 @@ print(whatsappNumberQuery+"aslsllslslsslslls");
                               crossAxisSpacing: 16,
                               mainAxisSpacing: 16,
                               childAspectRatio: 0.12,
-                              // mainAxisExtent: 450,
+                              mainAxisExtent: 450,
                             ),
                             itemCount: carePro.searchResults.length > carePro.loadMoreCount
                                 ? carePro.loadMoreCount

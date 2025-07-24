@@ -3980,10 +3980,6 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
 
       print("🔥 Docs found: ${querySnapshot.docs.length}");
 
-      // Log each document to inspect its data
-      for (var doc in querySnapshot.docs) {
-        // print("Document data: ${doc.data()}");
-      }
 
       // Add each route to the list
       for (final doc in querySnapshot.docs) {
@@ -4171,20 +4167,41 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
   Map<String, Map<String, int>> routeCustomerCounts = {};
 
   Future<void> getSalesManagerRoutes(String regionId) async {
+    routesForListing.clear();
+    salesManagerRoutes.clear();
+    filteredRoutesForListing.clear();
     try {
       // 1. fetch routes
+      salesManagerRoutes.add(RoutesForSalesManagerModel(
+        "", "All", "", '',
+      ));
       final routesSnapshot = await db
           .collection('ROUTES')
           .where('REGION_ID', isEqualTo: regionId)
           .get();
+      if(routesSnapshot.docs.isNotEmpty){
+        for (final doc in routesSnapshot.docs) {
+          final data = doc.data();
 
-      routesForListing = routesSnapshot.docs
-          .map((d) => d.data())
-          .toList();
-      filteredRoutesForListing = List.from(routesForListing);
-      await populateCustomerCounts(regionId);
+          // Ensure data fields are present, log any missing fields
+          final routeId = data["ROUTE_ID"] ?? "";
+          final routeName = data["ROUTE_NO"] ?? "";
+          final regionName = data["REGION_NAME"] ?? "";
 
-      notifyListeners();
+
+          // Add the route to the list
+          salesManagerRoutes.add(RoutesForSalesManagerModel(
+            routeId, routeName, regionName, regionId,
+          ));
+        }
+        routesForListing = routesSnapshot.docs
+            .map((d) => d.data())
+            .toList();
+        filteredRoutesForListing = List.from(routesForListing);
+        await populateCustomerCounts(regionId);
+
+        notifyListeners();
+      }
     } catch (e) {
       error = 'Routes not get.............: $e';
       notifyListeners();
@@ -4721,8 +4738,10 @@ print("totalPetBottles");
 
     notifyListeners();
   }
-
+bool isDeliveryLoading = false;
   Future<void> fetchTodayDeliveriesCount(String regionId,String rote, DateTime startDate, DateTime endDate) async {
+    isDeliveryLoading = true;
+    notifyListeners();
     print("DEBUG: Route=$rote, StartDate=$startDate, EndDate=$endDate");
     print("DEBUG: regionId  =$regionId");
 
@@ -4878,7 +4897,7 @@ print("totalPetBottles");
     await fetchTodayOverView(regionId,rote, startDate, endDate);
 
     await fetchPetBottlesOverview(regionId,rote);
-
+    isDeliveryLoading = true;
     notifyListeners();
   }
 
@@ -6827,7 +6846,7 @@ List<StaffDetailsClass> filteredExecutivesForRoute = [];
   final Map<String, List<CustomerModel>> _cachedCustomersForExecutive = {};
   final Map<String, List<CustomerModel>> _cachedCustomersForSalesMen = {};
   bool _isExecutive = false;
-  String _currentStatus = ''; // Track the current status
+  String _currentStatus = '';
   Future<void> getCustomers(
       String staffId, bool isExecutive, String regionId, String status) async {
     _isExecutive = isExecutive;
@@ -6860,10 +6879,15 @@ List<StaffDetailsClass> filteredExecutivesForRoute = [];
     notifyListeners();
 
     try {
-      final customersRef = FirebaseFirestore.instance.collection("CUSTOMERS");
+      DateTime day = DateTime.now();
+      DateTime firstDate = DateTime(day.year, day.month, day.day);
+      DateTime endDate = firstDate.add(Duration(hours: 23, seconds: 59, minutes: 59));
+      final customersRef = FirebaseFirestore.instance.collection("ENQUIRIES");
       QuerySnapshot querySnapshot = await customersRef
           .where("ADDED_BY_ID", isEqualTo: staffId)
           .where("ENQUIRY_STATUS", isEqualTo: status)
+          .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: firstDate)
+          .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
           .get();
 
       final newCustomers = <CustomerModel>[];
@@ -8438,14 +8462,18 @@ List<StaffDetailsClass> filteredExecutivesForRoute = [];
 
   fetchDailyClosingStatus(String routeId,String regionId,) async {
     dailyClosingStatus = "No Status";
+    print("=== DEBUG DAILY CLOSING STATUS ===");
+    print("Searching in collection: DAILY_CLOSING");
+    print("RouteId: $routeId");
+    print("RegionId: $regionId");
     DateTime now = DateTime.now();
     DateTime firstDate = DateTime(now.year, now.month, now.day);
     DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
 
     try {
       final query=await db.collection("DAILY_CLOSING")
-          .where("APPROVED_BY_REGION_ID",isEqualTo: regionId)
-          .where("APPROVED_ROUTE_NUMBER",isEqualTo: routeNumber)
+          .where("ADDED_ROUTE_ID",isEqualTo: routeId)
+          .where("ADDED_BY_REGION_ID",isEqualTo: regionId)
           .where("ADDED_BY_DATE",isGreaterThanOrEqualTo: firstDate)
           .where("ADDED_BY_DATE",isLessThanOrEqualTo: endDate)
           .get();

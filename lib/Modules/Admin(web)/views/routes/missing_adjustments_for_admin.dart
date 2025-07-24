@@ -11,6 +11,7 @@ import '../../../../Constants/myColors.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../SalesManager/Widgets/CustomTabBar_ForRoute.dart';
 import '../../../SalesManager/controllers/salesmanager_Home_Screen_Controller.dart';
+import '../../../SalesManager/modalClass/MissingAndExcessModel.dart';
 import '../../controllers/dashboardScreenControllerForAdmin.dart';
 
 class MissingAdjustmentsForAdmin extends StatelessWidget {
@@ -19,6 +20,7 @@ class MissingAdjustmentsForAdmin extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     var width = MediaQuery.of(context).size.width;
+
     AdminProvider mainPro = AdminProvider();
     return Scaffold(
         backgroundColor: whiteFFFF,
@@ -215,7 +217,7 @@ Widget _getContentForSelectedCategoryForMissingOrExcess(
 Widget missingViewScreen(BuildContext context) {
   final provider = Provider.of<SalesManagerHomeScreenProvider>(context);
   var width = MediaQuery.of(context).size.width;
-
+  var outputDateFormat = DateFormat('dd-MM-yyyy');
   return Column(
     children: [
       Align(
@@ -310,12 +312,13 @@ Widget missingViewScreen(BuildContext context) {
         ),
       ),
       sizedBoxHT10,
-      Consumer<AdminProvider>(builder: (context, adPro, child) {
+      Consumer2<AdminProvider,DashboardScreenProviderForAdmin>(builder: (context, adPro,dsPro, child) {
         return ListView.builder(
-          itemCount: 4,
+          itemCount: adPro.missingProductsListAdmin.length,
           physics: const NeverScrollableScrollPhysics(),
           shrinkWrap: true,
           itemBuilder: (context, index) {
+            var item=adPro.missingProductsListAdmin[index];
             return Padding(
               padding: const EdgeInsets.only(bottom: 10),
               child: Container(
@@ -351,7 +354,7 @@ Widget missingViewScreen(BuildContext context) {
                                         sizedBoxWT5,
                                         Flexible(
                                           child: Text_Widget(
-                                            text: 'Dubai',
+                                            text: dsPro.selectedRegionForAdjustments.toString(),
                                             fontSize: width / 91.42,
                                             fontweight: wt600,
                                             color: black1111,
@@ -384,7 +387,7 @@ Widget missingViewScreen(BuildContext context) {
                                         Flexible(
                                           // Added Flexible
                                           child: Text_Widget(
-                                            text: 'Route 109',
+                                            text: dsPro.selectedRouteForAgreements.toString(),
                                             fontSize: width / 91.42,
                                             fontweight: wt600,
                                             color: black1111,
@@ -399,14 +402,16 @@ Widget missingViewScreen(BuildContext context) {
                                 crossAxisAlignment: CrossAxisAlignment.end,
                                 children: [
                                   Text_Widget(
-                                    text: '40 AED',
+                                    text:   "${item.productsList.fold(0.0, (innerSum, p) =>
+                                    innerSum + (p.quantity != 0 ? p.quantity * p.price : 0.0)
+                                    )} AED",
                                     fontSize: width / 91.42,
                                     fontweight: wt500,
                                     color: red3B30,
                                   ),
                                   sizedBoxHT20,
                                   Text_Widget(
-                                    text: '23/08/2025',
+                                  text:  outputDateFormat.format(item.addedDate),
                                     fontSize: width / 91.42,
                                     color: grey5454,
                                     fontweight: wt500,
@@ -423,60 +428,72 @@ Widget missingViewScreen(BuildContext context) {
                       flex: 1,
                       child: Column(
                         children: [
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Flexible(
-                                child: Text_Widget(
-                                  text: 'Filled Five Gallon Bottle',
-                                  fontSize: width / 91.42,
-                                  fontweight: wt600,
-                                  color: black1111,
-                                ),
-                              ),
-                              Row(
-                                children: [
-                                  GestureDetector(
-                                    onTap: () => adPro.decrementCount(index),
-                                    child: Container(
-                                      height: width / 42.66,
-                                      width: width / 42.66,
-                                      decoration: const BoxDecoration(
-                                        color: blueF3FF,
-                                        shape: BoxShape.circle,
+                          ListView.builder(
+                              shrinkWrap: true,
+                              itemCount: item.productsList.length,
+                              physics: const NeverScrollableScrollPhysics(),
+                              itemBuilder: (BuildContext context58, int index2) {
+                                ProductsForSalesManagerModel item2=item.productsList[index2];
+                                return Padding(
+                                  padding: const EdgeInsets.only(bottom: 8.0),
+                                  child: Row(
+                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      Text(item2.productName,
+                                          style: GoogleFonts.poppins(
+                                            color: black1111,
+                                            fontWeight: FontWeight.w500,
+                                            fontSize: 13,
+                                          )),
+                                      SizedBox(
+                                        width: width / 3.8,
+                                        child: Consumer<AdminProvider>(
+                                            builder: (context1, value1, child) {
+                                              return Row(
+                                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                                children: [
+                                                  InkWell(
+                                                    onTap: () {
+                                                      value1.decrementMissing(item2);
+                                                    },
+                                                    child: const CircleAvatar(
+                                                      radius: 14,
+                                                      backgroundColor: blueF3FF,
+                                                      child: Icon(
+                                                        CupertinoIcons.minus,
+                                                        color: blue2C3F,
+                                                        size: 17,
+                                                      ),
+                                                    ),
+                                                  ),
+                                                  Text_Widget(
+                                                    text: item2.quantity.toString(),
+                                                    // text: value1.valuesMissingCount[index].toString(),
+                                                    fontSize: 17,
+                                                    fontweight: wt500,
+                                                  ),
+                                                  InkWell(
+                                                    onTap: () {
+                                                      value1.incrementMissing(item2);
+                                                    },
+                                                    child: const CircleAvatar(
+                                                      radius: 14,
+                                                      backgroundColor: blueF3FF,
+                                                      child: Icon(
+                                                        CupertinoIcons.plus,
+                                                        color: blue2C3F,
+                                                        size: 17,
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ],
+                                              );
+                                            }),
                                       ),
-                                      child: Icon(
-                                        CupertinoIcons.minus,
-                                        size: width / 87.07,
-                                      ),
-                                    ),
+                                    ],
                                   ),
-                                  sizedBoxWT10,
-                                  Text_Widget(
-                                    text: adPro.counts[index].toString(),
-                                    fontSize: width / 80,
-                                    fontweight: wt500,
-                                    color: black1111,
-                                  ),
-                                  sizedBoxWT10,
-                                  GestureDetector(
-                                    onTap: () => adPro.incrementCount(index),
-                                    child: Container(
-                                      height: width / 42.66,
-                                      width: width / 42.66,
-                                      decoration: const BoxDecoration(
-                                        color: blueF3FF,
-                                        shape: BoxShape.circle,
-                                      ),
-                                      child: Icon(
-                                        CupertinoIcons.add,
-                                        size: width / 87.07,
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ],
+                                );
+                              }
                           ),
                           const SizedBox(height: 20),
                           Row(

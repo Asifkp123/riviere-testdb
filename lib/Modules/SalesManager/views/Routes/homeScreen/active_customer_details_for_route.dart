@@ -35,6 +35,8 @@ class ActiveCustomerDetailsForRoute extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     var width=MediaQuery.of(context).size.width;
+
+    final cDPro = Provider.of<CustomerDetailsProvider>(context, listen: false);
     return Scaffold(
       backgroundColor: whiteF4F4,
       appBar: const Appbar_Widget(
@@ -137,7 +139,7 @@ class ActiveCustomerDetailsForRoute extends StatelessWidget {
                                           ),
                                           sizedBoxHT5,
                                           Text_Widget(
-                                            text: '14',
+                                            text:cDPro.weeklyAverage.toString(),
                                             fontSize: 16,
                                             fontweight: wt700,
                                             color: blue8ED0,
@@ -299,23 +301,23 @@ class ActiveCustomerDetailsForRoute extends StatelessWidget {
                                           ),
                                         ),
                                       ),
-                                      Expanded(
-                                        child: SizedBox(
-                                          child: Column(
-                                            crossAxisAlignment: CrossAxisAlignment.start,
-                                            children: [
-                                              sizedBoxHT10,
-                                              Text_Widget(
-                                                  text: "Next Service Date",
-                                                  color: grey9B9B,
-                                                  fontSize: font12),
-                                              sizedBoxHT5,
-                                              Text_Widget(
-                                                  text: "12/12/2024", fontSize: font14),
-                                            ],
-                                          ),
-                                        ),
-                                      )
+                                      // Expanded(
+                                      //   child: SizedBox(
+                                      //     child: Column(
+                                      //       crossAxisAlignment: CrossAxisAlignment.start,
+                                      //       children: [
+                                      //         sizedBoxHT10,
+                                      //         Text_Widget(
+                                      //             text: "Next Service Date",
+                                      //             color: grey9B9B,
+                                      //             fontSize: font12),
+                                      //         sizedBoxHT5,
+                                      //         Text_Widget(
+                                      //             text: "12/12/2024", fontSize: font14),
+                                      //       ],
+                                      //     ),
+                                      //   ),
+                                      // )
                                     ],
                                   ),
                                   sizedBoxHT10,
@@ -367,9 +369,14 @@ class ActiveCustomerDetailsForRoute extends StatelessWidget {
                                                 color: grey9B9B,
                                                 fontSize: font12),
                                             sizedBoxHT5,
+                                            customerData!.addedAdminType =="salesman"?
                                             Text_Widget(
                                                 text: customerData!.addedByName??"",
-                                                fontSize: font14),
+                                                fontSize: font14):
+                                            Text_Widget(
+                                                text: "N/A",
+                                                color: grey9B9B,
+                                                fontSize: font12),
                                           ],
                                         ),
                                       ),
@@ -383,9 +390,13 @@ class ActiveCustomerDetailsForRoute extends StatelessWidget {
                                                 color: grey9B9B,
                                                 fontSize: font12),
                                             sizedBoxHT5,
+                                            customerData!.addedAdminType =="sales executive"?
                                             Text_Widget(
                                                 text: customerData!.addedByName??"",
-                                                fontSize: font14),
+                                                fontSize: font14):Text_Widget(
+                                                text: "N/A",
+                                                color: grey9B9B,
+                                                fontSize: font12),
                                           ],
                                         ),
                                       )

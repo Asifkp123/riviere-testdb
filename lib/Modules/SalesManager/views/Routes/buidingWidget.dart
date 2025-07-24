@@ -163,7 +163,7 @@ class BuildingTile extends StatelessWidget {
                                     IconTextButton_Widget(
                                       backgroundColor: whiteFFFF,
                                       borderRadius: 10,
-                                      fontSize: 14,
+                                      fontSize: 12,
                                       height: 31,
                                       width: 130,
                                       scale: 4,

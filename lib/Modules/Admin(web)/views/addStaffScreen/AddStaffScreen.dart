@@ -68,7 +68,7 @@ class AddStaffPage extends StatelessWidget {
                                         staffValue.selectedStaffImage!,
                                         width: 120,
                                         height: 120,
-                                        fit: BoxFit.cover,
+                                        fit: BoxFit.fill,
                                       ),
                                     ),
                             ),
