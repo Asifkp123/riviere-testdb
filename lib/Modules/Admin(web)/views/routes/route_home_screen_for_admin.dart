@@ -565,7 +565,7 @@ Widget abuDhabiContent(BuildContext context,String addedBy) {
                                 ),
                                 InkWell(
                                   onTap: (){
-                                    adminProvider.routeDetailsForEditing(routeData.routID);
+                                    // adminProvider.routeDetailsForEditing(routeData.routID);
                                     // print("jbjsnjn"+routeData.routID);
                                     callNext(AddRoutesScreen(addedBy: addedBy,from: "edit",routeId: routeData.routID,), context);
 

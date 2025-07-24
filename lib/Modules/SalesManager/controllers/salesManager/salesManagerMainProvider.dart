@@ -3271,7 +3271,7 @@ int totalCompanyAdjustedCount=0;
                   item["productCategory"] ?? "",
                   item["productName"] ?? "",
                   item["quantity"] ?? 0,
-                  (item["price"] ?? 0).toDouble(),
+                  (item["PRICE"] ?? 0).toDouble(),
                 ),
               );
             }
@@ -3291,7 +3291,7 @@ int totalCompanyAdjustedCount=0;
       }
       notifyListeners();
     } catch (e, stacktrace) {
-      debugPrint('🔥 Error in fetchMissingAndExcess: $e');
+      debugPrint('Error in fetchMissingAndExcess: $e');
     }
   }
 
@@ -8474,8 +8474,8 @@ List<StaffDetailsClass> filteredExecutivesForRoute = [];
       final query=await db.collection("DAILY_CLOSING")
           .where("ADDED_ROUTE_ID",isEqualTo: routeId)
           .where("ADDED_BY_REGION_ID",isEqualTo: regionId)
-          .where("ADDED_BY_DATE",isGreaterThanOrEqualTo: firstDate)
-          .where("ADDED_BY_DATE",isLessThanOrEqualTo: endDate)
+          .where("ADDED_DATE",isGreaterThanOrEqualTo: firstDate)
+          .where("ADDED_DATE",isLessThanOrEqualTo: endDate)
           .get();
 
       if (query.docs.isNotEmpty) {

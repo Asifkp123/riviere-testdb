@@ -835,9 +835,11 @@ class VehicleStatusForSalesMen extends StatelessWidget {
     bool showPhoneOrderCount = phoneOrderCount == 0 ? false : true;
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
+
     return Consumer<DriverProvider>(builder: (context3, value3, child) {
       return Consumer<SalesManagerMainProvider>(
           builder: (context2, value, child) {
+            print('daily closing...'+value.dailyClosingStatus,);
         return Scaffold(
             backgroundColor: whiteF4F4,
             appBar: Appbar_Widget(
