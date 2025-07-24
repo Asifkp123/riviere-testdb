@@ -2582,13 +2582,13 @@ class MainProvider with ChangeNotifier {
     try {
       // Fetch routes for the region
       // regionRoutes = await fetchRoutesForRegion(addedByRegion);
-
+      serviceAgreementsBySalesManager.clear();
       notifyListeners();
 
       // Fetch service agreements
       final billQuerySnapshot = await FirebaseFirestore.instance
           .collection("SERVICE_AGREEMENTS")
-          .where("REGION_ID", isEqualTo: addedByRegion)
+          .where("REGION", isEqualTo: addedByRegion)
           .where("AGREEMENT_TYPE", isEqualTo: agreementType)
           .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
           .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)

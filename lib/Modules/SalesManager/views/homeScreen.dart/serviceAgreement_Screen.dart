@@ -23,7 +23,8 @@ class ServiceAgreementScreen extends StatelessWidget {
   String userName;
   String userPhone;
   String userRegion;
-   ServiceAgreementScreen({super.key,required this.userId,required this.userName,required this.userPhone,required this.userRegion});
+  String userRegionId;
+   ServiceAgreementScreen({super.key,required this.userId,required this.userName,required this.userPhone,required this.userRegion,required this.userRegionId});
 
   Future<void> _selectDate(BuildContext context) async {
     final dateProvider =
@@ -439,6 +440,7 @@ class ServiceAgreementScreen extends StatelessWidget {
               ),
               Expanded(
                 child: ServiceAgreementForSalesManager(userId: userId, userName: userName, userPhone: userPhone,),
+                // child: getContentForSelectedCategoryForSalesManager(categoryProvider.selectedSalesManagerCategory,context),
               ),
             ],
           ),

@@ -867,7 +867,7 @@ class SalesManagerHomeScreen extends StatelessWidget {
                                   userId: addedById,
                                   userPhone: addedByPhone,
                                   userName: addedByName,
-                                  userRegion: addedRegion,
+                                  userRegion: addedRegion,userRegionId: regionId,
                                 ),
                                 context,
                               );
