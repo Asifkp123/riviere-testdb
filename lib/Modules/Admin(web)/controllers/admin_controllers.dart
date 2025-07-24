@@ -3932,9 +3932,12 @@ class AdminProvider with ChangeNotifier {
 
     );
   }
+
+  int totalDsrCount = 0;
   Future<void> fetchDsrStatusCounts({String? regionId}) async {
     final List<String> statusList = ['PENDING', 'DSR_CLEARED'];
     final List<FilterItem> updatedItems = [];
+    int totalCount = 0;
 
     for (String status in statusList) {
       Query query = FirebaseFirestore.instance
@@ -3947,10 +3950,13 @@ class AdminProvider with ChangeNotifier {
       }
 
       final querySnapshot = await query.get();
+      totalCount += querySnapshot.size;
       updatedItems.add(FilterItem(name: status, count: querySnapshot.size));
+      print(querySnapshot.size.toString()+"khdfkjfdkjkd");
     }
 
     statusItems = updatedItems;
+    totalDsrCount = totalCount;
     notifyListeners();
   }
   String selectedDSRStatus = "PENDING";
@@ -11542,6 +11548,78 @@ class AdminProvider with ChangeNotifier {
             .where("ADDED_DATE", isGreaterThanOrEqualTo: startDate)
             .where("ADDED_DATE", isLessThanOrEqualTo: endDate)
             .get();
+
+  /// edit routes
+  Future<void> routeDetailsForEditing(
+      String routeId) async {
+    try {
+      final query = await db
+          .collection("ROUTES")
+          .where("ROUTE_ID", isEqualTo: routeId)
+          .get();
+
+      if (query.docs.isNotEmpty) {
+        final data = query.docs.first.data();
+
+        addNewRouteController.text = data["ROUTE_NO"] ?? '';
+       addNewRouteDescriptionController.text =
+            data["ROUTE_DESCRIPTION"] ?? '';
+
+        final String regionName = data["REGION_NAME"] ?? '';
+
+        // This sets the dropdown to correct region name
+        updateRegionForAddRoute(regionName);
+      } else {
+        print("Route not found for ID: $routeId");
+      }
+    } catch (e) {
+      print("Error loading route details: $e");
+    }
+  }
+
+  Future<void> updateRouteDetails(BuildContext context,
+    String routeId,
+  ) async {
+    try {
+      String routeNumber = addNewRouteController.text.trim();
+      String description = addNewRouteDescriptionController.text.trim();
+      String selectedRegionName =selectedRegionForAddRoute;
+
+      // Get REGION_ID from selected region name
+      String regionId = '';
+      for (RegionModel region in regionModelList) {
+        if (region.regionName == selectedRegionName) {
+          regionId = region.regionId;
+          break;
+        }
+      }
+
+      if (regionId.isEmpty) {
+        throw Exception("Invalid region selected.");
+      }
+
+      Map<String, dynamic> updatedData = {
+        "ROUTE_NO": routeNumber,
+        "ROUTE_DESCRIPTION": description,
+        "REGION_NAME": selectedRegionName,
+        "REGION_ID": regionId,
+        "UPDATED_AT": DateTime.now(),
+      };
+
+      // 🔥 Direct update using Firestore document ID
+      await db.collection("ROUTES").doc(routeId).update(updatedData);
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Route updated successfully.')),
+      );
+
+      print("✅ Route updated successfully.");
+    } catch (e) {
+      print("❌ Failed to update route: $e");
+    }
+  }
+
+
+
 
 
       for (final doc in querySnapshot.docs) {

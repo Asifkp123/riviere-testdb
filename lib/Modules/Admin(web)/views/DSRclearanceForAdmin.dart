@@ -231,7 +231,7 @@ class Dsrclearanceforadmin extends StatelessWidget {
                                                           ),
                                                           child: Center(
                                                             child: Text(
-                                                              '${value.fetchDsrStatusCounts(regionId: "All") ?? 0}',
+                                                              '${value.totalDsrCount}',
                                                               // '${value.routeDocCount}',
 
                                                               style: GoogleFonts.poppins(
@@ -334,7 +334,7 @@ class Dsrclearanceforadmin extends StatelessWidget {
                                                               ),
                                                               child: Center(
                                                                 child: Text(
-                                                                  '${value.fetchDsrStatusCounts(regionId:item.regionID) ?? 0}',
+                                                                  '${value.totalDsrCount}',
                                                                   style: GoogleFonts.poppins(
                                                                     textStyle: TextStyle(
                                                                       color: whiteFFFF,

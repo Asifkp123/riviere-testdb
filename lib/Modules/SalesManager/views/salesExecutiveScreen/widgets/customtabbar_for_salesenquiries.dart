@@ -451,7 +451,7 @@ class _CustomTabBarForCustomerEnquiriesState
           height: 27,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(7),
-            color: isSelected ? const Color(0xFF3F9DD4) : const Color(
+            color: isSelected ? const Color(0x2C3F9D).withOpacity(1) : const Color(
                 0xFFF3F3F3),
           ),
           child: Center(
