@@ -18,6 +18,7 @@ import '../../../../Constants/progressBarWithLabel_screen.dart';
 import '../../../../Constants/stackedCharts_screen.dart';
 import '../../../../Widgets/calendarWidgets/horizontalCalender_Widget.dart';
 import '../../../../Widgets/containerWidgets/circular_indicator_widget.dart';
+import '../../../Salesman/controllers/serviceAgreementController.dart';
 import '../../controllers/salesManager/salesManagerMainProvider.dart';
 import '../../controllers/salesmanager_Home_Screen_Controller.dart';
 import '../../modalClass/deliveryOrdelModel.dart';
@@ -844,15 +845,17 @@ class SalesManagerHomeScreen extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Consumer2<MainProvider,SalesManagerHomeScreenProvider>(
-                      builder: (context, mainpro, smPro,child) {
+                      builder: (context25, mainpro, smPro,child) {
                         return Expanded(
                           child: InkWell(
                             onTap: () async {
-                              // Set the date range for the full day
+                              final dateProvider =Provider.of<ServiceAgreementProviderForSalesMan>(context, listen: false);
+                              final smPro =Provider.of<SalesManagerMainProvider>(context, listen: false);
                               DateTime now = DateTime.now();
                               DateTime firstDate = DateTime(now.year, now.month, now.day);
                               DateTime endDate = DateTime(now.year, now.month, now.day, 23, 59, 59, 999);
-
+                              dateProvider.initializeServiceAgreementDate(now);
+                              smPro.selectedRoute="All";
                               // Optionally, fetch data before navigation
                                mainpro.fetchServiceAgreementsForSalesManager(
                                 regionId,
