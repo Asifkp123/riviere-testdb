@@ -17,7 +17,7 @@ class AddRoutesScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final provider = Provider.of<AdminProvider>(context);
+    final provider = Provider.of<AdminProvider>(context,listen: false);
     final _formKey = GlobalKey<FormState>();
     return Scaffold(
         body: Form(
@@ -235,7 +235,21 @@ class AddRoutesScreen extends StatelessWidget {
                                 ));
                           }else{
                             if(from=="edit"){
-                              provider.updateRouteDetails(context,routeId);
+                              provider.updateRouteDetails(routeId);
+                              ScaffoldMessenger.of(
+                                  context)
+                                  .showSnackBar(
+                                  SnackBar(
+                                    content: Text(
+                                        'Route edited successfully!'),
+                                    duration: Duration(
+                                        seconds: 2),
+                                    behavior:
+                                    SnackBarBehavior
+                                        .floating,
+                                    backgroundColor:
+                                    Colors.green,
+                                  ));
                             }
                             else
                               {

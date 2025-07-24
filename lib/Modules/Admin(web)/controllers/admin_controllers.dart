@@ -36,6 +36,7 @@ import '../views/routes/routeDetailScreen_for_admin.dart';
 import '../widgets/filter_buttons_for_admin.dart';
 import 'dashboardScreenControllerForAdmin.dart';
 import 'package:universal_html/html.dart' as html;
+import 'dart:ui' as ui;
 import '../../Sales Executive/models/customerDetailsModel.dart';
 
 class AdminProvider with ChangeNotifier {
@@ -2396,8 +2397,10 @@ class AdminProvider with ChangeNotifier {
 
 
   String base64CompressedStaffImage = "";
+  bool isCompressingImage = false;
 
-  Future<void> pickStaffImage(BuildContext context) async {
+
+  Future<void> pickStaffImageexist(BuildContext context) async {
     try {
       FilePickerResult? result = await FilePicker.platform.pickFiles(
         type: FileType.custom,
@@ -2464,6 +2467,82 @@ class AdminProvider with ChangeNotifier {
       print("Error picking staff image: $e");
     }
   }
+  Future<void> pickStaffImage(BuildContext context) async {
+    try {
+      final res = await FilePicker.platform.pickFiles(
+        type: FileType.custom,
+        allowedExtensions: ['jpg', 'jpeg', 'png'],
+        allowMultiple: false,
+        withData: true,
+      );
+
+      if (res == null || res.files.first.bytes == null) return;
+
+      final bytes = res.files.first.bytes!;
+      final ext = (res.files.first.extension ?? '').toLowerCase();
+
+      // 1) show immediately
+      selectedStaffImage = bytes;
+      isCompressingImage = true;
+      notifyListeners();
+
+      // 2) compress/resize asynchronously using dart:ui
+      final compressed = await _resizeWithUiCodec(bytes, targetWidth: 512);
+
+      // 3) update UI + base64
+      selectedStaffImage = compressed;
+      base64CompressedStaffImage = base64Encode(compressed);
+      isCompressingImage = false;
+      notifyListeners();
+    } catch (e, st) {
+      isCompressingImage = false;
+      notifyListeners();
+      debugPrint("pickStaffImage error: $e\n$st");
+    }
+  }
+  Future<Uint8List> _resizeWithUiCodec(
+      Uint8List inputBytes, {
+        int? targetWidth,
+        int? targetHeight,
+        bool paintWhiteBgIfTransparent = false,
+      }) async {
+    // Create codec with target size (one of width/height is enough; it keeps aspect ratio)
+    final codec = await ui.instantiateImageCodec(
+      inputBytes,
+      targetWidth: targetWidth,
+      targetHeight: targetHeight,
+    );
+
+    final frame = await codec.getNextFrame();
+    final ui.Image img = frame.image;
+
+    // If you need to flatten transparency to white (PNG -> "JPEG-like"):
+    if (paintWhiteBgIfTransparent) {
+      final recorder = ui.PictureRecorder();
+      final canvas = Canvas(recorder);
+      final paint = Paint();
+
+      // white background
+      final rect = Rect.fromLTWH(0, 0, img.width.toDouble(), img.height.toDouble());
+      canvas.drawRect(rect, Paint()..color = const ui.Color(0xFFFFFFFF));
+      // draw the image on top
+      canvas.drawImage(img, Offset.zero, paint);
+
+      final ui.Image noAlphaImage = await recorder
+          .endRecording()
+          .toImage(img.width, img.height);
+
+      final byteData =
+      await noAlphaImage.toByteData(format: ui.ImageByteFormat.png);
+      return byteData!.buffer.asUint8List();
+    }
+
+    // Return PNG bytes (Flutter can't encode JPEG natively)
+    final byteData = await img.toByteData(format: ui.ImageByteFormat.png);
+    return byteData!.buffer.asUint8List();
+  }
+
+
 
 
   // Upload Staff Image to Firebase
@@ -11920,4 +11999,71 @@ class AdminProvider with ChangeNotifier {
       print('Error fetching buildings: $e');
     }
   }
+  Future<void> routeDetailsForEditing(
+      String routeId) async {
+    try {
+      final query = await db
+          .collection("ROUTES")
+          .where("ROUTE_ID", isEqualTo: routeId)
+          .get();
+
+      if (query.docs.isNotEmpty) {
+        final data = query.docs.first.data();
+
+        addNewRouteController.text = data["ROUTE_NO"] ?? '';
+        addNewRouteDescriptionController.text =
+            data["ROUTE_DESCRIPTION"] ?? '';
+
+        final String regionName = data["REGION_NAME"] ?? '';
+        updateRegionForAddRoute(regionName);
+      } else {
+        print("Route not found for ID: $routeId");
+      }
+    } catch (e) {
+      print("Error loading route details: $e");
+    }
+  }
+
+
+  Future<void> updateRouteDetails(
+    String routeId,
+
+  ) async {
+    try {
+      String routeNumber = addNewRouteController.text.trim();
+      String description = addNewRouteDescriptionController.text.trim();
+      String selectedRegionName = selectedRegionForAddRoute;
+
+      // Get REGION_ID from selected region name
+      String regionId = '';
+      for (RegionModel region in regionModelList) {
+        if (region.regionName == selectedRegionName) {
+          regionId = region.regionId;
+          break;
+        }
+      }
+
+      if (regionId.isEmpty) {
+        throw Exception("Invalid region selected.");
+      }
+
+      Map<String, dynamic> updatedData = {
+        "ROUTE_NO": routeNumber,
+        "ROUTE_DESCRIPTION": description,
+        "REGION_NAME": selectedRegionName,
+        "REGION_ID": regionId,
+        "UPDATED_AT": DateTime.now(),
+      };
+
+      // 🔥 Direct update using Firestore document ID
+      await db.collection("ROUTES").doc(routeId).update(updatedData);
+
+      print("✅ Route updated successfully.");
+    } catch (e) {
+      print("❌ Failed to update route: $e");
+    }
+  }
+
+
+
 }
