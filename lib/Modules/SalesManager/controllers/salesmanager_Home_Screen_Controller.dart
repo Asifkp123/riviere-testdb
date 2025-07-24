@@ -1268,7 +1268,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
         db
             .collection('SHORTAGE_OR_EXCESS')
             .where('REGION_ID', isEqualTo: regionId)
-            .where('TYPE', isEqualTo: 'Shortage'),
+            .where('TYPE', whereIn: ['Shortage','Excess']),
         'ADDED_DATE',
       ).count().get().then((r) => r.count ?? 0);
 

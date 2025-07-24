@@ -3271,7 +3271,7 @@ int totalCompanyAdjustedCount=0;
                   item["productCategory"] ?? "",
                   item["productName"] ?? "",
                   item["quantity"] ?? 0,
-                  (item["price"] ?? 0).toDouble(),
+                  (item["PRICE"] ?? 0).toDouble(),
                 ),
               );
             }
@@ -3291,7 +3291,7 @@ int totalCompanyAdjustedCount=0;
       }
       notifyListeners();
     } catch (e, stacktrace) {
-      debugPrint('🔥 Error in fetchMissingAndExcess: $e');
+      debugPrint('Error in fetchMissingAndExcess: $e');
     }
   }
 

@@ -32,6 +32,14 @@ class ServiceAgreementProviderForSalesMan with ChangeNotifier {
     notifyListeners();
   }
 
+  DateTime serviceAgreementDate= DateTime.now();
+  String serviceAgreementDateTime='';
+  initializeServiceAgreementDate(DateTime selectedDate){
+    serviceAgreementDate=selectedDate;
+    serviceAgreementDateTime= DateFormat('dd/MM/yyyy').format(selectedDate);
+    notifyListeners();
+  }
+
 // extra
   String _selectDateExtra = ''; // Default to current date
 
