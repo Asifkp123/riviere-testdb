@@ -3081,12 +3081,13 @@ clearPhoneOrderCount(){
 
 
   List<CancelledDsrModelForSalesManager>cancelledDsrList=[];
+  List<CancelledDsrModelForSalesManager>filterCancelledDsrList=[];
 bool cancelledDsrLoader=false;
   fetchCancelledDsr(DateTime startDate, DateTime endDate, String regionId) async {
-    print("Fetching for region: $regionId");
-    print("${startDate}selecteddate: $endDate");
+
     cancelledDsrLoader = true;
     cancelledDsrList.clear();
+    filterCancelledDsrList.clear();
 
     final querySnapshot = await db.collection('BILLS')
         .where("STATUS", isEqualTo: "CANCELLED")
@@ -3136,71 +3137,20 @@ bool cancelledDsrLoader=false;
         map["LONGITUDE"] ?? "",
       ));
     }
-
+    filterCancelledDsrList=cancelledDsrList;
     print("Total cancelled DSRs: ${cancelledDsrList.length}");
     cancelledDsrLoader = false;
     notifyListeners();
   }
-
-  fetchCancelledDsrRouteWise(DateTime startDate, DateTime endDate, String regionId,String routeNumber) async {
-    print("Fetching for region: $regionId");
-    print(startDate.toString()+"selecteddate: $endDate");
-    cancelledDsrList.clear();
-    cancelledDsrLoader = true;
-    final querySnapshot = await db.collection('BILLS')
-        .where("STATUS", isEqualTo: "CANCELLED")
-        .where("REGION_ID", isEqualTo: regionId)
-        .where("ROUTE_NUMBER", isEqualTo: routeNumber)
-        .where("ORDER_TYPE", isEqualTo: "DSR")
-        .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-        .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
-        .get();
-
-    for (var element in querySnapshot.docs) {
-      Map<String, dynamic> map = element.data() as Map<String, dynamic>;
-      DateTime addedDate = DateTime.now();
-
-      if (map['ADDED_BY_DATE'] != null) {
-        Timestamp timestamp = map['ADDED_BY_DATE'];
-        addedDate = timestamp.toDate();
-      }
-
-      cancelledDsrList.add(CancelledDsrModelForSalesManager(
-        element.id,
-        map["CUSTOMER_CATEGORY"] ?? "",
-        map["CANCELLATION_TYPE"] ?? "",
-        map["REASON"] ?? "",
-        map["BUILDING_NAME"] ?? "",
-        map["BUILDING_ID"] ?? "",
-        map["BUILDING_NUMBER"] ?? "",
-        map["FLOOR"] ?? "",
-        map["ROOM_NUMBER"] ?? "",
-        map["REGION"] ?? "",
-        map["REGION_ID"] ?? "",
-        map["ROUTE_NUMBER"] ?? "",
-        (map["DSR_BOTTLES"] is int) ? map["DSR_BOTTLES"] : (map["DSR_BOTTLES"] as num).toInt(),
-        (map["CUSTOMER_PRICE"] is double) ? map["CUSTOMER_PRICE"] : (map["CUSTOMER_PRICE"] as num).toDouble(),
-        map["CUSTOMER_ID"] ?? '',
-        map["CUSTOMER_NAME"] ?? '',
-        map["CUSTOMER_PHONE"] ?? '',
-        addedDate,
-        map["WHATSAPP_NUMBER"] ?? "",
-        map["DELIVERY_DAY"] ?? "",
-        map["EMAIL_ID"] ?? "",
-        map["LOCATION"] ?? "",
-        map["STREET_NAME"] ?? "",
-        map["MAIN_ROAD"] ?? "",
-        map["ADDED_BY_NAME"] ?? "",
-        "", // salesexecutive is missing
-        map["LATITUDE"] ?? "",
-        map["LONGITUDE"] ?? "",
-      ));
-    }
-
-    print("Total cancelled DSRs: ${cancelledDsrList.length}");
-    cancelledDsrLoader = false;
-    notifyListeners();
+  cancelledDsrFilterRouteWise(String routeNumber){
+if(routeNumber=="All"){
+  filterCancelledDsrList=cancelledDsrList;
+}else{
+  filterCancelledDsrList=cancelledDsrList.where((e)=>e.routeNumber==routeNumber).toSet().toList();
+}
+notifyListeners();
   }
+
   List<MissingAndExcessModel>missingProductsList=[];
 int totalMissingRequestsCount=0;
 int totalCompanyAdjustedCount=0;

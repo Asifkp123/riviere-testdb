@@ -48,157 +48,25 @@ class Cancelleddsrscreen extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.start,
               children: [
                 sizedBoxHT15,
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 10.0),
-                  child: Consumer<SalesManagerMainProvider>(
-                    builder: (context32, salesManagerPro, child) {
-                      return Container(
-                        width: width,
-                        height: 40,
-                        padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 8),
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          border: Border.all(color: Colors.white),
-                          borderRadius: BorderRadius.circular(14),
-                        ),
-                        child: Autocomplete<RoutesForSalesManagerModel>(
-                          optionsBuilder: (TextEditingValue textEditingValue) async {
-                            // Only show suggestions if no route is selected or text is being typed
-                            final pattern = textEditingValue.text;
-                            return salesManagerPro.salesManagerRoutes
-                                .where((route) => route.routeName.toLowerCase().contains(pattern.toLowerCase()))
-                                .toList();
-                          },
-                          displayStringForOption: (RoutesForSalesManagerModel option) => option.routeName,
-                          fieldViewBuilder: (context, controller, focusNode, onFieldSubmitted) {
-                            // Initialize controller with the selected route only if not already set
-                            if (controller.text != salesManagerPro.selectedRoute) {
-                              controller.text = salesManagerPro.selectedRoute.isNotEmpty
-                                  ? salesManagerPro.selectedRoute
-                                  : '';
-                            }
-                            return TextField(
-                              controller: controller,
-                              focusNode: focusNode,
-                              style: GoogleFonts.poppins(
-                                fontSize: 14,
-                                color: Colors.black,
-                              ),
-                              // Prevent re-selection of the same route and clear focus
+                Row(
+                  children: [
+                    Consumer2<SalesManagerMainProvider,
+                        SalesManagerHomeScreenProvider>(
+                        builder: (context32, salesManagerPro, smPro, child) {
+                          return Expanded(
+                            flex: 1,
+                            child: InkWell(
                               onTap: () {
-                                if (controller.text == salesManagerPro.selectedRoute) {
-                                  controller.clear();
-                                }
-                              },
-                              decoration: InputDecoration(
-                                hintText: "Route",
-                                hintStyle: GoogleFonts.poppins(
-                                  height: 1.4,
-                                  fontSize: 14,
-                                  color: Colors.black,
-                                ),
-                                border: InputBorder.none,
-                                contentPadding: const EdgeInsets.symmetric(vertical: 8),
-                                suffixIcon: const Icon(Icons.keyboard_arrow_down),
-                              ),
-                              onSubmitted: (value) => onFieldSubmitted(),
-                            );
-                          },
-                          optionsViewBuilder: (context, onSelected, options) {
-                            return Align(
-                              alignment: Alignment.topLeft,
-                              child: Material(
-                                elevation: 1.0,
-                                borderRadius: BorderRadius.circular(14),
-                                child: Container(
-                                  constraints: const BoxConstraints(maxHeight: 200,maxWidth:200),
-                                  decoration: BoxDecoration(
-                                    color: Colors.white,
-                                    borderRadius: BorderRadius.circular(14),
-                                    boxShadow: [
-                                      BoxShadow(
-                                        color: Colors.black.withOpacity(0.1),
-                                        spreadRadius: 1,
-                                        blurRadius: 4,
-                                        offset: const Offset(0, 2),
-                                      ),
-                                    ],
-                                  ),
-                                  child: options.isEmpty
-                                      ? const Padding(
-                                    padding: EdgeInsets.all(8.0),
-                                    child: Text(
-                                      'No routes found',
-                                      style: TextStyle(
-                                        fontSize: 14,
-                                        fontFamily: "Poppins",
-                                        color: Colors.black,
-                                      ),
-                                    ),
-                                  )
-                                      : ListView.builder(
-                                    shrinkWrap: true,
-                                    itemCount: options.length,
-                                    itemBuilder: (context, index) {
-                                      final RoutesForSalesManagerModel suggestion = options.elementAt(index);
-                                      return ListTile(
 
-                                        title: Text(
-                                          suggestion.routeName,
-                                          style: const TextStyle(
-                                            fontSize: 14,
-                                            fontFamily: "Poppins",
-                                            color: Colors.black,
-                                          ),
-                                        ),
-                                        onTap: () => onSelected(suggestion),
-                                      );
-                                    },
-                                  ),
-                                ),
-                              ),
-                            );
-                          },
-                          onSelected: (RoutesForSalesManagerModel suggestion) {
-                            salesManagerPro.selectRouteNumber(suggestion.routeName);
-                            salesManagerPro.setSalesReportFromDate(DateTime.now());
-                            salesManagerPro.setSalesReportToDate(DateTime.now());
-                            salesManagerPro.fetchCancelledDsrRouteWise(
-                              DateTime.now(),
-                              DateTime.now(),
-                              regionId,
-                              salesManagerPro.selectedRoute,
-                            );
-                            FocusScope.of(context).unfocus(); // Unfocus after selection
-                          },
-                        ),
-                      );
-                    },
-                  ),
-                ),
-                const SizedBox(
-                  height: 8,
-                ),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 10),
-                  child: Row(
-                    children: [
-                      Consumer2<SalesManagerMainProvider,
-                              SalesManagerHomeScreenProvider>(
-                          builder: (context32, salesManagerPro, smPro, child) {
-                        return Expanded(
-                          flex: 1,
-                          child: InkWell(
-                            onTap: () {
-                              FocusScope.of(context).unfocus();
-                              selectDateDialogue(
-                                context: context,
-                                lastDate: DateTime.now(),
-                                firstDate: DateTime(2015),
-                                initialDate: DateTime.now(),
-                                iconColor: blue3F9D,
-                                onDateSelected: (DateTime selectedDate) async {
-                                  if (salesManagerPro.selectedRoute != '') {
+                                FocusScope.of(context).unfocus();
+                                selectDateDialogue(
+                                  context: context,
+                                  lastDate: DateTime.now(),
+                                  firstDate: DateTime(2015),
+                                  initialDate: DateTime.now(),
+                                  iconColor: blue3F9D,
+                                  onDateSelected: (DateTime selectedDate) async {
+                                    salesManagerPro.selectedRoute="All";
                                     DateTime firstDate = DateTime(
                                         selectedDate.year,
                                         selectedDate.month,
@@ -211,154 +79,267 @@ class Cancelleddsrscreen extends StatelessWidget {
                                         59,
                                         59,
                                         999);
-                                    salesManagerPro
-                                        .setSalesReportFromDate(selectedDate);
+                                    salesManagerPro.setSalesReportFromDate(selectedDate);
 
-                                    salesManagerPro.fetchCancelledDsrRouteWise(
-                                        firstDate,
-                                        endDate,
-                                        regionId,
-                                        salesManagerPro.selectedRoute);
-                                  } else {
-                                    showSnackbar(
-                                        context, "Please select route");
-                                  }
-                                  hideKeyboard(context);
-                                },
-                              );
-                            },
-                            child: Container(
-                              height: height / 17.5,
-                              padding:
-                                  const EdgeInsets.symmetric(horizontal: 15),
-                              alignment: Alignment.center,
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(14),
-                                color: whiteFFFF,
-                              ),
-                              child: Row(
-                                mainAxisAlignment:
-                                    MainAxisAlignment.spaceBetween,
-                                children: [
-                                  Text_Widget(
-                                      text: salesManagerPro
-                                              .salesReportFromDate.isNotEmpty
-                                          ? salesManagerPro.salesReportFromDate
-                                          : "From Date",
-                                      fontSize: font13),
-                                  const SizedBox(
-                                    width: 7,
-                                  ),
-                                  const Icon(
-                                    Icons.calendar_month_outlined,
-                                    color: violet3F9D,
-                                  )
-                                ],
+                                    salesManagerPro.fetchCancelledDsr(
+                                      firstDate,
+                                      endDate,
+                                      regionId,);
+                                    hideKeyboard(context);
+                                  },
+                                );
+                              },
+                              child: Container(
+                                height: height / 17.5,
+                                padding:
+                                const EdgeInsets.symmetric(horizontal: 15),
+                                alignment: Alignment.center,
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(14),
+                                  color: whiteFFFF,
+                                ),
+                                child: Row(
+                                  mainAxisAlignment:
+                                  MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Text_Widget(
+                                        text: salesManagerPro
+                                            .salesReportFromDate.isNotEmpty
+                                            ? salesManagerPro.salesReportFromDate
+                                            : "From Date",
+                                        fontSize: font13),
+                                    const SizedBox(
+                                      width: 7,
+                                    ),
+                                    const Icon(
+                                      Icons.calendar_month_outlined,
+                                      color: violet3F9D,
+                                    )
+                                  ],
+                                ),
                               ),
                             ),
-                          ),
-                        );
-                      }),
-                      sizedBoxWT15,
-                      Consumer2<SalesManagerMainProvider,
-                              SalesManagerHomeScreenProvider>(
-                          builder: (context32, salesManagerPro, smPro, child) {
-                        return Expanded(
-                          flex: 1,
-                          child: InkWell(
-                            onTap: () {
+                          );
+                        }),
+                    sizedBoxWT15,
+                    Consumer2<SalesManagerMainProvider,
+                        SalesManagerHomeScreenProvider>(
+                        builder: (context32, salesManagerPro, smPro, child) {
+                          return Expanded(
+                            flex: 1,
+                            child: InkWell(
+                              onTap: () {
 
-                              selectDateDialogue(
-                                context: context,
-                                lastDate: DateTime.now(),
-                                firstDate: DateTime(2015),
-                                initialDate: DateTime.now(),
-                                iconColor: blue3F9D,
-                                onDateSelected: (DateTime selectedDate) async {
-                                  if (salesManagerPro.salesReportFromDateTime !=
-                                      null) {
-                                    if (!selectedDate.isBefore(salesManagerPro
-                                        .salesReportFromDateTime!)) {
-                                      DateTime endDate = DateTime(
-                                          selectedDate.year,
-                                          selectedDate.month,
-                                          selectedDate.day,
-                                          23,
-                                          59,
-                                          59,
-                                          999);
-                                      salesManagerPro
-                                          .setSalesReportToDate(selectedDate);
+                                selectDateDialogue(
+                                  context: context,
+                                  lastDate: DateTime.now(),
+                                  firstDate: DateTime(2015),
+                                  initialDate: DateTime.now(),
+                                  iconColor: blue3F9D,
+                                  onDateSelected: (DateTime selectedDate) async {
+                                    if (salesManagerPro.salesReportFromDateTime !=
+                                        null) {
+                                      salesManagerPro.selectedRoute="All";
+                                      if (!selectedDate.isBefore(salesManagerPro
+                                          .salesReportFromDateTime!)) {
+                                        DateTime endDate = DateTime(
+                                            selectedDate.year,
+                                            selectedDate.month,
+                                            selectedDate.day,
+                                            23,
+                                            59,
+                                            59,
+                                            999);
+                                        salesManagerPro
+                                            .setSalesReportToDate(selectedDate);
 
-                                      salesManagerPro
-                                          .fetchCancelledDsrRouteWise(
-                                              salesManagerPro
-                                                  .salesReportFromDateTime!,
-                                              endDate,
-                                              regionId,
-                                              salesManagerPro.selectedRoute);
+                                        salesManagerPro.fetchCancelledDsr(
+                                          salesManagerPro.salesReportFromDateTime!,
+                                          endDate,
+                                          regionId,);
+                                      } else {
+                                        showSnackbar(context,
+                                            "Please select a To Date that is after the From Date");
+                                      }
                                     } else {
-                                      showSnackbar(context,
-                                          "Please select a To Date that is after the From Date");
+                                      showSnackbar(
+                                          context, "Please select from Date");
                                     }
-                                  } else {
-                                    showSnackbar(
-                                        context, "Please select from Date");
-                                  }
-                                  hideKeyboard(context);
-                                },
-                              );
-                            },
-                            child: Container(
-                              height: height / 17.5,
+                                    hideKeyboard(context);
+                                  },
+                                );
+                              },
+                              child: Container(
+                                height: height / 17.5,
 
-                              // width: width/2.2,
-                              // margin: const EdgeInsets.symmetric(horizontal: 15),
-                              padding:
-                                  const EdgeInsets.symmetric(horizontal: 15),
-                              alignment: Alignment.center,
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(14),
-                                color: whiteFFFF,
-                              ),
-                              child: Row(
-                                mainAxisAlignment:
-                                    MainAxisAlignment.spaceBetween,
-                                children: [
-                                  Text_Widget(
-                                      text: salesManagerPro
-                                              .salesReportToDate.isNotEmpty
-                                          ? salesManagerPro.salesReportToDate
-                                          : "To Date",
-                                      fontSize: font13),
-                                  const SizedBox(
-                                    width: 7,
-                                  ),
-                                  const Icon(
-                                    Icons.calendar_month_outlined,
-                                    color: violet3F9D,
-                                  )
-                                ],
+                                // width: width/2.2,
+                                // margin: const EdgeInsets.symmetric(horizontal: 15),
+                                padding:
+                                const EdgeInsets.symmetric(horizontal: 15),
+                                alignment: Alignment.center,
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(14),
+                                  color: whiteFFFF,
+                                ),
+                                child: Row(
+                                  mainAxisAlignment:
+                                  MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Text_Widget(
+                                        text: salesManagerPro
+                                            .salesReportToDate.isNotEmpty
+                                            ? salesManagerPro.salesReportToDate
+                                            : "To Date",
+                                        fontSize: font13),
+                                    const SizedBox(
+                                      width: 7,
+                                    ),
+                                    const Icon(
+                                      Icons.calendar_month_outlined,
+                                      color: violet3F9D,
+                                    )
+                                  ],
+                                ),
                               ),
                             ),
-                          ),
-                        );
-                      }),
-                    ],
-                  ),
+                          );
+                        }),
+                  ],
+                ),
+
+                const SizedBox(
+                  height: 8,
+                ),
+                Consumer<SalesManagerMainProvider>(
+                  builder: (context32, salesManagerPro, child) {
+                    return Container(
+                      width: width,
+                      height: 40,
+                      padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 8),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        border: Border.all(color: Colors.white),
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                      child: Autocomplete<RoutesForSalesManagerModel>(
+                        optionsBuilder: (TextEditingValue textEditingValue) async {
+                          // Only show suggestions if no route is selected or text is being typed
+                          final pattern = textEditingValue.text;
+                          return salesManagerPro.salesManagerRoutes
+                              .where((route) => route.routeName.toLowerCase().contains(pattern.toLowerCase()))
+                              .toList();
+                        },
+                        displayStringForOption: (RoutesForSalesManagerModel option) => option.routeName,
+                        fieldViewBuilder: (context, controller, focusNode, onFieldSubmitted) {
+                          // Initialize controller with the selected route only if not already set
+                          if (controller.text != salesManagerPro.selectedRoute) {
+                            controller.text = salesManagerPro.selectedRoute.isNotEmpty
+                                ? salesManagerPro.selectedRoute
+                                : '';
+                          }
+                          return TextField(
+                            controller: controller,
+                            focusNode: focusNode,
+                            style: GoogleFonts.poppins(
+                              fontSize: 14,
+                              color: Colors.black,
+                            ),
+                            // Prevent re-selection of the same route and clear focus
+                            onTap: () {
+                              if (controller.text == salesManagerPro.selectedRoute) {
+                                controller.clear();
+                              }
+                            },
+                            decoration: InputDecoration(
+                              hintText: "Route",
+                              hintStyle: GoogleFonts.poppins(
+                                height: 1.4,
+                                fontSize: 14,
+                                color: Colors.black,
+                              ),
+                              border: InputBorder.none,
+                              contentPadding: const EdgeInsets.symmetric(vertical: 8),
+                              suffixIcon: const Icon(Icons.keyboard_arrow_down),
+                            ),
+                            onSubmitted: (value) => onFieldSubmitted(),
+                          );
+                        },
+                        optionsViewBuilder: (context, onSelected, options) {
+                          return Align(
+                            alignment: Alignment.topLeft,
+                            child: Material(
+                              elevation: 1.0,
+                              borderRadius: BorderRadius.circular(14),
+                              child: Container(
+                                constraints: const BoxConstraints(maxHeight: 200,maxWidth:200),
+                                decoration: BoxDecoration(
+                                  color: Colors.white,
+                                  borderRadius: BorderRadius.circular(14),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: Colors.black.withOpacity(0.1),
+                                      spreadRadius: 1,
+                                      blurRadius: 4,
+                                      offset: const Offset(0, 2),
+                                    ),
+                                  ],
+                                ),
+                                child: options.isEmpty
+                                    ? const Padding(
+                                  padding: EdgeInsets.all(8.0),
+                                  child: Text(
+                                    'No routes found',
+                                    style: TextStyle(
+                                      fontSize: 14,
+                                      fontFamily: "Poppins",
+                                      color: Colors.black,
+                                    ),
+                                  ),
+                                )
+                                    : ListView.builder(
+                                  shrinkWrap: true,
+                                  itemCount: options.length,
+                                  itemBuilder: (context, index) {
+                                    final RoutesForSalesManagerModel suggestion = options.elementAt(index);
+                                    return ListTile(
+
+                                      title: Text(
+                                        suggestion.routeName,
+                                        style: const TextStyle(
+                                          fontSize: 14,
+                                          fontFamily: "Poppins",
+                                          color: Colors.black,
+                                        ),
+                                      ),
+                                      onTap: () => onSelected(suggestion),
+                                    );
+                                  },
+                                ),
+                              ),
+                            ),
+                          );
+                        },
+                        onSelected: (RoutesForSalesManagerModel suggestion) {
+                          salesManagerPro.selectRouteNumber(suggestion.routeName);
+                          salesManagerPro.cancelledDsrFilterRouteWise(suggestion.routeName);
+                          FocusScope.of(context).unfocus(); // Unfocus after selection
+                        },
+                      ),
+                    );
+                  },
                 ),
                 const SizedBox(
-                  height: 5,
+                  height: 12,
                 ),
                 Consumer<SalesManagerMainProvider>(
                     builder: (context32, salesManagerPro, child) {
-                  return salesManagerPro.cancelledDsrList.isNotEmpty
+                  return salesManagerPro.filterCancelledDsrList.isNotEmpty
                       ? ListView.builder(
                           shrinkWrap: true,
-                          itemCount: salesManagerPro.cancelledDsrList.length,
+                          itemCount: salesManagerPro.filterCancelledDsrList.length,
                           physics: const NeverScrollableScrollPhysics(),
                           itemBuilder: (context47, index) {
-                            var item = salesManagerPro.cancelledDsrList[index];
+                            var item = salesManagerPro.filterCancelledDsrList[index];
                             return Padding(
                                 padding: const EdgeInsets.only(bottom: 12),
                                 child: Container(
