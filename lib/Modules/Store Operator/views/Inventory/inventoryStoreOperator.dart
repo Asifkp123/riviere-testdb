@@ -702,9 +702,8 @@ class _SalesExecutiveDropdownState extends State<SalesExecutiveDropdown> {
           List<String> executiveNames =
           salesExecutives.map((exec) => exec.staffName).toList();
 
-          // Debug print to see what values are available
-          print("Available executives: $executiveNames");
-          print("Currently selected: ${provider.selectedExecutiveForStock}");
+          // print("Available executives: $executiveNames");
+          // print("Currently selected: ${provider.selectedExecutiveForStock}");
 
           if (executiveNames.isEmpty) {
             return Container(

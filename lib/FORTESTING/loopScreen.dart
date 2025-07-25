@@ -784,15 +784,15 @@ Future<void> removePhoneOrders() async {
 
 Future<void> resetAllStockValues() async {
   try {
+    print("Reseting started ...................... 0");
 
-    print("reseting started ...................... 0");
     final db = FirebaseFirestore.instance;
-    QuerySnapshot stocksSnapshot = await db
-        .collection('STOCKS')
-        .get();
-    WriteBatch batch =db.batch();
+    QuerySnapshot stocksSnapshot = await db.collection('STOCKS').get();
+    WriteBatch batch = db.batch();
 
     for (QueryDocumentSnapshot doc in stocksSnapshot.docs) {
+      print("Resetting STOCK document ID: ${doc.id}");
+
       Map<String, dynamic> resetData = {
         'TOTAL_FILLED_STOCK': 0,
         'EMPTY_FIVE_GALLON_BOTTLE_STOCK': 0,
@@ -800,25 +800,28 @@ Future<void> resetAllStockValues() async {
       };
 
       batch.update(doc.reference, resetData);
-
       await handleSubCollectionProducts(doc.reference, batch);
     }
+
     await batch.commit();
 
-    print('stock values 0 reseted...................');
+    print('All stock values reset to 0 successfully.');
 
   } catch (e) {
     print('Error: $e');
     throw e;
   }
 }
+
 Future<void> handleSubCollectionProducts(DocumentReference parentDoc, WriteBatch batch) async {
   try {
-    QuerySnapshot productsSnapshot = await parentDoc
-        .collection('PRODUCTS')
-        .get();
+    print("Checking PRODUCTS for document ID: ${parentDoc.id}");
+
+    QuerySnapshot productsSnapshot = await parentDoc.collection('PRODUCTS').get();
 
     for (QueryDocumentSnapshot productDoc in productsSnapshot.docs) {
+      print("Resetting PRODUCT ID: ${productDoc.id} under STOCK ID: ${parentDoc.id}");
+
       Map<String, dynamic> productResetData = {
         'STOCK': 0,
         'TOTAL_STOCK': 0,
@@ -827,9 +830,10 @@ Future<void> handleSubCollectionProducts(DocumentReference parentDoc, WriteBatch
       batch.update(productDoc.reference, productResetData);
     }
   } catch (e) {
-    print('Sub collection error: $e');
+    print('Sub collection error in PRODUCTS of ${parentDoc.id}: $e');
   }
 }
+
 Future<void> deleteProduct(String productId) async {
   try {
     bool productFound = false;

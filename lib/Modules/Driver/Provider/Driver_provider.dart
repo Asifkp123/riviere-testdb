@@ -4579,7 +4579,8 @@ class DriverProvider with ChangeNotifier {
 
   fetchDailyClosingStatus() async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
-    String? routeId = prefs.getString('routeId');
+    List<String> routeIdList = prefs.getStringList('routeId') ?? [];
+    String routeId = routeIdList.first;
     print("Route id.....: $routeId");
     dailyClosingStatus = "No Status";
     DateTime now = DateTime.now();

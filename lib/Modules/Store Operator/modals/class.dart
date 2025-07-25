@@ -546,3 +546,123 @@ class ProductStock {
     );
   }
 }
+
+
+
+
+
+class StockTransferClassForReport {
+  String? transferToRouteNumber;
+  String? transferToExecutiveId;
+  String? dailyClosingStatus;
+  String? dailyClosingUpdatedByType;
+  String? executiveName;
+  String? routeNumber;
+  String? regionName;
+  String? regionId;
+  String? transferType;
+  String? transferId;
+  String? id;
+  int? fiveGallonBottle;
+  int? emptyFiveGallonBottle;
+  final Map<String, dynamic>? otherProducts;
+  String? addedBy;
+  String? addedByType;
+  String? addedDate;
+  String? transferTo;
+  String? transferStatus;
+  String? approvedDate;
+  String? approvedBy;
+  String? approvedUserType;
+  int? unloadedFiveGallonBottle;
+  int? unloadedEmptyFiveGallonBottle;
+  int? saleProductQuantity;
+
+  StockTransferClassForReport({
+    this.transferToRouteNumber,
+    this.transferToExecutiveId,
+    this.dailyClosingStatus,
+    this.dailyClosingUpdatedByType,
+    this.executiveName,
+    this.routeNumber,
+    this.regionName,
+    this.regionId,
+    this.transferType,
+    this.transferId,
+    this.id,
+    this.fiveGallonBottle,
+    this.emptyFiveGallonBottle,
+    this.otherProducts,
+    this.addedBy,
+    this.addedByType,
+    this.addedDate,
+    this.transferTo,
+    this.transferStatus,
+    this.approvedDate,
+    this.approvedBy,
+    this.approvedUserType,
+    this.unloadedFiveGallonBottle,
+    this.unloadedEmptyFiveGallonBottle,
+    this.saleProductQuantity,
+  });
+
+  factory StockTransferClassForReport.fromMap(Map<String, dynamic> data) {
+    return StockTransferClassForReport(
+      transferToRouteNumber: data['TRANSFER_TO_ROUTE_NUMBER']?.toString(),
+      transferToExecutiveId: data['TRANSFER_TO_EXECUTIVE_ID']?.toString(),
+      dailyClosingStatus: data['DAILY_CLOSING_STATUS']?.toString(),
+      dailyClosingUpdatedByType: data['DAILY_CLOSING_UPDATED_BY_TYPE']?.toString(),
+      executiveName: data['EXECUTIVE_NAME']?.toString(),
+      routeNumber: data['ROUTE_NUMBER']?.toString(),
+      regionName: data['REGION_NAME']?.toString(),
+      regionId: data['REGION_ID']?.toString(),
+      transferType: data['TRANSFER_TYPE']?.toString(),
+      transferId: data['TRANSFER_ID']?.toString(),
+      id: data['ID']?.toString(),
+      fiveGallonBottle: int.tryParse(data['FILLED_FIVE_GALLON_BOTTLE']?.toString() ?? '0'),
+      emptyFiveGallonBottle: int.tryParse(data['EMPTY_FIVE_GALLON_BOTTLE']?.toString() ?? '0'),
+      otherProducts: data.containsKey('OTHER_PRODUCTS') ? {'OTHER_PRODUCTS': data['OTHER_PRODUCTS']} : null,
+      addedBy: data['ADDED_BY']?.toString(),
+      addedByType: data['ADDED_BY_TYPE']?.toString(),
+      addedDate: data['ADDED_DATE']?.toString(),
+      transferTo: data['TRANSFER_TO']?.toString(),
+      transferStatus: data['TRANSFER_STATUS']?.toString(),
+      approvedDate: data['APPROVED_DATE']?.toString(),
+      approvedBy: data['APPROVED_BY']?.toString(),
+      approvedUserType: data['APPROVED_USER_TYPE']?.toString(),
+      unloadedFiveGallonBottle: int.tryParse(data['UNLOADED_FIVE_GALLON_BOTTLE']?.toString() ?? '0'),
+      unloadedEmptyFiveGallonBottle: int.tryParse(data['UNLOADED_EMPTY_FIVE_GALLON_BOTTLE']?.toString() ?? '0'),
+      saleProductQuantity: int.tryParse(data['SALE_PRODUCT_QUANTITY']?.toString() ?? '0'),
+    );
+  }
+
+  Map<String, dynamic> toMap() {
+    return {
+      'TRANSFER_TO_ROUTE_NUMBER': transferToRouteNumber,
+      'TRANSFER_TO_EXECUTIVE_ID': transferToExecutiveId,
+      'DAILY_CLOSING_STATUS': dailyClosingStatus,
+      'DAILY_CLOSING_UPDATED_BY_TYPE': dailyClosingUpdatedByType,
+      'EXECUTIVE_NAME': executiveName,
+      'ROUTE_NUMBER': routeNumber,
+      'REGION_NAME': regionName,
+      'REGION_ID': regionId,
+      'TRANSFER_TYPE': transferType,
+      'TRANSFER_ID': transferId,
+      'ID': id,
+      'FILLED_FIVE_GALLON_BOTTLE': fiveGallonBottle,
+      'EMPTY_FIVE_GALLON_BOTTLE': emptyFiveGallonBottle,
+      'OTHER_PRODUCTS': otherProducts?['OTHER_PRODUCTS'],
+      'ADDED_BY': addedBy,
+      'ADDED_BY_TYPE': addedByType,
+      'ADDED_DATE': addedDate,
+      'TRANSFER_TO': transferTo,
+      'TRANSFER_STATUS': transferStatus,
+      'APPROVED_DATE': approvedDate,
+      'APPROVED_BY': approvedBy,
+      'APPROVED_USER_TYPE': approvedUserType,
+      'UNLOADED_FIVE_GALLON_BOTTLE': unloadedFiveGallonBottle,
+      'UNLOADED_EMPTY_FIVE_GALLON_BOTTLE': unloadedEmptyFiveGallonBottle,
+      'SALE_PRODUCT_QUANTITY': saleProductQuantity,
+    };
+  }
+}
