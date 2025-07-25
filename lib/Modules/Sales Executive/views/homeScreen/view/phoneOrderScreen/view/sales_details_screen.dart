@@ -1585,6 +1585,7 @@ class SalesDetailsScreen extends StatelessWidget {
           showConfirmationDialog(context);
           Future.delayed(const Duration(seconds:3), () {
             back(context);
+
             callNextReplacement(InvoiceScreenForSalesMan(customerData: customerData, billId:key, totalAmount: salesManProvider.salesDetailsGrandTotal,userPhone:addedByPhone, fromWhere: fromWhere, userDesignation: userDesignation,), context);
             // salesManProvider.decrementInStocks(staffRouteId!.first,customerData.regionId,customerData.route);
           });

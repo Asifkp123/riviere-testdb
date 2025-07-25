@@ -1910,13 +1910,24 @@ notifyAgreementPdf(bool value){
          // Check if there are any lost items
          bool hasLostItems = getSelectedLostAgreementItems().any((item) => item.salesCount > 0) || lostDepositQuantity != 0;
          if (hasLostItems) {
-           await processCancelWithLostAgreement(db, salesMap, lostAgreementMap, cancelAgreementMap, customerData, key, userData,fromWhere,phoneOrderId);
+           print("hasssssssss lost agreement   ");
+           // await processCancelWithLostAgreement(db, salesMap, lostAgreementMap, cancelAgreementMap, customerData, key, userData,fromWhere,phoneOrderId);
+           String duelKey=DateTime.now().microsecondsSinceEpoch.toString();
+           await processCancelWithoutLostAgreement( salesMap, cancelAgreementMap, customerData, key, userData,fromWhere,phoneOrderId);
+           await processLostAgreement(salesMap, lostAgreementMap, customerData, duelKey, userData,fromWhere,phoneOrderId,"CANCEL");
+
+           await db.collection("BILLS").doc("${customerData.route}_$duelKey").set({...salesMap,"AGREEMENT_TYPE": "LOST"});
+           await db.collection("STOCK_TRANSFER").doc("${customerData.route}_$duelKey").set({...salesMap,"AGREEMENT_TYPE": "LOST"});
+           await db.collection("TRANSACTIONS").doc("${customerData.route}_$duelKey").set({...salesMap,"AGREEMENT_TYPE": "LOST"});
+           // await db.collection("BILLS").doc("${customerData.route}_$duelKey").set({"AGREEMENT_TYPE": "LOST"},SetOptions(merge: true));
+           // await db.collection("TRANSACTIONS").doc("${customerData.route}_$duelKey").set({"AGREEMENT_TYPE": "LOST"},SetOptions(merge: true));
+           // await db.collection("STOCK_TRANSFER").doc("${customerData.route}_$duelKey").set({"AGREEMENT_TYPE": "LOST"},SetOptions(merge: true));
          } else {
            await processCancelWithoutLostAgreement( salesMap, cancelAgreementMap, customerData, key, userData,fromWhere,phoneOrderId);
          }
        }
        else {
-         await processLostAgreement(salesMap, lostAgreementMap, customerData, key, userData,fromWhere,phoneOrderId);
+         await processLostAgreement(salesMap, lostAgreementMap, customerData, key, userData,fromWhere,phoneOrderId,"LOST");
        }
 
        await db.collection("BILLS").doc("${customerData.route}_$key").set(salesMap);
@@ -2086,7 +2097,7 @@ notifyAgreementPdf(bool value){
    Future<void> processCancelWithLostAgreement(FirebaseFirestore db, Map<String, dynamic> salesMap,
        Map<String, dynamic> lostAgreementMap, Map<String, dynamic> cancelAgreementMap,
        CustomerDetailsModel customerData, String key, Map<String, dynamic> userData,String fromWhere,String phoneOrderId) async {
-     salesMap["STATUS"] = "CANCELLED";
+     salesMap["STATUS"] = "LOST";
 
      // Process lost agreement
      Map<String, dynamic> updateLostFiveGallonBottleMap = {};
@@ -2128,7 +2139,7 @@ notifyAgreementPdf(bool value){
        String key,
        Map<String, dynamic> userData,String fromWhere,String phoneOrderId) async {
      try {
-       salesMap["STATUS"] = "CANCELLED";
+       salesMap["STATUS"] = "COMPLETED";
        Map<String, dynamic> activeProductsMap = {};
        // for (var accessory in getSelectedCancelAgreementItems(customerData)) {
        for (var accessory in cancelledAccessoriesList) {
@@ -2209,7 +2220,7 @@ notifyAgreementPdf(bool value){
 
    Future<void> processLostAgreement(Map<String, dynamic> salesMap,
        Map<String, dynamic> lostAgreementMap, CustomerDetailsModel customerData,
-       String key, Map<String, dynamic> userData,String fromWhere,String phoneOrderId) async {
+       String key, Map<String, dynamic> userData,String fromWhere,String phoneOrderId,String agreementType) async {
      Map<String, dynamic> updateLostFiveGallonBottleMap = {};
      Map<String, dynamic> lostProductsMap = {};
 
@@ -2223,7 +2234,7 @@ notifyAgreementPdf(bool value){
      if ((updateLostFiveGallonBottleMap.isNotEmpty || lostProductsMap.isNotEmpty) &&
          customerData.customerId.isNotEmpty) {
        await createAgreement(salesMap, lostAgreementMap, updateLostFiveGallonBottleMap,
-           lostProductsMap, customerData, key, userData, "LOST", "Lt", fromWhere,phoneOrderId,lostAgreementGrandTotal);
+           lostProductsMap, customerData, key, userData, agreementType, "Lt", fromWhere,phoneOrderId,lostAgreementGrandTotal);
      }
    }
 
@@ -2761,7 +2772,6 @@ int lostFacilityFiveGallon=0;
          item.productId == e.productId && e.salesCount!=0)).toList();
 
      cancelledAccessoriesList = facilityAccessories.toSet().toList();
-
      notifyListeners();
    }
 
@@ -2918,6 +2928,7 @@ int lostFacilityFiveGallon=0;
 
    verifyAgreementOtp(BuildContext context,String enteredOtp,String agreementType,CustomerDetailsModel customerData,String fromWhere,String phoneOrderId, ){
     if(otpNumber==enteredOtp){
+      String key = DateTime.now().microsecondsSinceEpoch.toString();
       notifyAgreementPdf(true);
       salesDetailsGrandTotalSum(customerData);
       print("entered to verifyAgreementFixedOtp");
@@ -2947,6 +2958,10 @@ int lostFacilityFiveGallon=0;
         back(context);
         if(agreementType=="Cancel"){
           back(context);
+          // updateAgreementSelection(1);
+          // callNextReplacement(CancelAndLostInvoiceScreen(customerData: customerData,
+          //   billId: key, userPhone:userPhone, totalAmount: salesDetailsGrandTotal,
+          //   fromWhere:fromWhere, userDesignation: '',), context);
         }
 
       });
@@ -2986,7 +3001,7 @@ int lostFacilityFiveGallon=0;
         back(context);
         if(agreementType=="Cancel"){
           // back(context);
-          updateAgreementSelection(0);
+          updateAgreementSelection(1);
           callNextReplacement(CancelAndLostInvoiceScreen(customerData: customerData,
             billId: key, userPhone:userPhone, totalAmount: salesDetailsGrandTotal,
             fromWhere:fromWhere, userDesignation: '',), context);
