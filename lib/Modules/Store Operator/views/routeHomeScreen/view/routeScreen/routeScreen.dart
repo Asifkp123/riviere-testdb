@@ -600,6 +600,7 @@ class RoutePendingScreen extends StatelessWidget {
 
                       }),
                 ),
+
                 value.isApprovedByNull
                     ? Padding(
                         padding: const EdgeInsets.symmetric(vertical: 10),
@@ -612,8 +613,9 @@ class RoutePendingScreen extends StatelessWidget {
                                 Provider.of<DbProviderForStoreOperator>(context,
                                     listen: false);
                             print("clickfunctionssss");
+                              provider.fetchAllStockTransferData(routeNumber: routeNumber,);
                             provider.fetchDailyFinalClosingCounts(routeNumber: routeNumber,);
-                            provider.fetchDailyFinalProductsDetails(routeNumber: routeNumber, regionId: regionId);
+
                             List<Map<String, dynamic>> fiveGallonLoadingList =
                                 [];
                             if (loadedFiveGallon > 0) {

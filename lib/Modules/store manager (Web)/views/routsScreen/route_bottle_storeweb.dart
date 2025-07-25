@@ -557,6 +557,7 @@ class RouteDetailsPageSM extends StatelessWidget {
                                     text: 'Daily Closing',
                                     height: height / 16,
                                     onPressed: () {
+                                      final storeOpe = Provider.of<DbProviderForStoreOperator>(context, listen: false);
                                       print("cliked................");
                                      // provider. showDailyClosingPage(executive: executive,regionId: regionId,route: routeNumber, executiveName: executiveName,);
 
@@ -566,7 +567,7 @@ class RouteDetailsPageSM extends StatelessWidget {
                                         provider. showDailyClosingPage(executive: executive,regionId: regionId,route: routeNumber, executiveName: executiveName,);
                                       } else {
                                         provider.fetchDailyFinalClosingCountsStoreManager(routeNumber: routeNumber??'');
-                                        provider.fetchDailyFinalProductsDetailsStoreManager(routeNumber: routeNumber??'');
+                                        provider.fetchAllStockTransferData(routeNumber: routeNumber??'');
                                         provider. showDailyClosingPage(executive: executive = false,regionId: regionId,route: routeNumber, executiveName: executiveName,);
                                       }
 

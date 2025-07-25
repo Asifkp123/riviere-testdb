@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../Store Operator/modals/class.dart';
 import '../modal/modalClass.dart';
 
 class DashboardScreenProviderForStoreManager with ChangeNotifier {
@@ -689,8 +690,6 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
     isLoadingDailyClosingRoute = false;
     notifyListeners();
   }
-
-
   List<ProductSummaryForSM> dailyProductSummaryList = [];
   Future<void> fetchDailyFinalProductsDetailsStoreManager({required String routeNumber,}) async {
     dailyProductSummaryList.clear(); // Clear previous data
@@ -698,7 +697,8 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
     final now = DateTime.now();
     final startOfDay = DateTime(now.year, now.month, now.day);
     final endOfDay = DateTime(now.year, now.month, now.day, 23, 59, 59);
-
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    String? StoreManagerRegionId = prefs.getString('staffRegionId');
     Map<String, int> productLoadedCountMap = {};
     Map<String, int> productUnloadedCountMap = {};
 
@@ -706,6 +706,7 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
         .collection('STOCK_TRANSFER')
         .where('ROUTE_NUMBER', isEqualTo: routeNumber)
         .where('TRANSFER_STATUS', isEqualTo: "Approved")
+        .where('REGION_ID', isEqualTo: StoreManagerRegionId)
         .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
         .where('ADDED_DATE', isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
         .get();
@@ -753,8 +754,198 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
     notifyListeners();
   }
 
+  /// for new table ..........
 
-/// executive..
+  List<StockTransferClassForReport> allTransferDocuments = [];
+  List<StockTransferClassForReport> loadedTransfers = [];
+  List<StockTransferClassForReport> unloadedTransfers = [];
+
+  Future<void> fetchAllStockTransferData({required String routeNumber}) async {
+    try {
+      allTransferDocuments.clear();
+      loadedTransfers.clear();
+      unloadedTransfers.clear();
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      String? operatorRegionId = prefs.getString('staffRegionId');
+
+      final now = DateTime.now();
+      final startOfDay = DateTime(now.year, now.month, now.day);
+      final endOfDay = DateTime(now.year, now.month, now.day, 23, 59, 59);
+
+      final snapshot = await FirebaseFirestore.instance
+          .collection('STOCK_TRANSFER')
+          .where('TRANSFER_TO_ROUTE_NUMBER', isEqualTo: routeNumber)
+          .where('REGION_ID', isEqualTo: operatorRegionId)
+          .where('TRANSFER_STATUS', isEqualTo: 'Approved')
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+          .where('ADDED_DATE', isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
+          .get();
+
+      for (var doc in snapshot.docs) {
+        final data = doc.data();
+        final transferModel = StockTransferClassForReport.fromMap(data);
+
+        allTransferDocuments.add(transferModel);
+        if (transferModel.transferType?.toUpperCase() == 'LOADED') {
+          loadedTransfers.add(transferModel);
+        } else if (transferModel.transferType?.toUpperCase() == 'UNLOADED') {
+          unloadedTransfers.add(transferModel);
+        }
+      }
+      _calculateAllCounts();
+      await fetchDailyFinalProductsDetailsStoreManager(routeNumber: routeNumber);
+      await fetchSalesData(routeNumber: routeNumber);
+      notifyListeners();
+    } catch (e) {
+      print("Error fetching stock transfer data: $e");
+    }
+  }
+  void _calculateAllCounts() {
+    totalLoadedCount = 0;
+    totalEmptyCount = 0;
+    totalEmptybottleCount = 0;
+    for (var transfer in loadedTransfers) {
+      totalLoadedCount += transfer.fiveGallonBottle ?? 0;
+      totalEmptyCount += transfer.emptyFiveGallonBottle ?? 0;
+    }
+    for (var transfer in unloadedTransfers) {
+      totalEmptybottleCount += transfer.unloadedEmptyFiveGallonBottle ?? 0;
+    }
+  }
+  int getProductCountFromTransfer(StockTransferClassForReport transfer, String productName, String transferType) {
+    if (productName.toUpperCase() == "FILLED FIVE GALLON BOTTLE" || productName.toUpperCase() == "FILLED 5 GALLON") {
+      if (transferType.toUpperCase() == 'LOADED') {
+        return transfer.fiveGallonBottle ?? 0;
+      } else if (transferType.toUpperCase() == 'UNLOADED') {
+        return transfer.fiveGallonBottle ?? 0;
+      }
+    }
+    if (productName.toUpperCase() == "EMPTY FIVE GALLON BOTTLE" || productName.toUpperCase() == "EMPTY 5 GALLON") {
+      if (transferType.toUpperCase() == 'LOADED') {
+        return transfer.emptyFiveGallonBottle ?? 0;
+      } else if (transferType.toUpperCase() == 'UNLOADED') {
+        return transfer.emptyFiveGallonBottle ?? 0;
+      }
+    }
+    if (transfer.otherProducts != null) {
+      final products = transfer.otherProducts!['OTHER_PRODUCTS'] as List<dynamic>?;
+      if (products != null) {
+        for (var product in products) {
+          final pName = product['productName']?.toString().trim().toUpperCase() ?? '';
+          final pTransferType = product['transferType']?.toString().trim().toUpperCase() ?? '';
+
+          if (pName == productName.toUpperCase() && pTransferType == transferType.toUpperCase()) {
+            return int.tryParse(product['quantity'].toString()) ?? 0;
+          }
+        }
+      }
+    }
+
+    return 0;
+  }
+  int getLoadedProductCount(String productName, int documentIndex) {
+    if (documentIndex >= loadedTransfers.length) return 0;
+    return getProductCountFromTransfer(loadedTransfers[documentIndex], productName, 'LOADED');
+  }
+  int getUnloadedProductCount(String productName, int documentIndex) {
+    if (documentIndex >= unloadedTransfers.length) return 0;
+    return getProductCountFromTransfer(unloadedTransfers[documentIndex], productName, 'UNLOADED');
+  }
+  int getTotalProductCount(String productName, String transferType) {
+    int total = 0;
+    List<StockTransferClassForReport> transfers = transferType.toUpperCase() == 'LOADED' ? loadedTransfers : unloadedTransfers;
+
+    for (var transfer in transfers) {
+      total += getProductCountFromTransfer(transfer, productName, transferType);
+    }
+
+    return total;
+  }
+
+  /// fetch today sales.....
+
+  List<Map<String, dynamic>> salesDataList = [];
+
+  Future<void> fetchSalesData({required String routeNumber}) async {
+    try {
+      salesDataList.clear();
+
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      String? operatorRegionId = prefs.getString('staffRegionId');
+
+      final now = DateTime.now();
+      final startOfDay = DateTime(now.year, now.month, now.day);
+      final endOfDay = DateTime(now.year, now.month, now.day, 23, 59, 59);
+
+      final snapshot = await FirebaseFirestore.instance
+          .collection('BILLS')
+          .where('ROUTE_NUMBER', isEqualTo: routeNumber)
+          .where('REGION_ID', isEqualTo: operatorRegionId)
+          .where('BILL_TYPE', isEqualTo: 'SALE')
+          .where('STATUS', isEqualTo: 'COMPLETED')
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+          .where('ADDED_DATE', isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
+          .get();
+
+      Map<String, int> productQuantities = {};
+
+      for (var doc in snapshot.docs) {
+        final data = doc.data();
+
+        if (data['FIVE_GALLON_BOTTLE'] != null) {
+          final fiveGallonData = data['FIVE_GALLON_BOTTLE'] as Map<String, dynamic>;
+          int totalCount = fiveGallonData['TOTAL_COUNT'] ?? 0;
+          if (totalCount > 0) {
+            productQuantities["Filled Five Gallon Bottle"] =
+                (productQuantities["Filled Five Gallon Bottle"] ?? 0) + totalCount;
+          }
+        }
+
+        if (data['PRODUCTS'] != null) {
+          final products = data['PRODUCTS'] as Map<String, dynamic>;
+
+          products.forEach((key, value) {
+            if (value is Map<String, dynamic>) {
+              String productName = value['NAME']?.toString().trim() ?? key;
+              int quantity = value['QUANTITY'] ?? 0;
+
+              if (quantity > 0) {
+                productQuantities[productName] =
+                    (productQuantities[productName] ?? 0) + quantity;
+              }
+            }
+          });
+        }
+      }
+
+      salesDataList.clear();
+      productQuantities.forEach((productName, quantity) {
+        salesDataList.add({
+          'productName': productName,
+          'quantity': quantity,
+        });
+      });
+      salesDataList.sort((a, b) => a['productName'].compareTo(b['productName']));
+
+      notifyListeners();
+    } catch (e) {
+      print("Error fetching sales data: $e");
+    }
+  }
+  int getSalesQuantity(String productName) {
+    final product = salesDataList.firstWhere(
+          (item) => item['productName'] == productName,
+      orElse: () => {'quantity': 0},
+    );
+    return product['quantity'] ?? 0;
+  }
+
+
+
+
+
+
+  /// executive..
   Future<void>  fetchDailyFinalClosingCountsExecutive({required String executive,required String routeNumber,}) async {
     isLoadingDailyClosingRoute = true;
     SharedPreferences prefs = await SharedPreferences.getInstance();

@@ -436,7 +436,7 @@ class RouteHomeScreenForAdmin extends StatelessWidget {
 
 Widget abuDhabiContent(BuildContext context,String addedBy) {
   final provider = Provider.of<DashboardScreenProviderForAdmin>(context);
-  final adminProvider = Provider.of<AdminProvider>(context);
+  final adminProvider = Provider.of<AdminProvider>(context, listen: false);
   final paginatedRoutes = adminProvider.filteradminViewRoutesList;
   final width = MediaQuery.of(context).size.width;
 
@@ -565,8 +565,8 @@ Widget abuDhabiContent(BuildContext context,String addedBy) {
                                 ),
                                 InkWell(
                                   onTap: (){
-                                    // adminProvider.routeDetailsForEditing(routeData.routID);
-                                    print("jbjsnjn"+routeData.routID);
+                                    adminProvider.routeDetailsForEditing(routeData.routID);
+                                    // print("jbjsnjn"+routeData.routID);
                                     callNext(AddRoutesScreen(addedBy: addedBy,from: "edit",routeId: routeData.routID,), context);
 
                                   },

@@ -1174,24 +1174,22 @@ class stockTranscferWithContinue2_ForStoreOperator extends StatelessWidget {
                               color: Colors.white,
                               borderRadius: BorderRadius.circular(8),
                             ),
-                            child: Column(
-                              children: [
-                                Row(
-                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    Text(
-                                      "Hot & Cool Dispenser",
-                                      style: TextStyle(
-                                        fontSize: font17,
-                                        fontWeight: wt400,
-                                        color: black1111,
+                            child: GestureDetector(
+                              onTap: () =>  value.toggleItemExpansion("hot",sectionType: "unloaded"),
+                              child: Column(
+                                children: [
+                                  Row(
+                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      Text(
+                                        "Hot & Cool Dispenser",
+                                        style: TextStyle(
+                                          fontSize: font17,
+                                          fontWeight: wt400,
+                                          color: black1111,
+                                        ),
                                       ),
-                                    ),
-                                    GestureDetector(
-                                      onTap: () {
-                                        value.toggleItemExpansion("hot",sectionType: "unloaded");
-                                      },
-                                      child: Container(
+                                      Container(
                                         height: 33,
                                         padding: EdgeInsets.symmetric(horizontal: 14),
                                         decoration: BoxDecoration(
@@ -1217,40 +1215,40 @@ class stockTranscferWithContinue2_ForStoreOperator extends StatelessWidget {
                                           ),
                                         ),
                                       ),
-                                    ),
-                                  ],
-                                ),
-                                if (value.isItemExpanded("hot",sectionType: "unloaded"))
-                                  Padding(
-                                    padding: EdgeInsets.symmetric(horizontal: 0, vertical: 8),
-                                    child: ListView.builder(
-                                      shrinkWrap: true,
-                                      physics: NeverScrollableScrollPhysics(),
-                                      itemCount: value.unloadedList
-                                          .where((item) => item.subCategoryName  == "Hot&CoolDispenser")
-                                          .length,
-                                      itemBuilder: (context, index) {
-                                        final petBottlesLoadingList = value.unloadedList
-                                            .where((item) => item.subCategoryName  == "Hot&CoolDispenser")
-                                            .toList();
-                                        final item = petBottlesLoadingList[index];
-                                        return Padding(
-                                          padding: EdgeInsets.only(bottom: 10),
-                                          child: ProductsWidget(
-                                            controller: item.controller,
-                                            iconData: Icons.arrow_downward_sharp,
-                                            productColor: redD0CA,
-                                            backgroundColor: Colors.white,
-                                            quantityBoxColor: whiteF7F7,
-                                            bottleText: item.productName,
-                                            packageImagePath: 'assets/icons/package-received.png',
-                                            productId: item.productId,
-                                          ),
-                                        );
-                                      },
-                                    ),
+                                    ],
                                   ),
-                              ],
+                                  if (value.isItemExpanded("hot",sectionType: "unloaded"))
+                                    Padding(
+                                      padding: EdgeInsets.symmetric(horizontal: 0, vertical: 8),
+                                      child: ListView.builder(
+                                        shrinkWrap: true,
+                                        physics: NeverScrollableScrollPhysics(),
+                                        itemCount: value.unloadedList
+                                            .where((item) => item.subCategoryName  == "Hot&CoolDispenser")
+                                            .length,
+                                        itemBuilder: (context, index) {
+                                          final petBottlesLoadingList = value.unloadedList
+                                              .where((item) => item.subCategoryName  == "Hot&CoolDispenser")
+                                              .toList();
+                                          final item = petBottlesLoadingList[index];
+                                          return Padding(
+                                            padding: EdgeInsets.only(bottom: 10),
+                                            child: ProductsWidget(
+                                              controller: item.controller,
+                                              iconData: Icons.arrow_downward_sharp,
+                                              productColor: redD0CA,
+                                              backgroundColor: Colors.white,
+                                              quantityBoxColor: whiteF7F7,
+                                              bottleText: item.productName,
+                                              packageImagePath: 'assets/icons/package-received.png',
+                                              productId: item.productId,
+                                            ),
+                                          );
+                                        },
+                                      ),
+                                    ),
+                                ],
+                              ),
                             ),
                           );
                         },
@@ -1264,24 +1262,22 @@ class stockTranscferWithContinue2_ForStoreOperator extends StatelessWidget {
                               color: Colors.white,
                               borderRadius: BorderRadius.circular(8),
                             ),
-                            child: Column(
-                              children: [
-                                Row(
-                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    Text(
-                                      "Mini Water Dispenser",
-                                      style: TextStyle(
-                                        fontSize: font17,
-                                        fontWeight: wt400,
-                                        color: black1111,
+                            child: GestureDetector(
+                              onTap: () =>  value.toggleItemExpansion("mini",sectionType: "unloaded"),
+                              child: Column(
+                                children: [
+                                  Row(
+                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      Text(
+                                        "Mini Water Dispenser",
+                                        style: TextStyle(
+                                          fontSize: font17,
+                                          fontWeight: wt400,
+                                          color: black1111,
+                                        ),
                                       ),
-                                    ),
-                                    GestureDetector(
-                                      onTap: () {
-                                        value.toggleItemExpansion("hot",sectionType: "unloaded");
-                                      },
-                                      child: Container(
+                                      Container(
                                         height: 33,
                                         padding: EdgeInsets.symmetric(horizontal: 14),
                                         decoration: BoxDecoration(
@@ -1307,40 +1303,40 @@ class stockTranscferWithContinue2_ForStoreOperator extends StatelessWidget {
                                           ),
                                         ),
                                       ),
-                                    ),
-                                  ],
-                                ),
-                                if (value.isItemExpanded("mini",sectionType: "unloaded"))
-                                  Padding(
-                                    padding: EdgeInsets.symmetric(horizontal: 0, vertical: 8),
-                                    child: ListView.builder(
-                                      shrinkWrap: true,
-                                      physics: NeverScrollableScrollPhysics(),
-                                      itemCount: value.unloadedList
-                                          .where((item) => item.subCategoryName  == "MiniWaterDispenser")
-                                          .length,
-                                      itemBuilder: (context, index) {
-                                        final petBottlesLoadingList = value.unloadedList
-                                            .where((item) => item.subCategoryName  == "MiniWaterDispenser")
-                                            .toList();
-                                        final item = petBottlesLoadingList[index];
-                                        return Padding(
-                                          padding: EdgeInsets.only(bottom: 10),
-                                          child: ProductsWidget(
-                                            controller: item.controller,
-                                            iconData: Icons.arrow_downward_sharp,
-                                            productColor: redD0CA,
-                                            backgroundColor: Colors.white,
-                                            quantityBoxColor: whiteF7F7,
-                                            bottleText: item.productName,
-                                            packageImagePath: 'assets/icons/package-received.png',
-                                            productId: item.productId,
-                                          ),
-                                        );
-                                      },
-                                    ),
+                                    ],
                                   ),
-                              ],
+                                  if (value.isItemExpanded("mini",sectionType: "unloaded"))
+                                    Padding(
+                                      padding: EdgeInsets.symmetric(horizontal: 0, vertical: 8),
+                                      child: ListView.builder(
+                                        shrinkWrap: true,
+                                        physics: NeverScrollableScrollPhysics(),
+                                        itemCount: value.unloadedList
+                                            .where((item) => item.subCategoryName  == "MiniWaterDispenser")
+                                            .length,
+                                        itemBuilder: (context, index) {
+                                          final petBottlesLoadingList = value.unloadedList
+                                              .where((item) => item.subCategoryName  == "MiniWaterDispenser")
+                                              .toList();
+                                          final item = petBottlesLoadingList[index];
+                                          return Padding(
+                                            padding: EdgeInsets.only(bottom: 10),
+                                            child: ProductsWidget(
+                                              controller: item.controller,
+                                              iconData: Icons.arrow_downward_sharp,
+                                              productColor: redD0CA,
+                                              backgroundColor: Colors.white,
+                                              quantityBoxColor: whiteF7F7,
+                                              bottleText: item.productName,
+                                              packageImagePath: 'assets/icons/package-received.png',
+                                              productId: item.productId,
+                                            ),
+                                          );
+                                        },
+                                      ),
+                                    ),
+                                ],
+                              ),
                             ),
                           );
                         },

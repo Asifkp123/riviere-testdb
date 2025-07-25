@@ -48,31 +48,72 @@ class AddStaffPage extends StatelessWidget {
                     Consumer<AdminProvider>(
                       builder: (context, staffValue, child) => Column(
                         children: [
+                          // Container(
+                          //   decoration: BoxDecoration(
+                          //     borderRadius: BorderRadius.circular(30),
+                          //     color: Colors.white,
+                          //   ),
+                          //   height: 120,
+                          //   width: 120,
+                          //   child: Center(
+                          //     child: staffValue.selectedStaffImage == null
+                          //         ? const Icon(
+                          //             size: 55,
+                          //             Icons.person,
+                          //             color: greyEAED,
+                          //           )
+                          //         : ClipRRect(
+                          //             borderRadius: BorderRadius.circular(30),
+                          //             child: Image.memory(
+                          //               staffValue.selectedStaffImage!,
+                          //               width: 120,
+                          //               height: 120,
+                          //               fit: BoxFit.fill,
+                          //             ),
+                          //           ),
+                          //   ),
+                          // ),
                           Container(
+                            height: 120,
+                            width: 120,
                             decoration: BoxDecoration(
                               borderRadius: BorderRadius.circular(30),
                               color: Colors.white,
                             ),
-                            height: 120,
-                            width: 120,
-                            child: Center(
-                              child: staffValue.selectedStaffImage == null
-                                  ? const Icon(
-                                      size: 55,
-                                      Icons.person,
-                                      color: greyEAED,
-                                    )
-                                  : ClipRRect(
+                            child: Stack(
+                              alignment: Alignment.center,
+                              children: [
+                                staffValue.selectedStaffImage == null
+                                    ? const Icon(
+                                  size: 55,
+                                  Icons.person,
+                                  color: greyEAED,
+                                )
+                                    : ClipRRect(
+                                  borderRadius: BorderRadius.circular(30),
+                                  child: Image.memory(
+                                    staffValue.selectedStaffImage!,
+                                    width: 120,
+                                    height: 120,
+                                    fit: BoxFit.cover,
+                                  ),
+                                ),
+                                if (staffValue.isCompressingImage)
+                                  Container(
+                                    width: 120,
+                                    height: 120,
+                                    decoration: BoxDecoration(
+                                      color: Colors.black.withOpacity(0.4),
                                       borderRadius: BorderRadius.circular(30),
-                                      child: Image.memory(
-                                        staffValue.selectedStaffImage!,
-                                        width: 120,
-                                        height: 120,
-                                        fit: BoxFit.fill,
-                                      ),
                                     ),
+                                    child: const Center(
+                                      child: CircularProgressIndicator(color: Colors.red),
+                                    ),
+                                  ),
+                              ],
                             ),
                           ),
+
                           const SizedBox(height: 15),
                           InkWell(
                             onTap: () async {
