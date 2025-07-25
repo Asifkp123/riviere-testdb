@@ -31,7 +31,8 @@ class InvoiceScreenForSalesMan extends StatelessWidget {
   double totalAmount;
   String fromWhere;
   String userDesignation;
-    InvoiceScreenForSalesMan({super.key,required this.customerData,required this.billId,required this.userPhone,required this.totalAmount,required this.fromWhere,required this.userDesignation,});
+    InvoiceScreenForSalesMan({super.key,required this.customerData,required this.billId,required this.userPhone,
+      required this.totalAmount,required this.fromWhere,required this.userDesignation,});
 
   @override
   Widget build(BuildContext context) {
@@ -403,17 +404,18 @@ class InvoiceScreenForSalesMan extends StatelessWidget {
                                                     ),
                                                   );
                                                 }
-                                                for (var item in salesManPro.getSelectedCancelAgreementItems(customerData)) {
-                                                  tableItems.add(
-                                                    SalesTableItem(
-                                                      itemName: '${item.productName}',
-                                                      saleType: 'Facility',
-                                                      price: item.price,
-                                                      quantity: item.quantity,
-                                                      amount:0,
-                                                    ),
-                                                  );
-                                                }
+                                                // for (var item in salesManPro.getSelectedCancelAgreementItems(customerData)) {
+                                                //   tableItems.add(
+                                                //     SalesTableItem(
+                                                //       itemName: '${item.productName}',
+                                                //       saleType: 'Facility',
+                                                //       price: item.price,
+                                                //       quantity: item.quantity,
+                                                //       amount:0,
+                                                //     ),
+                                                //   );
+                                                // }
+
                                               }
                                               if (tableItems.isEmpty) {
                                                 return const SizedBox.shrink();
@@ -948,17 +950,17 @@ class InvoiceScreenForSalesMan extends StatelessWidget {
                                                     ),
                                                   );
                                                 }
-                                                for (var item in salesManPro.getSelectedCancelAgreementItems(customerData)) {
-                                                  tableItems.add(
-                                                    SalesTableItem(
-                                                      itemName: '${item.productName}',
-                                                      saleType: 'Facility',
-                                                      price: item.price,
-                                                      quantity:item.quantity,
-                                                      amount:0,
-                                                    ),
-                                                  );
-                                                }
+                                                // for (var item in salesManPro.getSelectedCancelAgreementItems(customerData)) {
+                                                //   tableItems.add(
+                                                //     SalesTableItem(
+                                                //       itemName: '${item.productName}',
+                                                //       saleType: 'Facility',
+                                                //       price: item.price,
+                                                //       quantity:item.quantity,
+                                                //       amount:0,
+                                                //     ),
+                                                //   );
+                                                // }
                                               }
                                               if (tableItems.isEmpty) {
                                                 return const SizedBox.shrink();
@@ -1651,17 +1653,17 @@ class ServiceAgreementContainer extends StatelessWidget {
                           ),
                         );
                       }
-                      for (var item in salesManPro.getSelectedCancelAgreementItems(customerData)) {
-                        tableItems.add(
-                          SalesTableItem(
-                            itemName: '${item.productName}',
-                            saleType: 'Facility',
-                            price: item.price,
-                            quantity: item.quantity,
-                            amount:0,
-                          ),
-                        );
-                      }
+                      // for (var item in salesManPro.getSelectedCancelAgreementItems(customerData)) {
+                      //   tableItems.add(
+                      //     SalesTableItem(
+                      //       itemName: '${item.productName}',
+                      //       saleType: 'Facility',
+                      //       price: item.price,
+                      //       quantity: item.quantity,
+                      //       amount:0,
+                      //     ),
+                      //   );
+                      // }
                     }
                     if (tableItems.isEmpty) {
                       return const SizedBox.shrink();
