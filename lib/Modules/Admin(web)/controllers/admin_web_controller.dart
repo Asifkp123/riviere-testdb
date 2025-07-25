@@ -432,8 +432,8 @@ class AdminWebProvider with ChangeNotifier {
   Future<void> fetchSavedEnquiriesForRegionAndRoute(
     String regionId,
      String routeNo,
-    // DateTime? startDate,
-    // DateTime? endDate,
+    DateTime startDate,
+    DateTime endDate,
   ) async {
     print('fetchSavedEnquiriesForRegionAndRoute called '
         'regionId: $regionId, routeNo: $routeNo, ');
@@ -449,21 +449,15 @@ class AdminWebProvider with ChangeNotifier {
           .where('REGION_ID', isEqualTo: regionId)
           .where('ROUTE_NUMBER', isEqualTo: routeNo)
           .where('ENQUIRY_STATUS', isEqualTo: 'SAVED');
-
-      // Optional date range on ENQUIRY_DATE
-      // if (startDate != null && endDate != null) {
-      //   query = query
-      //       .where('ENQUIRY_DATE', isGreaterThanOrEqualTo: startDate)
-      //       .where('ENQUIRY_DATE', isLessThanOrEqualTo: endDate);
-      // }
-
+      if (startDate != null && endDate != null) {
+        query = query
+            .where('ENQUIRY_DATE', isGreaterThanOrEqualTo: startDate)
+            .where('ENQUIRY_DATE', isLessThanOrEqualTo: endDate);
+      }
       final snap = await query.orderBy('ENQUIRY_DATE', descending: true).get();
       print('Fetched ${snap.docs.length} docs');
-
       for (final doc in snap.docs) {
         final map = doc.data() as Map<String, dynamic>;
-
-        // Parse dates
         DateTime enquiryDate = DateTime.now();
         if (map['ENQUIRY_DATE'] != null) {
           enquiryDate = (map['ENQUIRY_DATE'] as Timestamp).toDate();

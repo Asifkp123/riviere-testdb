@@ -235,7 +235,7 @@ class AddRoutesScreen extends StatelessWidget {
                                 ));
                           }else{
                             if(from=="edit"){
-                              // provider.updateRouteDetails(routeId);
+                              provider.updateRouteDetails(context,routeId);
                               ScaffoldMessenger.of(
                                   context)
                                   .showSnackBar(

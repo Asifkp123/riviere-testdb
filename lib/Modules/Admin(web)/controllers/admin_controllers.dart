@@ -1648,6 +1648,11 @@ class AdminProvider with ChangeNotifier {
   TextEditingController buildingLatitudeController = TextEditingController();
   TextEditingController buildingLongitudeController = TextEditingController();
   TextEditingController buildingStreetNameController = TextEditingController();
+  String capitalizeFirstLetter(String text) {
+    if (text.isEmpty) return text;
+    return text[0].toUpperCase() + text.substring(1);
+  }
+
 
   void addBuildings() {
     // get RegionId............
@@ -1680,7 +1685,7 @@ class AdminProvider with ChangeNotifier {
       "ROUTE_NUMBER": _selectedBuildingRoute,
       "LOCATION": _selectedBuildingLocation,
       "BUILDING_NAME": buildingNameController.text,
-      "BUILDING_NUMBER": buildingNumberController.text,
+      "BUILDING_NAME": capitalizeFirstLetter(buildingNameController.text.trim()),
       "LATITUDE": double.tryParse(buildingLatitudeController.text) ?? 0.0,
       "LONGITUDE": double.tryParse(buildingLongitudeController.text) ?? 0.0,
       "STREET_NAME": buildingStreetNameController.text,
@@ -1728,7 +1733,7 @@ class AdminProvider with ChangeNotifier {
       "REGION": regionName,
       "REGION_ID": regionId,
       "ROUTE_NUMBER": routeName,
-      "BUILDING_NAME": buildingNameController.text,
+      "BUILDING_NAME": capitalizeFirstLetter(buildingNameController.text.trim()),
       "BUILDING_NUMBER": buildingNumberController.text,
       "STREET_NAME": buildingStreetNameController.text,
       "ADDED_BY": "Admin",
@@ -12025,7 +12030,7 @@ class AdminProvider with ChangeNotifier {
   }
 
 
-  Future<void> updateRouteDetails(
+  Future<void> updateRouteDetails(BuildContext context,
     String routeId,
 
   ) async {
@@ -12054,9 +12059,10 @@ class AdminProvider with ChangeNotifier {
         "REGION_ID": regionId,
         "UPDATED_AT": DateTime.now(),
       };
-
-      // 🔥 Direct update using Firestore document ID
       await db.collection("ROUTES").doc(routeId).update(updatedData);
+      fetchAdminRoutes();
+      finish(context);
+notifyListeners();
 
       print("✅ Route updated successfully.");
     } catch (e) {

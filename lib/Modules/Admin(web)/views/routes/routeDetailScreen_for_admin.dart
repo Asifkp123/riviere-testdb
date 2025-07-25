@@ -1286,7 +1286,7 @@ class _RouteDetailScreenForAdminState extends State<RouteDetailScreenForAdmin> {
                         Expanded(
                           child: InkWell(
                             onTap: () async {
-                              await adwebprovider.fetchSavedEnquiriesForRegionAndRoute(widget.route.regionID,widget.route.routeNo,);
+                              await adwebprovider.fetchSavedEnquiriesForRegionAndRoute(widget.route.regionID,widget.route.routeNo, DateTime.now().subtract(Duration(hours: DateTime.now().hour, minutes: DateTime.now().minute, seconds: DateTime.now().second)),DateTime.now());
                               print(adwebprovider.filteradminEnquiriesList.length.toString()+"fetchSavedEnquiriesForRegionAndRoutsrdrsddgfcgfe");
                               callNext(AllEnquiriesPage(enquiries: adwebprovider.filteradminEnquiriesList), context);
 
