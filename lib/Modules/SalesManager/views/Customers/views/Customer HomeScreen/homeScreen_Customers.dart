@@ -190,7 +190,7 @@ class CustomersHomeScreen extends StatelessWidget {
 
     switch (category) {
       case "Active Customers":
-        return activeCustomers(context,addedRegion,addedByName);
+        return activeCustomers(context,addedRegion,addedByName,addedByPhone,addedById);
       case "Inactive Customers":
         return inactiveCustomers(context,addedRegion,addedByName);
       default:

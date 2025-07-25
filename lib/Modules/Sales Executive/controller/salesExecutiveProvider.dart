@@ -3331,6 +3331,29 @@ homeListLoaderOn(){
     }
     return null;
   }
+  Future<CustomerDetailsModel?> getCustomerDetailsFromCustomers(String customerId) async {
+    debugPrint('Customer enquiryid $customerId');
+    try {
+      final docSnapshot = await db.collection('CUSTOMERS').doc(customerId).get();
+      if (docSnapshot.exists) {
+        debugPrint('Customer with phone $customerId exist');
+        try{
+          return CustomerDetailsModel.fromMap(docSnapshot.data()!, docSnapshot.id);
+        }
+        catch(e){
+          debugPrint(e.toString()+"wwwwwwwwwwwwwwwwwwwww");
+        }
+      } else {
+        debugPrint('Customer with phone $customerId does not exist');
+        return null;
+      }
+
+    } catch (e) {
+      debugPrint('Error getting customer profile: $e');
+      return null;
+    }
+    return null;
+  }
 
   updateNotRequiredFollowup(CustomerDetailsModel enquiryData) async {
     // filterEnquiriesList.removeWhere((element)=>element.enquiryId==enquiryData.enquiryId);

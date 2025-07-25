@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:riviere/Constants/my_functions.dart';
 
 import '../../Sales Executive/models/customerDetailsModel.dart';
 import '../../SalesManager/modalClass/serviceAgreementModelForSalesManager.dart';
@@ -436,10 +437,16 @@ bool isGeneratePdf=false;
   bool _isDNDEnabled = false;
 
   bool get isDNDEnabled => _isDNDEnabled;
+  setDndStatusForCustomer(bool dndStatus){
+    _isDNDEnabled=dndStatus;
+    notifyListeners();
+  }
 
   // Toggle method with DND_STATUS update
-  Future<void> toggleDND(bool value, String customerId) async {
+  Future<void> toggleDND(bool value, String customerId,CustomerDetailsModel customerModel,BuildContext context) async {
     _isDNDEnabled = value;
+    customerModel.enableDndStatus!=value;
+
     notifyListeners();
 
     final dndStatus = value ? 'YES' : 'NO';
@@ -451,7 +458,8 @@ bool isGeneratePdf=false;
         .update({'DND_STATUS': dndStatus});
 
     // Optionally re-fetch to ensure consistency
-    await fetchDNDStatus(customerId);
+    // await fetchDNDStatus(customerId);
+    // finish(context);
   }
 
   Future<void> fetchDNDStatus(String customerId) async {

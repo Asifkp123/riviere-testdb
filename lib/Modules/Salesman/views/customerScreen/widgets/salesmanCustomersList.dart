@@ -20,6 +20,7 @@ import '../../../../Sales Executive/views/homeScreen/salesDetailsScreenForHomeSc
 import '../../../../Sales Executive/views/homeScreen/widgets/enquiryCustomerDetailScreen.dart';
 import '../../../controllers/customerDetailScreenController.dart';
 import '../../../controllers/customerStatusScreenController.dart';
+import '../../../controllers/serviceAgreementController.dart';
 
 class SalesmanCustomersList extends StatelessWidget {
   String userId,userName,userPhone,region,regionId,route;
@@ -175,8 +176,10 @@ class SalesmanCustomersList extends StatelessWidget {
                             salesExPro.clearPickUpControllers();
                             mainPro.toggleDismiss();
                             salesExPro.setFollowupNotRequired(false);
-                            salesExPro.getCustomerDetailsFromEnquiries(salesExPro.searchAllCustomersList[index].enquiryId).then((customerDetailsModel) {
+                            salesExPro.getCustomerDetailsFromCustomers(salesExPro.searchAllCustomersList[index].enquiryId).then((customerDetailsModel) {
                               if (customerDetailsModel != null) {
+                                final dateProvider =Provider.of<ServiceAgreementProviderForSalesMan>(context, listen: false);
+                                dateProvider.setDndStatusForCustomer(customerDetailsModel.enableDndStatus!);
                                 callNext(CustomerDetailsScreenForSalesman(customerData: customerDetailsModel,addedById: userId,addedByPhone: userPhone,addedByName: userName,), context);
 
                                 // if(salesExPro.searchAllCustomersList[index].enquiryStatus!="SALE"){
