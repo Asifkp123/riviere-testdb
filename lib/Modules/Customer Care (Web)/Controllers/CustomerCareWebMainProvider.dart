@@ -8813,16 +8813,23 @@ void setEditTicketLoading(bool value) {
 
       // Commit the batch
       await batch.commit();
-
+print("here1111111");
       // Fetch updated logs and tasks
       pro.fetchLastThreeActivityLogs(pro.selectedCustomerID);
       if (docId != null && docId.isNotEmpty) {
+        print("here2222222");
+
         PendingTasksProvider pendingTaskPro = Provider.of<PendingTasksProvider>(context, listen: false);
         pendingTaskPro.fetchInitalPendingTasks("MARK VACATION", context);
       }
+      print("here333333333333");
+
       markLoadingFun(false);
+      print("here44444444444");
 
       clearVacationData();
+      print("here5555555555");
+
       debugPrint('Vacation marked successfully');
       return true;
     } catch (e) {
@@ -8836,6 +8843,9 @@ void setEditTicketLoading(bool value) {
         required BuildContext context,
       }) async {
     markLoadingFun(true);
+    print(docId);
+    print(customerId);
+    print("customerId");
 
     if (vacationFromDate == null ||
         vacationToDate == null ||
@@ -8877,17 +8887,19 @@ void setEditTicketLoading(bool value) {
         'EDITED_BY_DESIGNATION': designationID,
         'EDITED_BY_TYPE': type,
       };
-
+print("hwew1111");
       // Update log collections if docId is provided
       if (docId.isNotEmpty) {
-        await db.collection("MARK VACATION").doc(docId).update(ticketData);
         await db.collection("CUSTOMER_CARE_LOGS").doc(docId).update(ticketData);
         await db.collection("CUSTOMER_LOGS").doc(docId).update(ticketData);
       }
+      print("hwew2222222");
+
 
       pro.fetchLastThreeActivityLogs(customerId);
       clearVacationData();
       markLoadingFun(false);
+      print("hwew333333");
 
       debugPrint('Vacation updated successfully');
       return true;
@@ -8898,11 +8910,15 @@ void setEditTicketLoading(bool value) {
   }
 
 
+  void markVacationLoading(bool value) {
+    markLoading = value;
+    notifyListeners();
+  }
 String markVacationId="";
   Future<bool> checkCustomerOnVacation(String customerId) async {
     try {
       markVacationId = "";
-
+      markVacationLoading(true);
       // Get the customer document
       QuerySnapshot customerSnapshot = await db
           .collection("CUSTOMERS")
@@ -8933,16 +8949,23 @@ String markVacationId="";
         if (logSnapshot.docs.isNotEmpty) {
           markVacationId = logSnapshot.docs.first.id;
         }
+        markVacationLoading(false);
 
         notifyListeners();
         return true;
       } else {
+        markVacationLoading(false);
+
         return false;
       }
+
+
     } catch (error) {
       print("Error checking vacation status: $error");
       return false;
     }
+    notifyListeners();
+
   }
 
 

@@ -1110,8 +1110,8 @@ print(whatsappNumberQuery+"aslsllslslsslslls");
                               crossAxisCount: 2,
                               crossAxisSpacing: 16,
                               mainAxisSpacing: 16,
-                              childAspectRatio: 0.12,
-                              mainAxisExtent: 450,
+                              // childAspectRatio: 0.12,
+                              // mainAxisExtent: 450,
                             ),
                             itemCount: carePro.searchResults.length > carePro.loadMoreCount
                                 ? carePro.loadMoreCount
@@ -1183,7 +1183,8 @@ print(whatsappNumberQuery+"aslsllslslsslslls");
 
 
 
-                          carePro.searchLoader? const Center(child: CircularProgressIndicator(color: Colors.blue)):
+                          carePro.searchLoader?
+                          const Center(child: CircularProgressIndicator(color: Colors.blue)):
 
 
 
@@ -1742,5 +1743,6 @@ Widget buildRegionDropdown(BuildContext context, CustomerFormData _customerFormD
     ),
   );
 }
+
 
 // Loading dialog function
