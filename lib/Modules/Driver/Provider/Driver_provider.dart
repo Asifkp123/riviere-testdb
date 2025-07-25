@@ -6298,6 +6298,7 @@ bool isShortageLoading = false;
     // notifyListeners();
     String id = DateTime.now().millisecondsSinceEpoch.toString();
     String transferId = DateTime.now().millisecondsSinceEpoch.toString();
+    String userRegion = currentStaffDetails?.staffRegion ?? '';
 
     List<LoadedClass> petBottlesWithQuantity = loadingList
         .where((product) =>
@@ -6321,40 +6322,127 @@ bool isShortageLoading = false;
         .toList();
 
     List<Map<String, dynamic>> loadedProducts = [];
+    Map<String, dynamic> getRegionPrice(LoadedClass product) {
+      if (product.regionalPrices != null && product.regionalPrices!.containsKey(userRegion)) {
+        RegionPrice regionPrice = product.regionalPrices![userRegion]!;
+        return {
+          'PRICE': regionPrice.price,
+          'OFFER_PRICE': regionPrice.offerPrice,
+          'OFF_PRICE': regionPrice.offPrice,
+        };
+      }
+      return {
+        'PRICE': 0.0,
+        'OFFER_PRICE': 0.0,
+        'OFF_PRICE': 0.0,
+      };
+    }
+
+    Map<String, dynamic> getRegionPriceFromProductClass(ProductClass product) {
+      RegionPrice? regionPrice = product.getPriceForRegion(userRegion);
+      if (regionPrice != null) {
+        return {
+          'PRICE': regionPrice.price,
+          'OFFER_PRICE': regionPrice.offerPrice,
+          'OFF_PRICE': regionPrice.offPrice,
+        };
+      }
+      return {
+        'PRICE': 0.0,
+        'OFFER_PRICE': 0.0,
+        'OFF_PRICE': 0.0,
+      };
+    }
+
 
     for (var product in petBottlesWithQuantity) {
       int quantityToTransfer = int.parse(product.controller.text);
+      Map<String, dynamic> priceData = getRegionPrice(product);
       loadedProducts.add({
         'productName': product.productName,
         'productCategory': product.productCategory,
         'productId': product.productId,
         'quantity': quantityToTransfer,
         'transferId': transferId,
+        'PRICE': priceData['PRICE'],
+        'OFFER_PRICE': priceData['OFFER_PRICE'],
+        'OFF_PRICE': priceData['OFF_PRICE'],
       });
     }
 
     // Add accessories
     for (var product in accessoriesWithQuantity) {
       int quantityToTransfer = int.parse(product.controller.text);
+      Map<String, dynamic> priceData = getRegionPrice(product);
       loadedProducts.add({
         'productName': product.productName,
         'productCategory': product.productCategory,
         'productId': product.productId,
         'quantity': quantityToTransfer,
         'transferId': transferId,
+        'PRICE': priceData['PRICE'],
+        'OFFER_PRICE': priceData['OFFER_PRICE'],
+        'OFF_PRICE': priceData['OFF_PRICE'],
       });
     }
 
     for (var product in othersWithQuantity) {
       int quantityToTransfer = int.parse(product.controller.text);
+      Map<String, dynamic> priceData = getRegionPrice(product);
       loadedProducts.add({
         'productName': product.productName,
         'productCategory': product.productCategory,
         'productId': product.productId,
         'quantity': quantityToTransfer,
         'transferId': transferId,
+        'PRICE': priceData['PRICE'],
+        'OFFER_PRICE': priceData['OFFER_PRICE'],
+        'OFF_PRICE': priceData['OFF_PRICE'],
+
       });
     }
+    int filledBottleQuantity = int.tryParse(loadingFiveGallonBottleController.text) ?? 0;
+    if (filledBottleQuantity > 0) {
+      Map<String, dynamic> filledBottlePrice = {'PRICE': 0.0, 'OFFER_PRICE': 0.0, 'OFF_PRICE': 0.0};
+
+      if (fiveGallonList.isNotEmpty) {
+        ProductClass filledBottle = fiveGallonList.first;
+        filledBottlePrice = getRegionPriceFromProductClass(filledBottle);
+      }
+
+      loadedProducts.add({
+        'productName': fiveGallonList.isNotEmpty ? fiveGallonList.first.productName : 'Filled Five Gallon Bottle',
+        'productCategory': 'Five Gallon Bottle',
+        'productId': fiveGallonList.isNotEmpty ? fiveGallonList.first.productId : '',
+        'quantity': filledBottleQuantity,
+        'transferId': transferId,
+        'PRICE': filledBottlePrice['PRICE'],
+        'OFFER_PRICE': filledBottlePrice['OFFER_PRICE'],
+        'OFF_PRICE': filledBottlePrice['OFF_PRICE'],
+      });
+    }
+
+    int emptyBottleQuantity = int.tryParse(loadedEmptyFiveGallonBottleController.text) ?? 0;
+    if (emptyBottleQuantity > 0) {
+      Map<String, dynamic> emptyBottlePrice = {'PRICE': 0.0, 'OFFER_PRICE': 0.0, 'OFF_PRICE': 0.0};
+
+      if (emptyFiveGallonList.isNotEmpty) {
+        ProductClass emptyBottle = emptyFiveGallonList.first;
+        emptyBottlePrice = getRegionPriceFromProductClass(emptyBottle);
+      }
+
+      loadedProducts.add({
+        'productName': emptyFiveGallonList.isNotEmpty ? emptyFiveGallonList.first.productName : 'Empty Five Gallon Bottle',
+        'productCategory': 'Five Gallon Bottle',
+        'productId': emptyFiveGallonList.isNotEmpty ? emptyFiveGallonList.first.productId : '',
+        'quantity': emptyBottleQuantity,
+        'transferId': transferId,
+        'PRICE': emptyBottlePrice['PRICE'],
+        'OFFER_PRICE': emptyBottlePrice['OFFER_PRICE'],
+        'OFF_PRICE': emptyBottlePrice['OFF_PRICE'],
+      });
+    }
+
 
     if (loadedProducts.isNotEmpty || int.tryParse(loadingFiveGallonBottleController.text)! > 0) {
       DateTime now = DateTime.now();

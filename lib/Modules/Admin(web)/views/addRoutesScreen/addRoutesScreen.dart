@@ -11,8 +11,8 @@ import 'package:riviere/Widgets/buttonWidgets/secondaryButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 class AddRoutesScreen extends StatelessWidget {
-  String addedBy;
-  AddRoutesScreen({super.key,required this.addedBy});
+  String addedBy,from,routeId;
+  AddRoutesScreen({super.key,required this.addedBy,required this.from,required this.routeId});
 
 
   @override
@@ -55,7 +55,7 @@ class AddRoutesScreen extends StatelessWidget {
               child: Row(
                 children: [
                   Text_Widget(
-                    text: "Add Route",
+                    text: from=="edit"?"Edit route":"Add Route",
                     fontSize: 22,
                     fontweight: wt500,
                   ),
@@ -202,7 +202,7 @@ class AddRoutesScreen extends StatelessWidget {
                             })),
                     sizedBoxWT15,
                     Expanded(
-                        child: PrimaryButton_Widget(text: 'Add', onPressed: () {
+                        child: PrimaryButton_Widget(text: from =="edit"?"Save":'Add', onPressed: () {
                           if(categoryProvider.addNewRouteController.text.isEmpty){
                             ScaffoldMessenger.of(
                                 context)
@@ -234,22 +234,29 @@ class AddRoutesScreen extends StatelessWidget {
                                   Colors.red,
                                 ));
                           }else{
-                          provider.addRoute(addedBy);
-                          // provider.clearRouteControllers();
-                        ScaffoldMessenger.of(
-                            context)
-                            .showSnackBar(
-                            SnackBar(
-                              content: Text(
-                                  'Route added successfully!'),
-                              duration: Duration(
-                                  seconds: 2),
-                              behavior:
-                              SnackBarBehavior
-                                  .floating,
-                              backgroundColor:
-                              Colors.green,
-                            ));
+                            if(from=="edit"){
+                              // provider.updateRouteDetails(context,routeId);
+                            }
+                            else
+                              {
+                                provider.addRoute(addedBy);
+                                // provider.clearRouteControllers();
+                                ScaffoldMessenger.of(
+                                    context)
+                                    .showSnackBar(
+                                    SnackBar(
+                                      content: Text(
+                                          'Route added successfully!'),
+                                      duration: Duration(
+                                          seconds: 2),
+                                      behavior:
+                                      SnackBarBehavior
+                                          .floating,
+                                      backgroundColor:
+                                      Colors.green,
+                                    ));
+                              }
+
                           provider.clearRouteControllers();}}))
                   ],
                 );

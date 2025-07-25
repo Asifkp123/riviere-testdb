@@ -19,6 +19,7 @@ import '../../../../../../../../Widgets/buttonWidgets/secondaryButton_Widget.dar
 import '../../../../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../../../../../Admin(web)/controllers/admin_controllers.dart';
 import '../../../../../../../Sales Executive/models/customerDetailsModel.dart';
+import '../../../../../../../Salesman/controllers/serviceAgreementController.dart';
 
 class SalesDetailsContainer_Widget extends StatelessWidget {
   String addedById;
@@ -539,11 +540,12 @@ class SalesDetailsContainer_Widget extends StatelessWidget {
                     ),
                   ),
                   sizedBoxHT10,
-                  Consumer<MainProvider>(
-                    builder: (context33,mainPro,child) {
+                  Consumer2<MainProvider,ServiceAgreementProviderForSalesMan>(
+                    builder: (context33,mainPro,smPro,child) {
                       return InkWell(
                         onTap: () {
                           mainPro.toggleDismiss();
+                          smPro.setDndStatusForCustomer(customerData.enableDndStatus!);
                         callNext(CustomerDetailsScreenForSalesman(customerData: customerData,addedByName: addedByName,addedById: addedById,addedByPhone: addedByPhone,), context);
                         },
                         child: AnimatedContainer(
