@@ -739,8 +739,9 @@ class _LoopScreenState extends State<LoopScreen> {
                     // loopToChangeDeliveryDay();
                     // testPro.updateProductImagesInFirestore();
                     // deleteExcelCustomers();
-                    // resetAllStockValues();
-                    deleteProduct("1752750850111");
+                    print("cliked");
+                    resetAllStockValues();
+                    // deleteProduct("1752750850111");
                     // updateStocksWithBottleIds();
                   },
                   child: const Text('Import customer Data',style: TextStyle(
@@ -785,7 +786,7 @@ Future<void> removePhoneOrders() async {
 Future<void> resetAllStockValues() async {
   try {
 
-    print("reseting...................... 0");
+    print("reseting started ...................... 0");
     final db = FirebaseFirestore.instance;
     QuerySnapshot stocksSnapshot = await db
         .collection('STOCKS')

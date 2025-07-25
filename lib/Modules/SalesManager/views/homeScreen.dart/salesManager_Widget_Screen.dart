@@ -47,6 +47,7 @@ Widget missingViewScreen(BuildContext context,String regionId) {
                             onDateSelected: (DateTime selectedDate) async {
                               DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
                               DateTime endDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59, 999);
+
                               salesManagerPro.setMissingFromDate(selectedDate);
                                 salesManagerPro.fetchMissingProducts(firstDate,endDate,regionId,salesManagerPro.selectedRoute);
 
@@ -329,7 +330,7 @@ Widget missingViewScreen(BuildContext context,String regionId) {
                                         children: [
                                           InkWell(
                                             onTap: () {
-                                              value1.decrementMissing(item2);
+                                              value1.decrementMissing(item2,context58);
                                             },
                                             child: const CircleAvatar(
                                               radius: 14,
@@ -349,7 +350,7 @@ Widget missingViewScreen(BuildContext context,String regionId) {
                                           ),
                                           InkWell(
                                             onTap: () {
-                                              value1.incrementMissing(item2);
+                                              value1.incrementMissing(item2,context58);
                                             },
                                             child: const CircleAvatar(
                                               radius: 14,
