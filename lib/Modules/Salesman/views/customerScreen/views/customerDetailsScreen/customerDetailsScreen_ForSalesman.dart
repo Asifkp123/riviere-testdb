@@ -634,6 +634,7 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
 
                         Switch(
                           value: serviceProvider.isDNDEnabled,
+                          // value: customerData.enableDndStatus!,
                           onChanged: (val) async {
                             // If the switch is about to turn ON the DND flag
                             if (val) {
@@ -675,7 +676,7 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                               if (confirmed != true) return;
                             }
 
-                            serviceProvider.toggleDND(val, customerData.customerId);
+                            serviceProvider.toggleDND(val, customerData.customerId,customerData,context);
                           },
                           activeColor: Colors.red,
                         ),
