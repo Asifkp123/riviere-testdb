@@ -74,7 +74,8 @@ class _ServiceAgreementWidgetState extends State<ServiceAgreementWidget> {
           return Center(
             child: Container(
               height: height / 2.8,
-              width: width / 2.35,
+              // width: width / 2.35,
+              width: width / 1.95,
               decoration: BoxDecoration(
                 color: whiteFFFF,
                 borderRadius: BorderRadius.circular(20),
@@ -87,7 +88,8 @@ class _ServiceAgreementWidgetState extends State<ServiceAgreementWidget> {
         if (provider.agreementError != null) {
           return Container(
             height: height / 2.8,
-            width: width / 2.35,
+            // width: width / 2.35,
+            width: width / 1.95,
             decoration: BoxDecoration(
               color: whiteFFFF,
               borderRadius: BorderRadius.circular(20),
@@ -122,7 +124,8 @@ class _ServiceAgreementWidgetState extends State<ServiceAgreementWidget> {
 
         return Container(
           height: height / 2,
-          width: width / 2.35,
+          // width: width / 2.35,
+          width: width / 1.95,
           decoration: BoxDecoration(
             color: whiteFFFF,
             borderRadius: BorderRadius.circular(20),

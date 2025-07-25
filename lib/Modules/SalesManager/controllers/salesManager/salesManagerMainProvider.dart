@@ -3154,47 +3154,57 @@ notifyListeners();
   List<MissingAndExcessModel>missingProductsList=[];
 int totalMissingRequestsCount=0;
 int totalCompanyAdjustedCount=0;
-  Future<void> fetchMissingProducts(DateTime startDate, DateTime endDate, String regionId,String routeNumber) async {
-     totalMissingRequestsCount=0;
-     totalCompanyAdjustedCount=0;
+
+  Future<void> fetchMissingProducts(DateTime? startDate, DateTime? endDate, String regionId, String routeNumber) async {
+    totalMissingRequestsCount = 0;
+    totalCompanyAdjustedCount = 0;
     try {
       missingProductsList.clear();
       var querySnapshot;
-      final results = await Future.wait([
-        db.collection('SHORTAGE_OR_EXCESS')
-          .where("REGION_ID", isEqualTo: regionId)
-          .where("TYPE", isEqualTo: "Shortage")
-          .where("ADDED_DATE", isGreaterThanOrEqualTo: startDate)
-          .where("ADDED_DATE", isLessThanOrEqualTo:endDate)
-            .count().get(),
-        db.collection('SHORTAGE_OR_EXCESS')
+
+      if (startDate != null && endDate != null) {
+        Query countQuery = db.collection('SHORTAGE_OR_EXCESS')
             .where("REGION_ID", isEqualTo: regionId)
-            .where("ORDER_STATUS", isEqualTo: "APPROVED")
-            .where("APPROVAL_REQUEST_DATE", isGreaterThanOrEqualTo: startDate)
-            .where("APPROVAL_REQUEST_DATE", isLessThanOrEqualTo:endDate)
-            .count().get(),
-      ]);
-      totalMissingRequestsCount = results[0].count ?? 0;
-      totalCompanyAdjustedCount = results[1].count ?? 0;
-      notifyListeners();
-      if(routeNumber=="All"){
-        querySnapshot = await db
-            .collection('SHORTAGE_OR_EXCESS')
-            .where("REGION_ID", isEqualTo: regionId)
-            .where("TYPE", isEqualTo: "Shortage")
+            .where("TYPE", isEqualTo: "Shortage");
+
+        if (routeNumber != "All" && routeNumber.isNotEmpty) {
+          countQuery = countQuery.where("ROUTE_NUMBER", arrayContains: routeNumber);
+        }
+
+        countQuery = countQuery
             .where("ADDED_DATE", isGreaterThanOrEqualTo: startDate)
-            .where("ADDED_DATE", isLessThanOrEqualTo: endDate)
-            .get();
-      }else{
-        querySnapshot = await db
-            .collection('SHORTAGE_OR_EXCESS')
-            .where("REGION_ID", isEqualTo: regionId)
-            .where("TYPE", isEqualTo: 'Shortage')
-            .where("ROUTE_NUMBER",arrayContains:routeNumber)
-            .where("ADDED_DATE", isGreaterThanOrEqualTo: startDate)
-            .where("ADDED_DATE", isLessThanOrEqualTo: endDate)
-            .get();
+            .where("ADDED_DATE", isLessThanOrEqualTo: endDate);
+
+        final results = await Future.wait([
+          countQuery.count().get(),
+          db.collection('SHORTAGE_OR_EXCESS')
+              .where("REGION_ID", isEqualTo: regionId)
+              .where("ORDER_STATUS", isEqualTo: "APPROVED")
+              .where("APPROVAL_REQUEST_DATE", isGreaterThanOrEqualTo: startDate)
+              .where("APPROVAL_REQUEST_DATE", isLessThanOrEqualTo: endDate)
+              .count().get(),
+        ]);
+        totalMissingRequestsCount = results[0].count ?? 0;
+        totalCompanyAdjustedCount = results[1].count ?? 0;
       }
+      notifyListeners();
+
+      Query query = db.collection('SHORTAGE_OR_EXCESS')
+          .where("REGION_ID", isEqualTo: regionId)
+          .where("TYPE", isEqualTo: "Shortage");
+
+      if (routeNumber != "All" && routeNumber.isNotEmpty) {
+        query = query.where("ROUTE_NUMBER", arrayContains: routeNumber);
+      }
+
+      if (startDate != null && endDate != null) {
+        query = query
+            .where("ADDED_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ADDED_DATE", isLessThanOrEqualTo: endDate);
+      }
+
+      querySnapshot = await query.get();
+
       for (final doc in querySnapshot.docs) {
         final data = doc.data();
         String routeNumber = '';
@@ -3206,8 +3216,8 @@ int totalCompanyAdjustedCount=0;
         }
 
         DateTime addedDate = DateTime.now();
-        if (data['ADDED_BY_DATE'] is Timestamp) {
-          addedDate = (data['ADDED_BY_DATE'] as Timestamp).toDate();
+        if (data['ADDED_DATE'] is Timestamp) {
+          addedDate = (data['ADDED_DATE'] as Timestamp).toDate();
         }
 
         List<ProductsForSalesManagerModel> productList = [];
@@ -3228,23 +3238,22 @@ int totalCompanyAdjustedCount=0;
           }
         }
 
-        missingProductsList.add(
-          MissingAndExcessModel(
-            doc.id,
-            routeNumber,
-            data["ORDER_STATUS"] ?? "",
-            data["TYPE"] ?? "",
-            productList,
-            addedDate,
-          ),
+        var model = MissingAndExcessModel(
+          doc.id,
+          routeNumber,
+          data["ORDER_STATUS"] ?? "",
+          data["TYPE"] ?? "",
+          productList,
+          addedDate,
         );
+        missingProductsList.add(model);
+        setInitialQuantities(model);
       }
       notifyListeners();
     } catch (e, stacktrace) {
       debugPrint('Error in fetchMissingAndExcess: $e');
     }
   }
-
   String missingToDate="";
   setMissingTodDate(DateTime date){
     missingToDate=DateFormat('dd-MM-yyyy').format(date);
@@ -3972,17 +3981,79 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
       await fetchFOCStatusRouteWiseData(region, status, start, end, route);
     }
   }
-
-  void incrementMissing(ProductsForSalesManagerModel product) {
-    product.quantity++;
-    notifyListeners();
-  }
-  void decrementMissing(ProductsForSalesManagerModel product) {
-    if (product.quantity>0) {
-      product.quantity--;
+  Map<String, int> initialQuantities = {};
+  void setInitialQuantities(MissingAndExcessModel model) {
+    for (var product in model.productsList) {
+      initialQuantities[product.productId] = product.quantity;
+      debugPrint('Set initial quantity for ${product.productId}: ${product.quantity}');
     }
     notifyListeners();
   }
+
+  void incrementMissing(ProductsForSalesManagerModel product, BuildContext context) {
+    final initialQuantity = initialQuantities[product.productId]; // No fallback
+    if (initialQuantity == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            "Initial quantity not found for ${product.productName}",
+            style: GoogleFonts.poppins(fontSize: 14, color: Colors.white),
+          ),
+          backgroundColor: Colors.red,
+          duration: Duration(seconds: 2),
+        ),
+      );
+      return;
+    }
+    if (product.quantity < initialQuantity) {
+      product.quantity++;
+      notifyListeners();
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            "Cannot increment above $initialQuantity",
+            style: GoogleFonts.poppins(fontSize: 14, color: Colors.white),
+          ),
+          backgroundColor: Colors.red,
+          duration: Duration(seconds: 2),
+        ),
+      );
+    }
+  }
+
+  void decrementMissing(ProductsForSalesManagerModel product, BuildContext context) {
+    if (product.quantity > 0) {
+      product.quantity--;
+      notifyListeners();
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            "Cannot decrement below 0",
+            style: GoogleFonts.poppins(fontSize: 14, color: Colors.white),
+          ),
+          backgroundColor: Colors.red,
+          duration: Duration(seconds: 2),
+        ),
+      );
+    }
+  }
+
+
+  // void incrementMissing(ProductsForSalesManagerModel product) {
+  //   product.quantity++;
+  //   notifyListeners();
+  // }
+  // void decrementMissing(ProductsForSalesManagerModel product) {
+  //   if (product.quantity>0) {
+  //     product.quantity--;
+  //   }
+  //   notifyListeners();
+  // }
+
+
+
   Future<void> sendMissingApprovalRequest(String docId) async {
     try {
       int index = missingProductsList.indexWhere((e) => e.docId == docId);
