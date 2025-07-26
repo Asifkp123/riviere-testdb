@@ -1501,7 +1501,7 @@ class SalesDetailsScreen extends StatelessWidget {
                             Consumer<SalesManProvider>(
                               builder: (context23,saleManPro,child) {
                                 return Text_Widget(
-                                 text: "${saleManPro.salesDetailsGrandTotal} AED", fontSize: font14,
+                                 text: "${saleManPro.salesDetailsGrandTotal-saleManPro.returnAgreementGrandTotal} AED", fontSize: font14,
                                   fontweight: wt600,
                                 );
                               }
@@ -1585,8 +1585,8 @@ class SalesDetailsScreen extends StatelessWidget {
           showConfirmationDialog(context);
           Future.delayed(const Duration(seconds:3), () {
             back(context);
-
-            callNextReplacement(InvoiceScreenForSalesMan(customerData: customerData, billId:key, totalAmount: salesManProvider.salesDetailsGrandTotal,userPhone:addedByPhone, fromWhere: fromWhere, userDesignation: userDesignation,), context);
+            double grandTotalAmount = salesManProvider.salesDetailsGrandTotal - (salesManProvider.lostAgreementGrandTotal +salesManProvider.returnAgreementGrandTotal);
+            callNextReplacement(InvoiceScreenForSalesMan(customerData: customerData, billId:key, totalAmount:grandTotalAmount,userPhone:addedByPhone, fromWhere: fromWhere, userDesignation: userDesignation,), context);
             // salesManProvider.decrementInStocks(staffRouteId!.first,customerData.regionId,customerData.route);
           });
 
@@ -1620,7 +1620,8 @@ class SalesDetailsScreen extends StatelessWidget {
       categoryProvider.selectCategory("Pending");
       Future.delayed(const Duration(seconds:3), () {
         back(context);
-        callNextReplacement(InvoiceScreenForSalesMan(customerData: customerData, billId:key, totalAmount: salesManProvider.salesDetailsGrandTotal,userPhone:addedByPhone, fromWhere: fromWhere, userDesignation: userDesignation,), context);
+        double grandTotalAmount = salesManProvider.salesDetailsGrandTotal - (salesManProvider.lostAgreementGrandTotal +salesManProvider.returnAgreementGrandTotal);
+        callNextReplacement(InvoiceScreenForSalesMan(customerData: customerData, billId:key, totalAmount: grandTotalAmount,userPhone:addedByPhone, fromWhere: fromWhere, userDesignation: userDesignation,), context);
       });
       // salesManProvider.decrementInStocks(staffRouteId!.first,customerData.regionId,customerData.route);
     }
