@@ -75,7 +75,7 @@ for(var element in filterSalesByCardList){
   int totalPenaltyCount=0;
   double totalSalesCoupon=0;
   int totalSalesCouponCount=0;
-
+  double totalReturnSalesAmount=0;
 
   bool isFetchingSalesReport = false;
 
@@ -109,6 +109,7 @@ for(var element in filterSalesByCardList){
       totalPenaltyCount = 0;
       totalSalesCoupon=0;
       totalSalesCouponCount=0;
+      totalReturnSalesAmount=0;
 
       print("user id "+userId);
       // Use Future.wait to run queries in parallel
@@ -201,6 +202,15 @@ for(var element in filterSalesByCardList){
             .where("ADDED_BY_DATE",isLessThanOrEqualTo:endDate)
             .aggregate(sum('COUPON'))
             .get(),
+        /// total sales return amount
+        db.collection("SERVICE_AGREEMENTS")
+            .where("ADDED_BY_ID", isEqualTo: userId)
+        // .where("STATUS", isEqualTo: "COMPLETED")
+            .where("AGREEMENT_TYPE",isEqualTo:"RETURN")
+            .where("ADDED_BY_DATE",isGreaterThanOrEqualTo:startDate)
+            .where("ADDED_BY_DATE",isLessThanOrEqualTo:endDate)
+            .aggregate(sum('TOTAL_PRICE'))
+            .get(),
 
       ]);
 
@@ -216,6 +226,7 @@ for(var element in filterSalesByCardList){
       totalPenaltyCount = results[8].count ?? 0;
       totalSalesCouponCount = results[9].count ?? 0;
       totalSalesCoupon = results[10].getSum('COUPON') ?? 0;
+      totalReturnSalesAmount = results[11].getSum('TOTAL_PRICE') ?? 0;
       notifyListeners();
     } finally {
       isFetchingSalesReport = false;

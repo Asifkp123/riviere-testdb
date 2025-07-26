@@ -541,7 +541,9 @@ class salesReport_dashboardScreen extends StatelessWidget {
           alignment: Alignment.center,
           child: Consumer<SaleReportScreenProvider>(
               builder: (context22,reportPro,child) {
-              return Text_Widget(text: 'Total Cash Payable ${reportPro.amountFormat(reportPro.totalSalesByCashAmount)} AED ',
+                print("totalReturnSalesAmount : ${reportPro.totalReturnSalesAmount}");
+                print("totalSalesByCashAmount : ${reportPro.totalSalesByCashAmount}");
+              return Text_Widget(text: 'Total Cash Payable ${reportPro.amountFormat(reportPro.totalSalesByCashAmount-reportPro.totalReturnSalesAmount)} AED ',
                 fontSize:font14,
                 fontweight: wt700,
                 color: blue3F9D,

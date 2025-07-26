@@ -1142,7 +1142,7 @@ bool customerDetailsLoading=false;
   phoneMap["CUSTOMER_ID"]=customerData.customerId;
   phoneMap["CUSTOMER_PRICE"]=customerData.customerPrice;
   phoneMap["CUSTOMER_CATEGORY"]=customerData.classification;
-  phoneMap["DSR_BOTTLE"]=customerData.requiredBottles;
+  phoneMap["DSR_BOTTLES"]=customerData.dsrBottles;
   phoneMap["BUILDING_NAME"]=customerData.buildingName;
   phoneMap["BUILDING_NUMBER"]=customerData.buildingNumber;
   phoneMap["FLOOR"]=customerData.floor;
@@ -1434,6 +1434,7 @@ fetchPhoneOrdersForSalesMan(String regionId,String routeNumber,String orderStatu
         map["DND_STATUS"]??"",
         orderDate,
         map['FIVE_GALLON_BOTTLE']??0,
+        map['DSR_BOTTLES']??0,
         map["CUSTOMER_PRICE"]??0,
         map["REASON"]??'',
         map["CANCELLATION_TYPE"]??'',dateTime,
@@ -1589,7 +1590,7 @@ fetchPhoneOrdersForSalesMan(String regionId,String routeNumber,String orderStatu
        errorText3 = "Coupon count cannot exceed $dsrSaleCount";
        paymentControllers["Coupon"]?.clear();
        checkGrandAmountEqual = true;
-     } else if (totalEntered != salesDetailsGrandTotal) {
+     } else if (totalEntered != (salesDetailsGrandTotal-returnAgreementGrandTotal)) {
        if (field == "Cash") {
          errorText1 = "Amount must equal Total";
        } else if (field == "Card") {
@@ -1801,6 +1802,7 @@ notifyAgreementPdf(bool value){
          returnAgreementMap["PHONE_ORDER_ID"] = phoneOrderId;
          lostAgreementMap["PHONE_ORDER_ID"] = phoneOrderId;
          cancelAgreementMap["PHONE_ORDER_ID"] = phoneOrderId;
+         double grandTotalAmount = salesDetailsGrandTotal - (lostAgreementGrandTotal + returnAgreementGrandTotal);
          await db.collection("PHONE_ORDERS").doc(phoneOrderId).set({
            "PHONE_ORDER_STATUS":"COMPLETED",
            "COMPLETED_BY_DATE":DateTime.now(),
@@ -1808,7 +1810,8 @@ notifyAgreementPdf(bool value){
            "COMPLETED_BY_ID":userData["userId"] ?? "",
            "COMPLETED_BY_NAME":userData["userName"] ?? "",
            "COMPLETED_BY_PHONE":userData["phoneNumber"] ?? "",
-           "GRAND_TOTAL": salesDetailsGrandTotal,
+           "GRAND_TOTAL": grandTotalAmount,
+           "TOTAL_BILL_AMOUNT": salesDetailsGrandTotal,
          },SetOptions(merge: true));
          await db.collection("CUSTOMER_LOGS").doc(phoneOrderId).set({
            "PHONE_ORDER_STATUS":"COMPLETED",
@@ -1817,7 +1820,8 @@ notifyAgreementPdf(bool value){
            "COMPLETED_BY_ID":userData["userId"] ?? "",
            "COMPLETED_BY_NAME":userData["userName"] ?? "",
            "COMPLETED_BY_PHONE":userData["phoneNumber"] ?? "",
-           "GRAND_TOTAL": salesDetailsGrandTotal,
+           "GRAND_TOTAL": grandTotalAmount,
+           "TOTAL_BILL_AMOUNT": salesDetailsGrandTotal,
          },SetOptions(merge: true));
 
          await db.collection("CUSTOMER_CARE_LOGS").doc(phoneOrderId).set({
@@ -1827,7 +1831,8 @@ notifyAgreementPdf(bool value){
            "COMPLETED_BY_ID":userData["userId"] ?? "",
            "COMPLETED_BY_NAME":userData["userName"] ?? "",
            "COMPLETED_BY_PHONE":userData["phoneNumber"] ?? "",
-           "GRAND_TOTAL": salesDetailsGrandTotal,
+           "GRAND_TOTAL": grandTotalAmount,
+           "TOTAL_BILL_AMOUNT": salesDetailsGrandTotal,
          },SetOptions(merge: true));
 
 
@@ -1860,7 +1865,8 @@ notifyAgreementPdf(bool value){
                double parsedValue = textValue.trim().isEmpty ? 0.0 : double.parse(textValue);
                if(paymentType.toUpperCase()=="COUPON"){
                  salesMap[paymentType.toUpperCase()] = parsedValue*customerData.customerPrice;
-               }else{
+               }
+               else{
                  salesMap[paymentType.toUpperCase()] = parsedValue;
                }
                if (parsedValue > 0 && !paymentTypeList.contains(paymentType.toUpperCase())) {
@@ -1878,9 +1884,9 @@ notifyAgreementPdf(bool value){
              String selectedType = selectedPaymentTypes.first.toUpperCase();
 
              for (var type in ["CASH", "CREDIT", "CARD", "COUPON"]) {
-               salesMap[type] = (type == selectedType) ? salesDetailsGrandTotal : 0;
+               salesMap[type] = (type == selectedType) ? salesDetailsGrandTotal-(lostAgreementGrandTotal + returnAgreementGrandTotal) : 0;
                if(type=="CASH"){
-                 salesMap["RECEIVABLE_AMOUNT"]=salesDetailsGrandTotal;
+                 salesMap["RECEIVABLE_AMOUNT"]=salesDetailsGrandTotal-(lostAgreementGrandTotal + returnAgreementGrandTotal);
                }
              }
              // paymentTypeList.add(selectedType);
@@ -1966,7 +1972,11 @@ notifyAgreementPdf(bool value){
 
    Future<void> populateBaseSalesData(Map<String, dynamic> salesMap, Map<String, dynamic> userData,
        CustomerDetailsModel customerData, String key) async {
+     print("salesDetailsGrandTotal: $salesDetailsGrandTotal");
+     print("lostAgreementGrandTotal: $lostAgreementGrandTotal");
+     print("returnAgreementGrandTotal: $returnAgreementGrandTotal");
 
+     double grandTotalAmount = salesDetailsGrandTotal - (lostAgreementGrandTotal + returnAgreementGrandTotal);
      if(dsrSaleCount>0){
        salesMap.addAll({
          "DSR_BOTTLES": showDSRSaleCount+extraFiveGallonFacilityQty+extraFiveGallonDepositQty,
@@ -2008,7 +2018,8 @@ notifyAgreementPdf(bool value){
        "FLOOR": customerData.floor,
        "ADDED_BY_DATE": FieldValue.serverTimestamp(),
        "ADDED_BY_DATE_MILLIS": DateTime.now().millisecondsSinceEpoch,
-       "GRAND_TOTAL": salesDetailsGrandTotal,
+       "GRAND_TOTAL": grandTotalAmount,
+       "TOTAL_BILL_AMOUNT": salesDetailsGrandTotal,
        "BILL_TYPE": "SALE",
      });
 
@@ -2358,6 +2369,7 @@ notifyAgreementPdf(bool value){
          customerData.customerId,
        ],
        "TOTAL_PRICE": totalPrice,
+       "GRAND_TOTAL": totalPrice,
        if (extraFields != null) ...extraFields,
      });
 

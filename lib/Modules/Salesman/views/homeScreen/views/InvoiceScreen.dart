@@ -303,15 +303,17 @@ class InvoiceScreenForSalesMan extends StatelessWidget {
                                               }
 
                                               for (var item in salesManPro.getSelectedExtraAgreementItems()) {
-                                                tableItems.add(
-                                                  SalesTableItem(
-                                                    itemName: item.productName,
-                                                    saleType: item.plans,
-                                                    price: item.plans == "Sale" ? item.price : 0,
-                                                    quantity: item.salesCount,
-                                                    amount: item.plans == "Sale" ? item.price * item.salesCount : 0,
-                                                  ),
-                                                );
+                                                if(item.plans=="Sale"){
+                                                  tableItems.add(
+                                                    SalesTableItem(
+                                                      itemName: item.productName,
+                                                      saleType: item.plans,
+                                                      price: item.plans == "Sale" ? item.price : 0,
+                                                      quantity: item.salesCount,
+                                                      amount: item.plans == "Sale" ? item.price * item.salesCount : 0,
+                                                    ),
+                                                  );
+                                                }
                                               }
                                               // if (salesManPro.fiveGallonReturnDeposit != 0) {
                                               //   tableItems.add(

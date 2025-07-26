@@ -1685,15 +1685,17 @@ mergedPdf.addPage(
       ]);
     }
 
-    // for (var item in salesmanPro.getSelectedExtraAgreementItems()) {
-    //   tableData.add([
-    //     item.productName,
-    //     item.plans,
-    //     item.plans == "Sale" ? item.price.toStringAsFixed(2) : '0',
-    //     item.salesCount.toString(),
-    //     item.plans == "Sale" ? (item.price * item.salesCount).toStringAsFixed(2) : '0'
-    //   ]);
-    // }
+    for (var item in salesmanPro.getSelectedExtraAgreementItems()) {
+      if(item.plans=="Sale"){
+        tableData.add([
+          item.productName,
+          item.plans,
+          item.plans == "Sale" ? item.price.toStringAsFixed(2) : '0',
+          item.salesCount.toString(),
+          item.plans == "Sale" ? (item.price * item.salesCount).toStringAsFixed(2) : '0'
+        ]);
+      }
+    }
     // if (salesmanPro.fiveGallonReturnDeposit != 0) {
     //   tableData.add([
     //     'Five Gallon',
