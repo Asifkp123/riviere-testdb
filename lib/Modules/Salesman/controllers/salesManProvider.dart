@@ -1916,12 +1916,13 @@ notifyAgreementPdf(bool value){
            await processCancelWithoutLostAgreement( salesMap, cancelAgreementMap, customerData, key, userData,fromWhere,phoneOrderId);
            await processLostAgreement(salesMap, lostAgreementMap, customerData, duelKey, userData,fromWhere,phoneOrderId,"CANCEL");
 
-           await db.collection("BILLS").doc("${customerData.route}_$duelKey").set({...salesMap,"AGREEMENT_TYPE": "LOST"});
-           await db.collection("STOCK_TRANSFER").doc("${customerData.route}_$duelKey").set({...salesMap,"AGREEMENT_TYPE": "LOST"});
-           await db.collection("TRANSACTIONS").doc("${customerData.route}_$duelKey").set({...salesMap,"AGREEMENT_TYPE": "LOST"});
+           // await db.collection("BILLS").doc("${customerData.route}_$duelKey").set({...salesMap,"AGREEMENT_TYPE": "LOST"});
+           // await db.collection("STOCK_TRANSFER").doc("${customerData.route}_$duelKey").set({...salesMap,"AGREEMENT_TYPE": "LOST"});
+           // await db.collection("TRANSACTIONS").doc("${customerData.route}_$duelKey").set({...salesMap,"AGREEMENT_TYPE": "LOST"});
            // await db.collection("BILLS").doc("${customerData.route}_$duelKey").set({"AGREEMENT_TYPE": "LOST"},SetOptions(merge: true));
            // await db.collection("TRANSACTIONS").doc("${customerData.route}_$duelKey").set({"AGREEMENT_TYPE": "LOST"},SetOptions(merge: true));
            // await db.collection("STOCK_TRANSFER").doc("${customerData.route}_$duelKey").set({"AGREEMENT_TYPE": "LOST"},SetOptions(merge: true));
+
          } else {
            await processCancelWithoutLostAgreement( salesMap, cancelAgreementMap, customerData, key, userData,fromWhere,phoneOrderId);
          }
@@ -2299,12 +2300,17 @@ notifyAgreementPdf(bool value){
      final fiveGallonData = {
        "DEPOSIT_PRICE": customerData.fiveGallonBottle.depositPrice,
        "FACILITY_PRICE": customerData.fiveGallonBottle.facilityPrice,
-       "DEPOSIT": agreementType == "EXTRA" ? extraFiveGallonDepositQty :agreementType == "RETURN" ? fiveGallonReturnDeposit: fiveGallonLostDeposit,
-       "FACILITY": agreementType == "EXTRA" ? extraFiveGallonFacilityQty :agreementType == "RETURN" ? fiveGallonReturnFacility: fiveGallonLostFacility,
-       "TOTAL_PRICE": agreementType == "EXTRA" ? extraFiveGallonTotalPrice :agreementType == "RETURN" ? returnFiveGallonTotalPrice: lostFiveGallonTotalPrice,
+       "DEPOSIT": agreementType == "EXTRA" ? extraFiveGallonDepositQty :agreementType == "RETURN" ?
+       fiveGallonReturnDeposit:agreementType == "LOST" ?fiveGallonLostDeposit:cancelledDepositFiveGallon,
+       "FACILITY": agreementType == "EXTRA" ? extraFiveGallonFacilityQty :agreementType == "RETURN" ?
+       fiveGallonReturnFacility:agreementType == "LOST"? fiveGallonLostFacility:cancelledFacilityFiveGallon,
+       "TOTAL_PRICE": agreementType == "EXTRA" ? extraFiveGallonTotalPrice :agreementType == "RETURN" ?
+       returnFiveGallonTotalPrice:agreementType == "LOST"?
+       lostFiveGallonTotalPrice:cancelledFacilityFiveGallon*customerData.fiveGallonBottle.depositPrice,
        "TOTAL_COUNT": (agreementType == "EXTRA" ? extraFiveGallonDepositQty + extraFiveGallonFacilityQty :
-       agreementType == "RETURN" ?fiveGallonReturnDeposit+fiveGallonReturnFacility:
-       fiveGallonLostDeposit + fiveGallonLostFacility),
+       agreementType == "RETURN" ?fiveGallonReturnDeposit+fiveGallonReturnFacility:agreementType == "LOST"?
+       fiveGallonLostDeposit+fiveGallonLostFacility:
+       cancelledDepositFiveGallon + cancelledFacilityFiveGallon),
      };
 
      salesMap.addAll({

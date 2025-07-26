@@ -1518,14 +1518,14 @@ mergedPdf.addPage(
       ]);
     }
     // Add products items
-    for (var item in salesmanPro.getSelectedProductsItems()) {
-      tableData.add([
-        item.productName,
-        '--',
-        "Sale",
-        item.salesCount.toString(),
-      ]);
-    }
+    // for (var item in salesmanPro.getSelectedProductsItems()) {
+    //   tableData.add([
+    //     item.productName,
+    //     '--',
+    //     "Sale",
+    //     item.salesCount.toString(),
+    //   ]);
+    // }
     // Add extra agreement items
     for (var item in salesmanPro.getSelectedExtraAgreementItems()) {
       tableData.add([
@@ -1602,14 +1602,15 @@ mergedPdf.addPage(
           customerData.fiveGallonBottle.facility.toString(),
         ]);
       }
-      // for (var item in salesmanPro.getSelectedCancelAgreementItems(customerData)) {
-      //   tableData.add([
-      //     '${item.productName}',
-      //     'Facility',
-      //     item.price.toStringAsFixed(2),
-      //     item.quantity.toString(),
-      //   ]);
-      // }
+      for (var item in salesmanPro.cancelledAccessoriesList) {
+        tableData.add([
+          (item.productName),
+          'Facility',
+          item.price.toStringAsFixed(2),
+          item.quantity.toString(),
+        ]);
+      }
+
     }
     // Create the table
     return pw.Table.fromTextArray(
@@ -1653,25 +1654,25 @@ mergedPdf.addPage(
       ]);
     }
     // Add five gallon deposit items
-    if (salesmanPro.extraFiveGallonDepositQty != 0) {
-      tableData.add([
-        'Five Gallon',
-        'Deposit',
-        (salesmanPro.extraFiveGallonTotalPrice / salesmanPro.extraFiveGallonDepositQty).toStringAsFixed(2),
-        salesmanPro.extraFiveGallonDepositQty.toString(),
-        salesmanPro.extraFiveGallonTotalPrice.toStringAsFixed(2)
-      ]);
-    }
-    // Add facility items
-    if (salesmanPro.extraFiveGallonFacilityQty != 0) {
-      tableData.add([
-        'Five Gallon',
-        'Facility',
-        '0',
-        salesmanPro.extraFiveGallonFacilityQty.toString(),
-        '0'
-      ]);
-    }
+    // if (salesmanPro.extraFiveGallonDepositQty != 0) {
+    //   tableData.add([
+    //     'Five Gallon',
+    //     'Deposit',
+    //     (salesmanPro.extraFiveGallonTotalPrice / salesmanPro.extraFiveGallonDepositQty).toStringAsFixed(2),
+    //     salesmanPro.extraFiveGallonDepositQty.toString(),
+    //     salesmanPro.extraFiveGallonTotalPrice.toStringAsFixed(2)
+    //   ]);
+    // }
+    // // Add facility items
+    // if (salesmanPro.extraFiveGallonFacilityQty != 0) {
+    //   tableData.add([
+    //     'Five Gallon',
+    //     'Facility',
+    //     '0',
+    //     salesmanPro.extraFiveGallonFacilityQty.toString(),
+    //     '0'
+    //   ]);
+    // }
     // Add products items
     for (var item in salesmanPro.getSelectedProductsItems()) {
       tableData.add([
@@ -1683,33 +1684,34 @@ mergedPdf.addPage(
         (item.price * item.salesCount).toStringAsFixed(2)
       ]);
     }
-    for (var item in salesmanPro.getSelectedExtraAgreementItems()) {
-      tableData.add([
-        item.productName,
-        item.plans,
-        item.plans == "Sale" ? item.price.toStringAsFixed(2) : '0',
-        item.salesCount.toString(),
-        item.plans == "Sale" ? (item.price * item.salesCount).toStringAsFixed(2) : '0'
-      ]);
-    }
-    if (salesmanPro.fiveGallonReturnDeposit != 0) {
-      tableData.add([
-        'Five Gallon',
-        'Deposit',
-        customerData.fiveGallonBottle.depositPrice.toStringAsFixed(2),
-        salesmanPro.fiveGallonReturnDeposit.toString(),
-        (salesmanPro.fiveGallonReturnDeposit * customerData.fiveGallonBottle.depositPrice).toStringAsFixed(2)
-      ]);
-    }
-    if (salesmanPro.fiveGallonReturnFacility != 0) {
-      tableData.add([
-        'Five Gallon',
-        'Facility',
-        '0',
-        salesmanPro.fiveGallonReturnFacility.toString(),
-        '0'
-      ]);
-    }
+
+    // for (var item in salesmanPro.getSelectedExtraAgreementItems()) {
+    //   tableData.add([
+    //     item.productName,
+    //     item.plans,
+    //     item.plans == "Sale" ? item.price.toStringAsFixed(2) : '0',
+    //     item.salesCount.toString(),
+    //     item.plans == "Sale" ? (item.price * item.salesCount).toStringAsFixed(2) : '0'
+    //   ]);
+    // }
+    // if (salesmanPro.fiveGallonReturnDeposit != 0) {
+    //   tableData.add([
+    //     'Five Gallon',
+    //     'Deposit',
+    //     customerData.fiveGallonBottle.depositPrice.toStringAsFixed(2),
+    //     salesmanPro.fiveGallonReturnDeposit.toString(),
+    //     (salesmanPro.fiveGallonReturnDeposit * customerData.fiveGallonBottle.depositPrice).toStringAsFixed(2)
+    //   ]);
+    // }
+    // if (salesmanPro.fiveGallonReturnFacility != 0) {
+    //   tableData.add([
+    //     'Five Gallon',
+    //     'Facility',
+    //     '0',
+    //     salesmanPro.fiveGallonReturnFacility.toString(),
+    //     '0'
+    //   ]);
+    // }
 
     for (var item in salesmanPro.couponsDataList.where((item) => item.isSelected)) {
 

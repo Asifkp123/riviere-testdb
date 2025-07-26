@@ -168,17 +168,19 @@ for(var element in filterSalesByCardList){
             .where("CASH", isGreaterThan: 0)
             .count()
             .get(),
-        db.collection("BILLS")
+        /// lost payment
+        db.collection("SERVICE_AGREEMENTS")
             .where("ADDED_BY_ID", isEqualTo: userId)
-            .where("STATUS", isEqualTo: "COMPLETED")
+            // .where("STATUS", isEqualTo: "COMPLETED")
             .where("AGREEMENT_TYPE",isEqualTo:"LOST")
             .where("ADDED_BY_DATE",isGreaterThanOrEqualTo:startDate)
             .where("ADDED_BY_DATE",isLessThanOrEqualTo:endDate)
             .aggregate(sum('TOTAL_PRICE'))
             .get(),
-        db.collection("BILLS")
+        /// lost count
+        db.collection("SERVICE_AGREEMENTS")
             .where("ADDED_BY_ID", isEqualTo: userId)
-            .where("STATUS", isEqualTo: "COMPLETED")
+            // .where("STATUS", isEqualTo: "COMPLETED")
             .where("AGREEMENT_TYPE",isEqualTo:"LOST")
             .where("ADDED_BY_DATE",isGreaterThanOrEqualTo:startDate)
             .where("ADDED_BY_DATE",isLessThanOrEqualTo:endDate)

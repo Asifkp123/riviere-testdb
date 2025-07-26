@@ -22,22 +22,13 @@ class _LoopScreenState extends State<LoopScreen> {
 
   late List<Map<String, dynamic>> enquiriesData;
   List<String> customerNames = [
-    "Aiza Farooq", "Babar Kamran", "Chandni Riaz", "Daniyal Shahid", "Eshaal Ahmed",
-    "Fahad Javed", "Gulnaz Akhtar", "Haris Siddiqui", "Iffat Zahoor", "Jibran Khalid",
-    "Komal Naeem", "Luqman Hayat", "Mehreen Tariq", "Naveed Anjum", "Omair Baig",
-    "Parisa Malik", "Qaiser Abbas", "Rafia Sohail", "Saad Mansoor", "Tahira Khalil",
-    "Usman Ghani", "Vaneeza Ali", "Waqas Aziz", "Xara Fatima", "Yasir Rizvi",
-    "Zara Imran", "Asif Kareem", "Bushra Nadeem", "Danisha Khan", "Fawad Rauf",
-    "Geeti Ara", "Hadiqa Noor", "Ismail Farooqi", "Javeria Qureshi", "Kashif Mahmood",
-    "Laila Mustafa", "Muneeb Hassan", "Nida Faisal", "Omar Jahangir", "Palwasha Amir",
-    "Qamar Zaman", "Rumaisa Iqbal", "Shoaib Akhtar", "Tania Azhar", "Umar Farouk",
-    "Varda Sheikh", "Wahaj Ahmed", "Xahir Naqvi", "Yusuf Masood", "Zainab Khalil"
+   "Yusuf Masood", "Zainab Khalil"
   ];
 
   @override
   void initState() {
     super.initState();
-    enquiriesData = generateBulkData(2); // Initialize here
+    enquiriesData = generateBulkData(1); // Initialize here
 
   }
   Future<void> addDummyBuildingsToFirestore(int count) async {
@@ -185,7 +176,7 @@ class _LoopScreenState extends State<LoopScreen> {
         "LOCATION": location,
         "REGION": "Dubai",
         "REGION_ID": "1739871714485000",
-        "ROUTE_NUMBER": "101",
+        "ROUTE_NUMBER": "8181",
         "FLOOR": (i % 20 + 1).toString(),
         "ROOM_NUMBER": "${(i % 10 + 1).toString().padLeft(2, '0')}${['A', 'B', 'C'][i % 3]}",
         "STREET_NAME": '',
@@ -220,24 +211,10 @@ class _LoopScreenState extends State<LoopScreen> {
         "SAME_AS_MOBILE": i % 2 == 0 ? "YES" : "NO",
         "DND_STATUS": i % 2 == 0 ? "YES" : "NO",
         'DSR_BOTTLES': 4,
-        "BUILDING_NAME": ["Emirates Towers",
-          "Princess Tower",
-          "Cayan Tower",
-          "The Opus",
-          "DAMAC Heights",
-          "Ocean Heights",
-          "Elite Residence",
-          "The Address Downtown",
+        "BUILDING_NAME": [
           "Dubai Frame",
           "Sapphire Tower"][i % 5],
-        "BUILDING_ID": [ "B1743056515790001_101",
-          "B1743056515790102_102",
-          "B1743056515790203_103",
-          "B1743056515790304_104",
-          "B1743056515790405_105",
-          "B1743056515790506_106",
-          "B1743056515790607_107",
-          "B1743056515790708_108",
+        "BUILDING_ID": [
           "B1743056515790809_109",
           "B1743056515790910_110"][i % 5],
         "BUILDING_NUMBER": "$i" "01",
@@ -254,7 +231,7 @@ class _LoopScreenState extends State<LoopScreen> {
         "CUSTOMER_PRICE": 6.5,
         "LOCATION": i % 2 == 0 ? "Downtown" : "Uptown",
         "REMARKS": i % 3 == 0 ? "Existing customer" : "New customer",
-        "DELIVERY_DAY": "Friday",
+        "DELIVERY_DAY": "Saturday",
         // "DELIVERY_DAY": ["Monday", "Tuesday", "Wednesday", "Friday","Thursday", "Saturday","Sunday"][i % 5],
         "CUSTOMER_CATEGORY": ["Residence Customer", "Watchman", "Corporate Customer", "Shop"][i % 4], // Fixed index
 
@@ -374,7 +351,7 @@ class _LoopScreenState extends State<LoopScreen> {
         "BUILDING_NUMBER": "${random.nextInt(200) + 1}",
         "REGION": "Dubai",
         "REGION_ID": "1739871714485000",
-        "ROUTE_NUMBER": "106",
+        "ROUTE_NUMBER": "8181",
         "FLOOR": "${random.nextInt(10) + 1}",
         "FLOOR_ID": floorId,
         "ROOM_NUMBER": "${random.nextInt(500) + 1}",
@@ -430,7 +407,7 @@ class _LoopScreenState extends State<LoopScreen> {
         "BUILDING_NUMBER": "${random.nextInt(200) + 1}",
         "REGION": "Dubai",
         "REGION_ID": "1739871714485000",
-        "ROUTE_NUMBER": "106",
+        "ROUTE_NUMBER": "8181",
         "FLOOR": "Floor-${random.nextInt(10) + 1}",
         "ROOM_NUMBER": "${random.nextInt(500) + 1}",
         "STREET_NAME": "Street ${random.nextInt(50) + 1}",
@@ -1238,7 +1215,7 @@ Future<void> deleteExcelCustomers() async {
   // Delete CUSTOMERS
   final customerSnapshot = await firestore
       .collection("CUSTOMERS")
-      .where("ROUTE_NUMBER", isEqualTo: "201")
+      .where("ROUTE_NUMBER", isEqualTo: "8181")
       .get();
 
   if (customerSnapshot.docs.isNotEmpty) {
@@ -1253,7 +1230,7 @@ Future<void> deleteExcelCustomers() async {
   // Delete SERVICE_AGREEMENTS
   final agreementSnapshot = await firestore
       .collection("SERVICE_AGREEMENTS")
-      .where("ROUTE_NUMBER", isEqualTo: "201")
+      .where("ROUTE_NUMBER", isEqualTo: "8181")
       .get();
 
   if (agreementSnapshot.docs.isNotEmpty) {
