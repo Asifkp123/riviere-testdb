@@ -692,7 +692,7 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
   }
   List<ProductSummaryForSM> dailyProductSummaryList = [];
   Future<void> fetchDailyFinalProductsDetailsStoreManager({required String routeNumber,}) async {
-    dailyProductSummaryList.clear(); // Clear previous data
+    dailyProductSummaryList.clear();
 
     final now = DateTime.now();
     final startOfDay = DateTime(now.year, now.month, now.day);
@@ -704,7 +704,7 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
 
     final snapshot = await FirebaseFirestore.instance
         .collection('STOCK_TRANSFER')
-        .where('ROUTE_NUMBER', isEqualTo: routeNumber)
+        .where('TRANSFER_TO_ROUTE_NUMBER', isEqualTo: routeNumber)
         .where('TRANSFER_STATUS', isEqualTo: "Approved")
         .where('REGION_ID', isEqualTo: StoreManagerRegionId)
         .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
@@ -783,6 +783,7 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
 
       for (var doc in snapshot.docs) {
         final data = doc.data();
+
         final transferModel = StockTransferClassForReport.fromMap(data);
 
         allTransferDocuments.add(transferModel);

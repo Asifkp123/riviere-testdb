@@ -1,6 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
@@ -878,6 +879,63 @@ class stockTranscferWithContinue2_ForStoreOperator extends StatelessWidget {
                       fontSize: font22,
                       fontweight: wt500,
                       color: black1111,
+                    ),
+                    Spacer(),
+                    Expanded(
+                      child: Consumer<DbProviderForStoreOperator>(
+                        builder: (context, provider, child) {
+                          return GestureDetector(
+                            onTap: provider.isLoadingStock
+                                ? null
+                                : () => provider.onCurrentStockButtonPressed(context),
+                            child: Container(
+                              padding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                              decoration: BoxDecoration(
+                                color: provider.isLoadingStock
+                                    ? Colors.grey.shade400
+                                    : Color(0xFF008ED0),
+                                borderRadius: BorderRadius.circular(6),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: Colors.black.withOpacity(0.1),
+                                    blurRadius: 2,
+                                    offset: Offset(0, 1),
+                                  ),
+                                ],
+                              ),
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  if (provider.isLoadingStock) ...[
+                             Center(
+                            child: Image.asset(
+                              'assets/loading.gif',
+                              scale: 5,
+                            ),
+                          ),
+                                    SizedBox(width: 6),
+                                  ] else ...[
+                                    // Icon(
+                                    //   Icons.refresh,
+                                    //   size: 16,
+                                    //   color: Colors.white,
+                                    // ),
+                                    // SizedBox(width: 4),
+                                  ],
+                                  Text(
+                                    provider.isLoadingStock ? 'Loading' : 'Current Stock',
+                                    style: GoogleFonts.poppins(
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.w500,
+                                      color: Colors.white,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          );
+                        },
+                      ),
                     ),
                   ],
                 ),
@@ -1985,9 +2043,6 @@ class RouteSelectionWidget extends StatefulWidget {
   @override
   State<RouteSelectionWidget> createState() => _RouteSelectionWidgetState();
 }
-
-
-
 class _RouteSelectionWidgetState extends State<RouteSelectionWidget> {
   bool _routesLoaded = false;
 
@@ -2134,12 +2189,6 @@ class _RouteSelectionWidgetState extends State<RouteSelectionWidget> {
     );
   }
 }
-
-
-
-
-
-
 class SalesExecutiveDropdown extends StatelessWidget {
   final TextEditingController controller = TextEditingController();
 
@@ -2285,6 +2334,10 @@ class SalesExecutiveDropdown extends StatelessWidget {
     );
   }
 }
+
+
+
+
 
 class BottleInputWidget extends StatelessWidget {
   final Color backgroundColor;

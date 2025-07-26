@@ -610,8 +610,7 @@ class RoutePendingScreen extends StatelessWidget {
                           height: height / 16,
                           onPressed: () async {
                             final provider =
-                                Provider.of<DbProviderForStoreOperator>(context,
-                                    listen: false);
+                                Provider.of<DbProviderForStoreOperator>(context, listen: false);
                             print("clickfunctionssss");
                               provider.fetchAllStockTransferData(routeNumber: routeNumber,);
                             provider.fetchDailyFinalClosingCounts(routeNumber: routeNumber,);

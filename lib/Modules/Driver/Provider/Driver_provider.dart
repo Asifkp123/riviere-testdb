@@ -6461,6 +6461,7 @@ bool isShortageLoading = false;
         "ADDED_BY_TYPE": currentStaffDetails?.staffJobRole,
         "ADDED_DATE": now,
         "ORDER_STATUS": 'PENDING',
+        "APPROVAL_STATUS": 'PENDING',
         "TYPE": _selectedExcessShortageTab,
         "FILLED_FIVE_GALLON_BOTTLE":
         int.tryParse(loadingFiveGallonBottleController.text) ?? 0,

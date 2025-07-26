@@ -424,7 +424,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
         querySnapshotStream = FirebaseFirestore.instance
             .collection("STOCK_TRANSFER")
             .where("REGION_ID", isEqualTo: currentStaffDetails?.staffRegionId)
-            .where("ROUTE_NUMBER", isEqualTo: nameOrRoute)
+            .where("TRANSFER_TO_ROUTE_NUMBER", isEqualTo: nameOrRoute)
             .where("ADDED_BY_TYPE", whereIn: ['Store Operator', "Store Manager"])
             .orderBy('ADDED_DATE', descending: true)
             .snapshots();
@@ -1764,7 +1764,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
 
       QuerySnapshot querySnapshot = await FirebaseFirestore.instance
           .collection("STOCK_TRANSFER")
-          .where("ROUTE_NUMBER", isEqualTo: routeNumber)
+          .where("TRANSFER_TO_ROUTE_NUMBER", isEqualTo: routeNumber)
           .where("REGION_ID", isEqualTo: operatorRegionId)
           .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
           .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
@@ -5493,6 +5493,17 @@ class DbProviderForStoreOperator with ChangeNotifier {
   }
 
 
+  /// not able to dailyclosing with out stock clearing .......
+  Future<bool> checkStockValidation(DbProviderForStoreOperator provider, String routeNumber,String routeid) async {
+    await provider.fetchRouteStocks(routeid, routeNumber);
+    bool hasPetBottleStock = provider.petBottleStockList.any((product) => product.stock > 0);
+    bool hasAccessoryStock = provider.accessoryStockList.any((product) => product.stock > 0);
+    bool hasOtherStock = provider.otherStockList.any((product) => product.stock > 0);
+    bool hasFiveGallonStock = provider.totalFilledCount > 0 || provider.totalEmptyCountt > 0;
+    return hasPetBottleStock || hasAccessoryStock || hasOtherStock || hasFiveGallonStock;
+  }
+
+
   List<ProductStock> petBottleStockListExe = [];
   List<ProductStock> accessoryStockListExe = [];
   List<ProductStock> otherStockListExe = [];
@@ -5881,7 +5892,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
   }
 
 
-// Real-time stock checking function
+/// Real-time stock checking function
   Future<void> checkProductStockRealTime(String productId, String productName, String enteredQuantity, BuildContext context) async {
     try {
       SharedPreferences prefs = await SharedPreferences.getInstance();
@@ -5958,6 +5969,218 @@ class DbProviderForStoreOperator with ChangeNotifier {
       print("Error in checkProductStockRealTime: $e");
     }
   }
+
+  /// current stock automaticaly fetcing ............\
+
+  Future<bool> fetchCurrentStocks(BuildContext context) async {
+    if (staffType.isEmpty) {
+      print("Error: Staff type not selected");
+      return false;
+    }
+
+    String typeId = '';
+    String typeName = '';
+    if (staffType == 'Route') {
+      if (selectedRouteId.isEmpty || selectedRoute.isEmpty) {
+        print("Error: Route not selected");
+        return false;
+      }
+      typeId = selectedRouteId;
+      typeName = selectedRoute;
+    } else if (staffType == 'Sales Executive') {
+      if (_selectedExecutiveDetails == null || selectedExecutive.isEmpty) {
+        print("Error: Executive not selected");
+        return false;
+      }
+      typeId = _selectedExecutiveDetails!.staffId;
+      typeName = selectedExecutive;
+    }
+
+    petBottleStockList.clear();
+    accessoryStockList.clear();
+    otherStockList.clear();
+    totalFilledCount = 0;
+    totalEmptyCountt = 0;
+
+    print("Fetching current stocks for $staffType...");
+    print("TypeId: $typeId, TypeName: $typeName");
+
+    try {
+      QuerySnapshot stockSnapshot = await db
+          .collection("STOCKS")
+          .where('TYPE', isEqualTo: staffType)
+          .where('TYPE_ID', isEqualTo: typeId)
+          .where('TYPE_NAME', isEqualTo: typeName)
+          .get();
+
+      if (stockSnapshot.docs.isEmpty) {
+        print("No stocks found for $staffType: $typeName");
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text("No stocks found for $staffType: $typeName"),
+            backgroundColor: Colors.red,
+            duration: Duration(seconds: 2),
+            behavior: SnackBarBehavior.floating,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(10),
+            ),
+          ),
+        );
+        return false;
+      }
+
+      DocumentSnapshot correctStockDoc = stockSnapshot.docs.first;
+      QuerySnapshot productsSnapshot = await FirebaseFirestore.instance
+          .collection("STOCKS")
+          .doc(correctStockDoc.id)
+          .collection("PRODUCTS")
+          .where('STOCK', isGreaterThan: 0)
+          .get();
+      for (var productDoc in productsSnapshot.docs) {
+        try {
+          Map<String, dynamic> productData = productDoc.data() as Map<String, dynamic>;
+
+          String categoryName = productData['PRODUCT_CATEGORY_NAME'] ?? '';
+          String subCategoryName = productData['PRODUCT_SUB_CATEGORY_NAME'] ?? '';
+          String productName = productData['NAME'] ?? '';
+          int stock = productData['STOCK'] ?? 0;
+          ProductStock product = ProductStock.fromMap(productData);
+          switch (categoryName) {
+            case "Pet Bottles":
+              petBottleStockList.add(product);
+              print("Added to Pet Bottles list");
+              break;
+
+            case "Accessories":
+              accessoryStockList.add(product);
+              print("Added to Accessories list");
+              break;
+
+            case "Others":
+              otherStockList.add(product);
+              print("Added to Others list");
+              break;
+
+            case "Five Gallon Bottle":
+              if (productName.contains("Filled")) {
+                totalFilledCount += stock;
+                unloadedFiveGallonBottleController.text = stock.toString();
+              } else if (productName.contains("Empty")) {
+                totalEmptyCountt += stock;
+                unloadedEmptyFiveGallonBottleController.text = stock.toString();
+              }
+              break;
+
+            case "Five Gallon Filled Damage Bottle":
+              otherStockList.add(product);
+              print("Added damage bottle to Others list");
+              break;
+
+            default:
+              otherStockList.add(product);
+              print("Unknown category '$categoryName' - Added to Others");
+              break;
+          }
+          _populateUnloadedFields(product, categoryName, subCategoryName);
+
+        } catch (e) {
+          print("Product processing error: $e");
+          continue;
+        }
+      }
+
+      notifyListeners();
+      return true;
+
+    } catch (e, stackTrace) {
+      print("Fetch current stocks error: $e");
+      print("StackTrace: $stackTrace");
+      return false;
+    }
+  }
+
+
+  void _populateUnloadedFields(ProductStock product, String categoryName, String subCategoryName) {
+    for (var unloadedItem in unloadedList) {
+      if (unloadedItem.productId == product.productId) {
+        unloadedItem.controller.text = product.stock.toString();
+        unloadedItem.quantity = product.stock;
+        break;
+      }
+    }
+  }
+
+  void onCurrentStockButtonPressed(BuildContext context) async {
+    if (staffType.isEmpty) {
+      print("Please select staff type first");
+      ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+        content: Text("Please select staff type first"),
+        backgroundColor: Colors.red,
+        duration: Duration(seconds: 2),
+        behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(10),
+        ),
+          )
+      );
+      return;
+    }
+
+    if ((staffType == 'Route' && selectedRoute.isEmpty) ||
+        (staffType == 'Sales Executive' && selectedExecutive.isEmpty)) {
+      print("Please select ${staffType.toLowerCase()} first");
+      ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+        content: Text("Please select ${staffType.toLowerCase()} first"),
+        backgroundColor: Colors.red,
+        duration: Duration(seconds: 2),
+        behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(10),
+        ),),
+      );
+      return;
+    }
+
+    isLoadingStock = true;
+    notifyListeners();
+
+    bool success = await fetchCurrentStocks(context);
+
+    isLoadingStock = false;
+    notifyListeners();
+
+    if (success) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text("Current stocks loaded successfully"),
+          backgroundColor: Colors.green,
+          duration: Duration(seconds: 2),
+          behavior: SnackBarBehavior.floating,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(10),
+          ),
+        ),
+      );
+
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+        content: Text("Failed to load current stocks"),
+        backgroundColor: Colors.red,
+        duration: Duration(seconds: 2),
+        behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(10),
+        ),),
+      );
+
+    }
+  }
+
+
+
 
 
 }
