@@ -1391,6 +1391,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
   void cleardata() {
     print("SDdssdsd");
+    selectedNewConnectionImage = null;
+    compressedImage = null;
     routeController.clear();
     customerNameController.clear();
     noOfDispenserController.clear();
@@ -8969,6 +8971,8 @@ String markVacationId="";
   Uint8List? selectedOtherCallImage;
   Uint8List? selectedServiceImage;
   Uint8List? selectedPhoneOrderImage;
+  Uint8List? selectedShiftLocationImage;
+  Uint8List? selectedNewConnectionImage;
   Uint8List? selectedActivityLogsPhoneOrderImage;
   String? selectedActivityLogsPhoneOrderImageUrl;
 
@@ -9047,6 +9051,16 @@ String markVacationId="";
             selectedServiceImage =
                 Uint8List.fromList(result.files.first.bytes!);
             compressedImage = await compressImage(selectedServiceImage!);
+          }
+          else if (from == "new_connection") {
+            selectedNewConnectionImage =
+                Uint8List.fromList(result.files.first.bytes!);
+            compressedImage = await compressImage(selectedNewConnectionImage!);
+          }
+          else if (from == "shift_location") {
+            selectedShiftLocationImage =
+                Uint8List.fromList(result.files.first.bytes!);
+            compressedImage = await compressImage(selectedShiftLocationImage!);
           }
           else if (from == "phone_order") {
             selectedPhoneOrderImage =
@@ -11532,9 +11546,9 @@ print("fdgdfgdfiouiooi _selectedStatusForFilterActiveCustomer=$_selectedStatusFo
       if (routeNo != null && routeNo!.isNotEmpty) {
         updatedData['SHIFTED_ROUTE'] = routeNo;
       }
-      // if (compressedImage != null) {
-      //   updatedData['image'] = Blob(compressedImage!);
-      // }
+      if (compressedImage != null) {
+        updatedData['image'] = Blob(compressedImage!);
+      }
 
       /// Update in CUSTOMERS
       await db
@@ -11897,6 +11911,17 @@ print("fdgdfgdfiouiooi _selectedStatusForFilterActiveCustomer=$_selectedStatusFo
   // Setter for date
   void setShiftingDate(DateTime value) {
     _shiftingDate = value;
+    notifyListeners();
+  }
+
+  DateTime? _returnProductDate;
+
+  // Getters
+  DateTime? get returnProductDate => _returnProductDate;
+
+  // Setter for date
+  void setReturnProductDate(DateTime value) {
+    _returnProductDate = value;
     notifyListeners();
   }
 

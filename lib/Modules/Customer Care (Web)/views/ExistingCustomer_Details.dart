@@ -667,67 +667,91 @@ class ExistingCustomer_Details extends StatelessWidget {
                                         ),
                                       ),
                                       sizedBoxWT25,
-                                      ///otherCall
-                                      InkWell(
-                                        onTap: () {
-                                          value. selectedAgents.clear();
-                                          value. selectedAll = false;
+                                      ///return product
+                                      Consumer<CustomerCareWebMainProvider>(
+                                          builder: (context33,ccWebPro,child) {
+                                            return InkWell(
+                                              onTap: () async {
+                                                // print("alreadyMarked customer $customer");
+                                                // bool alreadyMarked=await ccWebPro.checkCustomerOnVacation(customer);
+                                                // print("alreadyMarked ccc $alreadyMarked");
+                                                //
+                                                // if(alreadyMarked){
+                                                //   showDialog(
+                                                //     context: context,
+                                                //     builder: (context) {
+                                                //       return EditMarkVacation_showDialog(
+                                                //         customer:  value123.selectedCustomerID,
+                                                //         docId: ccWebPro.markVacationId,
+                                                //       );
+                                                //     },
+                                                //   );
+                                                // }else{
+                                                //   ccWebPro.clearVacationData();
+                                                //   showDialog(
+                                                //     context: context,
+                                                //     builder: (context) {
+                                                //       return MarkVacation_showDialog(
+                                                //         customer:  value123.selectedCustomerID,
+                                                //       );
+                                                //     },
+                                                //   );
+                                                // }
 
-                                          showDialog(
-                                            context: context,
-                                            builder: (context) {
-                                              return OtherCallForCustomerCare(
-                                                cusId: value123.selectedCustomerID,
-                                              );
-                                            },
-                                          );
-                                        },
-                                        child: Container(
-                                          height: height / 14,
-                                          width: width / 5,
-                                          decoration: BoxDecoration(
-                                              color: whiteFFFF,
-                                              borderRadius:
-                                              BorderRadius.circular(30)),
-                                          child: Padding(
-                                            padding: const EdgeInsets.symmetric(
-                                                horizontal: 10),
-                                            child: Row(
-                                              mainAxisAlignment:
-                                              MainAxisAlignment.spaceBetween,
-                                              children: [
-                                                Row(
-                                                  children: [
-                                                    CircleAvatar(
-                                                      radius: 18,
-                                                      backgroundColor:
-                                                      grey7070.withAlpha(8),
-                                                      child: const Center(
-                                                          child: Icon(
-                                                            Icons.more_horiz,
+
+                                              },
+                                              child: Container(
+                                                height: height / 14,
+                                                width: width / 5,
+                                                decoration: BoxDecoration(
+                                                    color: whiteFFFF,
+                                                    borderRadius:
+                                                    BorderRadius.circular(30)),
+                                                child: Padding(
+                                                  padding: const EdgeInsets.symmetric(
+                                                      horizontal: 10),
+                                                  child: Row(
+                                                    mainAxisAlignment:
+                                                    MainAxisAlignment.spaceBetween,
+                                                    children: [
+                                                      Row(
+                                                        children: [
+                                                          CircleAvatar(
+                                                            radius: 18,
+                                                            backgroundColor:
+                                                            yellowD300.withAlpha(10),
+                                                            child: Center(
+                                                              child: Image.asset(
+                                                                "assets/icons/return_product_img.png",
+                                                                scale: 4,
+                                                              ),
+                                                            ),
+                                                            // Center(child: Icon(Icons.local_dining,color: blue66FF,size: 20,)),
+
+                                                            // Center(child: Image.asset("assets/icons/order.png",scale: 1,),),
+                                                          ),
+                                                          sizedBoxWT10,
+                                                          Text_Widget(
+                                                            text: "Return Product",
+                                                            fontSize: font12,
+                                                            fontweight: wt400,
                                                             color: black0000,
-                                                            size: 20,
-                                                          )),
-                                                    ),
-                                                    sizedBoxWT10,
-                                                    Text_Widget(
-                                                      text: "Other Call",
-                                                      fontSize: font12,
-                                                      fontweight: wt400,
-                                                      color: black0000,
-                                                    ),
-                                                  ],
+                                                          ),
+                                                        ],
+                                                      ),
+                                                      const Icon(
+                                                        Icons.arrow_forward_ios,
+                                                        color: grey4F4F,
+                                                        size: 15,
+                                                      )
+                                                    ],
+                                                  ),
                                                 ),
-                                                const Icon(
-                                                  Icons.arrow_forward_ios,
-                                                  color: grey4F4F,
-                                                  size: 15,
-                                                )
-                                              ],
-                                            ),
-                                          ),
-                                        ),
+                                              ),
+                                            );
+                                          }
                                       ),
+
 
 
                                     ],
@@ -791,7 +815,7 @@ class ExistingCustomer_Details extends StatelessWidget {
                                     //     ),
                                     //   ),
                                     // ),
-                                    sizedBoxWT25,
+
                                     ///newConnection
                                     InkWell(
                                       onTap: () {
@@ -834,6 +858,68 @@ class ExistingCustomer_Details extends StatelessWidget {
                                                   sizedBoxWT10,
                                                   Text_Widget(
                                                     text: "New Connection",
+                                                    fontSize: font12,
+                                                    fontweight: wt400,
+                                                    color: black0000,
+                                                  ),
+                                                ],
+                                              ),
+                                              const Icon(
+                                                Icons.arrow_forward_ios,
+                                                color: grey4F4F,
+                                                size: 15,
+                                              )
+                                            ],
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                    sizedBoxWT25,
+                                    ///otherCall
+                                    InkWell(
+                                      onTap: () {
+                                        value. selectedAgents.clear();
+                                        value. selectedAll = false;
+
+                                        showDialog(
+                                          context: context,
+                                          builder: (context) {
+                                            return OtherCallForCustomerCare(
+                                              cusId: value123.selectedCustomerID,
+                                            );
+                                          },
+                                        );
+                                      },
+                                      child: Container(
+                                        height: height / 14,
+                                        width: width / 5,
+                                        decoration: BoxDecoration(
+                                            color: whiteFFFF,
+                                            borderRadius:
+                                            BorderRadius.circular(30)),
+                                        child: Padding(
+                                          padding: const EdgeInsets.symmetric(
+                                              horizontal: 10),
+                                          child: Row(
+                                            mainAxisAlignment:
+                                            MainAxisAlignment.spaceBetween,
+                                            children: [
+                                              Row(
+                                                children: [
+                                                  CircleAvatar(
+                                                    radius: 18,
+                                                    backgroundColor:
+                                                    grey7070.withAlpha(8),
+                                                    child: const Center(
+                                                        child: Icon(
+                                                          Icons.more_horiz,
+                                                          color: black0000,
+                                                          size: 20,
+                                                        )),
+                                                  ),
+                                                  sizedBoxWT10,
+                                                  Text_Widget(
+                                                    text: "Other Call",
                                                     fontSize: font12,
                                                     fontweight: wt400,
                                                     color: black0000,

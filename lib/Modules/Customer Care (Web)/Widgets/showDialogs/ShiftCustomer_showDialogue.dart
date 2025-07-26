@@ -569,6 +569,75 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                               ),
                             ],
                           ),
+                          Align(
+                            alignment: Alignment.centerLeft,
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text_Widget(
+                                  text: "Upload Photo",
+                                  fontSize: font11,
+                                  color: grey5454,
+                                  fontweight: wt400,
+                                ),
+                                sizedBoxHT5,
+                                Consumer<CustomerCareWebMainProvider>(
+                                  builder: (context, value12, child) {
+                                    return value12.selectedShiftLocationImage != null
+                                        ? GestureDetector(
+                                      onTap: () {
+                                        value12.pickTicketImage(context, "shift_location","",0);
+                                      },
+                                      child: Container(
+                                        padding: const EdgeInsets.symmetric(vertical: 10),
+                                        height: height / 4,
+                                        width: width/4,
+                                        // width: formElementWidth,
+                                        decoration: BoxDecoration(
+                                          color: whiteF4F4,
+                                          borderRadius: BorderRadius.circular(12),
+                                        ),
+                                        child: Image.memory(
+                                          value12.selectedShiftLocationImage!,
+                                          fit: BoxFit.contain,
+                                        ),
+                                      ),
+                                    )
+                                        : InkWell(
+                                      onTap: () {
+                                        value12.pickTicketImage(context, "shift_location","",0);
+                                      },
+                                      child: Container(
+                                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+                                        height: height / 15.5,
+                                        width: width/4,
+                                        // width: formElementWidth,
+                                        decoration: BoxDecoration(
+                                          color: blueDBF3,
+                                          borderRadius: BorderRadius.circular(12),
+                                        ),
+                                        child: Row(
+                                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                          children: [
+                                            Align(
+                                              alignment: Alignment.centerLeft,
+                                              child: Text_Widget(
+                                                text: "Upload Photo",
+                                                fontSize: font11,
+                                                fontweight: wt400,
+                                                color: black1111,
+                                              ),
+                                            ),
+                                            Icon(Icons.add_photo_alternate_outlined, color: violet3F9D,)
+                                          ],
+                                        ),
+                                      ),
+                                    );
+                                  },
+                                ),
+                              ],
+                            ),
+                          ),
                           Column(
                             children: [
                               sizedBoxHT20,
