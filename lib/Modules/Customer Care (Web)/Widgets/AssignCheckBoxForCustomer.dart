@@ -58,13 +58,13 @@ class Assigncheckboxforcustomer extends StatelessWidget {
                 activeColor: blue8ED0,
                 onChanged: (bool? newValue) async {
                   if (newValue == true) {
-
+                    provider.selectedAgents.clear();
+                    provider. selectedAll = false;
+                    provider.notifyListeners();
                     provider.selectSingleRole(index);
                     if(provider.jobRollsList[index].jobRollName=='Sales Manager'){
                       await provider.fetchSalesMangerData('',context,value.selectedCustomerRouteId);
                       print("im seletceddddddd ");
-                      provider.selectedAgents.clear();
-                      provider. selectedAll = false;
 
                       selectStaffList(context,'');
                     }

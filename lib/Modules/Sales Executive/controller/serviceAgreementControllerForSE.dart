@@ -278,7 +278,6 @@ class ServiceAgreementProviderForSE with ChangeNotifier {
     notifyListeners();
   }
   bool isGeneratePdf = false;
-
   void isLoadingPdf(bool val) {
     isGeneratePdf = val;
     notifyListeners();
@@ -354,5 +353,13 @@ class ServiceAgreementProviderForSE with ChangeNotifier {
       notifyListeners();
     }else{
     }
+  }
+
+
+
+  bool isLoadingShareAgreement = false;
+  void loadingShareAgreement(bool val) {
+    isLoadingShareAgreement = val;
+    notifyListeners();
   }
 }

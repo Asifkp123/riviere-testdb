@@ -784,7 +784,7 @@ class _RouteListWidgetState extends State<RouteListWidget> {
           provider.getOperatorSpecialOrders(routeName),
           provider.fetchDamageDataForOperator(routeName),
           provider.getExcessShortageData(routeName),
-          provider.checkApprovedByStatus(routeName),
+          provider.checkApprovedByStatus(routeId),
           provider.getDriverAndSalesmanByRoute(routeName),
         ]);
       }
@@ -1239,7 +1239,7 @@ class _SalesExecutiveListState extends State<SalesExecutiveList> {
           provider.fetchDamageDataForOperatorExe(staffId),
           provider.getExcessShortageDataExe(staffId),
           provider.fetchExecutiveStocks(staffRegion,staffId),
-          provider.checkApprovedByStatus(executiveName, isExecutive: true),
+          provider.checkApprovedByStatus(staffId, isExecutive: true),
           provider.getDriverAndSalesmanByExecutiveName(executiveName),
         ]);
         Navigator.pop(context);

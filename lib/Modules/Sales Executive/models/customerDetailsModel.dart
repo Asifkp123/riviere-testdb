@@ -68,6 +68,7 @@ class CustomerDetailsModel {
   final DateTime? inActiveDate;
   final String? section;
   final int? focBottlesCount;
+  final bool? enableDndStatus;
 
   CustomerDetailsModel({
     required this.addedByName,
@@ -134,6 +135,7 @@ class CustomerDetailsModel {
     this.inActiveDate,
      this.section,
      this.focBottlesCount,
+     this.enableDndStatus,
   });
 
   factory CustomerDetailsModel.fromAgreement(ServiceAgreementModelForSalesman order) {
@@ -334,6 +336,7 @@ class CustomerDetailsModel {
     DateTime? inActiveDate,
     final String? section,
     final int? focBottlesCount,
+    final bool? enableDndStatus,
   }) {
     return CustomerDetailsModel(
       addedByName: addedByName ?? this.addedByName,
@@ -399,7 +402,8 @@ class CustomerDetailsModel {
       lastServiceDate: lastServiceDate ?? this.lastServiceDate,
       inActiveDate:lastServiceDate ?? this.lastServiceDate,
       section: section?? this.section,
-      focBottlesCount: focBottlesCount??this.focBottlesCount
+      focBottlesCount: focBottlesCount??this.focBottlesCount,
+        enableDndStatus: enableDndStatus??this.enableDndStatus
     );
   }
 
@@ -431,6 +435,7 @@ class CustomerDetailsModel {
           productId: value.productId,
           productName: value.productName,
           price: value.price,
+          productImage: value.productImage,
           quantity: value.quantity,
           plans: value.plans,
         );
@@ -532,7 +537,7 @@ class CustomerDetailsModel {
       inActiveDate: lastServiceDate != null
           ? DateTime.fromMillisecondsSinceEpoch(lastServiceDate!.millisecondsSinceEpoch)
           : null,
-      section: section
+      section: section,enableDndStatus: enableDndStatus,
     );
   }
 
@@ -669,7 +674,9 @@ class CustomerDetailsModel {
       lastServiceDate:  map['LAST_SERVICE_DATE'] != null ? (map['LAST_SERVICE_DATE'] as Timestamp).toDate():null,
       inActiveDate:  map['INACTIVE_DATE'] != null ? (map['INACTIVE_DATE'] as Timestamp).toDate():null,
       section: map["SECTION"]??"",
-      focBottlesCount:map["NUMBER_OF_FOC_BOTTLES"]??0
+      focBottlesCount:map["NUMBER_OF_FOC_BOTTLES"]??0,
+      enableDndStatus: (map["DND_STATUS"] ?? "") == "YES" ? true : false,
+
     );
   }
 
@@ -745,7 +752,8 @@ class CustomerDetailsModel {
       'INACTIVE_DATE':  inActiveDate != null
     ? Timestamp.fromDate(inActiveDate!)
         : FieldValue.serverTimestamp(),
-      "SECTION":section
+      "SECTION":section,
+      "DND_STATUS": enableDndStatus! ? "YES" : "NO",
     };
   }
 }
@@ -807,6 +815,7 @@ class ProductsModel {
   final double price;
   int quantity;
   String plans;
+  String productImage;
   String productCategory;
   int salesCount;
 
@@ -816,6 +825,7 @@ class ProductsModel {
     required this.price,
     this.quantity = 0,
     this.plans = '',
+    this.productImage = '',
     this.productCategory = '',
     this.salesCount = 0,
   });
@@ -838,6 +848,7 @@ class ProductsModel {
       price:           (map['PRICE']    as num? ?? 0).toDouble(),
       quantity:        (map['QUANTITY'] as num? ?? 1).toInt(),
       plans:           map['PLAN']             as String?  ?? '',
+      productImage:       map['IMAGE_URL']             as String?  ?? '',
       productCategory: map['CATEGORY']         as String?  ?? '',
       salesCount:      0,
     );
@@ -862,6 +873,7 @@ class ProductsModel {
     double? price,
     int? quantity,
     String? plans,
+    String? productImage,
     String? category,
     int? saleCount,
   }) {
@@ -871,6 +883,7 @@ class ProductsModel {
       price: price ?? this.price,
       quantity: quantity ?? this.quantity,
       plans: plans ?? this.plans,
+      productImage: productImage ?? this.productImage,
       productCategory: category ?? this.productCategory,
       salesCount: saleCount ?? this.salesCount,
     );

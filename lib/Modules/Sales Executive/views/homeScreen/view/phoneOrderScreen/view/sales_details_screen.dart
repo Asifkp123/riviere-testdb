@@ -1455,11 +1455,11 @@ class SalesDetailsScreen extends StatelessWidget {
                                       return Padding(
                                         padding: const EdgeInsets.only(top: 5),
                                         child: ListView.builder(
-                                            itemCount:salesmanPro.getSelectedCancelAgreementItems(customerData).length,
+                                            itemCount:salesmanPro.cancelledAccessoriesList.length,
                                             physics: const NeverScrollableScrollPhysics(),
                                             shrinkWrap: true,
                                             itemBuilder: (BuildContext context5,int index){
-                                              var item=salesmanPro.getSelectedCancelAgreementItems(customerData)[index];
+                                              var item=salesmanPro.cancelledAccessoriesList[index];
                                               return  Row(
                                                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                                 children: [
@@ -1585,6 +1585,7 @@ class SalesDetailsScreen extends StatelessWidget {
           showConfirmationDialog(context);
           Future.delayed(const Duration(seconds:3), () {
             back(context);
+
             callNextReplacement(InvoiceScreenForSalesMan(customerData: customerData, billId:key, totalAmount: salesManProvider.salesDetailsGrandTotal,userPhone:addedByPhone, fromWhere: fromWhere, userDesignation: userDesignation,), context);
             // salesManProvider.decrementInStocks(staffRouteId!.first,customerData.regionId,customerData.route);
           });

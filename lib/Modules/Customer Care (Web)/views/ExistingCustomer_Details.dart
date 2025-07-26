@@ -91,7 +91,6 @@ class ExistingCustomer_Details extends StatelessWidget {
                                             // print('Code Print hhhhhh h h eereee');
                                             carePro.setCustomerID(customer['CUSTOMER_ID'], context, customer['REGION'],customer['ROUTE_ID']
                                               ,customer['ROUTE_NUMBER'],customer['CUSTOMER_PRICE'],
-
                                             );
                                             carePro.setSelectedIndexNewStructure(index);
                                             logsPro.fetchLastThreeActivityLogs(logsPro.selectedCustomerID);
@@ -316,6 +315,7 @@ class ExistingCustomer_Details extends StatelessWidget {
                                             // admin. clearselectedProducts();
                                             // admin. clearselectedProducts();
                                             // admin.getAllProducts();
+                                            admin.clearSelectedProducts();
                                             admin.fetchPhoneOrderJobRoles();
 
 
@@ -859,12 +859,9 @@ class ExistingCustomer_Details extends StatelessWidget {
                             //Activity Logs
                              const ActivityLogs_Widget(),
                             sizedBoxHT25,
-                            //Consumption History
-                            const ConsumptionHistory_Widget(),
-                            sizedBoxHT25,
-                            //Service Agreements
-                            ServiceAgreementWidget(customerId: customer),
-                            sizedBoxHT25,
+                              //Consumption History
+                              const ConsumptionHistory_Widget(),
+                              sizedBoxHT25,
                             //Credit History
                             // const CreditHistory_Widget(),
                             // sizedBoxHT120,
@@ -879,10 +876,15 @@ class ExistingCustomer_Details extends StatelessWidget {
                       Column(
                         children: [
                           sizedBoxHT20,
-                           ProductStatus_widget(custId: customer,),
+                          ProductStatus_widget(custId: customer,),
+                          sizedBoxHT25,
+                          //Service Agreements
+                          ServiceAgreementWidget(customerId: customer),
                           sizedBoxHT25,
                           // information
-                          const ThreeDropDown_Containers()
+                          const ThreeDropDown_Containers(),
+                          sizedBoxHT25,
+
                         ],
                       ),
                     ],

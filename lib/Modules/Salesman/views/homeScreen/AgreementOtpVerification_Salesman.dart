@@ -139,7 +139,7 @@ class AgreementOtpVerificationSalesManScreen extends StatelessWidget {
                           print("entered to fixed otp : ");
                           String agreementText = getAgreementTextForCategory(category);
                           _showCustomBottomSheetAndNavigate(context, agreementText);
-                          salesmanPro.verifyAgreementFixedOtp(context,category,customerDetailsModel,fromWhere,phoneOrderId);
+                          salesmanPro.verifyAgreementFixedOtp(context,category,customerDetailsModel,fromWhere,phoneOrderId,phoneNumber,);
                         }else{
                           print("entered to fixed otp else : ");
                           salesmanPro.setSalesAndReturnCount(customerDetailsModel.dsrBottles);

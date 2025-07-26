@@ -1924,14 +1924,20 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     }
   }
 
-  bool isProductSelected(String productId) {
-    print(productId);
-    print("productIdproductId");
-    print(selectedProductsForCC.map((item) => item.productID).toList());
-    print("productIdproductIddddddddddd");
-
-    return selectedProductsForCC.any((item) => item.productID == productId);
+  void clearSelectedProducts(){
+    selectedProductsForCC.removeWhere((item) => item.productID != '1748939318013');
+    isUrgentOrderSelected = false;
+    notifyListeners();
   }
+    bool isProductSelected(String productId) {
+      print(productId);
+      print("productIdproductId");
+      print(selectedProductsForCC.map((e) => e.productID,));
+      print(selectedProductsForCC.map((item) => item.productID).toList());
+      print("productIdproductIddddddddddd");
+
+      return selectedProductsForCC.any((item) => item.productID == productId);
+    }
   void updateProductPricesForRegion(String newRegion,
       AdminProvider adminProvider) {
     // Update prices for all products in selectedProductsForCC
@@ -3042,7 +3048,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         map["ADDED_BY_CUSTOMER_CATEGORY"] = customerData["CUSTOMER_CATEGORY"] ?? "";
         map["ADDED_BY_CUSTOMER_NAME"] = customerData["CUSTOMER_NAME"] ?? "";
         map["ADDED_BY_BUILDING_NAME"] = customerData["BUILDING_NAME"] ?? "";
-        map['CALL_TYPE_STATUS'] =  customerData['CALL_TYPE_STATUS'] ?? '';
+        map['CALL_TYPE_STATUS'] =  'PENDING';
         map['DOC_ID'] =  id;
 
 
@@ -5686,8 +5692,6 @@ print("key   $key");
       }
 
       if (activitySearchController.text.isNotEmpty) {
-        print(activitySearchController.text);
-        print("activitySearchController.text");
         baseQuery = baseQuery.where("SEARCHABLE_FIELD", arrayContainsAny: [activitySearchController.text]);
         isActivityFilterActive = true;
       }
@@ -9241,7 +9245,7 @@ bool addTicketToloader=false;
         'MAIN_ROAD': customerData['MAIN_ROAD'] ?? '-',
         'STREET_NAME': customerData['STREET_NAME'] ?? '-',
         'REGION_ID': customerData['REGION_ID'] ?? '-',
-        'CALL_TYPE_STATUS': customerData['CALL_TYPE_STATUS'] ?? '-',
+        'CALL_TYPE_STATUS': 'PENDING',
         'DOC_ID': key,
 
       };
@@ -9384,7 +9388,7 @@ bool addTicketToloader=false;
         'MAIN_ROAD': customerData['MAIN_ROAD'] ?? '-',
         'STREET_NAME': customerData['STREET_NAME'] ?? '-',
         'REGION_ID': customerData['REGION_ID'] ?? '-',
-        'CALL_TYPE_STATUS': customerData['CALL_TYPE_STATUS'] ?? '-',
+        'CALL_TYPE_STATUS': 'PENDING',
         'DOC_ID': key,
       };
 
@@ -9604,7 +9608,7 @@ print("pro.selectedCustomerID");
         'MAIN_ROAD': customerData['MAIN_ROAD'] ?? '-',
         'STREET_NAME': customerData['STREET_NAME'] ?? '-',
         'REGION_ID': customerData['REGION_ID'] ?? '-',
-        'CALL_TYPE_STATUS': customerData['CALL_TYPE_STATUS'] ?? '-',
+        'CALL_TYPE_STATUS': 'PENDING',
         'DOC_ID': key,
 
         'SEARCHABLE_FIELD': [
@@ -11328,7 +11332,7 @@ print("fdgdfgdfiouiooi _selectedStatusForFilterActiveCustomer=$_selectedStatusFo
         'MAIN_ROAD': customerData['MAIN_ROAD'] ?? '-',
         'STREET_NAME': customerData['STREET_NAME'] ?? '-',
         'REGION_ID': customerData['REGION_ID'] ?? '-',
-        'CALL_TYPE_STATUS': customerData['CALL_TYPE_STATUS'] ?? '-',
+        'CALL_TYPE_STATUS': 'PENDING',
         'DOC_ID': key,
       };
 
@@ -11561,7 +11565,6 @@ print("fdgdfgdfiouiooi _selectedStatusForFilterActiveCustomer=$_selectedStatusFo
         'MAIN_ROAD': customerData['MAIN_ROAD'] ?? '-',
         'STREET_NAME': customerData['STREET_NAME'] ?? '-',
         'REGION_ID': customerData['REGION_ID'] ?? '-',
-        'CALL_TYPE_STATUS': customerData['CALL_TYPE_STATUS'] ?? '-',
         'DOC_ID': key,
       };
       // print("\n📦 Final Merged Ticket Data to Update:");

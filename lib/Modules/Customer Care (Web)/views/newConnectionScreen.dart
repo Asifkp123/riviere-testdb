@@ -480,13 +480,13 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
         //   ],
         // ),
         const Assigncheckboxforcustomer(),
-        Consumer<CustomerCareWebMainProvider>(
-            builder: (context1, provider, child) {
-              return Align(
-                  alignment: Alignment.bottomLeft,
-                  child: Text( provider.selectedAgents.map((a) => a.agentName).join(', ')));
-            }
-        ),
+        // Consumer<CustomerCareWebMainProvider>(
+        //     builder: (context1, provider, child) {
+        //       return Align(
+        //           alignment: Alignment.bottomLeft,
+        //           child: Text( provider.selectedAgents.map((a) => a.agentName).join(', ')));
+        //     }
+        // ),
         const SizedBox(height: 16),
       ],
     );

@@ -429,6 +429,106 @@ class AdminWebProvider with ChangeNotifier {
       // ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("Failed to update enquiry")));
     }
   }
+  Future<void> fetchSavedEnquiriesForRegionAndRoute(
+    String regionId,
+     String routeNo,
+    DateTime startDate,
+    DateTime endDate,
+  ) async {
+    print('fetchSavedEnquiriesForRegionAndRoute called '
+        'regionId: $regionId, routeNo: $routeNo, ');
+
+    enquiryListLoaderOn();
+    filteradminEnquiriesList.clear();
+    adminenquiriesList.clear();
+    enquiryStatusCount = 0;
+
+    try {
+      Query query = db
+          .collection('ENQUIRIES')
+          .where('REGION_ID', isEqualTo: regionId)
+          .where('ROUTE_NUMBER', isEqualTo: routeNo)
+          .where('ENQUIRY_STATUS', isEqualTo: 'SAVED');
+      if (startDate != null && endDate != null) {
+        query = query
+            .where('ENQUIRY_DATE', isGreaterThanOrEqualTo: startDate)
+            .where('ENQUIRY_DATE', isLessThanOrEqualTo: endDate);
+      }
+      final snap = await query.orderBy('ENQUIRY_DATE', descending: true).get();
+      print('Fetched ${snap.docs.length} docs');
+      for (final doc in snap.docs) {
+        final map = doc.data() as Map<String, dynamic>;
+        DateTime enquiryDate = DateTime.now();
+        if (map['ENQUIRY_DATE'] != null) {
+          enquiryDate = (map['ENQUIRY_DATE'] as Timestamp).toDate();
+        }
+        DateTime followUpDate = DateTime.now();
+        if (map['FOLLOW_UP_DATE'] != null) {
+          followUpDate = (map['FOLLOW_UP_DATE'] as Timestamp).toDate();
+        }
+
+        // Bottles
+        final int bottleCount = map['REQUIRED_BOTTLES'] ?? 0;
+
+        // Phones
+        final dynamic phoneData = map['CUSTOMER_PHONE'];
+        final List<String> customerPhone = _parseStringList(phoneData) ?? [];
+
+        adminenquiriesList.add(AdminEnquiryModel(
+          doc.id,
+          map["CUSTOMER_CATEGORY"] ?? "",
+          map["BUILDING_NAME"] ?? "",
+          map["BUILDING_ID"] ?? "",
+          map["CUSTOMER_NAME"] ?? "",
+          customerPhone,
+          map["CUSTOMER_ID"] ?? "",
+          map["ROUTE_NUMBER"] ?? "",
+          map["BUILDING_NUMBER"] ?? "",
+          map["BUILDING_LOCATION"] ?? "",
+          map["DND_STATUS"] ?? "",
+          map["RECENTLY_ADDED"] ?? "",
+          map["VACATION_STATUS"] ?? "",
+          map["ENQUIRY_STATUS"] ?? '',
+          map["FOLLOWUP_STATUS"] ?? '',
+          map["ROOM_NUMBER"] ?? '',
+          map["FLOOR"] ?? '',
+          bottleCount,
+          map["REQUIRED_BOTTLES"] ?? 0,
+          map["CUSTOMER_PRICE"] ?? 0,
+          enquiryDate,
+          followUpDate,
+          map["WHATSAPP_NUMBER"] ?? "",
+          map["DELIVERY_DAY"] ?? "",
+          map["EMAIL_ID"] ?? "",
+          map["LOCATION"] ?? "",
+          map["STREET_NAME"] ?? "",
+          map["MAIN_ROAD"] ?? "",
+          map["ADDED_BY_NAME"] ?? "",
+          "",
+          map["LATITUDE"] ?? "",
+          map["LONGITUDE"] ?? "",
+          map["ADDED_ADMIN_TYPE"] ?? "",
+          map["REGION"] ?? "",
+          map["LAND_MARK"] ?? "",
+          map["ADDED_BY_NAME"] ?? "",
+          map["REMARKS"] ?? "",
+          map['CUSTOMER_STATUS'] ?? "",
+        ));
+      }
+
+      filteradminEnquiriesList = adminenquiriesList;
+      print(filteradminEnquiriesList.length.toString()+"fetchSavedEnquiriesForRegionAndRoute");
+      enquiryListLoaderOff();
+      notifyListeners();
+    } catch (e, st) {
+      print('Error fetchSavedEnquiriesForRegionAndRoute: $e\n$st');
+      filteradminEnquiriesList.clear();
+      adminenquiriesList.clear();
+      enquiryListLoaderOff();
+      notifyListeners();
+    }
+  }
+
 
   Future<void> fetchEnquiries(String enquiryStatus, DateTime startDate, DateTime endDate) async {
     print('fetchEnquiries called with status: $enquiryStatus, startDate: $startDate, endDate: $endDate, selectedCityRegion: $selectedCityRegion');
@@ -1163,6 +1263,8 @@ class AdminProviderTwo with ChangeNotifier {
     isSaving = value;
     notifyListeners();
   }
+
+
 
 
 

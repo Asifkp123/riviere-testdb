@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
+import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/dashboardScreenControllerForAdmin.dart';
 
 import '../../../../Constants/SizedBox.dart';
@@ -12,9 +13,12 @@ import '../../../SalesManager/controllers/salesManager/salesManagerMainProvider.
 import '../../../SalesManager/controllers/salesmanager_Home_Screen_Controller.dart';
 import '../../controllers/admin_controllers.dart';
 import '../../widgets/filter_buttons_for_admin.dart';
+import 'package:riviere/Modules/Admin(web)/views/addRoutesScreen/addRoutesScreen.dart';
+
 
 class RouteHomeScreenForAdmin extends StatelessWidget {
-  RouteHomeScreenForAdmin({super.key});
+  String addedBy;
+  RouteHomeScreenForAdmin({required this.addedBy,super.key});
 
   List<String> generateRoutes() {
     return List.generate(
@@ -398,7 +402,7 @@ class RouteHomeScreenForAdmin extends StatelessWidget {
                 child: getContentForSelectedCategory(
                   context,
                   selectedCategory.selectedCity,
-                  width,
+                  width,addedBy
                 ),
               ),
               if (adminProvider.getTotalPages() > 1 && !adminProvider.isLoadingRoutes)
@@ -410,12 +414,12 @@ class RouteHomeScreenForAdmin extends StatelessWidget {
   }
 
   Widget getContentForSelectedCategory(
-      BuildContext context, String category, double width) {
+      BuildContext context, String category, double width,String addedBy) {
     switch (category) {
       case "All":
-        return abuDhabiContent(context);
+        return abuDhabiContent(context,addedBy);
       case "Abu Dhabi":
-        return abuDhabiContent(context);
+        return abuDhabiContent(context,addedBy);
       case "Dubai":
         return const Text('Dubai');
       case "Sharjah":
@@ -430,9 +434,9 @@ class RouteHomeScreenForAdmin extends StatelessWidget {
   }
 }
 
-Widget abuDhabiContent(BuildContext context) {
+Widget abuDhabiContent(BuildContext context,String addedBy) {
   final provider = Provider.of<DashboardScreenProviderForAdmin>(context);
-  final adminProvider = Provider.of<AdminProvider>(context);
+  final adminProvider = Provider.of<AdminProvider>(context, listen: false);
   final paginatedRoutes = adminProvider.filteradminViewRoutesList;
   final width = MediaQuery.of(context).size.width;
 
@@ -530,32 +534,44 @@ Widget abuDhabiContent(BuildContext context) {
                               width: width,
                             ),
                             const Spacer(),
-                            IconButton(
-                              onPressed: () {
-                                showDialog(
-                                  context: context,
-                                  builder: (context) => AlertDialog(
-                                    title: const Text('Delete Route'),
-                                    content: const Text(
-                                        'Are you sure you want to delete this route?'),
-                                    actions: [
-                                      TextButton(
-                                        onPressed: () {
-                                          adminProvider.deleteRoute(routeData.routID);
-                                          Navigator.of(context).pop();
-                                        },
-                                        child: const Text('Delete'),
+                            Row(
+                              children: [
+                                IconButton(
+                                  onPressed: () {
+                                    showDialog(
+                                      context: context,
+                                      builder: (context) => AlertDialog(
+                                        title: const Text('Delete Route'),
+                                        content: const Text(
+                                            'Are you sure you want to delete this route?'),
+                                        actions: [
+                                          TextButton(
+                                            onPressed: () {
+                                              adminProvider.deleteRoute(routeData.routID);
+                                              Navigator.of(context).pop();
+                                            },
+                                            child: const Text('Delete'),
+                                          ),
+                                          TextButton(
+                                            onPressed: () =>
+                                                Navigator.of(context).pop(),
+                                            child: const Text('Cancel'),
+                                          ),
+                                        ],
                                       ),
-                                      TextButton(
-                                        onPressed: () =>
-                                            Navigator.of(context).pop(),
-                                        child: const Text('Cancel'),
-                                      ),
-                                    ],
-                                  ),
-                                );
-                              },
-                              icon: const Icon(Icons.delete),
+                                    );
+                                  },
+                                  icon: const Icon(Icons.delete),
+                                ),
+                                InkWell(
+                                  onTap: (){
+                                    adminProvider.routeDetailsForEditing(routeData.routID);
+                                    // print("jbjsnjn"+routeData.routID);
+                                    callNext(AddRoutesScreen(addedBy: addedBy,from: "edit",routeId: routeData.routID,), context);
+
+                                  },
+                                    child: Icon(Icons.edit,color: Colors.blue,size: 25,)),
+                              ],
                             ),
                           ],
                         ),

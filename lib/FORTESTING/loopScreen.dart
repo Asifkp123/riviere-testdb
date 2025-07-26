@@ -254,7 +254,7 @@ class _LoopScreenState extends State<LoopScreen> {
         "CUSTOMER_PRICE": 6.5,
         "LOCATION": i % 2 == 0 ? "Downtown" : "Uptown",
         "REMARKS": i % 3 == 0 ? "Existing customer" : "New customer",
-        "DELIVERY_DAY": "Tuesday",
+        "DELIVERY_DAY": "Friday",
         // "DELIVERY_DAY": ["Monday", "Tuesday", "Wednesday", "Friday","Thursday", "Saturday","Sunday"][i % 5],
         "CUSTOMER_CATEGORY": ["Residence Customer", "Watchman", "Corporate Customer", "Shop"][i % 4], // Fixed index
 
@@ -740,7 +740,7 @@ class _LoopScreenState extends State<LoopScreen> {
                     // testPro.updateProductImagesInFirestore();
                     // deleteExcelCustomers();
                     // resetAllStockValues();
-                    deleteProduct("1752750850111");
+                    // deleteProduct("1752750850111");
                     // updateStocksWithBottleIds();
                   },
                   child: const Text('Import customer Data',style: TextStyle(
@@ -784,15 +784,15 @@ Future<void> removePhoneOrders() async {
 
 Future<void> resetAllStockValues() async {
   try {
+    print("Reseting started ...................... 0");
 
-    print("reseting...................... 0");
     final db = FirebaseFirestore.instance;
-    QuerySnapshot stocksSnapshot = await db
-        .collection('STOCKS')
-        .get();
-    WriteBatch batch =db.batch();
+    QuerySnapshot stocksSnapshot = await db.collection('STOCKS').get();
+    WriteBatch batch = db.batch();
 
     for (QueryDocumentSnapshot doc in stocksSnapshot.docs) {
+      print("Resetting STOCK document ID: ${doc.id}");
+
       Map<String, dynamic> resetData = {
         'TOTAL_FILLED_STOCK': 0,
         'EMPTY_FIVE_GALLON_BOTTLE_STOCK': 0,
@@ -800,25 +800,28 @@ Future<void> resetAllStockValues() async {
       };
 
       batch.update(doc.reference, resetData);
-
       await handleSubCollectionProducts(doc.reference, batch);
     }
+
     await batch.commit();
 
-    print('stock values 0 reseted...................');
+    print('All stock values reset to 0 successfully.');
 
   } catch (e) {
     print('Error: $e');
     throw e;
   }
 }
+
 Future<void> handleSubCollectionProducts(DocumentReference parentDoc, WriteBatch batch) async {
   try {
-    QuerySnapshot productsSnapshot = await parentDoc
-        .collection('PRODUCTS')
-        .get();
+    print("Checking PRODUCTS for document ID: ${parentDoc.id}");
+
+    QuerySnapshot productsSnapshot = await parentDoc.collection('PRODUCTS').get();
 
     for (QueryDocumentSnapshot productDoc in productsSnapshot.docs) {
+      print("Resetting PRODUCT ID: ${productDoc.id} under STOCK ID: ${parentDoc.id}");
+
       Map<String, dynamic> productResetData = {
         'STOCK': 0,
         'TOTAL_STOCK': 0,
@@ -827,9 +830,10 @@ Future<void> handleSubCollectionProducts(DocumentReference parentDoc, WriteBatch
       batch.update(productDoc.reference, productResetData);
     }
   } catch (e) {
-    print('Sub collection error: $e');
+    print('Sub collection error in PRODUCTS of ${parentDoc.id}: $e');
   }
 }
+
 Future<void> deleteProduct(String productId) async {
   try {
     bool productFound = false;
@@ -1011,20 +1015,30 @@ Future<void> bulkAddEnquiriesToFirestore(
 
       // Add some accessories (simulating the selected ones)
       if (Random().nextBool()) {
-        productsMap["Mini Water Dispenser"] = {
-          'NAME': "Mini Water Dispenser",
-          'PRODUCT_ID': "1744692376653",
-          'PRICE': 30,
+        productsMap["Used Hot & Cool Dispenser"] = {
+          'NAME': "Used Hot & Cool Dispenser",
+          'PRODUCT_ID': "1747819226933",
+          'PRICE': 350,
           'QUANTITY': Random().nextInt(5) + 1,
-          'PLAN': "Sale",
+          'PLAN': "Facility",
+          'CATEGORY': "Accessories",
+        };
+      }
+      if (Random().nextBool()) {
+        productsMap["Fresh Hot & Cool Dispenser"] = {
+          'NAME': " Fresh Hot & Cool Dispenser",
+          'PRODUCT_ID': "1747819226933",
+          'PRICE': 350,
+          'QUANTITY': Random().nextInt(5) + 1,
+          'PLAN': "Facility",
           'CATEGORY': "Accessories",
         };
       }
 
       if (Random().nextBool()) {
-        productsMap["Manual Pump"] = {
-          'NAME': "Manual Pump",
-          'PRODUCT_ID': "1744692910461",
+        productsMap["Used Manual Pump"] = {
+          'NAME': "Used Manual Pump",
+          'PRODUCT_ID': "1747819381960",
           'PRICE': 15.0,
           'QUANTITY': Random().nextInt(3) + 1,
           'PLAN': "Facility",
@@ -1032,10 +1046,50 @@ Future<void> bulkAddEnquiriesToFirestore(
         };
       }
       if (Random().nextBool()) {
-        productsMap["Hot & cool dispenser"] = {
-          'NAME': "Hot & cool dispenser",
-          'PRODUCT_ID': "1744692690298",
-          'PRICE': 350,
+        productsMap["Fresh Manual Pump"] = {
+          'NAME': "Fresh Manual Pump",
+          'PRODUCT_ID': "1747819407171",
+          'PRICE': 30,
+          'QUANTITY': Random().nextInt(2) + 1,
+          'PLAN': "Facility",
+          'CATEGORY': "Accessories",
+        };
+      }
+      if (Random().nextBool()) {
+        productsMap["Used Mini Water Dispenser"] = {
+          'NAME': "Used Mini Water Dispenser",
+          'PRODUCT_ID': "1747819518679",
+          'PRICE': 30,
+          'QUANTITY': Random().nextInt(2) + 1,
+          'PLAN': "Facility",
+          'CATEGORY': "Accessories",
+        };
+      }
+      if (Random().nextBool()) {
+        productsMap["Fresh Mini Water Dispenser"] = {
+          'NAME': "Used Mini Water Dispenser",
+          'PRODUCT_ID': "1747819536664",
+          'PRICE': 30,
+          'QUANTITY': Random().nextInt(2) + 1,
+          'PLAN': "Facility",
+          'CATEGORY': "Accessories",
+        };
+      }
+      if (Random().nextBool()) {
+        productsMap["4 Bottle Rack"] = {
+          'NAME':"4 Bottle Rack",
+          'PRODUCT_ID': "1747819689018",
+          'PRICE': 30,
+          'QUANTITY': Random().nextInt(2) + 1,
+          'PLAN': "Facility",
+          'CATEGORY': "Accessories",
+        };
+      }
+      if (Random().nextBool()) {
+        productsMap["6 Bottle Rac"] = {
+          'NAME':"6 Bottle Rac",
+          'PRODUCT_ID': "1739006945144",
+          'PRICE': 30,
           'QUANTITY': Random().nextInt(2) + 1,
           'PLAN': "Facility",
           'CATEGORY': "Accessories",

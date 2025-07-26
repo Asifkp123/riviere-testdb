@@ -35,6 +35,7 @@ class ActiveCustomerDetailsForRoute extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     var width=MediaQuery.of(context).size.width;
+
     final cDPro = Provider.of<CustomerDetailsProvider>(context, listen: false);
     return Scaffold(
       backgroundColor: whiteF4F4,
@@ -300,23 +301,23 @@ class ActiveCustomerDetailsForRoute extends StatelessWidget {
                                           ),
                                         ),
                                       ),
-                                      Expanded(
-                                        child: SizedBox(
-                                          child: Column(
-                                            crossAxisAlignment: CrossAxisAlignment.start,
-                                            children: [
-                                              sizedBoxHT10,
-                                              Text_Widget(
-                                                  text: "Next Service Date",
-                                                  color: grey9B9B,
-                                                  fontSize: font12),
-                                              sizedBoxHT5,
-                                              Text_Widget(
-                                                  text: "12/12/2024", fontSize: font14),
-                                            ],
-                                          ),
-                                        ),
-                                      )
+                                      // Expanded(
+                                      //   child: SizedBox(
+                                      //     child: Column(
+                                      //       crossAxisAlignment: CrossAxisAlignment.start,
+                                      //       children: [
+                                      //         sizedBoxHT10,
+                                      //         Text_Widget(
+                                      //             text: "Next Service Date",
+                                      //             color: grey9B9B,
+                                      //             fontSize: font12),
+                                      //         sizedBoxHT5,
+                                      //         Text_Widget(
+                                      //             text: "12/12/2024", fontSize: font14),
+                                      //       ],
+                                      //     ),
+                                      //   ),
+                                      // )
                                     ],
                                   ),
                                   sizedBoxHT10,
