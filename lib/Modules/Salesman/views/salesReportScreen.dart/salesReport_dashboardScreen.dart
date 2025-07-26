@@ -416,77 +416,78 @@ class salesReport_dashboardScreen extends StatelessWidget {
             );
           }
         ),
+        InkWell(
+          onTap:(){
+            Navigator.push(
+              context,
+              MaterialPageRoute(builder: (context) =>const MaintenanceChargeScreen()),);},
+          child: const Container_Widget(
+              backgroundColor:greenf8c9,
+              title: 'Maintenance Charge',
+              paymentData: '170 AED',
+              countData: '20',
+              textColor: greenA500),
+        ),
+        InkWell(
+          onTap:(){
+            Navigator.push(
+              context,
+              MaterialPageRoute(builder: (context) => const CouponBookSaleScreen()),);},
+          child: const Container_Widget(
+              backgroundColor:violetC9F8,
+              title: 'Coupon Book Sale',
+              paymentData: '200 AED',
+              countData: '3',
+              textColor: violet13A2),
+        ),
+        InkWell(
+          onTap:(){
+            Navigator.push(
+              context,
+              MaterialPageRoute(builder: (context) =>DigitalCouponSaleDetailsScreen()),);},
+          child: const Container_Widget(
+              backgroundColor:Color(0xffC9E9F8),
+              title: 'Digital Coupon Sale',
+              paymentData: '200 AED',
+              countData: '40',
+              textColor: Color(0xff0078B1)),
+        ),
+        const SizedBox(height: 16,),
+        SizedBox(
+          width: width/1.11,
+          child: Row(
+            children: [
+              Expanded(
+                child: Container(
+                  margin: const EdgeInsets.only(right: 10),
+                  height: 1,
+                  color: greyB2B2,
+                ),
+              ),
+              Text_Widget(text: 'Cash Payments',
+                fontSize: font14,
+                fontweight: wt600,
+                color: black0000,),
+              Expanded(
+                child: Container(
+                  margin: const EdgeInsets.only(left: 10),
+                  height: 1,
+                  color: greyB2B2,
+                ),
+              ),
+
+            ],
+          ),
+        ),
         // InkWell(
         //   onTap:(){
-        //     Navigator.push(
-        //       context,
-        //       MaterialPageRoute(builder: (context) =>const MaintenanceChargeScreen()),);},
-        //   child: const Container_Widget(
-        //       backgroundColor:greenf8c9,
-        //       title: 'Maintenance Charge',
-        //       paymentData: '170 AED',
-        //       countData: '20',
-        //       textColor: greenA500),
-        // ),
-        // InkWell(
-        //   onTap:(){
-        //     Navigator.push(
-        //       context,
-        //       MaterialPageRoute(builder: (context) => const CouponBookSaleScreen()),);},
-        //   child: const Container_Widget(
-        //       backgroundColor:violetC9F8,
-        //       title: 'Coupon Book Sale',
-        //       paymentData: '200 AED',
-        //       countData: '3',
-        //       textColor: violet13A2),
-        // ),
-        // InkWell(
-        //   onTap:(){
-        //     Navigator.push(
-        //       context,
-        //       MaterialPageRoute(builder: (context) =>DigitalCouponSaleDetailsScreen()),);},
-        //   child: const Container_Widget(
-        //       backgroundColor:Color(0xffC9E9F8),
-        //       title: 'Digital Coupon Sale',
-        //       paymentData: '200 AED',
-        //       countData: '40',
-        //       textColor: Color(0xff0078B1)),
-        // ),
-        // const SizedBox(height: 16,),
-        // SizedBox(
-        //   width: width/1.11,
-        //   child: Row(
-        //     children: [
-        //       Expanded(
-        //         child: Container(
-        //           margin: const EdgeInsets.only(right: 10),
-        //           height: 1,
-        //           color: greyB2B2,
-        //         ),
-        //       ),
-        //       Text_Widget(text: 'Cash Payments',
-        //         fontSize: font14,
-        //         fontweight: wt600,
-        //         color: black0000,),
-        //       Expanded(
-        //         child: Container(
-        //           margin: const EdgeInsets.only(left: 10),
-        //           height: 1,
-        //           color: greyB2B2,
-        //         ),
-        //       ),
-        //
-        //     ],
-        //   ),
-        // ),
-        // InkWell(
-        //   onTap:(){
-        //     Navigator.push(
-        //       context,
-        //       MaterialPageRoute(builder: (context) =>SalesByCashScreen()),);},
+        //     // Navigator.push(
+        //     //   context,
+        //     //   MaterialPageRoute(builder: (context) =>SalesByCashScreen()),);
+        //     },
         //   child: const Container_Widget(
         //       backgroundColor:orangeE6D2,
-        //       title: 'Sales By Cash',
+        //       title: 'Sales By Credit',
         //       paymentData: '1,360',
         //       countData: '160',
         //       textColor: orange770A),
