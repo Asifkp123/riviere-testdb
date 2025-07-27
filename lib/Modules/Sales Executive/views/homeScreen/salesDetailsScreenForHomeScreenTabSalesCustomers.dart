@@ -168,11 +168,15 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                                         text: 'Weekly Average Consumption',
                                         fontSize: font10),
                                     sizedBoxHT3,
-                                    Text_Widget(
-                                      text: customerData.weeklyConsumption.toString(),
-                                      fontSize: font16,
-                                      fontweight: wt700,
-                                      color: blue8ED0,
+                                    Consumer<SalesExecutiveProvider>(
+                                      builder: (context32,salesEx,_) {
+                                        return Text_Widget(
+                                          text:salesEx.customerAverageConsumption.toString(),
+                                          fontSize: font16,
+                                          fontweight: wt700,
+                                          color: blue8ED0,
+                                        );
+                                      }
                                     ),
                                   ],
                                 ),
