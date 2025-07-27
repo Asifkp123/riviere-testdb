@@ -17,6 +17,7 @@ import 'package:riviere/Modules/Customer%20Care%20(Web)/modalClass/activityModel
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import '../../../Admin(web)/models/adminModels.dart';
 import '../../Controllers/CustomerCareWebMainProvider.dart';
+import '../../Controllers/activityLogsProvider.dart';
 import '../../modalClass/Ticket.dart';
 import '../AddotherProduct_DropDown.dart';
 import '../AssignCheckBoxForCustomer.dart';
@@ -27,8 +28,9 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
   String? docId;
   bool isEditing;
   String region;
+  String routeId;
 
-  ShiftCustomer_showDialogue({super.key, required this.cusID, this.docId, this.isEditing = false, required this.region});
+  ShiftCustomer_showDialogue({super.key, required this.cusID, this.docId, this.isEditing = false, required this.region, required this.routeId});
 
   Future<void> _selectDate(BuildContext context) async {
     final provider = Provider.of<CustomerCareWebMainProvider>(context, listen: false);
@@ -893,7 +895,7 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                               // ),
                               sizedBoxHT10,
                               const PaymentType_Widget(),
-                              const Assigncheckboxforcustomer(),
+                              const AssigncheckboxforcustomerShiftLocation(),
                               Consumer<CustomerCareWebMainProvider>(
                                   builder: (context1, provider, child) {
                                     return Align(
@@ -953,14 +955,14 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                                             );
                                             return;
                                           }
-                                          String? error = value10.jobRollValidation(selectedAgents: provider.selectedAgents);
+                                          String? error = value10.jobRollValidationShiftLocation(selectedAgents: provider.selectedAgents);
 
                                           if (error == null) {
                                             TicketResult result;
                                             if (isEditing) {
-                                              result = await value10.editShiftLocation(cusID, "SHIFT_LOCATION", docId!, context);
+                                              result = await value10.editShiftLocation(cusID, "SHIFT_LOCATION", docId!, context,routeId);
                                             } else {
-                                              result = await value10.addShiftLocation(cusID, context);
+                                              result = await value10.addShiftLocation(cusID, context,routeId);
                                             }
 
                                             ScaffoldMessenger.of(context).showSnackBar(
@@ -1028,4 +1030,342 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
       ),
     );
   }
+
+
+}
+
+class AssigncheckboxforcustomerShiftLocation extends StatelessWidget {
+  const AssigncheckboxforcustomerShiftLocation({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Consumer<CustomerCareWebMainProvider>(
+      builder: (context, provider, child) {
+        if (provider.isLoadingJobRoles) {
+          return const Center(child: CircularProgressIndicator());
+        }
+        if (provider.hasError) {
+          return Center(child: Text('Error: ${provider.errorMessage}'));
+        }
+        if (provider.fetchShiftLocationJobRolesList.isEmpty) {
+          return const Center(child: Text('No job roles available'));
+        }
+
+        return Column(
+          children: [
+            for (int i = 0; i < provider.fetchShiftLocationJobRolesList.length; i += 4)
+              Row(
+                children: [
+                  for (int j = 0; j < 4 && (i + j) < provider.fetchShiftLocationJobRolesList.length; j++) ...[
+                    _buildCheckbox(context, provider, i + j),
+                    if (j < 4 && (i + j + 1) < provider.fetchShiftLocationJobRolesList.length) sizedBoxWT25,
+                  ],
+                ],
+              ),
+          ],
+        );
+      },
+    );
+  }
+
+  Widget _buildCheckbox(BuildContext context, CustomerCareWebMainProvider provider, int index) {
+    return Row(
+      children: [
+        Transform.scale(
+          scale: 0.99,
+
+          child: Consumer<ActivityLogsProvider>(
+              builder: (context,value,child) {
+                return Checkbox(
+                  value: provider.fetchShiftLocationJobRolesList[index].isJobRollSelected,
+                  activeColor: blue8ED0,
+                  onChanged: (bool? newValue) async {
+                    if (newValue == true) {
+                      provider.selectedAgents.clear();
+                      provider. selectedAll = false;
+                      provider.notifyListeners();
+                      provider.selectSingleRoleShiftLocation(index);
+                      if(provider.fetchShiftLocationJobRolesList[index].jobRollName=='Sales Manager'){
+                        await provider.fetchSalesMangerData('',context,value.selectedCustomerRouteId);
+                        print("im seletceddddddd ");
+
+                        selectStaffListShiftLocation(context,'');
+                      }
+
+                      print("vmbjdd "+provider.fetchShiftLocationJobRolesList[index].jobRollID.toString());// Call method to select only this role
+                    }
+                  },
+                );
+              }
+          ),
+        ),
+        Text_Widget(
+          text: provider.fetchShiftLocationJobRolesList[index].jobRollName,
+          fontSize: font16,
+          fontweight: wt400,
+          color: black1111,
+        ),
+      ],
+    );
+  }
+}
+void selectStaffListShiftLocation(BuildContext context, String customer) {
+  var height = MediaQuery.of(context).size.height;
+
+  showDialog(
+    context: context,
+    barrierDismissible: false,
+    builder: (context) {
+      return Dialog(
+        backgroundColor: Colors.transparent, // to avoid double shadow
+        child: Consumer<CustomerCareWebMainProvider>(
+          builder: (context1, provider, child) {
+            return Container(
+              width: 350,
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  /// Header
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      const Text(
+                        'Assign to',
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: Colors.black,
+                        ),
+                      ),
+                      GestureDetector(
+                        onTap: () {
+                          if (provider.fetchShiftLocationJobRolesList.isNotEmpty) {
+                            provider.fetchShiftLocationJobRolesList[0].isJobRollSelected = false;
+                            provider.selectedAgents.clear();
+                            provider.selectedAll = false;
+                            provider.notifyListeners();
+                          }
+                          Navigator.pop(context);
+                        } ,
+                        child: const Icon(Icons.close, size: 20),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 5),
+                  provider.isLoadingAgents
+                      ? const Center(child: CircularProgressIndicator(color: Colors.blue))
+                      : Padding(
+                    padding: const EdgeInsets.all(8.0),
+                    child: SizedBox(
+                      height: 250,
+                      child: ListView.builder(
+                        shrinkWrap: true,
+                        physics: const ScrollPhysics(),
+                        itemCount: provider.salesAgentList.length + 1, // +1 for "All"
+                        itemBuilder: (context, index) {
+                          if (index == 0) {
+                            // All Option
+                            final isSelected = provider.selectedAll;
+                            return GestureDetector(
+                              onTap: () {
+                                provider.selectAllAgents();
+                              },
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 10),
+                                decoration: BoxDecoration(
+                                  color: isSelected ? const Color(0xffDBF3FF) : Colors.transparent,
+                                  borderRadius: BorderRadius.circular(10),
+                                ),
+                                child: const Text(
+                                  "All Sales Managers",
+                                  style: TextStyle(color: Color(0xff545454), fontWeight: FontWeight.w400, fontSize: 14),
+                                ),
+                              ),
+                            );
+                          } else {
+                            final agent = provider.salesAgentList[index - 1];
+                            final isSelected = provider.isAgentSelected(agent);
+
+                            return GestureDetector(
+                              onTap: () {
+                                provider.toggleAgentSelection(agent);
+                              },
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 10),
+                                decoration: BoxDecoration(
+                                  color: isSelected ? const Color(0xffDBF3FF) : Colors.transparent,
+                                  borderRadius: BorderRadius.circular(10),
+                                ),
+                                child: Text(
+                                  agent.agentName,
+                                  style: const TextStyle(color: Color(0xff545454), fontWeight: FontWeight.w400, fontSize: 14),
+                                ),
+                              ),
+                            );
+                          }
+                        },
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 12),
+                          height: 45,
+                          decoration: BoxDecoration(
+                            color: Colors.grey[200],
+                            borderRadius: BorderRadius.circular(30),
+                          ),
+                          alignment: Alignment.centerLeft,
+                          child: Text(
+                            provider.selectedAll
+                                ? "All Sales Managers"
+                                : provider.selectedAgents.map((a) => a.agentName).join(', '),
+                            style: const TextStyle(color: Color(0xff545454), fontSize: 12, fontWeight: FontWeight.w400),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      GestureDetector(
+                        onTap: () {
+                          if (provider.selectedAgents.isEmpty) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text("Please assign to at least one staff"),
+                                backgroundColor: Colors.red,
+                              ),
+                            );
+                          } else {
+                            Navigator.pop(context); // close the dialog
+                            // Proceed with assignment logic here
+                          }
+
+                          // Send selected agents logic
+                        },
+                        child: CircleAvatar(
+                          backgroundColor: Colors.indigo,
+                          radius: 22,
+                          child: const Icon(Icons.send, color: Colors.white),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
+                ],
+              ),
+            );
+          },
+        ),
+      );
+    },
+  );
+
+
+  /// Buttons
+  // Row(
+  //   mainAxisAlignment: MainAxisAlignment.spaceBetween,
+  //   children: [
+  //     /// To All
+  //     Expanded(
+  //       child: ElevatedButton(
+  //         onPressed: () {
+  //           provider.addCustomerMessageToFirestore(
+  //             customerId: customer,
+  //             context: context,
+  //             from: "ToAll",
+  //           );
+  //         },
+  //         style: ElevatedButton.styleFrom(
+  //           backgroundColor: Colors.blue,
+  //           foregroundColor: Colors.white,
+  //           shape: RoundedRectangleBorder(
+  //             borderRadius: BorderRadius.circular(30),
+  //           ),
+  //           padding: const EdgeInsets.symmetric(vertical: 12),
+  //         ),
+  //         child: const Text("To All"),
+  //       ),
+  //     ),
+  //
+  //     const SizedBox(width: 12),
+  //
+  //     /// Submit
+  //     Expanded(
+  //       child: ElevatedButton(
+  //         onPressed: provider.selectedAgent == null
+  //             ? null
+  //             : () {
+  //           provider.addCustomerMessageToFirestore(
+  //             customerId: customer,
+  //             context: context,
+  //             from: "ToOne",
+  //             selectedAgentID: provider.selectedAgent!.agentID,
+  //           );
+  //         },
+  //         style: ElevatedButton.styleFrom(
+  //           backgroundColor: provider.selectedAgent == null
+  //               ? Colors.grey[300]
+  //               : Colors.grey[600],
+  //           foregroundColor: Colors.white,
+  //           shape: RoundedRectangleBorder(
+  //             borderRadius: BorderRadius.circular(30),
+  //           ),
+  //           padding: const EdgeInsets.symmetric(vertical: 12),
+  //         ),
+  //         child: const Text("Submit"),
+  //       ),
+  //     ),
+  //   ],
+  // ),
+
+  //         Consumer<CustomerCareWebMainProvider>(
+//           builder: (context1, value100, child) {
+//             return SizedBox(
+//               width: 300,
+//               child: Column(
+//                 mainAxisSize: MainAxisSize.min,
+//                 children: [
+//                   CallBackScreen(customer: customer),
+//                   const SizedBox(height: 10),
+// /*
+//                   InkWell(
+//                     onTap: value100.selectedAgent == null
+//                         ? null
+//                         : () {
+//                       // value100.addCustomerMessageToFirestore(
+//                       //   customerId: customer,
+//                       //   context: context,
+//                       //   agent: value100.selectedAgent!,
+//                       // );
+//                     },
+//                     child: Container(
+//                       width: 100,
+//                       height: height / 27,
+//                       decoration: BoxDecoration(
+//                         borderRadius: BorderRadius.circular(20),
+//                         color: blue3F9D,
+//                       ),
+//                       child: Center(
+//                         child: Text_Widget(
+//                           text: "Save",
+//                           fontSize: font10,
+//                           fontweight: wt500,
+//                           color: whiteFFFF,
+//                         ),
+//                       ),
+//                     ),
+//                   ),
+// */
+//                 ],
+//               ),
+//             );
+//           },
+//         ),
 }

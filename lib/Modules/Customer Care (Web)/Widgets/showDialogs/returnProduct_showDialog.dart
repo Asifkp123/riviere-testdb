@@ -7,10 +7,12 @@ import '../../../../Constants/fontWeights.dart';
 import '../../../../Constants/myColors.dart';
 import '../../../../Constants/my_functions.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../../Salesman/controllers/customerDetailScreenController.dart';
 import '../../Controllers/CustomerCareWebMainProvider.dart';
 
 class ReturnProductShowDialog extends StatelessWidget {
-  const ReturnProductShowDialog({super.key});
+final String customerId;
+  const ReturnProductShowDialog({super.key, required this.customerId});
 
   Future<void> _selectDate(BuildContext context) async {
     final provider = Provider.of<CustomerCareWebMainProvider>(context, listen: false);
@@ -21,7 +23,7 @@ class ReturnProductShowDialog extends StatelessWidget {
       lastDate: DateTime(2030),
     );
     if (picked != null) {
-      provider.setShiftingDate(picked);
+      provider.setReturnProductDate(picked);
     }
   }
 
@@ -48,8 +50,9 @@ class ReturnProductShowDialog extends StatelessWidget {
       onWillPop: () async{
         return false;
       },
-      child: Consumer<CustomerCareWebMainProvider>(
-        builder: (context2, provider, child) {
+      child: Consumer2<CustomerCareWebMainProvider,CustomerDetailsProvider>(
+        builder: (context2, provider, custPro, child) {
+
           return AlertDialog(
             backgroundColor: greyF4F4,
             shape: RoundedRectangleBorder(
@@ -68,7 +71,7 @@ class ReturnProductShowDialog extends StatelessWidget {
                       const SizedBox(width: 200),
                       Text_Widget(
                         text: "Return Product",
-                        fontSize: font12,
+                        fontSize: font14,
                         fontweight: wt600,
                         color: black1111,
                       ),
@@ -92,7 +95,9 @@ class ReturnProductShowDialog extends StatelessWidget {
                 Expanded(
                   child: SingleChildScrollView(
                     child: SizedBox(
-                      width: width / 1.4,
+                      // color: Colors.yellow,
+
+                      width: width / 2.5,
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
@@ -129,7 +134,7 @@ class ReturnProductShowDialog extends StatelessWidget {
                                           contentPadding: const EdgeInsets.only(top: 5),
                                         ),
                                         style: TextStyle(
-                                          fontSize: font11,
+                                          fontSize: font14,
                                           fontWeight: wt400,
                                           color: black1111,
                                         ),
@@ -142,38 +147,37 @@ class ReturnProductShowDialog extends StatelessWidget {
                               sizedBoxHT15,
                               Text_Widget(
                                 text: "Return Date",
-                                fontSize: font10,
+                                fontSize: font11,
                                 fontweight: wt400,
                                 color: grey9B9B,
                               ),
-                              Expanded(
-                                child: GestureDetector(
-                                  onTap: () => _selectDate(context),
-                                  child: Container(
-                                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-                                    height: height / 22,
-                                    decoration: BoxDecoration(
-                                      color: whiteFFFF,
-                                      borderRadius: BorderRadius.circular(12),
-                                    ),
-                                    child: Row(
-                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                      children: [
-                                        Text_Widget(
-                                          text: provider.returnProductDate != null
-                                              ? "${provider.returnProductDate!.day}-${provider.returnProductDate!.month}-${provider.returnProductDate!.year}"
-                                              : "Select Date",
-                                          fontSize: font10,
-                                          fontweight: wt400,
-                                          color: black1111,
-                                        ),
-                                        const Icon(
-                                          Icons.calendar_month,
-                                          color: blue3F9D,
-                                          size: 15,
-                                        ),
-                                      ],
-                                    ),
+                              sizedBoxHT5,
+                              GestureDetector(
+                                onTap: () => _selectDate(context),
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                                  height: height / 20,
+                                  decoration: BoxDecoration(
+                                    color: whiteFFFF,
+                                    borderRadius: BorderRadius.circular(12),
+                                  ),
+                                  child: Row(
+                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      Text_Widget(
+                                        text: provider.returnProductDate != null
+                                            ? "${provider.returnProductDate!.day}-${provider.returnProductDate!.month}-${provider.returnProductDate!.year}"
+                                            : "Select Date",
+                                        fontSize: font16,
+                                        fontweight: wt600,
+                                        color: black1111,
+                                      ),
+                                      const Icon(
+                                        Icons.calendar_month,
+                                        color: blue3F9D,
+                                        size: 15,
+                                      ),
+                                    ],
                                   ),
                                 ),
                               ),
@@ -184,17 +188,17 @@ class ReturnProductShowDialog extends StatelessWidget {
 
                               sizedBoxHT15,
 
-// Products Section
-                              Text_Widget(
-                                text: "Products in Hand",
-                                fontSize: font12,
-                                fontweight: wt600,
-                                color: black1111,
-                              ),
+                          // Products Section
+                          //     Text_Widget(
+                          //       text: "Products in Hand ${custPro.inHandProductData['fiveGallonBottle']['total']}",
+                          //       fontSize: font12,
+                          //       fontweight: wt600,
+                          //       color: black1111,
+                          //     ),
                               sizedBoxHT10,
 
-// Loading indicator or products list
-                              provider.inHandProductIsLoading
+                          // Loading indicator or products list
+                              custPro.inHandProductIsLoading
                                   ? Container(
                                 height: 100,
                                 child: Center(
@@ -203,7 +207,7 @@ class ReturnProductShowDialog extends StatelessWidget {
                                   ),
                                 ),
                               )
-                                  : provider.inHandProductData.isEmpty
+                                  : custPro.inHandProductData.isEmpty
                                   ? Container(
                                 padding: EdgeInsets.all(20),
                                 child: Text_Widget(
@@ -216,9 +220,9 @@ class ReturnProductShowDialog extends StatelessWidget {
                                   : Column(
                                 children: [
                                   // Five Gallon Bottle Section
-                                  if (provider.inHandProductData['fiveGallonBottle'] != null &&
-                                      (provider.inHandProductData['fiveGallonBottle']['deposit']['net'] > 0 ||
-                                          provider.inHandProductData['fiveGallonBottle']['facility']['net'] > 0))
+                                  if (custPro.inHandProductData['fiveGallonBottle'] != null &&
+                                      (custPro.inHandProductData['fiveGallonBottle']['deposit']['net'] > 0 ||
+                                          custPro.inHandProductData['fiveGallonBottle']['facility']['net'] > 0))
                                     Container(
                                       margin: EdgeInsets.only(bottom: 10),
                                       padding: EdgeInsets.all(12),
@@ -233,68 +237,44 @@ class ReturnProductShowDialog extends StatelessWidget {
                                           Row(
                                             children: [
                                               // Product Image
-                                              Container(
-                                                width: 40,
-                                                height: 40,
-                                                decoration: BoxDecoration(
-                                                  borderRadius: BorderRadius.circular(8),
-                                                  color: greyF4F4,
-                                                ),
-                                                child: provider.inHandProductData['fiveGallonBottle']['deposit']['image'] != null &&
-                                                    provider.inHandProductData['fiveGallonBottle']['deposit']['image'].toString().isNotEmpty
-                                                    ? ClipRRect(
-                                                  borderRadius: BorderRadius.circular(8),
-                                                  child: Image.network(
-                                                    provider.inHandProductData['fiveGallonBottle']['deposit']['image'],
-                                                    fit: BoxFit.cover,
-                                                    errorBuilder: (context, error, stackTrace) {
-                                                      return Icon(Icons.water_drop, color: blue3F9D);
-                                                    },
-                                                  ),
-                                                )
-                                                    : Icon(Icons.water_drop, color: blue3F9D),
-                                              ),
-                                              SizedBox(width: 12),
+                                              // Container(
+                                              //   width: 40,
+                                              //   height: 40,
+                                              //   decoration: BoxDecoration(
+                                              //     borderRadius: BorderRadius.circular(8),
+                                              //     color: greyF4F4,
+                                              //   ),
+                                              //   child: custPro.inHandProductData['fiveGallonBottle']['deposit']['image'] != null &&
+                                              //       custPro.inHandProductData['fiveGallonBottle']['deposit']['image'].toString().isNotEmpty
+                                              //       ? ClipRRect(
+                                              //     borderRadius: BorderRadius.circular(8),
+                                              //     child: Image.network(
+                                              //       custPro.inHandProductData['fiveGallonBottle']['deposit']['image'],
+                                              //       fit: BoxFit.cover,
+                                              //       errorBuilder: (context, error, stackTrace) {
+                                              //         return Icon(Icons.water_drop, color: blue3F9D);
+                                              //       },
+                                              //     ),
+                                              //   )
+                                              //       : Icon(Icons.water_drop, color: blue3F9D),
+                                              // ),
+                                              // SizedBox(width: 12),
                                               Expanded(
-                                                child: Column(
-                                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                                  children: [
-                                                    Text_Widget(
-                                                      text: "Five Gallon Bottle",
-                                                      fontSize: font11,
-                                                      fontweight: wt600,
-                                                      color: black1111,
-                                                    ),
-                                                    sizedBoxHT5,
-                                                    Row(
-                                                      children: [
-                                                        if (provider.inHandProductData['fiveGallonBottle']['deposit']['net'] > 0)
-                                                          Text_Widget(
-                                                            text: "Deposit: ${provider.inHandProductData['fiveGallonBottle']['deposit']['net'].toStringAsFixed(0)}",
-                                                            fontSize: font9,
-                                                            fontweight: wt400,
-                                                            color: grey9B9B,
-                                                          ),
-                                                        if (provider.inHandProductData['fiveGallonBottle']['deposit']['net'] > 0 &&
-                                                            provider.inHandProductData['fiveGallonBottle']['facility']['net'] > 0)
-                                                          Text_Widget(
-                                                            text: " | ",
-                                                            fontSize: font9,
-                                                            fontweight: wt400,
-                                                            color: grey9B9B,
-                                                          ),
-                                                        if (provider.inHandProductData['fiveGallonBottle']['facility']['net'] > 0)
-                                                          Text_Widget(
-                                                            text: "Facility: ${provider.inHandProductData['fiveGallonBottle']['facility']['net'].toStringAsFixed(0)}",
-                                                            fontSize: font9,
-                                                            fontweight: wt400,
-                                                            color: grey9B9B,
-                                                          ),
-                                                      ],
-                                                    ),
-                                                  ],
+                                                child: Text_Widget(
+                                                  text: "Five Gallon Bottle",
+                                                  fontSize: font16,
+                                                  fontweight: wt600,
+                                                  color: black1111,
                                                 ),
                                               ),
+                                              Text_Widget(
+                                                text: "Holding : ${(custPro.inHandProductData['fiveGallonBottle']['deposit']['net'] ?? 0.0) +
+                                                    (custPro.inHandProductData['fiveGallonBottle']['facility']['net'] ?? 0.0)}",
+                                                fontSize: font16,
+                                                fontweight: wt600,
+                                                color: grey9B9B,
+                                              ),
+                                              SizedBox(width: 10,),
                                               // Return quantity input
                                               Container(
                                                 width: 80,
@@ -307,25 +287,25 @@ class ReturnProductShowDialog extends StatelessWidget {
                                                 child: TextFormField(
                                                   controller: provider.fiveGallonReturnController,
                                                   keyboardType: TextInputType.number,
-                                                  textAlign: TextAlign.center,
+                                                  textAlign: TextAlign.left,
                                                   decoration: InputDecoration(
                                                     border: InputBorder.none,
                                                     hintText: "0",
                                                     hintStyle: TextStyle(
-                                                      fontSize: font10,
+                                                      fontSize: font16,
                                                       color: grey9B9B,
                                                     ),
-                                                    contentPadding: EdgeInsets.symmetric(horizontal: 8),
+                                                    contentPadding: EdgeInsets.only(left: 8, right: 8,bottom: 15),
                                                   ),
                                                   style: TextStyle(
-                                                    fontSize: font10,
-                                                    fontWeight: wt400,
+                                                    fontSize: font16,
+                                                    fontWeight: wt600,
                                                     color: black1111,
                                                   ),
                                                   onChanged: (value) {
                                                     // Add validation if needed
-                                                    double maxQuantity = (provider.inHandProductData['fiveGallonBottle']['deposit']['net'] ?? 0.0) +
-                                                        (provider.inHandProductData['fiveGallonBottle']['facility']['net'] ?? 0.0);
+                                                    double maxQuantity = (custPro.inHandProductData['fiveGallonBottle']['deposit']['net'] ?? 0.0) +
+                                                        (custPro.inHandProductData['fiveGallonBottle']['facility']['net'] ?? 0.0);
                                                     if (double.tryParse(value) != null && double.parse(value) > maxQuantity) {
                                                       provider.fiveGallonReturnController.text = maxQuantity.toStringAsFixed(0);
                                                     }
@@ -339,9 +319,9 @@ class ReturnProductShowDialog extends StatelessWidget {
                                     ),
 
                                   // Other Products Section
-                                  if (provider.inHandProductData['products'] != null &&
-                                      provider.inHandProductData['products'].isNotEmpty)
-                                    ...provider.inHandProductData['products'].entries.map<Widget>((entry) {
+                                  if (custPro.inHandProductData['products'] != null &&
+                                      custPro.inHandProductData['products'].isNotEmpty)
+                                    ...custPro.inHandProductData['products'].entries.map<Widget>((entry) {
                                       final productId = entry.key;
                                       final productData = entry.value;
                                       final totalCount = (productData['totalCount'] ?? 0.0);
@@ -359,67 +339,43 @@ class ReturnProductShowDialog extends StatelessWidget {
                                         child: Row(
                                           children: [
                                             // Product Image
-                                            Container(
-                                              width: 40,
-                                              height: 40,
-                                              decoration: BoxDecoration(
-                                                borderRadius: BorderRadius.circular(8),
-                                                color: greyF4F4,
-                                              ),
-                                              child: productData['image'] != null && productData['image'].toString().isNotEmpty
-                                                  ? ClipRRect(
-                                                borderRadius: BorderRadius.circular(8),
-                                                child: Image.network(
-                                                  productData['image'],
-                                                  fit: BoxFit.cover,
-                                                  errorBuilder: (context, error, stackTrace) {
-                                                    return Icon(Icons.inventory_2, color: blue3F9D, size: 20);
-                                                  },
-                                                ),
-                                              )
-                                                  : Icon(Icons.inventory_2, color: blue3F9D, size: 20),
-                                            ),
-                                            SizedBox(width: 12),
+                                            // Container(
+                                            //   width: 40,
+                                            //   height: 40,
+                                            //   decoration: BoxDecoration(
+                                            //     borderRadius: BorderRadius.circular(8),
+                                            //     color: greyF4F4,
+                                            //   ),
+                                            //   child: productData['image'] != null && productData['image'].toString().isNotEmpty
+                                            //       ? ClipRRect(
+                                            //     borderRadius: BorderRadius.circular(8),
+                                            //     child: Image.network(
+                                            //       productData['image'],
+                                            //       fit: BoxFit.cover,
+                                            //       errorBuilder: (context, error, stackTrace) {
+                                            //         return Icon(Icons.inventory_2, color: blue3F9D, size: 20);
+                                            //       },
+                                            //     ),
+                                            //   )
+                                            //       : Icon(Icons.inventory_2, color: blue3F9D, size: 20),
+                                            // ),
+                                            // SizedBox(width: 12),
                                             Expanded(
-                                              child: Column(
-                                                crossAxisAlignment: CrossAxisAlignment.start,
-                                                children: [
-                                                  Text_Widget(
-                                                    text: productData['name'] ?? 'Unknown Product',
-                                                    fontSize: font11,
-                                                    fontweight: wt600,
-                                                    color: black1111,
-                                                  ),
-                                                  sizedBoxHT5,
-                                                  Row(
-                                                    children: [
-                                                      if ((productData['facility']['net'] ?? 0.0) > 0)
-                                                        Text_Widget(
-                                                          text: "Facility: ${(productData['facility']['net'] ?? 0.0).toStringAsFixed(0)}",
-                                                          fontSize: font9,
-                                                          fontweight: wt400,
-                                                          color: grey9B9B,
-                                                        ),
-                                                      if ((productData['facility']['net'] ?? 0.0) > 0 && (productData['sale']['net'] ?? 0.0) > 0)
-                                                        Text_Widget(
-                                                          text: " | ",
-                                                          fontSize: font9,
-                                                          fontweight: wt400,
-                                                          color: grey9B9B,
-                                                        ),
-                                                      if ((productData['sale']['net'] ?? 0.0) > 0)
-                                                        Text_Widget(
-                                                          text: "Sale: ${(productData['sale']['net'] ?? 0.0).toStringAsFixed(0)}",
-                                                          fontSize: font9,
-                                                          fontweight: wt400,
-                                                          color: grey9B9B,
-                                                        ),
-                                                    ],
-                                                  ),
-                                                ],
+                                              child: Text_Widget(
+                                                text: productData['name'] ?? 'Unknown Product',
+                                                fontSize: font16,
+                                                fontweight: wt600,
+                                                color: black1111,
                                               ),
                                             ),
                                             // Return quantity input
+                                            Text_Widget(
+                                              text: "Holding: $totalCount",
+                                              fontSize: font16,
+                                              fontweight: wt600,
+                                              color: grey9B9B,
+                                            ),
+                                            SizedBox(width: 10,),
                                             Container(
                                               width: 80,
                                               height: 35,
@@ -428,22 +384,23 @@ class ReturnProductShowDialog extends StatelessWidget {
                                                 borderRadius: BorderRadius.circular(8),
                                                 border: Border.all(color: Colors.black12),
                                               ),
+                                              alignment: Alignment.center,
                                               child: TextFormField(
                                                 controller: provider.getProductReturnController(productId),
                                                 keyboardType: TextInputType.number,
-                                                textAlign: TextAlign.center,
+                                                textAlign: TextAlign.left,
                                                 decoration: InputDecoration(
                                                   border: InputBorder.none,
                                                   hintText: "0",
                                                   hintStyle: TextStyle(
-                                                    fontSize: font10,
+                                                    fontSize: font16,
                                                     color: grey9B9B,
                                                   ),
-                                                  contentPadding: EdgeInsets.symmetric(horizontal: 8),
+                                                  contentPadding: EdgeInsets.only(left: 8, right: 8,bottom: 15),
                                                 ),
                                                 style: TextStyle(
-                                                  fontSize: font10,
-                                                  fontWeight: wt400,
+                                                  fontSize: font16,
+                                                  fontWeight: wt600,
                                                   color: black1111,
                                                 ),
                                                 onChanged: (value) {
@@ -462,77 +419,166 @@ class ReturnProductShowDialog extends StatelessWidget {
                               ),
 
                               sizedBoxHT20,
-                              /// submit section
-                              Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  InkWell(
-                                    onTap: () {
-                                      finish(context);
-                                    },
-                                    child: Container(
-                                      height:48,
-                                      width: width / 3.9,
-                                      decoration: BoxDecoration(
-                                        color: whiteFFFF,
-                                        borderRadius: BorderRadius.circular(25),
-                                        boxShadow: [
-                                          BoxShadow(
-                                              color: Colors.black12,
-                                              blurStyle: BlurStyle.outer,
-                                              blurRadius: 5
 
-                                          )
-                                        ],
-                                        border: Border.all(
-                                          color: black0000.withAlpha(20),
+                              /// submit section
+                              Align(
+                                alignment: Alignment.bottomCenter,
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    InkWell(
+                                      onTap: () {
+                                        finish(context);
+                                      },
+                                      child: Container(
+                                        height:48,
+                                        width: width /5.5,
+                                        decoration: BoxDecoration(
+                                          color: whiteFFFF,
+                                          borderRadius: BorderRadius.circular(25),
+                                          boxShadow: [
+                                            BoxShadow(
+                                                color: Colors.black12,
+                                                blurStyle: BlurStyle.outer,
+                                                blurRadius: 5
+
+                                            )
+                                          ],
+                                          border: Border.all(
+                                            color: black0000.withAlpha(20),
+                                          ),
                                         ),
-                                      ),
-                                      child: Center(
-                                        child: Text_Widget(
-                                          text: "Cancel",
-                                          fontSize: font11,
-                                          fontweight: wt600,
-                                          color: blue3F9D,
+                                        child: Center(
+                                          child: Text_Widget(
+                                            text: "Cancel",
+                                            fontSize: font11,
+                                            fontweight: wt600,
+                                            color: blue3F9D,
+                                          ),
                                         ),
                                       ),
                                     ),
-                                  ),
-                                  SizedBox(width: 15,),
-                                  Consumer<CustomerCareWebMainProvider>(
-                                    builder: (context1, value10, child) {
-                                      return InkWell(
-                                        onTap: () async {
+                                    SizedBox(width: 15,),
+                                    Consumer<CustomerCareWebMainProvider>(
+                                      builder: (context1, value10, child) {
+                                        return InkWell(
+                                          onTap: () async {
+                                            // Validate return date
+                                            if (provider.returnProductDate == null) {
+                                              ScaffoldMessenger.of(context).showSnackBar(
+                                                SnackBar(
+                                                  content: Text('Please select a return date'),
+                                                  backgroundColor: Colors.red,
+                                                ),
+                                              );
+                                              return;
+                                            }
 
-                                        },
-                                        child: Container(
-                                          height:48,
-                                          width: width / 3.9,
-                                          decoration: BoxDecoration(
-                                            color: blue3F9D,
-                                            boxShadow: [
-                                              BoxShadow(
-                                                  color: Colors.black12,
-                                                  blurStyle: BlurStyle.outer,
-                                                  blurRadius: 5
+                                            // Check if any products are selected for return
+                                            bool hasReturnItems = false;
 
-                                              )
-                                            ],
-                                            borderRadius: BorderRadius.circular(25),
-                                          ),
-                                          child: Center(
-                                            child: Text_Widget(
-                                              text: "Submit",
-                                              fontSize: font11,
-                                              fontweight: wt600,
-                                              color: whiteFFFF,
+                                            // Check five gallon bottle
+                                            double fiveGallonQuantity = double.tryParse(provider.fiveGallonReturnController.text) ?? 0.0;
+                                            if (fiveGallonQuantity > 0) {
+                                              hasReturnItems = true;
+                                            }
+
+                                            // Check other products
+                                            for (var controller in provider.productReturnControllers.values) {
+                                              if ((double.tryParse(controller.text) ?? 0.0) > 0) {
+                                                hasReturnItems = true;
+                                                break;
+                                              }
+                                            }
+
+                                            if (!hasReturnItems) {
+                                              ScaffoldMessenger.of(context).showSnackBar(
+                                                SnackBar(
+                                                  content: Text('Please select at least one product to return'),
+                                                  backgroundColor: Colors.red,
+                                                ),
+                                              );
+                                              return;
+                                            }
+
+                                            try {
+                                              // Get return data
+                                              Map<String, dynamic> returnData = provider.getReturnData(custPro.inHandProductData);
+
+                                              // Show loading
+                                              showDialog(
+                                                context: context,
+                                                barrierDismissible: false,
+                                                builder: (context) => Center(
+                                                  child: CircularProgressIndicator(color: blue3F9D),
+                                                ),
+                                              );
+
+
+                                              await provider.submitReturnRequest( customerId,returnData: returnData, context: context);
+
+                                              // Simulate API call
+                                              await Future.delayed(Duration(seconds: 2));
+
+                                              // Hide loading
+                                              Navigator.pop(context);
+
+                                              // Clear controllers
+                                              provider.clearReturnControllers();
+
+                                              // Close dialog
+                                              finish(context);
+
+                                              // Show success message
+                                              ScaffoldMessenger.of(context).showSnackBar(
+                                                SnackBar(
+                                                  content: Text('Return request submitted successfully'),
+                                                  backgroundColor: Colors.green,
+                                                ),
+                                              );
+
+                                            } catch (e) {
+                                              // Hide loading if still showing
+                                              Navigator.pop(context);
+
+                                              // Show error message
+                                              ScaffoldMessenger.of(context).showSnackBar(
+                                                SnackBar(
+                                                  content: Text('Failed to submit return request: $e'),
+                                                  backgroundColor: Colors.red,
+                                                ),
+                                              );
+                                            }
+                                          },
+                                          child: Container(
+                                            height:48,
+                                            width: width /5.5,
+                                            decoration: BoxDecoration(
+                                              color: blue3F9D,
+                                              boxShadow: [
+                                                BoxShadow(
+                                                    color: Colors.black12,
+                                                    blurStyle: BlurStyle.outer,
+                                                    blurRadius: 5
+
+                                                )
+                                              ],
+                                              borderRadius: BorderRadius.circular(25),
+                                            ),
+                                            child: Center(
+                                              child: Text_Widget(
+                                                text: "Submit",
+                                                fontSize: font11,
+                                                fontweight: wt600,
+                                                color: whiteFFFF,
+                                              ),
                                             ),
                                           ),
-                                        ),
-                                      );
-                                    },
-                                  ),
-                                ],
+                                        );
+                                      },
+                                    ),
+                                  ],
+                                ),
                               ),
 
 

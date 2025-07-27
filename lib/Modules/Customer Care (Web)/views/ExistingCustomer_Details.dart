@@ -18,12 +18,14 @@ import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/showDialogs/Shif
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/showDialogs/addNewCustomer.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
+import '../../Salesman/controllers/customerDetailScreenController.dart';
 import '../Controllers/CustomerCareWebMainProvider.dart';
 import '../Widgets/callBackMentiningAler.dart';
 import '../Widgets/otherCallForCustomerCare.dart';
 import '../Widgets/raise_a_ticket_for_customer.dart';
 import '../Widgets/serviceRequestForCustomerCare.dart';
 import '../Widgets/showDialogs/SplitAccount_showDialogue.dart';
+import '../Widgets/showDialogs/returnProduct_showDialog.dart';
 import 'PhoneOrderCustomerCareWeb/PhoneOrderPageCustomerCareWeb.dart';
 import 'newConnectionScreen.dart';
 
@@ -606,13 +608,14 @@ class ExistingCustomer_Details extends StatelessWidget {
                                           value. selectedAgents.clear();
                                           value. selectedAll = false;
                                           value.fetchDSRbottle(customer);
+                                          value.fetchShiftLocationJobRoles();
 
                                           showDialog(
                                             context: context,
                                             barrierDismissible: false,
                                             builder: (context) {
                                               return ShiftCustomer_showDialogue(
-                                                region:value123.selectedCustomerRegion,cusID: value123.selectedCustomerID,                                            );
+                                                region:value123.selectedCustomerRegion,cusID: value123.selectedCustomerID, routeId: value123.selectedCustomerRouteId                                           );
                                             },
                                           );
 
@@ -668,35 +671,18 @@ class ExistingCustomer_Details extends StatelessWidget {
                                       ),
                                       sizedBoxWT25,
                                       ///return product
-                                      Consumer<CustomerCareWebMainProvider>(
-                                          builder: (context33,ccWebPro,child) {
+                                      Consumer2<CustomerCareWebMainProvider, CustomerDetailsProvider>(
+                                          builder: (context33,ccWebPro,custDetailsPro,child) {
                                             return InkWell(
                                               onTap: () async {
-                                                // print("alreadyMarked customer $customer");
-                                                // bool alreadyMarked=await ccWebPro.checkCustomerOnVacation(customer);
-                                                // print("alreadyMarked ccc $alreadyMarked");
-                                                //
-                                                // if(alreadyMarked){
-                                                //   showDialog(
-                                                //     context: context,
-                                                //     builder: (context) {
-                                                //       return EditMarkVacation_showDialog(
-                                                //         customer:  value123.selectedCustomerID,
-                                                //         docId: ccWebPro.markVacationId,
-                                                //       );
-                                                //     },
-                                                //   );
-                                                // }else{
-                                                //   ccWebPro.clearVacationData();
-                                                //   showDialog(
-                                                //     context: context,
-                                                //     builder: (context) {
-                                                //       return MarkVacation_showDialog(
-                                                //         customer:  value123.selectedCustomerID,
-                                                //       );
-                                                //     },
-                                                //   );
-                                                // }
+                                                custDetailsPro.loadInHandProductData(value123.selectedCustomerID);
+                                                showDialog(
+                                                  context: context,
+                                                  barrierDismissible: false,
+                                                  builder: (context) {
+                                                    return  ReturnProductShowDialog(customerId: value123.selectedCustomerID,);
+                                                  },
+                                                );
 
 
                                               },
