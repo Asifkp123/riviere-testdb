@@ -47,13 +47,22 @@ class CustomTabBar extends StatelessWidget {
                     salesmanPro.buildingSearchClear();
                     homeProvider.selectCategory("Pending");
                     onCategorySelected("Pending");
-                    homeProvider.toggleModeBuildingList();
                     DateTime day = DateTime.now();
                     DateTime firstDate = DateTime(day.year, day.month, day.day);
                     DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
                     String formattedDate = DateFormat('E,dd MMM').format(firstDate);
+                    if (homeProvider.selectedMode != "Expand") {
+                      homeProvider.toggleModeBuildingList();
+                      await salesmanPro.fetchPendingSaleBuildings(firstDate, endDate, route!, section!);
+                      // salesmanPro.expandAllBuildings();
+                    } else {
+                      await salesmanPro.fetchPendingSaleBuildings(firstDate, endDate, route!, section!);
+                      salesmanPro.expandAllBuildings();
+                    }
+                    // homeProvider.toggleModeBuildingList();
+
                     salesmanPro.updateHomeDate(formattedDate,day);
-                    salesmanPro.fetchPendingSaleBuildings(firstDate,endDate,route!,section!);
+                    // salesmanPro.fetchPendingSaleBuildings(firstDate,endDate,route!,section!);
                   },
                   backgroundColor: homeProvider.selectedStatusCategory == "Pending"
                       ? blue3F9D
@@ -78,13 +87,20 @@ class CustomTabBar extends StatelessWidget {
                     salesmanPro.buildingSearchClear();
                     homeProvider.selectCategory("Completed");
                     onCategorySelected("Completed");
-                    homeProvider.toggleModeBuildingList();
                     DateTime day = DateTime.now();
                     DateTime firstDate = DateTime(day.year, day.month, day.day);
                     DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
                     String formattedDate = DateFormat('E,dd MMM').format(firstDate);
+                    if (homeProvider.selectedMode != "Expand") {
+                      homeProvider.toggleModeBuildingList();
+                      await salesmanPro.fetchPendingSaleBuildings(firstDate, endDate, route!, section!);
+                      // salesmanPro.expandAllBuildings();
+                    } else {
+                      await salesmanPro.fetchPendingSaleBuildings(firstDate, endDate, route!, section!);
+                      salesmanPro.expandAllBuildings();
+                    }
                     salesmanPro.updateHomeDate(formattedDate,day);
-                    salesmanPro.fetchCompletedSaleBuildings(firstDate,endDate,route!,section!);
+                    // salesmanPro.fetchCompletedSaleBuildings(firstDate,endDate,route!,section!);
                   },
                   backgroundColor: homeProvider.selectedStatusCategory == "Completed"
                       ? blue3F9D
@@ -109,13 +125,20 @@ class CustomTabBar extends StatelessWidget {
                     salesmanPro.buildingSearchClear();
                     homeProvider.selectCategory("Cancelled");
                     onCategorySelected("Cancelled");
-                    homeProvider.toggleModeBuildingList();
                     DateTime day = DateTime.now();
                     DateTime firstDate = DateTime(day.year, day.month, day.day);
                     DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
                     String formattedDate = DateFormat('E,dd MMM').format(firstDate);
+                    if (homeProvider.selectedMode != "Expand") {
+                      homeProvider.toggleModeBuildingList();
+                      await salesmanPro.fetchPendingSaleBuildings(firstDate, endDate, route!, section!);
+                      // salesmanPro.expandAllBuildings();
+                    } else {
+                      await salesmanPro.fetchPendingSaleBuildings(firstDate, endDate, route!, section!);
+                      salesmanPro.expandAllBuildings();
+                    }
                     salesmanPro.updateHomeDate(formattedDate,day);
-                    await salesmanPro.fetchCancelledSaleBuilding(firstDate, endDate,route!,section!);
+                    // await salesmanPro.fetchCancelledSaleBuilding(firstDate, endDate,route!,section!);
 
                   },
                   backgroundColor: homeProvider.selectedStatusCategory == "Cancelled"
