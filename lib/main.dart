@@ -474,6 +474,7 @@ class MyApp extends StatelessWidget {
         designSize: const Size(360, 690),
         builder: (context, child) {
           return MaterialApp(
+            // scrollBehavior:kIsWeb? NoBouncingScrollBehavior():null,
             scrollBehavior: kIsWeb ? PreventHistoryScrollingBehavior() : null,
             debugShowCheckedModeBanner: false,
             builder: (context, child) {
@@ -483,7 +484,7 @@ class MyApp extends StatelessWidget {
                 child: child!,
               );
             },
-
+            // title: 'Flutter Demo',
             theme: ThemeData(
               colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
               useMaterial3: true,
@@ -505,15 +506,24 @@ class MyApp extends StatelessWidget {
             // home: LoginScreen(),
             // home: LoopScreen(),
             // home: LoginScreenForDriver(addedById:'',),
+            home: SplashScreenForSalesMan(),
             // home: SalesManagerNavBarScreen(addedByName: '',addedById: '',addedByPhone: '',salesmanRegion: '',),
+            // home: SplashScreenForSalesManager(),
             // home: const LoopScreen(),
             // home: SplashScreenForAdmin(),
             // home:  const LoopScreen(),
             // home: LoginScreenForCustomerCare(),
+            // home:SplashScreenForStoreOperator(),
             //  home: SplashScreenForAdmin(),
+            // home: SplashScreenForDriver(),
+            // home: SplashScreenForStoreManager(),
             // home: HomeScreenForAdmin(addedById: '',addedByName: '',addedByPhone: '',),
             // home: LoginScreenForCashier(),
+            // home: LoopScreen(),
+            // home: SplashScreenForCashier(),
+            // home: const SplashScreenForSE(),
             // home: SplashScreenForServiceTechnician(),
+            // home: SplashScreenForHeadCashier(),
             // home: LoginScreenForHC(),
             //  home: SplashScreen(),
             // home:LoginScreenForStoreManager(),
