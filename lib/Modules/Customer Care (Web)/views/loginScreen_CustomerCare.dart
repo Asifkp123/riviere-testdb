@@ -122,6 +122,23 @@ class LoginScreen_CustomerCare extends StatelessWidget {
                           padding:
                               EdgeInsets.symmetric(horizontal: 8, vertical: 16),
                           child: TextFormField(
+                            onFieldSubmitted: (value) async {
+                              Map<String, String> result = await log.loginCustomerCare(
+                                log.usernameController.text,
+                                log.passwordController.text,
+                              );
+
+                              pro.fetchProfileDetails();
+
+                              if (result["status"] == "Login successful!") {
+                                showGreenSnackbar(context, result["status"]!);
+                                pushAndRemoveUntil(HomeScreen_CustomerCare(), context);
+                              } else {
+                                print("kk${result} dsaddddddddddddd");
+                                showSnackbar(context, result["status"]!);
+                              }
+                            },
+
                             keyboardType: TextInputType.visiblePassword,
                             obscureText: !log.isPasswordVisible,
                             controller: log.passwordController,

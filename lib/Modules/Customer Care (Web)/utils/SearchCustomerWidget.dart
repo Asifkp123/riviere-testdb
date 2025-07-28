@@ -79,6 +79,7 @@ class _SearchCustomerWidgetState extends State<SearchCustomerWidget> {
           String? routID = customers.first['ROUTE_ID']?.toString() ?? '-';
           String? routNumber = customers.first['ROUTE_NUMBER']?.toString() ?? '-';
           String? customerPrice = customers.first['CUSTOMER_PRICE']?.toString() ?? '-';
+          String? dstBottles = customers.first['DSR_BOTTLES']?.toString() ?? '-';
           // String? cusID = customers.first['CUSTOMER_ID']?.toString() ?? '-';
           print("Regionsss: $routID, Customer ID: $cusID");
           print("ROUTE_NUMBEReeeeeeeeeeeeeeee: $routID, Customer ID: $routNumber");
@@ -90,6 +91,7 @@ class _SearchCustomerWidgetState extends State<SearchCustomerWidget> {
             (routID.isNotEmpty ? routID ?? '-' : '-'),
             (routNumber.isNotEmpty ?routNumber ?? '-' : '-'),
             (customerPrice.isNotEmpty ?customerPrice ?? '-' : '-'),
+            (dstBottles.isNotEmpty ?dstBottles ?? '-' : '-'),
           );
 
           print("Customer ID set: ${activityLogPro.selectedCustomerID}");
@@ -181,6 +183,7 @@ class _SearchCustomerWidgetState extends State<SearchCustomerWidget> {
               children: [
                 Expanded(
                   child: TextFormField(
+
                     controller: carePro.searchController,
                     focusNode: _focusNode,
                     style: TextStyle(fontSize: font16, fontWeight: wt800, color: Colors.black),
