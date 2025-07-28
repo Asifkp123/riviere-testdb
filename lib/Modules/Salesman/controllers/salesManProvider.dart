@@ -223,6 +223,7 @@ class SalesManProvider extends ChangeNotifier{
 
 
   cancelCustomerOrder(CustomerDetailsModel customerData,String fromWhere,String phoneOrderId) async {
+     print(fromWhere);
     final userData = await getUserData();
     HashMap<String, Object> cancelMap = HashMap();
     HashMap<String, Object> phoneOrderMap = HashMap();
@@ -246,6 +247,8 @@ class SalesManProvider extends ChangeNotifier{
       'ADDED_BY_ID':userData["userId"]??"",
       'ADDED_BY_PHONE':userData["phoneNumber"]??"",
       'ADDED_BY_DESIGNATION':userData["job_role"]??"",
+      'PHONE_ORDER_STATUS':"CANCELLED",
+
       'SEARCHABLE_FIELD': [
         customerData.customerName.toLowerCase(),
         customerData.customerPhone,
@@ -255,7 +258,7 @@ class SalesManProvider extends ChangeNotifier{
       'TIME': DateTime.now().toLocal().toString().split(' ')[1],
 
       'CREATED_AT': FieldValue.serverTimestamp(),
-      'CALL_TYPE': "CANCELLED_ORDER",
+      // 'CALL_TYPE': "CANCELLED_ORDER",
     };
 
     final smData = await fetchSMSharedPrefs();
@@ -329,12 +332,16 @@ class SalesManProvider extends ChangeNotifier{
     cancelMap["ADDED_BY_DATE_MILLIS"]=DateTime.now().microsecondsSinceEpoch;
 
     if(fromWhere=="PHONE_ORDER"){
+      print("herere");
+
       cancelMap["ORDER_TYPE"]='PHONE_ORDER';
       saleManPhoneOrdersList.removeWhere((e)=>e.phoneOrderId==phoneOrderId);
       db.collection("PHONE_ORDERS").doc(phoneOrderId).set(phoneOrderMap,SetOptions(merge: true));
       db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(phoneOrderId).set(cancelMapForCustomerCare,SetOptions(merge: true));
       db.collection("CUSTOMER_LOGS").doc(phoneOrderId).set(cancelMapForCustomerCare,SetOptions(merge: true));
     }else{
+      print("herere11111");
+
       cancelMap["ORDER_TYPE"]='DSR';
       db.collection("BILLS").doc("${customerData.route}_$key").set(cancelMap);
       db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(DateTime.now().microsecondsSinceEpoch.toString()).set(cancelMapForCustomerCare,SetOptions(merge: true));

@@ -36,6 +36,7 @@ class NotificationScreen_StoreOperator extends StatelessWidget {
                   ListView.builder(
                     itemCount: value.notificationList.length,
                     shrinkWrap: true,
+                    physics: NeverScrollableScrollPhysics(),
                     itemBuilder: (context, index) {
                       final item = value.notificationList[index];
                       return Container(

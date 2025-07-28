@@ -168,7 +168,7 @@ class ServiceAgreementSubscreen extends StatelessWidget {
                                       salesmanPro.sendOTPForAgreement(context,customerData.customerPhone,'New',customerData,fromWhere,phoneOrderId);
                                     }
                                   }else{
-                                    salesExPro.showSnackbar(context, "Please add the return agreement count");
+                                    salesExPro.showSnackbar(context, "Please add the lost agreement count");
                                   }
                                   break;
                                 default:

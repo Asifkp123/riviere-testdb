@@ -594,8 +594,12 @@ class RouteListManager extends StatelessWidget {
                                   }
 
                                   if (status == "Closed") {
+
                                     provider.fetchDailyFinalClosingCountsStoreManager(routeNumber: item.routeNumber??'');
-                                    provider.fetchDailyFinalProductsDetailsStoreManager(routeNumber: item.routeNumber??'');
+                                    provider.fetchAllStockTransferData(routeNumber: item.routeNumber??'');
+
+                                    // provider.fetchDailyFinalClosingCountsStoreManager(routeNumber: item.routeNumber??'');
+                                    // provider.fetchDailyFinalProductsDetailsStoreManager(routeNumber: item.routeNumber??'');
                                     value2.showDailyClosingPageSecond(regionId: regionId,route: item.routeNumber ?? "");
                                   } else {
                                     value2.showRouteBottleStoreWebScreen(executive: false,routeNumber: item.routeNumber ?? "",);
@@ -1157,10 +1161,13 @@ class ExecutiveListManager extends StatelessWidget {
                                 if (status == "Closed") {
                                   provider.fetchDailyFinalClosingCountsExecutive(executive: item.transferToExecutiveId ?? "",routeNumber: '');
                                   provider.fetchDailyFinalProductsDetailsExecutive(executive: item.transferToExecutiveId ?? "",);
-                                  value2.showDailyClosingPageSecond(executiveName:executiveName ,regionId: regionId,executive: true);
+                                  value2.showDailyClosingPageSecond(executiveName:executiveName ,regionId: regionId,executive: true,);
                                 } else {
                                   store.getExcessShortageDataExe(item.transferToExecutiveId ?? "");
-                                  value2.showRouteBottleStoreWebScreen(executive: true,executiveName: executiveName,exeId:item.transferToExecutiveId ?? "", );
+                                  value2.showRouteBottleStoreWebScreen(
+                                    executive: true,
+                                    executiveName: executiveName,
+                                    exeId:item.transferToExecutiveId ?? "", );
                                 }
                               },
                               child: Container(

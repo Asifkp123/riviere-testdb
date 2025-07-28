@@ -89,6 +89,7 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
     if (executiveName != null) {
       selectedExecutiveName = executiveName;
       print("Debug: showRouteBottleStoreWebScreen set selectedExecutiveName = $executiveName");
+      print("Debug: set selectedExecutiveId = $exeId");
     }
     routeNo = routeNumber;
     executiveId = exeId;
@@ -97,12 +98,14 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
   String? regionId;
 
   String? executiveName;
-  void showDailyClosingPage({bool executive = false, String? regionId,String? route,String? executiveName}) {
+  String? executiveIdForClosing;
+  void showDailyClosingPage({bool executive = false, String? regionId,String? route,String? executiveName,String? executiveId}) {
     showDailyClosing = true;
     isExecutiveClosing = executive;
     this.regionId = regionId;
     this.route = regionId;
     this.selectedExecutiveName = executiveName;
+    this.executiveIdForClosing = executiveId;
     notifyListeners();
   }
 
