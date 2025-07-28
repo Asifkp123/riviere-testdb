@@ -603,6 +603,7 @@ notifyListeners();
          .where("STATUS", isEqualTo: "CANCELLED")
          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+         .orderBy("ADDED_BY_DATE", descending: true)
          .get();
 
      List<Map<String, dynamic>> cancelledData = [];
@@ -1790,6 +1791,7 @@ notifyAgreementPdf(bool value){
    Map<String, TextEditingController> paymentControllers = {};
 
    void togglePaymentSelection(String value) {
+     print(value+"jhbvjhbvhjf");
      if (selectedPaymentTypes.contains(value)) {
        selectedPaymentTypes.remove(value);
        paymentControllers.remove(value);

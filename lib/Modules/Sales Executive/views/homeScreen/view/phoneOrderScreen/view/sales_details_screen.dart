@@ -1532,6 +1532,14 @@ class SalesDetailsScreen extends StatelessWidget {
                               width: width / 2.2,
                               onPressed: () async {
                                 agreementPro.updateIndexforinvoice(1);
+                                if (salesManProvider.selectedPaymentTypes.contains("Coupon")) {
+                                  final couponController = salesManProvider.paymentControllers["Coupon"];
+                                  if (couponController == null || couponController.text.trim().isEmpty) {
+                                    salesExPro.showSnackbar(context, "Please enter the number of coupons");
+                                    return;
+                                  }
+                                }
+
                                 if(salesmanPro.fiveGallonLostDeposit!=0||
                                     salesmanPro.fiveGallonLostFacility!=0
                                     || salesmanPro.getSelectedLostAgreementItems().any((e) => e.salesCount!=0)){
@@ -1544,6 +1552,10 @@ class SalesDetailsScreen extends StatelessWidget {
                                 }
                                 if (salesManProvider.checkGrandAmountEqual) {
                                   salesExPro.showSnackbar(context, "The entered amount does not match the total amount");
+                                  return;
+                                }
+                                if(salesManProvider.salesDetailsGrandTotal-salesManProvider.returnAgreementGrandTotal == 0){
+                                  salesExPro.showSnackbar(context, "Please select a product");
                                   return;
                                 }
                                 if (customerData.customerStatus == "VACATION") {
