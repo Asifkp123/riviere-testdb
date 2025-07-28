@@ -1242,11 +1242,16 @@ bool isLoadingInvoice=false;
     notifyListeners();
   }
    Map<int, bool> agreementLoadingStates = {};
+   Map<int, bool> view_AgreementLoadingStates = {};
    Map<int, bool> invoiceLoadingStates = {};
    Map<int, bool> view_InvoiceLoadingStates = {};
 
    void agreementLoaderAt(int index, bool loading) {
      agreementLoadingStates[index] = loading;
+     notifyListeners();
+   }
+   void viewAgreementLoaderAt(int index, bool loading) {
+     view_AgreementLoadingStates[index] = loading;
      notifyListeners();
    }
 
