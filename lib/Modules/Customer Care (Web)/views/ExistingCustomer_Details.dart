@@ -93,6 +93,9 @@ class ExistingCustomer_Details extends StatelessWidget {
                                             // print('Code Print hhhhhh h h eereee');
                                             carePro.setCustomerID(customer['CUSTOMER_ID'], context, customer['REGION'],customer['ROUTE_ID']
                                               ,customer['ROUTE_NUMBER'],customer['CUSTOMER_PRICE'],
+
+                                              customer['DSR_BOTTLES'],
+
                                             );
                                             carePro.setSelectedIndexNewStructure(index);
                                             logsPro.fetchLastThreeActivityLogs(logsPro.selectedCustomerID);
@@ -323,7 +326,11 @@ class ExistingCustomer_Details extends StatelessWidget {
 
                                             callNext(
                                                 PhoneOrderPage_CustomerCareWeb(region:value123.selectedCustomerRegion,
-                                                  cusID: value123.selectedCustomerID,docID: "",isEdit: false, routeId: value123.selectedCustomerRouteId,),
+                                                  cusID: value123.selectedCustomerID,docID: "",isEdit: false, routeId: value123.selectedCustomerRouteId,
+                                                  cusDsrBottles: value123.selectedCustomerDsrBottles,
+
+
+                                                ),
                                                 context);
                                           },
                                           child: Container(
@@ -514,9 +521,7 @@ class ExistingCustomer_Details extends StatelessWidget {
                                         builder: (context33,ccWebPro,child) {
                                           return InkWell(
                                             onTap: () async {
-                                              print("alreadyMarked customer $customer");
                                             bool alreadyMarked=await ccWebPro.checkCustomerOnVacation(customer);
-                                            print("alreadyMarked ccc $alreadyMarked");
 
                                             if(alreadyMarked){
                                               showDialog(

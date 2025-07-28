@@ -1407,6 +1407,21 @@ print("pro.selectedComplaintType");
           }
         }
       }
+      // Handle SCHEDULED DATE
+      String scheduledDate = "-";
+      if (map["PHONE_ORDER_RESCHEDULED_DATE"] != null && map["PHONE_ORDER_RESCHEDULED_DATE"] != null) {
+        if (map["PHONE_ORDER_RESCHEDULED_DATE"] is Timestamp) {
+          scheduledDate = DateFormat('dd-MM-yyyy')
+              .format((map["PHONE_ORDER_RESCHEDULED_DATE"] as Timestamp).toDate());
+        } else if (map["PHONE_ORDER_RESCHEDULED_DATE"] is String) {
+          try {
+            DateTime parsedDate = DateTime.parse(map["PHONE_ORDER_RESCHEDULED_DATE"]);
+            scheduledDate = DateFormat('dd-MM-yyyy').format(parsedDate);
+          } catch (e) {
+            scheduledDate = map["PHONE_ORDER_RESCHEDULED_DATE"];
+          }
+        }
+      }
       String formattedVacationToDate = "-";
       if (map["VACATION_TO"] != null) {
         if (map["VACATION_TO"] is Timestamp) {
@@ -1493,6 +1508,9 @@ print("pro.selectedComplaintType");
         phoneOrderDeliveryDate = (map["PHONE_ORDER_DELIVERY_DATE"] as Timestamp).toDate().toString();
       }
 
+
+
+
       String calledStatus = map["CALLED_STATUS"]?.toString() ?? "-";
       String calledBy = map["CALLED_BY"]?.toString() ?? "-";
       String calledDate = map["CALLED_DATE"] != null ? convertDate(map["CALLED_DATE"]) : "-";
@@ -1525,8 +1543,11 @@ print("pro.selectedComplaintType");
         print("Warning: CUSTOMER_PHONE_NUMBERS not found for document ${doc.id}");
       }
 
+
+
       double shiftLocLat = map["SHIFTED_STREET_LAT"]?.toDouble() ?? 0;
       double shiftLocLong = map["SHIFTED_STREET_LONG"]?.toDouble() ?? 0;
+      String cancelledOrderStatus = map["CANCELLED_ORDER_STATUS"]?.toString() ?? "-";
 
       pendingTaskList.add(ActivityModel(
         startSerialNumber + i,
@@ -1611,6 +1632,11 @@ print("pro.selectedComplaintType");
         addedByBuildingName,
           map["VACATION_STATUS"]?.toString() ??"",
           map["COMPLAINT_STATUS"]?.toString() ??"",
+          scheduledDate,
+        map["DSR_BOTTLES"]??0,
+        map["ATTENDED_BY_NAME"]??"",
+          cancelledOrderStatus,
+
           map["ASSIGNED_ROUTE"]?.toString() ??"",
 
       ));
@@ -1620,6 +1646,52 @@ print("pro.selectedComplaintType");
     notifyListeners();
   }
 
+  Future<void> updateStatus(String id, String newStatus) async {
+    try {
+      final activityIndex = pendingTaskList.indexWhere((task) => task.id == id);
+      if (activityIndex != -1) {
+        ActivityModel activity = pendingTaskList[activityIndex];
+
+        // Update local state
+        activity.customerStatus = newStatus;
+
+        // Handle ATTENTING case
+        if (newStatus == "ATTENTING") {
+          SharedPreferences prefs = await SharedPreferences.getInstance();
+          String? userName = prefs.getString('user_name');
+          if (userName != null && userName.isNotEmpty) {
+            // Set attentingBy to a single user, replacing any existing value
+            activity.attentingBy = userName;
+
+            // Update Firestore
+            await FirebaseFirestore.instance
+                .collection('activities')
+                .doc(id)
+                .update({
+              'customerStatus': newStatus,
+              'attentingBy': userName, // Store as a single string
+            });
+          }
+        } else {
+          // Update only customerStatus for other statuses
+          await FirebaseFirestore.instance
+              .collection('activities')
+              .doc(id)
+              .update({
+            'customerStatus': newStatus,
+          });
+        }
+
+        // Notify listeners after update
+        notifyListeners();
+      }
+    } catch (e) {
+      print("Error updating status: $e");
+      // Optionally, show a snackbar or handle error in UI
+    }
+  }
+
+
 
   int _pageIndex = 0;
 
@@ -1628,6 +1700,64 @@ print("pro.selectedComplaintType");
   void setPageIndex(int index) { // Define the method
     _pageIndex = index;
     notifyListeners(); // Notify listeners to update UI
+  }
+
+
+  Future<void> updateCancelledandScheduledStatus(String id, String newStatus) async {
+    try {
+      final activityIndex = pendingTaskList.indexWhere((task) => task.id == id);
+      if (activityIndex != -1) {
+        ActivityModel activity = pendingTaskList[activityIndex];
+  print(activityIndex);
+  print("activityIndex");
+        // Update local state
+        activity.cancelledOrderStatus = newStatus;
+        print(activity.cancelledOrderStatus);
+        print("activity.cancelledOrderStatus");
+
+        // Handle ATTENTING case
+        if (newStatus == "ATTENTING") {
+          SharedPreferences prefs = await SharedPreferences.getInstance();
+          String? userName = prefs.getString('user_name');
+          String? staffName = prefs.getString('STAFF_NAME');
+          String? userId = prefs.getString('id'); // Assuming user_id is stored in SharedPreferences
+          print("Attenting by: $userName");
+          print("Attenting by: $staffName");
+          print("Attenting iddd: $userId");
+          print("Attenting iddd: $userId");
+
+          if (userName != null && userName.isNotEmpty && userId != null && userId.isNotEmpty) {
+            // Update activity.attentingBy manually with single user name
+            activity.attentingBy = userName;
+            print(activity.attentingBy);
+
+            // Update Firestore
+            await FirebaseFirestore.instance
+                .collection('CUSTOMER_CARE_PENDING_TASKS')
+                .doc(id)
+                .update({
+              'CANCELLED_ORDER_STATUS': newStatus,
+              'ATTENDED_BY_NAME': userName, // Store single user name as string
+              'ATTENDED_BY_ID': userId,    // Store single user id as string
+            });
+          }
+        } else {
+          // Update only CANCELLED_ORDER_STATUS for other statuses
+          await FirebaseFirestore.instance
+              .collection('CUSTOMER_CARE_PENDING_TASKS')
+              .doc(id)
+              .update({
+            'CANCELLED_ORDER_STATUS': newStatus,
+          });
+        }
+
+        // Notify listeners after update
+        notifyListeners();
+      }
+    } catch (e) {
+      print("Error updating status: $e");
+      // Optionally, show a snackbar or handle error in UI
+    }
   }
   Future<void> exportActivityReportToExcel(String callType) async {
     // Define headers and field mappings for each call type

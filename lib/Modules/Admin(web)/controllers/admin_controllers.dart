@@ -12099,7 +12099,10 @@ class AdminProvider with ChangeNotifier {
     isLoadingForBuildingSettingsAdmin = value;
     notifyListeners();
   }
-
+  void clearPendingChanges() {
+    pendingChanges.clear();
+    notifyListeners();
+  }
   Future<void> getSalesmenAdmin(String routeNumber, String regionId) async {
     try {
       QuerySnapshot querySnapshot = await db
@@ -12163,7 +12166,10 @@ class AdminProvider with ChangeNotifier {
             buildingToSectionMap[customer.buildingNumber] = 'Section B';
           }
         }
+        print(sectionASalesmanNameByAdmin.length.toString()+"Asectionnn0");
+        print(sectionBSalesmanNameByAdmin.length.toString()+"Bsectionnn0");
       }
+
 
       buildingSettingsListAdmin = buildingGroupMap.entries.map((entry) {
         int totalBuildingBottles = entry.value.fold(0, (sum, customer) => sum + customer.dsrBottles);
@@ -12230,9 +12236,11 @@ class AdminProvider with ChangeNotifier {
           streetName: firstCustomer.streetName,
           totalAmount: firstCustomer.totalAmount,
           whatsappNumber: firstCustomer.whatsappNumber,
+          section: firstCustomer.section
         );
       }).toList();
       print(buildingSettingsListAdmin.length.toString()+"lengthhhh");
+
       setLoadingForBuildingSettingsAdmin(false);
       notifyListeners();
     } catch (e) {
@@ -12240,6 +12248,58 @@ class AdminProvider with ChangeNotifier {
       print('Error fetching buildings: $e');
     }
   }
+  void setSection(String buildingNumber, String newSection) {
+    buildingToSectionMap[buildingNumber] = newSection;
+    notifyListeners();
+  }
+  final Map<String, Map<String, String>> pendingChanges = {};
+
+  void addPendingChange(String buildingId, String newSection, String route, String region) {
+    pendingChanges[buildingId] = {
+      'section': newSection,
+      'route': route,
+      'region': region,
+    };
+    notifyListeners();
+  }
+  Future<void> updateBuildingSection(String buildingId, String routeNumber, String newSection,String regionId) async {
+    final querySnapshot = await db
+        .collection('BUILDINGS')
+        .where('BUILDING_ID', isEqualTo: buildingId)
+        .get();
+
+    if (querySnapshot.docs.isNotEmpty) {
+      final docId = querySnapshot.docs.first.id;
+
+      await db.collection('BUILDINGS').doc(docId).update({
+        'SECTION': newSection,
+      });
+
+      // print("Building section updated successfully.");
+      // refreshBuildingSettings(routeNumber,regionId);
+
+    } else {
+      print("No document found for buildingId: $buildingId");
+    }
+  }
+
+
+  Future<void> refreshBuildingSettings(String routeNumber, String regionId) async {
+    // Clear previous data
+    sectionASalesmanNameByAdmin = '';
+    sectionBSalesmanNameByAdmin = '';
+    buildingToSectionMap.clear();
+    buildingSettingsListAdmin.clear();
+
+    // Ensure salesman mapping is updated
+    await getSalesmenAdmin(routeNumber, regionId);
+
+    // Now fetch building settings with updated mappings
+    await getBuildingSettingsAdmin(routeNumber, regionId);
+  }
+
+
+
   Future<void> routeDetailsForEditing(
       String routeId) async {
     try {

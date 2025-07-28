@@ -27,13 +27,15 @@ class DailyClosingPageStoreManagerWeb extends StatelessWidget {
   String? routeID;
   String? executiveName;
   String? routenumber;
+  String? executiveId;
    DailyClosingPageStoreManagerWeb({super.key,this.executive = false,required this.regionId,required
-   this.routeID,required this.executiveName,required this.routenumber});
+   this.routeID,required this.executiveName,required this.routenumber,this.executiveId});
 
   @override
   Widget build(BuildContext context) {
     final storeProvider = Provider.of<StoreManagerWebProvider>(context);
-    print("ExecutiveForClosing: $executive, ExecutiveName: $executiveName");
+    print("Executive closed for name: $executiveName");
+    print("Executive closed for ID: $executiveId");
     final List<String> gallonBottleImg = [
       'assets/bottleFilled_Img.png',
       'assets/bottleEmpty_Img.png'
@@ -174,19 +176,23 @@ class DailyClosingPageStoreManagerWeb extends StatelessWidget {
                                 );
                               },
                             );
-                            print("cliked.......");
-
-                            if (executiveName != null) {
-                                await storeProvider.closedStockTranferExecutive(executiveName!);
-                                await storeProvider.dailyClosingExecutive(executiveId:executiveName??'');
-                                print("Executive closed for ID: $executiveName");
+                            print("clicked.......");
+                            if (executive == true) {
+                              if (executiveName != null && executiveId != null) {
+                                await storeProvider.closedStockTranferExecutive(executiveId!);
+                                await storeProvider.dailyClosingExecutive(executiveId: executiveName!);
+                                print("Executive closed for name: $executiveName");
+                                print("Executive closed for ID: $executiveId");
+                              } else {
+                                print("Error: Executive data is null");
+                              }
                             } else {
                               if (routenumber != null) {
                                 await storeProvider.closedStockTranferRoute(routenumber!);
-                                await storeProvider.dailyClosingRoute(routeId: routenumber??'');
+                                await storeProvider.dailyClosingRoute(routeNumber: routenumber!);
                                 print("Route closed for number: $routenumber");
                               } else {
-                                print("Error: routeNumber or regionId is null, skipping route closing");
+                                print("Error: Route number is null, skipping route closing");
                               }
                             }
 

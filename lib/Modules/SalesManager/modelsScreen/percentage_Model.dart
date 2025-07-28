@@ -188,6 +188,7 @@ class CustomerModel {
   final String streetName;
   final double totalAmount;
   final String whatsappNumber;
+  final String section;
 
   CustomerModel({
     required this.addedAdminType,
@@ -251,9 +252,18 @@ class CustomerModel {
     required this.streetName,
     required this.totalAmount,
     required this.whatsappNumber,
+    required this.section,
   });
 
+
+
   factory CustomerModel.fromJson(Map<String, dynamic> json) {
+    double getDoubleValue(dynamic value, double defaultValue) {
+      if (value == null) return defaultValue;
+      if (value is double) return value;
+      if (value is int) return value.toDouble();
+      return defaultValue;
+    }
     return CustomerModel(
       addedAdminType: json['ADDED_ADMIN_TYPE'] ?? '',
       customerPhoneNumbers: json['CUSTOMER_PHONE_NUMBERS'] ?? [],
@@ -273,14 +283,14 @@ class CustomerModel {
       couponAmount: (json['COUPON_AMOUNT'] ?? 0).toDouble(),
       couponCount: json['COUPON_COUNT'] != null ? json['COUPON_COUNT'].toInt() : 0,
       couponPurchased: json['COUPON_PURCHASED'] ?? '',
-      currentPrize: (json['CURRENT_PRIZE'] ?? 0).toDouble(),
+      currentPrize:  getDoubleValue(json['CURRENT_PRIZE'], 0.0),
       currentSupplier: json['CURRENT_SUPPLIER'] ?? '',
       currentWeeklyConsumption: json['CURRENT_WEEKLY_CONSUMPTION'] != null ? json['CURRENT_WEEKLY_CONSUMPTION'].toInt() : 0,
       customerCategory: json['CUSTOMER_CATEGORY'] ?? '',
       customerId: json['CUSTOMER_ID'] ?? '',
       customerName: json['CUSTOMER_NAME'] ?? '',
       customerPhone: json['CUSTOMER_PHONE'] ?? '',
-      customerPrice: (json['CUSTOMER_PRICE'] ?? 0).toDouble(),
+      customerPrice: getDoubleValue(json['CUSTOMER_PRICE'], 0.0),
       customerStatus: json['CUSTOMER_STATUS'] ?? '',
       deliveryDay: json['DELIVERY_DAY'] ?? '',
       dndStatus: json['DND_STATUS'] ?? '',
@@ -295,9 +305,11 @@ class CustomerModel {
       followUpDate: json['FOLLOW_UP_DATE'] ?? Timestamp.now(),
       followUpDateMillis: json['FOLLOW_UP_DATE_MILLIS'] != null ? json['FOLLOW_UP_DATE_MILLIS'].toInt() : 0,
       landMark: json['LAND_MARK'] ?? '',
-      latitude: (json['LATITUDE'] ?? 0).toDouble(),
+      latitude: getDoubleValue(json['LATITUDE'], 0.0),
+      longitude: getDoubleValue(json['LONGITUDE'], 0.0),
+
       location: json['LOCATION'] ?? '',
-      longitude: (json['LONGITUDE'] ?? 0).toDouble(),
+
       mainRoad: json['MAIN_ROAD'] ?? '',
       nameSearch: json['NAME_SEARCH'] ?? '',
       numberOfDispenser: json['NUMBER_OF_DISPENSER'] != null ? json['NUMBER_OF_DISPENSER'].toInt() : 0,
@@ -314,8 +326,9 @@ class CustomerModel {
       saleDateMilli: json['SALE_DATE_MILLI'] != null ? json['SALE_DATE_MILLI'].toInt() : 0,
       sameAsMobile: json['SAME_AS_MOBILE'] ?? false,
       streetName: json['STREET_NAME'] ?? '',
-      totalAmount: (json['TOTAL_AMOUNT'] ?? 0).toDouble(),
+      totalAmount: getDoubleValue(json['TOTAL_AMOUNT'], 0.0),
       whatsappNumber: json['WHATSAPP_NUMBER'] ?? '',
+      section: json['SECTION'] ?? '',
     );
   }
 }

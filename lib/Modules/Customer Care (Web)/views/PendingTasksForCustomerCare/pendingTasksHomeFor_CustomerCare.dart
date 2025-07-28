@@ -244,6 +244,28 @@ class _PendingTasksHomeForCustomerCareState extends State<PendingTasksHomeForCus
                                     builder: (context,provider,child) {
                                       return Row(
                                         children: [
+
+                                          mProvider.selectedCategoryNotifier.value == "Cancelled Orders"?
+                                          Consumer<CustomerCareWebMainProvider>(
+                                            builder: (context, value100, child) {
+                                              return buildDropdownField(
+                                                  'Type',
+                                                  value100.availableCancelledStatuses,
+                                                  value100.selectedCancelledStatusName,
+                                                      (value) {
+                                                    value100.  setStatusFilter(value);
+                                                    // value100.selectedCancelledStatusName.value = value;
+                                                    // value100.fetchRoutesByRegion(value!);
+                                                    // print("Selected status: $value");
+                                                  },
+                                                  160,
+                                                  40,
+                                                  baseFontSize,
+                                                  20//baseIconSize,
+                                              );
+                                            },
+                                          ):SizedBox(),
+                                          SizedBox(width: 10,),
                                           Container(
                                             // width: width / 6.99,
                                             width: width / 7.4,
@@ -1117,7 +1139,38 @@ class _PendingTasksHomeForCustomerCareState extends State<PendingTasksHomeForCus
                                   },
                                 ):
 
+
+
+
                               const SizedBox(),
+
+
+
+
+                                // Consumer<CustomerCareWebMainProvider>(
+                                //   builder: (context, provider, child) {
+                                //     print( mProvider.selectedCategoryNotifier.value.toString()+"sdfsdfsdfsdfsd");
+                                //     final selectedValueNotifier = ValueNotifier<String>(
+                                //       provider.selectedCancelledFilter ?? 'Cancelled',
+                                //     );
+                                //
+                                //     return buildDropdownFieldService(
+                                //       label: 'Cancelled',
+                                //       items: provider.availableCancelledStatuses,
+                                //       selectedValueNotifier: selectedValueNotifier,
+                                //       onChanged: (String? value) {
+                                //         selectedValueNotifier.value = value!;
+                                //         provider.setCancelledFilter(value == 'Cancelled' ? null : value);
+                                //       },
+                                //       width: 200,
+                                //       height: 40,
+                                //       fontSize: 14,
+                                //       iconSize: 20,
+                                //     );
+                                //   },
+                                // ):SizedBox(),
+
+
                                 const SizedBox(width: 10,),
 
                                 Row(
@@ -1195,18 +1248,6 @@ class _PendingTasksHomeForCustomerCareState extends State<PendingTasksHomeForCus
                   // sizedBoxHT20,
 
 
-                  // CustomPendingTaskTabs(
-                  //   onCategorySelected: (category) =>
-                  //       mProvider.setSelectedCategory(category),
-                  //   pendingTasksFrom: true,
-                  // ),
-                  // if (selectedCategory != 'Assigned to Call Center') sizedBoxHT20,
-                  //
-                  // sizedBoxHT20,
-                  // _getContentForSelectedCategory(
-                  //   Provider.of<MainProvider>(context).selectedPTCategory,
-                  //   Provider.of<MainProvider>(context),
-                  // ),
 
 
 
@@ -1229,6 +1270,9 @@ class _PendingTasksHomeForCustomerCareState extends State<PendingTasksHomeForCus
 
               },
             ): const SizedBox(),
+
+
+
                   // buildPagination(
                   //   context,
                   //   Provider.of<MainProvider>(context),

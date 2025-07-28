@@ -90,6 +90,7 @@ class Sidebar extends StatelessWidget {
               selected: sidebarProvider.selectedIndex == 3,
               onTap: () {
                 value. calculateTotalPages();
+                value.calculateTotalPagesInvetry('Inventory In');
                 value.fetchAllStoreTransferReport();
                 value. getInventoryInOutReports("Inventory In");
 
@@ -135,12 +136,12 @@ class Sidebar extends StatelessWidget {
                 selectedicon: "assets/storeManager/notification-01.png",
                 label: 'Notifications',
                 selected: sidebarProvider.selectedIndex == 7,
-                onTap: () async {
+                onTap: ()  {
                   StoreManagerNotificationProvider storeManagerNotificationProvider =
                   Provider.of<StoreManagerNotificationProvider>(context, listen: false);
 
-
-                 await storeManagerNotificationProvider.fetchLowStockProducts();
+                   storeManagerNotificationProvider.fetchAdminNotifications();
+                  storeManagerNotificationProvider.fetchLowStockProducts();
                   storeManagerNotificationProvider.changeNotificationStatus();
                   // DateTime today = DateTime.now();
                   sidebarProvider.setSelectedIndex(7);

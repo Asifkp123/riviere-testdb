@@ -29,7 +29,7 @@ class NotificationforSalesExecutive extends StatelessWidget {
         centerTitle: true,
         scrolledUnderElevation: 0,
         title: Text_Widget(
-          text: 'Notifications',
+          text: 'Notificatizxzxzons',
           fontSize: font16,
           fontweight: wt600,
           color: black0000,

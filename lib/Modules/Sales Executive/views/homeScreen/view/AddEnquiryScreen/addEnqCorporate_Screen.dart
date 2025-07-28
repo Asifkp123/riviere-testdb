@@ -490,7 +490,7 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
                           controller: value3.enquiryCustomerRoomNumberCt,
                           textCapitalization:  TextCapitalization.characters,
                           showMandatoryIcon: false,
-                          inputFormatters: [ LengthLimitingTextInputFormatter(5),],
+                          inputFormatters: [ LengthLimitingTextInputFormatter(4),],
                           title: "Room Number",
                           onChanged: (value) async {
                             final existing = await value3.getExistingRoom(value3.enquiryCustomerLocationCt.text, route, value3.enquiryCustomerBuildingNameCt.text, value3.enquiryCustomerFloorCt.text, value);
