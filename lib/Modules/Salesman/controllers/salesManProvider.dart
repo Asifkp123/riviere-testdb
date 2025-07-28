@@ -1227,6 +1227,7 @@ bool isLoadingInvoice=false;
   }
    Map<int, bool> agreementLoadingStates = {};
    Map<int, bool> invoiceLoadingStates = {};
+   Map<int, bool> view_InvoiceLoadingStates = {};
 
    void agreementLoaderAt(int index, bool loading) {
      agreementLoadingStates[index] = loading;
@@ -1235,6 +1236,10 @@ bool isLoadingInvoice=false;
 
    void invoiceLoaderAt(int index, bool loading) {
      invoiceLoadingStates[index] = loading;
+     notifyListeners();
+   }
+   void viewInvoiceLoaderAt(int index, bool loading) {
+     view_InvoiceLoadingStates[index] = loading;
      notifyListeners();
    }
    Future<void> fetchPhoneOrderCompletedDetails(BuildContext context, String customerId,String phoneOrderId, String addedByPhone, String addedById, String addedByName) async {
