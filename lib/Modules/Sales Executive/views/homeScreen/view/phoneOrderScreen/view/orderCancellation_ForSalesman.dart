@@ -72,8 +72,12 @@ class _OrderCancellationForSalesmanState extends State<OrderCancellationForSales
                   indicatorWeight: width/95,
                   onTap: (index){
                     if(index==0){
+                      salesmanPro.unAvailableReason = '';
+                      salesmanPro.selectedUnavailableReason('');
                       salesmanPro.selectedCancellationTye("Cancelled");
                     }else{
+                      salesmanPro.selectedCancelReason = '';
+                      salesmanPro.setSelectedReason('');
                       salesmanPro.selectedCancellationTye("Unavailable");
                     }
                   },
