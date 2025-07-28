@@ -92,11 +92,11 @@ class BuildingSettingsForAdmin extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: sectionAList.map((customer) {
                     final number = int.tryParse(customer.buildingNumber) ?? 0;
-
+                    final name =(customer.buildingName) ?? '';
                     return Padding(
                       padding: const EdgeInsets.only(bottom: 8),
                       child: Dismissible(
-                        key: Key("buildingA_$number"),
+                        key: Key("buildingA_$name"),
                         direction: DismissDirection.horizontal,
                         confirmDismiss: (direction) async {
                           String targetSection =
@@ -109,7 +109,7 @@ class BuildingSettingsForAdmin extends StatelessWidget {
                               builder: (_) => AlertDialog(
                                 title: const Text('Confirm Section Change'),
                                 content: Text(
-                                    'Move Building $number to $targetSection?'),
+                                    'Move Building $name to $targetSection?'),
                                 actions: [
                                   TextButton(
                                       onPressed: () =>
@@ -118,7 +118,7 @@ class BuildingSettingsForAdmin extends StatelessWidget {
                                   TextButton(
                                       onPressed: () =>
                                           Navigator.pop(context, true),
-                                      child: const Text('Confirm')),
+                                      child:  Text('Confirm',style: TextStyle(color: Colors.green),)),
                                 ],
                               ),
                             );
@@ -167,11 +167,12 @@ class BuildingSettingsForAdmin extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: sectionBList.map((customer) {
                     final number = int.tryParse(customer.buildingNumber) ?? 0;
+                    final name =(customer.buildingName) ?? '';
 
                     return Padding(
                       padding: const EdgeInsets.only(bottom: 8),
                       child: Dismissible(
-                        key: Key("buildingB_$number"),
+                        key: Key("buildingB_$name"),
                         direction: DismissDirection.horizontal,
                         confirmDismiss: (direction) async {
                           String targetSection =
@@ -184,7 +185,7 @@ class BuildingSettingsForAdmin extends StatelessWidget {
                               builder: (_) => AlertDialog(
                                 title: const Text('Confirm Section Change'),
                                 content: Text(
-                                    'Move Building $number to $targetSection?'),
+                                    'Move Building $name to $targetSection?'),
                                 actions: [
                                   TextButton(
                                       onPressed: () =>
@@ -193,7 +194,8 @@ class BuildingSettingsForAdmin extends StatelessWidget {
                                   TextButton(
                                       onPressed: () =>
                                           Navigator.pop(context, true),
-                                      child: const Text('Confirm')),
+                                      child:  Text('Confirm',style: TextStyle(color: Colors.green),)),
+
                                 ],
                               ),
                             );
