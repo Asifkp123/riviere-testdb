@@ -91,6 +91,8 @@ class Sidebar extends StatelessWidget {
               onTap: () {
                 value. calculateTotalPages();
                 value.fetchAllStoreTransferReport();
+                value. getInventoryInOutReports("Inventory In");
+
                 sidebarProvider.setSelectedIndex(3);
               }
             ),

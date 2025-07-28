@@ -474,7 +474,6 @@ class MyApp extends StatelessWidget {
         designSize: const Size(360, 690),
         builder: (context, child) {
           return MaterialApp(
-            // scrollBehavior:kIsWeb? NoBouncingScrollBehavior():null,
             scrollBehavior: kIsWeb ? PreventHistoryScrollingBehavior() : null,
             debugShowCheckedModeBanner: false,
             builder: (context, child) {
@@ -484,7 +483,7 @@ class MyApp extends StatelessWidget {
                 child: child!,
               );
             },
-            // title: 'Flutter Demo',
+
             theme: ThemeData(
               colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
               useMaterial3: true,
