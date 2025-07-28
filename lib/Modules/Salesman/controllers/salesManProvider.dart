@@ -1043,6 +1043,7 @@ bool customerDetailsLoading=false;
            .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startDate))
            .where('ADDED_BY_DATE', isLessThanOrEqualTo: Timestamp.fromDate(endDate))
            .get();
+       print("kjhiuyiufg snapshot.docs ${snapshot.docs.length}  startDate $startDate $endDate");
        List<SummaryDetailsModel> bills = snapshot.docs
            .map((doc) => SummaryDetailsModel.fromMap(doc.data(),doc.id))
            .toList();
@@ -1057,6 +1058,7 @@ bool customerDetailsLoading=false;
 
    Future<void> fetchSalesCompletedDetails(BuildContext context, String customerId, String addedByPhone, String addedById, String addedByName) async {
      try {
+       print("jhguyuf $customerId salesManHomeDateTime=$salesManHomeDateTime");
        invoiceLoader(false);
        agreementLoader(false);
        DateTime firstDate = DateTime(salesManHomeDateTime.year, salesManHomeDateTime.month,salesManHomeDateTime.day);
