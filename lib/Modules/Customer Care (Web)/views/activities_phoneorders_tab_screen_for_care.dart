@@ -610,6 +610,7 @@ class ActivitiesPhoneordersTabScreenForCare extends StatelessWidget {
                                                         value12.selectedCustomerRegion = activity.customerRegion;
                                                         value12.selectedCustomerID = activity.customerId;
                                                         value12.selectedCustomerRouteId = activity.customerRoute;
+                                                        value12.selectedCustomerRouteId = activity.dsrBottles;
                                                         var customers = await val.fetchCustomerDetails(activity.customerMainPhoneNumber);
                                                         callNext(
                                                           PhoneOrderPage_CustomerCareWeb(
@@ -617,6 +618,9 @@ class ActivitiesPhoneordersTabScreenForCare extends StatelessWidget {
                                                             cusID: activity.customerId,
                                                             docID: activity.id,
                                                             isEdit: true, routeId:activity.customerRoute ,
+
+
+                                                            cusDsrBottles: activity.customerDsrBottles,
                                                           ),
                                                           context,
                                                         );

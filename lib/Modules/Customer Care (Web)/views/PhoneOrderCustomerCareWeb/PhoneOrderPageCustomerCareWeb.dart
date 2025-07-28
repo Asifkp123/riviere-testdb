@@ -19,15 +19,16 @@ import '../../modalClass/jobRoles.dart';
 
 class PhoneOrderPage_CustomerCareWeb extends StatelessWidget {
   String region,cusID,docID,routeId;
+  int cusDsrBottles;
  bool isEdit;
   PhoneOrderPage_CustomerCareWeb({super.key,required this.region,required this.cusID,required this.docID,
-    required this.isEdit, required this.routeId});
+    required this.isEdit, required this.routeId,required this.cusDsrBottles});
 
   @override
   Widget build(BuildContext context) {
     // print(docID+" fvfvkfmvkfmv "+cusID +" M   "+routeId);
-    print(region);
-    print("regionregion");
+
+
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     const formElementWidth = 800.0;
@@ -810,7 +811,7 @@ class PhoneOrderPage_CustomerCareWeb extends StatelessWidget {
                                 //   );
                                 // }
                                 else {
-                                  value.addCustomerPhoneOrder(isEdit, docID, cusID, context,routeId);
+                                  value.addCustomerPhoneOrder(isEdit, docID, cusID, context,routeId,cusDsrBottles);
                                   ScaffoldMessenger.of(context).showSnackBar(
                                     const SnackBar(
                                       content: Text("Order placed successfully"),

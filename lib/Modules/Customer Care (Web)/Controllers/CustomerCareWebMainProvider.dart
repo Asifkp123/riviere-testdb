@@ -446,6 +446,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       String customerId,
       BuildContext context,
       String routeId,
+      int cusDsrBottles,
       ) async {
     // Check if the widget is still mounted before proceeding
     if (!context.mounted) return;
@@ -580,6 +581,13 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'PHONE_ORDER_ID': "CCE_PHORD" + phoneOrderId,
         'CUSTOMER_STATUS': 'PENDING',
         'PHONE_ORDER_STATUS': 'PENDING',
+
+        'CUSTOMER_CARE_ID':  "CCE_PHORD" + phoneOrderId,
+        'CUSTOMER_LOGS_ID':  "CCE_PHORD" + phoneOrderId,
+        'FROM_WHERE' :"CUSTOMER_CARE",
+        'DSR_BOTTLES' :cusDsrBottles,
+
+
         'VIEWED_BY': null,
       };
 
@@ -596,9 +604,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       const collections = ['CUSTOMER_LOGS'];
 
       for (var collection in collections) {
-        batch.set(
-          db.collection(collection).doc("CCE_PHORD" + phoneOrderId),
-          phoneOrderData,
+        batch.set(db.collection(collection).doc("CCE_PHORD" + phoneOrderId), phoneOrderData,
           SetOptions(merge: true),
         );
       }
@@ -625,30 +631,6 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
       // Update pending tasks and activities
       if (isEdit) {
-        // if (designationID != selectedJobRoll.jobRollID) {
-        //   // Fetch data from CUSTOMER_CARE_PENDING_TASKS
-        //   final pendingDoc = await db
-        //       .collection("CUSTOMER_CARE_PENDING_TASKS")
-        //       .doc("CCE_PHORD$phoneOrderId")
-        //       .get();
-        //
-        //   final pendingData = pendingDoc.data() ?? {};
-        //
-        //   // Transfer full pendingData to CUSTOMER_CARE_LOGS
-        //   await db
-        //       .collection("CUSTOMER_CARE_LOGS")
-        //       .doc("CCE_PHORD$phoneOrderId")
-        //       .set(pendingData, SetOptions(merge: true));
-        //
-        //   // Delete the document from CUSTOMER_CARE_PENDING_TASKS
-        //   await db
-        //       .collection("CUSTOMER_CARE_PENDING_TASKS")
-        //       .doc("CCE_PHORD$phoneOrderId")
-        //       .delete();
-        // }
-
-        // Check if mounted before accessing provider with context
-        // if (context.mounted) {
 
 
           print("hhasdjasdasdasd");
@@ -4792,13 +4774,15 @@ print("loadMoreCount");
 
 
 
-  Future<void> setCustomerID(String cutomerID,BuildContext context,String region,String routeId,String routeName,String customerPrice)async {
+  Future<void> setCustomerID(String cutomerID,BuildContext context,String region,String routeId
+      ,String routeName,String customerPrice,String dsrBottles)async {
     final pro = Provider.of<ActivityLogsProvider>(context, listen: false);
     pro.selectedCustomerID=cutomerID;
     pro.selectedCustomerRegion=region;
     pro.selectedCustomerRouteId=routeId;
     pro.selectedCustomerRouteName=routeName;
     pro.selectedCustomerPrice=customerPrice;
+    pro.selectedCustomerPrice=dsrBottles;
     print( "selected customeridddddddd +${pro.selectedCustomerID}");
     print( "selected customeridddddddd12121 +${pro.selectedCustomerRegion}");
     print( "selected customerid11111111111 +${pro.selectedCustomerRouteId}");
@@ -7103,6 +7087,24 @@ String mainIssue = "";
         String shiftedStatus = map["SHIFTED_STATUS"]?.toString() ?? "-";
 
 
+        // Handle SCHEDULED DATE
+        String rescheduledDate = "-";
+        if (map["PHONE_ORDER_SCHEDULED_DATE"] != null && map["PHONE_ORDER_SCHEDULED_DATE"] != null) {
+          if (map["PHONE_ORDER_SCHEDULED_DATE"] is Timestamp) {
+            rescheduledDate = DateFormat('dd-MM-yyyy')
+                .format((map["PHONE_ORDER_SCHEDULED_DATE"] as Timestamp).toDate());
+          } else if (map["PHONE_ORDER_SCHEDULED_DATE"] is String) {
+            try {
+              DateTime parsedDate = DateTime.parse(map["PHONE_ORDER_SCHEDULED_DATE"]);
+              rescheduledDate = DateFormat('dd-MM-yyyy').format(parsedDate);
+            } catch (e) {
+              rescheduledDate = map["PHONE_ORDER_SCHEDULED_DATE"];
+            }
+          }
+        }
+
+        String cancelledOrderStatus = map["CANCELLED_ORDER_STATUS"]?.toString() ?? "-";
+
         // Add to activity list
         activityList.add(ActivityModel(
             startSerialNumber + i,
@@ -7190,6 +7192,11 @@ String mainIssue = "";
           addedByBuildingName,
           map["VACATION_STATUS"]??"",
           map["COMPLAINT_STATUS"]??"",
+            rescheduledDate,
+          map["DSR_BOTTLES"]??0,
+          map["ATTENDED_BY_NAME"]??"",
+            cancelledOrderStatus,
+
           map["ASSIGNED_ROUTE"]??"",
 
         ));
@@ -8824,16 +8831,23 @@ void setEditTicketLoading(bool value) {
 
       // Commit the batch
       await batch.commit();
-
+print("here1111111");
       // Fetch updated logs and tasks
       pro.fetchLastThreeActivityLogs(pro.selectedCustomerID);
       if (docId != null && docId.isNotEmpty) {
+        print("here2222222");
+
         PendingTasksProvider pendingTaskPro = Provider.of<PendingTasksProvider>(context, listen: false);
         pendingTaskPro.fetchInitalPendingTasks("MARK VACATION", context);
       }
+      print("here333333333333");
+
       markLoadingFun(false);
+      print("here44444444444");
 
       clearVacationData();
+      print("here5555555555");
+
       debugPrint('Vacation marked successfully');
       return true;
     } catch (e) {
@@ -8847,6 +8861,9 @@ void setEditTicketLoading(bool value) {
         required BuildContext context,
       }) async {
     markLoadingFun(true);
+    print(docId);
+    print(customerId);
+    print("customerId");
 
     if (vacationFromDate == null ||
         vacationToDate == null ||
@@ -8888,17 +8905,19 @@ void setEditTicketLoading(bool value) {
         'EDITED_BY_DESIGNATION': designationID,
         'EDITED_BY_TYPE': type,
       };
-
+print("hwew1111");
       // Update log collections if docId is provided
       if (docId.isNotEmpty) {
-        await db.collection("MARK VACATION").doc(docId).update(ticketData);
         await db.collection("CUSTOMER_CARE_LOGS").doc(docId).update(ticketData);
         await db.collection("CUSTOMER_LOGS").doc(docId).update(ticketData);
       }
+      print("hwew2222222");
+
 
       pro.fetchLastThreeActivityLogs(customerId);
       clearVacationData();
       markLoadingFun(false);
+      print("hwew333333");
 
       debugPrint('Vacation updated successfully');
       return true;
@@ -8909,11 +8928,15 @@ void setEditTicketLoading(bool value) {
   }
 
 
+  void markVacationLoading(bool value) {
+    markLoading = value;
+    notifyListeners();
+  }
 String markVacationId="";
   Future<bool> checkCustomerOnVacation(String customerId) async {
     try {
       markVacationId = "";
-
+      markVacationLoading(true);
       // Get the customer document
       QuerySnapshot customerSnapshot = await db
           .collection("CUSTOMERS")
@@ -8944,16 +8967,23 @@ String markVacationId="";
         if (logSnapshot.docs.isNotEmpty) {
           markVacationId = logSnapshot.docs.first.id;
         }
+        markVacationLoading(false);
 
         notifyListeners();
         return true;
       } else {
+        markVacationLoading(false);
+
         return false;
       }
+
+
     } catch (error) {
       print("Error checking vacation status: $error");
       return false;
     }
+    notifyListeners();
+
   }
 
 
@@ -9668,7 +9698,7 @@ print("pro.selectedCustomerID");
       notifyListeners();
 
 
-      finish(context);
+      // finish(context);
 
       return TicketResult(
           success: true, message: 'Service request added successfully');
@@ -12870,6 +12900,7 @@ print(selectedAgentID);
     notifyListeners();
   }
 
+  ValueNotifier<String?> selectedCancelledStatusName = ValueNotifier(null);
 
 
   String? _selectedStatusFilter; // null means "All"
@@ -12878,9 +12909,25 @@ print(selectedAgentID);
   List<String> get availableStatuses => ['Status', 'Pending', 'Completed',]; // Optional: dynamic statuses
   void setStatusFilter(String? status) {
     _selectedStatusFilter = status;
+    selectedCancelledStatusName.value = status;
     print(_selectedStatusFilter.toString()+"filter status");
     notifyListeners();
   }
+
+  String? _selectedCancelledFilter; // null means "All"
+
+  String? get selectedCancelledFilter => _selectedCancelledFilter;
+  List<String> get availableCancelledStatuses => ['Cancelled', 'Rescheduled',]; // Optional: dynamic statuses
+  void setCancelledFilter(String? status) {
+    _selectedCancelledFilter = status;
+    print(_selectedCancelledFilter.toString()+"filter cancelled status");
+    notifyListeners();
+  }
+
+
+
+
+
 
 
 

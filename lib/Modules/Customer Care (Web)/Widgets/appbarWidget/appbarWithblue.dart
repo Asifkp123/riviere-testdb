@@ -110,6 +110,7 @@ class appbarWithblue extends StatelessWidget {
                                     String? routID = customers.first['ROUTE_ID']?.toString() ?? '-';
                                     String? routNumber = customers.first['ROUTE_NUMBER']?.toString() ?? '-';
                                     String? customerPrice = customers.first['CUSTOMER_PRICE']?.toString() ?? '-';
+                                    String? customerDsrBottles = customers.first['DSR_BOTTLES']?.toString() ?? '-';
 
                                     // String? cusID = customers.first['CUSTOMER_ID']?.toString() ?? '-';
                                     // showLoadingDialog(context);
@@ -121,6 +122,7 @@ class appbarWithblue extends StatelessWidget {
                                       (routID.isNotEmpty ? routID ?? '-' : '-'),
                                       (routNumber.isNotEmpty ?routNumber ?? '-' : '-'),
                                       (customerPrice.isNotEmpty ?customerPrice ?? '-' : '-'),
+                                      (customerDsrBottles.isNotEmpty ?customerDsrBottles ?? '-' : '-'),
 
                                     );
 

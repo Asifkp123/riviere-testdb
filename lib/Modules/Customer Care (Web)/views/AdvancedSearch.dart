@@ -1110,8 +1110,8 @@ print(whatsappNumberQuery+"aslsllslslsslslls");
                               crossAxisCount: 2,
                               crossAxisSpacing: 16,
                               mainAxisSpacing: 16,
-                              childAspectRatio: 0.12,
-                              mainAxisExtent: 450,
+                              // childAspectRatio: 0.12,
+                              // mainAxisExtent: 450,
                             ),
                             itemCount: carePro.searchResults.length > carePro.loadMoreCount
                                 ? carePro.loadMoreCount
@@ -1137,6 +1137,7 @@ print(whatsappNumberQuery+"aslsllslslsslslls");
                                     String? routID = customers.first['ROUTE_ID']?.toString() ?? '-';
                                     String? routNumber = customers.first['ROUTE_NUMBER']?.toString() ?? '-';
                                     String? customerPrice = customers.first['CUSTOMER_PRICE']?.toString() ?? '-';
+                                    String? dstBottles = customers.first['DSR_BOTTLES']?.toString() ?? '-';
 
                                     // String? cusID = customers.first['CUSTOMER_ID']?.toString() ?? '-';
                                     showLoadingDialog(context);
@@ -1148,6 +1149,7 @@ print(whatsappNumberQuery+"aslsllslslsslslls");
                                       (routID.isNotEmpty ? routID ?? '-' : '-'),
                                       (routNumber.isNotEmpty ?routNumber ?? '-' : '-'),
                                       (customerPrice.isNotEmpty ?customerPrice ?? '-' : '-'),
+                                      (dstBottles.isNotEmpty ?dstBottles ?? '-' : '-'),
 
                                     );
 
@@ -1183,7 +1185,8 @@ print(whatsappNumberQuery+"aslsllslslsslslls");
 
 
 
-                          carePro.searchLoader? const Center(child: CircularProgressIndicator(color: Colors.blue)):
+                          carePro.searchLoader?
+                          const Center(child: CircularProgressIndicator(color: Colors.blue)):
 
 
 
@@ -1742,5 +1745,6 @@ Widget buildRegionDropdown(BuildContext context, CustomerFormData _customerFormD
     ),
   );
 }
+
 
 // Loading dialog function

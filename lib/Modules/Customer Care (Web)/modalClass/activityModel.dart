@@ -233,6 +233,11 @@ class ActivityModel {
   String addedByBuildingName;
   String vacationStatus;
   String complaintStatus;
+  String rescheduledDate;
+  int customerDsrBottles;
+  String attentingBy;
+  String cancelledOrderStatus;
+
   String assignedRoute;
 
 
@@ -319,6 +324,10 @@ class ActivityModel {
       this.addedByBuildingName,
       this.vacationStatus,
       this.complaintStatus,
+      this.rescheduledDate,
+      this.customerDsrBottles,
+      this.attentingBy,
+      this.cancelledOrderStatus,
       this.assignedRoute,
 
 
@@ -477,6 +486,21 @@ class ActivityModel {
         }
       }
     }
+    // Handle SCHEDULED DATE
+    String scheduledDate = "-";
+    if (map["PHONE_ORDER_RESCHEDULED_DATE"] != null && map["PHONE_ORDER_RESCHEDULED_DATE"] != null) {
+      if (map["PHONE_ORDER_RESCHEDULED_DATE"] is Timestamp) {
+        scheduledDate = DateFormat('dd-MM-yyyy')
+            .format((map["PHONE_ORDER_RESCHEDULED_DATE"] as Timestamp).toDate());
+      } else if (map["PHONE_ORDER_RESCHEDULED_DATE"] is String) {
+        try {
+          DateTime parsedDate = DateTime.parse(map["PHONE_ORDER_RESCHEDULED_DATE"]);
+          scheduledDate = DateFormat('dd-MM-yyyy').format(parsedDate);
+        } catch (e) {
+          scheduledDate = map["PHONE_ORDER_RESCHEDULED_DATE"];
+        }
+      }
+    }
 
     // Handle FIVE_GALLON_BOTTLE
     int fiveGallonCount = 0;
@@ -558,6 +582,7 @@ class ActivityModel {
     String addedByCustomerType = map["ADDED_BY_CUSTOMER_TYPE"]?.toString() ?? "-";
     String addedByCustomerName = map["ADDED_BY_CUSTOMER_NAME"]?.toString() ?? "-";
     String addedByBuildingName = map["ADDED_BY_BUILDING_NAME"]?.toString() ?? "-";
+    String cancelledOrderStatus = map["CANCELLED_ORDER_STATUS"]?.toString() ?? "-";
 
     print(phoneOrderTransactionStatus+"asdadwdq2e1q2e12e12");
 
@@ -645,6 +670,11 @@ class ActivityModel {
       addedByBuildingName,
       map["VACATION_STATUS"]?.toString() ??"-",
       map["COMPLAINT_STATUS"]?.toString() ??"-",
+      scheduledDate,
+      map["DSR_BOTTLES"] ??0,
+      map["ATTENDED_BY_NAME"]??"",
+        cancelledOrderStatus,
+
       map["ASSIGNED_ROUTE"]?.toString() ??"-",
 
     );
