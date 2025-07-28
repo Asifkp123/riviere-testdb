@@ -28,7 +28,7 @@ class RouteDetailsPageSM extends StatelessWidget {
 
   RouteDetailsPageSM({super.key, this.routeNumber, this.executive = false, this.executiveName,this.regionId,this.executiveId}) {
     // print("RouteDetailsPageSM created with routeNumber: $routeNumber");
-    print("Executive: $executive, ExecutiveName: $executiveName");
+    print("Executive: $executive, ExecutiveName: $executiveName, ExecutiveId: $executiveId");
   }
 
   final List<Map<String, dynamic>> petBottlesData = [
@@ -564,11 +564,17 @@ class RouteDetailsPageSM extends StatelessWidget {
                                       if (executive) {
                                         provider.fetchDailyFinalClosingCountsExecutive(executive: executiveId??'',routeNumber: routeNumber??'');
                                         provider.fetchDailyFinalProductsDetailsExecutive(executive: executiveId??'');
-                                        provider. showDailyClosingPage(executive: executive,regionId: regionId,route: routeNumber, executiveName: executiveName,);
+                                        provider. showDailyClosingPage(executive: executive,regionId: regionId,route: routeNumber, executiveName: executiveName,executiveId: executiveId);
                                       } else {
                                         provider.fetchDailyFinalClosingCountsStoreManager(routeNumber: routeNumber??'');
                                         provider.fetchAllStockTransferData(routeNumber: routeNumber??'');
-                                        provider. showDailyClosingPage(executive: executive = false,regionId: regionId,route: routeNumber, executiveName: executiveName,);
+                                        provider. showDailyClosingPage(
+                                          executive: executive = false,
+                                          regionId: regionId,
+                                          route: routeNumber,
+                                          executiveName: executiveName,
+                                          executiveId: executiveId
+                                        );
                                       }
 
 

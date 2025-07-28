@@ -91,8 +91,12 @@ class HomeScreenForStoreManagerWeb extends StatelessWidget {
         }
         else if (sidebarProvider.showDailyClosing == true) {
           return DailyClosingPageStoreManagerWeb(
-              executive: sidebarProvider.isExecutiveClosing,regionId: regionId,routeID:
-          routeId,executiveName:sidebarProvider.selectedExecutiveName,routenumber: sidebarProvider.routeNo,);
+            executive: sidebarProvider.isExecutiveClosing,
+            regionId: regionId,routeID: routeId,
+            executiveName:sidebarProvider.selectedExecutiveName,
+            routenumber: sidebarProvider.routeNo,
+            executiveId: sidebarProvider.executiveId,);
+
         } else if (sidebarProvider.showRouteBottleStoreWeb == true) {
           return RouteDetailsPageSM(
             routeNumber: sidebarProvider.routeNo,
@@ -100,7 +104,6 @@ class HomeScreenForStoreManagerWeb extends StatelessWidget {
             executive: sidebarProvider.isExecutive,
             regionId: otherProvider.currentStaffDetails?.staffRegionId,
             executiveId: sidebarProvider.executiveId,
-
           );
 
         }
