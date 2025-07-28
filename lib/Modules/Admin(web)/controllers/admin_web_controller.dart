@@ -63,6 +63,57 @@ class AdminWebProvider with ChangeNotifier {
   TextEditingController serviceDayController = TextEditingController();
   TextEditingController remarkController = TextEditingController();
   TextEditingController currentSupplierController = TextEditingController();
+  final List<String> daysOfWeek = [
+    'Monday',
+    'Tuesday',
+    'Wednesday',
+    'Thursday',
+    'Saturday',
+    'Sunday',
+  ];
+  setSelectedDeliveryDay(){
+    daysOfWeek.where((week) => week.toLowerCase()
+        .contains(serviceDayController.text.toLowerCase()))
+        .toList();
+    notifyListeners();
+  }
+  List<DeliveryModel> deliveryDayList = [];
+
+  void pickWeekkk(DeliveryModel selectedDay) {
+    serviceDayController.text = selectedDay.day;
+    notifyListeners();
+  }
+
+
+  Future<void> fetchDeliveryDays() async {
+    try {
+      final doc = await FirebaseFirestore.instance
+          .collection("DEFAULTS")
+          .doc("DELIVERY_DAYS")
+          .get();
+
+      if (doc.exists) {
+        deliveryDayList.clear();
+        print("Document found: ${doc.data()}");
+        final List<dynamic> fetchedDays = doc.data()?['DELIVERY_DAYS'] ?? [];
+
+        if (fetchedDays.isNotEmpty) {
+          deliveryDayList = fetchedDays
+              .map((e) => DeliveryModel(day: e.toString()))
+              .toList();
+          // print("Mapped Days: ${deliveryDayList.map((e) => e.day).toList()}");
+        } else {
+          // print("No 'DELIVERY_DAYS' array found or it's empty.");
+        }
+      } else {
+        // print("Document 'DELIVERY_DAYS' not found.");
+      }
+
+      notifyListeners();
+    } catch (e) {
+      print("Error fetching DELIVERY_DAYS: $e");
+    }
+  }
   List<String> customerPhoneList = [];
   Future<void> fetchAndAssignEnquiryData(String enquiryId) async {
     final doc = await FirebaseFirestore.instance.collection("ENQUIRIES").doc(enquiryId).get();

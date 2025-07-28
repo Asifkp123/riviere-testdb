@@ -5,8 +5,10 @@ import 'package:riviere/Constants/my_functions.dart';
 
 import 'package:riviere/Modules/Admin(web)/widgets/custom_dropdown_for_add_customer.dart';
 
+import '../../../../Constants/myColors.dart';
 import '../../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
 import '../../../../Widgets/buttonWidgets/secondaryButton_Widget.dart';
+import '../../../../Widgets/showBottomSheerCustom.dart';
 import '../../../Sales Executive/models/EnquiryModel.dart';
 import '../../controllers/admin_controllers.dart';
 import '../../controllers/admin_web_controller.dart';
@@ -290,7 +292,33 @@ class _EditEnquiryScreenState extends State<EditEnquiryScreen> {
     children: [
       Expanded(child: buildTextField(" Building location", databaseProvider.buildingNumberController)),
     const SizedBox(width: 16),
-    Expanded(child: buildTextField("Service Day", databaseWebProvider.serviceDayController)),
+
+      Expanded(
+        child: Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(8),
+          decoration: BoxDecoration(
+            color: Color(0xFFF5F5F5),
+            borderRadius: BorderRadius.circular(14),
+          ),
+          child: TextFormField(
+            controller: databaseWebProvider.serviceDayController,
+            decoration: InputDecoration(
+
+              border: InputBorder.none,
+              hintText: "Delivery day",
+            ),
+            onTap: (){
+              databaseWebProvider.setSelectedDeliveryDay();
+              showWeekBottomSheetService(context,databaseWebProvider.serviceDayController.text);
+            },
+            readOnly: true,
+
+          ),
+        ),
+      ),
+
+      // Expanded(child: buildTextField("Service Day", databaseWebProvider.serviceDayController)),
     ],
     ),
     const SizedBox(height: 16),
@@ -357,4 +385,104 @@ class _EditEnquiryScreenState extends State<EditEnquiryScreen> {
   }
 
 
+}
+void showWeekBottomSheetService(BuildContext context, String weekController) {
+  TextEditingController searchController = TextEditingController();
+  searchController.text = weekController;
+
+  int? selectedIndex;
+
+  showModalBottomSheet(
+    context: context,
+    backgroundColor: Colors.transparent,
+    barrierColor: Colors.black54,
+    builder: (context) {
+      return StatefulBuilder(builder: (context56, setState) {
+        return Container(
+          width: MediaQuery.of(context).size.width,
+          height: MediaQuery.of(context).size.height * 0.51,
+          decoration: const BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.only(
+              left: 16,
+              right: 16,
+              top: 15,
+            ),
+            child: Column(
+              children: [
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    const Padding(
+                      padding: EdgeInsets.only(left: 8.0),
+                      child: Text(
+                        "Select delivery day",
+                        style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                        textAlign: TextAlign.center,
+                      ),
+                    ),
+                    IconButton(
+                      icon: Container(
+                          height: 23,
+                          width: 23,
+                          decoration: BoxDecoration(
+                              color: Colors.white,
+                              shape: BoxShape.circle,
+                              border: Border.all(color: Colors.black)),
+                          child: const Icon(Icons.close, size: 18, color: Colors.black)),
+                      onPressed: () => Navigator.pop(context),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                Expanded(
+                  child: Consumer<AdminWebProvider>(
+                      builder: (context125, provider, child) {
+                        return ListView.separated(
+                          shrinkWrap: true,
+                          physics: const NeverScrollableScrollPhysics(),
+                          itemCount: provider.deliveryDayList.length,
+                          separatorBuilder: (_, index) => const Divider(height: 1),
+                          itemBuilder: (_, index) {
+                            bool isSelected = selectedIndex == index;
+                            return InkWell(
+                              onTap: () {
+                                setState(() {
+                                  selectedIndex = index;
+                                  provider.pickWeekkk(provider.deliveryDayList[index]);
+                                  Navigator.pop(context);
+                                });
+                              },
+                              child: Container(
+                                color: isSelected ? Colors.blue.withOpacity(0.1) : Colors.transparent, // Replaced blueDBF3 with a fallback color
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: 10,
+                                    horizontal: 10,
+                                  ),
+                                  child: Text(
+                                    provider.deliveryDayList[index].day,
+                                    style: const TextStyle(
+                                      fontSize: 15,
+                                      fontFamily: "Poppins",
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            );
+                          },
+                        );
+                      }),
+                ),
+              ],
+            ),
+          ),
+        );
+      });
+    },
+  );
 }
