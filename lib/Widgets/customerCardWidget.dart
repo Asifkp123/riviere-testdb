@@ -69,8 +69,8 @@ class CustomerCardWidget extends StatelessWidget {
                                 ? enquiry.roomNumber.toString()
                                 : enquiry.floor.toString();
                             final shortText = displayText.substring(
-                                0, displayText.length.clamp(0, 4));
-                            return Text_Widget(
+                                0, displayText.length.clamp(0, 6));
+                            return  Text_Widget(
                               text: shortText,
                               fontSize: 20,
                               fontweight: wt700,
