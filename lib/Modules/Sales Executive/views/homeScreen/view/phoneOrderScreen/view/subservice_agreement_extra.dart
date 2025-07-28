@@ -596,9 +596,11 @@ class SubserviceAgreementExtra extends StatelessWidget {
                                   return  Row(
                                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                     children: [
-                                      Text_Widget(
-                                        text: '${item.productName} - ${item.plans}(${item.salesCount})',
-                                        fontSize: font13,
+                                      Expanded(
+                                        child: Text_Widget(
+                                          text: '${item.productName} - ${item.plans}(${item.salesCount})',
+                                          fontSize: font13,
+                                        ),
                                       ),
                                       Text_Widget(
                                         text: '${item.plans=="Sale"?item.price*item.salesCount:0} AED',
