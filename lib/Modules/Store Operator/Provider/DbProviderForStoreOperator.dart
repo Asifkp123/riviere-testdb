@@ -3551,7 +3551,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
       notificationCount = 0;
       notifyListeners();
     } catch (e) {
-      print("Error marking notifications as viewed: $e");
+      print("error marking notifications: $e");
     }
   }
 
