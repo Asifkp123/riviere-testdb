@@ -152,7 +152,7 @@ class _CustomerScreenState extends State<CustomerScreen> {
                   fontSize: 19,
                   fontweight: wt500,
                   onPressed: () {
-                    dbProvider.clearControllers(context);
+                    // dbProvider.clearControllers(context);
                     callNext(AddCustomerScreen(adminName:widget.adminName,adminPhone: widget.adminPhone,), context);
                   },
                   height: 50,

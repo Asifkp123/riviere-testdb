@@ -76,6 +76,8 @@ class NewEnquiryDetailsForAdmin extends StatelessWidget {
 
              callNext(EditEnquiryScreen(adminName:addedBy,isEditing:true,existingEnquiry: enquiry,), context);
              databaseProvider.fetchAndAssignEnquiryData(enquiry.enquiryId);
+            print("dfhdkfjdfkgdkf"+databaseProvider.emailController.text+"delivery days"+ databaseProvider.deliveryDayList.length.toString());
+
 
           },
           child: Container(

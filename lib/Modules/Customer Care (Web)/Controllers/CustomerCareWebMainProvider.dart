@@ -269,6 +269,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   @override
   void dispose() {
     clearselectedProducts();
+    disposeReturnControllers();
     super.dispose();
   }
 
@@ -1391,6 +1392,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
   void cleardata() {
     print("SDdssdsd");
+    selectedNewConnectionImage = null;
+    compressedImage = null;
     routeController.clear();
     customerNameController.clear();
     noOfDispenserController.clear();
@@ -7187,6 +7190,7 @@ String mainIssue = "";
           addedByBuildingName,
           map["VACATION_STATUS"]??"",
           map["COMPLAINT_STATUS"]??"",
+          map["ASSIGNED_ROUTE"]??"",
 
         ));
       } catch (e, stacktrace) {
@@ -8720,6 +8724,7 @@ void setEditTicketLoading(bool value) {
     markLoading = value;
     notifyListeners();
   }
+
   Future<bool> markCustomerVacation(String customerId, {
     String? remark,
     String? customerMessage,
@@ -8969,6 +8974,8 @@ String markVacationId="";
   Uint8List? selectedOtherCallImage;
   Uint8List? selectedServiceImage;
   Uint8List? selectedPhoneOrderImage;
+  Uint8List? selectedShiftLocationImage;
+  Uint8List? selectedNewConnectionImage;
   Uint8List? selectedActivityLogsPhoneOrderImage;
   String? selectedActivityLogsPhoneOrderImageUrl;
 
@@ -9047,6 +9054,16 @@ String markVacationId="";
             selectedServiceImage =
                 Uint8List.fromList(result.files.first.bytes!);
             compressedImage = await compressImage(selectedServiceImage!);
+          }
+          else if (from == "new_connection") {
+            selectedNewConnectionImage =
+                Uint8List.fromList(result.files.first.bytes!);
+            compressedImage = await compressImage(selectedNewConnectionImage!);
+          }
+          else if (from == "shift_location") {
+            selectedShiftLocationImage =
+                Uint8List.fromList(result.files.first.bytes!);
+            compressedImage = await compressImage(selectedShiftLocationImage!);
           }
           else if (from == "phone_order") {
             selectedPhoneOrderImage =
@@ -9785,6 +9802,7 @@ print("pro.selectedCustomerID");
   bool hasError = false;
   List<JobRolls> jobRollsList = [];
   List<JobRolls> fetchPhoneOrderJobRolesList = [];
+  List<JobRolls> fetchShiftLocationJobRolesList = [];
   String? errorMessageNew;
 
   // Future<void> fetchJobRoles() async {
@@ -9856,7 +9874,8 @@ print("pro.selectedCustomerID");
             }
           }
         }
-        print('Fetched ${jobRollsList.length} job roles');
+        jobRollsList.forEach((e){print(e.jobRollName);});
+        print('Fetched ${jobRollsList} job roles');
       } else {
         print('No job roles found in Firestore');
       }
@@ -9910,13 +9929,66 @@ print("pro.selectedCustomerID");
             }
           }
         }
-        print('Fetched ${fetchPhoneOrderJobRolesList.length} job roles');
+        print('Fetched ${fetchPhoneOrderJobRolesList.first.jobRollName} job roles');
       } else {
         print('No job roles found in Firestore');
       }
     } catch (e) {
       print('Error fetching job roles: $e');
       jobRollsList = [];
+      hasError = true;
+      errorMessage = e.toString();
+    } finally {
+      isLoadingJobRoles = false;
+      notifyListeners();
+    }
+  }
+  Future<void> fetchShiftLocationJobRoles() async {
+    try {
+      // Set loading state
+      isLoadingJobRoles = true;
+      hasError = false;
+      errorMessageNew = null;
+      notifyListeners();
+
+
+      fetchShiftLocationJobRolesList.clear();
+      notifyListeners();
+
+      // Manually add job role
+      JobRolls manualJobRole = JobRolls(
+        isJobRollSelected: false,
+        jobRollID: '123456789',
+        jobRollName: "Route",
+      );
+      fetchShiftLocationJobRolesList.add(manualJobRole);
+
+      // Fetch data from Firestore
+      final QuerySnapshot snapshot = await db.collection("JOBROLLS").get();
+
+      if (snapshot.docs.isNotEmpty) {
+        for (var doc in snapshot.docs) {
+          final data = doc.data() as Map<String, dynamic>;
+          if (data['JOBROLL_TITLE'] != null) {
+            String jobRollTitle = data['JOBROLL_TITLE'].toString();
+            // Filter for only "Customer Care"
+            if (jobRollTitle == "Customer Care") {
+              JobRolls jobRoll = JobRolls(
+                isJobRollSelected: false,
+                jobRollID: data['JOBROLL_ID'].toString(),
+                jobRollName: jobRollTitle,
+              );
+              fetchShiftLocationJobRolesList.add(jobRoll);
+            }
+          }
+        }
+        print('Fetched ${fetchShiftLocationJobRolesList.first.jobRollName} job roles');
+      } else {
+        print('No job roles found in Firestore');
+      }
+    } catch (e) {
+      print('Error fetching job roles: $e');
+      fetchShiftLocationJobRolesList = [];
       hasError = true;
       errorMessage = e.toString();
     } finally {
@@ -11238,11 +11310,11 @@ print("fdgdfgdfiouiooi _selectedStatusForFilterActiveCustomer=$_selectedStatusFo
   final TextEditingController bottlesNeededShiftCustomerController =
   TextEditingController();
 
-  Future<TicketResult> addShiftLocation(String customerId,BuildContext context) async {
+  Future<TicketResult> addShiftLocation(String customerId,BuildContext context,String routeId,) async {
     final pro = Provider.of<ActivityLogsProvider>(context, listen: false);
     final mapPro = Provider.of<MapProvider>(context, listen: false);
 
-    final selectedJobRoll = jobRollsList.firstWhere(
+    final selectedJobRoll = fetchShiftLocationJobRolesList.firstWhere(
           (role) => role.isJobRollSelected == true,
       orElse: () =>
           JobRolls(
@@ -11313,7 +11385,7 @@ print("fdgdfgdfiouiooi _selectedStatusForFilterActiveCustomer=$_selectedStatusFo
         'ROLE': selectedRole,
         'ASSIGNED_TO': selectedRole,
         'ASSIGNED_STAFF_ID':selectedAgents.map((a) => a.agentID).toList(),
-
+        'ASSIGNED_ROUTE': routeId,
         'CREATED_AT': FieldValue.serverTimestamp(),
         'CALL_TYPE': "SHIFT_LOCATION",
         'PAYMENT_TYPE': _radioVal,
@@ -11433,7 +11505,7 @@ print("fdgdfgdfiouiooi _selectedStatusForFilterActiveCustomer=$_selectedStatusFo
   bool isEditing = false;
 
   Future<TicketResult> editShiftLocation(String customerId, String callType,
-      String docId, context) async {
+      String docId, context,String routeId,) async {
     final mapPro = Provider.of<MapProvider>(context, listen: false);
 
     try {
@@ -11446,7 +11518,7 @@ print("fdgdfgdfiouiooi _selectedStatusForFilterActiveCustomer=$_selectedStatusFo
       String forwardedById = prefs.getString('id') ?? 'Unknown';
       String designationID = prefs.getString('Designation_id') ?? 'Unknown';
 
-      final selectedJobRoll = jobRollsList.firstWhere(
+      final selectedJobRoll = fetchShiftLocationJobRolesList.firstWhere(
             (role) => role.isJobRollSelected == true,
         orElse: () =>
             JobRolls(
@@ -11531,10 +11603,11 @@ print("fdgdfgdfiouiooi _selectedStatusForFilterActiveCustomer=$_selectedStatusFo
       }
       if (routeNo != null && routeNo!.isNotEmpty) {
         updatedData['SHIFTED_ROUTE'] = routeNo;
+        updatedData['ASSIGNED_ROUTE'] = routeId;
       }
-      // if (compressedImage != null) {
-      //   updatedData['image'] = Blob(compressedImage!);
-      // }
+      if (compressedImage != null) {
+        updatedData['image'] = Blob(compressedImage!);
+      }
 
       /// Update in CUSTOMERS
       await db
@@ -11881,6 +11954,17 @@ print("fdgdfgdfiouiooi _selectedStatusForFilterActiveCustomer=$_selectedStatusFo
     }
     return "Please select a job role.";
   }
+  String? jobRollValidationShiftLocation({required List<Callbackmodel> selectedAgents}) {
+    for (var role in fetchShiftLocationJobRolesList) {
+      if (role.isJobRollSelected) {
+        if (role.jobRollName == 'Sales Manager' && selectedAgents.isEmpty) {
+          return "Please assign to at least one staff for Sales Manager.";
+        }
+        return null; // valid
+      }
+    }
+    return "Please select a job role.";
+  }
 
 
   void jobrollSelectionFalse(){
@@ -11897,6 +11981,17 @@ print("fdgdfgdfiouiooi _selectedStatusForFilterActiveCustomer=$_selectedStatusFo
   // Setter for date
   void setShiftingDate(DateTime value) {
     _shiftingDate = value;
+    notifyListeners();
+  }
+
+  DateTime? _returnProductDate;
+
+  // Getters
+  DateTime? get returnProductDate => _returnProductDate;
+
+  // Setter for date
+  void setReturnProductDate(DateTime value) {
+    _returnProductDate = value;
     notifyListeners();
   }
 
@@ -12663,6 +12758,15 @@ print(selectedAgentID);
 
     for (int i = 0; i < fetchPhoneOrderJobRolesList.length; i++) {
       fetchPhoneOrderJobRolesList[i].isJobRollSelected = (i == selectedIndex);
+    }
+    notifyListeners();
+  }
+
+  void selectSingleRoleShiftLocation(int selectedIndex) {
+    if (selectedIndex < 0 || selectedIndex >= fetchShiftLocationJobRolesList.length) return;
+
+    for (int i = 0; i < fetchShiftLocationJobRolesList.length; i++) {
+      fetchShiftLocationJobRolesList[i].isJobRollSelected = (i == selectedIndex);
     }
     notifyListeners();
   }
@@ -14072,6 +14176,178 @@ List<NotificationModelCustCare>notificationModelList = [];
     notifyListeners();
   }
 
+  ///return product section
+
+// Text controllers for return quantities
+  TextEditingController fiveGallonReturnController = TextEditingController();
+  Map<String, TextEditingController> productReturnControllers = {};
+
+// Method to get or create a controller for a specific product
+  TextEditingController getProductReturnController(String productId) {
+    if (!productReturnControllers.containsKey(productId)) {
+      productReturnControllers[productId] = TextEditingController();
+    }
+    return productReturnControllers[productId]!;
+  }
+
+// Method to clear all return controllers
+  void clearReturnControllers() {
+    fiveGallonReturnController.clear();
+    productReturnControllers.forEach((key, controller) {
+      controller.clear();
+    });
+  }
+
+// Method to dispose controllers
+  void disposeReturnControllers() {
+    fiveGallonReturnController.dispose();
+    productReturnControllers.forEach((key, controller) {
+      controller.dispose();
+    });
+    productReturnControllers.clear();
+  }
+
+// Method to get return data for submission
+  Map<String, dynamic> getReturnData(Map<String, dynamic> inHandProductData) {
+
+    Map<String, dynamic> returnData = {
+      'fiveGallonBottle': {
+        'quantity': double.tryParse(fiveGallonReturnController.text) ?? 0.0,
+      },
+      'products': {},
+      'returnDate': returnProductDate,
+      'customerMessage': messageController.text,
+    };
+
+    // Add product return quantities
+    productReturnControllers.forEach((productId, controller) {
+      double quantity = double.tryParse(controller.text) ?? 0.0;
+      if (quantity > 0) {
+        returnData['products'][productId] = {
+          'quantity': quantity,
+          'productName': inHandProductData['products'][productId]['name'],
+        };
+      }
+    });
+
+    return returnData;
+  }
+
+  bool returnLoading = false;
+  void returnLoadingFun( bool value){
+
+    returnLoading = value;
+    notifyListeners();
+  }
+
+  Future<bool> submitReturnRequest(String customerId, {
+    required Map<String, dynamic> returnData,
+    String? selectedRole,
+    String? docId,
+    required BuildContext context,
+  }) async {
+    markLoadingFun(true);
+    if (returnProductDate == null) {
+      debugPrint('Return dates not set');
+      return false;
+    }
+
+    final prefs = await SharedPreferences.getInstance();
+    String forwardedById = prefs.getString('id') ?? 'Unknown';
+    String forwardedByName = prefs.getString('user_name') ?? 'Unknown';
+    String designationID = prefs.getString('Designation_id') ?? 'Unknown';
+    String? type = prefs.getString('Designation');
+    final pro = Provider.of<ActivityLogsProvider>(context, listen: false);
+
+    try {
+      // Create a Firestore batch
+      WriteBatch batch = db.batch();
+
+      // Update customer status
+      final customerRef = db.collection('CUSTOMERS').doc(customerId);
+      // batch.update(customerRef, {
+      //   'VACATION_STATUS': 'YES',
+      //   'CUSTOMER_STATUS': 'VACATION',
+      //   'VACATION_FROM': Timestamp.fromDate(vacationFromDate!),
+      //   'VACATION_TO': Timestamp.fromDate(vacationToDate!),
+      //   'VACATION_NEXT_DELIVERY_DATE': Timestamp.fromDate(vacationNextDeliveryDate!),
+      //   'VACATION_REMARKS': vacationRemarkController.text.trim(),
+      //   'CUSTOMER_MESSAGE': vacationRemarkController.text,
+      //   'VACATION_UPDATED_AT': FieldValue.serverTimestamp(),
+      //   'VACATION_UPDATED_BY': forwardedById,
+      // });
+
+      // Fetch customer data
+      DocumentSnapshot customerDoc = await customerRef.get();
+      if (!customerDoc.exists) {
+        debugPrint('Customer $customerId not found');
+        return false;
+      }
+      Map<String, dynamic> customerData = customerDoc.data() as Map<String, dynamic>;
+
+      // Ticket data
+      final ticketData = {
+        'CUSTOMER_ID': customerId,
+        'BUILDING_NAME': customerData['BUILDING_NAME'] ?? '',
+        'CUSTOMER_CATEGORY': customerData['CUSTOMER_CATEGORY'] ?? '',
+        'DELIVERY_DAY': customerData['DELIVERY_DAY'] ?? '',
+        'FLOOR': customerData['FLOOR'] ?? '',
+        'CUSTOMER_NAME': customerData['CUSTOMER_NAME'] ?? '',
+        'CUSTOMER_PHONE': customerData['CUSTOMER_PHONE'] ?? '',
+        'CUSTOMER_PHONE_NUMBERS': customerData['CUSTOMER_PHONE_NUMBERS'] ?? '',
+        'REGION': customerData['REGION'] ?? '',
+        'REGION_ID': customerData['REGION_ID'] ?? '',
+        'ROUTE_NUMBER': customerData['ROUTE_NUMBER'] ?? '',
+        'ROOM_NUMBER': customerData['ROOM_NUMBER'] ?? '',
+        'ADDED_BY_NAME': forwardedByName,
+        'ADDED_BY_ID': forwardedById,
+        'ADDED_BY_DESIGNATION': designationID,
+        'SEARCHABLE_FIELD': [
+          customerData['CUSTOMER_NAME']?.toLowerCase(),
+          customerData['CUSTOMER_PHONE'],
+          customerId,
+        ],
+        'DATE': DateTime.now().toLocal().toString().split(' ')[0],
+        'TIME': DateTime.now().toLocal().toString().split(' ')[1],
+        'FORWARDED_BY_ID': forwardedById,
+        'ROLE': selectedRole ?? '',
+        'COMPLAINT_BRIEF': returnData['customerMessage'] ?? '',
+        'CUSTOMER_MESSAGE': returnData['customerMessage'] ?? '',
+        'ADDED_BY_DATE_MILLIS': FieldValue.serverTimestamp(),
+        'CREATED_AT': FieldValue.serverTimestamp(),
+        'CALL_TYPE': "PRODUCT RETURN",
+        'PRODUCT_RETURN_DATE' : returnData['returnDate'],
+        'CUSTOMER_MESSAGE': returnData['customerMessage'],
+        'ADDED_ADMIN_TYPE': type,
+        'PRODUCT_RETURN_DATA' : returnData,
+      };
+
+      String key = docId ?? DateTime.now().millisecondsSinceEpoch.toString();
+
+      // Add ticket data to collections
+      batch.set(db.collection("PRODUCT RETURN").doc(key), ticketData, SetOptions(merge: true));
+      batch.set(db.collection("CUSTOMER_CARE_LOGS").doc(key), ticketData,SetOptions(merge: true));
+      batch.set(db.collection("CUSTOMER_LOGS").doc(key), ticketData, SetOptions(merge: true));
+
+      // Commit the batch
+      await batch.commit();
+
+      // Fetch updated logs and tasks
+      pro.fetchLastThreeActivityLogs(pro.selectedCustomerID);
+      if (docId != null && docId.isNotEmpty) {
+        PendingTasksProvider pendingTaskPro = Provider.of<PendingTasksProvider>(context, listen: false);
+        pendingTaskPro.fetchInitalPendingTasks("PRODUCT RETURN", context);
+      }
+      markLoadingFun(false);
+
+      clearVacationData();
+      debugPrint('Product return requested successfully');
+      return true;
+    } catch (e) {
+      debugPrint('Error requesting product return: $e');
+      return false;
+    }
+  }
 
 
 }

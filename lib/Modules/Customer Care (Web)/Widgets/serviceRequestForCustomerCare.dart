@@ -41,7 +41,7 @@ class ServiceRequestForCustomerCare extends StatelessWidget {
         ),
         child: Container(
           width: 800,
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+          padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 15),
           child: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -112,48 +112,126 @@ class ServiceRequestForCustomerCare extends StatelessWidget {
                 ),
                 SizedBox(height: 10,),
                 Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const SizedBox(
-                      width: 16,
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            const SizedBox(
+                              width: 16,
+                            ),
+                            Text_Widget(
+                              text: 'Service ',
+                              fontSize: font11,
+                              color: grey5454,
+                              fontweight: wt400,
+                            ),
+                          ],
+                        ),
+                        const SizedBox(
+                          height: 2,
+                        ),
+                        Consumer<CustomerCareWebMainProvider>(
+                          builder: (context, value199, child) {
+                            print("dddddddddddd");
+                            print(value199.complaintList.length);
+                            if (value199.isLoadingComplaints) {
+                              return const Center(child: CircularProgressIndicator());
+                            }
+
+                            return Container(
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(14),
+                                color: whiteFFFF,
+                              ),
+                              child:DropDownButton_Widget(
+                                width:width/4,
+                                label: 'Select Complaint',
+                                items: value199.complaintList,
+                                initialValue: value199.selectedComplaintForComplaintForm, // ✅ important
+                                onChanged: (String? selectedItem) {
+                                  if (selectedItem != null) {
+                                    value199.complaintSelection(selectedItem);
+                                  }
+                                },
+                              ),
+
+                            );
+                          },
+                        ),
+                      ],
                     ),
-                    Text_Widget(
-                      text: 'Service ',
-                      fontSize: font11,
-                      color: grey5454,
-                      fontweight: wt400,
-                    ),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text_Widget(
+                          text: "Upload Photo",
+                          fontSize: font11,
+                          color: grey5454,
+                          fontweight: wt400,
+                        ),
+                        sizedBoxHT5,
+                        Consumer<CustomerCareWebMainProvider>(
+                          builder: (context, value12, child) {
+                            return value12.selectedServiceImage != null
+                                ? GestureDetector(
+                              onTap: () {
+                                value12.pickTicketImage(context, "service_request","",0);
+                              },
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(vertical: 10),
+                                height: height / 4,
+                                width: width/4,
+                                // width: formElementWidth,
+                                decoration: BoxDecoration(
+                                  color: whiteF4F4,
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                child: Image.memory(
+                                  value12.selectedServiceImage!,
+                                  fit: BoxFit.contain,
+                                ),
+                              ),
+                            )
+                                : InkWell(
+                              onTap: () {
+                                value12.pickTicketImage(context, "service_request","",0);
+                              },
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+                                height: height / 15.5,
+                                width: width/4,
+                                // width: formElementWidth,
+                                decoration: BoxDecoration(
+                                  color: blueDBF3,
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Align(
+                                      alignment: Alignment.centerLeft,
+                                      child: Text_Widget(
+                                        text: "Upload Photo",
+                                        fontSize: font11,
+                                        fontweight: wt400,
+                                        color: black1111,
+                                      ),
+                                    ),
+                                    Icon(Icons.add_photo_alternate_outlined, color: violet3F9D,)
+                                  ],
+                                ),
+                              ),
+                            );
+                          },
+                        ),
+                      ],
+                    )
                   ],
                 ),
-                const SizedBox(
-                  height: 2,
-                ),
-                Consumer<CustomerCareWebMainProvider>(
-                  builder: (context, value199, child) {
-                    print("dddddddddddd");
-                    print(value199.complaintList.length);
-                    if (value199.isLoadingComplaints) {
-                      return const Center(child: CircularProgressIndicator());
-                    }
 
-                    return Container(
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(14),
-                        color: whiteFFFF,
-                      ),
-                      child:DropDownButton_Widget(
-                        label: 'Select Complaint',
-                        items: value199.complaintList,
-                        initialValue: value199.selectedComplaintForComplaintForm, // ✅ important
-                        onChanged: (String? selectedItem) {
-                          if (selectedItem != null) {
-                            value199.complaintSelection(selectedItem);
-                          }
-                        },
-                      ),
-
-                    );
-                  },
-                ),
 
 
 

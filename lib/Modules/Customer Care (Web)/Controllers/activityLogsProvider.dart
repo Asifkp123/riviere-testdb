@@ -1348,6 +1348,7 @@ String selectedCustomerPrice="";
           data["ADDED_BY_BUILDING_NAME"]?.toString() ?? "-",
           data["VACATION_STATUS"]?.toString() ?? "",
           data["COMPLAINT_STATUS"]?.toString() ?? "",
+          data["ASSIGNED_ROUTE"]?.toString() ?? "",
         ));
 
         print("Processed document: ${data["CUSTOMER_ID"] ?? "Unknown"}");
