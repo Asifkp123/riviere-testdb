@@ -226,6 +226,7 @@ adminProvider.getRegionsForAddRoute();
           }
           if (sidebarProvider.showRouteDetail == true) {
             adminProvider.getBuildingDetailsRoutes(sidebarProvider.selectedRoute!.routeNo);
+            adminProvider.fetchStaffData(sidebarProvider.selectedRoute!.regionID,sidebarProvider.selectedRoute!.routeNo);
             return RouteDetailScreenForAdmin(
               addedByName: widget.addedByName,
               addedById: widget.addedById,

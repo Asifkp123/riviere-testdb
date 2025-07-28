@@ -307,7 +307,7 @@ void showAddSalesExicutiveDialog(
       });
 }
 
-void showChangeRouteDialog(BuildContext context,String staffId,) {
+void showChangeRouteDialog(BuildContext context,String staffId,String regionId,String routeNo) {
   showDialog(
     context: context,
     barrierDismissible: false,
@@ -469,9 +469,9 @@ void showChangeRouteDialog(BuildContext context,String staffId,) {
                           showLoader: value.changeRoute,
                           onPressed: () async {
                             value.changeRoute=true;
-                            await value.updateRouteForStaff(context, staffId);
+                            await value.replaceStaffRoute(context, staffId,routeNo, value.selectedRoutes.first);
                             value.changeRoute=false;
-                            // value.updateRouteForStaff(context,staffId);
+                            value.fetchStaffData(regionId,routeNo);
 
                             // Navigator.pop(context);
                           },

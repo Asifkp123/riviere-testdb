@@ -223,6 +223,7 @@ class SalesManProvider extends ChangeNotifier{
 
 
   cancelCustomerOrder(CustomerDetailsModel customerData,String fromWhere,String phoneOrderId) async {
+     print(fromWhere);
     final userData = await getUserData();
     HashMap<String, Object> cancelMap = HashMap();
     HashMap<String, Object> phoneOrderMap = HashMap();
@@ -246,6 +247,8 @@ class SalesManProvider extends ChangeNotifier{
       'ADDED_BY_ID':userData["userId"]??"",
       'ADDED_BY_PHONE':userData["phoneNumber"]??"",
       'ADDED_BY_DESIGNATION':userData["job_role"]??"",
+      'PHONE_ORDER_STATUS':"CANCELLED",
+
       'SEARCHABLE_FIELD': [
         customerData.customerName.toLowerCase(),
         customerData.customerPhone,
@@ -255,7 +258,7 @@ class SalesManProvider extends ChangeNotifier{
       'TIME': DateTime.now().toLocal().toString().split(' ')[1],
 
       'CREATED_AT': FieldValue.serverTimestamp(),
-      'CALL_TYPE': "CANCELLED_ORDER",
+      // 'CALL_TYPE': "CANCELLED_ORDER",
     };
 
     final smData = await fetchSMSharedPrefs();
@@ -329,12 +332,16 @@ class SalesManProvider extends ChangeNotifier{
     cancelMap["ADDED_BY_DATE_MILLIS"]=DateTime.now().microsecondsSinceEpoch;
 
     if(fromWhere=="PHONE_ORDER"){
+      print("herere");
+
       cancelMap["ORDER_TYPE"]='PHONE_ORDER';
       saleManPhoneOrdersList.removeWhere((e)=>e.phoneOrderId==phoneOrderId);
       db.collection("PHONE_ORDERS").doc(phoneOrderId).set(phoneOrderMap,SetOptions(merge: true));
       db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(phoneOrderId).set(cancelMapForCustomerCare,SetOptions(merge: true));
       db.collection("CUSTOMER_LOGS").doc(phoneOrderId).set(cancelMapForCustomerCare,SetOptions(merge: true));
     }else{
+      print("herere11111");
+
       cancelMap["ORDER_TYPE"]='DSR';
       db.collection("BILLS").doc("${customerData.route}_$key").set(cancelMap);
       db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(DateTime.now().microsecondsSinceEpoch.toString()).set(cancelMapForCustomerCare,SetOptions(merge: true));
@@ -603,6 +610,7 @@ notifyListeners();
          .where("STATUS", isEqualTo: "CANCELLED")
          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+         .orderBy("ADDED_BY_DATE", descending: true)
          .get();
 
      List<Map<String, dynamic>> cancelledData = [];
@@ -888,30 +896,37 @@ updateHomeDate(String formattedDate,DateTime dateTime){
        netReturnQty = fiveGallonReturnQuantity - lostDepositQuantity;
      }
 
-     int salesDsr = activeDsr+extraFiveGallonDepositQty+extraFiveGallonFacilityQty-netReturnQty;
+     int salesDsr = (activeDsr+extraFiveGallonDepositQty+extraFiveGallonFacilityQty)-netReturnQty;
      int returnDsr = activeDsr-netReturnQty;
      if(dsrSaleCount<salesDsr){
        dsrSaleCount++;
+
      }
      if(dsrReturnCount<returnDsr){
        dsrReturnCount++;
      }
+     // int currentValue = int.tryParse(returnDsrCt.text) ?? 0;
+     // currentValue++;
+     // returnDsrCt.text = currentValue.toString();
      returnDsrCt.text=dsrReturnCount.toString();
+
      selectedPaymentTypes.clear();
      notifyListeners();
    }
 
   void decrementSale(int activeDsr) {
     numberOfCoupons=0;
-    // int salesDsr = activeDsr+extraFiveGallonDepositQty+extraFiveGallonFacilityQty-(fiveGallonReturnQuantity-lostDepositQuantity);
-    // int returnDsr = activeDsr-(fiveGallonReturnQuantity-lostDepositQuantity);
-    if (dsrReturnCount > 0) {
+
+    int currentValue = int.tryParse(returnDsrCt.text) ?? 0;
+    // if (dsrReturnCount > 0) {
+    if (currentValue > 0) {
       dsrSaleCount--;
       dsrReturnCount--;
-      returnDsrCt.text=dsrReturnCount.toString();
+      currentValue--;
+      returnDsrCt.text = currentValue.toString();
       selectedPaymentTypes.clear();
-      notifyListeners();
     }
+    notifyListeners();
   }
 
    void setSalesAndReturnCount(int activeDsr) {
@@ -933,7 +948,6 @@ updateHomeDate(String formattedDate,DateTime dateTime){
      // int returnDsr =   netReturnQty;
 
      dsrSaleCount = salesDsr.clamp(0, double.infinity).toInt();
-     dsrReturnCount = returnDsr.clamp(0, double.infinity).toInt();
 
      notifyListeners();
    }
@@ -1661,7 +1675,7 @@ notifySalesShowCount(CustomerDetailsModel customerData){
          : fiveGallonReturnQuantity - lostDepositQuantity;
 
      // int maxReturnable = activeDsr - netReturnQty;
-     int maxCount = extraFiveGallonDepositQty + extraFiveGallonFacilityQty - netReturnQty;
+     int maxCount = (extraFiveGallonDepositQty + extraFiveGallonFacilityQty) - netReturnQty;
 
      // Clamp count to valid return range
      // dsrReturnCount = count.clamp(0, maxReturnable);
@@ -1770,6 +1784,7 @@ notifyAgreementPdf(bool value){
    Map<String, TextEditingController> paymentControllers = {};
 
    void togglePaymentSelection(String value) {
+     print(value+"jhbvjhbvhjf");
      if (selectedPaymentTypes.contains(value)) {
        selectedPaymentTypes.remove(value);
        paymentControllers.remove(value);

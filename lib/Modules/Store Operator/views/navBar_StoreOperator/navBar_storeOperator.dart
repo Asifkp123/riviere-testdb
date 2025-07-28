@@ -147,9 +147,10 @@ class NavBar_storeOparator extends StatelessWidget {
               Stack(
                 children: [
                   InkWell(
-                    onTap: () {
-                      value.getNotification();
+                    onTap: () async {
+                      // await value.getNotification();
                       callNext(NotificationScreen_StoreOperator(), context);
+                      value.markAllNotificationsAsViewed();
                     },
                     child: const Icon(
                       Icons.notifications_outlined,
@@ -162,18 +163,18 @@ class NavBar_storeOparator extends StatelessWidget {
                       return Positioned(
                         right: 0,
                         top: 0,
-                        child: CircleAvatar(
+                        child: value.notificationCount >0?CircleAvatar(
                           radius: 7,
                           backgroundColor: red3B30,
                           child: Center(
                             child: Text_Widget(
-                              text: value.notificationList.length.toString(),
+                              text: value.notificationCount.toString(),
                               fontSize: font10,
                               fontweight: wt400,
                               color: whiteFFFF,
                             ),
                           ),
-                        ),
+                        ):SizedBox(),
                       );
                     }
                   )

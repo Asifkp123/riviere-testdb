@@ -860,6 +860,7 @@ class _AddCustomerScreenState extends State<AddCustomerScreen> {
                         child: PrimaryButton_Widget(
                           focusNode: databaseProvider.enterButtonFocusNode,
                           text: widget.isEditing ? 'Update' : 'Submit',
+                          showLoader: databaseProvider.isAddingCustomer,
                           onPressed: () {
                             print(databaseProvider.selectedRegionForAddCustomer+"dzzzzzzzzzz");
                             _submitForm(context);
@@ -882,6 +883,8 @@ class _AddCustomerScreenState extends State<AddCustomerScreen> {
     try {
       final mainProvider = Provider.of<MainProvider>(context, listen: false);
       final databaseProvider = Provider.of<AdminProvider>(context, listen: false);
+      if (databaseProvider.isAddingCustomer) return; // guard double taps
+      databaseProvider.setAddingCustomer(true);
       if (mainProvider.isSameAsMobile) {
         databaseProvider.whatsappNumberControllerForAddCustomer.text =
             databaseProvider.mobileNumberControllerForAddCustomer.text;
@@ -957,7 +960,7 @@ class _AddCustomerScreenState extends State<AddCustomerScreen> {
           ),
         );
       } else {
-        await databaseProvider.addCustomer(
+        await databaseProvider.addCustomer(context: context,
           customerName:
           databaseProvider.customerNameControllerForAddCustomer.text,
           mobileNumber:
@@ -992,17 +995,17 @@ class _AddCustomerScreenState extends State<AddCustomerScreen> {
           addedByName: widget.adminName,
           addedByPhone: widget.adminPhone,
         );
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Customer added successfully'),
-            backgroundColor: Colors.green,
-          ),
-        );
+        // ScaffoldMessenger.of(context).showSnackBar(
+        //   const SnackBar(
+        //     content: Text('Customer added successfully'),
+        //     backgroundColor: Colors.green,
+        //   ),
+        // );
       }
 
-      // Clear controllers and navigate back
-      databaseProvider.clearControllers(context);
-      Navigator.pop(context);
+      // // Clear controllers and navigate back
+      // databaseProvider.clearControllers(context);
+      // Navigator.pop(context);
     } catch (e) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -1013,6 +1016,7 @@ class _AddCustomerScreenState extends State<AddCustomerScreen> {
       print('${e}sssddssddsdsdssdwerror');
 
       }
+
   }
 
 

@@ -977,7 +977,7 @@ class ActivitiesLocationshiftedTabScreenForCare extends StatelessWidget {
                                                                 cusID: activity.customerId,
                                                                 docId: activity.id,
                                                                 isEditing: true,
-                                                                region: activity.customerRegion!,
+                                                                region: activity.customerRegion!, routeId: activity.assignedRoute,
 
 
                                                               );

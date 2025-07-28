@@ -22,7 +22,7 @@ void showMarkVacationDialog(BuildContext context) {
     context: context,
     builder: (BuildContext context) {
       return AlertDialog(
-        insetPadding: EdgeInsets.symmetric(horizontal: 15),
+        insetPadding: const EdgeInsets.symmetric(horizontal: 15),
         backgroundColor: whiteF7F7,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(20.0),
@@ -33,7 +33,7 @@ void showMarkVacationDialog(BuildContext context) {
           fontSize: font14,
           fontweight: wt600,
         )),
-        content: Container(
+        content: SizedBox(
           width: double.infinity,
           child: Column(
             mainAxisSize: MainAxisSize.min,

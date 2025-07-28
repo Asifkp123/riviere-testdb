@@ -397,6 +397,7 @@ String selectedCustomerRegion="";
 String selectedCustomerRouteId="";
 String selectedCustomerRouteName="";
 String selectedCustomerPrice="";
+int selectedCustomerDsrBottles=0;
 
   Future<void> applyInitalActivityLogs(String callType) async {
 
@@ -1264,6 +1265,24 @@ String selectedCustomerPrice="";
           phoneOrderDeliveryDate = (data["PHONE_ORDER_DELIVERY_DATE"] as Timestamp).toDate().toString();
         }
 
+
+        // Handle SCHEDULED DATE
+        String rescheduledDate = "-";
+        if (data["PHONE_ORDER_SCHEDULED_DATE"] != null && data["PHONE_ORDER_SCHEDULED_DATE"] != null) {
+          if (data["PHONE_ORDER_SCHEDULED_DATE"] is Timestamp) {
+            rescheduledDate = DateFormat('dd-MM-yyyy')
+                .format((data["PHONE_ORDER_SCHEDULED_DATE"] as Timestamp).toDate());
+          } else if (data["PHONE_ORDER_SCHEDULED_DATE"] is String) {
+            try {
+              DateTime parsedDate = DateTime.parse(data["PHONE_ORDER_SCHEDULED_DATE"]);
+              rescheduledDate = DateFormat('dd-MM-yyyy').format(parsedDate);
+            } catch (e) {
+              rescheduledDate = data["PHONE_ORDER_SCHEDULED_DATE"];
+            }
+          }
+        }
+        String cancelledOrderStatus = data["CANCELLED_ORDER_STATUS"]?.toString() ?? "-";
+
         // Add to activityLogsList
         activityLogsList.add(ActivityModel(
           startSerialNumber + i,
@@ -1348,6 +1367,13 @@ String selectedCustomerPrice="";
           data["ADDED_BY_BUILDING_NAME"]?.toString() ?? "-",
           data["VACATION_STATUS"]?.toString() ?? "",
           data["COMPLAINT_STATUS"]?.toString() ?? "",
+            rescheduledDate,
+            data["DSR_BOTTLES"]??0,
+            data["ATTENDED_BY_NAME"]??"",
+            cancelledOrderStatus,
+
+
+          data["ASSIGNED_ROUTE"]?.toString() ?? "",
         ));
 
         print("Processed document: ${data["CUSTOMER_ID"] ?? "Unknown"}");

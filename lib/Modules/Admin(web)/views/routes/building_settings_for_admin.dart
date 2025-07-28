@@ -7,6 +7,7 @@ import 'package:riviere/Widgets/buttonWidgets/secondaryButton_Widget.dart';
 import '../../../../Constants/fontSize.dart';
 import '../../../../Constants/fontWeights.dart';
 import '../../../../Constants/myColors.dart';
+import '../../../../Constants/my_functions.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../SalesManager/modelsScreen/percentage_Model.dart';
 import '../../../SalesManager/views/SalesManScreen/Widgets/buildSettingsCard.dart';
@@ -30,7 +31,7 @@ class BuildingSettingsForAdmin extends StatelessWidget {
               sizedBoxHT20,
               _buildHeader(context, width),
               sizedBoxHT20,
-              _buildSettingsContainer(width,context),
+              _buildSettingsContainer(width, context),
             ],
           ),
         ),
@@ -60,14 +61,16 @@ class BuildingSettingsForAdmin extends StatelessWidget {
   Widget _buildSettingsContainer(double width, BuildContext context) {
     final val = Provider.of<AdminProvider>(context);
 
-    List<CustomerModel> sectionAList = val.buildingSettingsListAdmin.where((customer) {
+    List<CustomerModel> sectionAList =
+        val.buildingSettingsListAdmin.where((customer) {
       return val.buildingToSectionMap[customer.buildingNumber] == 'Section A';
     }).toList();
-
-    List<CustomerModel> sectionBList = val.buildingSettingsListAdmin.where((customer) {
+    print(sectionAList.length.toString() + "section a");
+    List<CustomerModel> sectionBList =
+        val.buildingSettingsListAdmin.where((customer) {
       return val.buildingToSectionMap[customer.buildingNumber] == 'Section B';
     }).toList();
-
+    print(sectionBList.length.toString() + "section b");
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -76,27 +79,80 @@ class BuildingSettingsForAdmin extends StatelessWidget {
         border: Border.all(color: whiteEBEB),
       ),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           _buildLegendRow(),
           sizedBoxHT20,
-
-          /// Row for two vertical lists
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              /// Section A List
+              /// Section A Column
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: sectionAList.map((customer) {
+                    final number = int.tryParse(customer.buildingNumber) ?? 0;
+                    final name =(customer.buildingName) ?? '';
                     return Padding(
                       padding: const EdgeInsets.only(bottom: 8),
-                      child: BuildSettingsCardAdmin(
-                        itemColor: blue3F9D,
-                        number: int.tryParse(customer.buildingNumber) ?? 0,
-                        buildingName: customer.buildingName ?? '',
-                        bottleCount: customer.dsrBottles,
-                        cardWidth: width / 2.3,
+                      child: Dismissible(
+                        key: Key("buildingA_$name"),
+                        direction: DismissDirection.horizontal,
+                        confirmDismiss: (direction) async {
+                          String targetSection =
+                              direction == DismissDirection.endToStart
+                                  ? "Section A"
+                                  : "Section B";
+                          if (targetSection != 'Section A') {
+                            bool? confirm = await showDialog<bool>(
+                              context: context,
+                              builder: (_) => AlertDialog(
+                                title: const Text('Confirm Section Change'),
+                                content: Text(
+                                    'Move Building $name to $targetSection?'),
+                                actions: [
+                                  TextButton(
+                                      onPressed: () =>
+                                          Navigator.pop(context, false),
+                                      child: const Text('Cancel')),
+                                  TextButton(
+                                      onPressed: () =>
+                                          Navigator.pop(context, true),
+                                      child:  Text('Confirm',style: TextStyle(color: Colors.green),)),
+                                ],
+                              ),
+                            );
+                            if (confirm == true) {
+                              val.addPendingChange(
+                                  customer.buildingId, targetSection,customer.routeNumber,customer.regionId);
+
+                              // await val.updateBuildingSection(customer.buildingId, customer.routeNumber, targetSection);
+                              val.setSection(
+                                  customer.buildingNumber, targetSection);
+                            }
+                          }
+                          return false;
+                        },
+                        background: Container(
+                          alignment: Alignment.centerLeft,
+                          color: Colors.grey.withOpacity(0.3),
+                          padding: const EdgeInsets.only(left: 20),
+                          child: const Icon(Icons.arrow_forward,
+                              color: orange770A),
+                        ),
+                        secondaryBackground: Container(
+                          alignment: Alignment.centerRight,
+                          color: Colors.grey.withOpacity(0.3),
+                          padding: const EdgeInsets.only(right: 20),
+                          child: const Icon(Icons.arrow_back, color: blue3F9D),
+                        ),
+                        child: BuildSettingsCardAdmin(
+                          itemColor: blue3F9D,
+                          number: number,
+                          buildingName: customer.buildingName ?? '',
+                          bottleCount: customer.dsrBottles,
+                          cardWidth: width / 2.3,
+                        ),
                       ),
                     );
                   }).toList(),
@@ -105,19 +161,74 @@ class BuildingSettingsForAdmin extends StatelessWidget {
 
               sizedBoxWT10,
 
-              /// Section B List
+              /// Section B Column
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: sectionBList.map((customer) {
+                    final number = int.tryParse(customer.buildingNumber) ?? 0;
+                    final name =(customer.buildingName) ?? '';
+
                     return Padding(
                       padding: const EdgeInsets.only(bottom: 8),
-                      child: BuildSettingsCardAdmin(
-                        itemColor: orange770A,
-                        number: int.tryParse(customer.buildingNumber) ?? 0,
-                        buildingName: customer.buildingName ?? '',
-                        bottleCount: customer.dsrBottles,
-                        cardWidth: width / 2.3,
+                      child: Dismissible(
+                        key: Key("buildingB_$name"),
+                        direction: DismissDirection.horizontal,
+                        confirmDismiss: (direction) async {
+                          String targetSection =
+                              direction == DismissDirection.endToStart
+                                  ? "Section A"
+                                  : "Section B";
+                          if (targetSection != 'Section B') {
+                            bool? confirm = await showDialog<bool>(
+                              context: context,
+                              builder: (_) => AlertDialog(
+                                title: const Text('Confirm Section Change'),
+                                content: Text(
+                                    'Move Building $name to $targetSection?'),
+                                actions: [
+                                  TextButton(
+                                      onPressed: () =>
+                                          Navigator.pop(context, false),
+                                      child: const Text('Cancel')),
+                                  TextButton(
+                                      onPressed: () =>
+                                          Navigator.pop(context, true),
+                                      child:  Text('Confirm',style: TextStyle(color: Colors.green),)),
+
+                                ],
+                              ),
+                            );
+                            if (confirm == true) {
+                              val.addPendingChange(
+                                  customer.buildingId, targetSection,customer.routeNumber,customer.regionId);
+
+                              val.setSection(
+                                  customer.buildingNumber, targetSection);
+                            }
+                          }
+                          return false;
+                        },
+                        background: Container(
+                          alignment: Alignment.centerLeft,
+                          color: Colors.grey.withOpacity(0.3),
+                          padding: const EdgeInsets.only(left: 20),
+                          child: const Icon(Icons.arrow_forward,
+                              color: orange770A),
+                        ),
+                        secondaryBackground: Container(
+                          alignment: Alignment.centerRight,
+                          color: Colors.grey.withOpacity(0.3),
+                          padding: const EdgeInsets.only(right: 20),
+                          child: const Icon(Icons.arrow_back, color: blue3F9D),
+                        ),
+                        child: BuildSettingsCardAdmin(
+                          itemColor: orange770A,
+                          number: number,
+                          buildingName: customer.buildingName ?? '',
+                          bottleCount: customer.dsrBottles,
+                          cardWidth: width / 2.3,
+                        ),
                       ),
                     );
                   }).toList(),
@@ -125,15 +236,12 @@ class BuildingSettingsForAdmin extends StatelessWidget {
               ),
             ],
           ),
-
           sizedBoxHT20,
-          _buildActionButtons(),
+          _buildActionButtons(context),
         ],
       ),
     );
   }
-
-
 
   Widget _buildLegendRow() {
     return Row(
@@ -201,37 +309,69 @@ class BuildingSettingsForAdmin extends StatelessWidget {
     );
   }
 
-  Widget _buildCardRow(double width, Color color, List<CustomerModel> customerList) {
+  Widget _buildCardRow(
+      double width, Color color, List<CustomerModel> customerList) {
     return Row(
       children: customerList
           .map(
             (customer) => Padding(
-          padding: const EdgeInsets.only(right: 8),
-          child: BuildSettingsCardAdmin(
-            itemColor: color,
-            number: int.tryParse(customer.buildingNumber) ?? 0, // fallback if not parsable
-            cardWidth: width / 3.87,
-            buildingName: customer.buildingName ?? '',
-            bottleCount: customer.dsrBottles,
-          ),
-        ),
-      )
+              padding: const EdgeInsets.only(right: 8),
+              child: BuildSettingsCardAdmin(
+                itemColor: color,
+                number: int.tryParse(customer.buildingNumber) ?? 0,
+                // fallback if not parsable
+                cardWidth: width / 3.87,
+                buildingName: customer.buildingName ?? '',
+                bottleCount: customer.dsrBottles,
+              ),
+            ),
+          )
           .toList(),
     );
   }
 
-
-  Widget _buildActionButtons() {
+  Widget _buildActionButtons(BuildContext context) {
+    final provider = Provider.of<DashboardScreenProviderForAdmin>(context);
+    final val = Provider.of<AdminProvider>(context, listen: false);
     return Row(
       children: [
         Expanded(
             child: SecondaryButton_Widget(
           text: 'Cancel',
-          onPressed: () {},
+          onPressed: () {
+            provider.backToRoutScreen();
+          },
           backgroundColor: whiteF4F4,
         )),
         sizedBoxWT20,
-        Expanded(child: PrimaryButton_Widget(text: 'Submit', onPressed: () {})),
+        Expanded(
+          child: PrimaryButton_Widget(
+            text: 'Submit',
+            onPressed: () async {
+              final pendingChangesCopy =
+              Map<String, Map<String, String>>.from(val.pendingChanges);
+
+              for (final entry in pendingChangesCopy.entries) {
+                final buildingId = entry.key;
+                final section = entry.value['section'] ?? '';
+                final route = entry.value['route'] ?? '';
+                final region = entry.value['region'] ?? '';
+
+                await val.updateBuildingSection(buildingId, route, region, section);
+
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text('Moved Successfully'),
+                    backgroundColor: Colors.green,
+                  ),
+                );
+              }
+
+              val.clearPendingChanges();
+              provider.backToRoutScreen();
+            },
+          ),
+        )
       ],
     );
   }

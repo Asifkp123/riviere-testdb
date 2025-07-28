@@ -27,12 +27,14 @@ class Buttons_customerDetails extends StatelessWidget {
             children: [
               InkWell(
                 onTap: () {
-                  showDialog(
-                    context: context,
-                    builder: (context) {
-                      return PhoneOrderPage_CustomerCareWeb(region: region,cusID: custID,isEdit: false,docID: "", routeId: '',);
-                    },
-                  );
+                  // showDialog(
+                  //   context: context,
+                  //   builder: (context) {
+                  //     return PhoneOrderPage_CustomerCareWeb(region: region,cusID: custID,isEdit: false,docID: "", routeId: '',
+                  //     cusDsrBottles: ,
+                  //     );
+                  //   },
+                  // );
                 },
                 child: Container(
                   height: height / 14,
@@ -84,7 +86,7 @@ class Buttons_customerDetails extends StatelessWidget {
                   showDialog(
                     context: context,
                     builder: (context) {
-                      return ShiftCustomer_showDialogue(cusID: custID,region: region,);
+                      return ShiftCustomer_showDialogue(cusID: custID,region: region, routeId: '',);
                     },
                   );
                 },

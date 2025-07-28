@@ -63,8 +63,10 @@ Widget allContent(BuildContext context, String selectedCity, List<AdminEnquiryMo
 
                 provider.setSelectedEnquiry(enquiry);
                 provider.showEnquiryDetailScreen();
+                adminPro.fetchDeliveryDays();
+
                 await adminPro.fetchAndAssignEnquiryData(enquiry.enquiryId);
-                print("dfhdkfjdfkgdkf"+adminPro.emailController.text);
+                print("dfhdkfjdfkgdkf"+adminPro.emailController.text+"delivery days"+ adminPro.deliveryDayList.length.toString());
 
               },
               child: Container(

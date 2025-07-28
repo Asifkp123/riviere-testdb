@@ -176,7 +176,7 @@ class SalesmanCustomersList extends StatelessWidget {
                             salesExPro.clearPickUpControllers();
                             mainPro.toggleDismiss();
                             salesExPro.setFollowupNotRequired(false);
-                            salesExPro.getCustomerDetailsFromCustomers(salesExPro.searchAllCustomersList[index].enquiryId).then((customerDetailsModel) {
+                            salesExPro.getCustomerDetailsFromCustomers(salesExPro.searchAllCustomersList[index].customerId).then((customerDetailsModel) {
                               if (customerDetailsModel != null) {
                                 final dateProvider =Provider.of<ServiceAgreementProviderForSalesMan>(context, listen: false);
                                 dateProvider.setDndStatusForCustomer(customerDetailsModel.enableDndStatus!);
