@@ -127,30 +127,74 @@ class InventoryInStoreMangerWeb extends StatelessWidget {
 
             sizedBoxHT10,
 
-            // Show "Purchased From" only when selectedUnit is "Purchase"
             if (value6.selectedUnit == "Purchase") ...[
-              TextFormField_Widget(
-                title: "Purchased From",
-                titleColor: grey5454,
-                validator: (value) {
-                  if (value == null || value.isEmpty) {
-                    return '';
-                  }
-                  return null;
-                },
-                decoration: const InputDecoration(
-                  border: OutlineInputBorder(borderSide: BorderSide.none),
-                  hintText: 'Non Electronics',
-                  hintStyle: TextStyle(
-                    color: grey5454,
-                    fontSize: 15,
-                    fontWeight: FontWeight.w400,
+              Column(
+                mainAxisAlignment: MainAxisAlignment.start,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text_Widget(
+                      text: 'Accessories',
+                      fontSize: font14,
+                      fontweight: FontWeight.w400),
+                  sizedBoxHT5,
+                  Consumer<StoreManagerWebProvider>(builder: (context2, value2, child) {
+
+                    Set<String> fiveGallonProductIds = value2.fiveGallonList
+                        .map((product) => product.productId)
+                        .toSet();
+
+
+                    final filteredProducts = value2.inventoryProducts
+                        .where((product) =>
+                    !fiveGallonProductIds.contains(product.productId) &&
+                        product.productCategoryName == "Accessories")
+                        .toList();
+
+                    return ListView.builder(
+                      itemCount: filteredProducts.length,
+                      shrinkWrap: true,
+                      physics: const NeverScrollableScrollPhysics(),
+                      itemBuilder: (context, index) {
+                        final item = filteredProducts[index];
+                        return Padding(
+                          padding: const EdgeInsets.only(bottom: 10),
+                          child: ProductsWidget(
+                            iconData: Icons.arrow_downward_sharp,
+                            productColor: greenFFBA,
+                            backgroundColor: Colors.white,
+                            quantityBoxColor: whiteF7F7,
+                            bottleText: item.productName,
+                            packageImagePath: 'assets/icons/package-received.png',
+                            controller: value2.quantityControllers[item.productId],
+                          ),
+                        );
+                      },
+                    );
+                  }),
+                  TextFormField_Widget(
+                    title: "Purchased From",
+                    titleColor: grey5454,
+                    validator: (value) {
+                      if (value == null || value.isEmpty) {
+                        return '';
+                      }
+                      return null;
+                    },
+                    decoration: const InputDecoration(
+                      border: OutlineInputBorder(borderSide: BorderSide.none),
+                      hintText: 'Non Electronics',
+                      hintStyle: TextStyle(
+                        color: grey5454,
+                        fontSize: 15,
+                        fontWeight: FontWeight.w400,
+                      ),
+                      floatingLabelBehavior: FloatingLabelBehavior.always,
+                      contentPadding: EdgeInsets.only(left: 10, top: 0, bottom: 0),
+                      alignLabelWithHint: true,
+                    ),
+                    controller: value6.noonElectronics,
                   ),
-                  floatingLabelBehavior: FloatingLabelBehavior.always,
-                  contentPadding: EdgeInsets.only(left: 10, top: 0, bottom: 0),
-                  alignLabelWithHint: true,
-                ),
-                controller: value6.noonElectronics,
+                ],
               ),
             ],
 
@@ -238,15 +282,8 @@ class InventoryInStoreMangerWeb extends StatelessWidget {
                   if (value6.selectedUnit == null) {
                     errorMessage = 'Please select an Inventory From option';
                   }
-                  // // Check if remarks is empty
-                  // else if (value6.remarckController.text.isEmpty) {
-                  //   errorMessage = 'Please enter Remarks';
-                  // }
-                  // Check if at least one relevant field has a value
                   else {
                     bool hasAtLeastOneValue = false;
-
-                    // Check fields based on selectedUnit
                     if (value6.selectedUnit == "Production Unit DXB" ||
                         value6.selectedUnit == "Production Unit AUH") {
                       if (value6.filledFiveGallonBottle.text.isNotEmpty ||
@@ -262,8 +299,6 @@ class InventoryInStoreMangerWeb extends StatelessWidget {
                         hasAtLeastOneValue = true;
                       }
                     }
-
-                    // Check quantity controllers for non-Purchase units
                     if (value6.selectedUnit != "Purchase") {
                       for (var controller in value6.quantityControllers.values) {
                         if (controller.text.isNotEmpty) {
@@ -277,8 +312,6 @@ class InventoryInStoreMangerWeb extends StatelessWidget {
                       errorMessage = 'Please enter at least one field value ';
                     }
                   }
-
-                  // If there's an error, show a SnackBar and prevent submission
                   if (errorMessage != null) {
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
@@ -291,7 +324,7 @@ class InventoryInStoreMangerWeb extends StatelessWidget {
                   showDialog(
                     context: context,
                     builder: (BuildContext context) {
-                      return // Final implementation of AlertBox usage
+                      return
                         AlertBox_ProcessCompletedStoreMnager(
                           fromStoreManagerInventory: false,
                           fromStoreManagerStockTransfer: false,
@@ -309,11 +342,11 @@ class InventoryInStoreMangerWeb extends StatelessWidget {
 
                               if (value6.selectedUnit == "Purchase") {
                                 await Provider.of<StoreManagerWebProvider>(context, listen: false)
-                                    .addPurchase(context);
+                                    .addInventory(context);
                               } else if (value6.selectedUnit == "Bottle Manufacturing Unit"
                               ) {
                                 await Provider.of<StoreManagerWebProvider>(context, listen: false)
-                                    .addBottleManufacturing(context);
+                                    .addInventory(context);
                               } else {
                                 await Provider.of<StoreManagerWebProvider>(context, listen: false)
                                     .addInventory(context);

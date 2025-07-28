@@ -67,37 +67,12 @@ class AgreementReceiptScreenSE extends StatelessWidget {
       child: Scaffold(
         backgroundColor: whiteF7F7,
         appBar: Appbar_Widget(
+          showBackButton: false,
           title:provider.selectedIndex == 1?
           "Tax Invoice":'Service Agreement',
           backgroundColor: whiteFFFF,
           fontSize: 15,
           fontWeight: wt500,
-          onBackPressed: () async {
-            SharedPreferences prefs = await SharedPreferences.getInstance();
-            List<String>? routeId = prefs.getStringList('routeId');
-            if (loginUserType == "SALES_EXECUTIVE") {
-              pushAndRemoveUntil(
-                  BottomNavigation(
-                    userId: userId,
-                    userName: userName,
-                    userPhone: userPhone,
-                    region: region,
-                    regionId: regionId,
-                  ),
-                  context);
-            } else {
-              pushAndRemoveUntil(
-                  NavBarScreenForSaleMan(
-                    userId: userId,
-                    userName: userName,
-                    userPhone: userPhone,
-                    region: region,
-                    regionId: regionId,
-                    route: route, userDesignation: '', routeId: routeId!.first,
-                  ),
-                  context);
-            }
-          },
         ),
         body: Padding(
           padding: const EdgeInsets.all(15.0),

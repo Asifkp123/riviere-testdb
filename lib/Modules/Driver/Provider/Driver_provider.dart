@@ -4579,7 +4579,8 @@ class DriverProvider with ChangeNotifier {
 
   fetchDailyClosingStatus() async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
-    String? routeId = prefs.getString('routeId');
+    List<String> routeIdList = prefs.getStringList('routeId') ?? [];
+    String routeId = routeIdList.first;
     print("Route id.....: $routeId");
     dailyClosingStatus = "No Status";
     DateTime now = DateTime.now();
@@ -6460,6 +6461,7 @@ bool isShortageLoading = false;
         "ADDED_BY_TYPE": currentStaffDetails?.staffJobRole,
         "ADDED_DATE": now,
         "ORDER_STATUS": 'PENDING',
+        "APPROVAL_STATUS": 'PENDING',
         "TYPE": _selectedExcessShortageTab,
         "FILLED_FIVE_GALLON_BOTTLE":
         int.tryParse(loadingFiveGallonBottleController.text) ?? 0,

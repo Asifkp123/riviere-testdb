@@ -474,7 +474,6 @@ class MyApp extends StatelessWidget {
         designSize: const Size(360, 690),
         builder: (context, child) {
           return MaterialApp(
-            // scrollBehavior:kIsWeb? NoBouncingScrollBehavior():null,
             scrollBehavior: kIsWeb ? PreventHistoryScrollingBehavior() : null,
             debugShowCheckedModeBanner: false,
             builder: (context, child) {
@@ -484,7 +483,7 @@ class MyApp extends StatelessWidget {
                 child: child!,
               );
             },
-            // title: 'Flutter Demo',
+
             theme: ThemeData(
               colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
               useMaterial3: true,
@@ -498,7 +497,7 @@ class MyApp extends StatelessWidget {
             // home:SplashScreenForStoreOperator(),
             // home: SplashScreenForStoreManager(),
             // home: SplashScreenForDriver(),
-            // home: const SplashScreenForSE(),
+            home: const SplashScreenForSE(),
             // home: SplashScreenForSalesMan(),
             // home: SplashScreenForSalesManager(),
             // home: SplashScreenForCashier(),
@@ -506,7 +505,6 @@ class MyApp extends StatelessWidget {
             // home: LoginScreen(),
             // home: LoopScreen(),
             // home: LoginScreenForDriver(addedById:'',),
-            // home: SplashScreenForSalesMan(),
             // home: SalesManagerNavBarScreen(addedByName: '',addedById: '',addedByPhone: '',salesmanRegion: '',),
             // home: const LoopScreen(),
             // home: SplashScreenForAdmin(),
@@ -517,7 +515,7 @@ class MyApp extends StatelessWidget {
             // home: LoginScreenForCashier(),
             // home: SplashScreenForServiceTechnician(),
             // home: LoginScreenForHC(),
-             home: SplashScreen(),
+            //  home: SplashScreen(),
             // home:LoginScreenForStoreManager(),
             // home:SplashScreenForFinanceManager(),
             // home:SplashScreenForBranchManager(),

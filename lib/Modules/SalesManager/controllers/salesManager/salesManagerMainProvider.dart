@@ -3348,6 +3348,17 @@ int totalCompanyAdjustedCount=0;
       notifyListeners();
     }catch(e){}
   }
+  Future<void> approveMissingRequest(String docId) async {
+    try {
+      await FirebaseFirestore.instance
+          .collection('SHORTAGE_OR_EXCESS')
+          .doc(docId)
+          .set({
+        'APPROVAL_STATUS': 'APPROVED',
+      }, SetOptions(merge: true));
+    } catch (e) {
+    }
+  }
 String excessToDate="";
   setExcessTodDate(DateTime date){
     excessToDate=DateFormat('dd-MM-yyyy').format(date);
@@ -4088,9 +4099,6 @@ List<RoutesForSalesManagerModel>salesManagerRoutes=[];
       print("Error sending approval request: $e");
     }
   }
-
-
-
 
   ///  Fetch  salesManager data.........
 
@@ -6257,6 +6265,7 @@ List<StaffDetailsClass> filteredExecutivesForRoute = [];
           map["DND_STATUS"]??"",
           orderDate,
           map['FIVE_GALLON_BOTTLE']??0,
+          map['DSR_BOTTLES']??0,
           (map["CUSTOMER_PRICE"] ?? 0).toDouble(),
           map["REASON"]??'',
           map["CANCELLATION_TYPE"]??'',dateTime,
