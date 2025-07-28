@@ -244,8 +244,7 @@ class AgreementReceiptScreenSE extends StatelessWidget {
                                                                 .start,
                                                         children: [
                                                           Text(
-                                                            customerData
-                                                                .customerName,
+                                                            customerData.customerName,
                                                             style: GoogleFonts
                                                                 .inter(
                                                               fontSize: 10,
@@ -348,7 +347,7 @@ class AgreementReceiptScreenSE extends StatelessWidget {
                                                         width: double.infinity,
                                                         child: Consumer<
                                                                 SalesExecutiveProvider>(
-                                                            builder: (context,
+                                                            builder: (context55,
                                                                 salesManPro,
                                                                 child) {
                                                           return DataTable(

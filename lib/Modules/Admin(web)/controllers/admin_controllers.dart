@@ -12240,6 +12240,8 @@ class AdminProvider with ChangeNotifier {
       print('Error fetching buildings: $e');
     }
   }
+
+
   Future<void> routeDetailsForEditing(
       String routeId) async {
     try {
