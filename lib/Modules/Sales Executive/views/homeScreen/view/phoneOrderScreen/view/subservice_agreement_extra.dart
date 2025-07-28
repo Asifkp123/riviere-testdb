@@ -453,50 +453,74 @@ class SubserviceAgreementExtra extends StatelessWidget {
                                       ],
                                     ),
                                     sizedBoxHT20,
-                                    const Divider(
-                                      color: grey9B9B,
-                                      thickness: 1,
+                                     Divider(
+                                      color: Colors.grey.shade400,
+                                      thickness: 0.8,
                                     ),
                                     Consumer2<SalesExecutiveProvider,SalesManProvider>(
                                         builder: (context58, value1,salesmanPro, child) {
                                           return Row(
                                             mainAxisAlignment: MainAxisAlignment.end,
                                             children: <Widget>[
-                                              Transform.scale(
-                                                scale: 1.3,
-                                                child: Radio<String>(
-                                                  value: 'Sale',
-                                                  activeColor: blue3F9D,
-                                                  groupValue: item.plans,
-                                                  onChanged:(String? value){
-                                                    salesmanPro.setExtraAccessoriesPaymentPlans(item.productName,value!);
-                                                  },
-                                                ),
+                                            Transform.scale(
+                                              scale: 1.3,
+                                              child: Radio<String>(
+                                                value: 'Sale',
+                                                activeColor: blue3F9D,
+                                                groupValue: item.plans,
+                                                onChanged:(String? value){
+                                                  salesmanPro.setExtraAccessoriesPaymentPlans(item.productName,value!);
+                                                },
                                               ),
-                                              Text_Widget(
-                                                text: 'Sale',
-                                                fontSize: font14,
-                                                fontweight: wt600,
+                                            ),
+                                            Text_Widget(
+                                              text: 'Sale',
+                                              fontSize: font14,
+                                              fontweight: wt600,
+                                            ),
+                                            Transform.scale(
+                                              scale: 1.3,
+                                              child: Radio<String>(
+                                                value: 'Facility',
+                                                activeColor: blue3F9D,
+                                                groupValue: item.plans,
+                                                onChanged:(String? value){
+                                                  salesmanPro.setExtraAccessoriesPaymentPlans(item.productName,value!);
+                                                },
                                               ),
-                                              Transform.scale(
-                                                scale: 1.3,
-                                                child: Radio<String>(
-                                                  value: 'Facility',
-                                                  activeColor: blue3F9D,
-                                                  groupValue: item.plans,
-                                                  onChanged:(String? value){
-                                                    salesmanPro.setExtraAccessoriesPaymentPlans(item.productName,value!);
-                                                  },
-                                                ),
-                                              ),
-                                              Text_Widget(
-                                                text: 'Facility',
-                                                fontSize: font14,
-                                                fontweight: wt600,
-                                              ),
+                                            ),
+                                            Text_Widget(
+                                              text: 'Facility',
+                                              fontSize: font14,
+                                              fontweight: wt600,
+                                            ),
+
+
                                             ],
                                           );
                                         }),
+                                     const Divider(
+                                       color: grey9B9B,
+                                       thickness: 0.85,
+                                    ),
+                                    Row(
+                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                      children: [
+                                        Text_Widget(
+                                          text: 'Total Price',
+                                          fontSize: font14,
+                                          fontweight: wt600,
+                                        ),
+                                        Text_Widget(
+                                          // text: '${toStringAsFixed(2)} AED',
+                                          text: item.plans=="Sale"?
+                                          '${(item.salesCount*item.price).toStringAsFixed(2)} AED':'0 AED',
+                                          fontSize: font16,
+                                          fontweight: wt600,
+                                          color: blue3F9D,
+                                        ),
+                                      ],
+                                    ),
                                   ],
                                 ),
                               ),

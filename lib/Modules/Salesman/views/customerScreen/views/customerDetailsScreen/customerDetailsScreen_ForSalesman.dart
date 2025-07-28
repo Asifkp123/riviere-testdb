@@ -35,8 +35,8 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
   String addedById;
   String addedByName;
   String addedByPhone;
-  CustomerDetailsScreenForSalesman(
-      {super.key, this.showEditButton = false, required this.customerData,required this.addedById,required this.addedByName,required this.addedByPhone});
+  CustomerDetailsScreenForSalesman({super.key, this.showEditButton = false, required this.customerData,
+    required this.addedById,required this.addedByName,required this.addedByPhone});
   final bool? showEditButton;
   @override
   Widget build(BuildContext context) {

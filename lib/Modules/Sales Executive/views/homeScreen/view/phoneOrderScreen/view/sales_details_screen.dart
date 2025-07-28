@@ -221,11 +221,11 @@ class SalesDetailsScreen extends StatelessWidget {
                             ),
                             Consumer<SalesManProvider>(
                               builder: (context8, salesManPro, child) {
-
                                 return Row(
                                   children: [
                                     InkWell(
                                       onTap: () {
+
                                         salesManPro.decrementSale(customerData.dsrBottles);
                                         salesManPro.salesDetailsGrandTotalSum(customerData);
                                       },
@@ -301,8 +301,8 @@ class SalesDetailsScreen extends StatelessWidget {
                               fontSize: font14,
                               fontweight: wt600,
                             ),
-                            Consumer2<SalesManProvider,SalesExecutiveProvider>(
-                              builder: (context23,salesManPro,saleExPro,child) {
+                            Consumer<SalesManProvider>(
+                              builder: (context23,salesManPro,child) {
                                 return Text_Widget(
                                   text:"${customerData.customerPrice*(salesManPro.dsrSaleCount)} AED",
                                   fontSize: font16,
@@ -510,15 +510,11 @@ class SalesDetailsScreen extends StatelessWidget {
                                               fontSize: font14,
                                               fontweight: wt600,
                                             ),
-                                            Consumer2<SalesManProvider,SalesExecutiveProvider>(
-                                                builder: (context23,salesManPro,saleExPro,child) {
-                                                  return Text_Widget(
-                                                    text:"${item.price*item.salesCount} AED",
-                                                    fontSize: font16,
-                                                    fontweight: wt600,
-                                                    color: blue3F9D,
-                                                  );
-                                                }
+                                            Text_Widget(
+                                              text:"${item.price*item.salesCount} AED",
+                                              fontSize: font16,
+                                              fontweight: wt600,
+                                              color: blue3F9D,
                                             ),
                                           ],
                                         )
@@ -563,10 +559,11 @@ class SalesDetailsScreen extends StatelessWidget {
                         ),
                         sizedBoxWT5,
                         Expanded(
-                          child: Consumer2<SalesManProvider,ServiceAgreementProviderForSalesMan>(
-                            builder: (context23,salesmanPro,agreementPro,child) {
+                          child: Consumer<SalesManProvider>(
+                            builder: (context23,salesmanPro,child) {
                               return InkWell(
                                 onTap: () {
+              ServiceAgreementProviderForSalesMan agreementPro=Provider.of<ServiceAgreementProviderForSalesMan>(context,listen: false);
                                   salesExecutivePro.clearQrControllers();
                                   agreementPro.onCategorySelected("Extra");
                                   salesmanPro.clearExtraAgreementControllers();
