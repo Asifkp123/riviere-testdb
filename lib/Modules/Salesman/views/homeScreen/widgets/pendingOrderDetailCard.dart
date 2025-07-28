@@ -236,10 +236,12 @@ class PendingOrderDetailForDriver extends StatelessWidget {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     SalesExecutiveProvider salesExecutivePro=Provider.of<SalesExecutiveProvider>(context,listen: false);
-    return Consumer3<SalesManProvider,SalesmenHomescreenProvider,DriverProvider>(
-      builder: (context12,salesmanPro,salesmanHomePro,driverPro,child) {
+    return Consumer<SalesManProvider>(
+      builder: (context12,salesmanPro,child) {
         return InkWell(
           onTap: () async {
+            SalesmenHomescreenProvider salesmanHomePro=Provider.of<SalesmenHomescreenProvider>(context,listen: false);
+    DriverProvider driverPro=Provider.of<DriverProvider>(context,listen: false);
             if (salesmanPro.customerDetailsLoading) {
               showCustomSnackBar(context);
               return;

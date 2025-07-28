@@ -896,30 +896,37 @@ updateHomeDate(String formattedDate,DateTime dateTime){
        netReturnQty = fiveGallonReturnQuantity - lostDepositQuantity;
      }
 
-     int salesDsr = activeDsr+extraFiveGallonDepositQty+extraFiveGallonFacilityQty-netReturnQty;
+     int salesDsr = (activeDsr+extraFiveGallonDepositQty+extraFiveGallonFacilityQty)-netReturnQty;
      int returnDsr = activeDsr-netReturnQty;
      if(dsrSaleCount<salesDsr){
        dsrSaleCount++;
+
      }
      if(dsrReturnCount<returnDsr){
        dsrReturnCount++;
      }
+     // int currentValue = int.tryParse(returnDsrCt.text) ?? 0;
+     // currentValue++;
+     // returnDsrCt.text = currentValue.toString();
      returnDsrCt.text=dsrReturnCount.toString();
+
      selectedPaymentTypes.clear();
      notifyListeners();
    }
 
   void decrementSale(int activeDsr) {
     numberOfCoupons=0;
-    // int salesDsr = activeDsr+extraFiveGallonDepositQty+extraFiveGallonFacilityQty-(fiveGallonReturnQuantity-lostDepositQuantity);
-    // int returnDsr = activeDsr-(fiveGallonReturnQuantity-lostDepositQuantity);
-    if (dsrReturnCount > 0) {
+
+    int currentValue = int.tryParse(returnDsrCt.text) ?? 0;
+    // if (dsrReturnCount > 0) {
+    if (currentValue > 0) {
       dsrSaleCount--;
       dsrReturnCount--;
-      returnDsrCt.text=dsrReturnCount.toString();
+      currentValue--;
+      returnDsrCt.text = currentValue.toString();
       selectedPaymentTypes.clear();
-      notifyListeners();
     }
+    notifyListeners();
   }
 
    void setSalesAndReturnCount(int activeDsr) {
@@ -941,7 +948,6 @@ updateHomeDate(String formattedDate,DateTime dateTime){
      // int returnDsr =   netReturnQty;
 
      dsrSaleCount = salesDsr.clamp(0, double.infinity).toInt();
-     dsrReturnCount = returnDsr.clamp(0, double.infinity).toInt();
 
      notifyListeners();
    }
@@ -1669,7 +1675,7 @@ notifySalesShowCount(CustomerDetailsModel customerData){
          : fiveGallonReturnQuantity - lostDepositQuantity;
 
      // int maxReturnable = activeDsr - netReturnQty;
-     int maxCount = extraFiveGallonDepositQty + extraFiveGallonFacilityQty - netReturnQty;
+     int maxCount = (extraFiveGallonDepositQty + extraFiveGallonFacilityQty) - netReturnQty;
 
      // Clamp count to valid return range
      // dsrReturnCount = count.clamp(0, maxReturnable);

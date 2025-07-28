@@ -129,7 +129,6 @@ class BuildingTile extends StatelessWidget {
       margin: const EdgeInsets.symmetric(vertical: 7),
       width: double.infinity,
       decoration: BoxDecoration(
-        // color: blue3F9D,
         color: blue3F9D,
         borderRadius: BorderRadius.circular(20),
         // Pre-load this image in your app initialization

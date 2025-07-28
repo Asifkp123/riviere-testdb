@@ -32,6 +32,8 @@ class HomeScreenForSalesMan extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
         child: Consumer2<SalesmenHomescreenProvider,SalesManProvider>(
           builder: (context15,salesHomePro,salesManPro,child) {
+            print("${salesHomePro.selectedMode}testmode");
+
             return Column(
               children: [
                 StreamBuilder<int>(
@@ -68,7 +70,14 @@ class HomeScreenForSalesMan extends StatelessWidget {
                                               case "Pending":
                                                 await salesManPro.fetchPendingSaleBuildings(firstDate, endDate,route!,section!);
                                                 if(salesManPro.filterSalesBuildingsData!.buildings.isNotEmpty){
-                                                  salesManPro.collapseAllBuildings();
+                                                  if (homeProvider.selectedMode != "Expand"){
+                                                    salesManPro.collapseAllBuildings();
+                                                  }
+                                                  else{
+                                                    salesManPro.expandAllBuildings();
+                                                    salesHomePro.toggleMode();
+                                                  }
+
                                                 }
                                                 break;
                                               case "Completed":
