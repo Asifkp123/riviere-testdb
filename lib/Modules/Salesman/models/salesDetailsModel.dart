@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../../Sales Executive/models/customerDetailsModel.dart';
+import '../../SalesManager/modalClass/coupenModel.dart';
 
 class CancelledModel {
   final String cancelReason;
@@ -38,6 +39,7 @@ class SummaryDetailsModel {
   List<dynamic>paymentsTypes;
   final FiveGallonBottleModel fiveGallonBottle;
   final Map<String, dynamic> products;
+  final Map<String, dynamic> couponDataList;
   int filledfivegallonbottle;
 
   SummaryDetailsModel({
@@ -53,6 +55,7 @@ class SummaryDetailsModel {
     required this.addedDate,
     required this.paymentsTypes,
     required this.filledfivegallonbottle,
+    required this.couponDataList,
 
   }) : fiveGallonBottle = fiveGallonBottle ?? FiveGallonBottleModel(
     deposit: 0,
@@ -91,6 +94,18 @@ class SummaryDetailsModel {
         print('Error parsing PRODUCTS: $e');
       }
     }
+
+    Map<String, CouponModel> couponsList = {};
+    if (map['COUPON_DATA'] != null) {
+      try {
+        final couponMap = map['COUPON_DATA'] as Map<String, dynamic>;
+        couponMap.forEach((key, value) {
+          couponsList[key] = CouponModel.fromMap(value as Map<String, dynamic>);
+        });
+      } catch (e) {
+        print('Error parsing PRODUCTS: $e');
+      }
+    }
     return SummaryDetailsModel(
       billId: map['BILL_ID'] ?? '',
       agreementType: map['AGREEMENT_TYPE'] ?? '',
@@ -103,7 +118,8 @@ class SummaryDetailsModel {
           ? double.tryParse(map['CUSTOMER_PRICE'] ?? '0') ?? 0.0
           : (map['CUSTOMER_PRICE'] ?? 0.0),
       fiveGallonBottle:fiveGallonBottle,
-      products:products, agreementPrice: (map['TOTAL_PRICE'] is String)
+      products:products,
+      agreementPrice: (map['TOTAL_PRICE'] is String)
         ? double.tryParse(map['TOTAL_PRICE'] ?? '0') ?? 0.0
         : (map['TOTAL_PRICE'] ?? 0.0),
       addedDate:map['ADDED_BY_DATE'].toDate() ?? DateTime.now(),
@@ -111,6 +127,7 @@ class SummaryDetailsModel {
       filledfivegallonbottle: (map['FILLED_FIVE_GALLON_BOTTLE'] is String)
           ? int.tryParse(map['FILLED_FIVE_GALLON_BOTTLE']) ?? 0
           : (map['FILLED_FIVE_GALLON_BOTTLE'] ?? 0),
+      couponDataList: couponsList,
     );
   }
 
