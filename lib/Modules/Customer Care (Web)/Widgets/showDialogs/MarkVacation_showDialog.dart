@@ -267,7 +267,7 @@ class MarkVacation_showDialog extends StatelessWidget {
                                       docId: isEdit ? docId : null,
                                       context: context,
                                     );
-                                    Navigator.pop(context); // Close the dialog
+                                    Navigator.pop(context);
                                     ScaffoldMessenger.of(context).showSnackBar(
                                       SnackBar(
                                         content: Text(success

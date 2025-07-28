@@ -233,7 +233,7 @@ class ShowAddOtherProductDialoge extends StatelessWidget {
                 builder: (context56, salesmanPro,child) {
                 return IconButton(
                     onPressed: () {
-                      salesmanPro.clearProducts();
+                      // salesmanPro.clearProducts();
                       Navigator.pop(context);
                       salesmanPro.salesDetailsGrandTotalSum(customerData);
                     },
@@ -388,7 +388,7 @@ class ShowAddOtherProductDialogeForAddAccessories extends StatelessWidget {
                 builder: (context33,salesExPro,child) {
                 return IconButton(
                     onPressed: () {
-                      salesExPro.clearExtraAgreements();
+                      // salesExPro.clearExtraAgreements();
                       Navigator.pop(context);
                     },
                     icon: Icon(Icons.close));

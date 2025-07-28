@@ -547,6 +547,7 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
   Widget build(BuildContext context) {
     const formElementWidth = 800.0;
     var height = MediaQuery.of(context).size.height;
+    var width = MediaQuery.of(context).size.width;
 
     CustomerCareWebMainProvider log =
     Provider.of<CustomerCareWebMainProvider>(context, listen: false);
@@ -2616,6 +2617,73 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
                       hint: "Enter any additional notes",
                       focusNode: _customerFormData.remarkFocus,
                       nextFocus: null,
+                    ),
+
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text_Widget(
+                          text: "Upload Photo",
+                          fontSize: font11,
+                          color: grey5454,
+                          fontweight: wt400,
+                        ),
+                        sizedBoxHT5,
+                        Consumer<CustomerCareWebMainProvider>(
+                          builder: (context, value12, child) {
+                            return value12.selectedNewConnectionImage != null
+                                ? GestureDetector(
+                              onTap: () {
+                                value12.pickTicketImage(context, "new_connection","",0);
+                              },
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(vertical: 10),
+                                height: height / 4,
+                                width: width/4,
+                                // width: formElementWidth,
+                                decoration: BoxDecoration(
+                                  color: whiteF4F4,
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                child: Image.memory(
+                                  value12.selectedNewConnectionImage!,
+                                  fit: BoxFit.contain,
+                                ),
+                              ),
+                            )
+                                : InkWell(
+                              onTap: () {
+                                value12.pickTicketImage(context, "new_connection","",0);
+                              },
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+                                height: height / 15.5,
+                                width: width/4,
+                                // width: formElementWidth,
+                                decoration: BoxDecoration(
+                                  color: blueDBF3,
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Align(
+                                      alignment: Alignment.centerLeft,
+                                      child: Text_Widget(
+                                        text: "Upload Photo",
+                                        fontSize: font11,
+                                        fontweight: wt400,
+                                        color: black1111,
+                                      ),
+                                    ),
+                                    Icon(Icons.add_photo_alternate_outlined, color: violet3F9D,)
+                                  ],
+                                ),
+                              ),
+                            );
+                          },
+                        ),
+                      ],
                     ),
 
                     // Order section

@@ -23,10 +23,10 @@ class AdvancedCreateOrderScreen extends StatelessWidget {
           child: Column(
             children: [
               Container(
-                padding: EdgeInsets.symmetric(horizontal: 10),
+                padding: const EdgeInsets.symmetric(horizontal: 10),
                 height: 44,
                 color: whiteFFFF,
-                child: Row(
+                child: const Row(
                   children: [
                     Text_Widget(
                       fontSize: 14,
@@ -41,10 +41,10 @@ class AdvancedCreateOrderScreen extends StatelessWidget {
               ),
               sizedBoxHT10,
               Container(
-                padding: EdgeInsets.symmetric(horizontal: 10),
+                padding: const EdgeInsets.symmetric(horizontal: 10),
                 height: 44,
                 color: whiteFFFF,
-                child: Row(
+                child: const Row(
                   children: [
                     Text_Widget(
                       fontSize: 14,
@@ -59,10 +59,10 @@ class AdvancedCreateOrderScreen extends StatelessWidget {
               ),
               sizedBoxHT10,
               Container(
-                padding: EdgeInsets.symmetric(horizontal: 10),
+                padding: const EdgeInsets.symmetric(horizontal: 10),
                 height: 44,
                 color: whiteFFFF,
-                child: Row(
+                child: const Row(
                   children: [
                     Text_Widget(
                       fontSize: 14,

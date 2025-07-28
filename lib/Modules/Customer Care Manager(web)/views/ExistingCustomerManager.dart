@@ -24,8 +24,8 @@ import '../../Customer Care (Web)/Widgets/raise_a_ticket_for_customer.dart';
 import '../../Customer Care (Web)/views/PhoneOrderCustomerCareWeb/PhoneOrderPageCustomerCareWeb.dart';
 
 class ExistingCustomerManager extends StatelessWidget {
-  String cusID,region;
-  ExistingCustomerManager({super.key, required this.cusID,required this.region});
+  String cusID,region,routeId;
+  ExistingCustomerManager({super.key, required this.cusID,required this.region,required this.routeId});
 
   @override
   Widget build(BuildContext context) {
@@ -320,6 +320,7 @@ class ExistingCustomerManager extends StatelessWidget {
                                         cusID: "",
                                           docID: "",
                                           isEdit: false, routeId: '',
+                                          cusDsrBottles: 0,
 
                                         );
                                       },
@@ -384,7 +385,7 @@ class ExistingCustomerManager extends StatelessWidget {
                                           builder: (context) {
                                             return ShiftCustomer_showDialogue(
                                               cusID: cusID,
-                                              region: region,
+                                              region: region, routeId: routeId,
                                             );
                                           },
                                         );

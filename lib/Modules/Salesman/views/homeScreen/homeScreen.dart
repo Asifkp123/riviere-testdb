@@ -205,7 +205,6 @@ class HomeScreenForSalesMan extends StatelessWidget {
                                   return Selector<SalesManProvider, String?>(
                                       selector: (_, provider) => provider.searchQuery,
                                       builder: (context, searchQuery, child) {
-
                                   final controller = context.read<SalesManProvider>().searchController;
                                   if (searchQuery != null && controller.text != searchQuery) {
                                     controller.text = searchQuery; // Sync controller with provider
