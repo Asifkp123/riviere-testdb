@@ -485,7 +485,7 @@ class StoreManagerWebProvider with ChangeNotifier {
 
 
   /// filter chip for store manager
-  String _selectedFilter = 'All';
+  String _selectedFilter = 'Inventory In';
 
   String get selectedFilter => _selectedFilter;
 
@@ -4482,11 +4482,20 @@ class StoreManagerWebProvider with ChangeNotifier {
   bool isLoadingInventoryReports = false;
   List<DocumentSnapshot> inventoryInPageSnapshots = [];
   List<DocumentSnapshot> inventoryOutPageSnapshots = [];
+  bool _isLoadincgStockTab = false;
+  bool get isLoadingStockTab => _isLoadincgStockTab;
+
+  void setLoading(bool value) {
+    _isLoadincgStockTab = value;
+    notifyListeners();
+  }
 
   Future<List<List<String>>> getInventoryInOutReports(
       String status, {String? productId, DateTime? fromDate, DateTime? toDate, bool isNextPage = false, bool isJump = false,}) async {
     try {
       isLoadingInventoryReports = true;
+      inventoryInRows.clear();
+      inventoryOutRows.clear();
 
       SharedPreferences prefs = await SharedPreferences.getInstance();
       String? staffRegionId = prefs.getString('staffRegionId');
@@ -4934,7 +4943,7 @@ class StoreManagerWebProvider with ChangeNotifier {
     String? staffRegionId = prefs.getString('staffRegionId');
 
     isLoadingRouteReports = true;
-
+    filteredRouteRows.clear();
     try {
       routeRows.clear();
       DateTime day = DateTime.now();
@@ -5319,6 +5328,7 @@ class StoreManagerWebProvider with ChangeNotifier {
 
     try {
       executiveRow.clear();
+      filteredExecutiveRows.clear();
       DateTime day = DateTime.now();
       DateTime queryFromDate;
       DateTime queryToDate;
@@ -5654,7 +5664,6 @@ class StoreManagerWebProvider with ChangeNotifier {
   }) async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
     String? staffRegionId = prefs.getString('staffRegionId');
-
     bool isFiveGallonBottleProduct = false;
     bool isFilledBottle = false;
     bool isEmptyBottle = false;
@@ -6130,9 +6139,9 @@ class StoreManagerWebProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> addInventory(BuildContext context) async {
+  Future<void> addInventory(BuildContext context,) async {
     setLoadingForStock(true);
-    // print("starting...........................");
+    print("starting...........................");
     try {
       loadCurrentStaffDetails();
       String documentId = DateTime
@@ -6197,12 +6206,13 @@ class StoreManagerWebProvider with ChangeNotifier {
           "REMARKS": remarckController.text,
           "FILLED_FIVE_GALLON_BOTTLE": filledFiveGallonCount,
           "EMPTY_FIVE_GALLON_BOTTLE": emptyFiveGallonCount,
+        ...((selectedUnit == "Purchase") ? {"PURCHASE_FROM": noonElectronics.text,} : {}),
         });
         //
         // print("Stock transfer record created successfully");
         // print("Staff region ID: ${currentStaffDetails?.staffRegionId}");
 
-        // // Step 2: Warehouse fetch
+        ///  Warehouse fetch
         QuerySnapshot warehouseQuery = await FirebaseFirestore.instance
             .collection("STOCKS")
             .where("TYPE", isEqualTo: "WAREHOUSE")
@@ -6493,7 +6503,7 @@ class StoreManagerWebProvider with ChangeNotifier {
               ?.staffRegionId}");
 
       bool isUnitValid = false;
-      List<String> validUnits = ["Production Unit AUH", "Production Unit DXB"];
+      List<String> validUnits = ["Production Unit AUH", "Production Unit DXB",'Purchase',"Bottle Manufacturing Unit"];
 
       if (validUnits.contains(selectedUnit)) {
         isUnitValid = true;
@@ -6639,6 +6649,7 @@ class StoreManagerWebProvider with ChangeNotifier {
         "FILLED_FIVE_GALLON_BOTTLE": filledFiveGallonCount,
         "EMPTY_FIVE_GALLON_BOTTLE": emptyFiveGallonCount,
         "TRANSFER_TYPE": "INVENTORY_OUT",
+        ...((selectedUnit == "Purchase") ? {"PURCHASE_FROM": noonElectronics.text,} : {}),
       });
 
       print("Stock transfer OUT record created successfully");

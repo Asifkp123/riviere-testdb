@@ -21,6 +21,7 @@ import '../../../../Constants/myColors.dart';
 import '../../../../Widgets/containerWidgets/dashBoardDatePicker.dart';
 import '../../../Salesman/controllers/saleReportScreenController.dart';
 import '../../../Salesman/views/salesReportScreen.dart/corporateCustomersScreen.dart';
+import '../../../Salesman/views/salesReportScreen.dart/creditCustomerDetailed_screen.dart';
 import '../../controller/salesExecutiveHomeScreenProvider.dart';
 import '../../coupon_book_for_executive.dart';
 
@@ -331,7 +332,7 @@ class ReportDashboard_Screen extends StatelessWidget {
               builder: (context23, saleExPro, child) {
             return Container_Widget(
                 backgroundColor: blueE0F4,
-                title: 'Sale By Coupon',
+                title: 'Sales By Coupon',
                 paymentData:
                     '${saleExPro.amountFormat(saleExPro.totalSalesByCouponAmount)} AED',
                 countData: saleExPro.totalCountByCouponCount.toString(),
@@ -428,25 +429,27 @@ class ReportDashboard_Screen extends StatelessWidget {
                 textColor: orange770A),
           );
         }),
-        // Consumer<SalesExecutiveProvider>(
-        //     builder: (context58,salesExPro,child) {
-        //     return InkWell(
-        //       onTap: () {
-        //         DateTime day=DateTime.now();
-        //         DateTime firstDate = DateTime(day.year, day.month, day.day);
-        //         DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-        //         callNext(CouponBookForExecutive(userId: userId,), context);
-        //         salesExPro.fetchCouponsBookData(userId,firstDate,endDate);
-        //       },
-        //       child:  Container_Widget(
-        //           backgroundColor: violetC9F8,
-        //           title: 'Coupon Book Sale',
-        //           paymentData: '${salesExPro.amountFormat(salesExPro.totalCouponBookSaleAmount)} AED',
-        //           countData: salesExPro.totalCouponBookSaleCount.toString(),
-        //           textColor: violet13A2),
-        //     );
-        //   }
-        // ),
+        Consumer<SalesExecutiveProvider>(
+            builder: (context58,salesExPro,child) {
+            return InkWell(
+              onTap: () {
+                DateTime day=DateTime.now();
+                DateTime firstDate = DateTime(day.year, day.month, day.day);
+                DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                salesExPro.setReportDate(day);
+                callNext(CreditCustomerDetailedScreen(userId: userId,), context);
+                salesExPro.fetchCreditCustomerReportForSe(userId,firstDate,endDate);
+
+              },
+              child:  Container_Widget(
+                  backgroundColor: violetC9F8,
+                  title: 'Sales by Credit',
+                  paymentData: '${salesExPro.amountFormat(salesExPro.totalCreditCustomerAmount)} AED',
+                  countData: salesExPro.totalCreditCustomerCount.toString(),
+                  textColor: violet13A2),
+            );
+          }
+        ),
 
         Consumer<SaleReportScreenProvider>(
             builder: (context22, reportPro, child) {

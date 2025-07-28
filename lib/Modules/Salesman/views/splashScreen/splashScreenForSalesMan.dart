@@ -24,7 +24,7 @@ class _SplashScreenForSalesManState extends State<SplashScreenForSalesMan> {
   late SharedPreferences prefs;
   Future<void> localDB() async {
     prefs = await SharedPreferences.getInstance();
-    prefs.clear();
+    // prefs.clear();
   }
   @override
   void initState() {

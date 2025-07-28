@@ -36,6 +36,7 @@ import '../views/routes/routeDetailScreen_for_admin.dart';
 import '../widgets/filter_buttons_for_admin.dart';
 import 'dashboardScreenControllerForAdmin.dart';
 import 'package:universal_html/html.dart' as html;
+import 'dart:ui' as ui;
 import '../../Sales Executive/models/customerDetailsModel.dart';
 
 class AdminProvider with ChangeNotifier {
@@ -1647,6 +1648,11 @@ class AdminProvider with ChangeNotifier {
   TextEditingController buildingLatitudeController = TextEditingController();
   TextEditingController buildingLongitudeController = TextEditingController();
   TextEditingController buildingStreetNameController = TextEditingController();
+  String capitalizeFirstLetter(String text) {
+    if (text.isEmpty) return text;
+    return text[0].toUpperCase() + text.substring(1);
+  }
+
 
   void addBuildings() {
     // get RegionId............
@@ -1679,7 +1685,7 @@ class AdminProvider with ChangeNotifier {
       "ROUTE_NUMBER": _selectedBuildingRoute,
       "LOCATION": _selectedBuildingLocation,
       "BUILDING_NAME": buildingNameController.text,
-      "BUILDING_NUMBER": buildingNumberController.text,
+      "BUILDING_NAME": capitalizeFirstLetter(buildingNameController.text.trim()),
       "LATITUDE": double.tryParse(buildingLatitudeController.text) ?? 0.0,
       "LONGITUDE": double.tryParse(buildingLongitudeController.text) ?? 0.0,
       "STREET_NAME": buildingStreetNameController.text,
@@ -1727,7 +1733,7 @@ class AdminProvider with ChangeNotifier {
       "REGION": regionName,
       "REGION_ID": regionId,
       "ROUTE_NUMBER": routeName,
-      "BUILDING_NAME": buildingNameController.text,
+      "BUILDING_NAME": capitalizeFirstLetter(buildingNameController.text.trim()),
       "BUILDING_NUMBER": buildingNumberController.text,
       "STREET_NAME": buildingStreetNameController.text,
       "ADDED_BY": "Admin",
@@ -2396,8 +2402,10 @@ class AdminProvider with ChangeNotifier {
 
 
   String base64CompressedStaffImage = "";
+  bool isCompressingImage = false;
 
-  Future<void> pickStaffImage(BuildContext context) async {
+
+  Future<void> pickStaffImageexist(BuildContext context) async {
     try {
       FilePickerResult? result = await FilePicker.platform.pickFiles(
         type: FileType.custom,
@@ -2464,6 +2472,82 @@ class AdminProvider with ChangeNotifier {
       print("Error picking staff image: $e");
     }
   }
+  Future<void> pickStaffImage(BuildContext context) async {
+    try {
+      final res = await FilePicker.platform.pickFiles(
+        type: FileType.custom,
+        allowedExtensions: ['jpg', 'jpeg', 'png'],
+        allowMultiple: false,
+        withData: true,
+      );
+
+      if (res == null || res.files.first.bytes == null) return;
+
+      final bytes = res.files.first.bytes!;
+      final ext = (res.files.first.extension ?? '').toLowerCase();
+
+      // 1) show immediately
+      selectedStaffImage = bytes;
+      isCompressingImage = true;
+      notifyListeners();
+
+      // 2) compress/resize asynchronously using dart:ui
+      final compressed = await _resizeWithUiCodec(bytes, targetWidth: 512);
+
+      // 3) update UI + base64
+      selectedStaffImage = compressed;
+      base64CompressedStaffImage = base64Encode(compressed);
+      isCompressingImage = false;
+      notifyListeners();
+    } catch (e, st) {
+      isCompressingImage = false;
+      notifyListeners();
+      debugPrint("pickStaffImage error: $e\n$st");
+    }
+  }
+  Future<Uint8List> _resizeWithUiCodec(
+      Uint8List inputBytes, {
+        int? targetWidth,
+        int? targetHeight,
+        bool paintWhiteBgIfTransparent = false,
+      }) async {
+    // Create codec with target size (one of width/height is enough; it keeps aspect ratio)
+    final codec = await ui.instantiateImageCodec(
+      inputBytes,
+      targetWidth: targetWidth,
+      targetHeight: targetHeight,
+    );
+
+    final frame = await codec.getNextFrame();
+    final ui.Image img = frame.image;
+
+    // If you need to flatten transparency to white (PNG -> "JPEG-like"):
+    if (paintWhiteBgIfTransparent) {
+      final recorder = ui.PictureRecorder();
+      final canvas = Canvas(recorder);
+      final paint = Paint();
+
+      // white background
+      final rect = Rect.fromLTWH(0, 0, img.width.toDouble(), img.height.toDouble());
+      canvas.drawRect(rect, Paint()..color = const ui.Color(0xFFFFFFFF));
+      // draw the image on top
+      canvas.drawImage(img, Offset.zero, paint);
+
+      final ui.Image noAlphaImage = await recorder
+          .endRecording()
+          .toImage(img.width, img.height);
+
+      final byteData =
+      await noAlphaImage.toByteData(format: ui.ImageByteFormat.png);
+      return byteData!.buffer.asUint8List();
+    }
+
+    // Return PNG bytes (Flutter can't encode JPEG natively)
+    final byteData = await img.toByteData(format: ui.ImageByteFormat.png);
+    return byteData!.buffer.asUint8List();
+  }
+
+
 
 
   // Upload Staff Image to Firebase
@@ -7706,7 +7790,18 @@ class AdminProvider with ChangeNotifier {
     adminProvider.updateSupplier('');
   }
 
-  Future<void> addCustomer({
+  Future<bool> isCustomerMobileExist(String mobile) async {
+    final snap = await FirebaseFirestore.instance
+        .collection('CUSTOMERS')
+        .where('MOBILE_NUMBER', isEqualTo: mobile.trim())
+        .limit(1)
+        .get();
+
+    return snap.docs.isNotEmpty;
+  }
+
+
+  Future<void> addCustomerexist({
     required String customerName,
     required String mobileNumber,
     required String whatsappNumber,
@@ -7793,6 +7888,142 @@ class AdminProvider with ChangeNotifier {
       rethrow;
     }
   }
+  bool isAddingCustomer = false;
+
+  void setAddingCustomer(bool value) {
+    isAddingCustomer = value;
+    notifyListeners();
+  }
+  Future<void> addCustomer({
+    required BuildContext context,
+    required String customerName,
+    required String mobileNumber,
+    required String whatsappNumber,
+    required String email,
+    required String streetName,
+    required String mainRoad,
+    required String landmark,
+    required String buildingName,
+    required String buildingNumber,
+    required String floor,
+    required String roomNumber,
+    required int requiredBottles,
+    required int numberOfDispensers,
+    required String currentSupplier,
+    required String remark,
+    required bool isBachelor,
+    required bool isExistingCustomer,
+    required bool doNotDisturb,
+    required String buildingLocation,
+    required String deliveryDay,
+    required double currentPrize,
+    required double currentWeeklyConsumption,
+    required String enquiryId,
+    required String addedByName,
+    required String addedByPhone,
+  }) async {
+    setAddingCustomer(true);
+    try {
+      if (_selectedRegionForAddCustomer.isEmpty || _selectedRoute.isEmpty) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Please select region and route first'),
+            backgroundColor: Colors.red,
+          ),
+        );
+        return;
+      }
+
+      // 🔹 Check if the mobile number already exists
+      final existing = await db
+          .collection('CUSTOMERS')
+          .where('CUSTOMER_PHONE', isEqualTo: mobileNumber.trim())
+          .limit(1)
+          .get();
+
+      if (existing.docs.isNotEmpty) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Mobile number already exists'),
+            backgroundColor: Colors.red,
+          ),
+        );
+        return; // ❌ Stop here if duplicate
+      }
+
+      final String customerId = 'CUST${DateTime.now().millisecondsSinceEpoch}';
+      final DateTime now = DateTime.now();
+
+      final Map<String, dynamic> customerData = {
+        'CUSTOMER_ID': customerId,
+        'CUSTOMER_NAME': customerName,
+        'CUSTOMER_PHONE': mobileNumber,
+        'EMAIL_ID': email,
+        'BACHELOR': isBachelor ? "YES" : "NO",
+        'EXISTING_CUSTOMER': isExistingCustomer ? "YES" : "NO",
+        'SAME_AS_MOBILE': whatsappNumber == mobileNumber,
+        'WHATSAPP_NUMBER': [whatsappNumber],
+        'REGION': _selectedRegionForAddRoute,
+        'REGION_ID': _getRegionId(_selectedRegionForAddCustomer),
+        'ROUTE': _selectedRoute,
+        'STREET_NAME': streetName,
+        'MAIN_ROAD': mainRoad,
+        'LAND_MARK': landmark,
+        'BUILDING_NAME': buildingName,
+        'BUILDING_NUMBER': buildingNumber,
+        'REQUIRED_BOTTLES': requiredBottles,
+        'FLOOR': floor,
+        'ROOM_NUMBER': roomNumber,
+        'NUMBER_OF_DISPENSER': numberOfDispensers,
+        'DND_STATUS': doNotDisturb ? "YES" : "NO",
+        'REMARKS': remark,
+        'DELIVERY_DAY': deliveryDay,
+        'LOCATION': _selectedLocation,
+        'BOTTLE_PRICE': 6.5,
+        'CURRENT_WEEKLY_CONSUMPTION': currentWeeklyConsumption,
+        'CURRENT_PRIZE': currentPrize,
+        'BUILDING_LOCATION': buildingLocation,
+        'CURRENT_SUPPLIER': currentSupplier,
+        'CUSTOMER_CATEGORY': _selectedCustomerType,
+        'ADDED_DATE': now,
+        'ADDED_BY_DATE': now,
+        'ADDED_ADMIN_TYPE': "Admin",
+        'ADDED_BY_NAME': addedByName,
+        'ADDED_BY_PHONE': addedByPhone,
+        'CUSTOMER_STATUS': "ACTIVE",
+        'ENQUIRY_ID': enquiryId,
+        'ENQUIRY_DATE': now,
+      };
+
+      await db.collection('CUSTOMERS').doc(customerId).set(customerData);
+
+      // Only clear and navigate **after successful add**
+      clearControllers(context);
+      Navigator.pop(context);
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Customer added successfully'),
+          backgroundColor: Colors.green,
+        ),
+      );
+
+      getCustomers();
+      notifyListeners();
+    } catch (e) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Error adding customer: $e'),
+          backgroundColor: Colors.red,
+        ),
+      );
+    }
+    finally {
+      setAddingCustomer(false);
+    }
+  }
+
+
 
   Future<void> updateCustomer({
     required String customerId,
@@ -9676,6 +9907,16 @@ class AdminProvider with ChangeNotifier {
   //     isLoadingRoutes = false;
   //   }
   // }
+  List<dynamic> drivers = [];
+  List<dynamic> SalesExecutive = [];
+  List<dynamic> Salesman = [];
+
+  Future<void> fetchStaffData(String regionId,String routeNo) async {
+    drivers = await getStaffNamesByRole('', "Driver", routeNo);
+    SalesExecutive = await getStaffNamesByRole(regionId, "Sales Executive", routeNo);
+    Salesman = await getStaffNamesByRole(regionId, "Salesman", routeNo);
+   notifyListeners();
+  }
 
 
   Future<List<dynamic>> getStaffNamesByRole(String regionId,
@@ -11459,6 +11700,7 @@ class AdminProvider with ChangeNotifier {
       }, SetOptions(merge: true));
 
 
+
       changeRoute=false;
      finish(context);// ✅ Close the alert/dialog
 
@@ -11469,6 +11711,84 @@ class AdminProvider with ChangeNotifier {
       print("Failed to update route: $e");
     }
   }
+  Future<void> replaceStaffRoute(
+     BuildContext context,
+    String staffId,
+    String fromRouteNo, // route you came from (to remove)
+    String toRouteNo,   // newly selected route (to add)
+  ) async {
+    changeRoute = true;
+    try {
+      final docRef = db.collection("STAFF_DETAILS").doc(staffId);
+      final snap = await docRef.get();
+
+      if (!snap.exists) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Staff not found')),
+        );
+        changeRoute = false;
+        return;
+      }
+
+      final data = snap.data() as Map<String, dynamic>;
+      List<String> currentRoutes = List<String>.from(data['STAFF_ROUTE'] ?? []);
+
+      // 1) Remove the old one
+      currentRoutes.remove(fromRouteNo);
+
+      // 2) Add the new one (avoid duplicates)
+      if (!currentRoutes.contains(toRouteNo)) {
+        currentRoutes.add(toRouteNo);
+      }
+
+      // ---- Recompute helper arrays ----
+      // If you must keep all routes in the same region, pick region from the new route.
+      // Else, you can keep STAFF_REGION_* as is, or refactor to store region per route.
+      String regionId = '';
+      String regionName = _selectedRegion; // or derive from toRouteNo
+
+      for (RegionModel region in regionModelList) {
+        if (region.regionName == regionName) {
+          regionId = region.regionId;
+          break;
+        }
+      }
+
+      // Map routeNo -> routeId
+      final selectedRouteIds = <String>[];
+      for (final routeNo in currentRoutes) {
+        final route = routeDetailsList.firstWhere(
+              (r) => r.routeNo == routeNo,
+          orElse: () => throw Exception('Route $routeNo not found in routeDetailsList'),
+        );
+        selectedRouteIds.add(route.routeId);
+      }
+
+      await docRef.set({
+        "STAFF_ROUTE": currentRoutes,
+        "STAFF_ROUTE_LOWERCASE":
+        currentRoutes.map((r) => r.toLowerCase()).toList(),
+        "STAFF_ROUTE_ID": selectedRouteIds,
+        "STAFF_REGION": regionName,
+        "STAFF_REGION_ID": regionId,
+        "STAFF_REGION_UPPERCASE":
+        regionName.toUpperCase().replaceAll(' ', '_'),
+      }, SetOptions(merge: true));
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Route updated successfully')),
+      );
+    } catch (e, st) {
+      debugPrint("Failed to update route: $e\n$st");
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Failed to update route')),
+      );
+    } finally {
+      changeRoute = false;
+      finish(context); // close dialog
+    }
+  }
+
   Future<void> updateRouteForBuilding(
       BuildContext context,
     String buidingId,
@@ -11920,4 +12240,74 @@ class AdminProvider with ChangeNotifier {
       print('Error fetching buildings: $e');
     }
   }
+
+
+  Future<void> routeDetailsForEditing(
+      String routeId) async {
+    try {
+      final query = await db
+          .collection("ROUTES")
+          .where("ROUTE_ID", isEqualTo: routeId)
+          .get();
+
+      if (query.docs.isNotEmpty) {
+        final data = query.docs.first.data();
+
+        addNewRouteController.text = data["ROUTE_NO"] ?? '';
+        addNewRouteDescriptionController.text =
+            data["ROUTE_DESCRIPTION"] ?? '';
+
+        final String regionName = data["REGION_NAME"] ?? '';
+        updateRegionForAddRoute(regionName);
+      } else {
+        print("Route not found for ID: $routeId");
+      }
+    } catch (e) {
+      print("Error loading route details: $e");
+    }
+  }
+
+
+  Future<void> updateRouteDetails(BuildContext context,
+    String routeId,
+
+  ) async {
+    try {
+      String routeNumber = addNewRouteController.text.trim();
+      String description = addNewRouteDescriptionController.text.trim();
+      String selectedRegionName = selectedRegionForAddRoute;
+
+      // Get REGION_ID from selected region name
+      String regionId = '';
+      for (RegionModel region in regionModelList) {
+        if (region.regionName == selectedRegionName) {
+          regionId = region.regionId;
+          break;
+        }
+      }
+
+      if (regionId.isEmpty) {
+        throw Exception("Invalid region selected.");
+      }
+
+      Map<String, dynamic> updatedData = {
+        "ROUTE_NO": routeNumber,
+        "ROUTE_DESCRIPTION": description,
+        "REGION_NAME": selectedRegionName,
+        "REGION_ID": regionId,
+        "UPDATED_AT": DateTime.now(),
+      };
+      await db.collection("ROUTES").doc(routeId).update(updatedData);
+      fetchAdminRoutes();
+      finish(context);
+notifyListeners();
+
+      print("✅ Route updated successfully.");
+    } catch (e) {
+      print("❌ Failed to update route: $e");
+    }
+  }
+
+
+
 }

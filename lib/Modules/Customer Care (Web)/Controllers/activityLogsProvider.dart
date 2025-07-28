@@ -1373,6 +1373,7 @@ int selectedCustomerDsrBottles=0;
             cancelledOrderStatus
 
 
+          data["ASSIGNED_ROUTE"]?.toString() ?? "",
         ));
 
         print("Processed document: ${data["CUSTOMER_ID"] ?? "Unknown"}");

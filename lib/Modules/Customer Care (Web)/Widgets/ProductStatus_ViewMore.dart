@@ -167,138 +167,138 @@ class _ProductStatus_ViewMoreState extends State<ProductStatus_ViewMore> {
 
                     Consumer<CustomerDetailsProvider>(
                       builder: (context2,customerPro,child) {
-    final inHandData = customerPro.inHandProductData;
+                        final inHandData = customerPro.inHandProductData;
 
-    if (inHandData == null || inHandData.isEmpty) {
-    return Padding(
-    padding: const EdgeInsets.symmetric(horizontal: 20),
-    child: Center(
-    child: Text_Widget(
-    text: "No products available",
-    fontSize: font14,
-    color: black1111,
-    fontweight: wt400,
-    ),
-    ),
-    );
-    }
+                        if (inHandData == null || inHandData.isEmpty) {
+                          return Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 20),
+                            child: Center(
+                              child: Text_Widget(
+                                text: "No products available",
+                                fontSize: font14,
+                                color: black1111,
+                                fontweight: wt400,
+                              ),
+                            ),
+                          );
+                        }
 
-    List<Widget> productColumns = [];
+                        List<Widget> productColumns = [];
 
-    try {
-    // Add Five Gallon Bottle if it exists and has count > 0
-    final fiveGallonData = inHandData['fiveGallonBottle'];
-    if (fiveGallonData != null) {
-    final depositData = fiveGallonData['deposit'];
-    final facilityData = fiveGallonData['facility'];
+                        try {
+                          // Add Five Gallon Bottle if it exists and has count > 0
+                          final fiveGallonData = inHandData['fiveGallonBottle'];
+                          if (fiveGallonData != null) {
+                            final depositData = fiveGallonData['deposit'];
+                            final facilityData = fiveGallonData['facility'];
 
-    final depositNet = (depositData is Map && depositData.containsKey('net'))
-    ? (depositData['net'] ?? 0.0).toDouble()
-        : 0.0;
-    final facilityNet = (facilityData is Map && facilityData.containsKey('net'))
-    ? (facilityData['net'] ?? 0.0).toDouble()
-        : 0.0;
-    final totalCount = (depositNet + facilityNet).toInt();
+                            final depositNet = (depositData is Map && depositData.containsKey('net'))
+                                ? (depositData['net'] ?? 0.0).toDouble()
+                                : 0.0;
+                            final facilityNet = (facilityData is Map && facilityData.containsKey('net'))
+                                ? (facilityData['net'] ?? 0.0).toDouble()
+                                : 0.0;
+                            final totalCount = (depositNet + facilityNet).toInt();
 
-    if (totalCount > 0) {
-    productColumns.add(
-    _buildProductColumn(
-    imagePath: "assets/bottle_Img.png",
-    count: totalCount.toString().padLeft(2, '0'),
-    name: "Five Gallon",
-    scale: 3.0,
-      isNetworkImage: false
-    ),
-    );
-    }
-    }
+                            if (totalCount > 0) {
+                              productColumns.add(
+                                _buildProductColumn(
+                                    imagePath: "assets/bottle_Img.png",
+                                    count: totalCount.toString().padLeft(2, '0'),
+                                    name: "Five Gallon",
+                                    scale: 3.0,
+                                    isNetworkImage: false
+                                ),
+                              );
+                            }
+                          }
 
-    // Add Products from database
-    final products = inHandData['products'];
-    if (products != null && products is Map) {
-    products.forEach((productId, productData) {
-    if (productData is Map) {
-    final productName = productData['name']?.toString() ?? 'Unknown Product';
-    final imageUrl = productData['image']?.toString() ?? '';
-    final totalCount = (productData['totalCount'] ?? 0.0).toInt();
+                          // Add Products from database
+                          final products = inHandData['products'];
+                          if (products != null && products is Map) {
+                            products.forEach((productId, productData) {
+                              if (productData is Map) {
+                                final productName = productData['name']?.toString() ?? 'Unknown Product';
+                                final imageUrl = productData['image']?.toString() ?? '';
+                                final totalCount = (productData['totalCount'] ?? 0.0).toInt();
 
-    if (totalCount > 0) {
-    // Use network image if available, otherwise use a default asset
-    // String imagePath = imageUrl.isNotEmpty ? imageUrl : getProductImage(productName);
-    // String imagePath = getProductImage(productName);
-    // String imagePath = imageUrl;
-        // ? imageUrl
-        // : getProductImage(productName);
-    // bool isNetworkImage = imageUrl.isNotEmpty;
+                                if (totalCount > 0) {
+                                  // Use network image if available, otherwise use a default asset
+                                  // String imagePath = imageUrl.isNotEmpty ? imageUrl : getProductImage(productName);
+                                  // String imagePath = getProductImage(productName);
+                                  // String imagePath = imageUrl;
+                                  // ? imageUrl
+                                  // : getProductImage(productName);
+                                  // bool isNetworkImage = imageUrl.isNotEmpty;
 
-    productColumns.add(
-    _buildProductColumn(
-    imagePath: imageUrl,
-    count: totalCount.toString().padLeft(2, '0'),
-    name: productName,
-    scale: 5,
-    isNetworkImage: true,
-    ),
-    );
-    }
-    }
-    });
-    }
-    } catch (e) {
-    debugPrint('Error processing in-hand products data: $e');
-    return Padding(
-    padding: const EdgeInsets.symmetric(horizontal: 20),
-    child: Center(
-    child: Text_Widget(
-    text: "Error loading products",
-    fontSize: font14,
-    color: Colors.red,
-    fontweight: wt400,
-    ),
-    ),
-    );
-    }
+                                  productColumns.add(
+                                    _buildProductColumn(
+                                      imagePath: imageUrl,
+                                      count: totalCount.toString().padLeft(2, '0'),
+                                      name: productName,
+                                      scale: 5,
+                                      isNetworkImage: true,
+                                    ),
+                                  );
+                                }
+                              }
+                            });
+                          }
+                        } catch (e) {
+                          debugPrint('Error processing in-hand products data: $e');
+                          return Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 20),
+                            child: Center(
+                              child: Text_Widget(
+                                text: "Error loading products",
+                                fontSize: font14,
+                                color: Colors.red,
+                                fontweight: wt400,
+                              ),
+                            ),
+                          );
+                        }
 
-    if (productColumns.isEmpty) {
-    return Padding(
-    padding: const EdgeInsets.symmetric(horizontal: 20),
-    child: Center(
-    child: Text_Widget(
-    text: "No products in hand",
-    fontSize: font14,
-    color: black1111,
-    fontweight: wt400,
-    ),
-    ),
-    );
-    }
+                        if (productColumns.isEmpty) {
+                          return Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 20),
+                            child: Center(
+                              child: Text_Widget(
+                                text: "No products in hand",
+                                fontSize: font14,
+                                color: black1111,
+                                fontweight: wt400,
+                              ),
+                            ),
+                          );
+                        }
 
-    // If there are too many products for a single row, use a wrap or scrollable row
-    return Padding(
-    padding: const EdgeInsets.symmetric(horizontal: 15),
-    child:
-    productColumns.length <= 6
-    ? Row(
-    mainAxisAlignment: MainAxisAlignment.start,
-      crossAxisAlignment: CrossAxisAlignment.center,
-    children: productColumns,
-    ) :
-    SingleChildScrollView(
-    scrollDirection: Axis.horizontal,
-    child: Row(
-      mainAxisAlignment: MainAxisAlignment.start,
-    crossAxisAlignment: CrossAxisAlignment.center,
-    children: productColumns
-        .map((column) => Padding(
-    padding: const EdgeInsets.only(right: 15),
-    child: column,
-    ))
-        .toList(),
-    ),
-    ),
-    );
-    },
-    ),
+                        // If there are too many products for a single row, use a wrap or scrollable row
+                        return Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 15),
+                          child:
+                          productColumns.length <= 6
+                              ? Row(
+                            mainAxisAlignment: MainAxisAlignment.start,
+                            crossAxisAlignment: CrossAxisAlignment.center,
+                            children: productColumns,
+                          ) :
+                          SingleChildScrollView(
+                            scrollDirection: Axis.horizontal,
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.start,
+                              crossAxisAlignment: CrossAxisAlignment.center,
+                              children: productColumns
+                                  .map((column) => Padding(
+                                padding: const EdgeInsets.only(right: 15),
+                                child: column,
+                              ))
+                                  .toList(),
+                            ),
+                          ),
+                        );
+                      },
+                    ),
 
 
                   ],

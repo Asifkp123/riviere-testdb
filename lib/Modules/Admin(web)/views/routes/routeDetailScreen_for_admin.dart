@@ -4,6 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/dashboardScreenControllerForAdmin.dart';
+import 'package:riviere/Modules/Admin(web)/views/routes/routeEnquiriesScreen.dart';
 import 'package:riviere/Modules/Admin(web)/views/routes/showDialogs/AddSalesExicutiveDialog.dart';
 import 'package:riviere/Modules/Admin(web)/views/addBuildingScreen/addBuildingScreen.dart';
 
@@ -18,10 +19,13 @@ import '../../../../Widgets/calendarWidgets/horizontalCalender_Widget.dart';
 import '../../../../Widgets/containerWidgets/circular_indicator_widget.dart';
 import '../../../../Widgets/searchBar_Widget.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../../Sales Executive/models/EnquiryModel.dart';
 import '../../../SalesManager/views/Routes/homeScreen/edit_salesExecutive_for_route.dart';
 import '../../../SalesManager/views/SalesManScreen/Widgets/pendingdetailsCard_widget.dart';
 import '../../../SalesManager/views/homeScreen.dart/route_Screen.dart';
 import '../../controllers/admin_controllers.dart';
+import '../../controllers/admin_web_controller.dart';
+import '../../controllers/pagination_provider.dart';
 import '../../models/RoutesModel.dart';
 import 'addDriverForRoute.dart';
 import 'addSEforRoute.dart';
@@ -98,6 +102,7 @@ class _RouteDetailScreenForAdminState extends State<RouteDetailScreenForAdmin> {
   Widget build(BuildContext context) {
     final provider = Provider.of<DashboardScreenProviderForAdmin>(context);
     final adprovider = Provider.of<AdminProvider>(context, listen: false);
+    final adwebprovider = Provider.of<AdminWebProvider>(context, listen: false);
     var width = MediaQuery.of(context).size.width;
     var height = MediaQuery.of(context).size.height;
     return FutureBuilder<void>(
@@ -1280,7 +1285,17 @@ class _RouteDetailScreenForAdminState extends State<RouteDetailScreenForAdmin> {
                         ),
                         Expanded(
                           child: InkWell(
-                            onTap: () {},
+                            onTap: () async {
+                              await adwebprovider.fetchSavedEnquiriesForRegionAndRoute(widget.route.regionID,widget.route.routeNo, DateTime.now().subtract(Duration(hours: DateTime.now().hour, minutes: DateTime.now().minute, seconds: DateTime.now().second)),DateTime.now());
+                              print(adwebprovider.filteradminEnquiriesList.length.toString()+"fetchSavedEnquiriesForRegionAndRoutsrdrsddgfcgfe");
+                              callNext(AllEnquiriesPage(enquiries: adwebprovider.filteradminEnquiriesList), context);
+
+
+
+                              print("jhbjbncjksdbncsmd");
+
+
+                            },
                             child: Container(
                               width: width / 2.25,
                               padding: const EdgeInsets.symmetric(
@@ -1519,260 +1534,264 @@ class _RouteDetailScreenForAdminState extends State<RouteDetailScreenForAdmin> {
                       ),
                     ),
 
-                    GridView.builder(
-                      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                          crossAxisCount: 2,
-                          crossAxisSpacing: 20,
-                          mainAxisSpacing: 16,
-                          mainAxisExtent: 190),
-                      shrinkWrap: true,
-                      itemCount:widget.route.salesExecutiveList.length,
-                      itemBuilder: (context, index) {
-                        final person = widget.route.salesExecutiveList[index];
-                        final id= person is Map ? person['id'] ?? person['ID'] ?? '' : person.toString();
-                        final name = person is Map ? person['name'] ?? person['NAME'] ?? '' : person.toString();
-                        final phone = person is Map ? person['phone'] ?? person['PHONE'] ?? '' : '';
-                        final empid = person is Map ? person['empid'] ?? person['EMAIL'] ?? '' : '';
-                        final routes = person is Map ? (person['routes'] ?? []) : [];
-                        final imageUrl = person['image']; // person is a Map
-                        final imageBytes = person['imageBytes'];
+                    Consumer<AdminProvider>(
+                      builder: (context,value,child) {
+                        return GridView.builder(
+                          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                              crossAxisCount: 2,
+                              crossAxisSpacing: 20,
+                              mainAxisSpacing: 16,
+                              mainAxisExtent: 190),
+                          shrinkWrap: true,
+                          itemCount:value.SalesExecutive.length,
+                          itemBuilder: (context, index) {
+                            final person = value.SalesExecutive[index];
+                            final id= person is Map ? person['id'] ?? person['ID'] ?? '' : person.toString();
+                            final name = person is Map ? person['name'] ?? person['NAME'] ?? '' : person.toString();
+                            final phone = person is Map ? person['phone'] ?? person['PHONE'] ?? '' : '';
+                            final empid = person is Map ? person['empid'] ?? person['EMAIL'] ?? '' : '';
+                            final routes = person is Map ? (person['routes'] ?? []) : [];
+                            final imageUrl = person['image']; // person is a Map
+                            final imageBytes = person['imageBytes'];
 
 
-                        return Container(
-                          padding: const EdgeInsets.all(8),
-                          margin: EdgeInsets.only(bottom: 10),
-                          decoration: BoxDecoration(
-                            color: whiteFFFF,
-                            borderRadius: BorderRadius.circular(14),
-                            border: Border.all(color: whiteEEEE),
-                          ),
-                          child: Padding(
-                            padding: const EdgeInsets.all(8.0),
-                            child: Column(
-                              children: [
-                                Row(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
+                            return Container(
+                              padding: const EdgeInsets.all(8),
+                              margin: EdgeInsets.only(bottom: 10),
+                              decoration: BoxDecoration(
+                                color: whiteFFFF,
+                                borderRadius: BorderRadius.circular(14),
+                                border: Border.all(color: whiteEEEE),
+                              ),
+                              child: Padding(
+                                padding: const EdgeInsets.all(8.0),
+                                child: Column(
                                   children: [
-                                    Container(
-                                      height: 90,
-                                      width: 90,
-                                      decoration: BoxDecoration(
-                                        borderRadius: BorderRadius.circular(17),
-                                      ),
-                                      clipBehavior: Clip.hardEdge,
-                                      child: imageBytes != null
-                                          ? Image.memory(
-                                        imageBytes,
-                                        fit: BoxFit.cover,
-                                      )
-                                          : (imageUrl != null && imageUrl.isNotEmpty
-                                          ? Image.network(
-                                        imageUrl,
-                                        fit: BoxFit.cover,
-                                        errorBuilder: (context, error, stackTrace) {
-                                          return Image.asset("assets/icons/2Persons.png", fit: BoxFit.cover);
-                                        },
-                                      )
-                                          : Image.asset("assets/icons/2Persons.png", fit: BoxFit.cover)),
-                                    ),
-
-                                    SizedBox(
-                                      width: width / 100,
-                                    ),
-                                    Expanded(
-                                      child: Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
-                                        children: [
-                                          Text_Widget(
-                                            text:name,
-                                            fontSize: 14,
-                                            fontweight: FontWeight.w500,
-                                            color: black1111,
-                                          ),
-                                          SizedBox(width: width / 192),
-                                          Row(
-                                            // mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                            children: [
-                                              Expanded(
-                                                child: Column(
-                                                  crossAxisAlignment:
-                                                      CrossAxisAlignment.start,
-                                                  children: [
-                                                    RichText(
-                                                      text: TextSpan(
-                                                        children: [
-                                                          TextSpan(
-                                                            text: "EMP ID ",
-                                                            style:
-                                                                GoogleFonts.poppins(
-                                                              fontSize: 10,
-                                                              color: grey5454,
-                                                              fontWeight:
-                                                                  FontWeight.w400,
-                                                            ),
-                                                          ),
-                                                          TextSpan(
-                                                            text: empid,
-                                                            style:
-                                                                GoogleFonts.poppins(
-                                                              fontSize: 12,
-                                                              color: blue008E,
-                                                              fontWeight:
-                                                                  FontWeight.w600,
-                                                            ),
-                                                          ),
-                                                        ],
-                                                      ),
-                                                    ),
-                                                    SizedBox(width: width / 192),
-                                                     Text_Widget(
-                                                      text: phone,
-                                                      fontSize: 10,
-                                                      fontweight: FontWeight.w400,
-                                                      color: grey5454,
-                                                    ),
-                                                    SizedBox(width: width / 192),
-                                                    const Text_Widget(
-                                                      text: "",
-                                                      fontSize: 10,
-                                                      fontweight: FontWeight.w400,
-                                                      color: grey5454,
-                                                    ),
-                                                  ],
-                                                ),
-                                              ),
-                                              sizedBoxHT20,
-                                            ],
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                    InkWell(
-                                        onTap: () {
-
-                                          print("staff id"+id);
-                                          callNext(EditSalesExecutiveForRoute(),
-                                              context);
-                                        },
-                                        child: Container(
-                                          padding: EdgeInsets.symmetric(
-                                              horizontal: width / 106,
-                                              vertical: height / 400),
+                                    Row(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Container(
+                                          height: 90,
+                                          width: 90,
                                           decoration: BoxDecoration(
-                                              borderRadius:
-                                                  BorderRadius.circular(width / 64),
-                                              color: blueF3FF),
-                                          child: Row(
+                                            borderRadius: BorderRadius.circular(17),
+                                          ),
+                                          clipBehavior: Clip.hardEdge,
+                                          child: imageBytes != null
+                                              ? Image.memory(
+                                            imageBytes,
+                                            fit: BoxFit.cover,
+                                          )
+                                              : (imageUrl != null && imageUrl.isNotEmpty
+                                              ? Image.network(
+                                            imageUrl,
+                                            fit: BoxFit.cover,
+                                            errorBuilder: (context, error, stackTrace) {
+                                              return Image.asset("assets/icons/2Persons.png", fit: BoxFit.cover);
+                                            },
+                                          )
+                                              : Image.asset("assets/icons/2Persons.png", fit: BoxFit.cover)),
+                                        ),
+
+                                        SizedBox(
+                                          width: width / 100,
+                                        ),
+                                        Expanded(
+                                          child: Column(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
                                             children: [
-                                              Icon(
-                                                Icons.change_circle_outlined,
-                                                color: blue3F9D,
-                                                size: width / 128,
-                                              ),
-                                              SizedBox(
-                                                width: width / 384,
-                                              ),
                                               Text_Widget(
-                                                text: 'Change',
-                                                fontSize: width / 137,
-                                                color: blue3F9D,
-                                              )
+                                                text:name,
+                                                fontSize: 14,
+                                                fontweight: FontWeight.w500,
+                                                color: black1111,
+                                              ),
+                                              SizedBox(width: width / 192),
+                                              Row(
+                                                // mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                                children: [
+                                                  Expanded(
+                                                    child: Column(
+                                                      crossAxisAlignment:
+                                                          CrossAxisAlignment.start,
+                                                      children: [
+                                                        RichText(
+                                                          text: TextSpan(
+                                                            children: [
+                                                              TextSpan(
+                                                                text: "EMP ID ",
+                                                                style:
+                                                                    GoogleFonts.poppins(
+                                                                  fontSize: 10,
+                                                                  color: grey5454,
+                                                                  fontWeight:
+                                                                      FontWeight.w400,
+                                                                ),
+                                                              ),
+                                                              TextSpan(
+                                                                text: empid,
+                                                                style:
+                                                                    GoogleFonts.poppins(
+                                                                  fontSize: 12,
+                                                                  color: blue008E,
+                                                                  fontWeight:
+                                                                      FontWeight.w600,
+                                                                ),
+                                                              ),
+                                                            ],
+                                                          ),
+                                                        ),
+                                                        SizedBox(width: width / 192),
+                                                         Text_Widget(
+                                                          text: phone,
+                                                          fontSize: 10,
+                                                          fontweight: FontWeight.w400,
+                                                          color: grey5454,
+                                                        ),
+                                                        SizedBox(width: width / 192),
+                                                        const Text_Widget(
+                                                          text: "",
+                                                          fontSize: 10,
+                                                          fontweight: FontWeight.w400,
+                                                          color: grey5454,
+                                                        ),
+                                                      ],
+                                                    ),
+                                                  ),
+                                                  sizedBoxHT20,
+                                                ],
+                                              ),
                                             ],
                                           ),
-                                        )),
+                                        ),
+                                        InkWell(
+                                            onTap: () {
+
+                                              showChangeRouteDialog(context,id,widget.route.regionID,widget.route.routeNo,);
+
+                                              print("staff id"+id);
+                                            },
+                                            child: Container(
+                                              padding: EdgeInsets.symmetric(
+                                                  horizontal: width / 106,
+                                                  vertical: height / 400),
+                                              decoration: BoxDecoration(
+                                                  borderRadius:
+                                                      BorderRadius.circular(width / 64),
+                                                  color: blueF3FF),
+                                              child: Row(
+                                                children: [
+                                                  Icon(
+                                                    Icons.change_circle_outlined,
+                                                    color: blue3F9D,
+                                                    size: width / 128,
+                                                  ),
+                                                  SizedBox(
+                                                    width: width / 384,
+                                                  ),
+                                                  Text_Widget(
+                                                    text: 'Change',
+                                                    fontSize: width / 137,
+                                                    color: blue3F9D,
+                                                  )
+                                                ],
+                                              ),
+                                            )),
+                                      ],
+                                    ),
+                                    sizedBoxHT10,
+                                    Row(
+                                      children: [
+                                        Expanded(
+                                          child: Container(
+                                            padding: const EdgeInsets.symmetric(vertical: 1, horizontal: 6),
+                                            decoration: const BoxDecoration(
+                                              borderRadius: BorderRadius.only(
+                                                topRight: Radius.circular(26),
+                                                bottomRight: Radius.circular(26),
+                                              ),
+                                              color: blueDBF3,
+                                            ),
+                                            child: Row(
+                                              children: [
+                                                const Text_Widget(
+                                                  text: "In charge Route",
+                                                  fontSize: 10,
+                                                  fontweight: FontWeight.w400,
+                                                  color: blue2C3F,
+                                                ),
+                                                sizedBoxWT5,
+                                                Expanded(
+                                                  child: routes.isNotEmpty && routes.length > 1
+                                                      ? SingleChildScrollView(
+                                                    scrollDirection: Axis.horizontal,
+                                                    child: Row(
+                                                      children: (routes as List<String>).map<Widget>((route) {
+                                                        return Padding(
+                                                          padding: const EdgeInsets.only(left: 5),
+                                                          child: Container(
+                                                            padding: const EdgeInsets.symmetric(
+                                                              horizontal: 10,
+                                                              vertical: 4,
+                                                            ),
+                                                            decoration: BoxDecoration(
+                                                              color: whiteFFFF,
+                                                              borderRadius: BorderRadius.circular(18),
+                                                            ),
+                                                            child: Text_Widget(
+                                                              text: route,
+                                                              fontSize: 12,
+                                                              fontweight: FontWeight.w400,
+                                                              color: Colors.black,
+                                                            ),
+                                                          ),
+                                                        );
+                                                      }).toList(),
+                                                    ),
+                                                  )
+                                                      : Container(
+                                                    padding: const EdgeInsets.symmetric(
+                                                      horizontal: 10,
+                                                      vertical: 4,
+                                                    ),
+                                                    decoration: BoxDecoration(
+                                                      color: whiteFFFF,
+                                                      borderRadius: BorderRadius.circular(18),
+                                                    ),
+                                                    child: Text_Widget(
+                                                      text: routes.isNotEmpty ? routes[0] : "No Route",
+                                                      fontSize: 12,
+                                                      fontweight: FontWeight.w400,
+                                                      color: Colors.black,
+                                                    ),
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                        ),
+                                        // Uncomment if you want to reintroduce WhatsApp and call buttons
+                                        // sizedBoxWT5,
+                                        // SizedBox(
+                                        //   width: 80, // Fixed width to prevent overflow
+                                        //   child: Row(
+                                        //     children: [
+                                        //       Image.asset('assets/whatsAppButton.png', scale: 2.8),
+                                        //       SizedBox(width: width / 192),
+                                        //       Image.asset('assets/callButton.png', scale: 2.8),
+                                        //     ],
+                                        //   ),
+                                        // ),
+                                      ],
+                                    )
                                   ],
                                 ),
-                                sizedBoxHT10,
-                                Row(
-                                  children: [
-                                    Expanded(
-                                      child: Container(
-                                        padding: const EdgeInsets.symmetric(vertical: 1, horizontal: 6),
-                                        decoration: const BoxDecoration(
-                                          borderRadius: BorderRadius.only(
-                                            topRight: Radius.circular(26),
-                                            bottomRight: Radius.circular(26),
-                                          ),
-                                          color: blueDBF3,
-                                        ),
-                                        child: Row(
-                                          children: [
-                                            const Text_Widget(
-                                              text: "In charge Route",
-                                              fontSize: 10,
-                                              fontweight: FontWeight.w400,
-                                              color: blue2C3F,
-                                            ),
-                                            sizedBoxWT5,
-                                            Expanded(
-                                              child: routes.isNotEmpty && routes.length > 1
-                                                  ? SingleChildScrollView(
-                                                scrollDirection: Axis.horizontal,
-                                                child: Row(
-                                                  children: (routes as List<String>).map<Widget>((route) {
-                                                    return Padding(
-                                                      padding: const EdgeInsets.only(left: 5),
-                                                      child: Container(
-                                                        padding: const EdgeInsets.symmetric(
-                                                          horizontal: 10,
-                                                          vertical: 4,
-                                                        ),
-                                                        decoration: BoxDecoration(
-                                                          color: whiteFFFF,
-                                                          borderRadius: BorderRadius.circular(18),
-                                                        ),
-                                                        child: Text_Widget(
-                                                          text: route,
-                                                          fontSize: 12,
-                                                          fontweight: FontWeight.w400,
-                                                          color: Colors.black,
-                                                        ),
-                                                      ),
-                                                    );
-                                                  }).toList(),
-                                                ),
-                                              )
-                                                  : Container(
-                                                padding: const EdgeInsets.symmetric(
-                                                  horizontal: 10,
-                                                  vertical: 4,
-                                                ),
-                                                decoration: BoxDecoration(
-                                                  color: whiteFFFF,
-                                                  borderRadius: BorderRadius.circular(18),
-                                                ),
-                                                child: Text_Widget(
-                                                  text: routes.isNotEmpty ? routes[0] : "No Route",
-                                                  fontSize: 12,
-                                                  fontweight: FontWeight.w400,
-                                                  color: Colors.black,
-                                                ),
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                    ),
-                                    // Uncomment if you want to reintroduce WhatsApp and call buttons
-                                    // sizedBoxWT5,
-                                    // SizedBox(
-                                    //   width: 80, // Fixed width to prevent overflow
-                                    //   child: Row(
-                                    //     children: [
-                                    //       Image.asset('assets/whatsAppButton.png', scale: 2.8),
-                                    //       SizedBox(width: width / 192),
-                                    //       Image.asset('assets/callButton.png', scale: 2.8),
-                                    //     ],
-                                    //   ),
-                                    // ),
-                                  ],
-                                )
-                              ],
-                            ),
-                          ),
+                              ),
+                            );
+                          },
                         );
-                      },
+                      }
                     ),
 
                     Row(
@@ -1813,318 +1832,322 @@ class _RouteDetailScreenForAdminState extends State<RouteDetailScreenForAdmin> {
                     ),
                     sizedBoxHT10,
 
-                    GridView.builder(
-                      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                          crossAxisCount: 2,
-                          crossAxisSpacing: 20,
-                          mainAxisSpacing: 16,
-                          mainAxisExtent: 190),
-                      shrinkWrap: true,
-                      itemCount:widget.route.salesmanList.length,
-                      itemBuilder: (context, index) {
-                        final person = widget.route.salesmanList[index];
-                        final id= person is Map ? person['id'] ?? person['ID'] ?? '' : person.toString();
-                        final name = person is Map ? person['name'] ?? person['NAME'] ?? '' : person.toString();
-                        final phone = person is Map ? person['phone'] ?? person['PHONE'] ?? '' : '';
-                        final empid = person is Map ? person['empid'] ?? person['EMAIL'] ?? '' : '';
-                        final routes = person is Map ? (person['routes'] ?? []) : [];
-                        final imageUrl = person['image'];
-                        final imageBytes = person['imageBytes'];
-                        return Container(
-                          padding: const EdgeInsets.all(8),
-                          margin: EdgeInsets.only(bottom: 10),
-                          decoration: BoxDecoration(
-                            color: whiteFFFF,
-                            borderRadius: BorderRadius.circular(14),
-                            border: Border.all(color: whiteEEEE),
-                          ),
-                          child: Padding(
-                            padding: const EdgeInsets.all(8.0),
-                            child: Column(
-                              children: [
-                                Row(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
+                    Consumer<AdminProvider>(
+                      builder: (context,value,child) {
+                        return GridView.builder(
+                          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                              crossAxisCount: 2,
+                              crossAxisSpacing: 20,
+                              mainAxisSpacing: 16,
+                              mainAxisExtent: 190),
+                          shrinkWrap: true,
+                          itemCount:value.Salesman.length,
+                          itemBuilder: (context, index) {
+                            final person = value.Salesman[index];
+                            final id= person is Map ? person['id'] ?? person['ID'] ?? '' : person.toString();
+                            final name = person is Map ? person['name'] ?? person['NAME'] ?? '' : person.toString();
+                            final phone = person is Map ? person['phone'] ?? person['PHONE'] ?? '' : '';
+                            final empid = person is Map ? person['empid'] ?? person['EMAIL'] ?? '' : '';
+                            final routes = person is Map ? (person['routes'] ?? []) : [];
+                            final imageUrl = person['image'];
+                            final imageBytes = person['imageBytes'];
+                            return Container(
+                              padding: const EdgeInsets.all(8),
+                              margin: EdgeInsets.only(bottom: 10),
+                              decoration: BoxDecoration(
+                                color: whiteFFFF,
+                                borderRadius: BorderRadius.circular(14),
+                                border: Border.all(color: whiteEEEE),
+                              ),
+                              child: Padding(
+                                padding: const EdgeInsets.all(8.0),
+                                child: Column(
                                   children: [
-                                    Container(
-                                      height: 90,
-                                      width: 90,
-                                      decoration: BoxDecoration(
-                                        borderRadius: BorderRadius.circular(17),
-                                      ),
-                                      clipBehavior: Clip.hardEdge,
-                                      child: imageBytes != null
-                                          ? Image.memory(
-                                        imageBytes,
-                                        fit: BoxFit.cover,
-                                      )
-                                          : (imageUrl != null && imageUrl.isNotEmpty
-                                          ? Image.network(
-                                        imageUrl,
-                                        fit: BoxFit.cover,
-                                        errorBuilder: (context, error, stackTrace) {
-                                          return Image.asset("assets/icons/2Persons.png", fit: BoxFit.cover);
-                                        },
-                                      )
-                                          : Image.asset("assets/icons/2Persons.png", fit: BoxFit.cover)),
-                                    ),
-                                    SizedBox(
-                                      width: width / 100,
-                                    ),
-                                    Expanded(
-                                      child: Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
-                                        children: [
-                                          Text_Widget(
-                                            text: name,
-                                            fontSize: 14,
-                                            fontweight: FontWeight.w500,
-                                            color: black1111,
+                                    Row(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Container(
+                                          height: 90,
+                                          width: 90,
+                                          decoration: BoxDecoration(
+                                            borderRadius: BorderRadius.circular(17),
                                           ),
-                                          SizedBox(width: width / 192),
-                                          Row(
-                                            // mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                          clipBehavior: Clip.hardEdge,
+                                          child: imageBytes != null
+                                              ? Image.memory(
+                                            imageBytes,
+                                            fit: BoxFit.cover,
+                                          )
+                                              : (imageUrl != null && imageUrl.isNotEmpty
+                                              ? Image.network(
+                                            imageUrl,
+                                            fit: BoxFit.cover,
+                                            errorBuilder: (context, error, stackTrace) {
+                                              return Image.asset("assets/icons/2Persons.png", fit: BoxFit.cover);
+                                            },
+                                          )
+                                              : Image.asset("assets/icons/2Persons.png", fit: BoxFit.cover)),
+                                        ),
+                                        SizedBox(
+                                          width: width / 100,
+                                        ),
+                                        Expanded(
+                                          child: Column(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
                                             children: [
-                                              Expanded(
-                                                child: Column(
-                                                  crossAxisAlignment:
-                                                      CrossAxisAlignment.start,
-                                                  children: [
-                                                    RichText(
-                                                      text: TextSpan(
+                                              Text_Widget(
+                                                text: name,
+                                                fontSize: 14,
+                                                fontweight: FontWeight.w500,
+                                                color: black1111,
+                                              ),
+                                              SizedBox(width: width / 192),
+                                              Row(
+                                                // mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                                children: [
+                                                  Expanded(
+                                                    child: Column(
+                                                      crossAxisAlignment:
+                                                          CrossAxisAlignment.start,
+                                                      children: [
+                                                        RichText(
+                                                          text: TextSpan(
+                                                            children: [
+                                                              TextSpan(
+                                                                text: "EMP ID ",
+                                                                style:
+                                                                    GoogleFonts.poppins(
+                                                                  fontSize: 10,
+                                                                  color: grey5454,
+                                                                  fontWeight:
+                                                                      FontWeight.w400,
+                                                                ),
+                                                              ),
+                                                              TextSpan(
+                                                                text: empid,
+                                                                style:
+                                                                    GoogleFonts.poppins(
+                                                                  fontSize: 12,
+                                                                  color: blue008E,
+                                                                  fontWeight:
+                                                                      FontWeight.w600,
+                                                                ),
+                                                              ),
+                                                            ],
+                                                          ),
+                                                        ),
+                                                        SizedBox(width: width / 192),
+                                                         Text_Widget(
+                                                          text: phone,
+                                                          fontSize: 10,
+                                                          fontweight: FontWeight.w400,
+                                                          color: grey5454,
+                                                        ),
+                                                        SizedBox(width: width / 192),
+                                                        const Text_Widget(
+                                                          text: "",
+                                                          fontSize: 10,
+                                                          fontweight: FontWeight.w400,
+                                                          color: grey5454,
+                                                        ),
+                                                      ],
+                                                    ),
+                                                  ),
+                                                  sizedBoxHT20,
+                                                ],
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                        InkWell(
+                                            onTap: () {
+                                              showChangeRouteDialog(context,id,widget.route.regionID,widget.route.routeNo,);
+                                              print("staff id"+id);
+                                            },
+                                            child: Container(
+                                              padding: EdgeInsets.symmetric(
+                                                  horizontal: width / 106,
+                                                  vertical: height / 400),
+                                              decoration: BoxDecoration(
+                                                  borderRadius:
+                                                      BorderRadius.circular(width / 64),
+                                                  color: blueF3FF),
+                                              child: Row(
+                                                children: [
+                                                  Icon(
+                                                    Icons.change_circle_outlined,
+                                                    color: blue3F9D,
+                                                    size: width / 128,
+                                                  ),
+                                                  SizedBox(
+                                                    width: width / 384,
+                                                  ),
+                                                  Text_Widget(
+                                                    text: 'Change',
+                                                    fontSize: width / 137,
+                                                    color: blue3F9D,
+                                                  )
+                                                ],
+                                              ),
+                                            )),
+                                      ],
+                                    ),
+                                    sizedBoxHT10,
+                                    Row(
+                                      children: [
+                                        Expanded(
+                                          child: Row(
+                                            mainAxisAlignment:
+                                                MainAxisAlignment.spaceBetween,
+                                            children: [
+                                              routes.length > 1
+                                                  ? Container(
+                                                      padding: const EdgeInsets.only(
+                                                          top: 1,
+                                                          left: 6,
+                                                          right: 6,
+                                                          bottom: 1),
+                                                      decoration: const BoxDecoration(
+                                                        borderRadius: BorderRadius.only(
+                                                          topRight: Radius.circular(26),
+                                                          bottomRight:
+                                                              Radius.circular(26),
+                                                        ),
+                                                        color: blueDBF3,
+                                                      ),
+                                                      child: Row(
                                                         children: [
-                                                          TextSpan(
-                                                            text: "EMP ID ",
-                                                            style:
-                                                                GoogleFonts.poppins(
-                                                              fontSize: 10,
-                                                              color: grey5454,
-                                                              fontWeight:
-                                                                  FontWeight.w400,
+                                                          const Text_Widget(
+                                                            text: "In charge Route",
+                                                            fontSize: 10,
+                                                            fontweight: FontWeight.w400,
+                                                            color: blue2C3F,
+                                                          ),
+                                                          sizedBoxWT5,
+                                                          SingleChildScrollView(
+                                                            scrollDirection:
+                                                                Axis.horizontal,
+                                                            child: Row(
+                                                              children: [
+                                                                ...routes
+                                                                    .map((route) {
+                                                                  return Padding(
+                                                                    padding:
+                                                                        const EdgeInsets
+                                                                            .only(
+                                                                            left: 5),
+                                                                    child: Container(
+                                                                      padding:
+                                                                          const EdgeInsets
+                                                                              .symmetric(
+                                                                              horizontal:
+                                                                                  10,
+                                                                              vertical:
+                                                                                  4),
+                                                                      decoration:
+                                                                          BoxDecoration(
+                                                                        color:
+                                                                            whiteFFFF,
+                                                                        borderRadius:
+                                                                            BorderRadius
+                                                                                .circular(
+                                                                                    18),
+                                                                      ),
+                                                                      child: Center(
+                                                                        child:
+                                                                            Text_Widget(
+                                                                          text: route,
+                                                                          fontSize: 12,
+                                                                          fontweight:
+                                                                              FontWeight
+                                                                                  .w400,
+                                                                          color: Colors
+                                                                              .black,
+                                                                        ),
+                                                                      ),
+                                                                    ),
+                                                                  );
+                                                                }),
+                                                              ],
                                                             ),
                                                           ),
-                                                          TextSpan(
-                                                            text: empid,
-                                                            style:
-                                                                GoogleFonts.poppins(
-                                                              fontSize: 12,
-                                                              color: blue008E,
-                                                              fontWeight:
-                                                                  FontWeight.w600,
+                                                        ],
+                                                      ),
+                                                    )
+                                                  : Container(
+                                                      padding: const EdgeInsets.only(
+                                                          top: 1,
+                                                          left: 6,
+                                                          right: 6,
+                                                          bottom: 1),
+                                                      decoration: const BoxDecoration(
+                                                        borderRadius: BorderRadius.only(
+                                                          topRight: Radius.circular(26),
+                                                          bottomRight:
+                                                              Radius.circular(26),
+                                                        ),
+                                                        color: blueDBF3,
+                                                      ),
+                                                      child: Row(
+                                                        children: [
+                                                          const Text_Widget(
+                                                            text: "In charge Route",
+                                                            fontSize: 10,
+                                                            fontweight: FontWeight.w400,
+                                                            color: blue2C3F,
+                                                          ),
+                                                          sizedBoxWT5,
+                                                          Container(
+                                                            padding: const EdgeInsets
+                                                                .symmetric(
+                                                                horizontal: 10,
+                                                                vertical: 4),
+                                                            decoration: BoxDecoration(
+                                                              color: whiteFFFF,
+                                                              borderRadius:
+                                                                  BorderRadius.circular(
+                                                                      18),
+                                                            ),
+                                                            child: Center(
+                                                              child: Text_Widget(
+                                                                text: routes[0],
+                                                                fontSize: 12,
+                                                                fontweight:
+                                                                    FontWeight.w400,
+                                                                color: Colors.black,
+                                                              ),
                                                             ),
                                                           ),
                                                         ],
                                                       ),
                                                     ),
-                                                    SizedBox(width: width / 192),
-                                                     Text_Widget(
-                                                      text: phone,
-                                                      fontSize: 10,
-                                                      fontweight: FontWeight.w400,
-                                                      color: grey5454,
-                                                    ),
-                                                    SizedBox(width: width / 192),
-                                                    const Text_Widget(
-                                                      text: "",
-                                                      fontSize: 10,
-                                                      fontweight: FontWeight.w400,
-                                                      color: grey5454,
-                                                    ),
-                                                  ],
-                                                ),
-                                              ),
-                                              sizedBoxHT20,
+                                              sizedBoxWT5,
                                             ],
                                           ),
-                                        ],
-                                      ),
-                                    ),
-                                    InkWell(
-                                        onTap: () {
-                                          showChangeRouteDialog(context,id);
-                                          print("staff id"+id);
-                                        },
-                                        child: Container(
-                                          padding: EdgeInsets.symmetric(
-                                              horizontal: width / 106,
-                                              vertical: height / 400),
-                                          decoration: BoxDecoration(
-                                              borderRadius:
-                                                  BorderRadius.circular(width / 64),
-                                              color: blueF3FF),
-                                          child: Row(
-                                            children: [
-                                              Icon(
-                                                Icons.change_circle_outlined,
-                                                color: blue3F9D,
-                                                size: width / 128,
-                                              ),
-                                              SizedBox(
-                                                width: width / 384,
-                                              ),
-                                              Text_Widget(
-                                                text: 'Change',
-                                                fontSize: width / 137,
-                                                color: blue3F9D,
-                                              )
-                                            ],
-                                          ),
-                                        )),
+                                        ),
+                                        // Row(
+                                        //   children: [
+                                        //     Image.asset(
+                                        //       'assets/whatsAppButton.png',
+                                        //       scale: 2.8,
+                                        //     ),
+                                        //     SizedBox(width: width / 192),
+                                        //     Image.asset(
+                                        //       'assets/callButton.png',
+                                        //       scale: 2.8,
+                                        //     ),
+                                        //   ],
+                                        // ),
+                                      ],
+                                    )
                                   ],
                                 ),
-                                sizedBoxHT10,
-                                Row(
-                                  children: [
-                                    Expanded(
-                                      child: Row(
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.spaceBetween,
-                                        children: [
-                                          routes.length > 1
-                                              ? Container(
-                                                  padding: const EdgeInsets.only(
-                                                      top: 1,
-                                                      left: 6,
-                                                      right: 6,
-                                                      bottom: 1),
-                                                  decoration: const BoxDecoration(
-                                                    borderRadius: BorderRadius.only(
-                                                      topRight: Radius.circular(26),
-                                                      bottomRight:
-                                                          Radius.circular(26),
-                                                    ),
-                                                    color: blueDBF3,
-                                                  ),
-                                                  child: Row(
-                                                    children: [
-                                                      const Text_Widget(
-                                                        text: "In charge Route",
-                                                        fontSize: 10,
-                                                        fontweight: FontWeight.w400,
-                                                        color: blue2C3F,
-                                                      ),
-                                                      sizedBoxWT5,
-                                                      SingleChildScrollView(
-                                                        scrollDirection:
-                                                            Axis.horizontal,
-                                                        child: Row(
-                                                          children: [
-                                                            ...routes
-                                                                .map((route) {
-                                                              return Padding(
-                                                                padding:
-                                                                    const EdgeInsets
-                                                                        .only(
-                                                                        left: 5),
-                                                                child: Container(
-                                                                  padding:
-                                                                      const EdgeInsets
-                                                                          .symmetric(
-                                                                          horizontal:
-                                                                              10,
-                                                                          vertical:
-                                                                              4),
-                                                                  decoration:
-                                                                      BoxDecoration(
-                                                                    color:
-                                                                        whiteFFFF,
-                                                                    borderRadius:
-                                                                        BorderRadius
-                                                                            .circular(
-                                                                                18),
-                                                                  ),
-                                                                  child: Center(
-                                                                    child:
-                                                                        Text_Widget(
-                                                                      text: route,
-                                                                      fontSize: 12,
-                                                                      fontweight:
-                                                                          FontWeight
-                                                                              .w400,
-                                                                      color: Colors
-                                                                          .black,
-                                                                    ),
-                                                                  ),
-                                                                ),
-                                                              );
-                                                            }),
-                                                          ],
-                                                        ),
-                                                      ),
-                                                    ],
-                                                  ),
-                                                )
-                                              : Container(
-                                                  padding: const EdgeInsets.only(
-                                                      top: 1,
-                                                      left: 6,
-                                                      right: 6,
-                                                      bottom: 1),
-                                                  decoration: const BoxDecoration(
-                                                    borderRadius: BorderRadius.only(
-                                                      topRight: Radius.circular(26),
-                                                      bottomRight:
-                                                          Radius.circular(26),
-                                                    ),
-                                                    color: blueDBF3,
-                                                  ),
-                                                  child: Row(
-                                                    children: [
-                                                      const Text_Widget(
-                                                        text: "In charge Route",
-                                                        fontSize: 10,
-                                                        fontweight: FontWeight.w400,
-                                                        color: blue2C3F,
-                                                      ),
-                                                      sizedBoxWT5,
-                                                      Container(
-                                                        padding: const EdgeInsets
-                                                            .symmetric(
-                                                            horizontal: 10,
-                                                            vertical: 4),
-                                                        decoration: BoxDecoration(
-                                                          color: whiteFFFF,
-                                                          borderRadius:
-                                                              BorderRadius.circular(
-                                                                  18),
-                                                        ),
-                                                        child: Center(
-                                                          child: Text_Widget(
-                                                            text: routes[0],
-                                                            fontSize: 12,
-                                                            fontweight:
-                                                                FontWeight.w400,
-                                                            color: Colors.black,
-                                                          ),
-                                                        ),
-                                                      ),
-                                                    ],
-                                                  ),
-                                                ),
-                                          sizedBoxWT5,
-                                        ],
-                                      ),
-                                    ),
-                                    // Row(
-                                    //   children: [
-                                    //     Image.asset(
-                                    //       'assets/whatsAppButton.png',
-                                    //       scale: 2.8,
-                                    //     ),
-                                    //     SizedBox(width: width / 192),
-                                    //     Image.asset(
-                                    //       'assets/callButton.png',
-                                    //       scale: 2.8,
-                                    //     ),
-                                    //   ],
-                                    // ),
-                                  ],
-                                )
-                              ],
-                            ),
-                          ),
+                              ),
+                            );
+                          },
                         );
-                      },
+                      }
                     ),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -2164,319 +2187,323 @@ class _RouteDetailScreenForAdminState extends State<RouteDetailScreenForAdmin> {
                       ],
                     ),
                     sizedBoxHT10,
-                    GridView.builder(
-                      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                          crossAxisCount: 2,
-                          crossAxisSpacing: 20,
-                          mainAxisSpacing: 16,
-                          mainAxisExtent: 190),
-                      shrinkWrap: true,
-                      itemCount:widget.route.driversList.length,
-                      itemBuilder: (context, index) {
-                        final person = widget.route.driversList[index];
-                        final id= person is Map ? person['id'] ?? person['ID'] ?? '' : person.toString();
-                        final name = person is Map ? person['name'] ?? person['NAME'] ?? '' : person.toString();
-                        final phone = person is Map ? person['phone'] ?? person['PHONE'] ?? '' : '';
-                        final empid = person is Map ? person['empid'] ?? person['EMAIL'] ?? '' : '';
-                        final routes = person is Map ? (person['routes'] ?? []) : [];
-                        final imageUrl = person['image'];
-                        final imageBytes = person['imageBytes'];//
-                        return Container(
-                          padding: const EdgeInsets.all(8),
-                          margin: EdgeInsets.only(bottom: 10),
-                          decoration: BoxDecoration(
-                            color: whiteFFFF,
-                            borderRadius: BorderRadius.circular(14),
-                            border: Border.all(color: whiteEEEE),
-                          ),
-                          child: Padding(
-                            padding: const EdgeInsets.all(8.0),
-                            child: Column(
-                              children: [
-                                Row(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
+                    Consumer<AdminProvider>(
+                      builder: (context,value,child) {
+                        return GridView.builder(
+                          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                              crossAxisCount: 2,
+                              crossAxisSpacing: 20,
+                              mainAxisSpacing: 16,
+                              mainAxisExtent: 190),
+                          shrinkWrap: true,
+                          itemCount:value.drivers.length,
+                          itemBuilder: (context, index) {
+                            final person = value.drivers[index];
+                            final id= person is Map ? person['id'] ?? person['ID'] ?? '' : person.toString();
+                            final name = person is Map ? person['name'] ?? person['NAME'] ?? '' : person.toString();
+                            final phone = person is Map ? person['phone'] ?? person['PHONE'] ?? '' : '';
+                            final empid = person is Map ? person['empid'] ?? person['EMAIL'] ?? '' : '';
+                            final routes = person is Map ? (person['routes'] ?? []) : [];
+                            final imageUrl = person['image'];
+                            final imageBytes = person['imageBytes'];//
+                            return Container(
+                              padding: const EdgeInsets.all(8),
+                              margin: EdgeInsets.only(bottom: 10),
+                              decoration: BoxDecoration(
+                                color: whiteFFFF,
+                                borderRadius: BorderRadius.circular(14),
+                                border: Border.all(color: whiteEEEE),
+                              ),
+                              child: Padding(
+                                padding: const EdgeInsets.all(8.0),
+                                child: Column(
                                   children: [
-                                    Container(
-                                      height: 90,
-                                      width: 90,
-                                      decoration: BoxDecoration(
-                                        borderRadius: BorderRadius.circular(17),
-                                      ),
-                                      clipBehavior: Clip.hardEdge,
-                                      child: imageBytes != null
-                                          ? Image.memory(
-                                        imageBytes,
-                                        fit: BoxFit.cover,
-                                      )
-                                          : (imageUrl != null && imageUrl.isNotEmpty
-                                          ? Image.network(
-                                        imageUrl,
-                                        fit: BoxFit.cover,
-                                        errorBuilder: (context, error, stackTrace) {
-                                          return Image.asset("assets/icons/2Persons.png", fit: BoxFit.cover);
-                                        },
-                                      )
-                                          : Image.asset("assets/icons/2Persons.png", fit: BoxFit.cover)),
-                                    ),SizedBox(
-                                      width: width / 100,
-                                    ),
-                                    Expanded(
-                                      child: Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
-                                        children: [
-                                          Text_Widget(
-                                            text: name,
-                                            fontSize: 14,
-                                            fontweight: FontWeight.w500,
-                                            color: black1111,
+                                    Row(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Container(
+                                          height: 90,
+                                          width: 90,
+                                          decoration: BoxDecoration(
+                                            borderRadius: BorderRadius.circular(17),
                                           ),
-                                          SizedBox(width: width / 192),
-                                          Row(
-                                            // mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                          clipBehavior: Clip.hardEdge,
+                                          child: imageBytes != null
+                                              ? Image.memory(
+                                            imageBytes,
+                                            fit: BoxFit.cover,
+                                          )
+                                              : (imageUrl != null && imageUrl.isNotEmpty
+                                              ? Image.network(
+                                            imageUrl,
+                                            fit: BoxFit.cover,
+                                            errorBuilder: (context, error, stackTrace) {
+                                              return Image.asset("assets/icons/2Persons.png", fit: BoxFit.cover);
+                                            },
+                                          )
+                                              : Image.asset("assets/icons/2Persons.png", fit: BoxFit.cover)),
+                                        ),SizedBox(
+                                          width: width / 100,
+                                        ),
+                                        Expanded(
+                                          child: Column(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
                                             children: [
-                                              Expanded(
-                                                child: Column(
-                                                  crossAxisAlignment:
-                                                      CrossAxisAlignment.start,
-                                                  children: [
-                                                    RichText(
-                                                      text: TextSpan(
+                                              Text_Widget(
+                                                text: name,
+                                                fontSize: 14,
+                                                fontweight: FontWeight.w500,
+                                                color: black1111,
+                                              ),
+                                              SizedBox(width: width / 192),
+                                              Row(
+                                                // mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                                children: [
+                                                  Expanded(
+                                                    child: Column(
+                                                      crossAxisAlignment:
+                                                          CrossAxisAlignment.start,
+                                                      children: [
+                                                        RichText(
+                                                          text: TextSpan(
+                                                            children: [
+                                                              TextSpan(
+                                                                text: "EMP ID ",
+                                                                style:
+                                                                    GoogleFonts.poppins(
+                                                                  fontSize: 10,
+                                                                  color: grey5454,
+                                                                  fontWeight:
+                                                                      FontWeight.w400,
+                                                                ),
+                                                              ),
+                                                              TextSpan(
+                                                                text:empid,
+                                                                style:
+                                                                    GoogleFonts.poppins(
+                                                                  fontSize: 12,
+                                                                  color: blue008E,
+                                                                  fontWeight:
+                                                                      FontWeight.w600,
+                                                                ),
+                                                              ),
+                                                            ],
+                                                          ),
+                                                        ),
+                                                        SizedBox(width: width / 192),
+                                                         Text_Widget(
+                                                          text: phone,
+                                                          fontSize: 10,
+                                                          fontweight: FontWeight.w400,
+                                                          color: grey5454,
+                                                        ),
+                                                        SizedBox(width: width / 192),
+                                                        const Text_Widget(
+                                                          text: "",
+                                                          fontSize: 10,
+                                                          fontweight: FontWeight.w400,
+                                                          color: grey5454,
+                                                        ),
+                                                      ],
+                                                    ),
+                                                  ),
+                                                  sizedBoxHT20,
+                                                ],
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                        InkWell(
+                                            onTap: () {
+                                              showChangeRouteDialog(context,id,widget.route.regionID,widget.route.routeNo,);
+                                              print("staff id"+id);
+                                              // callNext(EditSalesExecutiveForRoute(),
+                                              //     context);
+                                            },
+                                            child: Container(
+                                              padding: EdgeInsets.symmetric(
+                                                  horizontal: width / 106,
+                                                  vertical: height / 400),
+                                              decoration: BoxDecoration(
+                                                  borderRadius:
+                                                      BorderRadius.circular(width / 64),
+                                                  color: blueF3FF),
+                                              child: Row(
+                                                children: [
+                                                  Icon(
+                                                    Icons.change_circle_outlined,
+                                                    color: blue3F9D,
+                                                    size: width / 128,
+                                                  ),
+                                                  SizedBox(
+                                                    width: width / 384,
+                                                  ),
+                                                  Text_Widget(
+                                                    text: 'Change',
+                                                    fontSize: width / 137,
+                                                    color: blue3F9D,
+                                                  )
+                                                ],
+                                              ),
+                                            )),
+                                      ],
+                                    ),
+                                    sizedBoxHT10,
+                                    Row(
+                                      children: [
+                                        Expanded(
+                                          child: Row(
+                                            mainAxisAlignment:
+                                                MainAxisAlignment.spaceBetween,
+                                            children: [
+                                              routes.length > 1
+                                                  ? Container(
+                                                      padding: const EdgeInsets.only(
+                                                          top: 1,
+                                                          left: 6,
+                                                          right: 6,
+                                                          bottom: 1),
+                                                      decoration: const BoxDecoration(
+                                                        borderRadius: BorderRadius.only(
+                                                          topRight: Radius.circular(26),
+                                                          bottomRight:
+                                                              Radius.circular(26),
+                                                        ),
+                                                        color: blueDBF3,
+                                                      ),
+                                                      child: Row(
                                                         children: [
-                                                          TextSpan(
-                                                            text: "EMP ID ",
-                                                            style:
-                                                                GoogleFonts.poppins(
-                                                              fontSize: 10,
-                                                              color: grey5454,
-                                                              fontWeight:
-                                                                  FontWeight.w400,
+                                                          const Text_Widget(
+                                                            text: "In charge Route",
+                                                            fontSize: 10,
+                                                            fontweight: FontWeight.w400,
+                                                            color: blue2C3F,
+                                                          ),
+                                                          sizedBoxWT5,
+                                                          SingleChildScrollView(
+                                                            scrollDirection:
+                                                                Axis.horizontal,
+                                                            child: Row(
+                                                              children: [
+                                                                ...routes
+                                                                    .map((route) {
+                                                                  return Padding(
+                                                                    padding:
+                                                                        const EdgeInsets
+                                                                            .only(
+                                                                            left: 5),
+                                                                    child: Container(
+                                                                      padding:
+                                                                          const EdgeInsets
+                                                                              .symmetric(
+                                                                              horizontal:
+                                                                                  10,
+                                                                              vertical:
+                                                                                  4),
+                                                                      decoration:
+                                                                          BoxDecoration(
+                                                                        color:
+                                                                            whiteFFFF,
+                                                                        borderRadius:
+                                                                            BorderRadius
+                                                                                .circular(
+                                                                                    18),
+                                                                      ),
+                                                                      child: Center(
+                                                                        child:
+                                                                            Text_Widget(
+                                                                          text: route,
+                                                                          fontSize: 12,
+                                                                          fontweight:
+                                                                              FontWeight
+                                                                                  .w400,
+                                                                          color: Colors
+                                                                              .black,
+                                                                        ),
+                                                                      ),
+                                                                    ),
+                                                                  );
+                                                                }),
+                                                              ],
                                                             ),
                                                           ),
-                                                          TextSpan(
-                                                            text:empid,
-                                                            style:
-                                                                GoogleFonts.poppins(
-                                                              fontSize: 12,
-                                                              color: blue008E,
-                                                              fontWeight:
-                                                                  FontWeight.w600,
+                                                        ],
+                                                      ),
+                                                    )
+                                                  : Container(
+                                                      padding: const EdgeInsets.only(
+                                                          top: 1,
+                                                          left: 6,
+                                                          right: 6,
+                                                          bottom: 1),
+                                                      decoration: const BoxDecoration(
+                                                        borderRadius: BorderRadius.only(
+                                                          topRight: Radius.circular(26),
+                                                          bottomRight:
+                                                              Radius.circular(26),
+                                                        ),
+                                                        color: blueDBF3,
+                                                      ),
+                                                      child: Row(
+                                                        children: [
+                                                          const Text_Widget(
+                                                            text: "In charge Route",
+                                                            fontSize: 10,
+                                                            fontweight: FontWeight.w400,
+                                                            color: blue2C3F,
+                                                          ),
+                                                          sizedBoxWT5,
+                                                          Container(
+                                                            padding: const EdgeInsets
+                                                                .symmetric(
+                                                                horizontal: 10,
+                                                                vertical: 4),
+                                                            decoration: BoxDecoration(
+                                                              color: whiteFFFF,
+                                                              borderRadius:
+                                                                  BorderRadius.circular(
+                                                                      18),
+                                                            ),
+                                                            child: Center(
+                                                              child: Text_Widget(
+                                                                text: routes[0],
+                                                                fontSize: 12,
+                                                                fontweight:
+                                                                    FontWeight.w400,
+                                                                color: Colors.black,
+                                                              ),
                                                             ),
                                                           ),
                                                         ],
                                                       ),
                                                     ),
-                                                    SizedBox(width: width / 192),
-                                                     Text_Widget(
-                                                      text: phone,
-                                                      fontSize: 10,
-                                                      fontweight: FontWeight.w400,
-                                                      color: grey5454,
-                                                    ),
-                                                    SizedBox(width: width / 192),
-                                                    const Text_Widget(
-                                                      text: "",
-                                                      fontSize: 10,
-                                                      fontweight: FontWeight.w400,
-                                                      color: grey5454,
-                                                    ),
-                                                  ],
-                                                ),
-                                              ),
-                                              sizedBoxHT20,
+                                              sizedBoxWT5,
                                             ],
                                           ),
-                                        ],
-                                      ),
-                                    ),
-                                    InkWell(
-                                        onTap: () {
-                                          showChangeRouteDialog(context,id);
-                                          print("staff id"+id);
-                                          // callNext(EditSalesExecutiveForRoute(),
-                                          //     context);
-                                        },
-                                        child: Container(
-                                          padding: EdgeInsets.symmetric(
-                                              horizontal: width / 106,
-                                              vertical: height / 400),
-                                          decoration: BoxDecoration(
-                                              borderRadius:
-                                                  BorderRadius.circular(width / 64),
-                                              color: blueF3FF),
-                                          child: Row(
-                                            children: [
-                                              Icon(
-                                                Icons.change_circle_outlined,
-                                                color: blue3F9D,
-                                                size: width / 128,
-                                              ),
-                                              SizedBox(
-                                                width: width / 384,
-                                              ),
-                                              Text_Widget(
-                                                text: 'Change',
-                                                fontSize: width / 137,
-                                                color: blue3F9D,
-                                              )
-                                            ],
-                                          ),
-                                        )),
+                                        ),
+                                        // Row(
+                                        //   children: [
+                                        //     Image.asset(
+                                        //       'assets/whatsAppButton.png',
+                                        //       scale: 2.8,
+                                        //     ),
+                                        //     SizedBox(width: width / 192),
+                                        //     Image.asset(
+                                        //       'assets/callButton.png',
+                                        //       scale: 2.8,
+                                        //     ),
+                                        //   ],
+                                        // ),
+                                      ],
+                                    )
                                   ],
                                 ),
-                                sizedBoxHT10,
-                                Row(
-                                  children: [
-                                    Expanded(
-                                      child: Row(
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.spaceBetween,
-                                        children: [
-                                          routes.length > 1
-                                              ? Container(
-                                                  padding: const EdgeInsets.only(
-                                                      top: 1,
-                                                      left: 6,
-                                                      right: 6,
-                                                      bottom: 1),
-                                                  decoration: const BoxDecoration(
-                                                    borderRadius: BorderRadius.only(
-                                                      topRight: Radius.circular(26),
-                                                      bottomRight:
-                                                          Radius.circular(26),
-                                                    ),
-                                                    color: blueDBF3,
-                                                  ),
-                                                  child: Row(
-                                                    children: [
-                                                      const Text_Widget(
-                                                        text: "In charge Route",
-                                                        fontSize: 10,
-                                                        fontweight: FontWeight.w400,
-                                                        color: blue2C3F,
-                                                      ),
-                                                      sizedBoxWT5,
-                                                      SingleChildScrollView(
-                                                        scrollDirection:
-                                                            Axis.horizontal,
-                                                        child: Row(
-                                                          children: [
-                                                            ...routes
-                                                                .map((route) {
-                                                              return Padding(
-                                                                padding:
-                                                                    const EdgeInsets
-                                                                        .only(
-                                                                        left: 5),
-                                                                child: Container(
-                                                                  padding:
-                                                                      const EdgeInsets
-                                                                          .symmetric(
-                                                                          horizontal:
-                                                                              10,
-                                                                          vertical:
-                                                                              4),
-                                                                  decoration:
-                                                                      BoxDecoration(
-                                                                    color:
-                                                                        whiteFFFF,
-                                                                    borderRadius:
-                                                                        BorderRadius
-                                                                            .circular(
-                                                                                18),
-                                                                  ),
-                                                                  child: Center(
-                                                                    child:
-                                                                        Text_Widget(
-                                                                      text: route,
-                                                                      fontSize: 12,
-                                                                      fontweight:
-                                                                          FontWeight
-                                                                              .w400,
-                                                                      color: Colors
-                                                                          .black,
-                                                                    ),
-                                                                  ),
-                                                                ),
-                                                              );
-                                                            }),
-                                                          ],
-                                                        ),
-                                                      ),
-                                                    ],
-                                                  ),
-                                                )
-                                              : Container(
-                                                  padding: const EdgeInsets.only(
-                                                      top: 1,
-                                                      left: 6,
-                                                      right: 6,
-                                                      bottom: 1),
-                                                  decoration: const BoxDecoration(
-                                                    borderRadius: BorderRadius.only(
-                                                      topRight: Radius.circular(26),
-                                                      bottomRight:
-                                                          Radius.circular(26),
-                                                    ),
-                                                    color: blueDBF3,
-                                                  ),
-                                                  child: Row(
-                                                    children: [
-                                                      const Text_Widget(
-                                                        text: "In charge Route",
-                                                        fontSize: 10,
-                                                        fontweight: FontWeight.w400,
-                                                        color: blue2C3F,
-                                                      ),
-                                                      sizedBoxWT5,
-                                                      Container(
-                                                        padding: const EdgeInsets
-                                                            .symmetric(
-                                                            horizontal: 10,
-                                                            vertical: 4),
-                                                        decoration: BoxDecoration(
-                                                          color: whiteFFFF,
-                                                          borderRadius:
-                                                              BorderRadius.circular(
-                                                                  18),
-                                                        ),
-                                                        child: Center(
-                                                          child: Text_Widget(
-                                                            text: routes[0],
-                                                            fontSize: 12,
-                                                            fontweight:
-                                                                FontWeight.w400,
-                                                            color: Colors.black,
-                                                          ),
-                                                        ),
-                                                      ),
-                                                    ],
-                                                  ),
-                                                ),
-                                          sizedBoxWT5,
-                                        ],
-                                      ),
-                                    ),
-                                    // Row(
-                                    //   children: [
-                                    //     Image.asset(
-                                    //       'assets/whatsAppButton.png',
-                                    //       scale: 2.8,
-                                    //     ),
-                                    //     SizedBox(width: width / 192),
-                                    //     Image.asset(
-                                    //       'assets/callButton.png',
-                                    //       scale: 2.8,
-                                    //     ),
-                                    //   ],
-                                    // ),
-                                  ],
-                                )
-                              ],
-                            ),
-                          ),
+                              ),
+                            );
+                          },
                         );
-                      },
+                      }
                     ),
                     SizedBox(height: height / 50),
                     Consumer<AdminProvider>(
@@ -2651,3 +2678,189 @@ class _RouteDetailScreenForAdminState extends State<RouteDetailScreenForAdmin> {
     );
   }
 }
+Widget allContent(BuildContext context, String selectedCity, List<AdminEnquiryModel> enquiries) {
+  final provider = Provider.of<DashboardScreenProviderForAdmin>(context);
+  final adminPro = Provider.of<AdminWebProvider>(context);
+  final paginationProvider = Provider.of<PaginationProvider>(context);
+  final paginatedData = paginationProvider.getPaginatedEnquiries(enquiries); // Use provided enquiries
+  print('Rendering allContent for city: $selectedCity, paginated enquiries: ${paginatedData.length}');
+
+  if (adminPro.isenquiryListLoading) {
+    return const Center(
+      child: CircularProgressIndicator(), // 👈 Loader shows here
+    );
+  }
+
+  return Column(
+    children: [
+      // Container(
+      //   padding: const EdgeInsets.all(8),
+      //   decoration: BoxDecoration(
+      //     color: Colors.white,
+      //     borderRadius: BorderRadius.circular(8),
+      //     border: Border.all(color: whiteEBEB),
+      //   ),
+      //   child: Consumer<AdminProvider>(
+      //       builder: (context,value,child) {
+      //         return Row(
+      //           mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      //           children: _buildHeaderItems(MediaQuery.of(context).size.width),
+      //         );
+      //       }
+      //   ),
+      // ),
+      sizedBoxHT10,
+
+      paginatedData.isEmpty
+          ? const Center(child: Text("No enquiries found for this region"))
+          : ListView.builder(
+        shrinkWrap: true,
+        physics: const NeverScrollableScrollPhysics(),
+        itemCount: paginatedData.length, // Use paginated data length
+        itemBuilder: (context, index) {
+          var enquiry = paginatedData[index]; // Use paginated data
+          return Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: InkWell(
+              onTap: () async {
+
+                provider.setSelectedEnquiry(enquiry);
+                provider.showEnquiryDetailScreen();
+                await adminPro.fetchAndAssignEnquiryData(enquiry.enquiryId);
+                print("dfhdkfjdfkgdkf"+adminPro.emailController.text);
+
+              },
+              child: Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(color: whiteEBEB),
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Image.asset('assets/icons/personWithCircle.png',
+                                  width: MediaQuery.of(context).size.width / 67.36),
+                              sizedBoxWT10,
+                              Text(enquiry.customerName,
+                                  style: GoogleFonts.poppins(
+                                      textStyle: TextStyle(
+                                          fontSize: 16,
+                                          fontWeight: FontWeight.w500,
+                                          color: black0000))),
+                            ],
+                          ),
+                          sizedBoxHT10,
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Row(
+                                children: [
+                                  Image.asset(
+                                      'assets/icons/buildingblackicon.png',
+                                      width: MediaQuery.of(context).size.width / 67.36),
+                                  sizedBoxWT10,
+                                  Text(enquiry.buildingName,
+                                      style: GoogleFonts.poppins(
+                                          textStyle: TextStyle(
+                                              fontSize: 16,
+                                              fontWeight: wt600,
+                                              color: black1111))),
+                                ],
+                              ),
+                              Row(
+                                children: [
+                                  Image.asset(
+                                      'assets/icons/mage_building-b.png',
+                                      width: MediaQuery.of(context).size.width / 67.36),
+                                  sizedBoxWT3,
+                                  Text(enquiry.buildingNumber,
+                                      style: GoogleFonts.poppins(
+                                          textStyle: TextStyle(
+                                              fontSize: 16,
+                                              color: black1111))),
+                                  sizedBoxWT10,
+                                ],
+                              ),
+                            ],
+                          ),
+                          sizedBoxHT10,
+                          // Row(
+                          //   children: _buildDetailsRow(MediaQuery.of(context).size.width, enquiry),
+                          // ),
+                          sizedBoxHT10,
+                          Row(
+                            children: [
+                              Text('Enquiry -',
+                                  style: GoogleFonts.poppins(
+                                      textStyle: TextStyle(
+                                          fontSize: 16,
+                                          color: grey5454,
+                                          fontWeight: FontWeight.w400))),
+                              sizedBoxWT3,
+                              Text(enquiry.salesman,
+                                  style: GoogleFonts.poppins(
+                                      textStyle: TextStyle(
+                                          fontSize: 16,
+                                          fontWeight: FontWeight.w500))),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        Text(DateFormat('dd/MM/yyyy HH:mm:a').format(enquiry.enquiryDate),
+                            style: GoogleFonts.poppins(
+                                textStyle: TextStyle(fontSize: 13, color: Colors.grey))),
+                        sizedBoxHT5,
+                        // Row(
+                        //   children: [
+                        //     InkWell(
+                        //         onTap:(){
+                        //           launchMaps(enquiry.customerLat,enquiry.customerLong);
+                        //         },
+                        //         child: Image.asset('assets/mapButton.png', scale: 3)),
+                        //     sizedBoxWT8,
+                        //     InkWell(
+                        //         onTap:(){
+                        //           whatsappLaunch(number: enquiry.whatsappNumber, message: '');
+                        //         },child: Image.asset('assets/whatsAppButton.png', scale: 3)),
+                        //     sizedBoxWT8,
+                        //     InkWell(
+                        //         onTap:(){
+                        //           // Convert List<String> to String for phone call
+                        //           String phoneNumber = enquiry.customerPhone.isNotEmpty ? enquiry.customerPhone[0] : '';
+                        //           launchUrl(Uri.parse("tel://$phoneNumber"));
+                        //         },child: Image.asset('assets/callButton.png', scale: 3)),
+                        //   ],
+                        // ),
+                        sizedBoxHT20,
+                        Text_Widget(
+                          text: enquiry.addedType,
+                          fontSize: 14,
+                          fontweight: wt400,
+                          color: black1111,
+                        ),
+                        sizedBoxHT5,
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          );
+        },
+      ),
+    ],
+  );
+}
+

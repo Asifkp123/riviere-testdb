@@ -1637,6 +1637,7 @@ print("pro.selectedComplaintType");
         map["ATTENDED_BY_NAME"]??"",
           cancelledOrderStatus
 
+          map["ASSIGNED_ROUTE"]?.toString() ??"",
 
       ));
     }

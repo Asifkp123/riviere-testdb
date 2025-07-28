@@ -238,6 +238,7 @@ class ActivityModel {
   String attentingBy;
   String cancelledOrderStatus;
 
+  String assignedRoute;
 
 
   ActivityModel(
@@ -327,6 +328,7 @@ class ActivityModel {
       this.customerDsrBottles,
       this.attentingBy,
       this.cancelledOrderStatus,
+      this.assignedRoute,
 
 
 
@@ -673,6 +675,7 @@ class ActivityModel {
       map["ATTENDED_BY_NAME"]??"",
         cancelledOrderStatus
 
+      map["ASSIGNED_ROUTE"]?.toString() ??"-",
 
     );
   }

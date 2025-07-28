@@ -20,6 +20,7 @@ String customerStatus;
 String dndStatus;
 DateTime orderByDate;
 int fiveGallonBottle;
+int dsrBottles;
 double customerPrice;
 String cancelReason;
 String cancelType;
@@ -46,6 +47,7 @@ SalesManPhoneOrderModel(this.phoneOrderId,this.customerId,this.customerName,
     this.dndStatus,
     this.orderByDate,
      this.fiveGallonBottle,
+     this.dsrBottles,
     this.customerPrice,
     this.cancelReason,
     this.cancelType,

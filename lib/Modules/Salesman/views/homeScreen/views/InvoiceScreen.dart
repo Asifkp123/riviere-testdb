@@ -31,7 +31,8 @@ class InvoiceScreenForSalesMan extends StatelessWidget {
   double totalAmount;
   String fromWhere;
   String userDesignation;
-    InvoiceScreenForSalesMan({super.key,required this.customerData,required this.billId,required this.userPhone,required this.totalAmount,required this.fromWhere,required this.userDesignation,});
+    InvoiceScreenForSalesMan({super.key,required this.customerData,required this.billId,required this.userPhone,
+      required this.totalAmount,required this.fromWhere,required this.userDesignation,});
 
   @override
   Widget build(BuildContext context) {
@@ -255,28 +256,28 @@ class InvoiceScreenForSalesMan extends StatelessWidget {
                                                   ),
                                                 );
                                               }
-                                              if (salesManPro.extraFiveGallonDepositQty != 0) {
-                                                tableItems.add(
-                                                  SalesTableItem(
-                                                    itemName: 'Five Gallon',
-                                                    saleType: 'Deposit',
-                                                    price: (salesManPro.extraFiveGallonTotalPrice / salesManPro.extraFiveGallonDepositQty),
-                                                    quantity: salesManPro.extraFiveGallonDepositQty,
-                                                    amount: salesManPro.extraFiveGallonTotalPrice,
-                                                  ),
-                                                );
-                                              }
-                                              if (salesManPro.extraFiveGallonFacilityQty != 0) {
-                                                tableItems.add(
-                                                  SalesTableItem(
-                                                    itemName: 'Five Gallon',
-                                                    saleType: 'Facility',
-                                                    price: 0,
-                                                    quantity: salesManPro.extraFiveGallonFacilityQty,
-                                                    amount: 0,
-                                                  ),
-                                                );
-                                              }
+                                              // if (salesManPro.extraFiveGallonDepositQty != 0) {
+                                              //   tableItems.add(
+                                              //     SalesTableItem(
+                                              //       itemName: 'Five Gallon',
+                                              //       saleType: 'Deposit',
+                                              //       price: (salesManPro.extraFiveGallonTotalPrice / salesManPro.extraFiveGallonDepositQty),
+                                              //       quantity: salesManPro.extraFiveGallonDepositQty,
+                                              //       amount: salesManPro.extraFiveGallonTotalPrice,
+                                              //     ),
+                                              //   );
+                                              // }
+                                              // if (salesManPro.extraFiveGallonFacilityQty != 0) {
+                                              //   tableItems.add(
+                                              //     SalesTableItem(
+                                              //       itemName: 'Five Gallon',
+                                              //       saleType: 'Facility',
+                                              //       price: 0,
+                                              //       quantity: salesManPro.extraFiveGallonFacilityQty,
+                                              //       amount: 0,
+                                              //     ),
+                                              //   );
+                                              // }
                                               for (var item in salesManPro.getSelectedProductsItems()) {
                                                 tableItems.add(
                                                   SalesTableItem(
@@ -302,118 +303,121 @@ class InvoiceScreenForSalesMan extends StatelessWidget {
                                               }
 
                                               for (var item in salesManPro.getSelectedExtraAgreementItems()) {
-                                                tableItems.add(
-                                                  SalesTableItem(
-                                                    itemName: item.productName,
-                                                    saleType: item.plans,
-                                                    price: item.plans == "Sale" ? item.price : 0,
-                                                    quantity: item.salesCount,
-                                                    amount: item.plans == "Sale" ? item.price * item.salesCount : 0,
-                                                  ),
-                                                );
+                                                if(item.plans=="Sale"){
+                                                  tableItems.add(
+                                                    SalesTableItem(
+                                                      itemName: item.productName,
+                                                      saleType: item.plans,
+                                                      price: item.plans == "Sale" ? item.price : 0,
+                                                      quantity: item.salesCount,
+                                                      amount: item.plans == "Sale" ? item.price * item.salesCount : 0,
+                                                    ),
+                                                  );
+                                                }
                                               }
-                                              if (salesManPro.fiveGallonReturnDeposit != 0) {
-                                                tableItems.add(
-                                                  SalesTableItem(
-                                                    itemName: 'Five Gallon',
-                                                    saleType: 'Deposit',
-                                                    price: customerData.fiveGallonBottle.depositPrice,
-                                                    quantity: salesManPro.fiveGallonReturnDeposit,
-                                                    amount: salesManPro.fiveGallonReturnDeposit * customerData.fiveGallonBottle.depositPrice,
-                                                  ),
-                                                );
-                                              }
-                                              if (salesManPro.fiveGallonReturnFacility != 0) {
-                                                tableItems.add(
-                                                  SalesTableItem(
-                                                    itemName: 'Five Gallon',
-                                                    saleType: 'Facility',
-                                                    price: 0,
-                                                    quantity: salesManPro.fiveGallonReturnFacility,
-                                                    amount: 0,
-                                                  ),
-                                                );
-                                              }
+                                              // if (salesManPro.fiveGallonReturnDeposit != 0) {
+                                              //   tableItems.add(
+                                              //     SalesTableItem(
+                                              //       itemName: 'Five Gallon',
+                                              //       saleType: 'Deposit',
+                                              //       price: customerData.fiveGallonBottle.depositPrice,
+                                              //       quantity: salesManPro.fiveGallonReturnDeposit,
+                                              //       amount: salesManPro.fiveGallonReturnDeposit * customerData.fiveGallonBottle.depositPrice,
+                                              //     ),
+                                              //   );
+                                              // }
+                                              // if (salesManPro.fiveGallonReturnFacility != 0) {
+                                              //   tableItems.add(
+                                              //     SalesTableItem(
+                                              //       itemName: 'Five Gallon',
+                                              //       saleType: 'Facility',
+                                              //       price: 0,
+                                              //       quantity: salesManPro.fiveGallonReturnFacility,
+                                              //       amount: 0,
+                                              //     ),
+                                              //   );
+                                              // }
                                               // Add return agreement items
-                                              for (var item in salesManPro.getSelectedReturnAgreementItems()) {
-                                                tableItems.add(
-                                                  SalesTableItem(
-                                                    itemName: item.productName,
-                                                    saleType: 'Facility',
-                                                    price: 0,
-                                                    quantity: item.salesCount,
-                                                    amount: 0,
-                                                  ),
-                                                );
-                                              }
+                                              // for (var item in salesManPro.getSelectedReturnAgreementItems()) {
+                                              //   tableItems.add(
+                                              //     SalesTableItem(
+                                              //       itemName: item.productName,
+                                              //       saleType: 'Facility',
+                                              //       price: 0,
+                                              //       quantity: item.salesCount,
+                                              //       amount: 0,
+                                              //     ),
+                                              //   );
+                                              // }
                                               //lost agreement container
-                                              if (salesManPro.fiveGallonLostDeposit != 0) {
-                                                tableItems.add(
-                                                  SalesTableItem(
-                                                    itemName: 'Five Gallon',
-                                                    saleType: 'Deposit',
-                                                    price: customerData.fiveGallonBottle.depositPrice,
-                                                    quantity: salesmanPro.fiveGallonLostDeposit,
-                                                    amount: 0,
-                                                  ),
-                                                );
-                                              }
-                                              if (salesManPro.fiveGallonLostFacility != 0) {
-                                                tableItems.add(
-                                                  SalesTableItem(
-                                                    itemName: 'Five Gallon',
-                                                    saleType: 'Facility',
-                                                    price: 0,
-                                                    quantity: salesmanPro.fiveGallonLostFacility,
-                                                    amount: salesManPro.fiveGallonLostFacility*customerData.fiveGallonBottle.depositPrice,
-                                                  ),
-                                                );
-                                              }
-                                              for (var item in salesManPro.getSelectedLostAgreementItems()) {
-                                                tableItems.add(
-                                                  SalesTableItem(
-                                                    itemName: item.productName,
-                                                    saleType: 'Facility',
-                                                    price: item.price,
-                                                    quantity: item.salesCount,
-                                                    amount: item.price*item.salesCount,
-                                                  ),
-                                                );
-                                              }
+                                              // if (salesManPro.fiveGallonLostDeposit != 0) {
+                                              //   tableItems.add(
+                                              //     SalesTableItem(
+                                              //       itemName: 'Five Gallon',
+                                              //       saleType: 'Deposit',
+                                              //       price: customerData.fiveGallonBottle.depositPrice,
+                                              //       quantity: salesmanPro.fiveGallonLostDeposit,
+                                              //       amount: 0,
+                                              //     ),
+                                              //   );
+                                              // }
+                                              // if (salesManPro.fiveGallonLostFacility != 0) {
+                                              //   tableItems.add(
+                                              //     SalesTableItem(
+                                              //       itemName: 'Five Gallon',
+                                              //       saleType: 'Facility',
+                                              //       price: 0,
+                                              //       quantity: salesmanPro.fiveGallonLostFacility,
+                                              //       amount: salesManPro.fiveGallonLostFacility*customerData.fiveGallonBottle.depositPrice,
+                                              //     ),
+                                              //   );
+                                              // }
+                                              // for (var item in salesManPro.getSelectedLostAgreementItems()) {
+                                              //   tableItems.add(
+                                              //     SalesTableItem(
+                                              //       itemName: item.productName,
+                                              //       saleType: 'Facility',
+                                              //       price: item.price,
+                                              //       quantity: item.salesCount,
+                                              //       amount: item.price*item.salesCount,
+                                              //     ),
+                                              //   );
+                                              // }
                                               if( salesmanPro.isCancelAgreement=="YES"){
-                                                if (customerData.fiveGallonBottle.deposit != 0) {
-                                                  tableItems.add(
-                                                    SalesTableItem(
-                                                      itemName: 'Five Gallon',
-                                                      saleType: 'Deposit',
-                                                      price: customerData.fiveGallonBottle.depositPrice,
-                                                      quantity: customerData.fiveGallonBottle.deposit,
-                                                      amount: (customerData.fiveGallonBottle.deposit*customerData.fiveGallonBottle.depositPrice),
-                                                    ),
-                                                  );
-                                                }
-                                                if (customerData.fiveGallonBottle.facility != 0) {
-                                                  tableItems.add(
-                                                    SalesTableItem(
-                                                      itemName: 'Five Gallon',
-                                                      saleType: 'Facility',
-                                                      price: 0,
-                                                      quantity: customerData.fiveGallonBottle.facility,
-                                                      amount: 0,
-                                                    ),
-                                                  );
-                                                }
-                                                for (var item in salesManPro.getSelectedCancelAgreementItems(customerData)) {
-                                                  tableItems.add(
-                                                    SalesTableItem(
-                                                      itemName: '${item.productName}',
-                                                      saleType: 'Facility',
-                                                      price: item.price,
-                                                      quantity: item.quantity,
-                                                      amount:0,
-                                                    ),
-                                                  );
-                                                }
+                                                // if (customerData.fiveGallonBottle.deposit != 0) {
+                                                //   tableItems.add(
+                                                //     SalesTableItem(
+                                                //       itemName: 'Five Gallon',
+                                                //       saleType: 'Deposit',
+                                                //       price: customerData.fiveGallonBottle.depositPrice,
+                                                //       quantity: customerData.fiveGallonBottle.deposit,
+                                                //       amount: (customerData.fiveGallonBottle.deposit*customerData.fiveGallonBottle.depositPrice),
+                                                //     ),
+                                                //   );
+                                                // }
+                                                // if (customerData.fiveGallonBottle.facility != 0) {
+                                                //   tableItems.add(
+                                                //     SalesTableItem(
+                                                //       itemName: 'Five Gallon',
+                                                //       saleType: 'Facility',
+                                                //       price: 0,
+                                                //       quantity: customerData.fiveGallonBottle.facility,
+                                                //       amount: 0,
+                                                //     ),
+                                                //   );
+                                                // }
+                                                // for (var item in salesManPro.getSelectedCancelAgreementItems(customerData)) {
+                                                //   tableItems.add(
+                                                //     SalesTableItem(
+                                                //       itemName: '${item.productName}',
+                                                //       saleType: 'Facility',
+                                                //       price: item.price,
+                                                //       quantity: item.quantity,
+                                                //       amount:0,
+                                                //     ),
+                                                //   );
+                                                // }
+
                                               }
                                               if (tableItems.isEmpty) {
                                                 return const SizedBox.shrink();
@@ -948,17 +952,17 @@ class InvoiceScreenForSalesMan extends StatelessWidget {
                                                     ),
                                                   );
                                                 }
-                                                for (var item in salesManPro.getSelectedCancelAgreementItems(customerData)) {
-                                                  tableItems.add(
-                                                    SalesTableItem(
-                                                      itemName: '${item.productName}',
-                                                      saleType: 'Facility',
-                                                      price: item.price,
-                                                      quantity:item.quantity,
-                                                      amount:0,
-                                                    ),
-                                                  );
-                                                }
+                                                // for (var item in salesManPro.getSelectedCancelAgreementItems(customerData)) {
+                                                //   tableItems.add(
+                                                //     SalesTableItem(
+                                                //       itemName: '${item.productName}',
+                                                //       saleType: 'Facility',
+                                                //       price: item.price,
+                                                //       quantity:item.quantity,
+                                                //       amount:0,
+                                                //     ),
+                                                //   );
+                                                // }
                                               }
                                               if (tableItems.isEmpty) {
                                                 return const SizedBox.shrink();
@@ -1193,98 +1197,101 @@ class InvoiceScreenForSalesMan extends StatelessWidget {
             ),
           ),
         ),
-        bottomNavigationBar: SafeArea(
-          child: SizedBox(
-            height: 50,
-            child:Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 15.0,),
-              child: Row(
-                children: [
-                  Consumer2<SalesManProvider, ServiceAgreementProviderForSE>(
-                    builder: (ctx, salesmanPro, agreementPro, _) {
-                      // agreementPro.isGeneratePdf= false;
-                      if (agreementPro.isGeneratePdf) {
-                        return const Expanded(
-                          child: Center(
-                            child: SizedBox(
-                              width: 24,
-                              height: 24,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2.5,
-                                color: blue0DED,
+        bottomNavigationBar: Padding(
+          padding: const EdgeInsets.only(bottom: 10),
+          child: SafeArea(
+            child: SizedBox(
+              height: 50,
+              child:Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 15.0,),
+                child: Row(
+                  children: [
+                    Consumer2<SalesManProvider, ServiceAgreementProviderForSE>(
+                      builder: (ctx, salesmanPro, agreementPro, _) {
+                        // agreementPro.isGeneratePdf= false;
+                        if (agreementPro.isGeneratePdf) {
+                          return const Expanded(
+                            child: Center(
+                              child: SizedBox(
+                                width: 24,
+                                height: 24,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2.5,
+                                  color: blue0DED,
+                                ),
                               ),
                             ),
+                          );
+                        }
+
+                        return Expanded(
+                          child: SecondaryButton_Widget(
+                            text: "Share",
+                            onPressed:() => runOnce((){
+                              agreementPro.isLoadingPdf(true);
+                              final combined = salesmanPro.isAgreementGenerated;
+                              if (combined) {
+                                CombinedPdfExport.generateAndShareCombinedPdf(
+                                  context: context,
+                                  customerData: customerData,
+                                  billId: billId,
+                                  salesmanPro: salesmanPro,
+                                  totalAmount: totalAmount,
+                                  userPhone: userPhone,
+                                  agreementType: salesmanPro.serviceAgreementType(),
+                                );
+                              } else {
+                                InvoicePdfExport.generateAndSharePdf(
+                                  context: context,
+                                  customerData: customerData,
+                                  billId: "${customerData.route}_$billId",
+                                  salesmanPro: Provider.of<SalesManProvider>(context, listen: false),
+                                  totalAmount: totalAmount,
+                                );
+                              }
+                            }),
                           ),
                         );
-                      }
-
-                      return Expanded(
-                        child: SecondaryButton_Widget(
-                          text: "Share",
-                          onPressed:() => runOnce((){
-                            agreementPro.isLoadingPdf(true);
-                            final combined = salesmanPro.isAgreementGenerated;
-                            if (combined) {
-                              CombinedPdfExport.generateAndShareCombinedPdf(
-                                context: context,
-                                customerData: customerData,
-                                billId: billId,
-                                salesmanPro: salesmanPro,
-                                totalAmount: totalAmount,
-                                userPhone: userPhone,
-                                agreementType: salesmanPro.serviceAgreementType(),
-                              );
-                            } else {
-                              InvoicePdfExport.generateAndSharePdf(
-                                context: context,
-                                customerData: customerData,
-                                billId: "${customerData.route}_$billId",
-                                salesmanPro: Provider.of<SalesManProvider>(context, listen: false),
-                                totalAmount: totalAmount,
-                              );
-                            }
-                          }),
-                        ),
-                      );
-                    },
-                  ),
-
-                  sizedBoxWT10,
-                  Expanded(
-                    child: Consumer2<SalesManProvider,DriverProvider>(
-                      builder: (context32,salesmanPro,driverPro,child) {
-                        return PrimaryButton_Widget(
-                          text: "Home",
-                          onPressed: () async {
-                            final prefs = await SharedPreferences.getInstance();
-
-                            String? userId = prefs.getString('userId');
-                            String? userName = prefs.getString('userName');
-                            String? phoneNumber = prefs.getString('phoneNumber');
-                            String? route =  prefs.getString('route');
-                            String? region =   prefs.getString('region');
-                            String? regionId = prefs.getString('regionId');
-                            String? jobRole = prefs.getString('job_role');
-                            List<String>? routeId = prefs.getStringList('routeId');
-
-                            if(fromWhere=="DRIVER"||(userDesignation=="Driver"&&fromWhere=="PHONE_ORDER")){
-                              DateTime day = DateTime.now();
-                              DateTime firstDate = DateTime(day.year, day.month, day.day);
-                              DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-                              driverPro.fetchSharedToDriverPendingBuilding(firstDate,endDate,route!,regionId!);
-                              pushAndRemoveUntil(NavBarScreen_Driver(userId: userId!, userName: userName!, userPhone: phoneNumber!, userRouteNumber: route, userRegionId: regionId!, userRegion: region!, userDesignation:jobRole!, userRouteId: routeId!.first,), context);
-                            }else if(fromWhere=="SALES_EXECUTIVE"||(userDesignation=="Sales Executive"&&fromWhere=="PHONE_ORDER")){
-                              pushAndRemoveUntil(BottomNavigation(userId: userId!, userName: userName!, userPhone: phoneNumber!, region: region!, regionId: regionId!,), context);
-                            } else{
-                              pushAndRemoveUntil(NavBarScreenForSaleMan(userId: userId!, userName: userName!, userPhone: phoneNumber!, region:region!,
-                                regionId: regionId!, route: route!, userDesignation: jobRole!, routeId: routeId!.first,), context);
-                            }
-                          },
-                        );
-                      }
+                      },
                     ),
-                  ),
-                ],
+
+                    sizedBoxWT10,
+                    Expanded(
+                      child: Consumer2<SalesManProvider,DriverProvider>(
+                        builder: (context32,salesmanPro,driverPro,child) {
+                          return PrimaryButton_Widget(
+                            text: "Home",
+                            onPressed: () async {
+                              final prefs = await SharedPreferences.getInstance();
+
+                              String? userId = prefs.getString('userId');
+                              String? userName = prefs.getString('userName');
+                              String? phoneNumber = prefs.getString('phoneNumber');
+                              String? route =  prefs.getString('route');
+                              String? region =   prefs.getString('region');
+                              String? regionId = prefs.getString('regionId');
+                              String? jobRole = prefs.getString('job_role');
+                              List<String>? routeId = prefs.getStringList('routeId');
+
+                              if(fromWhere=="DRIVER"||(userDesignation=="Driver"&&fromWhere=="PHONE_ORDER")){
+                                DateTime day = DateTime.now();
+                                DateTime firstDate = DateTime(day.year, day.month, day.day);
+                                DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                                driverPro.fetchSharedToDriverPendingBuilding(firstDate,endDate,route!,regionId!);
+                                pushAndRemoveUntil(NavBarScreen_Driver(userId: userId!, userName: userName!, userPhone: phoneNumber!, userRouteNumber: route, userRegionId: regionId!, userRegion: region!, userDesignation:jobRole!, userRouteId: routeId!.first,), context);
+                              }else if(fromWhere=="SALES_EXECUTIVE"||(userDesignation=="Sales Executive"&&fromWhere=="PHONE_ORDER")){
+                                pushAndRemoveUntil(BottomNavigation(userId: userId!, userName: userName!, userPhone: phoneNumber!, region: region!, regionId: regionId!,), context);
+                              } else{
+                                pushAndRemoveUntil(NavBarScreenForSaleMan(userId: userId!, userName: userName!, userPhone: phoneNumber!, region:region!,
+                                  regionId: regionId!, route: route!, userDesignation: jobRole!, routeId: routeId!.first,), context);
+                              }
+                            },
+                          );
+                        }
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
@@ -1651,14 +1658,14 @@ class ServiceAgreementContainer extends StatelessWidget {
                           ),
                         );
                       }
-                      for (var item in salesManPro.getSelectedCancelAgreementItems(customerData)) {
+                      for (var item in salesManPro.cancelledAccessoriesList) {
                         tableItems.add(
                           SalesTableItem(
-                            itemName: '${item.productName}',
+                            itemName: item.productName,
                             saleType: 'Facility',
                             price: item.price,
                             quantity: item.quantity,
-                            amount:0,
+                            amount:item.quantity*item.price,
                           ),
                         );
                       }

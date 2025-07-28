@@ -140,7 +140,7 @@ class SubserviceAgreementLost extends StatelessWidget {
                           children: [
                             InkWell(
                               onTap: (){
-                                salesmanPro.decrementLostQuantity(customerData.fiveGallonBottle!.depositPrice);
+                                salesmanPro.decrementLostQuantity(customerData);
                                 salesmanPro.lostGrandTotal();
                               },
                               child: const CircleAvatar(
@@ -160,7 +160,7 @@ class SubserviceAgreementLost extends StatelessWidget {
                             ),
                             InkWell(
                               onTap:(){
-                                salesmanPro.incrementLostQuantity(customerData.fiveGallonBottle!.deposit,customerData.fiveGallonBottle!.facility,customerData.fiveGallonBottle!.depositPrice);
+                                salesmanPro.incrementLostQuantity(customerData.fiveGallonBottle!.deposit,customerData.fiveGallonBottle!.facility,customerData);
                                 salesmanPro.lostGrandTotal();
                               },
                               child: const CircleAvatar(
@@ -324,7 +324,7 @@ class SubserviceAgreementLost extends StatelessWidget {
                                         children: [
                                           InkWell(
                                             onTap: (){
-                                              salesManPro.lostDecrementAccessoriesSale(item.productId);
+                                              salesManPro.lostDecrementAccessoriesSale(item.productId,customerData,"Lost");
                                               salesManPro.lostGrandTotal();
                                             },
                                             child: const CircleAvatar(
@@ -346,7 +346,7 @@ class SubserviceAgreementLost extends StatelessWidget {
                                               builder: (context32,salesManPro,child) {
                                                 return InkWell(
                                                   onTap: (){
-                                                    salesManPro.lostIncrementAccessoriesSale(item.productId);
+                                                    salesManPro.lostIncrementAccessoriesSale(item.productId,customerData,"Lost");
                                                     salesManPro.lostGrandTotal();
                                                   },
                                                   child: const CircleAvatar(
