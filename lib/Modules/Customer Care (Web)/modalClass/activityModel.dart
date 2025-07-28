@@ -233,6 +233,7 @@ class ActivityModel {
   String addedByBuildingName;
   String vacationStatus;
   String complaintStatus;
+  String assignedRoute;
 
 
   ActivityModel(
@@ -318,6 +319,7 @@ class ActivityModel {
       this.addedByBuildingName,
       this.vacationStatus,
       this.complaintStatus,
+      this.assignedRoute,
 
 
 
@@ -643,6 +645,7 @@ class ActivityModel {
       addedByBuildingName,
       map["VACATION_STATUS"]?.toString() ??"-",
       map["COMPLAINT_STATUS"]?.toString() ??"-",
+      map["ASSIGNED_ROUTE"]?.toString() ??"-",
 
     );
   }

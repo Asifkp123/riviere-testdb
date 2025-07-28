@@ -169,8 +169,8 @@ class EnquiryModel {
       "",                 // followUpStatus (default)
       order.roomNumber,             // roomNumber
       order.floor,                  // floor
-      order.fiveGallonBottle,       // requiredBottles
-      order.fiveGallonBottle,       // requiredBottles
+        order.fiveGallonBottle,       // requiredBottles
+        order.dsrBottles,       // requiredBottles
       order.customerPrice,                          // customerPrice (default, adjust if needed)
       order.orderByDate,            // enquiryDate
       order.orderByDate.add(const Duration(days: 7)),

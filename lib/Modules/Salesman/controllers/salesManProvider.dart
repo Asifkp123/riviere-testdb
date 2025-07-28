@@ -22,6 +22,7 @@ import '../models/SalesManPhoneOrderModel.dart';
 import '../models/advanceSearchModel.dart';
 import '../models/buildingDataModel.dart';
 import '../models/salesDetailsModel.dart';
+import '../views/homeScreen/views/cancelAndLostInvoice_Screen.dart';
 import '../views/homeScreen/widgets/sale Cancel Page.dart';
 import '../widgets/completedSalesDetails.dart';
 
@@ -1141,7 +1142,7 @@ bool customerDetailsLoading=false;
   phoneMap["CUSTOMER_ID"]=customerData.customerId;
   phoneMap["CUSTOMER_PRICE"]=customerData.customerPrice;
   phoneMap["CUSTOMER_CATEGORY"]=customerData.classification;
-  phoneMap["DSR_BOTTLE"]=customerData.requiredBottles;
+  phoneMap["DSR_BOTTLES"]=customerData.dsrBottles;
   phoneMap["BUILDING_NAME"]=customerData.buildingName;
   phoneMap["BUILDING_NUMBER"]=customerData.buildingNumber;
   phoneMap["FLOOR"]=customerData.floor;
@@ -1433,6 +1434,7 @@ fetchPhoneOrdersForSalesMan(String regionId,String routeNumber,String orderStatu
         map["DND_STATUS"]??"",
         orderDate,
         map['FIVE_GALLON_BOTTLE']??0,
+        map['DSR_BOTTLES']??0,
         map["CUSTOMER_PRICE"]??0,
         map["REASON"]??'',
         map["CANCELLATION_TYPE"]??'',dateTime,
@@ -1588,7 +1590,7 @@ fetchPhoneOrdersForSalesMan(String regionId,String routeNumber,String orderStatu
        errorText3 = "Coupon count cannot exceed $dsrSaleCount";
        paymentControllers["Coupon"]?.clear();
        checkGrandAmountEqual = true;
-     } else if (totalEntered != salesDetailsGrandTotal) {
+     } else if (totalEntered != (salesDetailsGrandTotal-returnAgreementGrandTotal)) {
        if (field == "Cash") {
          errorText1 = "Amount must equal Total";
        } else if (field == "Card") {
@@ -1800,6 +1802,7 @@ notifyAgreementPdf(bool value){
          returnAgreementMap["PHONE_ORDER_ID"] = phoneOrderId;
          lostAgreementMap["PHONE_ORDER_ID"] = phoneOrderId;
          cancelAgreementMap["PHONE_ORDER_ID"] = phoneOrderId;
+         double grandTotalAmount = salesDetailsGrandTotal - (lostAgreementGrandTotal + returnAgreementGrandTotal);
          await db.collection("PHONE_ORDERS").doc(phoneOrderId).set({
            "PHONE_ORDER_STATUS":"COMPLETED",
            "COMPLETED_BY_DATE":DateTime.now(),
@@ -1807,7 +1810,8 @@ notifyAgreementPdf(bool value){
            "COMPLETED_BY_ID":userData["userId"] ?? "",
            "COMPLETED_BY_NAME":userData["userName"] ?? "",
            "COMPLETED_BY_PHONE":userData["phoneNumber"] ?? "",
-           "GRAND_TOTAL": salesDetailsGrandTotal,
+           "GRAND_TOTAL": grandTotalAmount,
+           "TOTAL_BILL_AMOUNT": salesDetailsGrandTotal,
          },SetOptions(merge: true));
          await db.collection("CUSTOMER_LOGS").doc(phoneOrderId).set({
            "PHONE_ORDER_STATUS":"COMPLETED",
@@ -1816,7 +1820,8 @@ notifyAgreementPdf(bool value){
            "COMPLETED_BY_ID":userData["userId"] ?? "",
            "COMPLETED_BY_NAME":userData["userName"] ?? "",
            "COMPLETED_BY_PHONE":userData["phoneNumber"] ?? "",
-           "GRAND_TOTAL": salesDetailsGrandTotal,
+           "GRAND_TOTAL": grandTotalAmount,
+           "TOTAL_BILL_AMOUNT": salesDetailsGrandTotal,
          },SetOptions(merge: true));
 
          await db.collection("CUSTOMER_CARE_LOGS").doc(phoneOrderId).set({
@@ -1826,7 +1831,8 @@ notifyAgreementPdf(bool value){
            "COMPLETED_BY_ID":userData["userId"] ?? "",
            "COMPLETED_BY_NAME":userData["userName"] ?? "",
            "COMPLETED_BY_PHONE":userData["phoneNumber"] ?? "",
-           "GRAND_TOTAL": salesDetailsGrandTotal,
+           "GRAND_TOTAL": grandTotalAmount,
+           "TOTAL_BILL_AMOUNT": salesDetailsGrandTotal,
          },SetOptions(merge: true));
 
 
@@ -1859,7 +1865,8 @@ notifyAgreementPdf(bool value){
                double parsedValue = textValue.trim().isEmpty ? 0.0 : double.parse(textValue);
                if(paymentType.toUpperCase()=="COUPON"){
                  salesMap[paymentType.toUpperCase()] = parsedValue*customerData.customerPrice;
-               }else{
+               }
+               else{
                  salesMap[paymentType.toUpperCase()] = parsedValue;
                }
                if (parsedValue > 0 && !paymentTypeList.contains(paymentType.toUpperCase())) {
@@ -1877,9 +1884,9 @@ notifyAgreementPdf(bool value){
              String selectedType = selectedPaymentTypes.first.toUpperCase();
 
              for (var type in ["CASH", "CREDIT", "CARD", "COUPON"]) {
-               salesMap[type] = (type == selectedType) ? salesDetailsGrandTotal : 0;
+               salesMap[type] = (type == selectedType) ? salesDetailsGrandTotal-(lostAgreementGrandTotal + returnAgreementGrandTotal) : 0;
                if(type=="CASH"){
-                 salesMap["RECEIVABLE_AMOUNT"]=salesDetailsGrandTotal;
+                 salesMap["RECEIVABLE_AMOUNT"]=salesDetailsGrandTotal-(lostAgreementGrandTotal + returnAgreementGrandTotal);
                }
              }
              // paymentTypeList.add(selectedType);
@@ -1909,13 +1916,25 @@ notifyAgreementPdf(bool value){
          // Check if there are any lost items
          bool hasLostItems = getSelectedLostAgreementItems().any((item) => item.salesCount > 0) || lostDepositQuantity != 0;
          if (hasLostItems) {
-           await processCancelWithLostAgreement(db, salesMap, lostAgreementMap, cancelAgreementMap, customerData, key, userData,fromWhere,phoneOrderId);
+           print("hasssssssss lost agreement   ");
+           // await processCancelWithLostAgreement(db, salesMap, lostAgreementMap, cancelAgreementMap, customerData, key, userData,fromWhere,phoneOrderId);
+           String duelKey=DateTime.now().microsecondsSinceEpoch.toString();
+           await processCancelWithoutLostAgreement( salesMap, cancelAgreementMap, customerData, key, userData,fromWhere,phoneOrderId);
+           await processLostAgreement(salesMap, lostAgreementMap, customerData, duelKey, userData,fromWhere,phoneOrderId,"CANCEL");
+
+           // await db.collection("BILLS").doc("${customerData.route}_$duelKey").set({...salesMap,"AGREEMENT_TYPE": "LOST"});
+           // await db.collection("STOCK_TRANSFER").doc("${customerData.route}_$duelKey").set({...salesMap,"AGREEMENT_TYPE": "LOST"});
+           // await db.collection("TRANSACTIONS").doc("${customerData.route}_$duelKey").set({...salesMap,"AGREEMENT_TYPE": "LOST"});
+           // await db.collection("BILLS").doc("${customerData.route}_$duelKey").set({"AGREEMENT_TYPE": "LOST"},SetOptions(merge: true));
+           // await db.collection("TRANSACTIONS").doc("${customerData.route}_$duelKey").set({"AGREEMENT_TYPE": "LOST"},SetOptions(merge: true));
+           // await db.collection("STOCK_TRANSFER").doc("${customerData.route}_$duelKey").set({"AGREEMENT_TYPE": "LOST"},SetOptions(merge: true));
+
          } else {
            await processCancelWithoutLostAgreement( salesMap, cancelAgreementMap, customerData, key, userData,fromWhere,phoneOrderId);
          }
        }
        else {
-         await processLostAgreement(salesMap, lostAgreementMap, customerData, key, userData,fromWhere,phoneOrderId);
+         await processLostAgreement(salesMap, lostAgreementMap, customerData, key, userData,fromWhere,phoneOrderId,"LOST");
        }
 
        await db.collection("BILLS").doc("${customerData.route}_$key").set(salesMap);
@@ -1953,7 +1972,11 @@ notifyAgreementPdf(bool value){
 
    Future<void> populateBaseSalesData(Map<String, dynamic> salesMap, Map<String, dynamic> userData,
        CustomerDetailsModel customerData, String key) async {
+     print("salesDetailsGrandTotal: $salesDetailsGrandTotal");
+     print("lostAgreementGrandTotal: $lostAgreementGrandTotal");
+     print("returnAgreementGrandTotal: $returnAgreementGrandTotal");
 
+     double grandTotalAmount = salesDetailsGrandTotal - (lostAgreementGrandTotal + returnAgreementGrandTotal);
      if(dsrSaleCount>0){
        salesMap.addAll({
          "DSR_BOTTLES": showDSRSaleCount+extraFiveGallonFacilityQty+extraFiveGallonDepositQty,
@@ -1995,7 +2018,8 @@ notifyAgreementPdf(bool value){
        "FLOOR": customerData.floor,
        "ADDED_BY_DATE": FieldValue.serverTimestamp(),
        "ADDED_BY_DATE_MILLIS": DateTime.now().millisecondsSinceEpoch,
-       "GRAND_TOTAL": salesDetailsGrandTotal,
+       "GRAND_TOTAL": grandTotalAmount,
+       "TOTAL_BILL_AMOUNT": salesDetailsGrandTotal,
        "BILL_TYPE": "SALE",
      });
 
@@ -2085,7 +2109,7 @@ notifyAgreementPdf(bool value){
    Future<void> processCancelWithLostAgreement(FirebaseFirestore db, Map<String, dynamic> salesMap,
        Map<String, dynamic> lostAgreementMap, Map<String, dynamic> cancelAgreementMap,
        CustomerDetailsModel customerData, String key, Map<String, dynamic> userData,String fromWhere,String phoneOrderId) async {
-     salesMap["STATUS"] = "CANCELLED";
+     salesMap["STATUS"] = "LOST";
 
      // Process lost agreement
      Map<String, dynamic> updateLostFiveGallonBottleMap = {};
@@ -2107,7 +2131,8 @@ notifyAgreementPdf(bool value){
      }
 
      // Process cancel agreement
-     for (var product in getSelectedCancelAgreementItems(customerData).where((item) => item.salesCount > 0)) {
+     // for (var product in getSelectedCancelAgreementItems(customerData).where((item) => item.salesCount > 0)) {
+     for (var product in cancelledAccessoriesList.where((item) => item.salesCount > 0)) {
        cancelProductsMap[product.productName] = createProductMap(product, customerData.route, key);
      }
 
@@ -2126,9 +2151,10 @@ notifyAgreementPdf(bool value){
        String key,
        Map<String, dynamic> userData,String fromWhere,String phoneOrderId) async {
      try {
-       salesMap["STATUS"] = "CANCELLED";
+       salesMap["STATUS"] = "COMPLETED";
        Map<String, dynamic> activeProductsMap = {};
-       for (var accessory in getSelectedCancelAgreementItems(customerData)) {
+       // for (var accessory in getSelectedCancelAgreementItems(customerData)) {
+       for (var accessory in cancelledAccessoriesList) {
          activeProductsMap[accessory.productName] = createProductMap(
            accessory,
            customerData.route,
@@ -2206,7 +2232,7 @@ notifyAgreementPdf(bool value){
 
    Future<void> processLostAgreement(Map<String, dynamic> salesMap,
        Map<String, dynamic> lostAgreementMap, CustomerDetailsModel customerData,
-       String key, Map<String, dynamic> userData,String fromWhere,String phoneOrderId) async {
+       String key, Map<String, dynamic> userData,String fromWhere,String phoneOrderId,String agreementType) async {
      Map<String, dynamic> updateLostFiveGallonBottleMap = {};
      Map<String, dynamic> lostProductsMap = {};
 
@@ -2220,7 +2246,7 @@ notifyAgreementPdf(bool value){
      if ((updateLostFiveGallonBottleMap.isNotEmpty || lostProductsMap.isNotEmpty) &&
          customerData.customerId.isNotEmpty) {
        await createAgreement(salesMap, lostAgreementMap, updateLostFiveGallonBottleMap,
-           lostProductsMap, customerData, key, userData, "LOST", "Lt", fromWhere,phoneOrderId,lostAgreementGrandTotal);
+           lostProductsMap, customerData, key, userData, agreementType, "Lt", fromWhere,phoneOrderId,lostAgreementGrandTotal);
      }
    }
 
@@ -2285,12 +2311,17 @@ notifyAgreementPdf(bool value){
      final fiveGallonData = {
        "DEPOSIT_PRICE": customerData.fiveGallonBottle.depositPrice,
        "FACILITY_PRICE": customerData.fiveGallonBottle.facilityPrice,
-       "DEPOSIT": agreementType == "EXTRA" ? extraFiveGallonDepositQty :agreementType == "RETURN" ? fiveGallonReturnDeposit: fiveGallonLostDeposit,
-       "FACILITY": agreementType == "EXTRA" ? extraFiveGallonFacilityQty :agreementType == "RETURN" ? fiveGallonReturnFacility: fiveGallonLostFacility,
-       "TOTAL_PRICE": agreementType == "EXTRA" ? extraFiveGallonTotalPrice :agreementType == "RETURN" ? returnFiveGallonTotalPrice: lostFiveGallonTotalPrice,
+       "DEPOSIT": agreementType == "EXTRA" ? extraFiveGallonDepositQty :agreementType == "RETURN" ?
+       fiveGallonReturnDeposit:agreementType == "LOST" ?fiveGallonLostDeposit:cancelledDepositFiveGallon,
+       "FACILITY": agreementType == "EXTRA" ? extraFiveGallonFacilityQty :agreementType == "RETURN" ?
+       fiveGallonReturnFacility:agreementType == "LOST"? fiveGallonLostFacility:cancelledFacilityFiveGallon,
+       "TOTAL_PRICE": agreementType == "EXTRA" ? extraFiveGallonTotalPrice :agreementType == "RETURN" ?
+       returnFiveGallonTotalPrice:agreementType == "LOST"?
+       lostFiveGallonTotalPrice:cancelledFacilityFiveGallon*customerData.fiveGallonBottle.depositPrice,
        "TOTAL_COUNT": (agreementType == "EXTRA" ? extraFiveGallonDepositQty + extraFiveGallonFacilityQty :
-       agreementType == "RETURN" ?fiveGallonReturnDeposit+fiveGallonReturnFacility:
-       fiveGallonLostDeposit + fiveGallonLostFacility),
+       agreementType == "RETURN" ?fiveGallonReturnDeposit+fiveGallonReturnFacility:agreementType == "LOST"?
+       fiveGallonLostDeposit+fiveGallonLostFacility:
+       cancelledDepositFiveGallon + cancelledFacilityFiveGallon),
      };
 
      salesMap.addAll({
@@ -2338,6 +2369,7 @@ notifyAgreementPdf(bool value){
          customerData.customerId,
        ],
        "TOTAL_PRICE": totalPrice,
+       "GRAND_TOTAL": totalPrice,
        if (extraFields != null) ...extraFields,
      });
 
@@ -2353,7 +2385,8 @@ notifyAgreementPdf(bool value){
    double lostAgreementGrandTotal=0;
    double lostFiveGallonTotalPrice=0;
    List<ProductsModel>lostAccessoriesList=[];
-   void incrementLostQuantity(int deposit, int facility,double depositPrice) {
+   void incrementLostQuantity(int deposit, int facility,CustomerDetailsModel customerData) {
+     double depositPrice=customerData.fiveGallonBottle.depositPrice;
      int totalQuantity = facility+deposit;
      if (lostDepositQuantity < totalQuantity) {
        lostDepositQuantity++;
@@ -2365,10 +2398,20 @@ notifyAgreementPdf(bool value){
        } else {
          fiveGallonLostDeposit++;
        }
+       if(lostDepositQuantity>customerData.fiveGallonBottle.facility){
+         print("depost doubleee  $lostDepositQuantity");
+         cancelledDepositFiveGallon--;
+         lostDepositFiveGallon++;
+       }else{
+         print("elseeeeeeee doubleee $lostDepositQuantity ");
+         cancelledFacilityFiveGallon--;
+         lostFacilityFiveGallon++;
+       }
      }
      notifyListeners();
    }
-   void decrementLostQuantity(double depositPrice) {
+   void decrementLostQuantity(CustomerDetailsModel customerData) {
+     double depositPrice=customerData.fiveGallonBottle.depositPrice;
      if (lostDepositQuantity > 0) {
        lostDepositQuantity--;
        showDSRSaleCount++;
@@ -2379,28 +2422,89 @@ notifyAgreementPdf(bool value){
          lostFiveGallonTotalPrice=fiveGallonLostFacility*depositPrice;
          lostGrandTotal();
        }
+       if(lostDepositQuantity>customerData.fiveGallonBottle.facility){
+
+         print("decrement deposit $lostDepositQuantity ");
+         cancelledDepositFiveGallon++;
+         lostDepositFiveGallon--;
+       }else{
+         print("decrement facility $lostDepositQuantity ");
+         cancelledFacilityFiveGallon++;
+         lostFacilityFiveGallon--;
+       }
      }
      notifyListeners();
    }
-   void lostIncrementAccessoriesSale(String productId) {
+   void lostIncrementAccessoriesSale(String productId, CustomerDetailsModel customerData, String agreementType) {
+     if (lostAccessoriesList == null) return;
+
      int index = lostAccessoriesList.indexWhere((item) => item.productId == productId);
      if (index != -1 && lostAccessoriesList[index].quantity > lostAccessoriesList[index].salesCount) {
        lostAccessoriesList[index] = lostAccessoriesList[index].copyWith(
          saleCount: lostAccessoriesList[index].salesCount + 1,
        );
-       notifyListeners();
+
+       if (agreementType == "Cancel") {
+         final List<ProductsModel> facilityAccessories = getFacilityAccessories(customerData);
+
+         for (var accessory in facilityAccessories) {
+           final matchingLostItems = lostAccessoriesList.where((item) => item.productId == accessory.productId);
+
+           if (matchingLostItems.isNotEmpty && accessory.productId == productId) {
+             accessory.quantity = (accessory.quantity - 1);
+           }
+         }
+
+         cancelledAccessoriesList = facilityAccessories.toSet().toList();
+       }
      }
+
+     notifyListeners();
    }
-   void lostDecrementAccessoriesSale(String productId) {
+
+   void lostDecrementAccessoriesSale(String productId, CustomerDetailsModel customerData, String agreementType) {
+     if (lostAccessoriesList == null) return;
+
      int index = lostAccessoriesList.indexWhere((item) => item.productId == productId);
      if (index != -1 && lostAccessoriesList[index].salesCount > 0) {
        lostAccessoriesList[index] = lostAccessoriesList[index].copyWith(
          saleCount: lostAccessoriesList[index].salesCount - 1,
        );
-       notifyListeners();
+
+       if (agreementType == "Cancel") {
+         final List<ProductsModel> facilityAccessories = getFacilityAccessories(customerData);
+
+         for (var accessory in facilityAccessories) {
+           final matchingLostItems = lostAccessoriesList.where((item) => item.productId == accessory.productId);
+
+           if (matchingLostItems.isNotEmpty && accessory.productId == productId) {
+             accessory.quantity = (accessory.quantity + 1);
+           }
+         }
+
+         cancelledAccessoriesList = facilityAccessories.toSet().toList();
+       }
      }
+
+     notifyListeners();
    }
+
+   List<ProductsModel> getFacilityAccessories(CustomerDetailsModel customerData) {
+     if (customerData == null || customerData.products == null) return [];
+
+     return customerData.products.values
+         .cast<ProductsModel>()
+         .where((e) =>
+     e.productCategory == "Accessories" &&
+         e.plans == "Facility" &&
+         !lostAccessoriesList.any((item) =>
+         item.productId == e.productId && e.salesCount != 0))
+         .toList();
+   }
+
    clearLostControllers(){
+     lostDepositFiveGallon=0;
+     lostFacilityFiveGallon=0;
      lostDepositQuantity = 0;
      fiveGallonLostFacility = 0;
      fiveGallonLostDeposit = 0;
@@ -2417,7 +2521,7 @@ notifyAgreementPdf(bool value){
 
      lostAccessoriesList.addAll(
        customerData.products.values
-           .where((e) => e.productCategory == "Accessories" && e.plans != "Sale")
+           .where((e) => e.productCategory == "Accessories" && e.plans == "Facility")
            .cast<ProductsModel>(), // Safe type casting
      );
 
@@ -2645,23 +2749,93 @@ clearExtraAgreementControllers(){
     }
     notifyListeners();
   }
+
+  setCancelledFiveGallon(CustomerDetailsModel customerData){
+    lostDepositFiveGallon=0;
+    lostFacilityFiveGallon=0;
+    cancelledDepositFiveGallon=customerData.fiveGallonBottle.deposit;
+    cancelledFacilityFiveGallon=customerData.fiveGallonBottle.facility;
+    notifyListeners();
+  }
+
    void cancelGrandTotal(CustomerDetailsModel customerData) {
      cancelAgreementGrandTotal = 0.0;
      double totalLostAccessoriesAmount = lostAccessoriesList
          .where((product) => product.salesCount != 0)
          .fold(0.0, (total, product) => total + (product.price * product.salesCount));
-     num deposit = customerData.fiveGallonBottle.deposit ?? 0.0;
-     double depositPrice = customerData.fiveGallonBottle.depositPrice ?? 0.0;
-     cancelAgreementGrandTotal = (deposit * depositPrice) -
-         (lostFiveGallonTotalPrice + totalLostAccessoriesAmount);
 
+     double deposit = customerData.fiveGallonBottle.deposit?.toDouble() ?? 0.0;
+     double depositPrice = customerData.fiveGallonBottle.depositPrice ?? 0.0;
+
+     cancelAgreementGrandTotal =
+         (deposit * depositPrice) - (lostFiveGallonTotalPrice + totalLostAccessoriesAmount);
      notifyListeners();
    }
 
 
-   List getSelectedCancelAgreementItems(CustomerDetailsModel customerData) {
-     return customerData.products.values.where((e)=>e.productCategory == "Accessories"&&e.plans!="Sale").toList();
+int cancelledDepositFiveGallon=0;
+int cancelledFacilityFiveGallon=0;
+
+int lostDepositFiveGallon=0;
+int lostFacilityFiveGallon=0;
+
+   List<ProductsModel> cancelledAccessoriesList = [];
+
+   void setCancelAgreementItems(CustomerDetailsModel customerData) {
+     final List<ProductsModel> facilityAccessories =
+     customerData.products.values.cast<ProductsModel>().where((e) =>
+     e.productCategory == "Accessories" &&
+         e.plans == "Facility" &&
+         !lostAccessoriesList.any((item) =>
+         item.productId == e.productId && e.salesCount!=0)).toList();
+
+     cancelledAccessoriesList = facilityAccessories.toSet().toList();
+     notifyListeners();
    }
+
+   void getSelectedCancelAgreementItems(CustomerDetailsModel customerData, String productId) {
+     final List<ProductsModel> facilityAccessories = customerData.products.values
+         .cast<ProductsModel>()
+         .where((e) =>
+     e.productCategory == "Accessories" &&
+         e.plans == "Facility" &&
+         !lostAccessoriesList.any((item) =>
+         item.productId == e.productId && e.salesCount != 0))
+         .toList();
+
+     for (var accessory in facilityAccessories) {
+       final matchingLostItems = lostAccessoriesList
+           .where((item) => item.productId == accessory.productId);
+
+       if (matchingLostItems.isNotEmpty) {
+
+         final lostItem = matchingLostItems.first;
+         print("product id  ${lostItem.productName}");
+         print("product id  ${lostItem.salesCount}");
+         accessory.quantity = (accessory.quantity - lostItem.salesCount);
+         print("accessory.salesCount   ${accessory.salesCount }");
+       }
+     }
+
+     cancelledAccessoriesList = facilityAccessories.toSet().toList();
+     notifyListeners();
+   }
+
+
+
+   List<ProductModel> cancelAgreementsProducts(CustomerDetailsModel customerData) {
+     final facilityAccessories = customerData.products.values
+         .where((e) =>
+     e.productCategory == "Accessories" && e.plans == "Facility")
+         .cast<ProductModel>() // 👈 Force cast to List<ProductModel>
+         .toList();
+
+     facilityAccessories.removeWhere((lostItem) =>
+         lostAccessoriesList.any((item) => item.productId == lostItem.productId));
+
+     return facilityAccessories;
+   }
+
 
    String isCancelAgreement="";
    notifyCancelAgreement(){
@@ -2763,8 +2937,16 @@ clearExtraAgreementControllers(){
      }
    }
 
+   int agreementSelectionIndex=0;
+
+   void updateAgreementSelection(int index) {
+     agreementSelectionIndex = index;
+     notifyListeners();
+   }
+
    verifyAgreementOtp(BuildContext context,String enteredOtp,String agreementType,CustomerDetailsModel customerData,String fromWhere,String phoneOrderId, ){
     if(otpNumber==enteredOtp){
+      String key = DateTime.now().microsecondsSinceEpoch.toString();
       notifyAgreementPdf(true);
       salesDetailsGrandTotalSum(customerData);
       print("entered to verifyAgreementFixedOtp");
@@ -2794,6 +2976,10 @@ clearExtraAgreementControllers(){
         back(context);
         if(agreementType=="Cancel"){
           back(context);
+          // updateAgreementSelection(1);
+          // callNextReplacement(CancelAndLostInvoiceScreen(customerData: customerData,
+          //   billId: key, userPhone:userPhone, totalAmount: salesDetailsGrandTotal,
+          //   fromWhere:fromWhere, userDesignation: '',), context);
         }
 
       });
@@ -2801,13 +2987,14 @@ clearExtraAgreementControllers(){
     }
      notifyListeners();
    }
-   verifyAgreementFixedOtp(BuildContext context,String agreementType,CustomerDetailsModel customerData,String fromWhere,String phoneOrderId, ){
+   verifyAgreementFixedOtp(BuildContext context,String agreementType,CustomerDetailsModel customerData,String fromWhere,String phoneOrderId,String userPhone ){
      notifyAgreementPdf(true);
      salesDetailsGrandTotalSum(customerData);
      print("entered to verifyAgreementFixedOtp");
+     String key = DateTime.now().microsecondsSinceEpoch.toString();
      switch(agreementType){
        case "Cancel":
-         String key = DateTime.now().microsecondsSinceEpoch.toString();
+
          addDailySales(customerData,key,fromWhere,phoneOrderId);
          notifyCancelAgreement();
          cancelGrandTotal(customerData);
@@ -2827,11 +3014,15 @@ clearExtraAgreementControllers(){
      }
 
       Future.delayed(const Duration(seconds: 2), () {
-        print("entered to Future.delayed(const Duration(seconds: 2)");
+
         back(context);
         back(context);
         if(agreementType=="Cancel"){
-          back(context);
+          // back(context);
+          updateAgreementSelection(1);
+          callNextReplacement(CancelAndLostInvoiceScreen(customerData: customerData,
+            billId: key, userPhone:userPhone, totalAmount: salesDetailsGrandTotal,
+            fromWhere:fromWhere, userDesignation: '',), context);
         }
 
       });
