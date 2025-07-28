@@ -909,26 +909,12 @@ updateHomeDate(String formattedDate,DateTime dateTime){
 
   void decrementSale(int activeDsr) {
     numberOfCoupons=0;
-    int netReturnQty = 0;
 
-    if (fiveGallonReturnQuantity == 0 && lostDepositQuantity > 0) {
-      netReturnQty = lostDepositQuantity;
-    } else {
-      netReturnQty = fiveGallonReturnQuantity - lostDepositQuantity;
-    }
-
-    int salesDsr = (activeDsr+extraFiveGallonDepositQty+extraFiveGallonFacilityQty)-netReturnQty;
-
-    print("dsrReturnCount : $dsrReturnCount");
-    print("dsrSaleCount : $dsrSaleCount");
-    print("salesDsr : $salesDsr");
-
+    int currentValue = int.tryParse(returnDsrCt.text) ?? 0;
     // if (dsrReturnCount > 0) {
-    if (salesDsr > 0) {
+    if (currentValue > 0) {
       dsrSaleCount--;
       dsrReturnCount--;
-      // returnDsrCt.text=dsrReturnCount.toString();
-      int currentValue = int.tryParse(returnDsrCt.text) ?? 0;
       currentValue--;
       returnDsrCt.text = currentValue.toString();
       selectedPaymentTypes.clear();

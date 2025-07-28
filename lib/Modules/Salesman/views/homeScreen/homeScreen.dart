@@ -32,7 +32,7 @@ class HomeScreenForSalesMan extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
         child: Consumer2<SalesmenHomescreenProvider,SalesManProvider>(
           builder: (context15,salesHomePro,salesManPro,child) {
-            print(salesHomePro.selectedMode.toString()+"testmode");
+            print("${salesHomePro.selectedMode}testmode");
 
             return Column(
               children: [
