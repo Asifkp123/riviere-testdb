@@ -38,7 +38,7 @@ class ReportSalesReport_Screen extends StatelessWidget {
                     return SearchBar_Widget_SalseReport(
                       label: "Search ",
                       onChanged: (String query){
-                        salesExPro.searchSaleReport(query);
+                        salesExPro.searchSaleReport(query,);
                       },
 
                     );
@@ -92,7 +92,7 @@ class ReportSalesReport_Screen extends StatelessWidget {
                 var item=salesExPro.filterSalesReportListForSe[index];
                 return InkWell(
                   onTap: () {
-                    salesExPro.salesReportListExpand(index);
+                    salesExPro.salesReportListExpand(index,salesExPro.filterSalesReportListForSe);
                   },
                   child: AnimatedContainer(
                     duration: const Duration(milliseconds: 300),

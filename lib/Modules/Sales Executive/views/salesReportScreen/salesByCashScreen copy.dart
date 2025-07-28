@@ -131,7 +131,7 @@ class SalesByCashScreen extends StatelessWidget {
 
                         return InkWell(
                           onTap: () {
-                            provider.salesReportListExpand(index);
+                            provider.salesReportListExpand(index,provider.filterSalesReportListForSe);
                             },
                           child: AnimatedContainer(
                             duration: const Duration(milliseconds: 300),

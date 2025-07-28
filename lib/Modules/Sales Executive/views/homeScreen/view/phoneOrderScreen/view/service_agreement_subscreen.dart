@@ -171,7 +171,7 @@ class ServiceAgreementSubscreen extends StatelessWidget {
                                   break;
                                 default:
                                   if(customerData.fiveGallonBottle.deposit!=0|| customerData.fiveGallonBottle.facility!=0||
-                                      salesmanPro.getSelectedCancelAgreementItems(customerData).any((e) => e.salesCount!=0)){
+                                      salesmanPro.cancelledAccessoriesList.any((e) => e.salesCount!=0)){
                                     if (authPro.fixedOtpList.contains("9048521267")){
                                       callNextReplacement(AgreementOtpVerificationSalesManScreen(category:provider.serviceAgreementCategory, phoneNumber:"9048521267", customerDetailsModel: customerData,fromWhere: fromWhere, phoneOrderId: phoneOrderId,), context);
                                     }else{
@@ -228,6 +228,7 @@ class ServiceAgreementSubscreen extends StatelessWidget {
       builder: (context33,provider,salesmanPro,child) {
         return InkWell(
           onTap: ()  {
+            provider.onCategorySelected(category);
             switch(provider.serviceAgreementCategory){
               case "Extra":
                 salesmanPro.clearExtraAgreementControllers();
@@ -240,15 +241,20 @@ class ServiceAgreementSubscreen extends StatelessWidget {
                    salesmanPro.setLostAccessoriesList(customerData);
                   salesmanPro.clearLostControllers();
                   break;
-              default:
+              case "Cancel":
+                salesmanPro.clearLostControllers();
                 salesmanPro.clearCancelAgreement();
+                salesmanPro.setLostAccessoriesList(customerData);
+                salesmanPro.setCancelledFiveGallon(customerData);
+                salesmanPro.setCancelAgreementItems(customerData,);
                 provider.toggleCancelContainerVisibility(false);
                 salesmanPro.cancelGrandTotal(customerData);
-                String key = DateTime.now().microsecondsSinceEpoch.toString();
+                break;
+              default:
                 break;
             }
 
-            provider.onCategorySelected(category);
+
           },
           child: Container(
             padding: const EdgeInsets.symmetric(

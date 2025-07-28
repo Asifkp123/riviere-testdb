@@ -435,6 +435,7 @@ class CustomerDetailsModel {
           productId: value.productId,
           productName: value.productName,
           price: value.price,
+          productImage: value.productImage,
           quantity: value.quantity,
           plans: value.plans,
         );
@@ -814,6 +815,7 @@ class ProductsModel {
   final double price;
   int quantity;
   String plans;
+  String productImage;
   String productCategory;
   int salesCount;
 
@@ -823,6 +825,7 @@ class ProductsModel {
     required this.price,
     this.quantity = 0,
     this.plans = '',
+    this.productImage = '',
     this.productCategory = '',
     this.salesCount = 0,
   });
@@ -845,6 +848,7 @@ class ProductsModel {
       price:           (map['PRICE']    as num? ?? 0).toDouble(),
       quantity:        (map['QUANTITY'] as num? ?? 1).toInt(),
       plans:           map['PLAN']             as String?  ?? '',
+      productImage:       map['IMAGE_URL']             as String?  ?? '',
       productCategory: map['CATEGORY']         as String?  ?? '',
       salesCount:      0,
     );
@@ -869,6 +873,7 @@ class ProductsModel {
     double? price,
     int? quantity,
     String? plans,
+    String? productImage,
     String? category,
     int? saleCount,
   }) {
@@ -878,6 +883,7 @@ class ProductsModel {
       price: price ?? this.price,
       quantity: quantity ?? this.quantity,
       plans: plans ?? this.plans,
+      productImage: productImage ?? this.productImage,
       productCategory: category ?? this.productCategory,
       salesCount: saleCount ?? this.salesCount,
     );

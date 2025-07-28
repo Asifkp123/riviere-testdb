@@ -142,7 +142,7 @@ class SubserviceAgreementCancel extends StatelessWidget {
                                       children: [
                                         InkWell(
                                           onTap: (){
-                                            salesmanPro.decrementLostQuantity(customerData.fiveGallonBottle.depositPrice);
+                                            salesmanPro.decrementLostQuantity(customerData);
                                             salesmanPro.cancelGrandTotal(customerData);
                                           },
                                           child: const CircleAvatar(
@@ -162,7 +162,7 @@ class SubserviceAgreementCancel extends StatelessWidget {
                                         ),
                                         InkWell(
                                           onTap:(){
-                                            salesmanPro.incrementLostQuantity(customerData.fiveGallonBottle.deposit,customerData.fiveGallonBottle.facility,customerData.fiveGallonBottle!.depositPrice);
+                                            salesmanPro.incrementLostQuantity(customerData.fiveGallonBottle.deposit,customerData.fiveGallonBottle.facility,customerData);
                                             salesmanPro.cancelGrandTotal(customerData);
                                             },
                                           child: const CircleAvatar(
@@ -303,8 +303,9 @@ class SubserviceAgreementCancel extends StatelessWidget {
                                                   children: [
                                                     InkWell(
                                                       onTap: (){
-                                                        salesManPro.lostDecrementAccessoriesSale(item.productId);
+                                                        salesManPro.lostDecrementAccessoriesSale(item.productId,customerData,"Cancel");
                                                         salesManPro.cancelGrandTotal(customerData);
+                                                        // salesmanPro.getSelectedCancelAgreementItems(customerData,item.productId);
                                                       },
                                                       child: const CircleAvatar(
                                                         radius: 15,
@@ -325,7 +326,7 @@ class SubserviceAgreementCancel extends StatelessWidget {
                                                         builder: (context32,salesManPro,child) {
                                                           return InkWell(
                                                             onTap: (){
-                                                              salesManPro.lostIncrementAccessoriesSale(item.productId);
+                                                              salesManPro.lostIncrementAccessoriesSale(item.productId,customerData,"Cancel");
                                                               salesManPro.cancelGrandTotal(customerData);
                                                             },
                                                             child: const CircleAvatar(
@@ -401,69 +402,76 @@ class SubserviceAgreementCancel extends StatelessWidget {
                   sizedBoxHT10,
                   Consumer<SalesManProvider>(
                       builder: (context34,salesmanPro,child) {
-                        return Row(
+                        return (salesmanPro.cancelledDepositFiveGallon>0)?
+                          Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             Text_Widget(
-                              text: 'Five Gallon - Deposit (${customerData.fiveGallonBottle!.deposit})',
+                              text: 'Five Gallon - Deposit (${salesmanPro.cancelledDepositFiveGallon})',
                               fontSize: font12,
                               fontweight: wt400,
                               color: Colors.black,
                             ),
                             Text_Widget(
-                              text: '${customerData.fiveGallonBottle!.deposit*customerData.fiveGallonBottle!.depositPrice} AED',
+                              text: '${salesmanPro.cancelledDepositFiveGallon*customerData.fiveGallonBottle!.depositPrice} AED',
                               fontSize: font12,
                               fontweight: wt400,
                               color: Colors.black,
                             ),
                           ],
-                        );
+                        ):const SizedBox.shrink();
                       }
                   ),
-                  sizedBoxHT5,
                   Consumer<SalesManProvider>(
                       builder: (context34,salesmanPro,child) {
-                        return Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text_Widget(
-                              text: 'Five Gallon - Facility (${customerData.fiveGallonBottle!.facility})',
-                              fontSize: font12,
-                              fontweight: wt400,
-                              color: Colors.black,
-                            ),
-                            Text_Widget(
-                              text: '0 AED',
-                              fontSize: font12,
-                              fontweight: wt400,
-                              color: Colors.black,
-                            ),
-                          ],
-                        );
+                        return (salesmanPro.cancelledFacilityFiveGallon>0)?
+                          Padding(
+                          padding: const EdgeInsets.only(top:5),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text_Widget(
+                                text: 'Five Gallon - Facility (${salesmanPro.cancelledFacilityFiveGallon})',
+                                fontSize: font12,
+                                fontweight: wt400,
+                                color: Colors.black,
+                              ),
+                              Text_Widget(
+                                text: '0 AED',
+                                fontSize: font12,
+                                fontweight: wt400,
+                                color: Colors.black,
+                              ),
+                            ],
+                          ),
+                        ):const SizedBox.shrink();
                       }
                   ),
                   sizedBoxHT5,
                   Consumer<SalesManProvider>(
                     builder: (context53,salesmanPro,child) {
                       return ListView.builder(
-                          itemCount:salesmanPro.getSelectedCancelAgreementItems(customerData).length,
+                          itemCount:salesmanPro.cancelledAccessoriesList.length,
                           physics: const NeverScrollableScrollPhysics(),
                           shrinkWrap: true,
                           itemBuilder: (BuildContext context5,int index){
-                            var item=salesmanPro.getSelectedCancelAgreementItems(customerData)[index];
-                            return  Row(
+                            var item=salesmanPro.cancelledAccessoriesList[index];
+                            return  item.quantity!=0?
+                              Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                Text_Widget(
-                                  text: '${item.productName} - Facility(${item.quantity})',
-                                  fontSize: font13,
+                                Expanded(
+                                  child: Text_Widget(
+                                    text: '${item.productName} - Facility(${item.quantity})',
+                                    fontSize: font13,
+                                  ),
                                 ),
                                 Text_Widget(
                                   text: '0 AED',
                                   fontSize: font13,
                                 )
                               ],
-                            );
+                            ):const SizedBox.shrink();
 
                           });
                     }
@@ -471,7 +479,9 @@ class SubserviceAgreementCancel extends StatelessWidget {
                   sizedBoxHT5,
                   Consumer<SalesManProvider>(
                     builder: (context32,salesManPro,child) {
-                      return salesManPro.lostAccessoriesList.any((e) => e.salesCount!=0)?
+                      return salesManPro.lostAccessoriesList.any((e) => e.salesCount != 0) ||
+                          salesManPro.lostFacilityFiveGallon != 0 ||
+                          salesManPro.lostDepositFiveGallon != 0?
                         Row(
                         children: [
                           Container(
@@ -493,6 +503,53 @@ class SubserviceAgreementCancel extends StatelessWidget {
                   ),
                   sizedBoxHT5,
                   Consumer<SalesManProvider>(
+                      builder: (context34,salesmanPro,child) {
+                        return (salesmanPro.lostDepositFiveGallon>0)?
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text_Widget(
+                              text: 'Five Gallon - Deposit (${salesmanPro.lostDepositFiveGallon})',
+                              fontSize: font12,
+                              fontweight: wt400,
+                              color: Colors.black,
+                            ),
+                            Text_Widget(
+                              text: '0 AED',
+                              fontSize: font12,
+                              fontweight: wt400,
+                              color: Colors.black,
+                            ),
+                          ],
+                        ):const SizedBox.shrink();
+                      }
+                  ),
+                  Consumer<SalesManProvider>(
+                      builder: (context34,salesmanPro,child) {
+                        return (salesmanPro.lostFacilityFiveGallon>0)?
+                        Padding(
+                          padding: const EdgeInsets.only(top:5),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text_Widget(
+                                text: 'Five Gallon - Facility (${salesmanPro.lostFacilityFiveGallon})',
+                                fontSize: font12,
+                                fontweight: wt400,
+                                color: Colors.black,
+                              ),
+                              Text_Widget(
+                                text: '${salesmanPro.lostFacilityFiveGallon*customerData.fiveGallonBottle.depositPrice} AED',
+                                fontSize: font12,
+                                fontweight: wt400,
+                                color: Colors.black,
+                              ),
+                            ],
+                          ),
+                        ):const SizedBox.shrink();
+                      }
+                  ),
+                  Consumer<SalesManProvider>(
                       builder: (context33,salesExPro,child) {
                         return ListView.builder(
                             itemCount:salesExPro.lostAccessoriesList.where((e) => e.salesCount!=0).length,
@@ -503,9 +560,11 @@ class SubserviceAgreementCancel extends StatelessWidget {
                               return  Row(
                                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                 children: [
-                                  Text_Widget(
-                                    text: '${item.productName} - Facility(${item.salesCount})',
-                                    fontSize: font13,
+                                  Expanded(
+                                    child: Text_Widget(
+                                      text: '${item.productName} - Facility(${item.salesCount})',
+                                      fontSize: font13,
+                                    ),
                                   ),
                                   Text_Widget(
                                     text: '${item.price*item.salesCount} AED',
@@ -562,7 +621,7 @@ class SubserviceAgreementCancel extends StatelessWidget {
               }
             ),
             sizedBoxHT20,
-            Divider(
+            const Divider(
               color: Colors.grey,
               height: 0.5,
             ),
