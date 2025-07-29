@@ -3931,7 +3931,7 @@ void selectCoupon(String couponId) {
    bool isLoadingCreditAmount = false;
 
 
-   Future<void> fetchCreditAmount() async {
+   Future<void> fetchCreditAmount(String staffId) async {
      isLoadingCreditAmount = true;
      notifyListeners();
 
@@ -3945,7 +3945,7 @@ void selectCoupon(String couponId) {
        final creditSnapshot = await db
            .collection('CASHIER_SETTLEMENT')
            .where('REGION_ID', isEqualTo: regionId)
-           .where('ROUTE_NUMBER', arrayContains: routeNumber)
+           .where('ROUTE_NUMBER', arrayContains: routeNumber) .where('STAFF_ID', isEqualTo: staffId)
            .get();
 
        for (var doc in creditSnapshot.docs) {
