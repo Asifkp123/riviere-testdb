@@ -2,6 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 
 class FOCCombinedModel {
   final String? id;
+  final String? enquiryId;
   final String? addedByName;
   final String? addedByPhone;
   final int? numberOfBottles;
@@ -29,6 +30,7 @@ class FOCCombinedModel {
 
   FOCCombinedModel({
     this.id,
+    this.enquiryId,
     this.addedByName,
     this.addedByPhone,
     this.numberOfBottles,
@@ -59,6 +61,7 @@ class FOCCombinedModel {
   }) {
     return FOCCombinedModel(
       id: id,
+      enquiryId: focData['ENQUIRY_ID'] as String?,
       addedByName: focData['ADDED_BY_NAME'] as String?,
       addedByPhone: focData['ADDED_BY_PHONE'] as String?,
       numberOfBottles: focData['NUMBER_OF_BOTTLES'] is int
@@ -68,7 +71,7 @@ class FOCCombinedModel {
       regionId: focData['REGION_ID'] as String?,
       remarks: focData['REMARKS'] as String?,
       addedDate: (focData['ADDED_DATE'] is Timestamp) ? _formatDate((focData['ADDED_DATE'] as Timestamp).toDate()) : null,
-      requestedDate: (focData['REQUEST_DATE'] is Timestamp) ? _formatDate((focData['REQUEST_DATE'] as Timestamp).toDate()) : null,
+      requestedDate: (focData['REQUESTED_TIME'] is Timestamp) ? _formatDate((focData['REQUESTED_TIME'] as Timestamp).toDate()) : null,
       routeNumber: focData['ROUTE_NUMBER'] as String? ??
           focData?['ROUTE_NUMBER'] as String?,
       customerId: focData['CUSTOMER_ID'] as String?,

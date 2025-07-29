@@ -3657,8 +3657,9 @@ class AdminProvider with ChangeNotifier {
     _selectedStaffRole = role ?? "All";
     notifyListeners();
   }
-
   String _selectedRegionName = "";
+  String get selectedRegionName => _selectedRegionName;
+
 
 
   void setSelectedRegion(String? regionName) {

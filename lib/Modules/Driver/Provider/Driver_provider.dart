@@ -1305,7 +1305,7 @@ class DriverProvider with ChangeNotifier {
       try {
         await batch.commit();
         clearControllers();
-
+        getStockTransferPending();
         isLoadingStock = false;
         notifyListeners();
 
@@ -2759,6 +2759,7 @@ class DriverProvider with ChangeNotifier {
       }
 
       String routeNumber = staffRoute.trim();
+      print("routeId..............."+routeNumber);
       // print("Using route number: $routeNumber");
 
       await stockTransferPendingSubscription?.cancel();
@@ -2910,6 +2911,9 @@ class DriverProvider with ChangeNotifier {
           .orderBy('ADDED_DATE', descending: true)
           .snapshots()
           .listen((QuerySnapshot salesExecutiveSnapshot) {
+        loadedOnlyList.clear();
+        unloadedOnlyList.clear();
+        loadedAndUnloadedList.clear();
         List<QueryDocumentSnapshot> filteredDocs = [];
 
         for (var doc in salesExecutiveSnapshot.docs) {
@@ -3023,12 +3027,9 @@ class DriverProvider with ChangeNotifier {
     }
   }
 
-// Method to cancel subscription
   void cancelPendingSubscription() {
     stockTransferPendingSubscription?.cancel();
   }
-
-// Add this in dispose method
   @override
   void dispose() {
     cancelPendingSubscription();

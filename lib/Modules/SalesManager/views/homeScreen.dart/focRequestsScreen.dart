@@ -49,7 +49,8 @@ class FocRequestsScreen extends StatelessWidget {
                 builder: (context25, salesManagerPro, child) {
                   return
                        CustomToggleSwitchForRoute(
-                    categories: const ['Pending', 'Requested','Approved'],
+                    // categories: const ['Pending', 'Requested','Approved'],
+                    categories: const ['Pending','Approved'],
                     selectedCategory: selectedCategory,
                     onCategorySelected: (category) {
 

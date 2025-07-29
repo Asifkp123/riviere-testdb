@@ -114,7 +114,7 @@ class BottomNavigation extends StatelessWidget {
                     ),
                     actions: [
                       StreamBuilder<int>(
-                          stream: provider.getUnreadNotificationsCountForSalesExecutive(regionId,provider.selectedRoute),
+                          stream: provider.getUnreadNotificationsCountForSalesExecutive(regionId,provider.selectedRoute,userId),
                           initialData: 0,
                           builder: (context47, snapshot) {
                             int notViewedCount = snapshot.data ?? 0;

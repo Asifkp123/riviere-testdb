@@ -132,8 +132,6 @@ class AgreementOtpVerificationSalesManScreen extends StatelessWidget {
                     showCursor: true,
                     onChanged: (String pin){
                       if(pin.length==6){
-                        print("jdsybcubsybyu : ");
-
                         if (authProvider.fixedOtpList.contains("9048521267")) {
                           salesmanPro.setSalesAndReturnCount(customerDetailsModel.dsrBottles);
                           print("entered to fixed otp : ");
