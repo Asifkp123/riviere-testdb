@@ -33,6 +33,18 @@ class CouponModel {
       offerPercentage: json['OFFER_PERCENTAGE']?.toString() ?? "-",
     );
   }
+  factory CouponModel.fromMap(Map<String, dynamic> map) {
+    return CouponModel(
+      couponId: map['COUPON_ID']   as String?  ?? '',
+      name: map['NAME'] as String?  ?? '',
+      price: (map['PRICE']as num? ?? 0).toDouble(),
+      symbol: map['SYMBOL']as String?  ?? '',
+      offerPrice: (map['OFFER_PRICE']as num? ?? 0).toDouble(),
+      offer: (map['OFFER']as num? ?? 0).toDouble(),
+      region: map['REGION']as String?  ?? '',
+      offerPercentage: map['OFFER_PERCENTAGE']as String?  ?? '',
+    );
+  }
 
   Map<String, dynamic> toJson() {
     return {

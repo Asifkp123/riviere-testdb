@@ -267,6 +267,7 @@ for(var element in filterSalesByCardList){
             saleDate = timestamp.toDate();
           }
 
+
           salesReportListForSalesman.add(SalesReportModelForSe(
               map["CUSTOMER_ID"] ?? "",
               map["CUSTOMER_NAME"] ?? "",
@@ -283,8 +284,13 @@ for(var element in filterSalesByCardList){
               0,
               false,[]
           ));
+          print('DSR_BOTTLES count: ${map["DSR_BOTTLES"] ?? 0}');
+
+
         }
+
         filterSalesReportListForSalesman=salesReportListForSalesman;
+
         loadSalesReport(false);
         notifyListeners();
       }

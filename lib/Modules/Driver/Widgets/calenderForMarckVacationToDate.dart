@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
+import '../../../Constants/myColors.dart';
 import '../../../Modules/Salesman/controllers/salesManProvider.dart';
 
 class CalendarTextfield_MarckVacationToDate extends StatelessWidget {
@@ -29,6 +30,16 @@ class CalendarTextfield_MarckVacationToDate extends StatelessWidget {
 
             final DateTime? picked = await showDatePicker(
               context: context,
+              builder: (BuildContext context, Widget? child) {
+                return Theme(
+                  data: ThemeData.light().copyWith(
+                    primaryColor: blue3F9D,
+                    colorScheme: const ColorScheme.light(primary: blue3F9D),
+                    buttonTheme: const ButtonThemeData(textTheme: ButtonTextTheme.primary),
+                  ),
+                  child: child!,
+                );
+              },
               initialDate: provider.vacationFromDate!.add(Duration(days: 1)),
               firstDate: provider.vacationFromDate!.add(Duration(days: 1)),
               lastDate: provider.vacationFromDate!.add(Duration(days: 365)),

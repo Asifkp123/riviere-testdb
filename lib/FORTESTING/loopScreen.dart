@@ -716,7 +716,7 @@ class _LoopScreenState extends State<LoopScreen> {
                     // loopToChangeDeliveryDay();
                     // testPro.updateProductImagesInFirestore();
                     // deleteExcelCustomers();
-                    // resetAllStockValues();
+                    resetAllStockValues();
                     // deleteProduct("1752750850111");
                     // updateStocksWithBottleIds();
                   },

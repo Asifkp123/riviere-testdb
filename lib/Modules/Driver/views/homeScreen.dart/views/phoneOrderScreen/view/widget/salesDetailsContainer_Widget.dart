@@ -188,7 +188,7 @@ class SalesDetailsContainer_Widget extends StatelessWidget {
                       Stack(
                         children: [
                           Container(
-                            height: 60,
+                            // height: 60,
                             width: width / 5.5,
                             decoration: const BoxDecoration(
                               borderRadius: BorderRadius.only(
@@ -259,7 +259,7 @@ class SalesDetailsContainer_Widget extends StatelessWidget {
                                 ),
                                 sizedBoxWT5,
                                 Text_Widget(
-                                  text: customerData.requiredBottles.toString(),
+                                  text: customerData.dsrBottles.toString(),
                                   fontSize: font16,
                                   color: whiteFFFF,
                                   fontweight: wt600,
@@ -439,51 +439,52 @@ class SalesDetailsContainer_Widget extends StatelessWidget {
                 ],
               ),
             ),
-            sizedBoxHT15,
-            InkWell(
-              onTap: () {
-                showRegisterComplaintDialog(context,customerData.customerId,customerData.customerName);
-              },
-              child: Container(
-                margin: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
 
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(8),
-                  color: whiteFFFF,
-                ),
-                child: Row(
-                  children: [
-                    const CircleAvatar(
-                      backgroundColor: Color.fromARGB(26, 227, 0, 0),
-                      child: ImageIcon(
-                          AssetImage(
-                            'assets/images/complaints.png',
-                          ),
-                          color: red30000,
-                          size: 20),
-                    ),
-                    sizedBoxWT10,
-                    Text_Widget(
-                      text: "Register Complaint",
-                      fontSize: font14,
-                    ),
-                    const Spacer(),
-                    IconButton(
-                      onPressed: () {
-                        showRegisterComplaintDialog(context,customerData.customerId,customerData.customerName);
-                      },
-                      icon: Icon(
-                        Icons.navigate_next_outlined,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
             sizedBoxHT10,
             if (value.isExpandedCustomerDetails)
               Column(
                 children: [
+                  sizedBoxHT15,
+                  InkWell(
+                    onTap: () {
+                      showRegisterComplaintDialog(context,customerData.customerId,customerData.customerName);
+                    },
+                    child: Container(
+                      margin: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(8),
+                        color: whiteFFFF,
+                      ),
+                      child: Row(
+                        children: [
+                          const CircleAvatar(
+                            backgroundColor: Color.fromARGB(26, 227, 0, 0),
+                            child: ImageIcon(
+                                AssetImage(
+                                  'assets/images/complaints.png',
+                                ),
+                                color: red30000,
+                                size: 20),
+                          ),
+                          sizedBoxWT10,
+                          Text_Widget(
+                            text: "Register Complaint",
+                            fontSize: font14,
+                          ),
+                          const Spacer(),
+                          IconButton(
+                            onPressed: () {
+                              showRegisterComplaintDialog(context,customerData.customerId,customerData.customerName);
+                            },
+                            icon: Icon(
+                              Icons.navigate_next_outlined,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
 
                   sizedBoxHT15,
                   Container(

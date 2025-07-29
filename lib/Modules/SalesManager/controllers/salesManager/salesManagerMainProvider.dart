@@ -5044,6 +5044,7 @@ bool isDeliveryLoading = false;
           streetName: firstCustomer.streetName,
           totalAmount: firstCustomer.totalAmount,
           whatsappNumber: firstCustomer.whatsappNumber,
+          section: firstCustomer.section
         );
       }).toList();
       setLoadingForBuildingSettings(false);

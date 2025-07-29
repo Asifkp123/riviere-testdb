@@ -215,8 +215,7 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
 
                           final totalCount = provider.depositQuantity +
                               provider.facilityQuantity;
-                          final totalWaterPrice =
-                              provider.waterPrice * totalCount;
+                          final totalWaterPrice = provider.waterPrice * totalCount;
 
                           items.add({
                             'name': 'Water',
@@ -242,8 +241,7 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
                             };
 
                             // items.add(depositItem);
-                            agreementItems
-                                .add(depositItem); // Add to agreementItems
+                            agreementItems.add(depositItem); // Add to agreementItems
                           }
 
 // -- Five Gallon Bottle Facility --

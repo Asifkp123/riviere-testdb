@@ -3396,71 +3396,167 @@ class DbProviderForStoreOperator with ChangeNotifier {
 
   // Notification Fetch ...........
   List<NotificationModel> notificationList = [];
+  int notificationCount = 0;
+  // Future<void> getNotification() async {
+  //   try {
+  //     notificationList.clear();
+  //     //  get login user routes.........
+  //     List<String> currentUserRoutes = [];
+  //     if (currentStaffDetails != null &&
+  //         currentStaffDetails!.staffRoute != null) {
+  //       currentUserRoutes = List<String>.from(currentStaffDetails!.staffRoute!);
+  //     }
+  //
+  //     var notificationsQuery = db
+  //         .collection("NOTIFICATIONS")
+  //         .where("NOTIFICATION_JOB_ROLE", whereIn: ["Store Operator", "All"]);
+  //
+  //     var querySnapshot = await notificationsQuery.get();
+  //
+  //     for (var doc in querySnapshot.docs) {
+  //       var data = doc.data();
+  //
+  //       // Get notification routes
+  //       List<String> notificationRoutes = [];
+  //       if (data["NOTIFICATION_ROUTES"] != null) {
+  //         notificationRoutes = List<String>.from(data["NOTIFICATION_ROUTES"]);
+  //       }
+  //
+  //       // Check if any of the notification routes match the current user's routes
+  //       bool routeMatches = false;
+  //       for (String route in notificationRoutes) {
+  //         if (currentUserRoutes.contains(route)) {
+  //           routeMatches = true;
+  //           break;
+  //         }
+  //       }
+  //
+  //       if (routeMatches) {
+  //         DateTime notificationTime;
+  //         if (data["NOTIFICATION_TIME"] != null) {
+  //           notificationTime =
+  //               (data["NOTIFICATION_TIME"] as Timestamp).toDate();
+  //         } else {
+  //           notificationTime = DateTime.now();
+  //         }
+  //
+  //         NotificationModel notification = NotificationModel(
+  //           doc.id,
+  //           data["NOTIFICATION_TITLE"] ?? "",
+  //           data["NOTIFICATION_DESCRIPTION"] ?? "",
+  //           notificationTime,
+  //           notificationRoutes,
+  //         );
+  //
+  //         notificationList.add(notification);
+  //       }
+  //     }
+  //
+  //     notificationList.sort((a, b) => b.time!.compareTo(a.time!));
+  //     notificationList = notificationList;
+  //
+  //     print("Found ${notificationList.length} notifications for the operator");
+  //     notifyListeners();
+  //   } catch (e) {
+  //     print("Error fetching notifications: $e");
+  //   }
+  // }
 
   Future<void> getNotification() async {
-    try {
-      notificationList.clear();
-      //  get login user routes.........
-      List<String> currentUserRoutes = [];
-      if (currentStaffDetails != null &&
-          currentStaffDetails!.staffRoute != null) {
-        currentUserRoutes = List<String>.from(currentStaffDetails!.staffRoute!);
-      }
+    final prefs = await SharedPreferences.getInstance();
+    String? userId = prefs.getString('operatorId');
+    String? regionId = prefs.getString('operatorRegionId');
+    if (userId == null) return;
 
-      var notificationsQuery = db
-          .collection("NOTIFICATIONS")
-          .where("NOTIFICATION_JOB_ROLE", whereIn: ["Store Operator", "All"]);
+    List<String> currentUserRoutes = [];
+    if (currentStaffDetails?.staffRoute != null) {
+      currentUserRoutes = List<String>.from(currentStaffDetails!.staffRoute!);
+    }
 
-      var querySnapshot = await notificationsQuery.get();
+    notificationList.clear();
 
-      for (var doc in querySnapshot.docs) {
-        var data = doc.data();
+    db.collection("NOTIFICATIONS")
+        .where("NOTIFICATION_JOB_ROLE", whereIn: ["Store Operator", "All"])
+        .where("NOTIFICATION_ROUTES", arrayContainsAny: currentUserRoutes)
+        .snapshots()
+        .listen((snapshot) {
+      List<NotificationModel> newList = [];
+      int unseenCount = 0;
 
-        // Get notification routes
-        List<String> notificationRoutes = [];
-        if (data["NOTIFICATION_ROUTES"] != null) {
-          notificationRoutes = List<String>.from(data["NOTIFICATION_ROUTES"]);
-        }
+      for (var doc in snapshot.docs) {
+        final data = doc.data();
 
-        // Check if any of the notification routes match the current user's routes
-        bool routeMatches = false;
-        for (String route in notificationRoutes) {
-          if (currentUserRoutes.contains(route)) {
-            routeMatches = true;
-            break;
-          }
-        }
+        final regions = List<String>.from(data["NOTIFICATION_REGION_ID"] ?? []);
+        if (!regions.contains(regionId)) continue;
 
-        if (routeMatches) {
-          DateTime notificationTime;
-          if (data["NOTIFICATION_TIME"] != null) {
-            notificationTime =
-                (data["NOTIFICATION_TIME"] as Timestamp).toDate();
-          } else {
-            notificationTime = DateTime.now();
-          }
+        final viewedBy = List<String>.from(data["VIEWED_BY"] ?? []);
+        final routes = List<String>.from(data["NOTIFICATION_ROUTES"] ?? []);
+        final routeMatch = routes.any((r) => currentUserRoutes.contains(r));
 
-          NotificationModel notification = NotificationModel(
-            doc.id,
-            data["NOTIFICATION_TITLE"] ?? "",
-            data["NOTIFICATION_DESCRIPTION"] ?? "",
-            notificationTime,
-            notificationRoutes,
+        if (routeMatch) {
+          newList.add(
+            NotificationModel(
+              doc.id,
+              data["NOTIFICATION_TITLE"] ?? "",
+              data["NOTIFICATION_DESCRIPTION"] ?? "",
+              (data["NOTIFICATION_TIME"] as Timestamp?)?.toDate() ?? DateTime.now(),
+              routes,
+            ),
           );
 
-          notificationList.add(notification);
+          if (!viewedBy.contains(userId)) {
+            unseenCount++;
+          }
         }
       }
 
-      notificationList.sort((a, b) => b.time!.compareTo(a.time!));
-      notificationList = notificationList;
+      newList.sort((a, b) => b.time!.compareTo(a.time!));
 
-      print("Found ${notificationList.length} notifications for the operator");
+      notificationList = newList;
+      notificationCount = unseenCount;
+
+      notifyListeners();
+    });
+  }
+
+  Future<void> markAllNotificationsAsViewed() async {
+    final prefs = await SharedPreferences.getInstance();
+    final String? userId = prefs.getString('operatorId');
+    final String? regionId = prefs.getString('operatorRegionId');
+    if (userId == null || regionId == null) return;
+
+    List<String> currentUserRoutes = [];
+    if (currentStaffDetails?.staffRoute != null) {
+      currentUserRoutes = List<String>.from(currentStaffDetails!.staffRoute!);
+    }
+    try {
+      final querySnapshot = await db
+          .collection("NOTIFICATIONS")
+          .where("NOTIFICATION_JOB_ROLE", whereIn: ["Store Operator", "All"])
+          .where("NOTIFICATION_ROUTES", arrayContainsAny: currentUserRoutes)
+          .get();
+
+      for (var doc in querySnapshot.docs) {
+        final data = doc.data();
+        final viewedBy = List<String>.from(data["VIEWED_BY"] ?? []);
+        final regionIds = List<String>.from(data["NOTIFICATION_REGION_ID"] ?? []);
+        if (!regionIds.contains(regionId)) continue;
+        if (viewedBy.contains(userId)) continue;
+
+        await doc.reference.update({
+          "VIEWED_BY": FieldValue.arrayUnion([userId])
+        });
+
+      }
+      notificationCount = 0;
       notifyListeners();
     } catch (e) {
-      print("Error fetching notifications: $e");
+      print("error marking notifications: $e");
     }
   }
+
+
+
 
   /// Transfer Log Pending AND Aproved ...........
 
