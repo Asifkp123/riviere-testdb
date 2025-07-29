@@ -31,7 +31,7 @@ void showDeleteConfirmationDialogforJobRoll(
                   back(context);
 
                 ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                  content: Text("Deleted successfully"),
+                  content: Text("Deleted Successfully"),
                   backgroundColor: Colors.grey,
                 ));
               },

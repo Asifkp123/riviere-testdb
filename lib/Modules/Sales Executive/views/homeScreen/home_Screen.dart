@@ -67,6 +67,9 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                                   ? whiteFFFF
                                   : black0000,
                               onPressed: () {
+                                if(saleExProvider.isHomeListLoading == true){
+                                  return;
+                                }
                                 saleExProvider.clearCalenderController();
                                 value.updateTabHome('Enquiries');
                                 DateTime day = DateTime.now();
@@ -96,6 +99,9 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                                   ? whiteFFFF
                                   : black0000,
                               onPressed: () {
+                                if(saleExProvider.isHomeListLoading == true){
+                                  return;
+                                }
                                 saleExProvider.clearCalenderController();
                                 value.updateTabHome('Enquiries');
                                 DateTime day = DateTime.now();
@@ -126,6 +132,9 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                                   ? whiteFFFF
                                   : black0000,
                               onPressed: () {
+                                if(saleExProvider.isHomeListLoading == true){
+                                  return;
+                                }
                                 saleExProvider.clearCalenderController();
                                 value.updateTabHome('Sales');
                                 DateTime day = DateTime.now();
@@ -154,6 +163,9 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                                   ? whiteFFFF
                                   : black0000,
                               onPressed: () {
+                                if(saleExProvider.isHomeListLoading == true){
+                                  return;
+                                }
                                 saleExProvider.clearCalenderController();
                                 value.updateTabHome('Sales');
                                 DateTime day = DateTime.now();
@@ -185,6 +197,9 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                                   ? whiteFFFF
                                   : black0000,
                               onPressed: () {
+                                if(saleExProvider.isHomeListLoading == true){
+                                  return;
+                                }
                                 saleExProvider.clearCalenderController();
                                 value.updateTabHome('Follow-Up');
                                 DateTime now = DateTime.now();
@@ -213,6 +228,9 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                                   ? whiteFFFF
                                   : black0000,
                               onPressed: () {
+                                if(saleExProvider.isHomeListLoading == true){
+                                  return;
+                                }
                                 saleExProvider.clearCalenderController();
                                 saleExProvider.setFollowupNotRequired(false);
                                 value.updateTabHome('Follow-Up');

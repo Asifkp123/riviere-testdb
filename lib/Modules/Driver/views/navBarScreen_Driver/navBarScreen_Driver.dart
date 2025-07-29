@@ -222,8 +222,8 @@ class NavBarScreen_Driver extends StatelessWidget {
                     return Stack(
                       children: [
                         InkWell(
-                          onTap: () async{
-                            await  value4.fetchNotifications();
+                          onTap: () {
+                             value4.markNotificationsAsRead();
                             Navigator.push(
                                 context,
                                 MaterialPageRoute(
@@ -232,12 +232,13 @@ class NavBarScreen_Driver extends StatelessWidget {
                           },
                           child: const Icon(
                             Icons.notifications_outlined,
-                            size: 28,
+                            size: 32,
                             color: blue3F9D,
                           ),
                         ),
                         Consumer<DriverProvider>(
-                            builder: (context1,value,child) {
+                          builder: (context1, value, child) {
+                            if (value.unreadCount > 0) {
                               return Positioned(
                                 right: 0,
                                 top: 0,
@@ -246,7 +247,7 @@ class NavBarScreen_Driver extends StatelessWidget {
                                   backgroundColor: red3B30,
                                   child: Center(
                                     child: Text_Widget(
-                                      text: value.notificationList.length.toString(),
+                                      text: value.unreadCount.toString(),
                                       fontSize: font10,
                                       fontweight: wt400,
                                       color: whiteFFFF,
@@ -254,8 +255,11 @@ class NavBarScreen_Driver extends StatelessWidget {
                                   ),
                                 ),
                               );
+                            } else {
+                              return SizedBox.shrink();
                             }
-                        )
+                          },
+                        ),
                       ],
                     );
                   }
@@ -391,6 +395,9 @@ class NavBarScreen_Driver extends StatelessWidget {
                     switch (index) {
                       case 0:
                         value.fetchDailyClosingStatus();
+                        value.checkTodayClosingData();
+                        value.checkTodayDamageData();
+                        value. startNotificationListener();
                         value.fetchDriverStatus(userRouteId);
                         value.setSelectedIndex(index);
                         break;

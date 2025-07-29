@@ -423,14 +423,86 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                               ],
                             ),
                             sizedBoxHT10,
-                            Text_Widget(
-                                text: "Previous Supplier",
-                                color: grey9B9B,
-                                fontSize: font12),
-                            sizedBoxHT5,
-                            Text_Widget(
-                                text: customerData.previousSupplier.isNotEmpty?customerData.previousSupplier:'Nil', fontSize: font14),
+
+                           customerData.classification !="Corporate Customer"?
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text_Widget(
+                                    text: "Previous Supplier",
+                                    color: grey9B9B,
+                                    fontSize: font12),
+                                sizedBoxHT5,
+                                Text_Widget(
+                                    text: customerData.previousSupplier.isNotEmpty?customerData.previousSupplier:'Nil', fontSize: font14),
+                              ],
+                            ):Row(
+                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                             children: [
+                               Column(
+                                 crossAxisAlignment: CrossAxisAlignment.start,
+                                 children: [
+                                   Text_Widget(
+                                       text: "Previous Supplier",
+                                       color: grey9B9B,
+                                       fontSize: font12),
+                                   sizedBoxHT5,
+                                   Text_Widget(
+                                       text: customerData.previousSupplier.isNotEmpty?customerData.previousSupplier:'Nil', fontSize: font14),
+                                 ],
+                               ),
+                               SizedBox(
+                                 child: Column(
+                                   crossAxisAlignment:
+                                   CrossAxisAlignment.start,
+                                   children: [
+                                     Text_Widget(
+                                         text: "Credit Customer",
+                                         color: grey9B9B,
+                                         fontSize: font12),
+                                     sizedBoxHT5,
+                                     Text_Widget(
+                                         text: customerData.isCreditCustomer, fontSize: font14),
+                                   ],
+                                 ),
+                               ),
+                             ],
+                           ),
                             sizedBoxHT10,
+                            customerData.classification =="Corporate Customer" && customerData.isCreditCustomer == "YES"?
+                           Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text_Widget(
+                                        text: "Payment Mode",
+                                        color: grey9B9B,
+                                        fontSize: font12),
+                                    sizedBoxHT5,
+                                    Text_Widget(
+                                        text: customerData.paymentMode, fontSize: font14),
+                                  ],
+                                ),
+                                SizedBox(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                    CrossAxisAlignment.start,
+                                    children: [
+                                      Text_Widget(
+                                          text: "Payment Term",
+                                          color: grey9B9B,
+                                          fontSize: font12),
+                                      sizedBoxHT5,
+                                      Text_Widget(
+                                          text: customerData.paymentTerm, fontSize: font14),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            ):SizedBox(),
+                           sizedBoxHT10,
                             Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
