@@ -2007,7 +2007,8 @@ notifyAgreementPdf(bool value){
      if(dsrSaleCount>0){
        salesMap.addAll({
          "DSR_BOTTLES": showDSRSaleCount+extraFiveGallonFacilityQty+extraFiveGallonDepositQty,
-         "FILLED_FIVE_GALLON_BOTTLE": dsrSaleCount+extraFiveGallonFacilityQty+extraFiveGallonDepositQty,
+         // "FILLED_FIVE_GALLON_BOTTLE": dsrSaleCount+extraFiveGallonFacilityQty+extraFiveGallonDepositQty,
+         "FILLED_FIVE_GALLON_BOTTLE": dsrSaleCount,
        });
 
      }else{
