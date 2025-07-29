@@ -3626,10 +3626,6 @@ List<InformationModelForSalesman>informationListForSaleMan=[];
            int filledSoldCount = filledBottleQuery.getSum('FILLED_FIVE_GALLON_BOTTLE')?.toInt() ?? 0;
            int updatedFilledStock = filledGallonStock - filledSoldCount;
 
-           print("Initial filled stock: $filledGallonStock");
-           print("Filled sold today: $filledSoldCount");
-           print("Updated filled stock: $updatedFilledStock");
-
            // Update in PRODUCTS subcollection
            await db
                .collection("STOCKS")

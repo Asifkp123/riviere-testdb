@@ -1596,8 +1596,8 @@ class SalesDetailsScreen extends StatelessWidget {
           showConfirmationDialog(context);
           Future.delayed(const Duration(seconds:3), () {
             back(context);
-            double grandTotalAmount = salesManProvider.salesDetailsGrandTotal - (salesManProvider.lostAgreementGrandTotal +salesManProvider.returnAgreementGrandTotal);
-            callNextReplacement(InvoiceScreenForSalesMan(customerData: customerData, billId:key, totalAmount:grandTotalAmount,userPhone:addedByPhone, fromWhere: fromWhere, userDesignation: userDesignation,), context);
+            double invoiceTotal = salesManProvider.salesDetailsGrandTotal - (salesManProvider.lostAgreementGrandTotal +salesManProvider.returnAgreementGrandTotal)+salesManProvider.extraFiveGallonTotalPrice;
+            callNextReplacement(InvoiceScreenForSalesMan(customerData: customerData, billId:key, totalAmount:invoiceTotal,userPhone:addedByPhone, fromWhere: fromWhere, userDesignation: userDesignation,), context);
             // salesManProvider.decrementInStocks(staffRouteId!.first,customerData.regionId,customerData.route);
           });
 
@@ -1631,8 +1631,8 @@ class SalesDetailsScreen extends StatelessWidget {
       categoryProvider.selectCategory("Pending");
       Future.delayed(const Duration(seconds:3), () {
         back(context);
-        double grandTotalAmount = salesManProvider.salesDetailsGrandTotal - (salesManProvider.lostAgreementGrandTotal +salesManProvider.returnAgreementGrandTotal);
-        callNextReplacement(InvoiceScreenForSalesMan(customerData: customerData, billId:key, totalAmount: grandTotalAmount,userPhone:addedByPhone, fromWhere: fromWhere, userDesignation: userDesignation,), context);
+        double invoiceTotal = salesManProvider.salesDetailsGrandTotal - (salesManProvider.lostAgreementGrandTotal +salesManProvider.returnAgreementGrandTotal)+salesManProvider.extraFiveGallonTotalPrice;
+        callNextReplacement(InvoiceScreenForSalesMan(customerData: customerData, billId:key, totalAmount: invoiceTotal,userPhone:addedByPhone, fromWhere: fromWhere, userDesignation: userDesignation,), context);
       });
       // salesManProvider.decrementInStocks(staffRouteId!.first,customerData.regionId,customerData.route);
     }
