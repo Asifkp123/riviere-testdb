@@ -605,6 +605,7 @@ class CustomerDetailsModel {
     }
     return CustomerDetailsModel(
       addedByName: map['ADDED_BY_NAME'] ?? '',
+      addedByType: map['ADDED_ADMIN_TYPE'] ?? '',
       enquiryId: map['ENQUIRY_ID'] ?? '',
       customerId: map['CUSTOMER_ID']?? '',
       customerName: map['CUSTOMER_NAME'] ?? '',

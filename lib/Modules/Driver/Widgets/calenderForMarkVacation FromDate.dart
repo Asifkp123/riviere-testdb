@@ -27,6 +27,16 @@ class CalendarTextfield_MarckVacationFromeDate extends StatelessWidget {
           onTap: () async {
             final DateTime? picked = await showDatePicker(
               context: context,
+                builder: (BuildContext context, Widget? child) {
+                  return Theme(
+                    data: ThemeData.light().copyWith(
+                      primaryColor: blue3F9D,
+                      colorScheme: const ColorScheme.light(primary: blue3F9D),
+                      buttonTheme: const ButtonThemeData(textTheme: ButtonTextTheme.primary),
+                    ),
+                    child: child!,
+                  );
+                },
                 initialDate: DateTime.now().add(Duration(days: 1)), // Set to tomorrow
                 firstDate: DateTime.now().add(Duration(days: 1)),
               lastDate: DateTime.now().add(Duration(days: 365)),

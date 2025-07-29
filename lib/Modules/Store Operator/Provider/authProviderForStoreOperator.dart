@@ -621,6 +621,7 @@ class AuthProviderForStoreOperator with ChangeNotifier {
       //if (packageName == "com.spine.storeoperator") {
       // Initialize necessary data for the store operator
       storeOperatorProvider.checkStoreOperatorExists(context, operatorPhone);
+      storeOperatorProvider.getNotification();
 
       Navigator.pushReplacement(
           context,

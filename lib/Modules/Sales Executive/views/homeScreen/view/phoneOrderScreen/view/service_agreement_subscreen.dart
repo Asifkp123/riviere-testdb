@@ -39,7 +39,7 @@ class ServiceAgreementSubscreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final salesmanPro = Provider.of<SalesManProvider>(context);
+    final salesmanPro = Provider.of<SalesManProvider>(context,listen: false);
 
     var height = MediaQuery.of(context).size.height;
         return Scaffold(
@@ -96,8 +96,8 @@ class ServiceAgreementSubscreen extends StatelessWidget {
           floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
           floatingActionButton: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-            child: Consumer3<ServiceAgreementProviderForSalesMan,SalesManProvider,SalesExecutiveProvider>(
-                builder: (context86, provider,salesmanPro,salesExPro,child) {
+            child: Consumer<ServiceAgreementProviderForSalesMan>(
+                builder: (context86, provider,child) {
                 return Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
@@ -106,6 +106,7 @@ class ServiceAgreementSubscreen extends StatelessWidget {
                         text: 'Cancel',
                         fontSize: font14,
                         onPressed: () {
+                          SalesManProvider salesmanPro = Provider.of<SalesManProvider>(context,listen: false);
                           salesmanPro.clearLostControllers();
                           salesmanPro.clearReturnControllers();
                           salesmanPro.clearExtraAgreementControllers();
@@ -123,6 +124,7 @@ class ServiceAgreementSubscreen extends StatelessWidget {
                             fontSize: font14,
                             onPressed: salesmanPro.isOtpLoading
                           ? null :() async {
+                              SalesExecutiveProvider salesExPro = Provider.of<SalesExecutiveProvider>(context,listen: false);
                               switch(provider.serviceAgreementCategory){
                                 case "Extra":
                                   bool hasValidationErrors = false;
@@ -166,7 +168,7 @@ class ServiceAgreementSubscreen extends StatelessWidget {
                                       salesmanPro.sendOTPForAgreement(context,customerData.customerPhone,'New',customerData,fromWhere,phoneOrderId);
                                     }
                                   }else{
-                                    salesExPro.showSnackbar(context, "Please add the return agreement count");
+                                    salesExPro.showSnackbar(context, "Please add the lost agreement count");
                                   }
                                   break;
                                 default:

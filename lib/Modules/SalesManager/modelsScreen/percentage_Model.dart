@@ -188,6 +188,7 @@ class CustomerModel {
   final String streetName;
   final double totalAmount;
   final String whatsappNumber;
+  final String section;
 
   CustomerModel({
     required this.addedAdminType,
@@ -251,6 +252,7 @@ class CustomerModel {
     required this.streetName,
     required this.totalAmount,
     required this.whatsappNumber,
+    required this.section,
   });
 
 
@@ -326,6 +328,7 @@ class CustomerModel {
       streetName: json['STREET_NAME'] ?? '',
       totalAmount: getDoubleValue(json['TOTAL_AMOUNT'], 0.0),
       whatsappNumber: json['WHATSAPP_NUMBER'] ?? '',
+      section: json['SECTION'] ?? '',
     );
   }
 }

@@ -221,7 +221,10 @@ class InventoryOutStoremanagerWeb extends StatelessWidget {
 
 
                 final filteredProducts = value2.inventoryProducts
-                    .where((product) => !fiveGallonProductIds.contains(product.productId))
+                    .where((product) =>
+                !fiveGallonProductIds.contains(product.productId) &&
+                    product.productCategoryName != "Five Gallon Filled Damage Bottle"
+                )
                     .toList();
 
                 return ListView.builder(
@@ -421,7 +424,7 @@ class InventoryOutStoremanagerWeb extends StatelessWidget {
               const Padding(
                 padding: EdgeInsets.only(left: 15),
                 child: Text(
-                  'Inventory From',
+                  'Inventory To',
                   style: TextStyle(
                     fontSize: 14,
                     color: grey5454,
