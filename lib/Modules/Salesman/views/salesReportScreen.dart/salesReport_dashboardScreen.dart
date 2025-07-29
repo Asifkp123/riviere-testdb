@@ -338,18 +338,28 @@ class salesReport_dashboardScreen extends StatelessWidget {
             );
           }
         ),
-        // InkWell(
-        //   onTap:(){
-        //       Navigator.push(
-        //        context,
-        //      MaterialPageRoute(builder: (context) =>salesByCreditScreen()),);},
-        //   child: const Container_Widget(
-        //       backgroundColor: blueF1F5,
-        //       title: 'Sales By Credit',
-        //       paymentData: '245',
-        //       countData: '30',
-        //       textColor: blueAFC2),
-        // ),
+        Consumer<SaleReportScreenProvider>(
+          builder: (context,reportPro,child) {
+            return InkWell(
+              onTap:(){
+                DateTime day = reportPro.selectedDashboardDate ?? DateTime.now();
+                DateTime firstDate = DateTime(day.year, day.month, day.day);
+                DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                reportPro.fetchCreditCustomerReportForSalesman(userId,firstDate,endDate);
+                reportPro.setReportDate(day);
+                  Navigator.push(
+                   context,
+                 MaterialPageRoute(builder: (context) =>salesByCreditScreen(userId: userId,)),);},
+              child:  Container_Widget(
+                  backgroundColor: blueF1F5,
+                  title: 'Sales By Credit',
+                  paymentData: "${reportPro.amountFormat(reportPro.creditCustomerTotalAmount)}AED",
+                  countData: reportPro.creditCustomerCount.toString(),
+
+                  textColor: blueAFC2),
+            );
+          }
+        ),
         Consumer<SaleReportScreenProvider>(
             builder: (context,sa,_) {
             return InkWell(
