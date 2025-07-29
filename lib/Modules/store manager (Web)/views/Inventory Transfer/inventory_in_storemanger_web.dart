@@ -218,9 +218,11 @@ class InventoryInStoreMangerWeb extends StatelessWidget {
                     .map((product) => product.productId)
                     .toSet();
 
-
                 final filteredProducts = value2.inventoryProducts
-                    .where((product) => !fiveGallonProductIds.contains(product.productId))
+                    .where((product) =>
+                !fiveGallonProductIds.contains(product.productId) &&
+                    product.productCategoryName != "Five Gallon Filled Damage Bottle"
+                )
                     .toList();
 
                 return ListView.builder(

@@ -794,6 +794,7 @@ class _RouteListWidgetState extends State<RouteListWidget> {
       // }
       else if (status == "Approval Pending" || status == "Closed") {
         await Future.wait([
+        provider.fetchAllStockTransferData(routeNumber: routeName),
            provider.fetchDailyFinalClosingCounts(routeNumber: routeName),
            provider.fetchDailyFinalProductsDetails(routeNumber: routeName, regionId: widget.regionId),
           provider.fetchRouteStocks(routeId,routeName),

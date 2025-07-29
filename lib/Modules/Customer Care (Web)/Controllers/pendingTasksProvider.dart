@@ -2296,7 +2296,7 @@ print("asdasdasdasasdasd");
         'ROOM_NUMBER': customerData['ROOM_NUMBER'] ?? '',
         'ROUTE': customerData['ROUTE'] ?? '',
         'ADDED_BY_NAME': forwardedByName,
-        'SEARCHABLE_FIELD': [  customerData['CUSTOMER_NAME']?.toLowerCase(),customerData['CUSTOMER_PHONE'],customerId],
+        'SEARCHABLE_FIELD': [  customerData['CUSTOMER_NAME']?.toLowerCase(),customerData['CUSTOMER_PHONE'],customerId.toLowerCase()],
 
 
         'DATE': DateTime.now().toLocal().toString().split(' ')[0],

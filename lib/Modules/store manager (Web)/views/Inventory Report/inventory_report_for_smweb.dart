@@ -402,8 +402,8 @@ class InventoryReportForSMWeb extends StatelessWidget {
 
     final value = Provider.of<StoreManagerWebProvider>(context, listen: false);
     switch (filter) {
-      // case 'All':
-      //   return _buildDataTable(allColumns, value.allRows, context, isAllSection: true);
+    // case 'All':
+    //   return _buildDataTable(allColumns, value.allRows, context, isAllSection: true);
 
       case 'Inventory In':
         return _buildDataTable(inventoryInColumns, value.inventoryInRows,  context, isAllSection: false);
@@ -929,6 +929,7 @@ class InventoryReportForSMWeb extends StatelessWidget {
                                     value.clearDateFiltersCurrentReportInventoryIn();
                                     value.clearDateFiltersCurrentReportInventoryOut();
                                     value.clearDropdownSelection();
+                                    value.clearDate();
 
 
                                     // switch (index) {
@@ -1114,8 +1115,7 @@ class InventoryReportForSMWeb extends StatelessWidget {
 
                                   productProvider.selectType('');
                                   productProvider.routeController?.clear();
-
-                                  productProvider.setSelectedFilter('All');
+                                  productProvider.setSelectedFilter('Inventory In');
                                   productProvider.getInventoryInOutReports("Inventory In");
                                   productProvider.getInventoryInOutReports("Out");
                                   productProvider.getRouteTransferReports();
