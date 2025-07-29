@@ -1343,10 +1343,10 @@ bool isLoadingInvoice=false;
      try {
        ServiceAgreementProviderForSalesMan serviceProvider=Provider.of<ServiceAgreementProviderForSalesMan>(context,listen: false);
        serviceProvider.isLoadingPdf(false);
-print("njcfncnsnfncdnu : "+customerId);
+print("njcfncnsnfncdnu : "+phoneOrderId);
        DateTime firstDate = DateTime(salesManHomeDateTime.year, salesManHomeDateTime.month,salesManHomeDateTime.day);
        DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
-       final customerDetailsModel = await getCustomerDetails(customerId);
+       final customerDetailsModel = await getCustomerDetails(customerId,phoneOrderId:phoneOrderId);
        if (customerDetailsModel == null) {
          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Customer details not found')));
          return;

@@ -89,16 +89,16 @@ class SalesDetailsScreen extends StatelessWidget {
                           ],
                         ),
                         SizedBox(height: 8), // Add some spacing
-                        Expanded( // This is the key fix
+                        Expanded(
                           child: ListView.builder(
                             padding: EdgeInsets.zero,
-                            shrinkWrap: false, // Remove shrinkWrap when using Expanded
-                            physics: const BouncingScrollPhysics(), // Add const for performance
+                            shrinkWrap: false,
+                            physics: const BouncingScrollPhysics(),
                             itemCount: salesmanPro.phoneOrderProductsList.length,
                             itemBuilder: (context, index) {
                               final product = salesmanPro.phoneOrderProductsList[index];
                               return Padding(
-                                padding: const EdgeInsets.symmetric(vertical: 4.0), // Reduced padding
+                                padding: const EdgeInsets.symmetric(vertical: 4.0),
                                 child: Row(
                                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                   children: [
