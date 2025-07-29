@@ -3599,8 +3599,6 @@ List<InformationModelForSalesman>informationListForSaleMan=[];
            .where((e) => e.isSelected && e.salesCount > 0)
            .toList();
 
-       print("DSR Sales Count: $dsrSaleCount");
-
        // Get route stock document
        var stockSnapshot = await db.collection('STOCKS').doc(routeId).get();
        final stockData = stockSnapshot.data();
@@ -3723,13 +3721,59 @@ List<InformationModelForSalesman>informationListForSaleMan=[];
          int currentStock = productData?['TOTAL_STOCK'] ?? 0;
 
          int remainingStock = currentStock - totalQuantity;
-
+         print('Total quantity for ${product.productId}: $totalQuantity');
          // Update product stock
          await db
              .collection("STOCKS")
              .doc(routeId)
              .collection("PRODUCTS")
              .doc(product.productId)
+             .set({"STOCK": remainingStock}, SetOptions(merge: true));
+       }
+
+
+       for (var accessories in getSelectedExtraAgreementItems()) {
+         int totalQuantity = 0;
+
+         final querySnapshot = await db
+             .collection('BILLS')
+             .where('REGION_ID', isEqualTo: regionId)
+             .where('ROUTE_NUMBER', isEqualTo: routeNumber)
+             .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+             .where('ADDED_BY_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow))
+             .get();
+
+         for (var doc in querySnapshot.docs) {
+           final productsMap = doc.data()['PRODUCTS'] as Map<String, dynamic>?;
+
+           if (productsMap != null) {
+             for (var entry in productsMap.entries) {
+               final productData = entry.value as Map<String, dynamic>;
+               if (productData['PRODUCT_ID'] == accessories.productId) {
+                 final quantity = productData['QUANTITY'];
+                 if (quantity is int) totalQuantity += quantity;
+               }
+             }
+           }
+         }
+
+         final productSnapshot = await db
+             .collection("STOCKS")
+             .doc(routeId)
+             .collection("PRODUCTS")
+             .doc(accessories.productId)
+             .get();
+
+         final productData = productSnapshot.data();
+         int currentStock = productData?['TOTAL_STOCK'] ?? 0;
+
+         int remainingStock = currentStock - totalQuantity;
+         // Update product stock
+         await db
+             .collection("STOCKS")
+             .doc(routeId)
+             .collection("PRODUCTS")
+             .doc(accessories.productId)
              .set({"STOCK": remainingStock}, SetOptions(merge: true));
        }
 

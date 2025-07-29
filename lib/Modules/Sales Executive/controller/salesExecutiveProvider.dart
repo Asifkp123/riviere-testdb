@@ -2145,7 +2145,8 @@ if(fromWhere == "NEW"){
         if(loginUserJobRole=="Sales Executive"){
           await db.collection("STOCKS").doc(loginUserId).collection("PRODUCTS")
               .doc(petBottle.productId).set({'STOCK':FieldValue.increment(-petBottle.salesCount)},SetOptions(merge: true));
-        }else{
+        }
+        else{
           await db.collection("STOCKS").doc(staffRouteId!.first).collection("PRODUCTS")
               .doc(petBottle.productId).set({'STOCK':FieldValue.increment(-petBottle.salesCount)},SetOptions(merge: true));
         }
