@@ -3066,10 +3066,12 @@ homeListLoaderOn(){
 
   Future<void> fetchEnquiries(String userId,String enquiryStatus,String regionId,String route,var startDate,var endDate) async {
     homeListLoaderOn();
+    isHomeListLoading=true;
     searchController.clear();
     filterEnquiriesList.clear();
     enquiriesList.clear();
     enquiryStatusCount=0;
+    notifyListeners();
     QuerySnapshot querySnapshot;
     switch(enquiryStatus){
       case "FOLLOW_UP":
@@ -3195,11 +3197,13 @@ homeListLoaderOn(){
         filterEnquiriesList = List<EnquiryModel>.from(enquiriesList);
       }
       homeListLoaderOff();
+      isHomeListLoading=false;
       notifyListeners();
     }else{
       filterEnquiriesList.clear();
       enquiriesList.clear();
       homeListLoaderOff();
+      isHomeListLoading=false;
       notifyListeners();
     }
   }
