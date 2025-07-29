@@ -908,7 +908,11 @@ updateHomeDate(String formattedDate,DateTime dateTime){
      // int currentValue = int.tryParse(returnDsrCt.text) ?? 0;
      // currentValue++;
      // returnDsrCt.text = currentValue.toString();
-     returnDsrCt.text=(dsrReturnCount+fiveGallonReturnQuantity).toString();
+     int totalDsrReturn=dsrReturnCount+fiveGallonReturnQuantity;
+     if(activeDsr>=totalDsrReturn){
+       returnDsrCt.text=(totalDsrReturn).toString();
+     }
+
 
      selectedPaymentTypes.clear();
      notifyListeners();
@@ -946,7 +950,11 @@ updateHomeDate(String formattedDate,DateTime dateTime){
 
      dsrSaleCount = salesDsr.clamp(0, double.infinity).toInt();
      int currentValue = int.tryParse(returnDsrCt.text) ?? 0;
-     returnDsrCt.text=(currentValue+fiveGallonReturnQuantity).toString();
+     int totalDsrReturn=dsrReturnCount+fiveGallonReturnQuantity;
+     if(activeDsr>=totalDsrReturn){
+       returnDsrCt.text=(totalDsrReturn).toString();
+     }
+     // returnDsrCt.text=(currentValue+fiveGallonReturnQuantity).toString();
      notifyListeners();
    }
 
