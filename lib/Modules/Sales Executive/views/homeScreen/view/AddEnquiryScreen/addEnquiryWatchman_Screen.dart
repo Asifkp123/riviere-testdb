@@ -1098,12 +1098,6 @@ const SizedBox(height: 10,),
                                           key=enquiryId;
                                         }
 
-                                        int focBottles=int.tryParse(value3.enquiryCustomerFOCBottleCt.text)??0;
-                                        if(focBottles>0){
-                                          print("zzzzzzzzzzzzzzzz");
-                                          value3.requestSendForFocWatchMan(context,userId,userName,userPhone,region,regionId,route,key);
-                                        }
-
                                         value3.isEnquiryLoaderOn();
                                         if(value3.isEnquiryLoading){
                                           value3.addEnquiry(context,
@@ -1128,11 +1122,7 @@ const SizedBox(height: 10,),
                                           }else{
                                             key=enquiryId;
                                           }
-                                          int focBottles=int.tryParse(value3.enquiryCustomerFOCBottleCt.text)??0;
-                                          if(focBottles>0){
-                                            print("zzzzzzzzzzzzzzzz");
-                                            value3.requestSendForFocWatchMan(context,userId,userName,userPhone,region,regionId,route,key);
-                                          }
+
                                           value3.isEnquiryLoaderOn();
                                           if(value3.isEnquiryLoading){
                                             value3.addEnquiry(context,

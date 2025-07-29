@@ -99,11 +99,13 @@ clearSalesDetailsControllers(BuildContext context){
 }
 
 bool isFocRequestSuccess=false;
-requestSendForFocWatchMan(BuildContext context,String addedId,String addedName,String addedPhone,String region,String regionId,String route,String customerId) async {
+requestSendForFocWatchMan(BuildContext context,String addedId,String addedName,String addedPhone,
+    String region,String regionId,String route,String customerId,String enquiryId) async {
 
   final query =await  db.collection("FOC_REQUESTS").where("CUSTOMER_ID",isEqualTo: customerId).get();
   if(query.docs.isNotEmpty){
-    db.collection("FOC_REQUESTS").doc(query.docs.first.id).set({"NUMBER_OF_BOTTLES":int.parse(enquiryCustomerFOCBottleCt.text)},SetOptions(merge: true));
+    db.collection("FOC_REQUESTS").doc(query.docs.first.id)
+        .set({"NUMBER_OF_BOTTLES":int.parse(enquiryCustomerFOCBottleCt.text)},SetOptions(merge: true));
   }else{
     String key = "FR${DateTime.now().millisecondsSinceEpoch}";
     HashMap<String, Object> focMap = HashMap();
@@ -115,6 +117,7 @@ requestSendForFocWatchMan(BuildContext context,String addedId,String addedName,S
     focMap["REGION_ID"]=regionId;
     focMap["ROUTE_NUMBER"]=route;
     focMap["CUSTOMER_ID"]=customerId;
+    focMap["ENQUIRY_ID"]=enquiryId;
     focMap["ADDED_BY"]=addedId;
     focMap["ADDED_BY_NAME"]=addedName;
     focMap["ADDED_BY_PHONE"]=addedPhone;
@@ -1043,6 +1046,12 @@ fetchCustomerCategory(){
       customerId= "CT$newCode";
     }
     String enquiryStatus="";
+
+    int focBottles=int.tryParse(enquiryCustomerFOCBottleCt.text)??0;
+    if(focBottles>0){
+      print("zzzzzzzzzzzzzzzz");
+      requestSendForFocWatchMan(context,userId,userName,userPhone,region,regionId,route,customerId,enquiryId);
+    }
 if(addedType=="Continue"){
   enquiryStatus="SALE";
   debugPrint("added tpe $addedType");

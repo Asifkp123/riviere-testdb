@@ -1525,12 +1525,14 @@ class SalesDetailsScreen extends StatelessWidget {
                               });
                         }
                       ),
-                      Consumer3<SalesManProvider,SalesExecutiveProvider,ServiceAgreementProviderForSE>(
-                        builder: (context32,salesManProvider,salesExPro,agreementPro,child) {
+                      Consumer<SalesManProvider>(
+                        builder: (context32,salesManProvider,child) {
                           return PrimaryButton_Widget(
                               text: 'Submit',
                               width: width / 2.2,
                               onPressed: () async {
+                                SalesExecutiveProvider salesExPro=Provider.of<SalesExecutiveProvider>(context,listen: false);
+              ServiceAgreementProviderForSE agreementPro=Provider.of<ServiceAgreementProviderForSE>(context,listen: false);
                                 agreementPro.updateIndexforinvoice(1);
                                 if (salesManProvider.selectedPaymentTypes.contains("Coupon")) {
                                   final couponController = salesManProvider.paymentControllers["Coupon"];
