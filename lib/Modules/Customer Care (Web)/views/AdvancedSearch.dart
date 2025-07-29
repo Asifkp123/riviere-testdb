@@ -1137,7 +1137,7 @@ print(whatsappNumberQuery+"aslsllslslsslslls");
                                     String? routID = customers.first['ROUTE_ID']?.toString() ?? '-';
                                     String? routNumber = customers.first['ROUTE_NUMBER']?.toString() ?? '-';
                                     String? customerPrice = customers.first['CUSTOMER_PRICE']?.toString() ?? '-';
-                                    String? dstBottles = customers.first['DSR_BOTTLES']?.toString() ?? '-';
+                                    int? dstBottles = customers.first['DSR_BOTTLES'] ?? '0';
 
                                     // String? cusID = customers.first['CUSTOMER_ID']?.toString() ?? '-';
                                     showLoadingDialog(context);
@@ -1149,7 +1149,7 @@ print(whatsappNumberQuery+"aslsllslslsslslls");
                                       (routID.isNotEmpty ? routID ?? '-' : '-'),
                                       (routNumber.isNotEmpty ?routNumber ?? '-' : '-'),
                                       (customerPrice.isNotEmpty ?customerPrice ?? '-' : '-'),
-                                      (dstBottles.isNotEmpty ?dstBottles ?? '-' : '-'),
+                                      (dstBottles != null ?dstBottles ?? 0 : 0),
 
                                     );
 

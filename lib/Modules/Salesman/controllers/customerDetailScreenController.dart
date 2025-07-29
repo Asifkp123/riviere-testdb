@@ -358,7 +358,7 @@ class CustomerDetailsProvider with ChangeNotifier {
         'SEARCHABLE_FIELD': [
           customerData['CUSTOMER_NAME']?.toLowerCase() ?? '',
           customerData['CUSTOMER_PHONE'] ?? '',
-          customerId
+          customerId.toLowerCase()
         ],
         // 'CUSTOMER_STATUS': "PENDING"
       };
