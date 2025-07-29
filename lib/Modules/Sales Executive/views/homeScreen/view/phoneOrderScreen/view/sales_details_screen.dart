@@ -88,42 +88,42 @@ class SalesDetailsScreen extends StatelessWidget {
                             )
                           ],
                         ),
-                        SizedBox(height: 8), // Add some spacing
-                        Expanded(
-                          child: ListView.builder(
-                            padding: EdgeInsets.zero,
-                            shrinkWrap: false,
-                            physics: const BouncingScrollPhysics(),
-                            itemCount: salesmanPro.phoneOrderProductsList.length,
-                            itemBuilder: (context, index) {
-                              final product = salesmanPro.phoneOrderProductsList[index];
-                              return Padding(
-                                padding: const EdgeInsets.symmetric(vertical: 4.0),
-                                child: Row(
-                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    Expanded( // Prevent overflow
-                                      flex: 2,
-                                      child: Text_Widget(
-                                        text: '${product.name} (${product.quantity} item${product.quantity > 1 ? 's' : ''})',
-                                        fontSize: font13,
-                                        fontweight: wt500,
-                                        color: Colors.black,
-                                      ),
-                                    ),
-                                    Text_Widget(
-                                      text: '${product.totalPrice.toStringAsFixed(2)} AED',
-                                      fontSize: font13,
-                                      fontweight: wt500,
-                                      color: Colors.black,
-                                      textAlign: TextAlign.right,
-                                    ),
-                                  ],
-                                ),
-                              );
-                            },
-                          ),
-                        ),
+                        // SizedBox(height: 8), // Add some spacing
+                        // Expanded(
+                        //   child: ListView.builder(
+                        //     padding: EdgeInsets.zero,
+                        //     shrinkWrap: false,
+                        //     physics: const BouncingScrollPhysics(),
+                        //     itemCount: salesmanPro.phoneOrderProductsList.length,
+                        //     itemBuilder: (context, index) {
+                        //       final product = salesmanPro.phoneOrderProductsList[index];
+                        //       return Padding(
+                        //         padding: const EdgeInsets.symmetric(vertical: 4.0),
+                        //         child: Row(
+                        //           mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        //           children: [
+                        //             Expanded( // Prevent overflow
+                        //               flex: 2,
+                        //               child: Text_Widget(
+                        //                 text: '${product.name} (${product.quantity} item${product.quantity > 1 ? 's' : ''})',
+                        //                 fontSize: font13,
+                        //                 fontweight: wt500,
+                        //                 color: Colors.black,
+                        //               ),
+                        //             ),
+                        //             Text_Widget(
+                        //               text: '${product.totalPrice.toStringAsFixed(2)} AED',
+                        //               fontSize: font13,
+                        //               fontweight: wt500,
+                        //               color: Colors.black,
+                        //               textAlign: TextAlign.right,
+                        //             ),
+                        //           ],
+                        //         ),
+                        //       );
+                        //     },
+                        //   ),
+                        // ),
                       ],
                     ),
                   ),
