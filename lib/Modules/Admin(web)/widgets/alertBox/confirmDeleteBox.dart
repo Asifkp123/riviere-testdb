@@ -53,7 +53,7 @@ void showDeleteConfirmationDialog(
                   back(context);
                 }
                 ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                  content: Text_Widget( text: "Deleted successfully",fontSize: 12,fontweight: FontWeight.w500,color: whiteFFFF,),
+                  content: Text_Widget( text: "Deleted Successfully",fontSize: 12,fontweight: FontWeight.w500,color: whiteFFFF,),
                   backgroundColor: Colors.red,
                 ));
               },
@@ -97,7 +97,7 @@ void showDeleteConfirmationDialoggg(
                   onOkPressed();
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
-                      content: Text("Deleted successfully"),
+                      content: Text("Deleted Successfully"),
                       backgroundColor: Colors.red,
                     ),
                   );
