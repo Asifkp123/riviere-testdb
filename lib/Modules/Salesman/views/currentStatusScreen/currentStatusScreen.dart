@@ -89,10 +89,13 @@ class CurrentStatusScreen extends StatelessWidget {
                         final status = driverPro.driverCurrentStatus;
                         if (status == null) {
                           return const Center(
-                            child: SizedBox(
-                                width: 30,
-                                height: 30,
-                                child: CircularProgressIndicator(color: blue2C3F,)),
+                            child: Padding(
+                              padding: EdgeInsets.only(top: 110),
+                              child: SizedBox(
+                                  width: 30,
+                                  height: 30,
+                                  child: CircularProgressIndicator(color: blue2C3F,)),
+                            ),
                           ); // or a placeholder widget
                         }
                       return Column(
