@@ -147,50 +147,54 @@ class ReportDashboardScreenForDriver extends StatelessWidget {
         const SizedBox(
           height: 20,
         ),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-          children: [
-            Container(
-              height: height / 28.1,
-              width: width / 2.29,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(14),
-                color: greenF1E9,
-              ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text_Widget(text: 'Store Status : ', fontSize: font12),
-                  Text_Widget(
-                    text: 'Closed',
-                    fontSize: font14,
-                    fontweight: wt600,
-                    color: greenB315,
+        Consumer<DriverProvider>(
+            builder: (context222,driverPro,child) {
+            return Row(
+              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+              children: [
+                Container(
+                  height: height / 28.1,
+                  width: width / 2.29,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(14),
+                    color: greenF1E9,
                   ),
-                ],
-              ),
-            ),
-            Container(
-              height: height / 28.1,
-              width: width / 2.1,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(14),
-                color: greenF1E9,
-              ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text_Widget(text: 'Account Status : ', fontSize: font12),
-                  Text_Widget(
-                    text: 'Closed',
-                    fontSize: font14,
-                    fontweight: wt600,
-                    color: greenB315,
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text_Widget(text: 'Store Status : ', fontSize: font12),
+                      Text_Widget(
+                        text: driverPro.dailyClosingStatus,
+                        fontSize: font14,
+                        fontweight: wt600,
+                        color: greenB315,
+                      ),
+                    ],
                   ),
-                ],
-              ),
-            ),
-          ],
+                ),
+                Container(
+                  height: height / 28.1,
+                  width: width / 2.1,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(14),
+                    color: greenF1E9,
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text_Widget(text: 'Account Status : ', fontSize: font12),
+                      Text_Widget(
+                        text: driverPro.accountClosingStatus,
+                        fontSize: font14,
+                        fontweight: wt600,
+                        color: greenB315,
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            );
+          }
         ),
 
 

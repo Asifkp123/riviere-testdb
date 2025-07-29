@@ -72,16 +72,24 @@ import '../../../controllers/salesManProvider.dart';
             sizedBoxHT10,
             Consumer<ServiceAgreementProviderForSalesMan>(
                 builder: (context57, provider, child) {
-              return provider.serviceAgreementsBySalesMan.isNotEmpty?
-              ListView.builder(
-                  itemCount: provider.serviceAgreementsBySalesMan.length,
+                  var filteredItems = provider.serviceAgreementsBySalesMan
+                      .where((item) =>
+                  item.products.values.any((e) => e.productCategory == "Accessories" && e.plans == "Facility") ||
+                      (item.fiveGallonBottle.deposit != 0 || item.fiveGallonBottle.facility != 0)
+                  )
+                      .toList();
+                  return filteredItems.isNotEmpty?
+                  ListView.builder(
+                      itemCount: filteredItems.length,
                   shrinkWrap: true,
                   physics: const NeverScrollableScrollPhysics(),
                   itemBuilder: (context58, index) {
-                    var item=provider.serviceAgreementsBySalesMan[index];
+                    var item = filteredItems[index];
                     return InkWell(
                       onTap: () {
-                        provider.toggleExtra(index);
+                        // provider.toggleExtra(index);
+                        int actualIndex = provider.serviceAgreementsBySalesMan.indexOf(item);
+                        provider.toggleExtra(actualIndex);
                       },
                       child: AnimatedContainer(
                         duration: const Duration(milliseconds: 300),
@@ -200,7 +208,7 @@ import '../../../controllers/salesManProvider.dart';
 
                                 }):const SizedBox.shrink(),
                             // Expanded content
-                            if (item.isExpanded)
+                            if (item.isExpanded )
                               Column(
                                 children: [
                                   sizedBoxHT10,

@@ -890,3 +890,31 @@ class ProductsModel {
     );
   }
 }
+
+
+
+class PhoneOrderProducts {
+  final String category;
+  final String name;
+  final double price;
+  final int quantity;
+  final double totalPrice;
+
+  PhoneOrderProducts({
+    required this.category,
+    required this.name,
+    required this.price,
+    required this.quantity,
+    required this.totalPrice,
+  });
+
+  factory PhoneOrderProducts.fromMap(Map<String, dynamic> map) {
+    return PhoneOrderProducts(
+      category: map['CATEGORY'] ?? '',
+      name: map['NAME'] ?? '',
+      price: (map['PRICE'] ?? 0).toDouble(),
+      quantity: map['QUANTITY'] ?? 0,
+      totalPrice: (map['TOTAL_PRICE'] ?? 0).toDouble(),
+    );
+  }
+}
