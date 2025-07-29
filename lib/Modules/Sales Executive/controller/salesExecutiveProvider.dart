@@ -1074,7 +1074,7 @@ if(addedType=="Continue"){
     enquiryMap['SEARCHABLE_FIELD']= [
       enquiryCustomerNameCt.text.toLowerCase(),
       phoneNumbers.first,
-      customerId,
+      customerId.toLowerCase(),
     ];
     if(isSameAsMobile){
       enquiryMap["WHATSAPP_NUMBER"] = phoneNumbers.first;
@@ -1231,7 +1231,7 @@ if(addedType=="Continue"){
       customerMap['SEARCHABLE_FIELD']= [
         enquiryCustomerNameCt.text.toLowerCase(),
         phoneNumbers.first,
-        customerId,
+        customerId.toLowerCase(),
       ];
       await db.collection("CUSTOMERS").doc(customerId).set(customerMap,SetOptions(merge: true));
       print('customerId is snackbar  '+customerId);
@@ -1405,7 +1405,7 @@ if(fromWhere == "NEW"){
       customerMap['SEARCHABLE_FIELD']= [
         enquiryCustomerNameCt.text.toLowerCase(),
         phoneNumbers.first,
-        customerId,
+        customerId.toLowerCase(),
       ];
       customerMap["EMAIL_ID"] = enquiryCustomerEmailCt.text;
       customerMap["BACHELOR"] = isBachelor?"YES":"NO";
@@ -2415,7 +2415,7 @@ if(fromWhere == "NEW"){
       'SEARCHABLE_FIELD': [
         customerData.customerName.toLowerCase() ?? '',
         customerData.customerPhone,
-        customerData.customerId,
+        customerData.customerId.toLowerCase(),
       ],
       "STATUS": "COMPLETED",
       "BILL_TYPE": "SALE",

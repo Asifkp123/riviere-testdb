@@ -249,7 +249,7 @@ class SalesManProvider extends ChangeNotifier{
       'SEARCHABLE_FIELD': [
         customerData.customerName.toLowerCase(),
         customerData.customerPhone,
-        customerData.customerId,
+        customerData.customerId.toLowerCase(),
       ],
       'DATE': DateTime.now().toLocal().toString().split(' ')[0],
       'TIME': DateTime.now().toLocal().toString().split(' ')[1],
@@ -2209,7 +2209,7 @@ notifyAgreementPdf(bool value){
          'SEARCHABLE_FIELD': [
            customerData.customerName.toLowerCase() ?? '',
            customerData.customerPhone,
-           customerData.customerId,
+           customerData.customerId.toLowerCase(),
          ],
        });
 
@@ -2366,7 +2366,7 @@ notifyAgreementPdf(bool value){
        'SEARCHABLE_FIELD': [
          customerData.customerName.toLowerCase() ?? '',
          customerData.customerPhone,
-         customerData.customerId,
+         customerData.customerId.toLowerCase(),
        ],
        "TOTAL_PRICE": totalPrice,
        "GRAND_TOTAL": totalPrice,
@@ -3178,7 +3178,7 @@ int lostFacilityFiveGallon=0;
          'SEARCHABLE_FIELD': [
            customerData['CUSTOMER_NAME']?.toLowerCase(),
            customerData['CUSTOMER_PHONE'],
-           customer.customerId
+           customer.customerId.toLowerCase()
          ],
 
          'DATE': DateTime.now().toLocal().toString().split(' ')[0],
