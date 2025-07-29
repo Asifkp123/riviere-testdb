@@ -6841,7 +6841,6 @@ List<NotificationModelForSe>notificationsList=[];
 
         // Skip if route not matched
         if (!routes.contains(route)) continue;
-
         // Check VIEWED_BY
         List<String> viewedBy = [];
         if (data["VIEWED_BY"] is List) {
