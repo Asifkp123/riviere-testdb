@@ -8532,7 +8532,7 @@ class AdminProvider with ChangeNotifier {
       'SEARCHABLE_FIELD': [
         customerData['CUSTOMER_NAME']?.toLowerCase() ?? '',
         customerData['CUSTOMER_PHONE'] ?? '',
-        userId
+        userId.toLowerCase()
       ],
       'DATE': DateTime.now().toLocal().toString().split(' ')[0],
       'TIME': DateTime.now().toLocal().toString().split(' ')[1],
