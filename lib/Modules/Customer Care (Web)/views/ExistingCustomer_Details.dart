@@ -322,8 +322,8 @@ class ExistingCustomer_Details extends StatelessWidget {
                                             // admin.getAllProducts();
                                             admin.clearSelectedProducts();
                                             admin.fetchPhoneOrderJobRoles();
-
-
+                                            print(value123.selectedCustomerDsrBottles);
+                                            print("value123.selectedCustomerRouteI");
                                             callNext(
                                                 PhoneOrderPage_CustomerCareWeb(region:value123.selectedCustomerRegion,
                                                   cusID: value123.selectedCustomerID,docID: "",isEdit: false, routeId: value123.selectedCustomerRouteId,

@@ -332,59 +332,40 @@ class _NavBarScreenForSaleManState extends State<NavBarScreenForSaleMan> {
               // ),
 
               StreamBuilder<int>(
-                  stream: provider.getUnreadNotificationsCountForSalesExecutive(widget.regionId,widget.route),
-                  initialData: 0,
-                  builder: (context47, snapshot) {
-                    int notViewedCount = snapshot.data ?? 0;
-                    return IconButton(
-                      constraints: const BoxConstraints(
-                        maxWidth: 32,
-                        maxHeight: 40,
-                      ),
-                      onPressed: () {
-                        callNext(const NotificationforSalesExecutive(), context);
-                        provider.markNotificationsAsViewed(widget.userId);
-                      },
-                      icon: Stack(
-                        clipBehavior: Clip.none,
-                        children: [
-                          const Icon(
-                            Icons.notifications_outlined,
-                            color: blue3F9D, // Replace with your blue color
-                            size: 24,
-                          ),
-                          if (notViewedCount > 0)
-                            Positioned(
-                              right: -2,
-                              top: -4,
-                              child: Container(
-                                padding: const EdgeInsets.all(2),
-                                decoration: const BoxDecoration(
-                                  color: Colors.red,
-                                  shape: BoxShape.circle,
-                                ),
-                                constraints: const BoxConstraints(
-                                  minWidth: 17,
-                                  minHeight: 17,
-                                ),
-                                child:  Center(
-                                  child: Text(
-                                    notViewedCount.toString(),
-                                    style: const TextStyle(
-                                      color: Colors.white,
-                                      fontSize: 9,
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                                    textAlign: TextAlign.center,
-                                  ),
-                                ),
+                stream: provider.getUnreadNotificationsCountForSalesExecutive(widget.regionId, widget.route,widget.userId),
+                initialData: 0,
+                builder: (context, snapshot) {
+                  int notViewedCount = snapshot.data ?? 0;
+                  return IconButton(
+                    onPressed: () {
+                      callNext(const NotificationforSalesExecutive(), context);
+                      provider.markNotificationsAsViewed(widget.userId);
+                    },
+                    icon: Stack(
+                      children: [
+                        const Icon(Icons.notifications_outlined, color: Colors.blue),
+                        if (notViewedCount > 0)
+                          Positioned(
+                            top: -4,
+                            right: -2,
+                            child: Container(
+                              padding: const EdgeInsets.all(2),
+                              decoration: const BoxDecoration(
+                                color: Colors.red,
+                                shape: BoxShape.circle,
+                              ),
+                              child: Text(
+                                '$notViewedCount',
+                                style: const TextStyle(color: Colors.white, fontSize: 9),
                               ),
                             ),
-                        ],
-                      ),
-                    );
-                  }
+                          ),
+                      ],
+                    ),
+                  );
+                },
               ),
+
               Consumer<SalesManProvider>(
                   builder: (context45, salesmanPro, child) {
                 return IconButton(
@@ -484,7 +465,7 @@ class _NavBarScreenForSaleManState extends State<NavBarScreenForSaleMan> {
                       homeProvider.toggleModeBuildingList();
                       homeProvider.selectCategory("Pending");
                       homeProvider.toggleModeBuildingList();
-                      salesExPro.fetchNotificationForSalesExecutive(widget.regionId,widget.route);
+                      salesExPro.fetchNotificationForSalesMan(widget.regionId,widget.route);
                       DateTime day = DateTime.now();
                       DateTime firstDate =
                           DateTime(day.year, day.month, day.day);

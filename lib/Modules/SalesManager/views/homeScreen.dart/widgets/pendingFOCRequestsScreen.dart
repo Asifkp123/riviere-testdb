@@ -528,6 +528,7 @@ class FOCRequestedPendingDetailCard extends StatelessWidget {
             customerlat: customerType.customerLat.toString(),
             customerlong: customerType.customerLong.toString(),
             routenumber:customerType.routeNumber,
+            enquiryId:customerType.id ,
 
           ),
           sizedBoxHT8,
@@ -619,9 +620,9 @@ class FOCRequestedPendingDetailCard extends StatelessWidget {
                             // 3. Otherwise run the existing logic
                             final incrementValue = routeProvider.valuesMissingCountFoc[index];
                             final currentRequiredBottles = int.tryParse(customerType.numberOfBottles.toString()) ?? 0;
-
                             focProvider.toggleApprovalStatus(id);
                             await salesManagerPro.changeStatusOfFocPending(
+                              customerType.enquiryId??"",
                               id,
                               addedId,
                               addedByName,
@@ -647,7 +648,7 @@ class FOCRequestedPendingDetailCard extends StatelessWidget {
                                   padding: const EdgeInsets.symmetric(vertical: 10),
                                   decoration: BoxDecoration(
                                     color: isApproved
-                                        ? const Color(0xDBF3FF)
+                                        ? const Color(0x00dbf3ff)
                                         : blue8ED0,
                                     borderRadius: BorderRadius.circular(23),
                                   ),
@@ -656,7 +657,8 @@ class FOCRequestedPendingDetailCard extends StatelessWidget {
                                       text
                                           : isApproved
                                           ? "Requested"
-                                          : "Send Request",
+                                          // : "Send Request",
+                                          : "Approve",
                                       fontSize: 16,
                                       fontweight: wt500,
                                       color: isApproved
@@ -840,7 +842,10 @@ class CustomerCardWidgetForSalesManager extends StatelessWidget {
         this.customerlat,
         this.customerlong,
         this.routenumber,
-        this.showContactButtons});
+        this.showContactButtons,
+        this.enquiryId,
+
+      });
   final String? roomType;
   final String? roomNumber;
   final String? customereName;
@@ -854,6 +859,7 @@ class CustomerCardWidgetForSalesManager extends StatelessWidget {
   final String? customerlong;
   final String? routenumber;
   final bool? showContactButtons;
+  final String? enquiryId;
 
   @override
   Widget build(BuildContext context) {
