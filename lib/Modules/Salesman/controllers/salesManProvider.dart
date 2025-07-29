@@ -905,10 +905,25 @@ updateHomeDate(String formattedDate,DateTime dateTime){
      if(dsrReturnCount<returnDsr){
        dsrReturnCount++;
      }
-     // int currentValue = int.tryParse(returnDsrCt.text) ?? 0;
-     // currentValue++;
-     // returnDsrCt.text = currentValue.toString();
-     returnDsrCt.text=dsrReturnCount.toString();
+     int currentValue = int.tryParse(returnDsrCt.text) ?? 0;
+
+     // returnDsrCt.text=dsrReturnCount.toString();
+
+     if(fiveGallonReturnQuantity<0){
+       int returnDsrBottle=int.tryParse(returnDsrCt.text)??0+fiveGallonReturnQuantity;
+       if(returnDsrBottle<activeDsr){
+         returnDsrCt.text=activeDsr.toString();
+       }else{
+         returnDsrCt.text=returnDsrBottle.toString();
+       }
+
+     }else{
+       if(currentValue<activeDsr){
+         currentValue++;
+         returnDsrCt.text = currentValue.toString();
+       }
+
+     }
 
      selectedPaymentTypes.clear();
      notifyListeners();
@@ -918,15 +933,38 @@ updateHomeDate(String formattedDate,DateTime dateTime){
     numberOfCoupons=0;
 
     int currentValue = int.tryParse(returnDsrCt.text) ?? 0;
-    // if (dsrReturnCount > 0) {
-    if (currentValue > 0) {
-      dsrSaleCount--;
-      dsrReturnCount--;
-      currentValue--;
-      returnDsrCt.text = currentValue.toString();
-      selectedPaymentTypes.clear();
+
+    // if (currentValue > 0) {
+    //   dsrSaleCount--;
+    //   dsrReturnCount--;
+    //   currentValue--;
+    //   returnDsrCt.text = currentValue.toString();
+    //   selectedPaymentTypes.clear();
+    // }
+
+    /// return agreement
+    int returnDsrBottle=int.tryParse(returnDsrCt.text)??0+fiveGallonReturnQuantity;
+    if(fiveGallonReturnQuantity>0){
+      if (returnDsrBottle > fiveGallonReturnQuantity) {
+        dsrSaleCount--;
+        dsrReturnCount--;
+        currentValue--;
+        returnDsrCt.text = currentValue.toString();
+        selectedPaymentTypes.clear();
+      }
+    }
+    else{
+      if (currentValue > 0) {
+        dsrSaleCount--;
+        dsrReturnCount--;
+        currentValue--;
+        returnDsrCt.text = currentValue.toString();
+        selectedPaymentTypes.clear();
+      }
+
     }
     notifyListeners();
+
   }
 
    void setSalesAndReturnCount(int activeDsr) {
@@ -934,7 +972,8 @@ updateHomeDate(String formattedDate,DateTime dateTime){
 
      if (fiveGallonReturnQuantity == 0 && lostDepositQuantity > 0) {
        netReturnQty = lostDepositQuantity;
-     } else {
+     }
+     else {
        netReturnQty = fiveGallonReturnQuantity - lostDepositQuantity;
      }
 
@@ -944,10 +983,17 @@ updateHomeDate(String formattedDate,DateTime dateTime){
      // int salesDsr =   extraFiveGallonDepositQty + extraFiveGallonFacilityQty - netReturnQty;
      int salesDsr = (dsrSaleCount+extraFiveGallonDepositQty + extraFiveGallonFacilityQty) - netReturnQty;
 
-     int returnDsr = activeDsr - netReturnQty;
-     // int returnDsr =   netReturnQty;
-
      dsrSaleCount = salesDsr.clamp(0, double.infinity).toInt();
+
+     if(fiveGallonReturnQuantity>0){
+       int returnDsrBottle=(int.tryParse(returnDsrCt.text)??0)+fiveGallonReturnQuantity;
+       if(returnDsrBottle>activeDsr){
+         returnDsrCt.text=activeDsr.toString();
+       }else{
+         returnDsrCt.text=returnDsrBottle.toString();
+       }
+
+     }
 
      notifyListeners();
    }
