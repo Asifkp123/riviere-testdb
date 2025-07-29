@@ -491,9 +491,55 @@ class Salesdetailsscreenforhomescreentabsalescustomers extends StatelessWidget {
                               Text_Widget(
                                   text: customerData.remarks.isNotEmpty?customerData.remarks:"Nil",
                                   fontSize: font14),
+                              customerData.classification =="Corporate Customer"?
+                              Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  sizedBoxHT10,
+                                  Text_Widget(
+                                      text: "Credit Customer",
+                                      color: grey9B9B,
+                                      fontSize: font12),
+                                  sizedBoxHT5,
+                                  Text_Widget(
+                                      text: customerData.isCreditCustomer, fontSize: font14),
+                                ],
+                              ):SizedBox(),
+                              customerData.classification =="Corporate Customer" && customerData.isCreditCustomer == "YES"?
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text_Widget(
+                                          text: "Payment Mode",
+                                          color: grey9B9B,
+                                          fontSize: font12),
+                                      sizedBoxHT5,
+                                      Text_Widget(
+                                          text: customerData.paymentMode, fontSize: font14),
+                                    ],
+                                  ),
+                                  SizedBox(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                      CrossAxisAlignment.start,
+                                      children: [
+                                        Text_Widget(
+                                            text: "Payment Term",
+                                            color: grey9B9B,
+                                            fontSize: font12),
+                                        sizedBoxHT5,
+                                        Text_Widget(
+                                            text: customerData.paymentTerm, fontSize: font14),
+                                      ],
+                                    ),
+                                  ),
+                                ],
+                              ):SizedBox(),
                             ],
                           ),
-
                         InkWell(
                             onTap: () {
                               value.toggle(); // Toggle function from provider

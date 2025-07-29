@@ -35,6 +35,7 @@ String salesman;
 String salesexecutive;
 String customerlat;
 String customerlong;
+String urgentOrder;
 SalesManPhoneOrderModel(this.phoneOrderId,this.customerId,this.customerName,
     this.customerCategory,this.customerPhone,this.phoneOrderStatus,this.region,
     this.regionId,this.buildingName,
@@ -62,5 +63,6 @@ SalesManPhoneOrderModel(this.phoneOrderId,this.customerId,this.customerName,
     this.salesexecutive,
     this.customerlat,
     this.customerlong,
+    this.urgentOrder,
     );
 }

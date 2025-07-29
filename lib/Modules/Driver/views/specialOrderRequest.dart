@@ -958,6 +958,7 @@ sizedBoxHT15,
 
                           onSubmit();
                           value.addDamage();
+                          value.checkTodayDamageData();
 
                         } else {
 
