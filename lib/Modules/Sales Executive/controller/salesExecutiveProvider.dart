@@ -3065,6 +3065,10 @@ homeListLoaderOn(){
   }
 
   Future<void> fetchEnquiries(String userId,String enquiryStatus,String regionId,String route,var startDate,var endDate) async {
+    print("enquiryStatus: $enquiryStatus");
+    print("start date: $startDate");
+    print("end  date: $endDate");
+
     homeListLoaderOn();
     searchController.clear();
     filterEnquiriesList.clear();
@@ -3126,6 +3130,8 @@ homeListLoaderOn(){
       filterEnquiriesList.clear();
       enquiriesList.clear();
       enquiryStatusCount=0;
+      print(querySnapshot.docs.length);
+      print("querySnapshot.docs.length");
       for (var element in querySnapshot.docs) {
         Map<String, dynamic> map = element.data() as Map<String, dynamic>;
         DateTime enquiryDate=DateTime.now();
