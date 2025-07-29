@@ -99,11 +99,13 @@ clearSalesDetailsControllers(BuildContext context){
 }
 
 bool isFocRequestSuccess=false;
-requestSendForFocWatchMan(BuildContext context,String addedId,String addedName,String addedPhone,String region,String regionId,String route,String customerId) async {
+requestSendForFocWatchMan(BuildContext context,String addedId,String addedName,String addedPhone,
+    String region,String regionId,String route,String customerId,String enquiryId) async {
 
   final query =await  db.collection("FOC_REQUESTS").where("CUSTOMER_ID",isEqualTo: customerId).get();
   if(query.docs.isNotEmpty){
-    db.collection("FOC_REQUESTS").doc(query.docs.first.id).set({"NUMBER_OF_BOTTLES":int.parse(enquiryCustomerFOCBottleCt.text)},SetOptions(merge: true));
+    db.collection("FOC_REQUESTS").doc(query.docs.first.id)
+        .set({"NUMBER_OF_BOTTLES":int.parse(enquiryCustomerFOCBottleCt.text)},SetOptions(merge: true));
   }else{
     String key = "FR${DateTime.now().millisecondsSinceEpoch}";
     HashMap<String, Object> focMap = HashMap();
@@ -115,6 +117,7 @@ requestSendForFocWatchMan(BuildContext context,String addedId,String addedName,S
     focMap["REGION_ID"]=regionId;
     focMap["ROUTE_NUMBER"]=route;
     focMap["CUSTOMER_ID"]=customerId;
+    focMap["ENQUIRY_ID"]=enquiryId;
     focMap["ADDED_BY"]=addedId;
     focMap["ADDED_BY_NAME"]=addedName;
     focMap["ADDED_BY_PHONE"]=addedPhone;
@@ -1043,6 +1046,12 @@ fetchCustomerCategory(){
       customerId= "CT$newCode";
     }
     String enquiryStatus="";
+
+    int focBottles=int.tryParse(enquiryCustomerFOCBottleCt.text)??0;
+    if(focBottles>0){
+      print("zzzzzzzzzzzzzzzz");
+      requestSendForFocWatchMan(context,userId,userName,userPhone,region,regionId,route,customerId,enquiryId);
+    }
 if(addedType=="Continue"){
   enquiryStatus="SALE";
   debugPrint("added tpe $addedType");
@@ -2136,7 +2145,8 @@ if(fromWhere == "NEW"){
         if(loginUserJobRole=="Sales Executive"){
           await db.collection("STOCKS").doc(loginUserId).collection("PRODUCTS")
               .doc(petBottle.productId).set({'STOCK':FieldValue.increment(-petBottle.salesCount)},SetOptions(merge: true));
-        }else{
+        }
+        else{
           await db.collection("STOCKS").doc(staffRouteId!.first).collection("PRODUCTS")
               .doc(petBottle.productId).set({'STOCK':FieldValue.increment(-petBottle.salesCount)},SetOptions(merge: true));
         }
@@ -3070,10 +3080,12 @@ homeListLoaderOn(){
     print("end  date: $endDate");
 
     homeListLoaderOn();
+    isHomeListLoading=true;
     searchController.clear();
     filterEnquiriesList.clear();
     enquiriesList.clear();
     enquiryStatusCount=0;
+    notifyListeners();
     QuerySnapshot querySnapshot;
     switch(enquiryStatus){
       case "FOLLOW_UP":
@@ -3201,11 +3213,13 @@ homeListLoaderOn(){
         filterEnquiriesList = List<EnquiryModel>.from(enquiriesList);
       }
       homeListLoaderOff();
+      isHomeListLoading=false;
       notifyListeners();
     }else{
       filterEnquiriesList.clear();
       enquiriesList.clear();
       homeListLoaderOff();
+      isHomeListLoading=false;
       notifyListeners();
     }
   }
@@ -3668,8 +3682,8 @@ fetchCustomers(var startDate,var endDate,String fromWhere,String userId,String r
         map["STREET_NAME"]??"",
         map["MAIN_ROAD"]??"",
         map["ADDED_BY_NAME"]??"",
-        "", map["LATITUDE"]??"",
-        map["LONGITUDE"]??"", map["ADDED_ADMIN_TYPE"] ??"",map["REGION"]??"",
+        "", map["LATITUDE"]??0,
+        map["LONGITUDE"]??0, map["ADDED_ADMIN_TYPE"] ??"",map["REGION"]??"",
         map["LAND_MARK"]??"", map["ADDED_BY_NAME"]??"",map["REMARKS"]??"",map["SECTION"]??"",
         map["CREDIT_LIMIT"]??"",
         map["PAYMENT_MODE"]??"",
@@ -6806,11 +6820,17 @@ List<NotificationModelForSe>notificationsList=[];
         }
 
         DateTime addedDate = DateTime.now();
-        if (map['ADDED_DATE'] != null && map['ADDED_DATE'] is Timestamp) {
-          Timestamp timestamp = map['ADDED_DATE'];
-          addedDate = timestamp.toDate();
+
+        if (map['NOTIFICATION_ADDED_TIME'] != null) {
+          print('NOTIFICATION_ADDED_TIME raw: ${map['NOTIFICATION_ADDED_TIME']}');
+          print('NOTIFICATION_ADDED_TIME type: ${map['NOTIFICATION_ADDED_TIME'].runtimeType}');
         }
 
+        if (map['NOTIFICATION_ADDED_TIME'] != null && map['NOTIFICATION_ADDED_TIME'] is Timestamp) {
+          addedDate = (map['NOTIFICATION_ADDED_TIME'] as Timestamp).toDate();
+        }
+
+        print('Final addedDate: $addedDate');
         notificationsList.add(NotificationModelForSe(
           element.id,
           map["NOTIFICATION_TITLE"] ?? "",
@@ -6827,10 +6847,83 @@ List<NotificationModelForSe>notificationsList=[];
       print("dkkkkkkkkkkkkkkcd : ${notificationsList.length}");
     }
   }
-  Stream<int> getUnreadNotificationsCountForSalesExecutive(String regionId, String route) {
-    print("clike notification");
-    print("clike notification regionId"+regionId);
-    print("clike notification regionId"+route);
+  fetchNotificationForSalesMan(String regionId, String route) async {
+
+    notificationsList.clear();
+    final snapshot = await db
+        .collection("NOTIFICATIONS")
+        .where("NOTIFICATION_REGION_ID", arrayContains: regionId).where("NOTIFICATION_JOB_ROLE",isEqualTo: "Salesman")
+        .get();
+    if (snapshot.docs.isNotEmpty) {
+      notificationsList.clear();
+      for (var element in snapshot.docs) {
+        Map<dynamic, dynamic> map = element.data() as Map;
+
+        // Manually check if route exists in NOTIFICATION_ROUTES
+        List<dynamic> routes = [];
+        if (map["NOTIFICATION_ROUTES"] is List) {
+          routes = List<String>.from(map["NOTIFICATION_ROUTES"]);
+        } else if (map["NOTIFICATION_ROUTES"] != null) {
+          routes = [map["NOTIFICATION_ROUTES"].toString()];
+        }
+
+        if (!routes.contains(route)) continue; // Skip if route not matched
+
+        // Parse other fields
+        List<dynamic> regions = [];
+        if (map["NOTIFICATION_REGION"] is List) {
+          regions = List<String>.from(map["NOTIFICATION_REGION"]);
+        } else if (map["NOTIFICATION_REGION"] != null) {
+          regions = [map["NOTIFICATION_REGION"].toString()];
+        }
+
+        List<dynamic> regionIds = [];
+        if (map["NOTIFICATION_REGION_ID"] is List) {
+          regionIds = List<String>.from(map["NOTIFICATION_REGION_ID"]);
+        } else if (map["NOTIFICATION_REGION_ID"] != null) {
+          regionIds = [map["NOTIFICATION_REGION_ID"].toString()];
+        }
+
+        List<dynamic> viewedBy = [];
+        if (map["VIEWED_BY"] is List) {
+          viewedBy = List<String>.from(map["VIEWED_BY"]);
+        } else if (map["VIEWED_BY"] != null) {
+          viewedBy = [map["VIEWED_BY"].toString()];
+        }
+
+        DateTime addedDate = DateTime.now();
+
+        if (map['NOTIFICATION_ADDED_TIME'] != null) {
+          print('NOTIFICATION_ADDED_TIME raw: ${map['NOTIFICATION_ADDED_TIME']}');
+          print('NOTIFICATION_ADDED_TIME type: ${map['NOTIFICATION_ADDED_TIME'].runtimeType}');
+        }
+
+        if (map['NOTIFICATION_ADDED_TIME'] != null && map['NOTIFICATION_ADDED_TIME'] is Timestamp) {
+          addedDate = (map['NOTIFICATION_ADDED_TIME'] as Timestamp).toDate();
+        }
+
+        print('Final addedDate: $addedDate');
+        notificationsList.add(NotificationModelForSe(
+          element.id,
+          map["NOTIFICATION_TITLE"] ?? "",
+          map["NOTIFICATION_DESCRIPTION"] ?? "",
+          regions,
+          regionIds,
+          routes,
+          viewedBy,
+          map["NOTIFICATION_ADDED_BY"] ?? "",
+          addedDate,
+        ));
+      }
+      notifyListeners();
+      print("dkkkkkkkkkkkkkkcd : ${notificationsList.length}");
+    }
+  }
+  Stream<int> getUnreadNotificationsCountForSalesExecutive(
+      String regionId,
+      String route,
+      String currentUserId,
+      ) {
     return db
         .collection("NOTIFICATIONS")
         .where("NOTIFICATION_REGION_ID", arrayContains: regionId)
@@ -6840,20 +6933,17 @@ List<NotificationModelForSe>notificationsList=[];
       int count = 0;
 
       for (var doc in snapshot.docs) {
-        Map<String, dynamic> data = doc.data();
-        print("Notification ID: ${doc.id}, Job Role: ${data["NOTIFICATION_JOB_ROLE"]}");
-        // Check if route exists in NOTIFICATION_ROUTES
+        final data = doc.data();
         List<String> routes = [];
+
         if (data["NOTIFICATION_ROUTES"] is List) {
           routes = List<String>.from(data["NOTIFICATION_ROUTES"]);
         } else if (data["NOTIFICATION_ROUTES"] != null) {
           routes = [data["NOTIFICATION_ROUTES"].toString()];
         }
 
-        // Skip if route not matched
         if (!routes.contains(route)) continue;
 
-        // Check VIEWED_BY
         List<String> viewedBy = [];
         if (data["VIEWED_BY"] is List) {
           viewedBy = List<String>.from(data["VIEWED_BY"]);
@@ -6861,7 +6951,7 @@ List<NotificationModelForSe>notificationsList=[];
           viewedBy = [data["VIEWED_BY"].toString()];
         }
 
-        if (viewedBy.isEmpty) {
+        if (!viewedBy.contains(currentUserId)) {
           count++;
         }
       }

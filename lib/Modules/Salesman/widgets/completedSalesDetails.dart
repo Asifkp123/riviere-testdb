@@ -866,7 +866,8 @@ class CompletedSalesDetailsScreen extends StatelessWidget {
                                                 fontSize: font13,
                                               ),
                                               Text_Widget(
-                                                text: '${item.price * item.quantity} AED',
+                                                text: item.plans=="Sale"?
+                                                '${item.price * item.quantity} AED':"0 AED",
                                                 fontSize: font13,
                                               )
                                             ],

@@ -67,8 +67,9 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                                   ? whiteFFFF
                                   : black0000,
                               onPressed: () {
-                                print("clicked enquiry1111");
-
+                                if(saleExProvider.isHomeListLoading == true){
+                                  return;
+                                }
                                 saleExProvider.clearCalenderController();
                                 value.updateTabHome('Enquiries');
                                 DateTime day = DateTime.now();
@@ -98,7 +99,9 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                                   ? whiteFFFF
                                   : black0000,
                               onPressed: () {
-                                print("clicked enquiry2222");
+                                if(saleExProvider.isHomeListLoading == true){
+                                  return;
+                                }
                                 saleExProvider.clearCalenderController();
                                 value.updateTabHome('Enquiries');
                                 DateTime day = DateTime.now();
@@ -129,8 +132,9 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                                   ? whiteFFFF
                                   : black0000,
                               onPressed: () {
-                                print("clicked salesss up1111");
-
+                                if(saleExProvider.isHomeListLoading == true){
+                                  return;
+                                }
                                 saleExProvider.clearCalenderController();
                                 value.updateTabHome('Sales');
                                 DateTime day = DateTime.now();
@@ -159,8 +163,9 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                                   ? whiteFFFF
                                   : black0000,
                               onPressed: () {
-                                print("clicked salesss up222222");
-
+                                if(saleExProvider.isHomeListLoading == true){
+                                  return;
+                                }
                                 saleExProvider.clearCalenderController();
                                 value.updateTabHome('Sales');
                                 DateTime day = DateTime.now();
@@ -192,7 +197,9 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                           saleExProvider.enquiriesList.clear();
                           saleExProvider.filterEnquiriesList.clear();
                           print(saleExProvider.filterEnquiriesList.length.toString() + "asdasd");
-                          saleExProvider.clearCalenderController();
+                          if(saleExProvider.isHomeListLoading == true){
+                                  return;
+                                }saleExProvider.clearCalenderController();
                           value.updateTabHome('Follow-Up');
                           DateTime now = DateTime.now();
                           final todayStart = DateTime(now.year, now.month, now.day); // Today at 12:00 AM
@@ -223,7 +230,9 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                           saleExProvider.enquiriesList.clear();
                           saleExProvider.filterEnquiriesList.clear();
                           print(saleExProvider.filterEnquiriesList.length.toString() + "asdasd");
-                          saleExProvider.clearCalenderController();
+                          if(saleExProvider.isHomeListLoading == true){
+                                  return;
+                                }saleExProvider.clearCalenderController();
                           saleExProvider.setFollowupNotRequired(false);
                           value.updateTabHome('Follow-Up');
                           DateTime now = DateTime.now();

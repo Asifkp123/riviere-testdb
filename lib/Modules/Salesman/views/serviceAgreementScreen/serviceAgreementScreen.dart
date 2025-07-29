@@ -36,11 +36,26 @@ class ServiceAgreementScreenForSalesMan extends StatelessWidget {
                     categoryProvider.fetchServiceAgreementsForSalesMan(userId,category.toUpperCase(),firstDate,endDate);
                     categoryProvider.setSelectedCategory(category);
                   },
-                  ServiceNew: categoryProvider.serviceAgreementsBySalesMan.length,
-                  SerivceExtra: categoryProvider.serviceAgreementsBySalesMan.length,
-                  ServiceReturn: categoryProvider.serviceAgreementsBySalesMan.length,
-                  ServiceLost: categoryProvider.serviceAgreementsBySalesMan.length,
-                  ServiceCancel: categoryProvider.serviceAgreementsBySalesMan.length,
+                  // ServiceNew: categoryProvider.serviceAgreementsBySalesMan.length,
+                  // SerivceExtra: categoryProvider.serviceAgreementsBySalesMan.length,
+                  // ServiceReturn: categoryProvider.serviceAgreementsBySalesMan.length,
+                  // ServiceLost: categoryProvider.serviceAgreementsBySalesMan.length,
+                  // ServiceCancel: categoryProvider.serviceAgreementsBySalesMan.length,
+                  ServiceNew: categoryProvider.serviceAgreementsBySalesMan
+                      .where((item) => item.agreementType == "NEW" && item.products.values.any((e) => e.productCategory == "Accessories" && e.plans == "Facility"))
+                      .length,
+                  SerivceExtra: categoryProvider.serviceAgreementsBySalesMan
+                      .where((item) => item.agreementType == "EXTRA" && item.products.values.any((e) => e.productCategory == "Accessories" && e.plans == "Facility"))
+                      .length,
+                  ServiceReturn: categoryProvider.serviceAgreementsBySalesMan
+                      .where((item) => item.agreementType == "RETURN" && item.products.values.any((e) => e.productCategory == "Accessories" && e.plans == "Facility"))
+                      .length,
+                  ServiceLost: categoryProvider.serviceAgreementsBySalesMan
+                      .where((item) => item.agreementType == "LOST" && item.products.values.any((e) => e.productCategory == "Accessories" && e.plans == "Facility"))
+                      .length,
+                  ServiceCancel: categoryProvider.serviceAgreementsBySalesMan
+                      .where((item) => item.agreementType == "CANCEL" && item.products.values.any((e) => e.productCategory == "Accessories" && e.plans == "Facility"))
+                      .length,
                 ),
                 sizedBoxHT10,
                 Expanded(
