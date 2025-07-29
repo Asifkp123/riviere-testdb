@@ -244,15 +244,16 @@ class StaffDetailsPage extends StatelessWidget {
                                     ),
                                     child: Consumer<AdminProvider>(
                                       builder: (context, categoryProvider, child) {
+                                        print(categoryProvider.selectedRegionName+"sssdsdssdregionn");
                                         // Find the selected region in the list
                                         String? validSelectedRegion;
-                                        if (categoryProvider.selectedRegion != null) {
+                                        if (categoryProvider.selectedRegionName != null) {
                                           // Check if the selected region exists in the region list
                                           bool regionExists = categoryProvider.regionModelList.any(
-                                                  (region) => region.regionName == categoryProvider.selectedRegion
+                                                  (region) => region.regionName == categoryProvider.selectedRegionName
                                           );
                                           if (regionExists) {
-                                            validSelectedRegion = categoryProvider.selectedRegion;
+                                            validSelectedRegion = categoryProvider.selectedRegionName;
                                           }
                                         }
 

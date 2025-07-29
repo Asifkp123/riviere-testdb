@@ -1569,7 +1569,7 @@ class ServiceAgreementContainer extends StatelessWidget {
                     }
 
                     for (var item in salesManPro.getSelectedExtraAgreementItems()) {
-            if(item.plans=="Facility"){
+
                       tableItems.add(
                         SalesTableItem(
                           itemName: item.productName,
@@ -1579,7 +1579,7 @@ class ServiceAgreementContainer extends StatelessWidget {
                           amount: item.plans == "Sale" ? item.price * item.salesCount : 0,
                         ),
                       );
-                    }
+
                     }
                     if (salesManPro.fiveGallonReturnDeposit != 0) {
                       tableItems.add(
@@ -1603,7 +1603,7 @@ class ServiceAgreementContainer extends StatelessWidget {
                         ),
                       );
                     }
-                    // Add return agreement items
+
                     for (var item in salesManPro.getSelectedReturnAgreementItems()) {
                       tableItems.add(
                         SalesTableItem(

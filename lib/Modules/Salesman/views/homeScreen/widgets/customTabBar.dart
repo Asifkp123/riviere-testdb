@@ -97,10 +97,10 @@ class CustomTabBar extends StatelessWidget {
                     String formattedDate = DateFormat('E,dd MMM').format(firstDate);
                     if (homeProvider.selectedMode != "Expand") {
                       homeProvider.toggleModeBuildingList();
-                      await salesmanPro.fetchPendingSaleBuildings(firstDate, endDate, route!, section!);
+                      await salesmanPro.fetchCompletedSaleBuildings(firstDate, endDate, route!, section!);
                       // salesmanPro.expandAllBuildings();
                     } else {
-                      await salesmanPro.fetchPendingSaleBuildings(firstDate, endDate, route!, section!);
+                      await salesmanPro.fetchCompletedSaleBuildings(firstDate, endDate, route!, section!);
                       salesmanPro.expandAllBuildings();
                     }
                     salesmanPro.updateHomeDate(formattedDate,day);
@@ -137,10 +137,10 @@ class CustomTabBar extends StatelessWidget {
                     String formattedDate = DateFormat('E,dd MMM').format(firstDate);
                     if (homeProvider.selectedMode != "Expand") {
                       homeProvider.toggleModeBuildingList();
-                      await salesmanPro.fetchPendingSaleBuildings(firstDate, endDate, route!, section!);
+                      await salesmanPro.fetchCancelledSaleBuilding(firstDate, endDate, route!, section!);
                       // salesmanPro.expandAllBuildings();
                     } else {
-                      await salesmanPro.fetchPendingSaleBuildings(firstDate, endDate, route!, section!);
+                      await salesmanPro.fetchCancelledSaleBuilding(firstDate, endDate, route!, section!);
                       salesmanPro.expandAllBuildings();
                     }
                     salesmanPro.updateHomeDate(formattedDate,day);

@@ -299,7 +299,7 @@ class AuthProviderForSalesMan with ChangeNotifier {
          await salesManProvider.fetchPetBottlesAndTissue();
           salesManProvider.fetchCoupons(staffRegionId);
           salesManProvider.fetchPendingSaleBuildings(firstDate,endDate,staffRoute,staffSection);
-      salesExecutiveProvider.fetchNotificationForSalesExecutive(staffRegionId,staffRoute);
+      salesExecutiveProvider.fetchNotificationForSalesMan(staffRegionId,staffRoute);
           salesManProvider.fetchBuildingsRouteWise(staffRegionId,staffRoute);
           salesManProvider.fetchBuildingsFloorsWise(staffRegionId,staffRoute);
           salesManProvider.fetchBuildingsRoomsWise(staffRegionId,staffRoute);

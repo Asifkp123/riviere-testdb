@@ -114,7 +114,7 @@ class BottomNavigation extends StatelessWidget {
                     ),
                     actions: [
                       StreamBuilder<int>(
-                          stream: provider.getUnreadNotificationsCountForSalesExecutive(regionId,provider.selectedRoute),
+                          stream: provider.getUnreadNotificationsCountForSalesExecutive(regionId,provider.selectedRoute,userId),
                           initialData: 0,
                           builder: (context47, snapshot) {
                             int notViewedCount = snapshot.data ?? 0;
@@ -375,19 +375,53 @@ class BottomNavigation extends StatelessWidget {
                         label: 'Customers',
                       ),
                       BottomNavigationBarItem(
-                        icon: Container(
-                          height: 29,
-                          width: 29,
-                          decoration: BoxDecoration(
-                              color: mainPro.selectedIndex == 3 ? blue8ED0 : null,
-                              borderRadius: BorderRadius.circular(9)),
-                          child: Image.asset(
-                            scale: 2.5,
-                            'assets/icons/stockTransfer_Icon.png',
-                          ),
+                      icon:Stack(
+                              clipBehavior: Clip.none,
+                              children: [
+                                Container(
+                                  height: 29,
+                                  width: 29,
+                                  decoration: BoxDecoration(
+                                    color: mainPro.selectedIndex == 3 ? blue8ED0 : null,
+                                    borderRadius: BorderRadius.circular(9),
+                                  ),
+                                  child: Image.asset(
+                                    'assets/icons/stockTransfer_Icon.png',
+                                    scale: 2.5,
+                                  ),
+                                ),
+                                if (provider.stockTransferList.length > 0)
+                                  Positioned(
+                                    right: -2,
+                                    top: -4,
+                                    child: Container(
+                                      padding: const EdgeInsets.all(2),
+                                      decoration: const BoxDecoration(
+                                        color: Colors.red,
+                                        shape: BoxShape.circle,
+                                      ),
+                                      constraints: const BoxConstraints(
+                                        minWidth: 17,
+                                        minHeight: 17,
+                                      ),
+                                      child: Center(
+                                        child: Text(
+                                          provider.stockTransferList.length.toString(),
+                                          style: const TextStyle(
+                                            color: Colors.white,
+                                            fontSize: 9,
+                                            fontWeight: FontWeight.bold,
+                                          ),
+                                          textAlign: TextAlign.center,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                              ],
                         ),
                         label: 'Stock Transfer',
                       ),
+
                       BottomNavigationBarItem(
                         icon: Container(
                           height: 29,

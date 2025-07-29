@@ -1586,12 +1586,14 @@ class SalesDetailsScreen extends StatelessWidget {
                               });
                         }
                       ),
-                      Consumer3<SalesManProvider,SalesExecutiveProvider,ServiceAgreementProviderForSE>(
-                        builder: (context32,salesManProvider,salesExPro,agreementPro,child) {
+                      Consumer<SalesManProvider>(
+                        builder: (context32,salesManProvider,child) {
                           return PrimaryButton_Widget(
                               text: 'Submit',
                               width: width / 2.2,
                               onPressed: () async {
+                                SalesExecutiveProvider salesExPro=Provider.of<SalesExecutiveProvider>(context,listen: false);
+              ServiceAgreementProviderForSE agreementPro=Provider.of<ServiceAgreementProviderForSE>(context,listen: false);
                                 agreementPro.updateIndexforinvoice(1);
                                 if (salesManProvider.selectedPaymentTypes.contains("Coupon")) {
                                   final couponController = salesManProvider.paymentControllers["Coupon"];
@@ -1655,8 +1657,8 @@ class SalesDetailsScreen extends StatelessWidget {
           showConfirmationDialog(context);
           Future.delayed(const Duration(seconds:3), () {
             back(context);
-            double grandTotalAmount = salesManProvider.salesDetailsGrandTotal - (salesManProvider.lostAgreementGrandTotal +salesManProvider.returnAgreementGrandTotal);
-            callNextReplacement(InvoiceScreenForSalesMan(customerData: customerData, billId:key, totalAmount:grandTotalAmount,userPhone:addedByPhone, fromWhere: fromWhere, userDesignation: userDesignation,), context);
+            double invoiceTotal = salesManProvider.salesDetailsGrandTotal - (salesManProvider.lostAgreementGrandTotal +salesManProvider.returnAgreementGrandTotal)+salesManProvider.extraFiveGallonTotalPrice;
+            callNextReplacement(InvoiceScreenForSalesMan(customerData: customerData, billId:key, totalAmount:invoiceTotal,userPhone:addedByPhone, fromWhere: fromWhere, userDesignation: userDesignation,), context);
             // salesManProvider.decrementInStocks(staffRouteId!.first,customerData.regionId,customerData.route);
           });
 
@@ -1690,8 +1692,8 @@ class SalesDetailsScreen extends StatelessWidget {
       categoryProvider.selectCategory("Pending");
       Future.delayed(const Duration(seconds:3), () {
         back(context);
-        double grandTotalAmount = salesManProvider.salesDetailsGrandTotal - (salesManProvider.lostAgreementGrandTotal +salesManProvider.returnAgreementGrandTotal);
-        callNextReplacement(InvoiceScreenForSalesMan(customerData: customerData, billId:key, totalAmount: grandTotalAmount,userPhone:addedByPhone, fromWhere: fromWhere, userDesignation: userDesignation,), context);
+        double invoiceTotal = salesManProvider.salesDetailsGrandTotal - (salesManProvider.lostAgreementGrandTotal +salesManProvider.returnAgreementGrandTotal)+salesManProvider.extraFiveGallonTotalPrice;
+        callNextReplacement(InvoiceScreenForSalesMan(customerData: customerData, billId:key, totalAmount: invoiceTotal,userPhone:addedByPhone, fromWhere: fromWhere, userDesignation: userDesignation,), context);
       });
       // salesManProvider.decrementInStocks(staffRouteId!.first,customerData.regionId,customerData.route);
     }
