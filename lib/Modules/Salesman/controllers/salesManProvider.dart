@@ -943,8 +943,9 @@ updateHomeDate(String formattedDate,DateTime dateTime){
     // }
 
     /// return agreement
-    int returnDsrBottle=int.tryParse(returnDsrCt.text)??0+fiveGallonReturnQuantity;
+
     if(fiveGallonReturnQuantity>0){
+      int returnDsrBottle=int.tryParse(returnDsrCt.text)??0+fiveGallonReturnQuantity;
       if (returnDsrBottle > fiveGallonReturnQuantity) {
         dsrSaleCount--;
         dsrReturnCount--;
