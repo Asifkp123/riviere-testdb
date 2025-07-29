@@ -455,7 +455,7 @@ class PendingOrderDetailCard_PhoneOrder extends StatelessWidget {
             salesmanPro.clearCancelAgreement();
             salesmanPro.clearSaleDetailsControllers();
             salesmanPro.notifyAgreementPdf(false);
-            var customerDetailsModel = await salesmanPro.getCustomerDetails(customerData.customerId,phoneOrderId:customerData.phoneOrderId );
+            var customerDetailsModel = await salesmanPro.getCustomerDetails(customerData.customerId,);
             if (customerDetailsModel != null) {
               final prefs = await SharedPreferences.getInstance();
               List<String>? staffRouteId = prefs.getStringList('routeId');

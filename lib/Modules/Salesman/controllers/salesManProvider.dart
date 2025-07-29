@@ -1083,10 +1083,10 @@ bool customerDetailsLoading=false;
      }
    }
 
-   Future<CustomerDetailsModel?> getCustomerDetails(String customerId,{String? phoneOrderId}) async {
+   Future<CustomerDetailsModel?> getCustomerDetails(String customerId,) async {
      try {
        debugPrint('Customer id $customerId');
-        fetchPhoneOrderProducts(phoneOrderId!);
+        // fetchPhoneOrderProducts(phoneOrderId!);
        final docSnapshot = await db.collection('CUSTOMERS').doc(customerId).get();
        if (docSnapshot.exists) {
          debugPrint('Customer with phone $customerId exist');
@@ -1346,7 +1346,7 @@ bool isLoadingInvoice=false;
 print("njcfncnsnfncdnu : "+phoneOrderId);
        DateTime firstDate = DateTime(salesManHomeDateTime.year, salesManHomeDateTime.month,salesManHomeDateTime.day);
        DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
-       final customerDetailsModel = await getCustomerDetails(customerId,phoneOrderId:phoneOrderId);
+       final customerDetailsModel = await getCustomerDetails(customerId,);
        if (customerDetailsModel == null) {
          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Customer details not found')));
          return;
