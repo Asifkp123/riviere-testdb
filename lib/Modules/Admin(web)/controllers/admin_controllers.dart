@@ -1832,13 +1832,18 @@ class AdminProvider with ChangeNotifier {
     print(filteredbuldingDetailsList.length.toString() + "countddd name");
     notifyListeners();
   }
-
-  void setSelectedBuildingRoute(String route) {
+  void updateBuildingregion(String newRegion) {
+    _selectedRegions = newRegion;
+    notifyListeners();
+  }
+  void setSelectedBuildRoute(String route) {
     selectedBuildRoute = route;
     notifyListeners();
     print("Selected Route Updated: $selectedBuildRoute");
   }
-
+  void setSelectedBuildRoutes(String route) {
+    setSelectedBuildRoute(route);
+  }
   // Update searchLocations to maintain proper filtering
   void searchBuilding() {
     _filteredbuldingDetailsList = buldingDetailsList.where((building) {
@@ -1852,6 +1857,7 @@ class AdminProvider with ChangeNotifier {
   }
 
   //
+
   void resetBuildingSelection() {
     print(
         "Before reset: $_selectedRegions, $selectedBuildRoute, ${filteredRoutes
@@ -1871,10 +1877,7 @@ class AdminProvider with ChangeNotifier {
             .length}");
   }
 
-// Fix the method name to match what's called in the UI
-  void setSelectedBuildingRoutes(String route) {
-    setSelectedBuildingRoute(route);
-  }
+
 
 // Initialize the filtered list with all locations
   void initializeBuildingFilteredList() {
