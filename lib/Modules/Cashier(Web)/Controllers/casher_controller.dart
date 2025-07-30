@@ -889,7 +889,7 @@ String searchFieldName(String fieldName){
       if (querySnapshot.docs.isNotEmpty) {
         final data = querySnapshot.docs.first.data() as Map<String, dynamic>;
         storeClosingStatusForCashier =
-            data["DAILY_CLOSING_STATUS"] == "Pending" ? "Pending" : "Closed";
+            data["DAILY_CLOSING_STATUS"] == "Pending" ? "Pending" : "";
       }
 
       notifyListeners();
