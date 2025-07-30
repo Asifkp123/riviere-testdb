@@ -324,7 +324,7 @@ class AddStaffPage extends StatelessWidget {
                                   'Employee ID',
                                   'Enter employee id',
                                   staffValue.staffEmployeeIdController,
-                                  isInteger: true,
+
                                 ),
                               ),
 
@@ -479,7 +479,7 @@ class AddStaffPage extends StatelessWidget {
                                   'Emirates ID',
                                   'Enter emirates id',
                                   staffValue.staffEmiratesIdController,
-                                  isInteger: true,
+                                  // isInteger: true,
                                 ),
                               ),
                             ],
@@ -796,8 +796,7 @@ class AddStaffPage extends StatelessWidget {
                                         staffValue.staffPhoneNumberController.text.isEmpty ||
                                         staffValue.staffWhatsappController.text.isEmpty ||
                                         staffValue.selectedRegion.isEmpty ||
-                                        staffValue.selectedEmployeeType.isEmpty ||
-                                        staffValue.selectedStaffImage == null) {
+                                        staffValue.selectedEmployeeType.isEmpty ) {
                                       ScaffoldMessenger.of(context).showSnackBar(
                                         const SnackBar(
                                           content: Text('Please fill all fields!'),

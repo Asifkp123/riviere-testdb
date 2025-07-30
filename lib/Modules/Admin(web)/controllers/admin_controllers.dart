@@ -565,7 +565,11 @@ class AdminProvider with ChangeNotifier {
     });
   }
 
-
+  bool isRegionNameExists(String regionName, String? editingRegionId) {
+    return regionModelList.any((region) =>
+    region.regionName.toLowerCase() == regionName.toLowerCase() &&
+        region.regionId != editingRegionId);
+  }
   // void addRegionsForAdmin(BuildContext context, String from, String oldId) {
   //   String id = oldId;
   //   HashMap<String, Object> addRegion = HashMap();
@@ -8734,6 +8738,7 @@ class AdminProvider with ChangeNotifier {
         'VACATION_FROM': Timestamp.fromDate(vacationFromDate!),
         'VACATION_TO': Timestamp.fromDate(vacationToDate!),
         'VACATION_UPDATED_AT': FieldValue.serverTimestamp(),
+        'VACATION_UPDATED_BY': forwardedById,
         'VACATION_UPDATED_BY': forwardedById,
       });
 
