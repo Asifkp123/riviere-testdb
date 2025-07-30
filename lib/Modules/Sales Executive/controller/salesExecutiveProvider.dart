@@ -5507,6 +5507,7 @@ loadSalesReport(bool value){
           int.tryParse(loadedEmptyFiveGallonBottleController.text) ?? 0,
           "OTHER_PRODUCTS": loadedProducts,
           "ADDED_BY": userId,
+          "ADDED_BY_NAME": userName,
           "ADDED_BY_TYPE": userJobRole,
           "ADDED_DATE": DateTime.now(),
           "TRANSFER_TO": staffType,

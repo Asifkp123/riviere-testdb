@@ -7936,6 +7936,7 @@ class StoreManagerWebProvider with ChangeNotifier {
           "OTHER_PRODUCTS": loadedProducts,
           "ADDED_BY": currentStaffDetails?.staffId,
           "ADDED_BY_TYPE": currentStaffDetails?.staffJobRole,
+          "ADDED_BY_NAME": currentStaffDetails?.staffName,
           "ADDED_DATE": DateTime.now(),
           "TRANSFER_TO": staffType,
           "TRANSFER_STATUS": "Pending",

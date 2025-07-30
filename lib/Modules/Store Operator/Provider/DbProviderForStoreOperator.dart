@@ -1148,6 +1148,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
           "EMPTY_FIVE_GALLON_BOTTLE": int.tryParse(loadedEmptyFiveGallonBottleController.text) ?? 0,
           "OTHER_PRODUCTS": loadedProducts,
           "ADDED_BY": currentStaffDetails?.staffId,
+          "ADDED_BY_NAME": currentStaffDetails?.staffName,
           "ADDED_BY_TYPE": currentStaffDetails?.staffJobRole,
           "ADDED_DATE": DateTime.now(),
           "TRANSFER_TO": staffType,
