@@ -9144,8 +9144,9 @@ class AdminProvider with ChangeNotifier {
 
       querySnapshot = await db
           .collection("PHONE_ORDERS")
-      .where("PHONE_ORDER_STATUS", isEqualTo: 'PENDING')
+      // .where("PHONE_ORDER_STATUS", isEqualTo: 'PENDING')
       // .where(dateField, isGreaterThanOrEqualTo: firstDate)
+          .orderBy("ADDED_DATE", descending: true)
       // .where(dateField, isLessThanOrEqualTo: endDate)
       // .orderBy(dateField, descending: true)
           .get();
@@ -9211,7 +9212,7 @@ class AdminProvider with ChangeNotifier {
       }
 
       filterAdminPhoneOrdersList = adminPhoneOrdersList;
-      print("Final list count: ${adminPhoneOrdersList.length}");
+      print("Final list countssdddddd: ${filterAdminPhoneOrdersList.length}");
     } catch (e) {
       print("Error in admin fetcssssh: $e");
     }
@@ -9223,7 +9224,7 @@ class AdminProvider with ChangeNotifier {
   int selectedPhoneOrderStatusIndex = 0;
   int selectedCityIndex = 0;
 
-  String selectedStatusNew = "Pending";
+  String selectedStatusNew = "PENDING";
   String selectedCitys = "All";
 
   void setSelectedPhoneOrderStatusIndex(int index, String status) {
@@ -9231,7 +9232,7 @@ class AdminProvider with ChangeNotifier {
     selectedStatusNew = status.toUpperCase().trim(); // important
     _selectedRouteNoPhoneOrder = '';
     // filterPhoneOrdersByCityAndStatus();
-    filterPhoneOrders();
+    filterPhoneOrdersByStatus(status);
     notifyListeners(); // combined filter
   }
 
@@ -9337,10 +9338,10 @@ class AdminProvider with ChangeNotifier {
 
   Map<String, int> getStatusCounts() {
     Map<String, int> counts = {
-      'Pending': 0,
-      'Delivered': 0,
-      'Cancelled': 0,
-      'Rescheduled': 0,
+      'PENDING': 0,
+      'COMPLETED': 0,
+      'CANCELLED': 0,
+      'RESHEDULED': 0,
     };
 
     for (var order in adminPhoneOrdersList) {
