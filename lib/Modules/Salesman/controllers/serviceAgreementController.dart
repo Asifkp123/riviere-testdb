@@ -288,6 +288,7 @@ class ServiceAgreementProviderForSalesMan with ChangeNotifier {
 
   List<ServiceAgreementModelForSalesman>serviceAgreementsBySalesMan=[];
   fetchServiceAgreementsForSalesMan(String userId,String agreementType,var startDate, var endDate) async {
+    print("scsdjcsdjcsjdcbjsdbcj"+userId);
     serviceAgreementsBySalesMan.clear();
     final billQuerySnapshot = await db.collection("SERVICE_AGREEMENTS")
         .where("ADDED_BY_ID",isEqualTo: userId)
@@ -323,6 +324,8 @@ class ServiceAgreementProviderForSalesMan with ChangeNotifier {
          facilityPrice: 0,
        );
        if (map['FIVE_GALLON_BOTTLE'] != null) {
+         print("Bottle Map: ${map['FIVE_GALLON_BOTTLE']}");
+
          try {
            fiveGallonBottle = FiveGallonBottleModel.fromMap(
                map['FIVE_GALLON_BOTTLE'] as Map<String, dynamic>);
