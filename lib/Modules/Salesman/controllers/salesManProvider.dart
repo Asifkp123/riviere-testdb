@@ -886,116 +886,212 @@ updateHomeDate(String formattedDate,DateTime dateTime){
   int showDSRSaleCount=0;
   int dsrSaleCount=0;
   int dsrReturnCount=0;
+  //  void incrementSale(int activeDsr) {
+  //    numberOfCoupons=0;
+  //    int netReturnQty = 0;
+  //    if (fiveGallonReturnQuantity == 0 && lostDepositQuantity > 0) {
+  //      netReturnQty = lostDepositQuantity;
+  //    }
+  //    else {
+  //      netReturnQty = fiveGallonReturnQuantity - lostDepositQuantity;
+  //    }
+  //
+  //    int salesDsr = (activeDsr+extraFiveGallonDepositQty+extraFiveGallonFacilityQty)-netReturnQty;
+  //    int returnDsr = activeDsr-netReturnQty;
+  //    if(dsrSaleCount<salesDsr){
+  //      dsrSaleCount++;
+  //
+  //    }
+  //    if(dsrReturnCount<returnDsr){
+  //
+  //      int currentValue = int.tryParse(returnDsrCt.text) ?? 0;
+  //      currentValue++;
+  //      returnDsrCt.text = currentValue.toString();
+  //      dsrReturnCount++;
+  //    }
+  //
+  //
+  //    // returnDsrCt.text=dsrReturnCount.toString();
+  //
+  //    if(fiveGallonReturnQuantity<0){
+  //      int returnDsrBottle=(int.tryParse(returnDsrCt.text)??0)+fiveGallonReturnQuantity;
+  //      if(returnDsrBottle<activeDsr){
+  //        returnDsrCt.text=activeDsr.toString();
+  //      }else{
+  //        returnDsrCt.text=returnDsrBottle.toString();
+  //      }
+  //
+  //    }
+  //    else{
+  //
+  //      // int currentValue = int.tryParse(returnDsrCt.text) ?? 0;
+  //      // if(currentValue<activeDsr){
+  //      //   print("entered to currentValue : $currentValue");
+  //      //   currentValue++;
+  //      //   returnDsrCt.text = currentValue.toString();
+  //      // }
+  //
+  //    }
+  //
+  //    selectedPaymentTypes.clear();
+  //    notifyListeners();
+  //  }
+  //
+  // void decrementSale(int activeDsr) {
+  //   numberOfCoupons=0;
+  //   int currentValue = int.tryParse(returnDsrCt.text) ?? 0;
+  //
+  //   if(fiveGallonReturnQuantity>0){
+  //     int returnDsrBottle=int.tryParse(returnDsrCt.text)??0+fiveGallonReturnQuantity;
+  //     if (returnDsrBottle > fiveGallonReturnQuantity) {
+  //       dsrSaleCount--;
+  //       dsrReturnCount--;
+  //       currentValue--;
+  //       returnDsrCt.text = currentValue.toString();
+  //       selectedPaymentTypes.clear();
+  //     }
+  //   }
+  //   else{
+  //     if (currentValue > 0) {
+  //       dsrSaleCount--;
+  //       dsrReturnCount--;
+  //       currentValue--;
+  //       returnDsrCt.text = currentValue.toString();
+  //       selectedPaymentTypes.clear();
+  //     }
+  //
+  //   }
+  //   notifyListeners();
+  //
+  // }
+  //
+  //  void setSalesAndReturnCount(int activeDsr) {
+  //    int netReturnQty = 0;
+  //
+  //    if (fiveGallonReturnQuantity == 0 && lostDepositQuantity > 0) {
+  //      netReturnQty = lostDepositQuantity;
+  //    }
+  //    else {
+  //      netReturnQty = fiveGallonReturnQuantity - lostDepositQuantity;
+  //    }
+  //
+  //    // int salesDsr = activeDsr + extraFiveGallonDepositQty + extraFiveGallonFacilityQty - netReturnQty;
+  //
+  //    /// yasar commented
+  //    // int salesDsr =   extraFiveGallonDepositQty + extraFiveGallonFacilityQty - netReturnQty;
+  //    int salesDsr = (dsrSaleCount+extraFiveGallonDepositQty + extraFiveGallonFacilityQty) - netReturnQty;
+  //
+  //    dsrSaleCount = salesDsr.clamp(0, double.infinity).toInt();
+  //
+  //    if(fiveGallonReturnQuantity>0){
+  //      int returnDsrBottle=(int.tryParse(returnDsrCt.text)??0)+fiveGallonReturnQuantity;
+  //      if(returnDsrBottle>activeDsr){
+  //        returnDsrCt.text=activeDsr.toString();
+  //      }else{
+  //        returnDsrCt.text=returnDsrBottle.toString();
+  //      }
+  //    }
+  //  if(lostDepositQuantity>0){
+  //    returnDsrCt.text=dsrSaleCount.toString();
+  //    }
+  //
+  //    notifyListeners();
+  //  }
+
+   /// new dsr sales count
    void incrementSale(int activeDsr) {
-     numberOfCoupons=0;
+     numberOfCoupons = 0;
      int netReturnQty = 0;
+
      if (fiveGallonReturnQuantity == 0 && lostDepositQuantity > 0) {
        netReturnQty = lostDepositQuantity;
-     }
-     else {
+     } else {
        netReturnQty = fiveGallonReturnQuantity - lostDepositQuantity;
      }
 
-     int salesDsr = (activeDsr+extraFiveGallonDepositQty+extraFiveGallonFacilityQty)-netReturnQty;
-     int returnDsr = activeDsr-netReturnQty;
-     if(dsrSaleCount<salesDsr){
-       dsrSaleCount++;
+     int salesDsr = (activeDsr + extraFiveGallonDepositQty + extraFiveGallonFacilityQty) - netReturnQty;
+     int returnDsr = activeDsr - netReturnQty;
 
+     if (dsrSaleCount < salesDsr) {
+       dsrSaleCount++;
      }
-     if(dsrReturnCount<returnDsr){
+
+     if (dsrReturnCount < returnDsr) {
+       int currentValue = int.tryParse(returnDsrCt.text) ?? 0;
+       currentValue++;
+       returnDsrCt.text = currentValue.toString();
        dsrReturnCount++;
      }
-     int currentValue = int.tryParse(returnDsrCt.text) ?? 0;
 
-     // returnDsrCt.text=dsrReturnCount.toString();
-
-     if(fiveGallonReturnQuantity<0){
-       int returnDsrBottle=int.tryParse(returnDsrCt.text)??0+fiveGallonReturnQuantity;
-       if(returnDsrBottle<activeDsr){
-         returnDsrCt.text=activeDsr.toString();
-       }else{
-         returnDsrCt.text=returnDsrBottle.toString();
+     if (fiveGallonReturnQuantity < 0) {
+       int returnDsrBottle = (int.tryParse(returnDsrCt.text) ?? 0) + fiveGallonReturnQuantity;
+       if (returnDsrBottle < activeDsr) {
+         returnDsrCt.text = activeDsr.toString();
+       } else {
+         returnDsrCt.text = returnDsrBottle.toString();
        }
-
-     }else{
-       if(currentValue<activeDsr){
-         currentValue++;
-         returnDsrCt.text = currentValue.toString();
+     } else {
+       if (lostDepositQuantity > 0) {
+         returnDsrCt.text = dsrSaleCount.toString();
        }
-
      }
 
      selectedPaymentTypes.clear();
      notifyListeners();
    }
-
-  void decrementSale(int activeDsr) {
-    numberOfCoupons=0;
-
-    int currentValue = int.tryParse(returnDsrCt.text) ?? 0;
-
-    // if (currentValue > 0) {
-    //   dsrSaleCount--;
-    //   dsrReturnCount--;
-    //   currentValue--;
-    //   returnDsrCt.text = currentValue.toString();
-    //   selectedPaymentTypes.clear();
-    // }
-
-    /// return agreement
-    int returnDsrBottle=int.tryParse(returnDsrCt.text)??0+fiveGallonReturnQuantity;
-    if(fiveGallonReturnQuantity>0){
-      if (returnDsrBottle > fiveGallonReturnQuantity) {
-        dsrSaleCount--;
-        dsrReturnCount--;
-        currentValue--;
-        returnDsrCt.text = currentValue.toString();
-        selectedPaymentTypes.clear();
-      }
-    }
-    else{
-      if (currentValue > 0) {
-        dsrSaleCount--;
-        dsrReturnCount--;
-        currentValue--;
-        returnDsrCt.text = currentValue.toString();
-        selectedPaymentTypes.clear();
-      }
-
-    }
-    notifyListeners();
-
-  }
-
    void setSalesAndReturnCount(int activeDsr) {
      int netReturnQty = 0;
 
      if (fiveGallonReturnQuantity == 0 && lostDepositQuantity > 0) {
        netReturnQty = lostDepositQuantity;
-     }
-     else {
+     } else {
        netReturnQty = fiveGallonReturnQuantity - lostDepositQuantity;
      }
 
-     // int salesDsr = activeDsr + extraFiveGallonDepositQty + extraFiveGallonFacilityQty - netReturnQty;
-
-     /// yasar commented
-     // int salesDsr =   extraFiveGallonDepositQty + extraFiveGallonFacilityQty - netReturnQty;
-     int salesDsr = (dsrSaleCount+extraFiveGallonDepositQty + extraFiveGallonFacilityQty) - netReturnQty;
-
+     int salesDsr = (dsrSaleCount + extraFiveGallonDepositQty + extraFiveGallonFacilityQty) - netReturnQty;
      dsrSaleCount = salesDsr.clamp(0, double.infinity).toInt();
 
-     if(fiveGallonReturnQuantity>0){
-       int returnDsrBottle=(int.tryParse(returnDsrCt.text)??0)+fiveGallonReturnQuantity;
-       if(returnDsrBottle>activeDsr){
-         returnDsrCt.text=activeDsr.toString();
-       }else{
-         returnDsrCt.text=returnDsrBottle.toString();
+     if (fiveGallonReturnQuantity > 0) {
+       int returnDsrBottle = (int.tryParse(returnDsrCt.text) ?? 0) + fiveGallonReturnQuantity;
+       if (returnDsrBottle > activeDsr) {
+         returnDsrCt.text = activeDsr.toString();
+       } else {
+         returnDsrCt.text = returnDsrBottle.toString();
        }
+     }
 
+     if (lostDepositQuantity > 0) {
+       returnDsrCt.text = dsrSaleCount.toString();
      }
 
      notifyListeners();
+   }
+   void decrementSale(int activeDsr) {
+     numberOfCoupons=0;
+     int currentValue = int.tryParse(returnDsrCt.text) ?? 0;
+
+     if(fiveGallonReturnQuantity>0){
+       int returnDsrBottle=int.tryParse(returnDsrCt.text)??0+fiveGallonReturnQuantity;
+       if (returnDsrBottle > fiveGallonReturnQuantity) {
+         dsrSaleCount--;
+         dsrReturnCount--;
+         currentValue--;
+         returnDsrCt.text = currentValue.toString();
+         selectedPaymentTypes.clear();
+       }
+     }
+     else{
+       if (currentValue > 0) {
+         dsrSaleCount--;
+         dsrReturnCount--;
+         currentValue--;
+         returnDsrCt.text = currentValue.toString();
+         selectedPaymentTypes.clear();
+       }
+
+     }
+     notifyListeners();
+
    }
 
 
@@ -1054,9 +1150,39 @@ bool customerDetailsLoading=false;
     notifyListeners();
   }
 
-   Future<CustomerDetailsModel?> getCustomerDetails(String customerId) async {
+   List<PhoneOrderProducts> _phoneOrderProductsList = [];
+   List<PhoneOrderProducts> get phoneOrderProductsList => _phoneOrderProductsList;
+   bool _phoneOrderProductsLoading = false;
+   bool get phoneOrderProductsLoading => _phoneOrderProductsLoading;
+   Future<void> fetchPhoneOrderProducts(String phoneOrderId) async {
+     try {
+       _phoneOrderProductsLoading = true;
+       notifyListeners();
+
+       final docSnapshot = await db.collection('PHONE_ORDERS').doc(phoneOrderId).get();
+
+       if (docSnapshot.exists) {
+         final data = docSnapshot.data()!;
+         final productsMap = data['PRODUCTS'] as Map<String, dynamic>? ?? {};
+
+         _phoneOrderProductsList = productsMap.values
+             .map((productData) => PhoneOrderProducts.fromMap(productData as Map<String, dynamic>))
+             .toList();
+       } else {
+         _phoneOrderProductsList = [];
+       }
+     } catch (e) {
+       _phoneOrderProductsList = [];
+     } finally {
+       _phoneOrderProductsLoading = false;
+       notifyListeners();
+     }
+   }
+
+   Future<CustomerDetailsModel?> getCustomerDetails(String customerId,) async {
      try {
        debugPrint('Customer id $customerId');
+        // fetchPhoneOrderProducts(phoneOrderId!);
        final docSnapshot = await db.collection('CUSTOMERS').doc(customerId).get();
        if (docSnapshot.exists) {
          debugPrint('Customer with phone $customerId exist');
@@ -1313,10 +1439,10 @@ bool isLoadingInvoice=false;
      try {
        ServiceAgreementProviderForSalesMan serviceProvider=Provider.of<ServiceAgreementProviderForSalesMan>(context,listen: false);
        serviceProvider.isLoadingPdf(false);
-print("njcfncnsnfncdnu : "+customerId);
+        print("njcfncnsnfncdnu : "+phoneOrderId);
        DateTime firstDate = DateTime(salesManHomeDateTime.year, salesManHomeDateTime.month,salesManHomeDateTime.day);
        DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
-       final customerDetailsModel = await getCustomerDetails(customerId);
+       final customerDetailsModel = await getCustomerDetails(customerId,);
        if (customerDetailsModel == null) {
          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Customer details not found')));
          return;
@@ -1520,6 +1646,7 @@ fetchPhoneOrdersForSalesMan(String regionId,String routeNumber,String orderStatu
         "",
         map["LATITUDE"]??"",
         map["LONGITUDE"]??"",
+        map["URGENT_ORDER"]??"",
       ));
     }
     filterSaleManPhoneOrdersList=saleManPhoneOrdersList;
@@ -2053,7 +2180,8 @@ notifyAgreementPdf(bool value){
      if(dsrSaleCount>0){
        salesMap.addAll({
          "DSR_BOTTLES": showDSRSaleCount+extraFiveGallonFacilityQty+extraFiveGallonDepositQty,
-         "FILLED_FIVE_GALLON_BOTTLE": dsrSaleCount+extraFiveGallonFacilityQty+extraFiveGallonDepositQty,
+         // "FILLED_FIVE_GALLON_BOTTLE": dsrSaleCount+extraFiveGallonFacilityQty+extraFiveGallonDepositQty,
+         "FILLED_FIVE_GALLON_BOTTLE": dsrSaleCount,
        });
 
      }else{

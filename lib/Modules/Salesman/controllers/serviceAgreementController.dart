@@ -307,7 +307,7 @@ class ServiceAgreementProviderForSalesMan with ChangeNotifier {
          try {
            final productsMap = map['PRODUCTS'] as Map<String, dynamic>;
            productsMap.forEach((key, value) {
-             if(value["CATEGORY"]=='Accessories') {
+             if(value["CATEGORY"]=='Accessories' && value["PLAN"]=='Facility') {
                products[key] = ProductsModel.fromMap(value as Map<String, dynamic>);
              }
            });

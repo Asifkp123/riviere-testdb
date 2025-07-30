@@ -3076,10 +3076,12 @@ homeListLoaderOn(){
 
   Future<void> fetchEnquiries(String userId,String enquiryStatus,String regionId,String route,var startDate,var endDate) async {
     homeListLoaderOn();
+    isHomeListLoading=true;
     searchController.clear();
     filterEnquiriesList.clear();
     enquiriesList.clear();
     enquiryStatusCount=0;
+    notifyListeners();
     QuerySnapshot querySnapshot;
     switch(enquiryStatus){
       case "FOLLOW_UP":
@@ -3205,11 +3207,13 @@ homeListLoaderOn(){
         filterEnquiriesList = List<EnquiryModel>.from(enquiriesList);
       }
       homeListLoaderOff();
+      isHomeListLoading=false;
       notifyListeners();
     }else{
       filterEnquiriesList.clear();
       enquiriesList.clear();
       homeListLoaderOff();
+      isHomeListLoading=false;
       notifyListeners();
     }
   }
@@ -3389,6 +3393,36 @@ homeListLoaderOn(){
     customerAverageConsumption= totalBottles! / deliveryCount;
     notifyListeners();
     return totalBottles! / deliveryCount;
+  }
+
+  /// fetch foc request status
+  String focRequestStatus = "";
+  int approvedFocBottles = 0;
+
+  Future<void> fetchFocRequestStatus(String customerId) async {
+    try {
+      final querySnapshot = await db.collection("FOC_REQUESTS")
+          .where("CUSTOMER_ID", isEqualTo: customerId)
+          .get();
+      if (querySnapshot.docs.isNotEmpty) {
+        final Map<String, dynamic> map = querySnapshot.docs.first.data();
+        approvedFocBottles = map["NUMBER_OF_BOTTLES"] ?? 0;
+        focRequestStatus = map["STATUS"] ?? "";
+        notifyListeners();
+      }
+      else {
+        // Handle the case where no documents are found
+        approvedFocBottles = 0;
+        focRequestStatus = "";
+        notifyListeners();
+      }
+    } catch (e) {
+      // Handle any errors that occur during the fetch
+      print("Error fetching FOC request status: $e");
+      approvedFocBottles = 0;
+      focRequestStatus = "";
+      notifyListeners();
+    }
   }
 
 
@@ -4693,6 +4727,7 @@ loadSalesReport(bool value){
             executiveTransfers.add(StockTransferModel(
               element.id,
               map["ADDED_BY"] ?? "",
+              map["ADDED_BY_NAME"] ?? "",
               map["TRANSFER_ID"] ?? "",
               map["UNIT_NAME"] ?? "",
               map["ADDED_BY_TYPE"] ?? "",
@@ -4769,6 +4804,7 @@ loadSalesReport(bool value){
             routeTransfers.add(StockTransferModel(
               element.id,
               map["ADDED_BY"] ?? "",
+              map["ADDED_BY_NAME"] ?? "",
               map["TRANSFER_ID"] ?? "",
               map["UNIT_NAME"] ?? "",
               map["ADDED_BY_TYPE"] ?? "",
@@ -5057,6 +5093,7 @@ loadSalesReport(bool value){
         approveStockTransferList.add(StockTransferModel(
           element.id,
           map["ADDED_BY"] ?? "",
+          map["ADDED_BY_NAME"] ?? "",
           map["TRANSFER_ID"] ?? "",
           map["UNIT_NAME"] ?? "",
           map["ADDED_BY_TYPE"] ?? "",
@@ -5470,6 +5507,7 @@ loadSalesReport(bool value){
           int.tryParse(loadedEmptyFiveGallonBottleController.text) ?? 0,
           "OTHER_PRODUCTS": loadedProducts,
           "ADDED_BY": userId,
+          "ADDED_BY_NAME": userName,
           "ADDED_BY_TYPE": userJobRole,
           "ADDED_DATE": DateTime.now(),
           "TRANSFER_TO": staffType,

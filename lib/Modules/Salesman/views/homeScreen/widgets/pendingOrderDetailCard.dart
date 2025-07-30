@@ -455,7 +455,7 @@ class PendingOrderDetailCard_PhoneOrder extends StatelessWidget {
             salesmanPro.clearCancelAgreement();
             salesmanPro.clearSaleDetailsControllers();
             salesmanPro.notifyAgreementPdf(false);
-            var customerDetailsModel = await salesmanPro.getCustomerDetails(customerData.customerId);
+            var customerDetailsModel = await salesmanPro.getCustomerDetails(customerData.customerId,);
             if (customerDetailsModel != null) {
               final prefs = await SharedPreferences.getInstance();
               List<String>? staffRouteId = prefs.getStringList('routeId');
@@ -585,7 +585,18 @@ class PendingOrderDetailCard_PhoneOrder extends StatelessWidget {
                 CustomerCardWidget(
                   items: EnquiryModel.fromSalesManPhoneOrder(customerData),
                   // customereName: customerName,
-                )
+                ),
+               sizedBoxHT5,
+                Align(
+                  alignment:Alignment.topLeft,child:
+                customerData.urgentOrder == "Yes"?
+                  Text_Widget(
+                  text: "Very urgent: yes",
+                  fontSize: font14,
+                  fontweight: wt500,
+                  color: Colors.red,
+                ):SizedBox()
+                ),
               ],
             ),
           ),

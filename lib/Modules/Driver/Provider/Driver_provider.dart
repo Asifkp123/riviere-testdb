@@ -33,7 +33,6 @@ class DriverProvider with ChangeNotifier {
     getAllProductsNameForReport();
     reloadStockTransferDataLists();
     getExcessShortageData();
-    fetchNotifications();
     getSpecialOrders();
     getDamageDataHome();
   }
@@ -1224,6 +1223,7 @@ class DriverProvider with ChangeNotifier {
           int.tryParse(loadedEmptyFiveGallonBottleController.text) ?? 0,
           "OTHER_PRODUCTS": loadedProducts,
           "ADDED_BY": currentStaffDetails?.staffId,
+          "ADDED_BY_NAME": currentStaffDetails?.staffName,
           "ADDED_BY_TYPE": currentStaffDetails?.staffJobRole,
           "ADDED_DATE": DateTime.now(),
           "TRANSFER_TO": staffType,
@@ -3033,6 +3033,7 @@ class DriverProvider with ChangeNotifier {
   @override
   void dispose() {
     cancelPendingSubscription();
+    // stopNotificationListener();
     super.dispose();
   }
 
@@ -4577,6 +4578,7 @@ class DriverProvider with ChangeNotifier {
     }
   }
   String dailyClosingStatus = "No Status";
+  String accountClosingStatus = "No Status";
 
   fetchDailyClosingStatus() async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
@@ -4608,6 +4610,37 @@ class DriverProvider with ChangeNotifier {
     } catch (e) {
       print('Error fetching daily closing status: $e');
       dailyClosingStatus = "Error";
+      notifyListeners();
+    }
+  }
+
+  fetchAccountClosingStatus() async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    String? userId = prefs.getString('userId');
+    accountClosingStatus = "No Status";
+    DateTime now = DateTime.now();
+    DateTime firstDate = DateTime(now.year, now.month, now.day);
+    DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+
+    try {
+      final query = await db.collection("CASHIER_SETTLEMENT")
+          .where("STAFF_ID", isEqualTo: userId)
+          .where("ADDED_DATE", isGreaterThanOrEqualTo: firstDate)
+          .where("ADDED_DATE", isLessThanOrEqualTo: endDate)
+          .get();
+
+      if (query.docs.isNotEmpty) {
+        Map<String, dynamic> map = query.docs.first.data();
+        accountClosingStatus = map["STATUS"] ?? "No Status";
+        print("Daily Account closing status found: $accountClosingStatus");
+      } else {
+        accountClosingStatus ="No Status";
+      }
+
+      notifyListeners();
+    } catch (e) {
+      print('Error fetching daily  Account  closing status: $e');
+      accountClosingStatus = "Error";
       notifyListeners();
     }
   }
@@ -6105,6 +6138,118 @@ class DriverProvider with ChangeNotifier {
       notifyListeners();
     }
   }
+  bool hasTodayDamageData = false;
+  bool hasTodayClosingData = false;
+  String damageButtonText = "Mark Damage";
+
+  Future<void> checkTodayDamageData() async {
+    try {
+      DateTime today = DateTime.now();
+      String todayDateString = "${today.year}-${today.month.toString().padLeft(2, '0')}-${today.day.toString().padLeft(2, '0')}";
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      String? userId = prefs.getString('userId');
+      List<String> routeIdList = prefs.getStringList('routeId') ?? [];
+      String routeId = routeIdList.first;
+      QuerySnapshot querySnapshot = await db
+          .collection("MARK_DAMAGE")
+          .where("ROUTE_ID", arrayContains: routeId)
+          .where("ADDED_BY", isEqualTo: userId)
+          .get();
+
+      bool foundTodayData = false;
+
+      for (var doc in querySnapshot.docs) {
+        Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+
+        if (data['ADDED_DATE'] != null) {
+          DateTime addedDate;
+
+          if (data['ADDED_DATE'] is Timestamp) {
+            addedDate = (data['ADDED_DATE'] as Timestamp).toDate();
+          } else if (data['ADDED_DATE'] is DateTime) {
+            addedDate = data['ADDED_DATE'];
+          } else {
+            continue;
+          }
+
+          String addedDateString = "${addedDate.year}-${addedDate.month.toString().padLeft(2, '0')}-${addedDate.day.toString().padLeft(2, '0')}";
+
+          if (addedDateString == todayDateString) {
+            foundTodayData = true;
+            break;
+          }
+        }
+      }
+
+      hasTodayDamageData = foundTodayData;
+      damageButtonText = hasTodayDamageData ? "Edit Damage" : "Mark Damage";
+
+      notifyListeners();
+
+      print("Today damage data exists: $hasTodayDamageData");
+      print("Button text: $damageButtonText");
+
+    } catch (e) {
+      print("Error checking today damage data: $e");
+      hasTodayDamageData = false;
+      damageButtonText = "Mark Damage";
+      notifyListeners();
+    }
+  }
+  Future<void> checkTodayClosingData() async {
+    try {
+      DateTime today = DateTime.now();
+      String todayDateString =
+          "${today.year}-${today.month.toString().padLeft(2, '0')}-${today.day.toString().padLeft(2, '0')}";
+
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      String? userId = prefs.getString('userId');
+      List<String> routeIdList = prefs.getStringList('routeId') ?? [];
+      String routeId = routeIdList.first;
+
+      QuerySnapshot querySnapshot = await db
+          .collection("DAILY_CLOSING")
+          .where("ADDED_ROUTE_ID", isEqualTo: routeId)
+          .where("STATUS", isEqualTo: "Closed")
+          .get();
+
+      bool foundTodayData = false;
+
+      for (var doc in querySnapshot.docs) {
+        Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+
+        if (data['CLOSED_BY_DATE'] != null) {
+          DateTime closedDate;
+
+          if (data['CLOSED_BY_DATE'] is Timestamp) {
+            closedDate = (data['CLOSED_BY_DATE'] as Timestamp).toDate();
+          } else if (data['CLOSED_BY_DATE'] is DateTime) {
+            closedDate = data['CLOSED_BY_DATE'];
+          } else {
+            continue;
+          }
+
+          String closedDateString =
+              "${closedDate.year}-${closedDate.month.toString().padLeft(2, '0')}-${closedDate.day.toString().padLeft(2, '0')}";
+
+          if (closedDateString == todayDateString) {
+            foundTodayData = true;
+            break;
+          }
+        }
+      }
+
+      hasTodayClosingData = foundTodayData;
+     notifyListeners();
+
+      print("Today closing data exists: $hasTodayClosingData");
+      print("Button text: $damageButtonText");
+    } catch (e) {
+      print("Error checking today closing data: $e");
+      hasTodayClosingData = false;
+      notifyListeners();
+    }
+  }
   Future<void> decrementDamageStock(int filledCount, int emptyCount) async {
     try {
 
@@ -6587,21 +6732,115 @@ bool isShortageLoading = false;
 
 
   List<NotificationModel> notificationList = [];
+  int unreadCount = 0;
+  StreamSubscription<QuerySnapshot>? _notificationSubscription;
+  void startNotificationListener() async {
+    try {
+      await _notificationSubscription?.cancel();
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      String? routeNumber = prefs.getString('route');
+      String? regionId = prefs.getString('regionId');
+      String? userId = prefs.getString('userId');
+      List<String> routeIdList = prefs.getStringList('routeId') ?? [];
+      String routeId = routeIdList.first;
+      DateTime day = DateTime.now();
+      DateTime firstDate = DateTime(day.year, day.month, day.day);
+      DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+      _notificationSubscription = FirebaseFirestore.instance
+          .collection('NOTIFICATIONS')
+          .where('NOTIFICATION_ROUTES_ID', arrayContains: routeId)
+          .where('NOTIFICATION_JOB_ROLE', isEqualTo: "Driver")
+          .where('NOTIFICATION_ADDED_TIME', isGreaterThanOrEqualTo: firstDate)
+          .where('NOTIFICATION_ADDED_TIME', isLessThanOrEqualTo: endDate)
+          .orderBy('NOTIFICATION_ADDED_TIME', descending: true)
+          .snapshots()
+          .listen((querySnapshot) {
 
+        notificationList.clear();
+        unreadCount = 0;
 
+        for (var doc in querySnapshot.docs) {
+          Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+
+          List<String> regionIds = List<String>.from(data['NOTIFICATION_REGION_ID'] ?? []);
+
+          if (regionIds.contains(regionId)) {
+            NotificationModel notification = NotificationModel(
+              data['NOTIFICATION_ID'] ?? '',
+              data['NOTIFICATION_TITLE'] ?? '',
+              data['NOTIFICATION_DESCRIPTION'] ?? '',
+              (data['NOTIFICATION_ADDED_TIME'] as Timestamp?)?.toDate() ?? DateTime.now(),
+              List<String>.from(data['NOTIFICATION_ROUTES'] ?? []),
+            );
+            notificationList.add(notification);
+            List<String> viewedBy = List<String>.from(data['VIEWED_BY'] ?? []);
+            if (!viewedBy.contains(userId)) {
+              unreadCount++;
+            }
+          }
+        }
+
+        notifyListeners();
+      });
+
+    } catch (e) {
+      print('Error starting notification listener: $e');
+    }
+  }
+  Future<void> markNotificationsAsRead() async {
+    try {
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      String? userId = prefs.getString('userId');
+
+      if (userId != null) {
+        for (var notification in notificationList) {
+          await FirebaseFirestore.instance
+              .collection('NOTIFICATIONS')
+              .where('NOTIFICATION_ID', isEqualTo: notification.id)
+              .get()
+              .then((querySnapshot) {
+            for (var doc in querySnapshot.docs) {
+              List<String> viewedBy = List<String>.from(doc.data()['VIEWED_BY'] ?? []);
+              if (!viewedBy.contains(userId)) {
+                viewedBy.add(userId);
+                doc.reference.update({'VIEWED_BY': viewedBy});
+              }
+            }
+          });
+        }
+        unreadCount = 0;
+        notifyListeners();
+      }
+    } catch (e) {
+      print('Error marking notifications as read: $e');
+    }
+  }
+  void stopNotificationListener() {
+    _notificationSubscription?.cancel();
+    _notificationSubscription = null;
+  }
   Future<void> fetchNotifications() async {
     try {
       SharedPreferences prefs = await SharedPreferences.getInstance();
       String? routeNumber = prefs.getString('route');
       String? regionId = prefs.getString('regionId');
+      String? userId = prefs.getString('userId');
+      List<String> routeIdList = prefs.getStringList('routeId') ?? [];
+      String routeId = routeIdList.first;
+      DateTime day = DateTime.now();
+      DateTime firstDate = DateTime(day.year, day.month, day.day);
+      DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
       QuerySnapshot querySnapshot = await FirebaseFirestore.instance
           .collection('NOTIFICATIONS')
-          .where('NOTIFICATION_ROUTES', arrayContains: routeNumber)
+          .where('NOTIFICATION_ROUTES_ID', arrayContains: routeId)
           .where('NOTIFICATION_JOB_ROLE', isEqualTo: "Driver")
+          .where('NOTIFICATION_ADDED_TIME', isGreaterThanOrEqualTo: firstDate)
+          .where('NOTIFICATION_ADDED_TIME', isLessThanOrEqualTo: endDate)
+          .orderBy('NOTIFICATION_ADDED_TIME', descending: true)
           .get();
 
-
       notificationList.clear();
+      unreadCount = 0;
 
       for (var doc in querySnapshot.docs) {
         Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
@@ -6618,16 +6857,18 @@ bool isShortageLoading = false;
           );
           notificationList.add(notification);
 
+          List<String> viewedBy = List<String>.from(data['VIEWED_BY'] ?? []);
+          if (!viewedBy.contains(userId)) {
+            unreadCount++;
+          }
         }
       }
 
       notifyListeners();
-
     } catch (e) {
       print('Error fetching notifications: $e');
     }
   }
-
 
   void clearShortageAndExcessValue(){
     loadingFiveGallonBottleController.clear();

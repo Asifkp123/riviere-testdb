@@ -564,6 +564,7 @@ userAuthorizedForSE(phoneNumber, context);
                      salesExecutiveProvider.setHomeFromDate(day);
                      salesExecutiveProvider.setHomeToDate(day);
                      salesExecutiveProvider.fetchSalesExecutives();
+                     salesExecutiveProvider.fetchStockTransfer();
       salesManProvider.fetchCoupons(staffRegionId,);
                      salesExecutiveProvider.fetchEnquiries(staffId,"SAVED",staffRegionId,staffRoute,firstDate,endDate);
                      salesExecutiveProvider.fetchNotificationForSalesExecutive(staffRegionId,staffRoute);
