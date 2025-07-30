@@ -19,7 +19,7 @@ void showDeleteConfirmationDialogforJobRoll(
           SecondaryButton_Widget(
             text: "Cancel",
             onPressed: () {
-              Navigator.of(context).pop(); // Close the dialog
+              Navigator.of(context).pop();
             },
           ),
           Consumer<AdminProvider>(builder: (context, value, child) {

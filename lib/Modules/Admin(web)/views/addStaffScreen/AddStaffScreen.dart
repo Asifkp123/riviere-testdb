@@ -17,13 +17,19 @@ import '../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../controllers/admin_controllers.dart';
 
 class AddStaffPage extends StatelessWidget {
-  final _formKey = GlobalKey<FormState>();
 
   AddStaffPage({super.key});
 
-  @override
+  final _formKey = GlobalKey<FormState>();
+
   Widget build(BuildContext context) {
-    return Scaffold(
+    final staffValue = Provider.of<AdminProvider>(context, listen: false);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      staffValue.isStaffLoading==false; // Reset loading state on page load
+    });
+  return
+
+ Scaffold(
       backgroundColor: whiteF4F4,
       appBar: AppBar(
         backgroundColor: whiteF4F4,
@@ -320,11 +326,11 @@ class AddStaffPage extends StatelessWidget {
                           Row(
                             children: [
                               Expanded(
-                                child: buildTextFieldAddStaffValidator(
+                                child: buildTextFieldAddStaffNoValidation(
                                   'Employee ID',
                                   'Enter employee id',
                                   staffValue.staffEmployeeIdController,
-                                  isInteger: true,
+
                                 ),
                               ),
 
@@ -475,11 +481,11 @@ class AddStaffPage extends StatelessWidget {
                               ),
                               const SizedBox(width: 16),
                               Expanded(
-                                child: buildTextFieldAddStaffValidator(
+                                child: buildTextFieldAddStaffNoValidation(
                                   'Emirates ID',
                                   'Enter emirates id',
                                   staffValue.staffEmiratesIdController,
-                                  isInteger: true,
+                                  // isInteger: true,
                                 ),
                               ),
                             ],
@@ -796,8 +802,7 @@ class AddStaffPage extends StatelessWidget {
                                         staffValue.staffPhoneNumberController.text.isEmpty ||
                                         staffValue.staffWhatsappController.text.isEmpty ||
                                         staffValue.selectedRegion.isEmpty ||
-                                        staffValue.selectedEmployeeType.isEmpty ||
-                                        staffValue.selectedStaffImage == null) {
+                                        staffValue.selectedEmployeeType.isEmpty ) {
                                       ScaffoldMessenger.of(context).showSnackBar(
                                         const SnackBar(
                                           content: Text('Please fill all fields!'),
@@ -926,6 +931,6 @@ class AddStaffPage extends StatelessWidget {
           ),
         ),
       ),
-    );
-  }
+    );}
+
 }

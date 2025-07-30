@@ -1,6 +1,7 @@
 class StockTransferModel {
   String docId;
   String addedById;
+  String addedByName;
   String transferId;
   String unitName;
   String addedByType;
@@ -20,6 +21,7 @@ class StockTransferModel {
   StockTransferModel(
       this.docId,
       this.addedById,
+      this.addedByName,
       this.transferId,
       this.unitName,
       this.addedByType,
