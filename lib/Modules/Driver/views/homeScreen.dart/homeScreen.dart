@@ -636,7 +636,11 @@ class HomeScreen_Driver extends StatelessWidget {
                             },
                           );
                         },
-                        child: const ButtonContainer(ButtonName: 'Mark Damage'),
+                        child: ButtonContainer(
+                          ButtonName: driver.hasTodayDamageData || driver.hasTodayClosingData
+                              ? "Edit Damage"
+                              : "Mark Damage",
+                        ),
                       ),
                     ],
                   ),

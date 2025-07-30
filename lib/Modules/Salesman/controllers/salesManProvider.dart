@@ -1054,9 +1054,39 @@ bool customerDetailsLoading=false;
     notifyListeners();
   }
 
-   Future<CustomerDetailsModel?> getCustomerDetails(String customerId) async {
+   List<PhoneOrderProducts> _phoneOrderProductsList = [];
+   List<PhoneOrderProducts> get phoneOrderProductsList => _phoneOrderProductsList;
+   bool _phoneOrderProductsLoading = false;
+   bool get phoneOrderProductsLoading => _phoneOrderProductsLoading;
+   Future<void> fetchPhoneOrderProducts(String phoneOrderId) async {
+     try {
+       _phoneOrderProductsLoading = true;
+       notifyListeners();
+
+       final docSnapshot = await db.collection('PHONE_ORDERS').doc(phoneOrderId).get();
+
+       if (docSnapshot.exists) {
+         final data = docSnapshot.data()!;
+         final productsMap = data['PRODUCTS'] as Map<String, dynamic>? ?? {};
+
+         _phoneOrderProductsList = productsMap.values
+             .map((productData) => PhoneOrderProducts.fromMap(productData as Map<String, dynamic>))
+             .toList();
+       } else {
+         _phoneOrderProductsList = [];
+       }
+     } catch (e) {
+       _phoneOrderProductsList = [];
+     } finally {
+       _phoneOrderProductsLoading = false;
+       notifyListeners();
+     }
+   }
+
+   Future<CustomerDetailsModel?> getCustomerDetails(String customerId,) async {
      try {
        debugPrint('Customer id $customerId');
+        // fetchPhoneOrderProducts(phoneOrderId!);
        final docSnapshot = await db.collection('CUSTOMERS').doc(customerId).get();
        if (docSnapshot.exists) {
          debugPrint('Customer with phone $customerId exist');
@@ -1313,10 +1343,10 @@ bool isLoadingInvoice=false;
      try {
        ServiceAgreementProviderForSalesMan serviceProvider=Provider.of<ServiceAgreementProviderForSalesMan>(context,listen: false);
        serviceProvider.isLoadingPdf(false);
-print("njcfncnsnfncdnu : "+customerId);
+        print("njcfncnsnfncdnu : "+phoneOrderId);
        DateTime firstDate = DateTime(salesManHomeDateTime.year, salesManHomeDateTime.month,salesManHomeDateTime.day);
        DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
-       final customerDetailsModel = await getCustomerDetails(customerId);
+       final customerDetailsModel = await getCustomerDetails(customerId,);
        if (customerDetailsModel == null) {
          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Customer details not found')));
          return;
@@ -1520,6 +1550,7 @@ fetchPhoneOrdersForSalesMan(String regionId,String routeNumber,String orderStatu
         "",
         map["LATITUDE"]??"",
         map["LONGITUDE"]??"",
+        map["URGENT_ORDER"]??"",
       ));
     }
     filterSaleManPhoneOrdersList=saleManPhoneOrdersList;

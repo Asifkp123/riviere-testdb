@@ -32,7 +32,7 @@ class CancelledOrdersList extends StatelessWidget {
               return InkWell(
                   onTap: () async {
                     salesmanPro.toggleDismiss();
-                    var customerDetailsModel = await salesmanPro.getCustomerDetails(salesmanPro.filterSaleManPhoneOrdersList[index].customerId);
+                    var customerDetailsModel = await salesmanPro.getCustomerDetails(salesmanPro.filterSaleManPhoneOrdersList[index].customerId,);
                     if (customerDetailsModel != null) {
                       callNext(CancelSalesDetailsScreenForPhoneOrder(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,
                         customerData:customerDetailsModel, cancelReason: item.cancelReason, addedDate: item.dateTime,), context);
