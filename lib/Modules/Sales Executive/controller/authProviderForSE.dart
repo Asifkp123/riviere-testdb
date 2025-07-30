@@ -577,6 +577,19 @@ userAuthorizedForSE(phoneNumber, context);
 
 
 
+    }else{
+ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text("Mobile number not found or not a Sales Executive"),
+          backgroundColor: Colors.red,
+        ),
+      );
+      mobileController.clear();
+      _isLoading = false;
+SharedPreferences prefs = await SharedPreferences.getInstance();
+prefs.clear();
+      notifyListeners();
+      callNextReplacement(const LoginScreenForSEApp(), context);
     }
 
   }
