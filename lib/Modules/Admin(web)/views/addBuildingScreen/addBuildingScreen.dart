@@ -20,6 +20,7 @@ class AddBuildingScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final provider = Provider.of<AdminProvider>(context);
     provider.getBuildingDetails();
+
     return Consumer<AdminProvider>(builder: (context1, values, child) {
       return Scaffold(
           body: Container(
@@ -84,7 +85,8 @@ class AddBuildingScreen extends StatelessWidget {
                       alignment: Alignment.centerLeft,
                       child: Consumer<AdminProvider>(
                           builder: (context, value, child) {
-                        return FilterButtonsForAdmin(
+
+                        return FilterButtonsForAdminBuilding(
                           unSelectedColor: whiteFFFF,
                           borderColor: grey9B9B,
                           unSelectedTextColor: grey5454,
@@ -118,8 +120,9 @@ class AddBuildingScreen extends StatelessWidget {
                           // ],
                           onItemSelected: (item) {
                             print('Selected Region: ${item.name}');
-                            values.setSelectedBuildingRegions(
-                                item.name, context);
+                            value.getRouteNumbers(context,item.name);
+                            values.updateBuildingregion(
+                                item.name,);
                             values
                                 .searchBuilding(); // Re-filter after updating selected regions
                           },
@@ -130,40 +133,42 @@ class AddBuildingScreen extends StatelessWidget {
                   sizedBoxWT5,
                   SizedBox(
                     width: 200,
-                    child: Consumer<AdminProvider>(
-                        builder: (context1, rValue, child) {
-                      return SizedBox(
-                        width: 200,
-                        child: Consumer<AdminProvider>(
-                          builder: (context1, rValue, child) {
-                            final routes = rValue
-                                .getRouteNumbers(
-                                    context1, rValue.selectedRegions)
-                                .toSet()
-                                .toList();
-                            return CustomDropdown(
-                              title: "",
-                              hintText: "Select Routes",
-                              options: routes,
-                              onSelected: (String? selection) {
-                                if (selection != null) {
-                                  print("Selected Route: $selection");
-                                  rValue.setSelectedBuildingRoutes(selection);
-                                }
-                              },
-                              borderRadius: 30,
-                              borderColor: grey9B9B,
-                              showShadow: true,
-                              showTitle: false,
-                              value: rValue.selectedBuildingRoute.isEmpty
-                                  ? null
-                                  : rValue
-                                      .selectedBuildingRoute, // Set to null if no route is selected
+                    child:
+                    Consumer<AdminProvider>(
+                        builder: (context1,rValue,child) {
+                          return
+                            SizedBox(
+                              width: 200,
+                              child: Consumer<AdminProvider>(
+                                builder: (context1, rValue, child) {
+                                  final routes=rValue.getRouteNumbers(context1, rValue.selectedRegions).toSet().toList();
+                                  return
+                                    CustomDropdown(
+                                      title: "",
+                                      hintText: "Select Routes",
+                                      options: routes,
+                                      onSelected: (String? selection) {
+                                        if (selection != null) {
+                                          print("Selected Route: $selection");
+                                          rValue.setSelectedBuildRoutes(selection);
+                                        }
+                                      },
+                                      borderRadius: 30,
+                                      borderColor: grey9B9B,
+                                      showShadow: true,
+                                      showTitle: false,
+                                      value: rValue.selectedBuildRoute.isEmpty ? null : rValue.selectedBuildRoute, // Set to null if no route is selected
+
+                                    );
+
+                                },
+
+                              ),
+
                             );
-                          },
-                        ),
-                      );
-                    }),
+
+                        }
+                    ),
                   ),
 
                   Spacer(),
