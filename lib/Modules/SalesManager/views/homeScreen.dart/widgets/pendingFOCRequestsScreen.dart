@@ -591,7 +591,7 @@ class FOCRequestedPendingDetailCard extends StatelessWidget {
                               context: context,
                               builder: (_) => AlertDialog(
                                 backgroundColor: Colors.white,
-                                content:  Text("Are you sure you want to send the request to the admin?",style: GoogleFonts.poppins(
+                                content:  Text("Are you certain you want to approve this request?",style: GoogleFonts.poppins(
                                   fontSize: 16,
                                   fontWeight: FontWeight.w500
                                 ),),

@@ -183,7 +183,7 @@ class StockTransferPending_Screen extends StatelessWidget {
 
                                         child: Text(
                                            item.transferTo == "Sales Executive"
-                                              ? item.transferToExecutiveName ?? "Executive"
+                                              ? item.addedByName ?? "Executive"
                                               : item.transferRoute,
                                            maxLines: 2, overflow: TextOverflow.ellipsis,
                                           style: GoogleFonts.poppins(

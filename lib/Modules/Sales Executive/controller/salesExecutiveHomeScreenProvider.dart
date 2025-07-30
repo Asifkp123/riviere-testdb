@@ -6,7 +6,7 @@ import 'package:flutter/widgets.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-
+import 'package:cloud_firestore/cloud_firestore.dart';
 class SalesExecutiveHomeScreenProvider with ChangeNotifier {
   final FirebaseFirestore db = FirebaseFirestore.instance;
 
@@ -847,6 +847,7 @@ notifyDateCt(){
   double totalCreditAmount = 0.0;
   bool isLoadingCreditAmount = false;
 
+  double totalCreditPaidAmount = 0.0;
 
   Future<void> fetchCreditAmount() async {
     isLoadingCreditAmount = true;
@@ -881,5 +882,32 @@ notifyDateCt(){
     notifyListeners();
   }
 
+  Future<void> fetchTotalPaidCreditAmount() async {
 
-}
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    String? regionId = prefs.getString('regionId');
+    String? staffId = prefs.getString('userId');
+
+    totalCreditPaidAmount = 0.0;
+
+    try {
+      final totalBottleQuery = db
+          .collection('CREDIT_SETTLEMENT')
+          .where('REGION_ID', isEqualTo: regionId)
+          .where('STAFF_ID', isEqualTo: staffId);
+
+      final aggregateQuery = totalBottleQuery.aggregate(sum('PENDING_AMOUNT')); // Correct aggregation syntax
+
+      final snapshot = await aggregateQuery.get(); // Get the AggregateQuerySnapshot
+
+      totalCreditPaidAmount = snapshot.getSum('PENDING_AMOUNT') ?? 0.0; // Use getSum to retrieve the sum
+
+      print("Total Credit Amount: $totalCreditPaidAmount");
+
+    } catch (e) {
+      print("Error fetching credit amount: $e");
+      totalCreditPaidAmount = 0.0; // Reset on error
+    }
+
+    notifyListeners();
+  }}

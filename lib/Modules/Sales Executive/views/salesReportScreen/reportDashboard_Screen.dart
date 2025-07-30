@@ -64,7 +64,7 @@ class ReportDashboard_Screen extends StatelessWidget {
                       ),
                     ),
                     TextSpan(
-                      text: '${amountFormat(reportPro.totalCreditAmount)} AED',
+                      text: '${amountFormat(reportPro.totalCreditAmount-reportPro.totalCreditPaidAmount)} AED',
                       style: GoogleFonts.poppins(
                         fontSize: font16,
                         fontWeight: wt700,
