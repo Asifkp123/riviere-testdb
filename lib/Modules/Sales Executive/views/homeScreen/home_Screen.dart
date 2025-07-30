@@ -183,69 +183,72 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                     sizedBoxWT10,
                     value.currentTabHome == 'Follow-Up'
                         ? FittedBox(
-                            child: CustomButton(
-                              text: 'Follow-Up',
-                              text1:(saleExProvider.filterEnquiriesList.length+saleExProvider.followedUpEnquiriesList.length).toString(),
-                              fontSize: 12,
-                              radius: 13,
-                              height: 35,
-                              backgroundColor:
-                                  value.currentTabHome == 'Follow-Up'
-                                      ? blue3F9D
-                                      : greyF3F3,
-                              textColor: value.currentTabHome == 'Follow-Up'
-                                  ? whiteFFFF
-                                  : black0000,
-                              onPressed: () {
-                                if(saleExProvider.isHomeListLoading == true){
+                      child: CustomButton(
+                        text: 'Follow-Up',
+                        text1: (saleExProvider.filterEnquiriesList.length + saleExProvider.followedUpEnquiriesList.length).toString(),
+                        fontSize: 12,
+                        radius: 13,
+                        height: 35,
+                        backgroundColor: value.currentTabHome == 'Follow-Up' ? blue3F9D : greyF3F3,
+                        textColor: value.currentTabHome == 'Follow-Up' ? whiteFFFF : black0000,
+                        onPressed: () {
+                          print("clicked follow up1111");
+                          saleExProvider.enquiryStatusCount = 0;
+                          saleExProvider.enquiriesList.clear();
+                          saleExProvider.filterEnquiriesList.clear();
+                          print(saleExProvider.filterEnquiriesList.length.toString() + "asdasd");
+                          if(saleExProvider.isHomeListLoading == true){
                                   return;
-                                }
-                                saleExProvider.clearCalenderController();
-                                value.updateTabHome('Follow-Up');
-                                DateTime now = DateTime.now();
-                                final todayStart = DateTime(now.year, now.month, now.day); // Today at 12:00 AM
-                                final tomorrowEnd = DateTime(now.year, now.month, now.day,23, 59, 59, 999);
-                                saleExProvider.setHomeFromDate(now);
-                                saleExProvider.setHomeToDate(now);
-                                if(!saleExProvider.isHomeListLoading){
-                                  saleExProvider.fetchEnquiries(userId,"FOLLOW_UP",regionId,saleExProvider.selectedRoute,todayStart,tomorrowEnd);
-                                }
-                              },
-                            ),
-                          )
+                                }saleExProvider.clearCalenderController();
+                          value.updateTabHome('Follow-Up');
+                          DateTime now = DateTime.now();
+                          final todayStart = DateTime(now.year, now.month, now.day); // Today at 12:00 AM
+                          final todayEnd = DateTime(now.year, now.month, now.day, 23, 59, 59, 999); // Current day end
+                          saleExProvider.setHomeFromDate(now);
+                          saleExProvider.setHomeToDate(now);
+                          if (!saleExProvider.isHomeListLoading) {
+                            print(todayStart);
+                            print(todayEnd);
+                            print("todayEnd");
+                            saleExProvider.fetchEnquiries(userId, "FOLLOW_UP", regionId, saleExProvider.selectedRoute, todayStart, todayEnd);
+                          }
+                        },
+                      ),
+                    )
                         : Expanded(
-                            child: CustomButton(
-                              text: 'Follow-Up',
-                              text1: saleExProvider.filterEnquiriesList.length.toString(),
-                              radius: 13,
-                              fontSize: 12,
-                              height: 35,
-                              backgroundColor:
-                                  value.currentTabHome == 'Follow-Up'
-                                      ? blue3F9D
-                                      : greyF3F3,
-                              textColor: value.currentTabHome == 'Follow-Up'
-                                  ? whiteFFFF
-                                  : black0000,
-                              onPressed: () {
-                                if(saleExProvider.isHomeListLoading == true){
+                      child: CustomButton(
+                        text: 'Follow-Up',
+                        text1: saleExProvider.filterEnquiriesList.length.toString(),
+                        radius: 13,
+                        fontSize: 12,
+                        height: 35,
+                        backgroundColor: value.currentTabHome == 'Follow-Up' ? blue3F9D : greyF3F3,
+                        textColor: value.currentTabHome == 'Follow-Up' ? whiteFFFF : black0000,
+                        onPressed: () {
+                          print("clicked follow up222222");
+                          saleExProvider.enquiryStatusCount = 0;
+                          saleExProvider.enquiriesList.clear();
+                          saleExProvider.filterEnquiriesList.clear();
+                          print(saleExProvider.filterEnquiriesList.length.toString() + "asdasd");
+                          if(saleExProvider.isHomeListLoading == true){
                                   return;
-                                }
-                                saleExProvider.clearCalenderController();
-                                saleExProvider.setFollowupNotRequired(false);
-                                value.updateTabHome('Follow-Up');
-                                DateTime now = DateTime.now();
-                                final todayStart = DateTime(now.year, now.month, now.day); // Today at 12:00 AM
-                                // final tomorrowEnd = DateTime(now.year, now.month, now.day,23, 59, 59, 999);
-                                final tomorrowEnd = DateTime(now.year, now.month, now.day + 1, 23, 59, 59, 999);
-                                saleExProvider.setHomeFromDate(now);
-                                saleExProvider.setHomeToDate(now);
-                                if(!saleExProvider.isHomeListLoading){
-                                  saleExProvider.fetchEnquiries(userId,"FOLLOW_UP",regionId,saleExProvider.selectedRoute,todayStart,tomorrowEnd);
-                                }
-                              },
-                            ),
-                          ),
+                                }saleExProvider.clearCalenderController();
+                          saleExProvider.setFollowupNotRequired(false);
+                          value.updateTabHome('Follow-Up');
+                          DateTime now = DateTime.now();
+                          final todayStart = DateTime(now.year, now.month, now.day); // Today at 12:00 AM
+                          final todayEnd = DateTime(now.year, now.month, now.day, 23, 59, 59, 999); // Current day end
+                          saleExProvider.setHomeFromDate(now);
+                          saleExProvider.setHomeToDate(now);
+                          if (!saleExProvider.isHomeListLoading) {
+                            print(todayStart);
+                            print(todayEnd);
+                            print("todayEnd11111111");
+                            saleExProvider.fetchEnquiries(userId, "FOLLOW_UP", regionId, saleExProvider.selectedRoute, todayStart, todayEnd);
+                          }
+                        },
+                      ),
+                    ),
 
 
                   ],
@@ -262,6 +265,7 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                           flex: 1,
                           child: InkWell(
                             onTap: (){
+                              print("clicked first culndedd");
                               selectDateDialogue(
                                 context: context,
                                 lastDate: DateTime.now(),
@@ -269,8 +273,11 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                                 initialDate:DateTime.now() ,
                                 iconColor: blue3F9D,
                                 onDateSelected: (DateTime selectedDate) async {
+                                  // DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
+                                  // DateTime endDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59, 999);
                                   DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
-                                  DateTime endDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59, 999);
+                                  DateTime endDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59, 999)
+                                      .toUtc();
                                   salesExPro.setHomeFromDate(selectedDate);
                                   salesExPro.fetchEnquiries(userId,salesExPro.enquiryStatusName(mainPro.currentTabHome),regionId,salesExPro.selectedRoute,firstDate,endDate);
                                 },
@@ -308,6 +315,8 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                           flex: 1,
                           child: InkWell(
                             onTap: (){
+                              print("clicked second culndedd");
+
                               DateTime now = DateTime.now();
                               DateTime tomorrow = now.add(const Duration(days: 1));
                               selectDateDialogue(
@@ -319,8 +328,11 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                                 onDateSelected: (DateTime selectedDate) async {
                                   if(salesExPro.homeFromDateTime!=null){
                                     if (!selectedDate.isBefore(salesExPro.homeFromDateTime!)) {
+
                                       DateTime endDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59, 999);
                                       salesExPro.setHomeToDate(selectedDate);
+                                      print(endDate);
+                                      print("endDateendDateendDate");
                                       salesExPro.fetchEnquiries(userId,salesExPro.enquiryStatusName(mainPro.currentTabHome),regionId,salesExPro.selectedRoute,salesExPro.homeFromDateTime,endDate);
                                     }else{
                                       showSnackbar(context,"Please select a To Date that is after the From Date");

@@ -710,7 +710,7 @@ class StaffListPage extends StatelessWidget {
                                                       ),
                                                       sizedBoxWT3,
                                                       sizedBoxWT3,
-                                                      staff.vacationCustomer=="On Vacation"?Text_Widget(
+                                                      staff.vacationCustomer=="On Vacation"&&staff.activeCustomer=="No"?Text_Widget(
                                                         text:
                                                         "Vacation starts from  ${staff.vacationFrom}",
                                                         fontSize: 10,
@@ -718,7 +718,7 @@ class StaffListPage extends StatelessWidget {
                                                         color: grey5454,
                                                       ):SizedBox(),
                                                       sizedBoxWT3,
-                                                      staff.vacationCustomer=="On Vacation"?Text_Widget(
+                                                      staff.vacationCustomer=="On Vacation"&&staff.activeCustomer=="No"?Text_Widget(
                                                         text:
                                                         "Vacation end on ${staff.vacationTo}",
                                                         fontSize: 10,

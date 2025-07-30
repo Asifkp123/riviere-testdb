@@ -127,3 +127,66 @@ Widget buildTextFieldAddStaffValidator(
     ],
   );
 }
+Widget buildTextFieldAddStaffNoValidation(
+    String label,
+    String hint,
+    TextEditingController controller,
+    {bool readOnly = false, bool isInteger = false}
+    ) {
+  return Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Padding(
+        padding: const EdgeInsets.only(left: 8.0),
+        child: RichText(
+          text: TextSpan(
+            children: [
+              TextSpan(
+                text: label,
+                style: TextStyle(
+                  fontSize: 12,
+                  color: Colors.grey[600],
+                ),
+              ),
+              TextSpan(
+                text: '*',
+                style: TextStyle(
+                  fontSize: 12,
+                  color: Colors.red,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+      SizedBox(height: 4),
+      Container(
+        margin: EdgeInsets.symmetric(horizontal: 4),
+        padding: EdgeInsets.all(8),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(14),
+        ),
+        child: TextFormField(
+          controller: controller,
+          decoration: InputDecoration(
+            contentPadding: EdgeInsets.only(left: 0),
+            hintText: hint,
+            border: OutlineInputBorder(borderSide: BorderSide.none),
+          ),
+          readOnly: readOnly,
+          autovalidateMode: AutovalidateMode.onUserInteraction, // Validate while typing
+          validator: (value) {
+            if (value == null || value.trim().isEmpty) {
+              return 'Field is required';
+            }
+
+
+
+            return null;
+          },
+        ),
+      ),
+    ],
+  );
+}
