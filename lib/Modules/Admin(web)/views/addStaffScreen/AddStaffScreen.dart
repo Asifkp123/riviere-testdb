@@ -17,13 +17,19 @@ import '../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../controllers/admin_controllers.dart';
 
 class AddStaffPage extends StatelessWidget {
-  final _formKey = GlobalKey<FormState>();
 
   AddStaffPage({super.key});
 
-  @override
+  final _formKey = GlobalKey<FormState>();
+
   Widget build(BuildContext context) {
-    return Scaffold(
+    final staffValue = Provider.of<AdminProvider>(context, listen: false);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      staffValue.isStaffLoading==false; // Reset loading state on page load
+    });
+  return
+
+ Scaffold(
       backgroundColor: whiteF4F4,
       appBar: AppBar(
         backgroundColor: whiteF4F4,
@@ -320,7 +326,7 @@ class AddStaffPage extends StatelessWidget {
                           Row(
                             children: [
                               Expanded(
-                                child: buildTextFieldAddStaffValidator(
+                                child: buildTextFieldAddStaffNoValidation(
                                   'Employee ID',
                                   'Enter employee id',
                                   staffValue.staffEmployeeIdController,
@@ -475,7 +481,7 @@ class AddStaffPage extends StatelessWidget {
                               ),
                               const SizedBox(width: 16),
                               Expanded(
-                                child: buildTextFieldAddStaffValidator(
+                                child: buildTextFieldAddStaffNoValidation(
                                   'Emirates ID',
                                   'Enter emirates id',
                                   staffValue.staffEmiratesIdController,
@@ -925,6 +931,6 @@ class AddStaffPage extends StatelessWidget {
           ),
         ),
       ),
-    );
-  }
+    );}
+
 }
