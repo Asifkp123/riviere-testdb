@@ -269,10 +269,7 @@ class _NavBarScreenForSaleManState extends State<NavBarScreenForSaleMan> {
                     // Allows badge to overflow outside the stack
                     children: [
                       IconButton(
-                        constraints: const BoxConstraints(
-                          maxWidth: 32,
-                          maxHeight: 40,
-                        ),
+
                         onPressed: () {
                           provider.fetchPendingServiceRequests(widget.route);
                     callNext(Servicerequestlistscreen(
@@ -282,37 +279,19 @@ class _NavBarScreenForSaleManState extends State<NavBarScreenForSaleMan> {
                       addedRoute: widget.route,
                     ), context);
                         },
-                        icon: const Icon(
-                          Icons.task_outlined,
-                          color:
-                              blue3F9D, // Ensure blue3F9D is defined in your project
-                        ),
-                      ),
-                      if (provider.pendingServiceRequestsCount > 0)
-                        Positioned(
-                          right: 8,
-                          top: 2,
-                          child: Container(
-                            padding: const EdgeInsets.all(4),
-                            decoration: const BoxDecoration(
-                              color: Colors.red, // Badge background color
-                              shape: BoxShape.circle,
-                            ),
-                            constraints: const BoxConstraints(
-                              minWidth: 16,
-                              minHeight: 16,
-                            ),
-                            child: Text(
-                              '${provider.pendingServiceRequestsCount}',
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontSize: 10,
-                                fontWeight: FontWeight.bold,
-                              ),
-                              textAlign: TextAlign.center,
-                            ),
+                        icon: Badge.count(count: provider.pendingServiceRequestsCount,
+                          child: const Icon(
+                            Icons.task_outlined,
+                            color: blue3F9D, // Ensure blue3F9D is defined in your project
                           ),
                         ),
+                        // icon: const Icon(
+                        //   Icons.task_outlined,
+                        //   color:
+                        //       blue3F9D, // Ensure blue3F9D is defined in your project
+                        // ),
+                      ),
+
                     ],
                   );
                 },
