@@ -599,7 +599,6 @@ print("jcnjnusuvbsuhvbshub ");
       driverProvider.getDamageDataHome();
         driverProvider.loadSalesExecutives(driverRouteId);
         // driverProvider.fetchDailyClosingStatus(driverRouteId);
-        driverProvider. fetchNotifications();
         driverProvider. fetchDriverStatus(driverRouteId);
       salesExecutiveProvider.fetchFiveGallonBottlePrice(driverRegion);
       await salesExecutiveProvider.fetchPetBottlesAndAccessories(driverRegion);

@@ -35,6 +35,7 @@ class DriverProvider with ChangeNotifier {
     getExcessShortageData();
     getSpecialOrders();
     getDamageDataHome();
+    startNotificationListener();
   }
 
 
@@ -6819,56 +6820,8 @@ bool isShortageLoading = false;
     _notificationSubscription?.cancel();
     _notificationSubscription = null;
   }
-  Future<void> fetchNotifications() async {
-    try {
-      SharedPreferences prefs = await SharedPreferences.getInstance();
-      String? routeNumber = prefs.getString('route');
-      String? regionId = prefs.getString('regionId');
-      String? userId = prefs.getString('userId');
-      List<String> routeIdList = prefs.getStringList('routeId') ?? [];
-      String routeId = routeIdList.first;
-      DateTime day = DateTime.now();
-      DateTime firstDate = DateTime(day.year, day.month, day.day);
-      DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
-      QuerySnapshot querySnapshot = await FirebaseFirestore.instance
-          .collection('NOTIFICATIONS')
-          .where('NOTIFICATION_ROUTES_ID', arrayContains: routeId)
-          .where('NOTIFICATION_JOB_ROLE', isEqualTo: "Driver")
-          .where('NOTIFICATION_ADDED_TIME', isGreaterThanOrEqualTo: firstDate)
-          .where('NOTIFICATION_ADDED_TIME', isLessThanOrEqualTo: endDate)
-          .orderBy('NOTIFICATION_ADDED_TIME', descending: true)
-          .get();
 
-      notificationList.clear();
-      unreadCount = 0;
 
-      for (var doc in querySnapshot.docs) {
-        Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
-
-        List<String> regionIds = List<String>.from(data['NOTIFICATION_REGION_ID'] ?? []);
-
-        if (regionIds.contains(regionId)) {
-          NotificationModel notification = NotificationModel(
-            data['NOTIFICATION_ID'] ?? '',
-            data['NOTIFICATION_TITLE'] ?? '',
-            data['NOTIFICATION_DESCRIPTION'] ?? '',
-            (data['NOTIFICATION_ADDED_TIME'] as Timestamp?)?.toDate() ?? DateTime.now(),
-            List<String>.from(data['NOTIFICATION_ROUTES'] ?? []),
-          );
-          notificationList.add(notification);
-
-          List<String> viewedBy = List<String>.from(data['VIEWED_BY'] ?? []);
-          if (!viewedBy.contains(userId)) {
-            unreadCount++;
-          }
-        }
-      }
-
-      notifyListeners();
-    } catch (e) {
-      print('Error fetching notifications: $e');
-    }
-  }
 
   void clearShortageAndExcessValue(){
     loadingFiveGallonBottleController.clear();

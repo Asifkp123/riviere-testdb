@@ -462,13 +462,26 @@ class CashierHomeScreen extends StatelessWidget {
                                 cashierProvider.creditSearchController.clear();
                                 cashierProvider.filterStartDate = null;
                                 cashierProvider.filterEndDate = null;
-                                callNext(CreditSettlementScreen(staffId: staffIdToUse,route: routeNumber,staffName: staffNameToUse,routeList: routeList,isSelectedStaff: true, fromWhere: 'DASHBOARD',), context);
+                                callNext(CreditSettlementScreen(staffId: staffIdToUse,
+                                  route: routeNumber,
+                                  staffName: staffNameToUse,
+                                  routeList: routeList,
+                                  isSelectedStaff: true,
+                                  fromWhere: 'DASHBOARD',
+                                  autoOpenDialog: true,
+                                ), context);
                               } else if (fromWhere == 'SALES_EXECUTIVE') {
                                 final cashierProvider = Provider.of<CashierProvider>(context, listen: false);
                                 cashierProvider.creditSearchController.clear();
                                 cashierProvider.filterStartDate = null;
                                 cashierProvider.filterEndDate = null;
-                                callNext(CreditSettlementScreen(staffId: docId,route: routeNumber ,staffName: staffName, routeList: routeList,isSelectedStaff: true, fromWhere: 'DASHBOARD',), context);
+                                callNext(CreditSettlementScreen(staffId: docId,
+                                  route: routeNumber ,staffName: staffName,
+                                  routeList: routeList,
+                                  isSelectedStaff: true,
+                                  fromWhere: 'DASHBOARD',
+                                  autoOpenDialog: true,
+                                ), context);
                               }
                             },
                             child: Container(
