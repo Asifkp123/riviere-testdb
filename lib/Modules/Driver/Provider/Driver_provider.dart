@@ -2511,9 +2511,10 @@ class DriverProvider with ChangeNotifier {
   String? getStringValue(dynamic value) {
     if (value == null) return '';
     if (value is Timestamp)
-      return value.toDate().millisecondsSinceEpoch.toString();
+      return value.toDate().toIso8601String();
     return value.toString();
   }
+
 
   // get penidng .......
   bool isFetching = false;
@@ -2521,14 +2522,12 @@ class DriverProvider with ChangeNotifier {
   StreamSubscription<QuerySnapshot>? stockTransferPendingSubscription;
   StreamSubscription<QuerySnapshot>? stockTransferPendingSubscription2;
 
-// ഒരു simple flag മാത്രം add ചെയ്യുക
   bool isProcessing = false;
   Set<String> processedTransferIds = <String>{};
 
 
   Future<void> getStockTransferPending() async {
     try {
-      // Original logic - no changes
       if (isProcessing) return;
       isProcessing = true;
 
@@ -2583,18 +2582,15 @@ class DriverProvider with ChangeNotifier {
 
       String routeNumber = staffRoute.trim();
       print("routeId..............." + routeNumber);
-
-      // Original clear logic + new addition
       loadedOnlyList.clear();
       unloadedOnlyList.clear();
       loadedAndUnloadedList.clear();
-      processedTransferIds.clear(); // Only new line added here
+      processedTransferIds.clear();
 
       DateTime day = DateTime.now();
       DateTime firstDate = DateTime(day.year, day.month, day.day);
       DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
 
-      // First query - exactly same as original
       stockTransferPendingSubscription = db
           .collection("STOCK_TRANSFER")
           .where('TRANSFER_STATUS', isEqualTo: "Pending")
@@ -2819,12 +2815,10 @@ class DriverProvider with ChangeNotifier {
       }
     }
 
-    // എല്ലാ lists um sort ചെയ്യുക - ഇതാണ് main fix
     _sortAllLists();
     _updateFilteredLists();
   }
 
-// Modified second query processing - sorting added
   void _processSecondQueryData(Map<String, List<StockTransferClass>> groupedByTransferId) {
     for (var transferId in groupedByTransferId.keys) {
       if (processedTransferIds.contains(transferId)) continue;
@@ -2855,9 +2849,7 @@ class DriverProvider with ChangeNotifier {
     _updateFilteredLists();
   }
 
-// New method - All lists sort ചെയ്യാൻ
   void _sortAllLists() {
-    // loadedOnlyList sort ചെയ്യുക
     loadedOnlyList.sort((a, b) {
       DateTime? dateA = _parseAddedDate(a.addedDate);
       DateTime? dateB = _parseAddedDate(b.addedDate);
@@ -2866,10 +2858,9 @@ class DriverProvider with ChangeNotifier {
       if (dateA == null) return 1;
       if (dateB == null) return -1;
 
-      return dateB.compareTo(dateA); // Latest first (descending)
+      return dateB.compareTo(dateA);
     });
 
-    // unloadedOnlyList sort ചെയ്യുക
     unloadedOnlyList.sort((a, b) {
       DateTime? dateA = _parseAddedDate(a.addedDate);
       DateTime? dateB = _parseAddedDate(b.addedDate);
@@ -2878,10 +2869,9 @@ class DriverProvider with ChangeNotifier {
       if (dateA == null) return 1;
       if (dateB == null) return -1;
 
-      return dateB.compareTo(dateA); // Latest first (descending)
+      return dateB.compareTo(dateA);
     });
 
-    // loadedAndUnloadedList sort ചെയ്യുക
     loadedAndUnloadedList.sort((a, b) {
       DateTime? dateA = _parseAddedDate(a.addedDate);
       DateTime? dateB = _parseAddedDate(b.addedDate);
@@ -2890,20 +2880,18 @@ class DriverProvider with ChangeNotifier {
       if (dateA == null) return 1;
       if (dateB == null) return -1;
 
-      return dateB.compareTo(dateA); // Latest first (descending)
+      return dateB.compareTo(dateA);
     });
   }
-
-// Helper method - Date parse ചെയ്യാൻ
   DateTime? _parseAddedDate(String? dateString) {
     if (dateString == null || dateString.isEmpty) return null;
 
     try {
-      // If it's already a DateTime string, parse directly
+
       return DateTime.parse(dateString);
     } catch (e) {
       try {
-        // If it's a timestamp string, parse as int then convert
+
         int timestamp = int.parse(dateString);
         return DateTime.fromMillisecondsSinceEpoch(timestamp);
       } catch (e2) {
@@ -2913,14 +2901,10 @@ class DriverProvider with ChangeNotifier {
     }
   }
 
-// Alternative approach - if you want to sort only once after all data loaded
   void _updateFilteredLists() {
-    // Copy to filtered lists
     filteredLoadedOnlyList = List.from(loadedOnlyList);
     filteredUnloadedOnlyList = List.from(unloadedOnlyList);
     filteredLoadedAndUnloadedList = List.from(loadedAndUnloadedList);
-
-    // Optional: Final sort on filtered lists too
     filteredLoadedOnlyList.sort((a, b) {
       DateTime? dateA = _parseAddedDate(a.addedDate);
       DateTime? dateB = _parseAddedDate(b.addedDate);
