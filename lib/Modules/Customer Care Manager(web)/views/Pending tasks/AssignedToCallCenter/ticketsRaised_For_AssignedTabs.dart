@@ -2,9 +2,11 @@
 
 import 'dart:math';
 import 'dart:typed_data';
+import 'dart:html' as html;
 
 import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
@@ -55,11 +57,26 @@ class _TicketsraisedForAssignedtabsState extends State<TicketsraisedForAssignedt
     double basePadding = (screenWidth / 1920) * 10;
     var height=MediaQuery.of(context).size.height;
     var width=MediaQuery.of(context).size.width;
-  return WillPopScope(
-      onWillPop: () async{
-        return false;
-      },
-      child: Expanded(
+
+
+    if (kIsWeb) {
+      html.window.onPopState.listen((event) {
+        event.preventDefault();
+        html.window.history.pushState(null, '', html.window.location.href);
+        // Optionally show a dialog or handle navigation logic
+        // Example: showDialog(context: context, builder: (_) => AlertDialog(...));
+      });
+    }
+
+  return PopScope(
+    canPop: false, // Prevent popping the route
+    onPopInvokedWithResult: (didPop, result) async {
+      if (didPop) return; // If already popped, do nothing
+      // Add custom logic here, e.g., show a confirmation dialog
+      // bool shouldPop = await showDialog(...);
+      // if (shouldPop) Navigator.of(context).pop();
+    },
+    child:Expanded(
       child: Consumer<PendingTasksProvider>(
               builder: (context,provider,child) {
                 return

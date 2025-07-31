@@ -612,6 +612,10 @@ class ExistingCustomer_Details extends StatelessWidget {
                                         onTap: () {
                                           value. selectedAgents.clear();
                                           value. selectedAll = false;
+                                          // value. regionName = 'Dubai'; // Reses='Dubai';
+                                          value.selectRegion(0);
+
+
                                           value.fetchDSRbottle(customer);
                                           value.fetchShiftLocationJobRoles();
 
@@ -869,8 +873,13 @@ class ExistingCustomer_Details extends StatelessWidget {
                                     ///otherCall
                                     InkWell(
                                       onTap: () {
+                                        for (var role in value.jobRollsList) {
+                                          role.isJobRollSelected = false;
+                                        }
                                         value. selectedAgents.clear();
+                                        value. remarkForCallOtherCT.clear();
                                         value. selectedAll = false;
+                                        value. selectedOtherCallImage = null;
 
                                         showDialog(
                                           context: context,
