@@ -12,16 +12,6 @@ import '../../../Controllers/head_cashier_controllers.dart';
 class CorporateCustomersRequestListScreen extends StatelessWidget {
   CorporateCustomersRequestListScreen({super.key});
 
-  final List<String> _locations = [
-    'All',
-    'Abu Dhabi',
-    'Dubai',
-    'Sharjah',
-    'Umm Al Qaiwain',
-    'Fujairah',
-    'Ajman',
-    'Ras Al Khaimah'
-  ];
 
   @override
   Widget build(BuildContext context) {

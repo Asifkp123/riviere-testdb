@@ -565,6 +565,8 @@ class _SaleExecutiveForRouteState extends State<SaleExecutiveForRoute> {
                               builder: (context, provider, _) {
                                 return CustomtabbarForSalesenquiries(
                                   onCategorySelected: (category) {
+                                    print(category);
+                                    print('category');
                                     value.onCategorySelected(category);
                                     _searchController.clear();
                                     provider.searchDriverEnquiry('');

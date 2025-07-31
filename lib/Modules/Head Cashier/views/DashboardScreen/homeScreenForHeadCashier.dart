@@ -79,12 +79,14 @@ class HomeScreenForHeadCashier extends StatelessWidget {
     final provider = Provider.of<HeadCashierProvider>(context);
     final dateProvider = Provider.of<HeadCashierDashboardScreenProvider>(context);
     final sidebarProvider = Provider.of<HeadCashierDashboardScreenProvider>(context);
+    final value = Provider.of<HeadCashierMainProvider>(context);
     if (sidebarProvider.selectedIndex == 0 &&
         (_lastFetchedDate != dateProvider.selectedDate || _lastFetchedIndex != sidebarProvider.selectedIndex)) {
       DateTime firstDate = DateTime(dateProvider.selectedDate.year, dateProvider.selectedDate.month, dateProvider.selectedDate.day);
       DateTime endDate = DateTime(dateProvider.selectedDate.year, dateProvider.selectedDate.month, dateProvider.selectedDate.day, 23, 59, 59, 999);
       print("Fetching counts for date: $firstDate");
       sidebarProvider.fetchHeadCashierRoutesByRegion();
+      value.fetchSeOrRouteSalesReportForHeadCashier(adminRegionId, firstDate, endDate);
       sidebarProvider.fetchSettlementCountForDate(firstDate, endDate);
       _lastFetchedDate = dateProvider.selectedDate;
       _lastFetchedIndex = sidebarProvider.selectedIndex;
