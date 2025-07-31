@@ -2518,210 +2518,28 @@ class DriverProvider with ChangeNotifier {
   // get penidng .......
   bool isFetching = false;
 
-  // Future<void> getStockTransferPending() async {
-  //   // print("Fetching pending stock transfers...");
-  //   try {
-  //     if (currentStaffDetails == null || currentStaffDetails!.staffName == null) {
-  //       await loadSavedData();
-  //     }
-  //
-  //     if (currentStaffDetails?.staffRoute == null || currentStaffDetails!.staffRoute.isEmpty) {
-  //       print("No staff route found");
-  //       return;
-  //     }
-  //
-  //     if (currentStaffDetails?.staffRegionId == null || currentStaffDetails!.staffRegionId.isEmpty) {
-  //       print("No staff region ID found");
-  //       return;
-  //     }
-  //
-  //     // print("Staff Route array: ${currentStaffDetails?.staffRoute}");
-  //
-  //
-  //     String routeNumber = "";
-  //     try {
-  //       routeNumber = currentStaffDetails!.staffRoute[0].toString().trim();
-  //     } catch (e) {
-  //       print("Error extracting route number: $e");
-  //       return;
-  //     }
-  //
-  //
-  //
-  //     loadedOnlyList.clear();
-  //     unloadedOnlyList.clear();
-  //     loadedAndUnloadedList.clear();
-  //
-  //
-  //     DateTime day = DateTime.now();
-  //     DateTime firstDate = DateTime(day.year, day.month, day.day);
-  //     DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-  //
-  //
-  //     QuerySnapshot allPendingSnapshot = await db
-  //         .collection("STOCK_TRANSFER")
-  //         .where('TRANSFER_STATUS', isEqualTo: "Pending")
-  //         .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
-  //         .where('ADDED_DATE', isLessThanOrEqualTo:endDate)
-  //         .where('ADDED_BY_TYPE', whereIn:["Driver","Store Operator","Store Manager"])
-  //         .where('REGION_ID', isEqualTo: currentStaffDetails?.staffRegionId)
-  //         .get();
-  //
-  //
-  //     print("Total pending transfers: ${allPendingSnapshot.docs.length}");
-  //
-  //     List<QueryDocumentSnapshot> filteredDocs = [];
-  //
-  //
-  //     for (var doc in allPendingSnapshot.docs) {
-  //       Map<String, dynamic>? data = doc.data() as Map<String, dynamic>?;
-  //
-  //       if (data == null) continue;
-  //
-  //       dynamic docRouteNumber = data['ROUTE_NUMBER'];
-  //       String transferTo = data['TRANSFER_TO'] ?? '';
-  //       String transferType = data['TRANSFER_TYPE'] ?? '';
-  //       String addedByType = data['ADDED_BY_TYPE'] ?? '';
-  //
-  //       bool isMatch = false;
-  //
-  //
-  //       if (addedByType == "Driver") {
-  //         isMatch = true;
-  //       }
-  //
-  //       else if (docRouteNumber is String && docRouteNumber == routeNumber) {
-  //         isMatch = true;
-  //       }
-  //       else if (docRouteNumber is List && docRouteNumber.contains(routeNumber)) {
-  //         isMatch = true;
-  //       }
-  //
-  //       if (transferTo == "Sales Executive" && isMatch) {
-  //         filteredDocs.add(doc);
-  //       }
-  //
-  //       else if (transferTo == "Route" && isMatch) {
-  //         filteredDocs.add(doc);
-  //       }
-  //     }
-  //
-  //     Map<String, List<StockTransferClass>> groupedByTransferId = {};
-  //
-  //     for (var doc in filteredDocs) {
-  //       Map<String, dynamic>? data = doc.data() as Map<String, dynamic>?;
-  //
-  //       if (data == null || !data.containsKey('TRANSFER_ID')) {
-  //         continue;
-  //       }
-  //
-  //       String transferId = data['TRANSFER_ID'];
-  //       String transferType = data['TRANSFER_TYPE'] ?? '';
-  //
-  //       Map<String, dynamic> otherProductsMap = {};
-  //       if (data['OTHER_PRODUCTS'] != null) {
-  //         if (data['OTHER_PRODUCTS'] is List) {
-  //           List<dynamic> productsList = List<dynamic>.from(data['OTHER_PRODUCTS']);
-  //           for (int i = 0; i < productsList.length; i++) {
-  //             otherProductsMap[i.toString()] = productsList[i];
-  //           }
-  //         } else if (data['OTHER_PRODUCTS'] is Map) {
-  //           otherProductsMap = Map<String, dynamic>.from(data['OTHER_PRODUCTS']);
-  //         }
-  //       }
-  //
-  //       dynamic routeNumberData = data['ROUTE_NUMBER'];
-  //       String routeNumberValue;
-  //
-  //       if (routeNumberData is List && routeNumberData.isNotEmpty) {
-  //         routeNumberValue = routeNumberData[0].toString();
-  //       } else if (routeNumberData is String) {
-  //         routeNumberValue = routeNumberData;
-  //       } else {
-  //         routeNumberValue = '';
-  //       }
-  //
-  //       // Create StockTransferClass object
-  //       StockTransferClass stockTransfer = StockTransferClass(
-  //         transferToRouteNumber:data['TRANSFER_TO_ROUTE_NUMBER'] ??'',
-  //         routeNumber: routeNumberValue,
-  //         regionName: data['REGION_NAME'] ?? '',
-  //         regionId: data['REGION_ID'] ?? '',
-  //         transferType: transferType,
-  //         transferId: transferId,
-  //         id: data['ID'] ?? '',
-  //         fiveGallonBottle: data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0,
-  //         emptyFiveGallonBottle: data['EMPTY_FIVE_GALLON_BOTTLE'] ?? 0,
-  //         otherProducts: otherProductsMap,
-  //         addedBy: data['ADDED_BY'] ?? '',
-  //         addedByType: data['ADDED_BY_TYPE'] ?? data['ADDED_BY TYPE'] ?? '',
-  //         addedDate: getStringValue(data['ADDED_DATE']),
-  //         transferTo: data['TRANSFER_TO'] ?? '',
-  //         transferStatus: data['TRANSFER_STATUS'] ?? '',
-  //         approvedDate: getStringValue(data['APPROVED_DATE']),
-  //         approvedBy: data['APPROVED_BY'] ?? '',
-  //         approvedUserType: data['APPROVED_USER_TYPE'] ?? data['APPROVED_USER TYPE'] ?? '',
-  //         unloadedFiveGallonBottle: data['UNLOADED_FIVE_GALLON_BOTTLE'] ?? 0,
-  //         unloadedEmptyFiveGallonBottle: data['UNLOADED_EMPTY_FIVE_GALLON_BOTTLE'] ?? 0,
-  //         executiveName: data['SALES_EXECUTIVE_NAME'] ?? '',
-  //       );
-  //
-  //       // Add to grouped map
-  //       if (!groupedByTransferId.containsKey(transferId)) {
-  //         groupedByTransferId[transferId] = [];
-  //       }
-  //       groupedByTransferId[transferId]!.add(stockTransfer);
-  //     }
-  //
-  //     for (var transferId in groupedByTransferId.keys) {
-  //       var transferItems = groupedByTransferId[transferId]!;
-  //
-  //       bool hasLoaded = transferItems.any((item) => item.transferType == "LOADED");
-  //       bool hasUnloaded = transferItems.any((item) => item.transferType == "UNLOADED");
-  //
-  //       if (hasLoaded && hasUnloaded) {
-  //         loadedAndUnloadedList.addAll(transferItems);
-  //       } else if (hasLoaded) {
-  //         var loadedItems = transferItems
-  //             .where((item) => item.transferType == "LOADED")
-  //             .toList();
-  //         loadedOnlyList.addAll(loadedItems);
-  //       } else if (hasUnloaded) {
-  //         var unloadedItems = transferItems
-  //             .where((item) => item.transferType == "UNLOADED")
-  //             .toList();
-  //         unloadedOnlyList.addAll(unloadedItems);
-  //       }
-  //     }
-  //
-  //     filteredLoadedOnlyList = List.from(loadedOnlyList);
-  //     filteredUnloadedOnlyList = List.from(unloadedOnlyList);
-  //     filteredLoadedAndUnloadedList = List.from(loadedAndUnloadedList);
-  //
-  //     print("Loaded only list: ${loadedOnlyList.length}");
-  //     print("Unloaded only list: ${unloadedOnlyList.length}");
-  //     print("Loaded and unloaded list: ${loadedAndUnloadedList.length}");
-  //     // isFetching = false;
-  //     // notifyListeners();
-  //   } catch (e, stackTrace) {
-  //     print("Error getting stock transfers for pending: $e");
-  //     print(stackTrace);
-  //   }
-  // }
-
-
-
   StreamSubscription<QuerySnapshot>? stockTransferPendingSubscription;
   StreamSubscription<QuerySnapshot>? stockTransferPendingSubscription2;
 
+// ഒരു simple flag മാത്രം add ചെയ്യുക
+  bool isProcessing = false;
+  Set<String> processedTransferIds = <String>{};
+
+
   Future<void> getStockTransferPending() async {
     try {
+      // Original logic - no changes
+      if (isProcessing) return;
+      isProcessing = true;
+
       await stockTransferPendingSubscription?.cancel();
+      await stockTransferPendingSubscription2?.cancel();
+
       SharedPreferences prefs = await SharedPreferences.getInstance();
 
       bool isLoggedIn = prefs.getBool('isLoggedIn') ?? false;
       if (!isLoggedIn) {
-        // print("User not logged in - RETURNING");
+        isProcessing = false;
         return;
       }
 
@@ -2731,6 +2549,7 @@ class DriverProvider with ChangeNotifier {
       String? jobRole = prefs.getString('job_role');
       String? userId = prefs.getString('userId');
       String routeString = '';
+
       if (staffRoute != null && staffRoute.isNotEmpty) {
         try {
           var decoded = jsonDecode(staffRoute);
@@ -2744,40 +2563,38 @@ class DriverProvider with ChangeNotifier {
           routeString = staffRoute;
         }
       }
+
       if (staffName == null || staffName.isEmpty) {
-        // print("No staff name found in SharedPreferences - RETURNING");
+        isProcessing = false;
         return;
       }
 
       if (staffRegionId == null || staffRegionId.isEmpty) {
         print("No region ID found in SharedPreferences - RETURNING");
+        isProcessing = false;
         return;
       }
 
       if (staffRoute == null || staffRoute.isEmpty) {
         print("No route found in SharedPreferences - RETURNING");
+        isProcessing = false;
         return;
       }
 
       String routeNumber = staffRoute.trim();
-      print("routeId..............."+routeNumber);
-      // print("Using route number: $routeNumber");
+      print("routeId..............." + routeNumber);
 
-      await stockTransferPendingSubscription?.cancel();
-      await stockTransferPendingSubscription2?.cancel();
-
+      // Original clear logic + new addition
       loadedOnlyList.clear();
       unloadedOnlyList.clear();
       loadedAndUnloadedList.clear();
+      processedTransferIds.clear(); // Only new line added here
 
       DateTime day = DateTime.now();
       DateTime firstDate = DateTime(day.year, day.month, day.day);
       DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
 
-      // print("Date range: $firstDate to $endDate");
-      // print("Setting up real-time listener...");
-
-      // First database query (removed "Sales Executive" from whereIn)
+      // First query - exactly same as original
       stockTransferPendingSubscription = db
           .collection("STOCK_TRANSFER")
           .where('TRANSFER_STATUS', isEqualTo: "Pending")
@@ -2789,10 +2606,8 @@ class DriverProvider with ChangeNotifier {
           .orderBy('ADDED_DATE', descending: true)
           .snapshots()
           .listen((QuerySnapshot allPendingSnapshot) {
-        loadedOnlyList.clear();
-        unloadedOnlyList.clear();
-        loadedAndUnloadedList.clear();
 
+        // Original filtering logic - no changes
         List<QueryDocumentSnapshot> filteredDocs = [];
 
         for (var doc in allPendingSnapshot.docs) {
@@ -2809,6 +2624,7 @@ class DriverProvider with ChangeNotifier {
             print("Document matched and added to filtered list");
           }
         }
+
         Map<String, List<StockTransferClass>> groupedByTransferId = {};
 
         for (var doc in filteredDocs) {
@@ -2874,35 +2690,10 @@ class DriverProvider with ChangeNotifier {
           groupedByTransferId[transferId]!.add(stockTransfer);
         }
 
-        for (var transferId in groupedByTransferId.keys) {
-          var transferItems = groupedByTransferId[transferId]!;
-
-          bool hasLoaded = transferItems.any((item) => item.transferType == "LOADED");
-          bool hasUnloaded = transferItems.any((item) => item.transferType == "UNLOADED");
-
-          if (hasLoaded && hasUnloaded) {
-            loadedAndUnloadedList.addAll(transferItems);
-          } else if (hasLoaded) {
-            var loadedItems = transferItems
-                .where((item) => item.transferType == "LOADED")
-                .toList();
-            loadedOnlyList.addAll(loadedItems);
-          } else if (hasUnloaded) {
-            var unloadedItems = transferItems
-                .where((item) => item.transferType == "UNLOADED")
-                .toList();
-            unloadedOnlyList.addAll(unloadedItems);
-          }
-        }
-
-        filteredLoadedOnlyList = List.from(loadedOnlyList);
-        filteredUnloadedOnlyList = List.from(unloadedOnlyList);
-        filteredLoadedAndUnloadedList = List.from(loadedAndUnloadedList);
-
-        notifyListeners();
+        _processFirstQueryData(groupedByTransferId);
       });
 
-      db.collection("STOCK_TRANSFER")
+      stockTransferPendingSubscription2 = db.collection("STOCK_TRANSFER")
           .where('TRANSFER_STATUS', isEqualTo: "Pending")
           .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
           .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
@@ -2912,9 +2703,7 @@ class DriverProvider with ChangeNotifier {
           .orderBy('ADDED_DATE', descending: true)
           .snapshots()
           .listen((QuerySnapshot salesExecutiveSnapshot) {
-        loadedOnlyList.clear();
-        unloadedOnlyList.clear();
-        loadedAndUnloadedList.clear();
+
         List<QueryDocumentSnapshot> filteredDocs = [];
 
         for (var doc in salesExecutiveSnapshot.docs) {
@@ -2926,7 +2715,6 @@ class DriverProvider with ChangeNotifier {
           print("Sales Executive Query - Document added: ${data['TRANSFER_ID']}");
         }
 
-        // Process filtered documents into StockTransferClass objects
         Map<String, List<StockTransferClass>> groupedByTransferId = {};
 
         for (var doc in filteredDocs) {
@@ -2992,51 +2780,514 @@ class DriverProvider with ChangeNotifier {
           groupedByTransferId[transferId]!.add(stockTransfer);
         }
 
-        for (var transferId in groupedByTransferId.keys) {
-          var transferItems = groupedByTransferId[transferId]!;
-
-          bool hasLoaded = transferItems.any((item) => item.transferType == "LOADED");
-          bool hasUnloaded = transferItems.any((item) => item.transferType == "UNLOADED");
-
-          if (hasLoaded && hasUnloaded) {
-            loadedAndUnloadedList.addAll(transferItems);
-          } else if (hasLoaded) {
-            var loadedItems = transferItems
-                .where((item) => item.transferType == "LOADED")
-                .toList();
-            loadedOnlyList.addAll(loadedItems);
-          } else if (hasUnloaded) {
-            var unloadedItems = transferItems
-                .where((item) => item.transferType == "UNLOADED")
-                .toList();
-            unloadedOnlyList.addAll(unloadedItems);
-          }
-        }
-
-        filteredLoadedOnlyList = List.from(loadedOnlyList);
-        filteredUnloadedOnlyList = List.from(unloadedOnlyList);
-        filteredLoadedAndUnloadedList = List.from(loadedAndUnloadedList);
-
-        notifyListeners();
+        _processSecondQueryData(groupedByTransferId);
       });
 
+      isProcessing = false;
       print("Listener setup completed successfully");
 
     } catch (e, stackTrace) {
       print("Error getting stock transfers for pending: $e");
       print("Stack trace: $stackTrace");
+      isProcessing = false;
     }
   }
 
+
+  void _processFirstQueryData(Map<String, List<StockTransferClass>> groupedByTransferId) {
+    for (var transferId in groupedByTransferId.keys) {
+      if (processedTransferIds.contains(transferId)) continue;
+
+      var transferItems = groupedByTransferId[transferId]!;
+      processedTransferIds.add(transferId);
+
+      bool hasLoaded = transferItems.any((item) => item.transferType == "LOADED");
+      bool hasUnloaded = transferItems.any((item) => item.transferType == "UNLOADED");
+
+      if (hasLoaded && hasUnloaded) {
+        loadedAndUnloadedList.addAll(transferItems);
+      } else if (hasLoaded) {
+        var loadedItems = transferItems
+            .where((item) => item.transferType == "LOADED")
+            .toList();
+        loadedOnlyList.addAll(loadedItems);
+      } else if (hasUnloaded) {
+        var unloadedItems = transferItems
+            .where((item) => item.transferType == "UNLOADED")
+            .toList();
+        unloadedOnlyList.addAll(unloadedItems);
+      }
+    }
+
+    // എല്ലാ lists um sort ചെയ്യുക - ഇതാണ് main fix
+    _sortAllLists();
+    _updateFilteredLists();
+  }
+
+// Modified second query processing - sorting added
+  void _processSecondQueryData(Map<String, List<StockTransferClass>> groupedByTransferId) {
+    for (var transferId in groupedByTransferId.keys) {
+      if (processedTransferIds.contains(transferId)) continue;
+
+      var transferItems = groupedByTransferId[transferId]!;
+      processedTransferIds.add(transferId);
+
+      bool hasLoaded = transferItems.any((item) => item.transferType == "LOADED");
+      bool hasUnloaded = transferItems.any((item) => item.transferType == "UNLOADED");
+
+      if (hasLoaded && hasUnloaded) {
+        loadedAndUnloadedList.addAll(transferItems);
+      } else if (hasLoaded) {
+        var loadedItems = transferItems
+            .where((item) => item.transferType == "LOADED")
+            .toList();
+        loadedOnlyList.addAll(loadedItems);
+      } else if (hasUnloaded) {
+        var unloadedItems = transferItems
+            .where((item) => item.transferType == "UNLOADED")
+            .toList();
+        unloadedOnlyList.addAll(unloadedItems);
+      }
+    }
+
+    // എല്ലാ lists um sort ചെയ്യുക - ഇതാണ് main fix
+    _sortAllLists();
+    _updateFilteredLists();
+  }
+
+// New method - All lists sort ചെയ്യാൻ
+  void _sortAllLists() {
+    // loadedOnlyList sort ചെയ്യുക
+    loadedOnlyList.sort((a, b) {
+      DateTime? dateA = _parseAddedDate(a.addedDate);
+      DateTime? dateB = _parseAddedDate(b.addedDate);
+
+      if (dateA == null && dateB == null) return 0;
+      if (dateA == null) return 1;
+      if (dateB == null) return -1;
+
+      return dateB.compareTo(dateA); // Latest first (descending)
+    });
+
+    // unloadedOnlyList sort ചെയ്യുക
+    unloadedOnlyList.sort((a, b) {
+      DateTime? dateA = _parseAddedDate(a.addedDate);
+      DateTime? dateB = _parseAddedDate(b.addedDate);
+
+      if (dateA == null && dateB == null) return 0;
+      if (dateA == null) return 1;
+      if (dateB == null) return -1;
+
+      return dateB.compareTo(dateA); // Latest first (descending)
+    });
+
+    // loadedAndUnloadedList sort ചെയ്യുക
+    loadedAndUnloadedList.sort((a, b) {
+      DateTime? dateA = _parseAddedDate(a.addedDate);
+      DateTime? dateB = _parseAddedDate(b.addedDate);
+
+      if (dateA == null && dateB == null) return 0;
+      if (dateA == null) return 1;
+      if (dateB == null) return -1;
+
+      return dateB.compareTo(dateA); // Latest first (descending)
+    });
+  }
+
+// Helper method - Date parse ചെയ്യാൻ
+  DateTime? _parseAddedDate(String? dateString) {
+    if (dateString == null || dateString.isEmpty) return null;
+
+    try {
+      // If it's already a DateTime string, parse directly
+      return DateTime.parse(dateString);
+    } catch (e) {
+      try {
+        // If it's a timestamp string, parse as int then convert
+        int timestamp = int.parse(dateString);
+        return DateTime.fromMillisecondsSinceEpoch(timestamp);
+      } catch (e2) {
+        print("Error parsing date: $dateString - $e2");
+        return null;
+      }
+    }
+  }
+
+// Alternative approach - if you want to sort only once after all data loaded
+  void _updateFilteredLists() {
+    // Copy to filtered lists
+    filteredLoadedOnlyList = List.from(loadedOnlyList);
+    filteredUnloadedOnlyList = List.from(unloadedOnlyList);
+    filteredLoadedAndUnloadedList = List.from(loadedAndUnloadedList);
+
+    // Optional: Final sort on filtered lists too
+    filteredLoadedOnlyList.sort((a, b) {
+      DateTime? dateA = _parseAddedDate(a.addedDate);
+      DateTime? dateB = _parseAddedDate(b.addedDate);
+      if (dateA == null && dateB == null) return 0;
+      if (dateA == null) return 1;
+      if (dateB == null) return -1;
+      return dateB.compareTo(dateA);
+    });
+
+    filteredUnloadedOnlyList.sort((a, b) {
+      DateTime? dateA = _parseAddedDate(a.addedDate);
+      DateTime? dateB = _parseAddedDate(b.addedDate);
+      if (dateA == null && dateB == null) return 0;
+      if (dateA == null) return 1;
+      if (dateB == null) return -1;
+      return dateB.compareTo(dateA);
+    });
+
+    filteredLoadedAndUnloadedList.sort((a, b) {
+      DateTime? dateA = _parseAddedDate(a.addedDate);
+      DateTime? dateB = _parseAddedDate(b.addedDate);
+      if (dateA == null && dateB == null) return 0;
+      if (dateA == null) return 1;
+      if (dateB == null) return -1;
+      return dateB.compareTo(dateA);
+    });
+
+    notifyListeners();
+  }
   void cancelPendingSubscription() {
     stockTransferPendingSubscription?.cancel();
+    stockTransferPendingSubscription2?.cancel();
   }
   @override
   void dispose() {
     cancelPendingSubscription();
-    // stopNotificationListener();
     super.dispose();
   }
+
+
+
+  // StreamSubscription<QuerySnapshot>? stockTransferPendingSubscription;
+  // StreamSubscription<QuerySnapshot>? stockTransferPendingSubscription2;
+  //
+  // Future<void> getStockTransferPending() async {
+  //   try {
+  //     await stockTransferPendingSubscription?.cancel();
+  //     SharedPreferences prefs = await SharedPreferences.getInstance();
+  //
+  //     bool isLoggedIn = prefs.getBool('isLoggedIn') ?? false;
+  //     if (!isLoggedIn) {
+  //       // print("User not logged in - RETURNING");
+  //       return;
+  //     }
+  //
+  //     String? staffRegionId = prefs.getString('regionId');
+  //     String? staffRoute = prefs.getString('route');
+  //     String? staffName = prefs.getString('userName');
+  //     String? jobRole = prefs.getString('job_role');
+  //     String? userId = prefs.getString('userId');
+  //     String routeString = '';
+  //     if (staffRoute != null && staffRoute.isNotEmpty) {
+  //       try {
+  //         var decoded = jsonDecode(staffRoute);
+  //         if (decoded is List && decoded.isNotEmpty) {
+  //           routeString = decoded[0].toString();
+  //         } else {
+  //           routeString = staffRoute;
+  //         }
+  //       } catch (e) {
+  //         print("Error decoding route array: $e");
+  //         routeString = staffRoute;
+  //       }
+  //     }
+  //     if (staffName == null || staffName.isEmpty) {
+  //       // print("No staff name found in SharedPreferences - RETURNING");
+  //       return;
+  //     }
+  //
+  //     if (staffRegionId == null || staffRegionId.isEmpty) {
+  //       print("No region ID found in SharedPreferences - RETURNING");
+  //       return;
+  //     }
+  //
+  //     if (staffRoute == null || staffRoute.isEmpty) {
+  //       print("No route found in SharedPreferences - RETURNING");
+  //       return;
+  //     }
+  //
+  //     String routeNumber = staffRoute.trim();
+  //     print("routeId..............."+routeNumber);
+  //     // print("Using route number: $routeNumber");
+  //
+  //     await stockTransferPendingSubscription?.cancel();
+  //     await stockTransferPendingSubscription2?.cancel();
+  //
+  //     loadedOnlyList.clear();
+  //     unloadedOnlyList.clear();
+  //     loadedAndUnloadedList.clear();
+  //
+  //     DateTime day = DateTime.now();
+  //     DateTime firstDate = DateTime(day.year, day.month, day.day);
+  //     DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+  //
+  //     // print("Date range: $firstDate to $endDate");
+  //     // print("Setting up real-time listener...");
+  //
+  //     // First database query (removed "Sales Executive" from whereIn)
+  //     stockTransferPendingSubscription = db
+  //         .collection("STOCK_TRANSFER")
+  //         .where('TRANSFER_STATUS', isEqualTo: "Pending")
+  //         .where('TRANSFER_TO_ROUTE_NUMBER', isEqualTo: routeNumber)
+  //         .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+  //         .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+  //         .where('ADDED_BY_TYPE', whereIn: ["Driver", "Store Operator", "Store Manager","Sales Executive"])
+  //         .where('REGION_ID', isEqualTo: staffRegionId)
+  //         .orderBy('ADDED_DATE', descending: true)
+  //         .snapshots()
+  //         .listen((QuerySnapshot allPendingSnapshot) {
+  //       loadedOnlyList.clear();
+  //       unloadedOnlyList.clear();
+  //       loadedAndUnloadedList.clear();
+  //
+  //       List<QueryDocumentSnapshot> filteredDocs = [];
+  //
+  //       for (var doc in allPendingSnapshot.docs) {
+  //         Map<String, dynamic>? data = doc.data() as Map<String, dynamic>?;
+  //
+  //         if (data == null) continue;
+  //
+  //         String transferTo = data['TRANSFER_TO'] ?? '';
+  //         String transferToRouteNumber = data['TRANSFER_TO_ROUTE_NUMBER'] ?? '';
+  //
+  //         if ((transferTo == "Sales Executive" || transferTo == "Route") &&
+  //             transferToRouteNumber == routeNumber) {
+  //           filteredDocs.add(doc);
+  //           print("Document matched and added to filtered list");
+  //         }
+  //       }
+  //       Map<String, List<StockTransferClass>> groupedByTransferId = {};
+  //
+  //       for (var doc in filteredDocs) {
+  //         Map<String, dynamic>? data = doc.data() as Map<String, dynamic>?;
+  //
+  //         if (data == null || !data.containsKey('TRANSFER_ID')) {
+  //           continue;
+  //         }
+  //
+  //         String transferId = data['TRANSFER_ID'];
+  //         String transferType = data['TRANSFER_TYPE'] ?? '';
+  //
+  //         Map<String, dynamic> otherProductsMap = {};
+  //         if (data['OTHER_PRODUCTS'] != null) {
+  //           if (data['OTHER_PRODUCTS'] is List) {
+  //             List<dynamic> productsList = List<dynamic>.from(data['OTHER_PRODUCTS']);
+  //             for (int i = 0; i < productsList.length; i++) {
+  //               otherProductsMap[i.toString()] = productsList[i];
+  //             }
+  //           } else if (data['OTHER_PRODUCTS'] is Map) {
+  //             otherProductsMap = Map<String, dynamic>.from(data['OTHER_PRODUCTS']);
+  //           }
+  //         }
+  //
+  //         dynamic routeNumberData = data['ROUTE_NUMBER'];
+  //         String routeNumberValue;
+  //
+  //         if (routeNumberData is List && routeNumberData.isNotEmpty) {
+  //           routeNumberValue = routeNumberData[0].toString();
+  //         } else if (routeNumberData is String) {
+  //           routeNumberValue = routeNumberData;
+  //         } else {
+  //           routeNumberValue = '';
+  //         }
+  //
+  //         StockTransferClass stockTransfer = StockTransferClass(
+  //           transferToRouteNumber: data['TRANSFER_TO_ROUTE_NUMBER'] ?? '',
+  //           routeNumber: routeNumberValue,
+  //           regionName: data['REGION_NAME'] ?? '',
+  //           regionId: data['REGION_ID'] ?? '',
+  //           transferType: transferType,
+  //           transferId: transferId,
+  //           id: data['ID'] ?? '',
+  //           fiveGallonBottle: data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0,
+  //           emptyFiveGallonBottle: data['EMPTY_FIVE_GALLON_BOTTLE'] ?? 0,
+  //           otherProducts: otherProductsMap,
+  //           addedBy: data['ADDED_BY'] ?? '',
+  //           addedByType: data['ADDED_BY_TYPE'] ?? data['ADDED_BY TYPE'] ?? '',
+  //           addedDate: getStringValue(data['ADDED_DATE']),
+  //           transferTo: data['TRANSFER_TO'] ?? '',
+  //           transferStatus: data['TRANSFER_STATUS'] ?? '',
+  //           approvedDate: getStringValue(data['APPROVED_DATE']),
+  //           approvedBy: data['APPROVED_BY'] ?? '',
+  //           approvedUserType: data['APPROVED_USER_TYPE'] ?? data['APPROVED_USER TYPE'] ?? '',
+  //           unloadedFiveGallonBottle: data['UNLOADED_FIVE_GALLON_BOTTLE'] ?? 0,
+  //           unloadedEmptyFiveGallonBottle: data['UNLOADED_EMPTY_FIVE_GALLON_BOTTLE'] ?? 0,
+  //           executiveName: data['SALES_EXECUTIVE_NAME'] ?? '',
+  //         );
+  //
+  //         if (!groupedByTransferId.containsKey(transferId)) {
+  //           groupedByTransferId[transferId] = [];
+  //         }
+  //         groupedByTransferId[transferId]!.add(stockTransfer);
+  //       }
+  //
+  //       for (var transferId in groupedByTransferId.keys) {
+  //         var transferItems = groupedByTransferId[transferId]!;
+  //
+  //         bool hasLoaded = transferItems.any((item) => item.transferType == "LOADED");
+  //         bool hasUnloaded = transferItems.any((item) => item.transferType == "UNLOADED");
+  //
+  //         if (hasLoaded && hasUnloaded) {
+  //           loadedAndUnloadedList.addAll(transferItems);
+  //         } else if (hasLoaded) {
+  //           var loadedItems = transferItems
+  //               .where((item) => item.transferType == "LOADED")
+  //               .toList();
+  //           loadedOnlyList.addAll(loadedItems);
+  //         } else if (hasUnloaded) {
+  //           var unloadedItems = transferItems
+  //               .where((item) => item.transferType == "UNLOADED")
+  //               .toList();
+  //           unloadedOnlyList.addAll(unloadedItems);
+  //         }
+  //       }
+  //
+  //       filteredLoadedOnlyList = List.from(loadedOnlyList);
+  //       filteredUnloadedOnlyList = List.from(unloadedOnlyList);
+  //       filteredLoadedAndUnloadedList = List.from(loadedAndUnloadedList);
+  //
+  //       notifyListeners();
+  //     });
+  //
+  //     db.collection("STOCK_TRANSFER")
+  //         .where('TRANSFER_STATUS', isEqualTo: "Pending")
+  //         .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+  //         .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+  //         .where('REGION_ID', isEqualTo: staffRegionId)
+  //         .where('TRANSFER_TO', whereIn:["Route","Sales Executive"] )
+  //         .where('ADDED_BY', isEqualTo: userId)
+  //         .orderBy('ADDED_DATE', descending: true)
+  //         .snapshots()
+  //         .listen((QuerySnapshot salesExecutiveSnapshot) {
+  //       loadedOnlyList.clear();
+  //       unloadedOnlyList.clear();
+  //       loadedAndUnloadedList.clear();
+  //       List<QueryDocumentSnapshot> filteredDocs = [];
+  //
+  //       for (var doc in salesExecutiveSnapshot.docs) {
+  //         Map<String, dynamic>? data = doc.data() as Map<String, dynamic>?;
+  //
+  //         if (data == null) continue;
+  //
+  //         filteredDocs.add(doc);
+  //         print("Sales Executive Query - Document added: ${data['TRANSFER_ID']}");
+  //       }
+  //
+  //       // Process filtered documents into StockTransferClass objects
+  //       Map<String, List<StockTransferClass>> groupedByTransferId = {};
+  //
+  //       for (var doc in filteredDocs) {
+  //         Map<String, dynamic>? data = doc.data() as Map<String, dynamic>?;
+  //
+  //         if (data == null || !data.containsKey('TRANSFER_ID')) {
+  //           continue;
+  //         }
+  //
+  //         String transferId = data['TRANSFER_ID'];
+  //         String transferType = data['TRANSFER_TYPE'] ?? '';
+  //
+  //         Map<String, dynamic> otherProductsMap = {};
+  //         if (data['OTHER_PRODUCTS'] != null) {
+  //           if (data['OTHER_PRODUCTS'] is List) {
+  //             List<dynamic> productsList = List<dynamic>.from(data['OTHER_PRODUCTS']);
+  //             for (int i = 0; i < productsList.length; i++) {
+  //               otherProductsMap[i.toString()] = productsList[i];
+  //             }
+  //           } else if (data['OTHER_PRODUCTS'] is Map) {
+  //             otherProductsMap = Map<String, dynamic>.from(data['OTHER_PRODUCTS']);
+  //           }
+  //         }
+  //
+  //         dynamic routeNumberData = data['ROUTE_NUMBER'];
+  //         String routeNumberValue;
+  //
+  //         if (routeNumberData is List && routeNumberData.isNotEmpty) {
+  //           routeNumberValue = routeNumberData[0].toString();
+  //         } else if (routeNumberData is String) {
+  //           routeNumberValue = routeNumberData;
+  //         } else {
+  //           routeNumberValue = '';
+  //         }
+  //
+  //         StockTransferClass stockTransfer = StockTransferClass(
+  //           transferToRouteNumber: data['TRANSFER_TO_ROUTE_NUMBER'] ?? '',
+  //           routeNumber: routeNumberValue,
+  //           regionName: data['REGION_NAME'] ?? '',
+  //           regionId: data['REGION_ID'] ?? '',
+  //           transferType: transferType,
+  //           transferId: transferId,
+  //           id: data['ID'] ?? '',
+  //           fiveGallonBottle: data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0,
+  //           emptyFiveGallonBottle: data['EMPTY_FIVE_GALLON_BOTTLE'] ?? 0,
+  //           otherProducts: otherProductsMap,
+  //           addedBy: data['ADDED_BY'] ?? '',
+  //           addedByType: data['ADDED_BY_TYPE'] ?? data['ADDED_BY TYPE'] ?? '',
+  //           addedDate: getStringValue(data['ADDED_DATE']),
+  //           transferTo: data['TRANSFER_TO'] ?? '',
+  //           transferStatus: data['TRANSFER_STATUS'] ?? '',
+  //           approvedDate: getStringValue(data['APPROVED_DATE']),
+  //           approvedBy: data['APPROVED_BY'] ?? '',
+  //           approvedUserType: data['APPROVED_USER_TYPE'] ?? data['APPROVED_USER TYPE'] ?? '',
+  //           unloadedFiveGallonBottle: data['UNLOADED_FIVE_GALLON_BOTTLE'] ?? 0,
+  //           unloadedEmptyFiveGallonBottle: data['UNLOADED_EMPTY_FIVE_GALLON_BOTTLE'] ?? 0,
+  //           executiveName: data['SALES_EXECUTIVE_NAME'] ?? '',
+  //         );
+  //
+  //         if (!groupedByTransferId.containsKey(transferId)) {
+  //           groupedByTransferId[transferId] = [];
+  //         }
+  //         groupedByTransferId[transferId]!.add(stockTransfer);
+  //       }
+  //
+  //       for (var transferId in groupedByTransferId.keys) {
+  //         var transferItems = groupedByTransferId[transferId]!;
+  //
+  //         bool hasLoaded = transferItems.any((item) => item.transferType == "LOADED");
+  //         bool hasUnloaded = transferItems.any((item) => item.transferType == "UNLOADED");
+  //
+  //         if (hasLoaded && hasUnloaded) {
+  //           loadedAndUnloadedList.addAll(transferItems);
+  //         } else if (hasLoaded) {
+  //           var loadedItems = transferItems
+  //               .where((item) => item.transferType == "LOADED")
+  //               .toList();
+  //           loadedOnlyList.addAll(loadedItems);
+  //         } else if (hasUnloaded) {
+  //           var unloadedItems = transferItems
+  //               .where((item) => item.transferType == "UNLOADED")
+  //               .toList();
+  //           unloadedOnlyList.addAll(unloadedItems);
+  //         }
+  //       }
+  //
+  //       filteredLoadedOnlyList = List.from(loadedOnlyList);
+  //       filteredUnloadedOnlyList = List.from(unloadedOnlyList);
+  //       filteredLoadedAndUnloadedList = List.from(loadedAndUnloadedList);
+  //
+  //       notifyListeners();
+  //     });
+  //
+  //     print("Listener setup completed successfully");
+  //
+  //   } catch (e, stackTrace) {
+  //     print("Error getting stock transfers for pending: $e");
+  //     print("Stack trace: $stackTrace");
+  //   }
+  // }
+  //
+  // void cancelPendingSubscription() {
+  //   stockTransferPendingSubscription?.cancel();
+  // }
+  // @override
+  // void dispose() {
+  //   cancelPendingSubscription();
+  //   // stopNotificationListener();
+  //   super.dispose();
+  // }
 
 
 

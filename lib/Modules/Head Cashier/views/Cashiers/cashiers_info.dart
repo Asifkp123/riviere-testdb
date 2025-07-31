@@ -1825,8 +1825,12 @@ class CashiersDetailsScreen extends StatelessWidget {
                           int originalIndex = value.isSearchingExecutive
                               ? (index < 4 ? index : index + 1)
                               : index;
+                          DateTime day = value.selectedDateForCashier ?? DateTime.now();
+                          DateTime startDate = DateTime(day.year, day.month, day.day);
+                          DateTime endDate = DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
+                          print("Selected date for fetch: $startDate to $endDate");
                           if (originalIndex == 0) {
-                            await cashierPro.fetchTotalProductsFromTotalSales(value.selectedStaffId!);
+                            await cashierPro.fetchTotalProductsFromTotalSales(value.selectedStaffId!,);
                             provider.showHeadCashierTotalSales();
                           } else if (originalIndex == 1) {
                             DateTime day = value.selectedDateForCashier;

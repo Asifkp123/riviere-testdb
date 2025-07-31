@@ -408,14 +408,17 @@ String customerId="";
   int executiveClosedCount = 0;
   int executivePendingCount = 0;
 
+  bool isExecutiveLoading = false;
   Future fetchExecutiveDetailsByRegion() async {
+    isExecutiveLoading = true;
+    notifyListeners();
+
     final prefs = await SharedPreferences.getInstance();
     String? region = prefs.getString('staffRegion');
 
-    print(region.toString() + " region for executives");
-
     if (region.toString().isEmpty) {
-      print("No region selected for executives");
+      isExecutiveLoading = false;
+      notifyListeners();
       return;
     }
 
@@ -428,24 +431,53 @@ String customerId="";
           .get();
 
       totalExecutiveCount = executiveQuery.docs.length;
+
+      if (totalExecutiveCount == 0) {
+        executiveClosedCount = 0;
+        executivePendingCount = 0;
+        isExecutiveLoading = false;
+        notifyListeners();
+        return;
+      }
+
+      List<String> staffIds = executiveQuery.docs
+          .map((doc) => (doc.data() as Map<String, dynamic>)["STAFF_ID"] as String? ?? "")
+          .where((id) => id.isNotEmpty)
+          .toList();
+      List<Future<QuerySnapshot>> settlementQueries = [];
+
+      for (int i = 0; i < staffIds.length; i += 10) {
+        int end = (i + 10 < staffIds.length) ? i + 10 : staffIds.length;
+        List<String> batch = staffIds.sublist(i, end);
+
+        settlementQueries.add(
+            db.collection("CASHIER_SETTLEMENT")
+                .where("STAFF_ID", whereIn: batch)
+                .where("REGION", isEqualTo: region.toString())
+                .get()
+        );
+      }
+      final settlementResults = await Future.wait(settlementQueries);
+
+      Map<String, Map<String, dynamic>> settlementMap = {};
+      for (var queryResult in settlementResults) {
+        for (var doc in queryResult.docs) {
+          final data = doc.data() as Map<String, dynamic>;
+          String staffId = data["STAFF_ID"] ?? "";
+          if (staffId.isNotEmpty) {
+            settlementMap[staffId] = data;
+          }
+        }
+      }
+
       executiveClosedCount = 0;
       executivePendingCount = 0;
 
-      print("Total Executives in region: $totalExecutiveCount");
-      for (var executiveDoc in executiveQuery.docs) {
-        final executiveData = executiveDoc.data();
-        String staffId = executiveData["STAFF_ID"] ?? "";
-
-        final settlementQuery = await db
-            .collection("CASHIER_SETTLEMENT")
-            .where("STAFF_ID", isEqualTo: staffId)
-            .where("REGION", isEqualTo: region.toString())
-            .get();
-
-        if (settlementQuery.docs.isNotEmpty) {
-          var latestSettlement = settlementQuery.docs.first.data();
-          String status = latestSettlement["STATUS"] ?? "";
-          double pendingAmount = _toDouble(latestSettlement["PENDING_AMOUNT"]);
+      for (String staffId in staffIds) {
+        if (settlementMap.containsKey(staffId)) {
+          var settlement = settlementMap[staffId]!;
+          String status = settlement["STATUS"] ?? "";
+          double pendingAmount = _toDouble(settlement["PENDING_AMOUNT"]);
 
           if (status == "Closed" || pendingAmount == 0) {
             executiveClosedCount++;
@@ -457,12 +489,11 @@ String customerId="";
         }
       }
 
-      print("Executive Closed: $executiveClosedCount | Executive Pending: $executivePendingCount");
-
-      notifyListeners();
-
     } catch (e) {
       print("Error fetching executive details: $e");
+    } finally {
+      isExecutiveLoading = false;
+      notifyListeners();
     }
   }
 

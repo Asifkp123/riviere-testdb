@@ -100,6 +100,7 @@ class HeadCashierMainProvider with ChangeNotifier {
   }
 
   Future<void> getCashiers(String regionId) async {
+    print("clikeddddddddddddddddd");
     try {
       isLoading = true;
       notifyListeners();
@@ -212,10 +213,8 @@ class HeadCashierMainProvider with ChangeNotifier {
               : (settlementData['CASH_RECEIVED'] as double);
         }
 
-        // Add to cashier's total
         totalCashForCashier += cashReceived;
 
-        // Store transaction details
         transactions.add({
           'DOC_ID': settlementData['DOC_ID'] ?? '',
           'DATE': settlementData['DATE'] ?? '',
@@ -2796,8 +2795,16 @@ DateTime selectedDateForCashier=DateTime.now();
     if(billsSnapshot!=null){
       for (var doc in billsSnapshot.docs) {
         final data = doc.data();
+        // double totalAmount=0;
+        // if(fromWhere=="LOST"){
+        //   totalAmount=data["GRAND_TOTAL"]??0;
+        // }else{
+        //   totalAmount=data[fromWhere]??0;
+        // }
         double totalAmount=0;
         if(fromWhere=="LOST"){
+          totalAmount=data["GRAND_TOTAL"]??0;
+        }else if(fromWhere=="CREDIT"){
           totalAmount=data["GRAND_TOTAL"]??0;
         }else{
           totalAmount=data[fromWhere]??0;
