@@ -542,7 +542,20 @@ class CreateRegionScreen extends StatelessWidget {
                               );
                               return;
                             }
-
+                            if (provider.isRegionNameExists(provider.regionNameController.text, provider.editingRegionId)) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: Text_Widget(
+                                    text: "Region name already exists",
+                                    fontSize: 14,
+                                    color: whiteFFFF,
+                                    fontweight: FontWeight.w400,
+                                  ),
+                                  backgroundColor: Colors.red,
+                                ),
+                              );
+                              return;
+                            }
                             if (provider.editingRegionId?.isNotEmpty ?? false) {
                               provider.addRegionsForAdmin(
                                   context, "EDIT", provider.editingRegionId ?? "");
