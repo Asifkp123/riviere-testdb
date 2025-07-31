@@ -49,6 +49,13 @@ class AddOtherProductDropDown extends StatelessWidget {
                       width,
                       height,
                       context),
+                  sizedBoxHT10,
+                  _buildCategory(
+                      "Coupons",
+                      provider.couponsListNew,
+                      width,
+                      height,
+                      context),
                 ],
               ) : Column(
                 children: [
