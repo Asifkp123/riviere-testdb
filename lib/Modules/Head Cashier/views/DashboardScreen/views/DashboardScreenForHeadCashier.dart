@@ -57,6 +57,21 @@ class _DashboardScreenForHeadCashierState extends State<DashboardScreenForHeadCa
                 ],);
               },
             ),
+            sizedBoxHT5,
+            Consumer<HeadCashierDashboardScreenProvider>(
+              builder: (context, cashierMainPro, child) {
+                print("UI: completedSettlementCount = ${cashierMainPro.completedSettlementCount}");
+                return Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Expanded(child: StatusCard(title: 'Total Executives', count: cashierMainPro.totalExecutiveCount)),
+                    sizedBoxWT15,
+                    Expanded(child: StatusCard(title: 'Executive Closed', count: cashierMainPro.executiveClosedCount)),
+                    sizedBoxWT15,
+                    Expanded(child: StatusCard(title: 'Executive Pending', count: cashierMainPro.executivePendingCount)),
+                  ],);
+              },
+            ),
             const SizedBox(height: 16),
             const Divider(
               height: 5,
