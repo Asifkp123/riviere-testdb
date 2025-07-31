@@ -957,6 +957,8 @@ class CreditSettlementScreen extends StatelessWidget {
     this.routeList,
     required this.fromWhere,
     this.isSelectedStaff = false,
+    this.autoOpenDialog = false,
+
   });
   final selectedRouteNotifier = ValueNotifier<String?>(null);
   ScrollController verticalScrollCT = ScrollController();
@@ -966,12 +968,25 @@ class CreditSettlementScreen extends StatelessWidget {
   String fromWhere;
   String? routeList;
   final bool isSelectedStaff;
+  final bool autoOpenDialog;
 
   String? regionid;
   @override
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
+    if (autoOpenDialog && isSelectedStaff && staffId != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) async {
+        final provider = Provider.of<CashierProvider>(context, listen: false);
+
+        await provider.loadStaffCreditInfo(staffId ?? '');
+        await provider.calculateSalesmanCreditsForSelectedStaff(staffId ?? '');
+
+        if (context.mounted) {
+          showStaffCreditSettlementDialog(context, staffId!, staffName!);
+        }
+      });
+    }
 
     // Add initState equivalent
     // WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -2884,6 +2899,8 @@ class CreditSettlementScreen extends StatelessWidget {
   //     },
   //   );
   // }
+
+
   void showStaffCreditSettlementDialog(
       BuildContext context, String staffId, String staffName) {
     var height = MediaQuery.of(context).size.height;
