@@ -728,6 +728,27 @@ class _LoopScreenState extends State<LoopScreen> {
             }
           ),
 
+          SizedBox(height: 20,),
+          Consumer<ForTestProvider>(
+              builder: (context15,testPro,child) {
+                return Center(
+                  child: ElevatedButton(
+                    style: const ButtonStyle(
+                        backgroundColor:WidgetStatePropertyAll(Color(0xff2C3F9D))
+                    ),
+                    onPressed: (){
+                    testPro.importBulkFixedOtp([
+                "501501501501","502502502502","503503503503","504504504504"
+                    ]);
+                    },
+                    child: const Text('Import Fixed Otp',style: TextStyle(
+                        color: Colors.white,fontWeight: FontWeight.w600,fontSize: 15
+                    ),),
+                  ),
+                );
+              }
+          ),
+
         ],
       ),
     );
