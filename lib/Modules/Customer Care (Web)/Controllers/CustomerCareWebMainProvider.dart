@@ -12312,7 +12312,7 @@ print("fdgdfgdfiouiooi _selectedStatusForFilterActiveCustomer=$_selectedStatusFo
       selectedProductsForCC.removeWhere(
             (product) => product.productName.trim().toLowerCase() == 'empty five gallon bottle',
       );
-
+print(couponsListNew.length.toString()+"asdasdfffffff");
     } catch (e) {
       print('Error fetching products: $e');
     } finally {

@@ -47,7 +47,7 @@ class PhoneOrderPage_CustomerCareWeb extends StatelessWidget {
                 children: [
                   sizedBoxHT10,
                   Container(
-                    margin: EdgeInsets.symmetric(horizontal: 25,vertical: 10),
+                    margin: const EdgeInsets.symmetric(horizontal: 25,vertical: 10),
                     height: 52,
                     padding: const EdgeInsets.symmetric(),
                     decoration: BoxDecoration(
@@ -86,7 +86,7 @@ class PhoneOrderPage_CustomerCareWeb extends StatelessWidget {
                   Consumer<CustomerCareWebMainProvider>(
                     builder: (context, value14, child) {
                       return Container(
-                        margin: EdgeInsets.symmetric(horizontal: 25),
+                        margin: const EdgeInsets.symmetric(horizontal: 25),
                         height: 87,
 
                         // height: height / 18.7,
@@ -94,7 +94,7 @@ class PhoneOrderPage_CustomerCareWeb extends StatelessWidget {
                         decoration: BoxDecoration(
                           border: Border.all(width: 1,color: Colors.black12),
                           borderRadius: BorderRadius.circular(14),
-                          color: Color(0xffF4F4F4),
+                          color: const Color(0xffF4F4F4),
                         ),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -119,7 +119,7 @@ class PhoneOrderPage_CustomerCareWeb extends StatelessWidget {
                                   borderSide: BorderSide.none,
                                 ),
                                 filled: true,
-                                fillColor: Color(0xffF4F4F4),
+                                fillColor: const Color(0xffF4F4F4),
                                 contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
                               ),
                             ),
@@ -131,7 +131,7 @@ class PhoneOrderPage_CustomerCareWeb extends StatelessWidget {
                   sizedBoxHT20,
 
               Container(
-                      margin: EdgeInsets.symmetric(horizontal: 25,),
+                      margin: const EdgeInsets.symmetric(horizontal: 25,),
                       width: width,
                       padding: const EdgeInsets.symmetric(horizontal: 25, vertical: 10),
                       decoration: BoxDecoration(
@@ -146,7 +146,7 @@ class PhoneOrderPage_CustomerCareWeb extends StatelessWidget {
                             text: "Delivery Date",
                             fontSize: font14,
                             fontweight: wt400,
-                            color: Color(0xfff545454),
+                            color: const Color(0xfff545454),
                           ),
                           sizedBoxHT10,
                           InkWell(
@@ -166,7 +166,7 @@ class PhoneOrderPage_CustomerCareWeb extends StatelessWidget {
                             height: 45,
                             padding: const EdgeInsets.symmetric(vertical: 13),
                             decoration: BoxDecoration(
-                              color: Color(0xffF4F4F4),
+                              color: const Color(0xffF4F4F4),
                               borderRadius: BorderRadius.circular(12),
                             ),
                             child: Padding(
@@ -209,185 +209,6 @@ class PhoneOrderPage_CustomerCareWeb extends StatelessWidget {
                           // Products list......
 
                           sizedBoxHT10,
-                          // value.selectedProductsForCC.isNotEmpty
-                          //     ? ListView.builder(
-                          //         shrinkWrap: true,
-                          //
-                          //         itemCount: value.selectedProductsForCC.length,
-                          //         itemBuilder: (context, index) {
-                          //           final product = value.selectedProductsForCC[index];
-                          //           return product.productName=="Empty Five Gallon Bottle"?SizedBox(): Container(
-                          //             width: width /3.5,
-                          //             height: 115,
-                          //
-                          //             padding: const EdgeInsets.symmetric(vertical: 4),
-                          //             margin: const EdgeInsets.symmetric(vertical: 4),
-                          //             decoration: BoxDecoration(
-                          //               border: Border.all(width: 1,color: Colors.black12),
-                          //
-                          //               color: whiteFFFF,
-                          //               borderRadius: BorderRadius.circular(12),
-                          //             ),
-                          //             child: Padding(
-                          //               padding: const EdgeInsets.symmetric(
-                          //                   horizontal: 10, vertical: 12),
-                          //               child: Column(
-                          //                 children: [
-                          //                   Row(
-                          //                     mainAxisAlignment:
-                          //                         MainAxisAlignment.spaceBetween,
-                          //                     children: [
-                          //                       Text_Widget(
-                          //                         text: product.productName!,
-                          //                         fontSize: 14,
-                          //                         fontweight: wt500,
-                          //                         color: blue3F9D,
-                          //                       ),
-                          //                       Text_Widget(
-                          //                         text: product.displayPrice,
-                          //                         fontSize: 14,
-                          //                         fontweight: wt500,
-                          //                         color: blue3F9D,
-                          //                       ),
-                          //                     ],
-                          //                   ),
-                          //                   sizedBoxHT15,
-                          //                   Row(
-                          //                     mainAxisAlignment:
-                          //                         MainAxisAlignment.spaceBetween,
-                          //                     children: [
-                          //                       Row(
-                          //                         children: [
-                          //                           const Icon(Icons.sell_outlined,
-                          //                               size: 17),
-                          //                           sizedBoxWT10,
-                          //                           Text_Widget(
-                          //                             text: "Quantity",
-                          //                             fontSize: font12,
-                          //                             fontweight: wt600,
-                          //                             color: black1111,
-                          //                           ),
-                          //                         ],
-                          //                       ),
-                          //                       // Row(
-                          //                       //   children: [
-                          //                       //     GestureDetector(
-                          //                       //       onTap: () {
-                          //                       //         print(index);
-                          //                       //         print("asdasdasdads");
-                          //                       //         print(value.selectedProductsForCC.length.toString()+"asdvascasd");
-                          //                       //         value.decrement(index);
-                          //                       //         value.selectedProducts[index].proQuantity.text =
-                          //                       //             value.getCount(index).toStringAsFixed(0); // Sync controller
-                          //                       //       },
-                          //                       //       child: const CircleAvatar(
-                          //                       //         backgroundColor: blueF3FF,
-                          //                       //         radius: 12,
-                          //                       //         child: Icon(
-                          //                       //           Icons.remove,
-                          //                       //           color: blue3F9D,
-                          //                       //           size: 15,
-                          //                       //         ),
-                          //                       //       ),
-                          //                       //     ),
-                          //                       //     sizedBoxWT10, // Ensure this is SizedBox(width: 10)
-                          //                       //     SizedBox(
-                          //                       //       width: 50,
-                          //                       //
-                          //                       //       child: TextField(
-                          //                       //         controller: value.selectedProducts[index].proQuantity, // Use proQuantity
-                          //                       //         keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                          //                       //         textAlign: TextAlign.center,
-                          //                       //         style:  TextStyle(
-                          //                       //           fontSize: font14,
-                          //                       //           fontWeight: FontWeight.w500,
-                          //                       //           color: black1111,
-                          //                       //         ),
-                          //                       //         decoration: const InputDecoration(
-                          //                       //           border: InputBorder.none,
-                          //                       //           contentPadding: EdgeInsets.zero,
-                          //                       //         ),
-                          //                       //         inputFormatters: [
-                          //                       //           FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d{0,2}')), // Allow up to 2 decimals
-                          //                       //         ],
-                          //                       //         onChanged: (newValue) {
-                          //                       //           final parsedValue = double.tryParse(newValue) ?? 1.0;
-                          //                       //           value.updateQuantity(index, parsedValue);
-                          //                       //         },
-                          //                       //       ),
-                          //                       //     ),
-                          //                       //     sizedBoxWT10, // Ensure this is SizedBox(width: 10)
-                          //                       //     GestureDetector(
-                          //                       //       onTap: () {
-                          //                       //         value.increment(index);
-                          //                       //         value.selectedProducts[index].proQuantity.text =
-                          //                       //             value.getCount(index).toStringAsFixed(0); // Sync controller
-                          //                       //       },
-                          //                       //       child: const CircleAvatar(
-                          //                       //         radius: 12,
-                          //                       //         backgroundColor: blueF3FF,
-                          //                       //         child: Icon(
-                          //                       //           Icons.add,
-                          //                       //           color: blue3F9D,
-                          //                       //           size: 15,
-                          //                       //         ),
-                          //                       //       ),
-                          //                       //     ),
-                          //                       //   ],
-                          //                       // )
-                          //                       Container(
-                          //                         width: width/5.3,
-                          //                         height: 46,
-                          //                         padding: const EdgeInsets.symmetric(vertical: 4),
-                          //                         margin: const EdgeInsets.symmetric(vertical: 4),
-                          //                         decoration: BoxDecoration(
-                          //                           border: Border.all(width: 1,color: Colors.black12),
-                          //
-                          //                           color: whiteFFFF,
-                          //                           borderRadius: BorderRadius.circular(12),
-                          //                         ),
-                          //                         child:
-                          //                         SizedBox(
-                          //                           width: 50,
-                          //
-                          //                           child: TextField(
-                          //                             controller: value.selectedProducts[index].proQuantity, // Use proQuantity
-                          //                             keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                          //                             textAlign: TextAlign.center,
-                          //
-                          //                             style:  TextStyle(
-                          //                               fontSize: font14,
-                          //                               fontWeight: FontWeight.w500,
-                          //                               color: black1111,
-                          //                             ),
-                          //
-                          //                             decoration: const InputDecoration(
-                          //                               border: InputBorder.none,
-                          //                               contentPadding: EdgeInsets.zero,
-                          //                               fillColor: Color(0xffF4F4F4),
-                          //                             ),
-                          //                             inputFormatters: [
-                          //                               FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d{0,2}')), // Allow up to 2 decimals
-                          //                             ],
-                          //                             onChanged: (newValue) {
-                          //                               final parsedValue = double.tryParse(newValue) ?? 1.0;
-                          //                               value.updateQuantity(index, parsedValue);
-                          //                             },
-                          //                           ),
-                          //                         ),
-                          //                       ),
-                          //
-                          //
-                          //
-                          //                     ],
-                          //                   ),
-                          //                 ],
-                          //               ),
-                          //             ),
-                          //           );
-                          //         },
-                          //       )
-                          //     : const Text("No Products"),
                         value.selectedProductsForCC.isNotEmpty
                             ? Wrap(
                           spacing: 10,
@@ -505,9 +326,9 @@ class PhoneOrderPage_CustomerCareWeb extends StatelessWidget {
                                   text: "upload Document",
                                 fontSize: font14,
                                 fontweight: wt400,
-                                color: Color(0xfff545454),
+                                color: const Color(0xfff545454),
                               ),
-                              SizedBox(height: 10,),
+                              const SizedBox(height: 10,),
                               Align(
                                 alignment: Alignment.centerLeft,
                                 child:
@@ -579,59 +400,10 @@ class PhoneOrderPage_CustomerCareWeb extends StatelessWidget {
                                   ),
                                 ),
 
-                                // Container(
-                                //   width: width/5.3,
-                                //   height: height / 13,
-                                //   decoration: BoxDecoration(
-                                //       color: greyF4F4,
-                                //       borderRadius: BorderRadius.circular(15)),
-                                //   child: Row(
-                                //     // mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                //     children: [
-                                //
-                                //
-                                //       InkWell(
-                                //         onTap: () {
-                                //           value.pickTicketImage(context,"phone_order","",0);
-                                //
-                                //         },
-                                //         child: Container(
-                                //           margin: const EdgeInsets.symmetric(vertical: 5),
-                                //           width: width/5.3,
-                                //           height: height / 10,
-                                //           decoration: BoxDecoration(
-                                //               color: whiteFFFF,
-                                //               borderRadius: BorderRadius.circular(10)),
-                                //           child: Padding(
-                                //             padding: const EdgeInsets.symmetric(
-                                //                 horizontal: 10),
-                                //             child: Row(
-                                //               mainAxisAlignment:
-                                //               MainAxisAlignment.spaceBetween,
-                                //               children: [
-                                //                 Text_Widget(
-                                //                   text: "Upload Transaction Document",
-                                //                   fontSize: font12,
-                                //                   fontweight: wt500,
-                                //                   color: black1111,
-                                //                 ),
-                                //                 const Icon(
-                                //                   Icons.add_photo_alternate,
-                                //                   color: blue3F9D,
-                                //                   size: 21,
-                                //                 ),
-                                //               ],
-                                //             ),
-                                //           ),
-                                //         ),
-                                //       ),
-                                //     ],
-                                //   ),
-                                // ),
                               ),
 
                             ],
-                          ):SizedBox(),
+                          ):const SizedBox(),
                           sizedBoxHT5,
 
                           // urgent botton..........
@@ -655,7 +427,7 @@ class PhoneOrderPage_CustomerCareWeb extends StatelessWidget {
                               child: Row(
 
                                 children: [
-                                  SizedBox(width: 8,),
+                                  const SizedBox(width: 8,),
                                   Container(
                                     height: 22,
                                     width: 22,
@@ -694,7 +466,7 @@ class PhoneOrderPage_CustomerCareWeb extends StatelessWidget {
 
                   sizedBoxHT20,
                   Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 25,),
+                    padding: const EdgeInsets.symmetric(horizontal: 25,),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -702,7 +474,7 @@ class PhoneOrderPage_CustomerCareWeb extends StatelessWidget {
                           text: "Assign to ",
                           fontSize: font14,
                           fontweight: wt400,
-                          color: Color(0xfff545454),
+                          color: const Color(0xfff545454),
                         ),
                         sizedBoxHT10,
                         const AssigncheckboxforcustomerPhoneOrder(),
@@ -732,7 +504,7 @@ class PhoneOrderPage_CustomerCareWeb extends StatelessWidget {
                           decoration: BoxDecoration(
                             color: whiteFFFF,
                             boxShadow: [
-                              BoxShadow(
+                              const BoxShadow(
                                   color: Colors.black12,
                                   blurStyle: BlurStyle.outer,
                                   blurRadius: 5
@@ -758,7 +530,7 @@ class PhoneOrderPage_CustomerCareWeb extends StatelessWidget {
                       Consumer<CustomerCareWebMainProvider>(
                           builder: (context1,value1,child) {
                             return value1.addCustomerPhoneOrderLoading?
-                                  CircularProgressIndicator(color: Colors.blue,):InkWell(
+                                  const CircularProgressIndicator(color: Colors.blue,):InkWell(
                               onTap: () {
 
                                 final selectedJobRoll = value1.fetchPhoneOrderJobRolesList.firstWhere(
@@ -828,7 +600,7 @@ class PhoneOrderPage_CustomerCareWeb extends StatelessWidget {
                                 decoration: BoxDecoration(
                                   color: blue3F9D,
                                   boxShadow: [
-                                    BoxShadow(
+                                    const BoxShadow(
                                         color: Colors.black12,
                                         blurStyle: BlurStyle.outer,
                                         blurRadius: 5
