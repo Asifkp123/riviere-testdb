@@ -129,6 +129,256 @@ class SalesDetailsScreen extends StatelessWidget {
                   //   ),
                   // ),
                   sizedBoxHT10,
+                  // Container(
+                  //   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
+                  //   decoration: BoxDecoration(
+                  //     color: whiteFFFF,
+                  //     borderRadius: BorderRadius.circular(24),
+                  //   ),
+                  //   child: Column(
+                  //     mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  //     children: [
+                  //       sizedBoxHT8,
+                  //       Row(
+                  //         children: [
+                  //           Text_Widget(
+                  //             text: 'Five Gallon Bottle ',
+                  //             fontSize: font16,
+                  //             fontweight: wt500,
+                  //             color: blue3F9D,
+                  //           )
+                  //         ],
+                  //       ),
+                  //       sizedBoxHT15,
+                  //       Row(
+                  //         mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  //         children: [
+                  //           SizedBox(
+                  //             width: width / 3.7,
+                  //             child: Row(
+                  //               children: [
+                  //                 const Icon(
+                  //                   CupertinoIcons.tag,
+                  //                   size: 24,
+                  //                   color: black0000,
+                  //                 ),
+                  //                 sizedBoxWT20,
+                  //                 Text_Widget(
+                  //                   text: 'Sale',
+                  //                   fontSize: font16,
+                  //                   fontweight: wt600,
+                  //                 ),
+                  //               ],
+                  //             ),
+                  //           ),
+                  //           Row(
+                  //             children: [
+                  //               Consumer<SalesManProvider>(
+                  //                   builder: (context23,salesmanPro,child) {
+                  //                     return Container(
+                  //                       width: width*.29,
+                  //                       alignment: Alignment.center,
+                  //                       child: Text_Widget(
+                  //                         // text: (salesmanPro.showDSRSaleCount+salesmanPro.extraFiveGallonFacilityQty+salesmanPro.extraFiveGallonDepositQty).toString(),
+                  //                         text: "${salesmanPro.dsrSaleCount}",
+                  //                         fontSize: font22,
+                  //                         fontweight: wt500,
+                  //                       ),
+                  //                     );
+                  //                   }
+                  //               ),
+                  //             ],
+                  //           ),
+                  //         ],
+                  //       ),
+                  //       sizedBoxHT20,
+                  //       // Row(
+                  //       //   mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  //       //   children: [
+                  //       //     Row(
+                  //       //       children: [
+                  //       //         const Icon(
+                  //       //           CupertinoIcons.tag,
+                  //       //           size: 24,
+                  //       //           color: black0000,
+                  //       //         ),
+                  //       //         sizedBoxWT20,
+                  //       //         Text_Widget(
+                  //       //           text: 'Return',
+                  //       //           fontSize: font16,
+                  //       //           fontweight: wt600,
+                  //       //         ),
+                  //       //       ],
+                  //       //     ),
+                  //       //     SizedBox(
+                  //       //       width: 107,
+                  //       //       child: Consumer<SalesManProvider>(
+                  //       //         builder: (context34,salesManPro,child) {
+                  //       //           return Row(
+                  //       //             mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  //       //             children: [
+                  //       //               InkWell(
+                  //       //                 onTap: (){
+                  //       //                   salesManPro.decrementSale(customerData.dsrBottles);
+                  //       //                   salesManPro.salesDetailsGrandTotalSum(customerData);
+                  //       //                 },
+                  //       //                 child: const CircleAvatar(
+                  //       //                   radius: 15,
+                  //       //                   backgroundColor: blueF3FF,
+                  //       //                   child: Icon(
+                  //       //                     CupertinoIcons.minus,
+                  //       //                     color: blue3F9D,
+                  //       //                     size: 18,
+                  //       //                   ),
+                  //       //                 ),
+                  //       //               ),
+                  //       //               Text_Widget(
+                  //       //                 text: '${salesManPro.dsrReturnCount}',
+                  //       //                 fontSize: font22,
+                  //       //                 fontweight: wt500,
+                  //       //               ),
+                  //       //               InkWell(
+                  //       //                 onTap: (){
+                  //       //                   salesManPro.incrementSale(customerData.dsrBottles);
+                  //       //                   salesManPro.salesDetailsGrandTotalSum(customerData);
+                  //       //                 },
+                  //       //                 child: const CircleAvatar(
+                  //       //                   radius: 15,
+                  //       //                   backgroundColor: blueF3FF,
+                  //       //                   child: Icon(
+                  //       //                     CupertinoIcons.plus,
+                  //       //                     color: blue3F9D,
+                  //       //                     size: 18,
+                  //       //                   ),
+                  //       //                 ),
+                  //       //               ),
+                  //       //             ],
+                  //       //           );
+                  //       //         }
+                  //       //       ),
+                  //       //     ),
+                  //       //   ],
+                  //       // ),
+                  //
+                  //
+                  //       Row(
+                  //         mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  //         children: [
+                  //           const Row(
+                  //             children: [
+                  //               Icon(
+                  //                 CupertinoIcons.tag,
+                  //                 size: 24,
+                  //                 color: black0000,
+                  //               ),
+                  //               SizedBox(width: 12),
+                  //               Text(
+                  //                 'Return',
+                  //                 style: TextStyle(
+                  //                   fontSize: 16,
+                  //                   fontWeight: FontWeight.w600,
+                  //                 ),
+                  //               ),
+                  //             ],
+                  //           ),
+                  //           Consumer<SalesManProvider>(
+                  //             builder: (context8, salesManPro, child) {
+                  //               return Row(
+                  //                 children: [
+                  //                   InkWell(
+                  //                     onTap: () {
+                  //
+                  //                       salesManPro.decrementSale(customerData.dsrBottles);
+                  //                       salesManPro.salesDetailsGrandTotalSum(customerData);
+                  //                     },
+                  //                     borderRadius: BorderRadius.circular(15),
+                  //                     child: const CircleAvatar(
+                  //                       radius: 15,
+                  //                       backgroundColor: blueF3FF,
+                  //                       child: Icon(CupertinoIcons.minus, color: blue3F9D, size: 18),
+                  //                     ),
+                  //                   ),
+                  //                   const SizedBox(width: 8),
+                  //                   Container(
+                  //                     width: 80,
+                  //                     height: 30,
+                  //                     alignment: Alignment.center,
+                  //                     decoration: BoxDecoration(
+                  //                       border: Border.all(color: Colors.grey.shade300),
+                  //                       borderRadius: BorderRadius.circular(4),
+                  //                     ),
+                  //                     child: TextFormField(
+                  //                       controller: salesManPro.returnDsrCt,
+                  //                       textAlign: TextAlign.center,
+                  //                       keyboardType: TextInputType.number,
+                  //                       onChanged: (value) {
+                  //                         final int count = int.tryParse(value) ?? 0;
+                  //                         if(customerData.dsrBottles>=count){
+                  //                           salesManPro.setReturnCount(customerData.dsrBottles);
+                  //                           salesManPro.salesDetailsGrandTotalSum(customerData);
+                  //                         }else{
+                  //                           salesManPro.returnDsrCt.clear();
+                  //                           salesManPro.notifyListeners();
+                  //                         }
+                  //                       },
+                  //                       decoration: const InputDecoration(
+                  //                         isDense: true,
+                  //                         contentPadding: EdgeInsets.zero,
+                  //                         border: InputBorder.none,
+                  //                       ),
+                  //                     ),
+                  //                   ),
+                  //                   const SizedBox(width: 8),
+                  //                   InkWell(
+                  //                     onTap: () {
+                  //                       salesManPro.incrementSale(customerData.dsrBottles);
+                  //                       salesManPro.salesDetailsGrandTotalSum(customerData);
+                  //                     },
+                  //                     borderRadius: BorderRadius.circular(15),
+                  //                     child: const CircleAvatar(
+                  //                       radius: 15,
+                  //                       backgroundColor: blueF3FF,
+                  //                       child: Icon(CupertinoIcons.plus, color: blue3F9D, size: 18),
+                  //                     ),
+                  //                   ),
+                  //                 ],
+                  //               );
+                  //             },
+                  //           ),
+                  //
+                  //         ],
+                  //       ),
+                  //
+                  //
+                  //       sizedBoxHT20,
+                  //       const Divider(
+                  //         color: grey9B9B,
+                  //         thickness: 1,
+                  //       ),
+                  //       Row(
+                  //         mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  //         children: [
+                  //           Text_Widget(
+                  //             text: 'Total Price',
+                  //             fontSize: font14,
+                  //             fontweight: wt600,
+                  //           ),
+                  //           Consumer<SalesManProvider>(
+                  //               builder: (context23,salesManPro,child) {
+                  //                 return Text_Widget(
+                  //                   text:"${customerData.customerPrice*(salesManPro.dsrSaleCount)} AED",
+                  //                   fontSize: font16,
+                  //                   fontweight: wt600,
+                  //                   color: blue3F9D,
+                  //                 );
+                  //               }
+                  //           ),
+                  //         ],
+                  //       )
+                  //     ],
+                  //   ),
+                  // ),
+/// for multi agreement
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
                     decoration: BoxDecoration(
@@ -174,91 +424,25 @@ class SalesDetailsScreen extends StatelessWidget {
                             Row(
                               children: [
                                 Consumer<SalesManProvider>(
-                                  builder: (context23,salesmanPro,child) {
-                                    return Container(
-                                      width: width*.29,
-                                      alignment: Alignment.center,
-                                      child: Text_Widget(
-                                        // text: (salesmanPro.showDSRSaleCount+salesmanPro.extraFiveGallonFacilityQty+salesmanPro.extraFiveGallonDepositQty).toString(),
-                                        text: "${salesmanPro.dsrSaleCount}",
-                                        fontSize: font22,
-                                        fontweight: wt500,
-                                      ),
-                                    );
-                                  }
+                                    builder: (context23,salesmanPro,child) {
+                                      return Container(
+                                        width: width*.29,
+                                        alignment: Alignment.center,
+                                        child: Text_Widget(
+                                          // text: (salesmanPro.showDSRSaleCount+salesmanPro.extraFiveGallonFacilityQty+salesmanPro.extraFiveGallonDepositQty).toString(),
+                                          text: "${salesmanPro.dsrSaleCount}",
+                                          fontSize: font22,
+                                          fontweight: wt500,
+                                        ),
+                                      );
+                                    }
                                 ),
                               ],
                             ),
                           ],
                         ),
                         sizedBoxHT20,
-                        // Row(
-                        //   mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        //   children: [
-                        //     Row(
-                        //       children: [
-                        //         const Icon(
-                        //           CupertinoIcons.tag,
-                        //           size: 24,
-                        //           color: black0000,
-                        //         ),
-                        //         sizedBoxWT20,
-                        //         Text_Widget(
-                        //           text: 'Return',
-                        //           fontSize: font16,
-                        //           fontweight: wt600,
-                        //         ),
-                        //       ],
-                        //     ),
-                        //     SizedBox(
-                        //       width: 107,
-                        //       child: Consumer<SalesManProvider>(
-                        //         builder: (context34,salesManPro,child) {
-                        //           return Row(
-                        //             mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        //             children: [
-                        //               InkWell(
-                        //                 onTap: (){
-                        //                   salesManPro.decrementSale(customerData.dsrBottles);
-                        //                   salesManPro.salesDetailsGrandTotalSum(customerData);
-                        //                 },
-                        //                 child: const CircleAvatar(
-                        //                   radius: 15,
-                        //                   backgroundColor: blueF3FF,
-                        //                   child: Icon(
-                        //                     CupertinoIcons.minus,
-                        //                     color: blue3F9D,
-                        //                     size: 18,
-                        //                   ),
-                        //                 ),
-                        //               ),
-                        //               Text_Widget(
-                        //                 text: '${salesManPro.dsrReturnCount}',
-                        //                 fontSize: font22,
-                        //                 fontweight: wt500,
-                        //               ),
-                        //               InkWell(
-                        //                 onTap: (){
-                        //                   salesManPro.incrementSale(customerData.dsrBottles);
-                        //                   salesManPro.salesDetailsGrandTotalSum(customerData);
-                        //                 },
-                        //                 child: const CircleAvatar(
-                        //                   radius: 15,
-                        //                   backgroundColor: blueF3FF,
-                        //                   child: Icon(
-                        //                     CupertinoIcons.plus,
-                        //                     color: blue3F9D,
-                        //                     size: 18,
-                        //                   ),
-                        //                 ),
-                        //               ),
-                        //             ],
-                        //           );
-                        //         }
-                        //       ),
-                        //     ),
-                        //   ],
-                        // ),
+
 
 
                         Row(
@@ -313,13 +497,15 @@ class SalesDetailsScreen extends StatelessWidget {
                                         keyboardType: TextInputType.number,
                                         onChanged: (value) {
                                           final int count = int.tryParse(value) ?? 0;
-                                          if(customerData.dsrBottles>=count){
-                                            salesManPro.setReturnCount(customerData.dsrBottles);
-                                            salesManPro.salesDetailsGrandTotalSum(customerData);
-                                          }else{
-                                            salesManPro.returnDsrCt.clear();
+                                          if (customerData.dsrBottles >= count) {
+                                            salesManPro.dsrReturnCount = count; // Optionally store it too
                                             salesManPro.notifyListeners();
+                                          } else {
+                                            salesManPro. returnDsrCt.text = salesManPro.dsrSaleCount.toString();
+                                            salesManPro.returnDsrCt.selection = TextSelection.collapsed(offset: salesManPro.returnDsrCt.text.length);
+                                            salesManPro. notifyListeners();
                                           }
+
                                         },
                                         decoration: const InputDecoration(
                                           isDense: true,
@@ -364,14 +550,14 @@ class SalesDetailsScreen extends StatelessWidget {
                               fontweight: wt600,
                             ),
                             Consumer<SalesManProvider>(
-                              builder: (context23,salesManPro,child) {
-                                return Text_Widget(
-                                  text:"${customerData.customerPrice*(salesManPro.dsrSaleCount)} AED",
-                                  fontSize: font16,
-                                  fontweight: wt600,
-                                  color: blue3F9D,
-                                );
-                              }
+                                builder: (context23,salesManPro,child) {
+                                  return Text_Widget(
+                                    text:"${customerData.customerPrice*(salesManPro.dsrSaleCount)} AED",
+                                    fontSize: font16,
+                                    fontweight: wt600,
+                                    color: blue3F9D,
+                                  );
+                                }
                             ),
                           ],
                         )
@@ -628,8 +814,9 @@ class SalesDetailsScreen extends StatelessWidget {
               ServiceAgreementProviderForSalesMan agreementPro=Provider.of<ServiceAgreementProviderForSalesMan>(context,listen: false);
                                   salesExecutivePro.clearQrControllers();
                                   agreementPro.onCategorySelected("Extra");
-                                  salesmanPro.clearExtraAgreementControllers();
-                                  callNext(ServiceAgreementSubscreen(customerData: customerData,fromWhere: fromWhere, phoneOrderId: phoneOrderId,), context);
+                                  // salesmanPro.clearExtraAgreementControllers();
+                                  callNext(ServiceAgreementSubscreen(customerData: customerData,
+                                    fromWhere: fromWhere, phoneOrderId: phoneOrderId,), context);
                                 },
                                 child: PrimaryButtonWithIcon_Widget(
                                     text: 'Service Agreements',
@@ -647,6 +834,7 @@ class SalesDetailsScreen extends StatelessWidget {
                       ],
                     ),
                   ),
+
                        // Consumer<SalesManProvider>(
                        //   builder: (context32,salesmanPro,child) {
                        //     return
@@ -737,6 +925,7 @@ class SalesDetailsScreen extends StatelessWidget {
                        // ),
 
                   // const CoupenRedeemedContainerWidget(),
+
                   sizedBoxHT16,
                   Container(
                     // margin: const EdgeInsets.only(right: 16, left: 16, top: 16),
@@ -1779,4 +1968,63 @@ class SalesDetailsScreen extends StatelessWidget {
     );
   }
 
+}
+Widget buildAgreementSection({
+  required BuildContext context,
+  required String label,
+  required int saleCount,
+  required TextEditingController controller,
+  required VoidCallback onIncrement,
+  required VoidCallback onDecrement,
+  required Function(String) onReturnChange,
+}) {
+  return Padding(
+    padding: const EdgeInsets.symmetric(vertical: 10),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text("$label Agreement", style: TextStyle(fontWeight: FontWeight.bold)),
+        const SizedBox(height: 8),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            const Text('Sale'),
+            Row(
+              children: [
+                IconButton(
+                  icon: const Icon(Icons.remove),
+                  onPressed: onDecrement,
+                ),
+                Text(saleCount.toString(), style: const TextStyle(fontSize: 18)),
+                IconButton(
+                  icon: const Icon(Icons.add),
+                  onPressed: onIncrement,
+                ),
+              ],
+            ),
+          ],
+        ),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            const Text('Return'),
+            SizedBox(
+              width: 80,
+              child: TextFormField(
+                controller: controller,
+                textAlign: TextAlign.center,
+                keyboardType: TextInputType.number,
+                onChanged: onReturnChange,
+                decoration: const InputDecoration(
+                  border: OutlineInputBorder(),
+                  isDense: true,
+                  contentPadding: EdgeInsets.all(8),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ],
+    ),
+  );
 }

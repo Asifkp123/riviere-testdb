@@ -59,14 +59,14 @@ class _TicketsraisedForAssignedtabsState extends State<TicketsraisedForAssignedt
     var width=MediaQuery.of(context).size.width;
 
 
-    // if (kIsWeb) {
-    //   html.window.onPopState.listen((event) {
-    //     event.preventDefault();
-    //     html.window.history.pushState(null, '', html.window.location.href);
-    //     // Optionally show a dialog or handle navigation logic
-    //     // Example: showDialog(context: context, builder: (_) => AlertDialog(...));
-    //   });
-    // }
+    if (kIsWeb) {
+      // html.window.onPopState.listen((event) {
+      //   event.preventDefault();
+      //   html.window.history.pushState(null, '', html.window.location.href);
+      //   // Optionally show a dialog or handle navigation logic
+      //   // Example: showDialog(context: context, builder: (_) => AlertDialog(...));
+      // });
+    }
 
   return PopScope(
     canPop: false, // Prevent popping the route

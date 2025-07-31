@@ -21,6 +21,7 @@ import '../models/InformationModel.dart';
 import '../models/SalesManPhoneOrderModel.dart';
 import '../models/advanceSearchModel.dart';
 import '../models/buildingDataModel.dart';
+import '../models/multiAgreement_Model.dart';
 import '../models/salesDetailsModel.dart';
 import '../views/homeScreen/views/cancelAndLostInvoice_Screen.dart';
 import '../views/homeScreen/widgets/sale Cancel Page.dart';
@@ -791,6 +792,7 @@ updateHomeDate(String formattedDate,DateTime dateTime){
      }
    }
    List<EnquiryModel>advancedSearchList=[];
+
    advancedSearchForCustomer(String route,String regionId,String floor,String roomNumber,String buildingName) async {
     try {
       print("region id : "+regionId);
@@ -886,6 +888,8 @@ updateHomeDate(String formattedDate,DateTime dateTime){
   int showDSRSaleCount=0;
   int dsrSaleCount=0;
   int dsrReturnCount=0;
+
+
   //  void incrementSale(int activeDsr) {
   //    numberOfCoupons=0;
   //    int netReturnQty = 0;
@@ -999,6 +1003,9 @@ updateHomeDate(String formattedDate,DateTime dateTime){
   //    notifyListeners();
   //  }
 
+
+/// multi agreement new code
+
    /// new dsr sales count
    void incrementSale(int activeDsr) {
      numberOfCoupons = 0;
@@ -1094,6 +1101,9 @@ updateHomeDate(String formattedDate,DateTime dateTime){
      notifyListeners();
 
    }
+
+
+   ///
 
 
    int phoneOrderDsrSaleCount=0;
@@ -3819,6 +3829,7 @@ List<InformationModelForSalesman>informationListForSaleMan=[];
        }
 
        // Update RETURNED bottles if any
+       print("Processing dsrReturnCount $dsrReturnCount");
        if (dsrReturnCount > 0) {
          try {
            print("Processing returned bottles...");
