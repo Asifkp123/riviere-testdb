@@ -404,6 +404,71 @@ String customerId="";
       print("Error fetching route details for region $region.toString(): $e");
     }
   }
+  int totalExecutiveCount = 0;
+  int executiveClosedCount = 0;
+  int executivePendingCount = 0;
+
+  Future fetchExecutiveDetailsByRegion() async {
+    final prefs = await SharedPreferences.getInstance();
+    String? region = prefs.getString('staffRegion');
+
+    print(region.toString() + " region for executives");
+
+    if (region.toString().isEmpty) {
+      print("No region selected for executives");
+      return;
+    }
+
+    try {
+      final executiveQuery = await db
+          .collection("STAFF_DETAILS")
+          .where("STAFF_REGION", isEqualTo: region.toString())
+          .where("STAFF_JOB_ROLE", isEqualTo: "Sales Executive")
+          .where("STATUS", isEqualTo: "ACTIVE")
+          .get();
+
+      totalExecutiveCount = executiveQuery.docs.length;
+      executiveClosedCount = 0;
+      executivePendingCount = 0;
+
+      print("Total Executives in region: $totalExecutiveCount");
+      for (var executiveDoc in executiveQuery.docs) {
+        final executiveData = executiveDoc.data();
+        String staffId = executiveData["STAFF_ID"] ?? "";
+
+        final settlementQuery = await db
+            .collection("CASHIER_SETTLEMENT")
+            .where("STAFF_ID", isEqualTo: staffId)
+            .where("REGION", isEqualTo: region.toString())
+            .get();
+
+        if (settlementQuery.docs.isNotEmpty) {
+          var latestSettlement = settlementQuery.docs.first.data();
+          String status = latestSettlement["STATUS"] ?? "";
+          double pendingAmount = _toDouble(latestSettlement["PENDING_AMOUNT"]);
+
+          if (status == "Closed" || pendingAmount == 0) {
+            executiveClosedCount++;
+          } else {
+            executivePendingCount++;
+          }
+        } else {
+          executivePendingCount++;
+        }
+      }
+
+      print("Executive Closed: $executiveClosedCount | Executive Pending: $executivePendingCount");
+
+      notifyListeners();
+
+    } catch (e) {
+      print("Error fetching executive details: $e");
+    }
+  }
+
+
+
+
   int _completedSettlementCount = 0;
   int _pendingSettlementCount = 0;
   int get completedSettlementCount => _completedSettlementCount;
