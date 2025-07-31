@@ -21,6 +21,7 @@ import '../models/InformationModel.dart';
 import '../models/SalesManPhoneOrderModel.dart';
 import '../models/advanceSearchModel.dart';
 import '../models/buildingDataModel.dart';
+import '../models/multiAgreement_Model.dart';
 import '../models/salesDetailsModel.dart';
 import '../views/homeScreen/views/cancelAndLostInvoice_Screen.dart';
 import '../views/homeScreen/widgets/sale Cancel Page.dart';
@@ -998,101 +999,80 @@ updateHomeDate(String formattedDate,DateTime dateTime){
   //    notifyListeners();
   //  }
 
-   /// new dsr sales count
+
+/// multi agreement new code
+   void setSalesAndReturnCount(int activeDsr) {
+     numberOfCoupons = 0;
+
+     // What was given to customer
+     int totalGiven = activeDsr + extraFiveGallonDepositQty + extraFiveGallonFacilityQty;
+
+     // What came back (lost + returned)
+     int totalReturned = lostDepositQuantity + fiveGallonReturnQuantity;
+
+     // Sale count = what was given - what came back
+     dsrSaleCount = (totalGiven - totalReturned).clamp(0, totalGiven);
+
+     // Return count is only physical returns
+     dsrReturnCount = fiveGallonReturnQuantity.clamp(0, totalGiven);
+
+     returnDsrCt.text = dsrReturnCount.toString();
+     notifyListeners();
+   }
+
+   /// Increments sale and adjusts return count appropriately
    void incrementSale(int activeDsr) {
      numberOfCoupons = 0;
-     int netReturnQty = 0;
 
-     if (fiveGallonReturnQuantity == 0 && lostDepositQuantity > 0) {
-       netReturnQty = lostDepositQuantity;
-     } else {
-       netReturnQty = fiveGallonReturnQuantity - lostDepositQuantity;
-     }
+     int totalGiven = activeDsr + extraFiveGallonDepositQty + extraFiveGallonFacilityQty;
+     int totalReturned = lostDepositQuantity + fiveGallonReturnQuantity;
 
-     int salesDsr = (activeDsr + extraFiveGallonDepositQty + extraFiveGallonFacilityQty) - netReturnQty;
-     int returnDsr = activeDsr - netReturnQty;
+     int maxSale = (totalGiven - totalReturned).clamp(0, totalGiven);
+     int maxReturn = fiveGallonReturnQuantity.clamp(0, totalGiven);
 
-     if (dsrSaleCount < salesDsr) {
+     if (dsrSaleCount < maxSale) {
        dsrSaleCount++;
      }
 
-     if (dsrReturnCount < returnDsr) {
-       int currentValue = int.tryParse(returnDsrCt.text) ?? 0;
-       currentValue++;
-       returnDsrCt.text = currentValue.toString();
+     // Only increment return if there are physical returns
+     if (fiveGallonReturnQuantity > 0 && dsrReturnCount < maxReturn) {
        dsrReturnCount++;
-     }
-
-     if (fiveGallonReturnQuantity < 0) {
-       int returnDsrBottle = (int.tryParse(returnDsrCt.text) ?? 0) + fiveGallonReturnQuantity;
-       if (returnDsrBottle < activeDsr) {
-         returnDsrCt.text = activeDsr.toString();
-       } else {
-         returnDsrCt.text = returnDsrBottle.toString();
-       }
-     } else {
-       if (lostDepositQuantity > 0) {
-         returnDsrCt.text = dsrSaleCount.toString();
-       }
-     }
-
-     selectedPaymentTypes.clear();
-     notifyListeners();
-   }
-   void setSalesAndReturnCount(int activeDsr) {
-     int netReturnQty = 0;
-
-     if (fiveGallonReturnQuantity == 0 && lostDepositQuantity > 0) {
-       netReturnQty = lostDepositQuantity;
-     } else {
-       netReturnQty = fiveGallonReturnQuantity - lostDepositQuantity;
-     }
-
-     int salesDsr = (dsrSaleCount + extraFiveGallonDepositQty + extraFiveGallonFacilityQty) - netReturnQty;
-     dsrSaleCount = salesDsr.clamp(0, double.infinity).toInt();
-
-     if (fiveGallonReturnQuantity > 0) {
-       int returnDsrBottle = (int.tryParse(returnDsrCt.text) ?? 0) + fiveGallonReturnQuantity;
-       if (returnDsrBottle > activeDsr) {
-         returnDsrCt.text = activeDsr.toString();
-       } else {
-         returnDsrCt.text = returnDsrBottle.toString();
-       }
-     }
-
-     if (lostDepositQuantity > 0) {
-       returnDsrCt.text = dsrSaleCount.toString();
+       returnDsrCt.text = dsrReturnCount.toString();
      }
 
      notifyListeners();
    }
+
+
+   /// Decrements sale and adjusts return count appropriately
    void decrementSale(int activeDsr) {
-     numberOfCoupons=0;
-     int currentValue = int.tryParse(returnDsrCt.text) ?? 0;
+     numberOfCoupons = 0;
 
-     if(fiveGallonReturnQuantity>0){
-       int returnDsrBottle=int.tryParse(returnDsrCt.text)??0+fiveGallonReturnQuantity;
-       if (returnDsrBottle > fiveGallonReturnQuantity) {
-         dsrSaleCount--;
-         dsrReturnCount--;
-         currentValue--;
-         returnDsrCt.text = currentValue.toString();
-         selectedPaymentTypes.clear();
-       }
-     }
-     else{
-       if (currentValue > 0) {
-         dsrSaleCount--;
-         dsrReturnCount--;
-         currentValue--;
-         returnDsrCt.text = currentValue.toString();
-         selectedPaymentTypes.clear();
-       }
+     int totalGiven = activeDsr + extraFiveGallonDepositQty + extraFiveGallonFacilityQty;
+     int maxReturn = fiveGallonReturnQuantity.clamp(0, totalGiven);
 
+     if (dsrSaleCount > 0) {
+       dsrSaleCount--;
      }
+
+     // Only decrement return if there's physical return counted
+     if (dsrReturnCount > 0 && fiveGallonReturnQuantity > 0) {
+       dsrReturnCount--;
+       returnDsrCt.text = dsrReturnCount.toString();
+     }
+
      notifyListeners();
-
    }
+
+
+
+
+
+
+
+
+
+   ///
 
 
    int phoneOrderDsrSaleCount=0;
@@ -3818,6 +3798,7 @@ List<InformationModelForSalesman>informationListForSaleMan=[];
        }
 
        // Update RETURNED bottles if any
+       print("Processing dsrReturnCount $dsrReturnCount");
        if (dsrReturnCount > 0) {
          try {
            print("Processing returned bottles...");
