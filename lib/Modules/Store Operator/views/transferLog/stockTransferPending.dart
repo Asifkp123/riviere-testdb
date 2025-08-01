@@ -41,7 +41,7 @@ import '../routeHomeScreen/Widget/LoadedAndUnLoadedList_Approved.dart';
 class StockTransferPending_storeOperator extends StatelessWidget {
   const StockTransferPending_storeOperator({super.key});
 
-  @override
+  // @override
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;

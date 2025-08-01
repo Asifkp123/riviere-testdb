@@ -35,6 +35,10 @@ Widget activeDrivers(BuildContext context) {
                     padding: const EdgeInsets.only(bottom: 12),
                     child: InkWell(
                       onTap: () {
+                        final provider = Provider.of<SalesManagerMainProvider>(context, listen: false);
+                        provider.fetchDailyClosingStatus(item.staffRouteId.first,item.staffRegionId);
+                        provider.fetchAccountClosingStatusSalesMen(item.staffId);
+
                         debugPrint("ssssssssss : ${item.staffRoute.first}, ${item.staffRegionId} ,${item.staffId} ");
                         sales.listenToUnseenNotificationCount(item.staffRoute.first,item.staffRegionId,item.staffId);
                         driver.fetchDriverStatus(item.staffRouteId.first);
