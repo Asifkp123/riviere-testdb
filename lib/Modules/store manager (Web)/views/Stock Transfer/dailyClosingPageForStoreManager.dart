@@ -180,7 +180,7 @@ class DailyClosingPageStoreManagerWeb extends StatelessWidget {
                             if (executive == true) {
                               if (executiveName != null && executiveId != null) {
                                 await storeProvider.closedStockTranferExecutive(executiveId!);
-                                await storeProvider.dailyClosingExecutive(executiveId: executiveName!);
+                                await storeProvider.dailyClosingExecutive(executiveId: executiveId!);
                                 print("Executive closed for name: $executiveName");
                                 print("Executive closed for ID: $executiveId");
                               } else {

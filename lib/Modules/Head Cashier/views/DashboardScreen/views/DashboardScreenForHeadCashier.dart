@@ -64,12 +64,124 @@ class _DashboardScreenForHeadCashierState extends State<DashboardScreenForHeadCa
                 return Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Expanded(child: StatusCard(title: 'Total Executives', count: cashierMainPro.totalExecutiveCount)),
+                    Expanded(
+                      child: cashierMainPro.isExecutiveLoading
+                          ? Container(
+                        padding: const EdgeInsets.all(15),
+                        decoration: BoxDecoration(
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.grey.withOpacity(0.5),
+                              spreadRadius: 1,
+                              blurRadius: 2,
+                              offset: const Offset(0, 1),
+                            ),
+                          ],
+                          borderRadius: BorderRadius.circular(13),
+                          color: whiteFFFF,
+                        ),
+                        child: Column(
+                          children: [
+                            Text_Widget(
+                              text: 'Total Executives',
+                              fontSize: 14,
+                              fontweight: wt500,
+                              color: black0000,
+                            ),
+                            sizedBoxHT10,
+                            SizedBox(
+                              height: 25,
+                              width: 25,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            ),
+                          ],
+                        ),
+                      )
+                          : StatusCard(
+                          title: 'Total Executives',
+                          count: cashierMainPro.totalExecutiveCount
+                      ),
+                    ),
                     sizedBoxWT15,
-                    Expanded(child: StatusCard(title: 'Executive Closed', count: cashierMainPro.executiveClosedCount)),
+                    Expanded(
+                      child: cashierMainPro.isExecutiveLoading
+                          ? Container(
+                        padding: const EdgeInsets.all(15),
+                        decoration: BoxDecoration(
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.grey.withOpacity(0.5),
+                              spreadRadius: 1,
+                              blurRadius: 2,
+                              offset: const Offset(0, 1),
+                            ),
+                          ],
+                          borderRadius: BorderRadius.circular(13),
+                          color: whiteFFFF,
+                        ),
+                        child: Column(
+                          children: [
+                            Text_Widget(
+                              text: 'Executive Closed',
+                              fontSize: 14,
+                              fontweight: wt500,
+                              color: black0000,
+                            ),
+                            sizedBoxHT10,
+                            SizedBox(
+                              height: 25,
+                              width: 25,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            ),
+                          ],
+                        ),
+                      )
+                          : StatusCard(
+                          title: 'Executive Closed',
+                          count: cashierMainPro.executiveClosedCount
+                      ),
+                    ),
                     sizedBoxWT15,
-                    Expanded(child: StatusCard(title: 'Executive Pending', count: cashierMainPro.executivePendingCount)),
-                  ],);
+                    Expanded(
+                      child: cashierMainPro.isExecutiveLoading
+                          ? Container(
+                        padding: const EdgeInsets.all(15),
+                        decoration: BoxDecoration(
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.grey.withOpacity(0.5),
+                              spreadRadius: 1,
+                              blurRadius: 2,
+                              offset: const Offset(0, 1),
+                            ),
+                          ],
+                          borderRadius: BorderRadius.circular(13),
+                          color: whiteFFFF,
+                        ),
+                        child: Column(
+                          children: [
+                            Text_Widget(
+                              text: 'Executive Pending',
+                              fontSize: 14,
+                              fontweight: wt500,
+                              color: black0000,
+                            ),
+                            sizedBoxHT10,
+                            SizedBox(
+                              height: 25,
+                              width: 25,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            ),
+                          ],
+                        ),
+                      )
+                          : StatusCard(
+                          title: 'Executive Pending',
+                          count: cashierMainPro.executivePendingCount
+                      ),
+                    ),
+                  ],
+                );
               },
             ),
             const SizedBox(height: 16),

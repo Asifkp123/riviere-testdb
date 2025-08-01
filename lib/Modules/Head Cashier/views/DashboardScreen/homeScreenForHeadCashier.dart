@@ -7,6 +7,7 @@ import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Head%20Cashier/Controllers/HeadCashierMainProvider.dart';
 import 'package:riviere/Modules/Head%20Cashier/Controllers/headCashierDashboardScreenController.dart';
 import 'package:riviere/Modules/Head%20Cashier/Controllers/head_cashier_controllers.dart';
@@ -47,7 +48,9 @@ import 'package:riviere/Modules/Head%20Cashier/views/DashboardScreen/widgets/sid
 import 'package:riviere/Modules/Head%20Cashier/views/HeadCashier%20Routs/finance_routes.dart';
 import 'package:riviere/Modules/Head%20Cashier/views/Settlement%20Report/finance_settlement_report.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../../Widgets/buttonWidgets/secondaryButton_Widget.dart';
 import '../../../Cashier(Web)/Views/corporate_ customers_for_cashier.dart';
 import '../../../Cashier(Web)/Views/penalty_for_cashier.dart';
 import '../../../Cashier(Web)/Views/sales_by_card_for_cashier.dart';
@@ -55,7 +58,9 @@ import '../../../Cashier(Web)/Views/sales_by_cash_for_cashier.dart';
 import '../../../Cashier(Web)/Views/total_recieved_amount_for_cashier.dart';
 import '../../../Cashier(Web)/Views/total_sales_amount_for_cashier.dart';
 import '../../Controllers/HeadCashierMainProvider.dart';
+import '../../Controllers/authProviderForHC.dart';
 import '../Cashiers/cashier_edit_screen.dart';
+import '../LoginScreen/loginScreenForHC.dart';
 
 class HomeScreenForHeadCashier extends StatelessWidget {
   String adminName;
@@ -85,9 +90,13 @@ class HomeScreenForHeadCashier extends StatelessWidget {
       DateTime firstDate = DateTime(dateProvider.selectedDate.year, dateProvider.selectedDate.month, dateProvider.selectedDate.day);
       DateTime endDate = DateTime(dateProvider.selectedDate.year, dateProvider.selectedDate.month, dateProvider.selectedDate.day, 23, 59, 59, 999);
       print("Fetching counts for date: $firstDate");
-      sidebarProvider.fetchHeadCashierRoutesByRegion();
-      value.fetchSeOrRouteSalesReportForHeadCashier(adminRegionId, firstDate, endDate);
-      sidebarProvider.fetchSettlementCountForDate(firstDate, endDate);
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        sidebarProvider.fetchHeadCashierRoutesByRegion();
+        sidebarProvider.fetchExecutiveDetailsByRegion();
+        value.fetchSeOrRouteSalesReportForHeadCashier(adminRegionId, firstDate, endDate);
+        sidebarProvider.fetchSettlementCountForDate(firstDate, endDate);
+      });
+
       _lastFetchedDate = dateProvider.selectedDate;
       _lastFetchedIndex = sidebarProvider.selectedIndex;
     }
@@ -103,10 +112,19 @@ class HomeScreenForHeadCashier extends StatelessWidget {
                 children: [
                   Row(
                     children: [
-                      const CircleAvatar(
-                        radius: 20,
-                        backgroundColor: Colors.white,
-                        backgroundImage: AssetImage('assets/person.png'),
+                      InkWell(
+                        onTap: () {
+                          print("Head Cashier Profile Clicked");
+                          showHeadCashierProfileDialog(
+                            context,
+                            adminName,
+                          );
+                        },
+                        child: const CircleAvatar(
+                          radius: 20,
+                          backgroundColor: Colors.white,
+                          backgroundImage: AssetImage('assets/person.png'),
+                        ),
                       ),
                       sizedBoxWT10,
                       Column(
@@ -787,4 +805,59 @@ class StatusDropDown extends StatelessWidget {
       },
     );
   }
+}
+
+void showHeadCashierProfileDialog(BuildContext context, String name) {
+  showDialog(
+    context: context,
+    builder: (context) => Dialog(
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      backgroundColor: Colors.white,
+      child: Stack(
+        children: [
+          Container(
+            width: 300,
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 30),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                const SizedBox(height: 10),
+                Text_Widget(
+                  text: name,
+                  fontSize: 20,
+                  fontweight: wt600,
+                  color: black3333,
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 30),
+                SecondaryButton_Widget(
+                  text: "Logout",
+                  onPressed: () async {
+                    AuthProviderForHC log = Provider.of<AuthProviderForHC>(context, listen: false);
+                 log.mobileController.clear();
+                 log.otpController.clear();
+                    SharedPreferences prefs = await SharedPreferences.getInstance();
+                    await prefs.clear();
+                    callNextReplacement(LoginScreenForHC(), context);
+                  },
+                  borderColor: whiteFFFF,
+                  textColor: red3B30,
+                ),
+              ],
+            ),
+          ),
+          Positioned(
+            top: 10,
+            right: 10,
+            child: IconButton(
+              icon: const Icon(Icons.close, color: Colors.black87),
+              onPressed: () => Navigator.pop(context),
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
 }
