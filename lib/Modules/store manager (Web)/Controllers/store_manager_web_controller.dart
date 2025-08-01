@@ -1354,9 +1354,7 @@ class StoreManagerWebProvider with ChangeNotifier {
           // Process each document (original logic unchanged)
           for (var doc in stockTransferSnapshot.docs) {
             final data = doc.data() as Map<String, dynamic>;
-            String routeNumber = data['ROUTE_NUMBER'] is
-            List ? data['ROUTE_NUMBER'][0].toString()
-                : data['ROUTE_NUMBER']?.toString() ?? '';
+            String routeNumber = data['TRANSFER_TO_ROUTE_NUMBER']?.toString() ?? '';
 
             bool isUnload = (data['TRANSFER_TYPE'] ?? '').toUpperCase() ==
                 'UNLOADED';
@@ -9145,9 +9143,9 @@ class StoreManagerWebProvider with ChangeNotifier {
       final querySnapshot = await db
           .collection('DAILY_CLOSING')
           .where('ADDED_EXECUTIVE_ID', isEqualTo: executiveId)
-          .where('APPROVED_DATE', isGreaterThanOrEqualTo: firstDate)
-          .where('APPROVED_DATE', isLessThanOrEqualTo: endDate)
-          .where('STATUS', whereIn:["Approval Pending",'Pending'] )
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+          .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+          .where('STATUS', whereIn:["Approval Pending",'Pending'])
           .get();
 
       print("Debug: Found ${querySnapshot.docs.length} documents for executiveId: $executiveId");
