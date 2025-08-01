@@ -9145,9 +9145,9 @@ class StoreManagerWebProvider with ChangeNotifier {
       final querySnapshot = await db
           .collection('DAILY_CLOSING')
           .where('ADDED_EXECUTIVE_ID', isEqualTo: executiveId)
-          .where('APPROVED_DATE', isGreaterThanOrEqualTo: firstDate)
-          .where('APPROVED_DATE', isLessThanOrEqualTo: endDate)
-          .where('STATUS', whereIn:["Approval Pending",'Pending'] )
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+          .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+          .where('STATUS', whereIn:["Approval Pending",'Pending'])
           .get();
 
       print("Debug: Found ${querySnapshot.docs.length} documents for executiveId: $executiveId");
