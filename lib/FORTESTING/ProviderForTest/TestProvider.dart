@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -12,7 +13,7 @@ import '../loopCustomers.dart';
 
 class ForTestProvider with ChangeNotifier {
   final db = FirebaseFirestore.instance;
-
+  final DatabaseReference mRoot = FirebaseDatabase.instance.ref();
   Future<void> importCustomerData2(BuildContext context) async {
     // Show loading dialog
 
@@ -599,6 +600,25 @@ class ForTestProvider with ChangeNotifier {
     }
 
     print('All product images updated.');
+  }
+
+
+  /// loop fixed otp
+
+  void importBulkFixedOtp(List<String> bulkData) {
+    final Map<String, String> dataToUpload = {};
+
+    for (var fullNumber in bulkData) {
+      // Take last 6 digits as the value
+      String lastSix = fullNumber.substring(fullNumber.length - 6);
+      dataToUpload[fullNumber] = lastSix;
+    }
+
+    mRoot.child("FIXED_OTP").update(dataToUpload).then((_) {
+      print("Bulk OTPs uploaded successfully.");
+    }).catchError((error) {
+      print("Failed to upload bulk OTPs: $error");
+    });
   }
 
 

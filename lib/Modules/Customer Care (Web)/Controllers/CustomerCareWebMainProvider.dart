@@ -1003,7 +1003,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   String _regionName = ''; // Default method
 
   String get regionName => _regionName;
-
+  set regionName(String value) => _regionName = value; // Add this setter
   String _regionId = ''; // Store the selected region ID
   String get regionId => _regionId;
 
@@ -9128,6 +9128,7 @@ String markVacationId="";
       role.isJobRollSelected = false;
     }
 
+
     selectedComplaint = "";
     selectedOtherCallImage = null;
 
@@ -9893,7 +9894,7 @@ print("pro.selectedCustomerID");
     selectedComplaintForComplaintForm = "";
     briefTheComplaintCT.clear();
     customerMessageForServiceRequestCT.clear();
-
+    selectedServiceImage = null;
 
     for (var role in jobRollsList) {
       role.isJobRollSelected = false;
@@ -9910,7 +9911,7 @@ print("pro.selectedCustomerID");
     selectedTicetImage = null;
     selectedAgents.clear();
      selectedAll = false;
-    messageController.clear();
+    // messageController.clear();
     notifyListeners();
   }
 
@@ -12030,6 +12031,10 @@ print("fdgdfgdfiouiooi _selectedStatusForFilterActiveCustomer=$_selectedStatusFo
     roomNumberShiftCustomerController.clear();
     bottlesCarriedShiftCustomerController.clear();
     bottlesNeededShiftCustomerController.clear();
+    selectedShiftLocationImage = null;
+
+    // Clear compressed image
+    compressedImage = null;
      selectedAgents.clear();
     selectedAll = false;
 
@@ -12307,7 +12312,7 @@ print("fdgdfgdfiouiooi _selectedStatusForFilterActiveCustomer=$_selectedStatusFo
       selectedProductsForCC.removeWhere(
             (product) => product.productName.trim().toLowerCase() == 'empty five gallon bottle',
       );
-
+print(couponsListNew.length.toString()+"asdasdfffffff");
     } catch (e) {
       print('Error fetching products: $e');
     } finally {

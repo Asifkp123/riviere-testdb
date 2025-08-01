@@ -4,6 +4,7 @@ import 'package:riviere/Modules/Head%20Cashier/Controllers/headCashierDashboardS
 import 'package:riviere/Modules/Head%20Cashier/Controllers/head_cashier_controllers.dart';
 import 'package:riviere/Modules/Head%20Cashier/views/DashboardScreen/widgets/sideBarItem.dart';
 
+import '../../../../Cashier(Web)/Controllers/casher_controller.dart';
 import '../../../Controllers/HeadCashierMainProvider.dart';
 
 
@@ -13,8 +14,8 @@ final String regionId;
 
   @override
   Widget build(BuildContext context) {
-    final sidebarProvider =
-        Provider.of<HeadCashierDashboardScreenProvider>(context);
+    final sidebarProvider = Provider.of<HeadCashierDashboardScreenProvider>(context);
+    final cash = Provider.of<HeadCashierMainProvider>(context);
     final provider =
         Provider.of<HeadCashierMainProvider>(context);
         final headCashierProvider=Provider.of<HeadCashierProvider>(context);

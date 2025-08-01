@@ -119,7 +119,7 @@ class stockTransferScreenForDriver extends StatelessWidget {
                                 provider.setTabIndex(index);
 
                                 if (index == 0) {
-                               await   provider.getStockTransferPending();
+                               // await   provider.getStockTransferPending();
                                 } else if (index == 1) {
                                   await provider.getStockTransferApproved();
                                 }

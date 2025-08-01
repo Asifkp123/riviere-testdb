@@ -54,7 +54,7 @@ class HeadCashierMainProvider with ChangeNotifier {
           await fetchSettlementForCashier(staffId);
           DateTime firstDate = DateTime(day.year, day.month, day.day);
           DateTime endDate = DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
-          await fetchSeOrRouteSalesReportForHeadCashier(savedRegionId!,firstDate,endDate);
+          // await fetchSeOrRouteSalesReportForHeadCashier(savedRegionId!,firstDate,endDate);
         }
         notifyListeners();
       }
@@ -100,6 +100,7 @@ class HeadCashierMainProvider with ChangeNotifier {
   }
 
   Future<void> getCashiers(String regionId) async {
+    print("clikeddddddddddddddddd");
     try {
       isLoading = true;
       notifyListeners();
@@ -212,10 +213,8 @@ class HeadCashierMainProvider with ChangeNotifier {
               : (settlementData['CASH_RECEIVED'] as double);
         }
 
-        // Add to cashier's total
         totalCashForCashier += cashReceived;
 
-        // Store transaction details
         transactions.add({
           'DOC_ID': settlementData['DOC_ID'] ?? '',
           'DATE': settlementData['DATE'] ?? '',
@@ -1549,6 +1548,7 @@ DateTime selectedDateForCashier=DateTime.now();
       final snapshot = await db
           .collection("CUSTOMERS")
           .where('CUSTOMER_CATEGORY', isEqualTo: "Corporate Customer")
+          .where('CREDIT_CUSTOMER', isEqualTo: "YES")
           .where('REGION_ID', isEqualTo: savedRegionId)
           .where('ENQUIRY_STATUS', isEqualTo: 'SALE')
           .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: start)
@@ -2101,6 +2101,7 @@ DateTime selectedDateForCashier=DateTime.now();
       QuerySnapshot snapshot = await FirebaseFirestore.instance
           .collection('ENQUIRIES')
           .where('CUSTOMER_CATEGORY', isEqualTo: 'Corporate Customer')
+          .where('CREDIT_CUSTOMER', isEqualTo: "YES")
           .where('REGION_ID', isEqualTo: savedRegionId)
           .where('HEAD_CASHIER_APPROVAL', isEqualTo: 'PENDING')
           .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: start)
@@ -2121,7 +2122,7 @@ DateTime selectedDateForCashier=DateTime.now();
       return [];
     } finally {
       requestLoader = false;
-      notifyListeners(); // Notify UI to hide loader
+      notifyListeners();
     }
   }
 
@@ -2589,15 +2590,14 @@ DateTime selectedDateForCashier=DateTime.now();
 
   Future<void> fetchSeOrRouteSalesReportForHeadCashier(
       String regionId,DateTime startDate, DateTime endDate) async {
-    // Prevent multiple simultaneous executions
     if (isFetchingSalesReport) {
       return;
     }
+    print("staring.............");
     try {
       cashierSalesReportAmountList.clear();
       cashierSalesReportCountList.clear();
       isFetchingSalesReport = true;
-      // Initialize variables
       totalSalesAmount = 0;
       totalSalesByCardAmount = 0;
       totalSalesByCashAmount = 0;
@@ -2609,9 +2609,7 @@ DateTime selectedDateForCashier=DateTime.now();
       totalStaffCount = 0;
       totalCompletedStaffCount = 0;
 
-      // Use Future.wait to run queries in parallel
       final results = await Future.wait([
-        // Get total sales amount
         db
             .collection("BILLS")
             .where("REGION_ID", isEqualTo: regionId)
@@ -2635,18 +2633,19 @@ DateTime selectedDateForCashier=DateTime.now();
             .count()
             .get(),
 
-        db
-            .collection("BILLS")
-            .where("REGION_ID", isEqualTo: regionId)
-            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
-            .aggregate(sum('CREDIT'))
-            .get(),
         db.collection("BILLS")
             .where("REGION_ID", isEqualTo: regionId)
+            .where("CUSTOMER_CATEGORY", isEqualTo: "Corporate Customer")
             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
             .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
-            .where("CREDIT", isGreaterThan: 0)
+            .aggregate(sum('GRAND_TOTAL'))
+            .get(),
+
+        db.collection("BILLS")
+            .where("REGION_ID", isEqualTo: regionId)
+            .where("CUSTOMER_CATEGORY", isEqualTo: "Corporate Customer")
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
             .count()
             .get(),
         db.collection("BILLS")
@@ -2695,11 +2694,10 @@ DateTime selectedDateForCashier=DateTime.now();
 
       ]);
 
-      // Process results
       totalSalesAmount = results[0].getSum('GRAND_TOTAL') ?? 0;
       totalSalesByCardAmount = results[1].getSum('CARD') ?? 0;
       totalCountByCard = results[2].count ?? 0;
-      totalSalesByCorporateCustomers = results[3].getSum('CREDIT') ?? 0;
+      totalSalesByCorporateCustomers = results[3].getSum('GRAND_TOTAL') ?? 0;
       totalSalesByCorporateCustomersCount = results[4].count ?? 0;
       totalSalesByCashAmount = results[5].getSum('CASH') ?? 0;
       totalSalesByCashAmountCount = results[6].count ?? 0;
@@ -2769,9 +2767,16 @@ DateTime selectedDateForCashier=DateTime.now();
             .get();
         break;
       case "CREDIT":
-        billsSnapshot= await db.collection('BILLS')
+      // billsSnapshot = await db.collection('BILLS')
+      //      .where("REGION_ID", isEqualTo: regionId)
+      //     .where("CREDIT", isGreaterThan: 0)
+      //     .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+      //     .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+      //     .get();
+
+        billsSnapshot = await db.collection('BILLS')
             .where("REGION_ID", isEqualTo: regionId)
-            .where("CREDIT", isGreaterThan: 0)
+            .where("CUSTOMER_CATEGORY", isEqualTo: "Corporate Customer")
             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
             .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
             .get();
@@ -2790,8 +2795,16 @@ DateTime selectedDateForCashier=DateTime.now();
     if(billsSnapshot!=null){
       for (var doc in billsSnapshot.docs) {
         final data = doc.data();
+        // double totalAmount=0;
+        // if(fromWhere=="LOST"){
+        //   totalAmount=data["GRAND_TOTAL"]??0;
+        // }else{
+        //   totalAmount=data[fromWhere]??0;
+        // }
         double totalAmount=0;
         if(fromWhere=="LOST"){
+          totalAmount=data["GRAND_TOTAL"]??0;
+        }else if(fromWhere=="CREDIT"){
           totalAmount=data["GRAND_TOTAL"]??0;
         }else{
           totalAmount=data[fromWhere]??0;

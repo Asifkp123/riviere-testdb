@@ -9166,19 +9166,32 @@ notifyListeners();
     }
     notifyListeners();
   }
-
   void filterTransfers() {
     filterTransfersReportList = transfersReportList.where((transfer) {
-      bool matchesFilter = true;
-      if (selectedFilter == 'Route' && selectedRouteInStockTransfer.isNotEmpty) {
-        matchesFilter = transfer.transferToRouteNumber == selectedRouteInStockTransfer;
+      if (selectedFilter == 'Route') {
+        // If a route is selected, filter by it
+        if (selectedRouteInStockTransfer.isNotEmpty) {
+          return (transfer.transferToRouteNumber == selectedRouteInStockTransfer) ||
+              (transfer.routeNumber == selectedRouteInStockTransfer);
+        } else {
+          // If no route is selected, include all
+          return true;
+        }
       } else if (selectedFilter == 'Warehouse') {
-        matchesFilter = transfer.addedByType == 'Store Operator';
+        // Filter by warehouse
+        return transfer.addedByType == 'Store Operator';
       }
-      return matchesFilter;
+
+      // Default: Include all
+      return true;
     }).toList();
+
     notifyListeners();
   }
+
+
+
+
   bool isLoading = false;
   Future<void> fetchStockTransferReport(
       String regionId,
@@ -9393,10 +9406,14 @@ notifyListeners();
 
 
   StockTransferClass createStockTransferFromData(Map<String, dynamic> data) {
+
     return StockTransferClass(
       transferToRouteNumber: data['TRANSFER_TO_ROUTE_NUMBER'],
       executiveName: data['SALES_EXECUTIVE_NAME'],
-      routeNumber: data['ROUTE_NUMBER']?.toString() ?? '',
+      // routeNumber: data['ROUTE_NUMBER']?.toString() ?? '',
+      routeNumber: (data['ROUTE_NUMBER'] is List && data['ROUTE_NUMBER'].isNotEmpty)
+          ? data['ROUTE_NUMBER'].first.toString()
+          : '',
       regionName: data['REGION_NAME'],
       regionId: data['REGION_ID'],
       transferType: data['TRANSFER_TYPE'],

@@ -10,18 +10,16 @@ import '../../../Controllers/HeadCashierMainProvider.dart';
 
 Widget RequestsList(BuildContext context) {
   final provider = Provider.of<HeadCashierDashboardScreenProvider>(context);
-  List<String> name = [
-    'Tech Innovations Inc.',
-    'Future Solutions LLC',
-    'Global Dynamics Corp.'
-  ];
+
   return SingleChildScrollView(
     child: Column(
       children: [
         sizedBoxHT20,
         Consumer<HeadCashierMainProvider>(
             builder: (context,value,child) {
-              return value.requestLoader?CircularProgressIndicator(color: Colors.blue,): value.filterCorporateCustomerRequestDetails.isEmpty?Center(
+              return value.requestLoader?
+              CircularProgressIndicator(color: Colors.blue,):
+              value.filterCorporateCustomerRequestDetails.isEmpty?Center(
                 child: SizedBox(
                     height:100,
                     width:150,child: Center(child: Text("No data found..."))),

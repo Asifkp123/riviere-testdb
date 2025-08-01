@@ -104,7 +104,7 @@ class CorporateCustomerRequestsDetailScreen extends StatelessWidget {
                       }),
                   sizedBoxWT10,
                   value.copUpdating
-                      ? const CircularProgressIndicator() // Show loading indicator
+                      ? const CircularProgressIndicator()
                       : PrimaryButton_Widget(
                     text: 'Accept',
                     onPressed: () async {
