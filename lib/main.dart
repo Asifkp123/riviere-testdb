@@ -89,6 +89,7 @@ import 'Modules/SalesManager/controllers/SalesManagerReportController.dart';
 import 'Modules/SalesManager/controllers/driver_controller_for_salesmanager.dart';
 import 'Modules/SalesManager/controllers/salesManager/salesManagerMainProvider.dart';
 import 'Modules/SalesManager/controllers/serviceAgrementSEController.dart';
+import 'Modules/SalesManager/views/splashScreen/splashScreenForSalesManager.dart';
 import 'Modules/Salesman/controllers/ServiceRequestControllers.dart';
 import 'Modules/Salesman/controllers/customerDetailScreenController.dart';
 import 'Modules/Salesman/controllers/salesManProvider.dart';
@@ -104,6 +105,7 @@ import 'Modules/store manager (Web)/Controllers/dashboardScreenControllerForStor
 import 'Modules/store manager (Web)/Controllers/store_manager_web_controller.dart';
 import 'Providers/MainProvider.dart';
 import 'Providers/ServiceAgrementProvider.dart';
+import 'Modules/store manager (Web)/views/web_splashscreen.dart';
 // import 'dart:html' as html;
 
 
@@ -506,8 +508,8 @@ class MyApp extends StatelessWidget {
             //salesmanager
 
             // home:SplashScreenForStoreOperator(),
-            // home: SplashScreenForStoreManager(),
-            home: SplashScreenForDriver(),
+            home: SplashScreenForStoreManager(),
+            // home: SplashScreenForDriver(),
             // home: const SplashScreenForSE(),
             // home: SplashScreenForSalesMan(),
             // home: SplashScreenForSalesManager(),
