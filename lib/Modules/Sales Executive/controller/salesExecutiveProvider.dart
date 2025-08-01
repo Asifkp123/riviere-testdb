@@ -3001,7 +3001,7 @@ setSelectedCurrentSupplier(){
   fetchSalesExecutiveRoutes(String staffId) async {
     addEnquiryRouteList.clear();
     addEnquiryRouteDataList.clear();
-    salesExecutiveRouteList.clear();
+    // salesExecutiveRouteList.clear();
     salesExecutiveRouteDataList.clear();
     debugPrint("ddjsnfnunfun $staffId");
 
@@ -3035,17 +3035,17 @@ setSelectedCurrentSupplier(){
         combinedList.sort((a, b) => b['route_no'].toString().compareTo(a['route_no'].toString()));
 
         // Separate back into individual lists
-        salesExecutiveRouteList = combinedList.map((item) => item['route_no']).toList();
+        // salesExecutiveRouteList = combinedList.map((item) => item['route_no']).toList();
         salesExecutiveRouteDataList = combinedList.map((item) => item['route_data']).toList();
 
-        addEnquiryRouteList = [...salesExecutiveRouteList];
+        // addEnquiryRouteList = [...salesExecutiveRouteList];
         addEnquiryRouteDataList = [...salesExecutiveRouteDataList];
 
-        if (salesExecutiveRouteList.isNotEmpty) {
-          selectedRoute = salesExecutiveRouteList.first;
-          selectedHomeRouteIndex = 0;
-          selectedRouteId = salesExecutiveRouteDataList.first['ROUTE_ID'] ?? '';
-        }
+        // if (salesExecutiveRouteList.isNotEmpty) {
+        //   selectedRoute = salesExecutiveRouteList.first;
+        //   selectedHomeRouteIndex = 0;
+        //   selectedRouteId = salesExecutiveRouteDataList.first['ROUTE_ID'] ?? '';
+        // }
 
         notifyListeners();
       } else {

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
@@ -1199,8 +1200,46 @@ class _EnableSwitch_Widget1State extends State<EnableSwitch_Widget1> {
           scale: 0.68,
           child: Switch(
             value:provider.isNotFollowUp,
-            onChanged: (value){
-              provider.setFollowupNotRequired(value);
+            onChanged: (val) async {
+              if (val) {
+                final confirmed = await showDialog<bool>(
+                  context: context,
+                  barrierDismissible: false,
+                  builder: (_) => AlertDialog(
+                    backgroundColor: Colors.white,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(15),
+                    ),
+                    content: Text(
+                      'Are you sure you want to mark this enquiry as "Follow-Up Not Required"?\n\nThis means no further follow-up will be taken.',style:GoogleFonts.poppins(
+                        textStyle: TextStyle(
+                            fontSize: font14,
+                            fontWeight: wt400,
+                            color: Colors.black)),),
+                    actions: [
+                      TextButton(
+                        onPressed: () => Navigator.pop(_, false),
+                        child:  Text('Cancel',style:GoogleFonts.poppins(
+                            textStyle: TextStyle(
+                                fontSize: font16,
+                                fontWeight: wt500,
+                                color: Colors.blue))),
+                      ),
+                      TextButton(
+                        onPressed: () => Navigator.pop(_, true),
+                        child:  Text('Yes',style:GoogleFonts.poppins(
+                            textStyle: TextStyle(
+                                fontSize: font16,
+                                fontWeight: wt500,
+                                color: Colors.red))),
+                      ),
+                    ],
+                  ),
+                );
+                if (confirmed != true) return;
+              }
+              provider.setDndStatus(val);
+              provider.setFollowupNotRequired(val);
             },
             activeColor: whiteFFFF, // Color when the switch is on
             inactiveThumbColor: whiteFFFF, // Color of the thumb when off
