@@ -28,10 +28,7 @@ class ActivitiesPhoneordersTabScreenForCare extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     double screenWidth = MediaQuery.of(context).size.width;
-    double screenHeight = MediaQuery.of(context).size.height;
-    double baseFontSize = (screenWidth / 1920) * 14;
-    double baseIconSize = (screenWidth / 1920) * 20;
-    double basePadding = (screenWidth / 1920) * 10;
+
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
 
@@ -496,6 +493,27 @@ class ActivitiesPhoneordersTabScreenForCare extends StatelessWidget {
                                                   });
                                                 }
                                               }
+
+                                              // Coupense
+                                              for (var product in val.couponsListNewForPhoneOrder) {
+                                                var matchedProduct = activity.productModel.firstWhere(
+                                                      (p) => p.productID == product.couponId,
+                                                  orElse: () => SelectedProduct(
+                                                    productID: '',
+                                                    productName: '',
+                                                    productCategory: '',
+                                                    price: '',
+                                                    quantity: 0,
+                                                  ),
+                                                );
+                                                if (matchedProduct.quantity > 0) {
+                                                  productsList.add({
+                                                    'name': product.name,
+                                                    'quantity': matchedProduct.quantity.toString(),
+                                                  });
+                                                }
+                                              }
+
 
                                               return TableRow(
                                                 decoration: BoxDecoration(color: colorRow),

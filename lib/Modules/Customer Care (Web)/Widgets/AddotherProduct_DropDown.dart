@@ -31,6 +31,7 @@ class AddOtherProductDropDown extends StatelessWidget {
         builder: (context2, admin, child) {
           return Consumer<CustomerCareWebMainProvider>(
             builder: (context, provider, child) {
+              print(provider.couponsListNewForPhoneOrder.toString()+"sdadsdewdfwedw");
               return from == "phoneorder" ? Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -50,9 +51,9 @@ class AddOtherProductDropDown extends StatelessWidget {
                       height,
                       context),
                   sizedBoxHT10,
-                  _buildCategory(
+                  _buildCategoryForPhoneOrder(
                       "Coupons",
-                      provider.couponsListNew,
+                      provider.couponsListNewForPhoneOrder,
                       width,
                       height,
                       context),
@@ -253,6 +254,106 @@ class AddOtherProductDropDown extends StatelessWidget {
                         ),
                         Text_Widget(
                           text: '${price.toStringAsFixed(0)} AED',
+                          fontSize: font12,
+                          fontweight: wt500,
+                          color: black1111,
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              }).toList(),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  Widget _buildCategoryForPhoneOrder(
+      String title,
+      List<CouponModelNew> items,
+      double width,
+      double height,
+      BuildContext context,
+      ) {
+    return Consumer<CustomerCareWebMainProvider>(
+      builder: (context, provider, child) {
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text_Widget(
+              text: title,
+              fontSize: font12,
+              color: black1111,
+              fontweight: wt400,
+            ),
+            sizedBoxHT3,
+            Wrap(
+              spacing: 10,
+              runSpacing: 10,
+              children: items.map((item) {
+                bool isSelected = provider.isCoupenProductSelected(item.couponId);
+
+                // // Get price based on region
+                // final priceData = item.productPrices[region] ?? ProductPrice(price: 0.0, offerPrice: 0.0, offPrice: 0.0);
+                // final price =  priceData.price;
+
+                return InkWell(
+                  onTap: () {
+                    final adminProvider = Provider.of<AdminProvider>(context, listen: false);
+
+                    provider.addCoupenProductForCC(
+                      item.couponId,
+                      item.name,
+                      "coupons",
+                      region,
+                      adminProvider,
+                    );
+
+                    provider.toggleDropdown();
+                  },
+                  child: Container(
+                    height: 50,
+                    width: 270,
+                    padding: const EdgeInsets.symmetric(horizontal: 10),
+                    decoration: BoxDecoration(
+                      color: isSelected ? const Color(0xFFE9F6FF) : Colors.white,
+                      border: Border.all(
+                        color: isSelected ? const Color(0xFF0A84FF) : Colors.grey.shade300,
+                        width: 1.5,
+                      ),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Container(
+                          height: 36,
+                          width: 36,
+                          decoration: BoxDecoration(
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.grey,
+                                blurRadius: 2,
+                                blurStyle: BlurStyle.outer
+
+                              )
+                            ],
+                            color: Colors.white,border: Border.all(color: Colors.black26),borderRadius: BorderRadius.circular(15)
+                          ),
+                            child: Image.network("https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/${item.couponImage}", width: 30, height: 30)),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Text_Widget(
+                            text: item.name,
+                            fontSize: font12,
+                            fontweight: wt500,
+                            color: black1111,
+                          ),
+                        ),
+                        Text_Widget(
+                          text: '${item.couponPrice.toStringAsFixed(0)} AED',
                           fontSize: font12,
                           fontweight: wt500,
                           color: black1111,
