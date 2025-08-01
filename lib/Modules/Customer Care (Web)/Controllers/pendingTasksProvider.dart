@@ -1655,8 +1655,8 @@ print("pro.selectedComplaintType");
         // Update local state
         activity.customerStatus = newStatus;
 
-        // Handle ATTENTING case
-        if (newStatus == "ATTENTING") {
+        // Handle ATTENDING case
+        if (newStatus == "ATTENDING") {
           SharedPreferences prefs = await SharedPreferences.getInstance();
           String? userName = prefs.getString('user_name');
           if (userName != null && userName.isNotEmpty) {
@@ -1708,55 +1708,62 @@ print("pro.selectedComplaintType");
       final activityIndex = pendingTaskList.indexWhere((task) => task.id == id);
       if (activityIndex != -1) {
         ActivityModel activity = pendingTaskList[activityIndex];
-  print(activityIndex);
-  print("activityIndex");
-        // Update local state
+        print("activityIndex: $activityIndex");
+
         activity.cancelledOrderStatus = newStatus;
-        print(activity.cancelledOrderStatus);
-        print("activity.cancelledOrderStatus");
 
-        // Handle ATTENTING case
-        if (newStatus == "ATTENTING") {
-          SharedPreferences prefs = await SharedPreferences.getInstance();
-          String? userName = prefs.getString('user_name');
-          String? staffName = prefs.getString('STAFF_NAME');
-          String? userId = prefs.getString('id'); // Assuming user_id is stored in SharedPreferences
-          print("Attenting by: $userName");
-          print("Attenting by: $staffName");
-          print("Attenting iddd: $userId");
-          print("Attenting iddd: $userId");
+        SharedPreferences prefs = await SharedPreferences.getInstance();
+        String? userName = prefs.getString('user_name');
+        String? userId = prefs.getString('id');
 
-          if (userName != null && userName.isNotEmpty && userId != null && userId.isNotEmpty) {
-            // Update activity.attentingBy manually with single user name
+        final docRef = FirebaseFirestore.instance
+            .collection('CUSTOMER_CARE_PENDING_TASKS')
+            .doc(id);
+
+        if (newStatus == "ATTENDING") {
+          if (userName != null && userId != null) {
             activity.attentingBy = userName;
-            print(activity.attentingBy);
 
-            // Update Firestore
-            await FirebaseFirestore.instance
-                .collection('CUSTOMER_CARE_PENDING_TASKS')
-                .doc(id)
-                .update({
+            await docRef.update({
               'CANCELLED_ORDER_STATUS': newStatus,
-              'ATTENDED_BY_NAME': userName, // Store single user name as string
-              'ATTENDED_BY_ID': userId,    // Store single user id as string
+              'ATTENDED_BY_NAME': userName,
+              'ATTENDED_BY_ID': userId,
+              // Optional: clear caller info
+              'CALLED_BY_NAME': FieldValue.delete(),
+              'CALLED_BY_ID': FieldValue.delete(),
             });
           }
-        } else {
-          // Update only CANCELLED_ORDER_STATUS for other statuses
-          await FirebaseFirestore.instance
-              .collection('CUSTOMER_CARE_PENDING_TASKS')
-              .doc(id)
-              .update({
+        } else if (newStatus == "CALLED") {
+          if (userName != null && userId != null) {
+            activity.attentingBy = userName;
+
+            await docRef.update({
+              'CANCELLED_ORDER_STATUS': newStatus,
+              'CALLED_BY_NAME': userName,
+              'CALLED_BY_ID': userId,
+              // Optional: clear attended info
+              'ATTENDED_BY_NAME': FieldValue.delete(),
+              'ATTENDED_BY_ID': FieldValue.delete(),
+            });
+          }
+        } else if (newStatus == "PENDING") {
+          // Reset both attended and called info
+          activity.attentingBy = "";
+          activity.calledBy = "";
+
+          await docRef.update({
             'CANCELLED_ORDER_STATUS': newStatus,
+            'ATTENDED_BY_NAME': FieldValue.delete(),
+            'ATTENDED_BY_ID': FieldValue.delete(),
+            'CALLED_BY_NAME': FieldValue.delete(),
+            'CALLED_BY_ID': FieldValue.delete(),
           });
         }
 
-        // Notify listeners after update
         notifyListeners();
       }
     } catch (e) {
       print("Error updating status: $e");
-      // Optionally, show a snackbar or handle error in UI
     }
   }
   Future<void> exportActivityReportToExcel(String callType) async {
