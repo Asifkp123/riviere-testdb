@@ -1354,9 +1354,7 @@ class StoreManagerWebProvider with ChangeNotifier {
           // Process each document (original logic unchanged)
           for (var doc in stockTransferSnapshot.docs) {
             final data = doc.data() as Map<String, dynamic>;
-            String routeNumber = data['ROUTE_NUMBER'] is
-            List ? data['ROUTE_NUMBER'][0].toString()
-                : data['ROUTE_NUMBER']?.toString() ?? '';
+            String routeNumber = data['TRANSFER_TO_ROUTE_NUMBER']?.toString() ?? '';
 
             bool isUnload = (data['TRANSFER_TYPE'] ?? '').toUpperCase() ==
                 'UNLOADED';

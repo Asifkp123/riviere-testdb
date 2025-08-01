@@ -31,6 +31,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
     getTransferReport();
     loadProductNames();
     getNotification();
+    getPendingData();
     // getStockTranfer();
   }
   Future<void> resetAllStockValues() async {
@@ -3574,6 +3575,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
     if (_isLoadingTransferData) return;
 
     _isLoadingTransferData = true;
+    notifyListeners();
     loadedOnlyPendingList.clear();
     unloadedOnlyPendingList.clear();
     loadedAndUnloadedPendingList.clear();
@@ -3596,7 +3598,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
         .where("ADDED_BY_TYPE", whereIn: ["Store Operator", "Store Manager"])
         .orderBy('ADDED_DATE', descending: true)
         .get();
-
+    print("Documents found: ${snapshot.docs.length}");
 
     for (var doc in snapshot.docs) {
       TransferModel transfer =

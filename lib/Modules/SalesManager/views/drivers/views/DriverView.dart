@@ -86,6 +86,7 @@ class Driverview extends StatelessWidget {
   Widget build(BuildContext context) {
     var width = MediaQuery.of(context).size.width;
     var height = MediaQuery.of(context).size.height;
+    final pro = Provider.of<SalesManagerMainProvider>(context, listen: false);
     return Scaffold(
         appBar: Appbar_Widget(title: "Drivers"),
         backgroundColor: whiteF4F4,
@@ -521,11 +522,56 @@ class Driverview extends StatelessWidget {
                             crossAxisAlignment:
                             CrossAxisAlignment.start,
                             children: [
+                              sizedBoxHT5,
+                              Container(
+                                padding: EdgeInsets.symmetric(vertical: 15),
+                                decoration: BoxDecoration(
+                                    color: whiteFFFF,
+                                    borderRadius: BorderRadius.circular(8)),
+                                child: Column(
+                                  children: [
+                                    Row(
+                                      mainAxisAlignment: MainAxisAlignment.center,
+                                      children: [
+                                        const Text_Widget(
+                                          text: " Daily Closing Status: ",
+                                          fontSize: 15,
+                                          color: grey5454,
+                                        ),
+                                        Text_Widget(
+                                          text: pro.dailyClosingStatus,
+                                          // text: "Pending",
+                                          fontSize: 14,
+                                          color: pro.dailyClosingStatus == "CLOSED"
+                                              ? red30000
+                                              : orange9500,
+                                        )
+                                      ],
+                                    ),
+                                    sizedBoxHT5,
+                                    Row(
+                                      mainAxisAlignment: MainAxisAlignment.center,
+                                      children: [
+                                        const Text_Widget(
+                                          text: "Accounts Status: ",
+                                          fontSize: 15,
+                                          color: grey5454,
+                                        ),
+                                        Text_Widget(
+                                          text: pro.accountClosingStatus,//ss
+                                          // text: "Pending",
+                                          fontSize: 14,
+                                          color: pro.accountClosingStatus == "CLOSED"
+                                              ? red30000
+                                              : orange9500,
+                                        )
+                                      ],
+                                    ),
 
-                              const SizedBox(
-                                height: 13,
+                                  ],
+                                ),
                               ),
-
+                              sizedBoxHT5,
                               Container(
                                 height: 108,
                                 width: double.infinity,
