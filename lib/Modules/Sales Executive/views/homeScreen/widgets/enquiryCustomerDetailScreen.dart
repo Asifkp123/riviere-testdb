@@ -1054,7 +1054,7 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                     ],
                   ),
                   const Spacer(),
-                  const EnableSwitch_Widget1(),
+                   EnableSwitch_Widget1(customerData: customerData,),
                 ],
               ),
             ),
@@ -1063,13 +1063,14 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
       ),
       bottomNavigationBar: Consumer2<SalesExecutiveProvider,SalesManProvider>(
         builder: (context223,provider,salesManPro,child) {
-          return Padding(
+          return provider.isNotFollowUp?const SizedBox.shrink():
+            Padding(
             padding: const EdgeInsets.all(16),
             child: PrimaryButton_Widget(
-                text: !provider.isNotFollowUp?'Continue':'Cancel',
+                text: 'Continue',
                 width: width / 1.1,
                 onPressed: () {
-                  if(!provider.isNotFollowUp){
+                  // if(!provider.isNotFollowUp){
                     provider.clearAddEnquiryControllers();
                     provider.continueEnquiryOff();
                     provider.updateIndex(customerData.classification);
@@ -1083,98 +1084,99 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                     callNext(CustomerSalesDetailsScreen(docId: customerData.enquiryId,userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId,route:customerData.route, fromWhere: 'NEW',loginUserType: 'Sales Executive', customerId: customerData.customerId, fromAddedEnquiry: '',
                       customerCategory: customerData.classification, customerData: customerData,), context);
 
-                  }else{
-                    showDialog(
-                      context: context,
-                      barrierDismissible: false,
-                      builder: (BuildContext context58) {
-                        return AlertDialog(
-                          backgroundColor: whiteFFFF,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(15),
-                          ),
-                          content: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text_Widget(
-                                    text: 'Cancel',
-                                    fontSize: font16,
-                                    fontweight: wt500,
-                                  ),
-                                  Text_Widget(
-                                    text:
-                                    'Are you sure you want to cancel this?',
-                                    fontSize: font12,
-                                    fontweight: wt400,
-                                  ),
-                                ],
-                              ),
-                              sizedBoxHT25,
-                              Row(
-                                mainAxisAlignment: MainAxisAlignment.end,
-                                children: [
-                                  // Cancel Button
-                                  InkWell(
-                                    onTap: () {
-                                      Navigator.pop(context);
-                                    },
-                                    child: Container(
-                                      height: height / 23,
-                                      width: width / 5,
-                                      decoration: BoxDecoration(
-                                        borderRadius: BorderRadius.circular(8),
-                                        color: greyF4F4,
-                                      ),
-                                      child: Center(
-                                        child: Text_Widget(
-                                          text: "Cancel",
-                                          fontSize: font14,
-                                          fontweight: wt600,
-                                          color: black1111,
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                  sizedBoxWT10,
-                                  Consumer<SalesExecutiveProvider>(
-                                      builder: (context23,saleExPro,child) {
-                                        return InkWell(
-                                          onTap: () {
-                                            provider.updateNotRequiredFollowup(customerData);
-                                            finish(context);
-                                            finish(context);
-                                          },
-                                          child: Container(
-                                            height: height / 23,
-                                            width: width / 5,
-                                            decoration: BoxDecoration(
-                                              borderRadius: BorderRadius.circular(8),
-                                              color: blue3F9D,
-                                            ),
-                                            child: Center(
-                                              child: Text_Widget(
-                                                text: "Confirm",
-                                                fontSize: font14,
-                                                fontweight: wt600,
-                                                color: whiteFFFF,
-                                              ),
-                                            ),
-                                          ),
-                                        );
-                                      }
-                                  ),
-                                ],
-                              )
-                            ],
-                          ),
-                        );
-                      },
-                    );
-
-                  }
+                  // }
+                  // else{
+                  //   showDialog(
+                  //     context: context,
+                  //     barrierDismissible: false,
+                  //     builder: (BuildContext context58) {
+                  //       return AlertDialog(
+                  //         backgroundColor: whiteFFFF,
+                  //         shape: RoundedRectangleBorder(
+                  //           borderRadius: BorderRadius.circular(15),
+                  //         ),
+                  //         content: Column(
+                  //           mainAxisSize: MainAxisSize.min,
+                  //           children: [
+                  //             Column(
+                  //               crossAxisAlignment: CrossAxisAlignment.start,
+                  //               children: [
+                  //                 Text_Widget(
+                  //                   text: 'Cancel',
+                  //                   fontSize: font16,
+                  //                   fontweight: wt500,
+                  //                 ),
+                  //                 Text_Widget(
+                  //                   text:
+                  //                   'Are you sure you want to cancel this?',
+                  //                   fontSize: font12,
+                  //                   fontweight: wt400,
+                  //                 ),
+                  //               ],
+                  //             ),
+                  //             sizedBoxHT25,
+                  //             Row(
+                  //               mainAxisAlignment: MainAxisAlignment.end,
+                  //               children: [
+                  //                 // Cancel Button
+                  //                 InkWell(
+                  //                   onTap: () {
+                  //                     Navigator.pop(context);
+                  //                   },
+                  //                   child: Container(
+                  //                     height: height / 23,
+                  //                     width: width / 5,
+                  //                     decoration: BoxDecoration(
+                  //                       borderRadius: BorderRadius.circular(8),
+                  //                       color: greyF4F4,
+                  //                     ),
+                  //                     child: Center(
+                  //                       child: Text_Widget(
+                  //                         text: "Cancel",
+                  //                         fontSize: font14,
+                  //                         fontweight: wt600,
+                  //                         color: black1111,
+                  //                       ),
+                  //                     ),
+                  //                   ),
+                  //                 ),
+                  //                 sizedBoxWT10,
+                  //                 Consumer<SalesExecutiveProvider>(
+                  //                     builder: (context23,saleExPro,child) {
+                  //                       return InkWell(
+                  //                         onTap: () {
+                  //                           provider.updateNotRequiredFollowup(customerData);
+                  //                           finish(context);
+                  //                           finish(context);
+                  //                         },
+                  //                         child: Container(
+                  //                           height: height / 23,
+                  //                           width: width / 5,
+                  //                           decoration: BoxDecoration(
+                  //                             borderRadius: BorderRadius.circular(8),
+                  //                             color: blue3F9D,
+                  //                           ),
+                  //                           child: Center(
+                  //                             child: Text_Widget(
+                  //                               text: "Confirm",
+                  //                               fontSize: font14,
+                  //                               fontweight: wt600,
+                  //                               color: whiteFFFF,
+                  //                             ),
+                  //                           ),
+                  //                         ),
+                  //                       );
+                  //                     }
+                  //                 ),
+                  //               ],
+                  //             )
+                  //           ],
+                  //         ),
+                  //       );
+                  //     },
+                  //   );
+                  //
+                  // }
 
                 }),
           );
@@ -1185,7 +1187,8 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
 }
 
 class EnableSwitch_Widget1 extends StatefulWidget {
-  const EnableSwitch_Widget1({super.key});
+  final CustomerDetailsModel customerData;
+  const EnableSwitch_Widget1({super.key,required this.customerData});
 
   @override
   _EnableSwitch_Widget1State createState() => _EnableSwitch_Widget1State();
@@ -1240,6 +1243,8 @@ class _EnableSwitch_Widget1State extends State<EnableSwitch_Widget1> {
               }
               provider.setDndStatus(val);
               provider.setFollowupNotRequired(val);
+              provider.updateNotRequiredFollowup(widget.customerData);
+              finish(context);
             },
             activeColor: whiteFFFF, // Color when the switch is on
             inactiveThumbColor: whiteFFFF, // Color of the thumb when off

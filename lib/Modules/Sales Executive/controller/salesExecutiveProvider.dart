@@ -2045,6 +2045,7 @@ if(fromWhere == "NEW"){
   TextEditingController routeController = TextEditingController();
   late SharedPreferences _prefs;
 
+  List<dynamic> newRoutesListForSE = [];
 
   Future<void> _initPrefs() async {
     _prefs = await SharedPreferences.getInstance();
@@ -2981,12 +2982,19 @@ setSelectedCurrentSupplier(){
   List salesExecutiveRouteDataList = [];
   List addEnquiryRouteList = [];
   List addEnquiryRouteDataList = [];
+  int enquirySelectedRoute = -1;
   void selectRouteHome(int index) {
     selectedHomeRouteIndex = index;
-    selectedRoute=salesExecutiveRouteList[index];
+    enquirySelectedRoute = index;
+    selectedRoute=newRoutesListForSE[index];
     if (index < salesExecutiveRouteDataList.length) {
       selectedRouteId = salesExecutiveRouteDataList[index]['ROUTE_ID'] ?? '';
     }
+    notifyListeners();
+  }
+  void selectRouteFromAddEnquiry(int index) {
+    enquirySelectedRoute = index;
+    selectedRoute=newRoutesListForSE[index];
     notifyListeners();
   }
   void selectRoute(int index) {
@@ -3001,7 +3009,7 @@ setSelectedCurrentSupplier(){
   fetchSalesExecutiveRoutes(String staffId) async {
     addEnquiryRouteList.clear();
     addEnquiryRouteDataList.clear();
-    // salesExecutiveRouteList.clear();
+    salesExecutiveRouteList.clear();
     salesExecutiveRouteDataList.clear();
     debugPrint("ddjsnfnunfun $staffId");
 
@@ -3035,17 +3043,17 @@ setSelectedCurrentSupplier(){
         combinedList.sort((a, b) => b['route_no'].toString().compareTo(a['route_no'].toString()));
 
         // Separate back into individual lists
-        // salesExecutiveRouteList = combinedList.map((item) => item['route_no']).toList();
+        salesExecutiveRouteList = combinedList.map((item) => item['route_no']).toList();
         salesExecutiveRouteDataList = combinedList.map((item) => item['route_data']).toList();
 
-        // addEnquiryRouteList = [...salesExecutiveRouteList];
+        addEnquiryRouteList = [...salesExecutiveRouteList];
         addEnquiryRouteDataList = [...salesExecutiveRouteDataList];
 
-        // if (salesExecutiveRouteList.isNotEmpty) {
-        //   selectedRoute = salesExecutiveRouteList.first;
-        //   selectedHomeRouteIndex = 0;
-        //   selectedRouteId = salesExecutiveRouteDataList.first['ROUTE_ID'] ?? '';
-        // }
+        if (salesExecutiveRouteList.isNotEmpty) {
+          selectedRoute = salesExecutiveRouteList.first;
+          selectedHomeRouteIndex = 0;
+          selectedRouteId = salesExecutiveRouteDataList.first['ROUTE_ID'] ?? '';
+        }
 
         notifyListeners();
       } else {

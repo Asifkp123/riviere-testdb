@@ -504,7 +504,7 @@ class InventoryScreenNew extends StatelessWidget {
                           salesExPro.routeSelection(route);
                         },
                         itemBuilder: (BuildContext context) {
-                          return salesExPro.addEnquiryRouteDataList.map((routeNumber) {
+                          return salesExPro.salesExecutiveRouteList.map((routeNumber) {
                             return PopupMenuItem<String>(
                               value: routeNumber,
                               child: Text(
