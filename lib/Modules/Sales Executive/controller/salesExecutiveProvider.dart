@@ -4667,7 +4667,7 @@ loadSalesReport(bool value){
       String? userId = prefs.getString('userId');
       String? userName = prefs.getString('userName');
       String? regionId = prefs.getString('regionId');
-      print("User ID: $userId, User Name: $userName, Region ID: $regionId");
+
       stockTransferSubscription?.cancel();
       stockTransferSubscription2?.cancel();
 
@@ -5323,9 +5323,6 @@ loadSalesReport(bool value){
         selectedExecutiveId = selectedStaff.staffId;
         selectedExecutiveRegionId = selectedStaff.staffRegionId;
 
-        print("Selected Executive: $selectedExecutiveForSt");
-        print("Selected Executive ID: $selectedExecutiveId");
-        print("Selected Executive Region ID: $selectedExecutiveRegionId");
       }
     } else {
       selectedExecutiveId = '';
@@ -6817,64 +6814,38 @@ clearDistributionControllers(){
 
 
 List<NotificationModelForSe>notificationsList=[];
-  fetchNotificationForSalesExecutive(String regionId, String route) async {
+bool isLoadingNotification=false;
 
+loadingNotification(bool value) {
+    isLoadingNotification = value;
+    notifyListeners();
+  }
+  fetchNotificationForSalesExecutive(String regionId, String route) async {
+    loadingNotification(true);
     notificationsList.clear();
+
     final snapshot = await db
         .collection("NOTIFICATIONS")
         .where("NOTIFICATION_REGION_ID", arrayContains: regionId)
+        .orderBy("NOTIFICATION_ADDED_TIME", descending: true)
         .get();
+
     if (snapshot.docs.isNotEmpty) {
-      notificationsList.clear();
-      for (var element in snapshot.docs) {
-        Map<dynamic, dynamic> map = element.data() as Map;
+      for (var doc in snapshot.docs) {
+        final map = doc.data();
 
-        // Manually check if route exists in NOTIFICATION_ROUTES
-        List<dynamic> routes = [];
-        if (map["NOTIFICATION_ROUTES"] is List) {
-          routes = List<String>.from(map["NOTIFICATION_ROUTES"]);
-        } else if (map["NOTIFICATION_ROUTES"] != null) {
-          routes = [map["NOTIFICATION_ROUTES"].toString()];
-        }
+        final List<String> routes = List<String>.from(map["NOTIFICATION_ROUTES"] ?? []);
+        if (!routes.contains(route)) continue;
 
-        if (!routes.contains(route)) continue; // Skip if route not matched
+        final List<String> regions = List<String>.from(map["NOTIFICATION_REGION"] ?? []);
+        final List<String> regionIds = List<String>.from(map["NOTIFICATION_REGION_ID"] ?? []);
+        final List<String> viewedBy = List<String>.from(map["VIEWED_BY"] ?? []);
 
-        // Parse other fields
-        List<dynamic> regions = [];
-        if (map["NOTIFICATION_REGION"] is List) {
-          regions = List<String>.from(map["NOTIFICATION_REGION"]);
-        } else if (map["NOTIFICATION_REGION"] != null) {
-          regions = [map["NOTIFICATION_REGION"].toString()];
-        }
+        final Timestamp? timestamp = map['NOTIFICATION_ADDED_TIME'];
+        final DateTime addedDate = timestamp?.toDate() ?? DateTime.now();
 
-        List<dynamic> regionIds = [];
-        if (map["NOTIFICATION_REGION_ID"] is List) {
-          regionIds = List<String>.from(map["NOTIFICATION_REGION_ID"]);
-        } else if (map["NOTIFICATION_REGION_ID"] != null) {
-          regionIds = [map["NOTIFICATION_REGION_ID"].toString()];
-        }
-
-        List<dynamic> viewedBy = [];
-        if (map["VIEWED_BY"] is List) {
-          viewedBy = List<String>.from(map["VIEWED_BY"]);
-        } else if (map["VIEWED_BY"] != null) {
-          viewedBy = [map["VIEWED_BY"].toString()];
-        }
-
-        DateTime addedDate = DateTime.now();
-
-        if (map['NOTIFICATION_ADDED_TIME'] != null) {
-          print('NOTIFICATION_ADDED_TIME raw: ${map['NOTIFICATION_ADDED_TIME']}');
-          print('NOTIFICATION_ADDED_TIME type: ${map['NOTIFICATION_ADDED_TIME'].runtimeType}');
-        }
-
-        if (map['NOTIFICATION_ADDED_TIME'] != null && map['NOTIFICATION_ADDED_TIME'] is Timestamp) {
-          addedDate = (map['NOTIFICATION_ADDED_TIME'] as Timestamp).toDate();
-        }
-
-        print('Final addedDate: $addedDate');
         notificationsList.add(NotificationModelForSe(
-          element.id,
+          doc.id,
           map["NOTIFICATION_TITLE"] ?? "",
           map["NOTIFICATION_DESCRIPTION"] ?? "",
           regions,
@@ -6885,10 +6856,13 @@ List<NotificationModelForSe>notificationsList=[];
           addedDate,
         ));
       }
-      notifyListeners();
-      print("dkkkkkkkkkkkkkkcd : ${notificationsList.length}");
     }
+
+    loadingNotification(false);
+    notifyListeners();
   }
+
+
   fetchNotificationForSalesMan(String regionId, String route) async {
 
     notificationsList.clear();
