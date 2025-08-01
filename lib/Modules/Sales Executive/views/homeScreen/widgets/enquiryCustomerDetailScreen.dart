@@ -930,12 +930,15 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                          alignment: Alignment.center,
                          decoration:  BoxDecoration(
                            color: saleExPro.focRequestStatus=="APPROVED"?greenFFE0:
-                           redEE2E0,
+                           saleExPro.focRequestStatus=="PENDING"?blue9CFE:redEE2E0,
                            borderRadius: const BorderRadius.all(Radius.circular(80))
                          ),
                          padding: const EdgeInsets.symmetric(horizontal: 9,vertical: 7),
                          margin: const EdgeInsets.only(right: 5,bottom: 5),
-                         child:   Text_Widget(text: saleExPro.focRequestStatus, color: saleExPro.focRequestStatus=="APPROVED"?greenC759:red3B30, fontSize: font13),
+                         child:   Text_Widget(text: saleExPro.focRequestStatus,
+                             color: saleExPro.focRequestStatus=="APPROVED"?greenFFE0:
+                             saleExPro.focRequestStatus=="PENDING"?Colors.white:redEE2E0,
+                             fontSize: font13),
                        )
                         ],
                       );
