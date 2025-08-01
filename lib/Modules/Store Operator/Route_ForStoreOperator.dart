@@ -21,32 +21,62 @@ import '../store manager (Web)/Controllers/store_manager_web_controller.dart';
 import 'StockTransferDetalPage.dart';
 import 'modals/class.dart';
 
-class DetailsPageStockTransfer extends StatelessWidget {
-  String addedById;
-  String addedByName;
-  String addedByPhone;
-   DetailsPageStockTransfer({super.key, this.executivename,required this.addedById,required this.addedByName,required this.addedByPhone});
+class DetailsPageStockTransfer extends StatefulWidget {
+  final String addedById;
+  final String addedByName;
+  final String addedByPhone;
   final String? executivename;
-  // bool _isDropdownVisible = false;
+
+  DetailsPageStockTransfer({
+    super.key,
+    this.executivename,
+    required this.addedById,
+    required this.addedByName,
+    required this.addedByPhone,
+  });
+
+  @override
+  State<DetailsPageStockTransfer> createState() => _DetailsPageStockTransferState();
+}
+
+class _DetailsPageStockTransferState extends State<DetailsPageStockTransfer> {
+  bool _isInitialized = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!_isInitialized && mounted) {
+        _initializeProvider();
+        _isInitialized = true;
+      }
+    });
+  }
+
+  void _initializeProvider() {
+    final provider = Provider.of<DbProviderForStoreOperator>(context, listen: false);
+
+    provider.resetSelections();
+    provider.selectStaffType("Sales Executive");
+
+    if (widget.executivename != null && widget.executivename!.isNotEmpty) {
+      provider.selectExecutive(widget.executivename!);
+      print("Setting executive in DetailsPage: ${widget.executivename}");
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
-
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      final provider = Provider.of<DbProviderForStoreOperator>(context, listen: false);
-      provider.selectStaffType("Sales Executive");
-      provider.selectExecutive(executivename ?? "");
-    });
     final storeManagerProvider = Provider.of<StoreManagerProvider>(context);
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
-
 
     return Consumer<DbProviderForStoreOperator>(
         builder: (context1, value, child) {
           return Scaffold(
             backgroundColor: whiteF7F7,
             appBar: Appbar_Widget(
-              title: executivename??'No Details',
+              title: widget.executivename??'No Details',
               onBackPressed: () {
                 Navigator.pop(context);
               },
@@ -1641,7 +1671,6 @@ class DetailsPageStockTransfer extends StatelessWidget {
                   final provider = Provider.of<DbProviderForStoreOperator>(
                       context,
                       listen: false);
-
                   // Check if staffType is selected
                   if (value.staffType.isEmpty) {
                     ScaffoldMessenger.of(context).showSnackBar(
@@ -1872,9 +1901,9 @@ class DetailsPageStockTransfer extends StatelessWidget {
                     ));
                     provider.calculateAndUpdateRemainingStock();
                       callNext(StockTransferDetailPage(
-                          addedByName: addedByName,
-                          addedById: addedById,
-                          addedByPhone: addedByPhone,executiveName: '',routeNumber: '',from: '',type:value.staffType), context);
+                          addedByName: widget.addedByName,
+                          addedById: widget.addedById,
+                          addedByPhone: widget.addedByPhone,executiveName: '',routeNumber: '',from: '',type:value.staffType), context);
                   } else {
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
@@ -1912,13 +1941,19 @@ class DetailsPageStockTransferForRoute extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
 
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      final provider = Provider.of<DbProviderForStoreOperator>(context, listen: false);
-      provider.selectStaffType("Route");
-      provider.setSelectedRoute(routeNumber ?? "",routeId);
-      provider.setCurrentRouteNumber(routeNumber!);
-    });
-    final storeManagerProvider = Provider.of<StoreManagerProvider>(context);
+    // WidgetsBinding.instance.addPostFrameCallback((_) {
+    //   final provider = Provider.of<DbProviderForStoreOperator>(context, listen: false);
+    //   provider.selectStaffType("Route");
+    //   provider.setSelectedRoute(routeNumber ?? "",routeId);
+    //   provider.setCurrentRouteNumber(routeNumber!);
+    // });
+    // final provider = Provider.of<DbProviderForStoreOperator>(context);
+    // if (provider.selectedRoute != (routeNumber ?? "")) {
+    //   print("Setting route in DetailsPage: ${routeNumber}, ID: ${routeId}");
+    //   provider.selectStaffType("Route");
+    //   provider.setSelectedRoute(routeNumber ?? "", routeId);
+    //   provider.setCurrentRouteNumber(routeNumber!);
+    // }
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
 
@@ -3504,7 +3539,11 @@ class DetailsPageStockTransferForRoute extends StatelessWidget {
                     final provider = Provider.of<DbProviderForStoreOperator>(
                         context,
                         listen: false);
-
+                    print("=== BEFORE CONTINUE CLICK ===");
+                    print("Current Route: ${provider.selectedRoute}");
+                    print("Current Route ID: ${provider.selectedRouteId}");
+                    print("Staff Type: ${provider.staffType}");
+                    print("============================");
                     // Check if staffType is selected
                     if (value.staffType.isEmpty) {
                       ScaffoldMessenger.of(context).showSnackBar(

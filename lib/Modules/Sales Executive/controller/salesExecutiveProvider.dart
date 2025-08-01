@@ -537,9 +537,9 @@ double fiveGallonTotalPrize=0;
       _currentQRIndex = 0;
       _isShowingQRDialog = true;
 
-      print("=== QR Required for Increment ===");
-      print("Product: ${currentProduct.productName}");
-      print("Sales Count: ${currentProduct.salesCount}");
+      // print("=== QR Required for Increment ===");
+      // print("Product: ${currentProduct.productName}");
+      // print("Sales Count: ${currentProduct.salesCount}");
     }
 
     notifyListeners();

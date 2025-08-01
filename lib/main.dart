@@ -62,6 +62,7 @@ import 'package:riviere/Providers/storeManagerProvider.dart';
 
 import '../Modules/Customer Care (Web)/Controllers/mapProvider.dart';
 import 'FORTESTING/ProviderForTest/TestProvider.dart';
+import 'FORTESTING/loopScreen.dart';
 import 'Modules/Branch Manager (web)/Branch Controller/branchProvider.dart';
 import 'Modules/Cashier(Web)/Controllers/casher_controller.dart';
 import 'Modules/Cashier(Web)/Controllers/cashierSettlementProvider.dart';
@@ -507,8 +508,8 @@ class MyApp extends StatelessWidget {
             //salesman
             //salesmanager
 
-            // home:SplashScreenForStoreOperator(),
-            home: SplashScreenForStoreManager(),
+            home:SplashScreenForStoreOperator(),
+            // home: SplashScreenForStoreManager(),
             // home: SplashScreenForDriver(),
             // home: const SplashScreenForSE(),
             // home: SplashScreenForSalesMan(),

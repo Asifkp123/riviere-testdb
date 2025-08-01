@@ -526,12 +526,21 @@ class pendingScreenSaleseExecutive extends StatelessWidget {
                                 text: 'Stock Transfer',
                                 width: width / 1.1,
                                 height: height / 16,
-                                onPressed: () {
+                                onPressed: ()async {
                                   final provider = Provider.of<DbProviderForStoreOperator>(context, listen: false);
-                                  provider.resetSelections();
-                                  provider. reloadStockTransferDataLists();();
+                                  // First reset all selections and wait for completion
+                                  await provider.resetSelections();
+
+                                  // Add small delay to ensure state is cleared
+                                  await Future.delayed(Duration(milliseconds: 50));
+
+                                  // Reload data
+                                  provider.reloadStockTransferDataLists();
+
+                                  // Set staff type
                                   provider.selectStaffType("Sales Executive");
-                                  provider.setSelectedRoute(executiveName,'');
+
+                                  print("select executive stock transfer details.........${executiveName}");
                                   Navigator.push(
                                       context,
                                       MaterialPageRoute(
