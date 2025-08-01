@@ -282,41 +282,31 @@ class CashierProvider with ChangeNotifier {
   }
   Future<void> fetchCustomersByCashReceivedForHC(String regionId,BuildContext context) async {
     customersByCashReceivedList.clear();
-    // DateTime day = DateTime.now();
-    // DateTime firstDate = DateTime(day.year, day.month, day.day);
-    // DateTime endDate = DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
+
     final dateProvider = Provider.of<HeadCashierDashboardScreenProvider>(context, listen: false);
     DateTime firstDate = DateTime(dateProvider.selectedDate.year, dateProvider.selectedDate.month, dateProvider.selectedDate.day);
     DateTime endDate = DateTime(dateProvider.selectedDate.year, dateProvider.selectedDate.month, dateProvider.selectedDate.day, 23, 59, 59, 999);
-   ;
+
     final billsSnapshot= await db.collection('BILLS')
         .where("REGION_ID",isEqualTo: regionId)
         .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: firstDate)
         .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+        .where("CUSTOMER_CATEGORY", whereIn: ["Residence Customer", "Watchman", "Corporate Customer", "Shop"])
         .get();
+
     customersByCashReceivedList.clear();
+
     for (var doc in billsSnapshot.docs) {
       final data = doc.data();
-      // customersByCashReceivedList.add({
-      //   'customer name': data["CUSTOMER_NAME"]??"",
-      //   'customer phone': data["CUSTOMER_PHONE"]??"",
-      //   'customer id': data["CUSTOMER_ID"]??"",
-      //   'by cash': data["CASH"]??0,
-      //   'by card': data["CARD"]??0,
-      //   'totalAmount': data["GRAND_TOTAL"]??0,
-      //   'time': data["ADDED_BY_DATE"].toDate(),
-      // });
-      if (data["CUSTOMER_CATEGORY"] != "Corporate Customer") {
-        customersByCashReceivedList.add({
-          'customer name': data["CUSTOMER_NAME"] ?? "",
-          'customer phone': data["CUSTOMER_PHONE"] ?? "",
-          'customer id': data["CUSTOMER_ID"] ?? "",
-          'by cash': data["CASH"] ?? 0,
-          'by card': data["CARD"] ?? 0,
-          'totalAmount': data["GRAND_TOTAL"] ?? 0,
-          'time': data["ADDED_BY_DATE"].toDate(),
-        });
-      }
+      customersByCashReceivedList.add({
+        'customer name': data["CUSTOMER_NAME"]??"",
+        'customer phone': data["CUSTOMER_PHONE"]??"",
+        'customer id': data["CUSTOMER_ID"]??"",
+        'by cash': data["CASH"]??0,
+        'by card': data["CARD"]??0,
+        'totalAmount': data["GRAND_TOTAL"]??0,
+        'time': data["ADDED_BY_DATE"].toDate(),
+      });
     }
     notifyListeners();
   }
@@ -2082,34 +2072,24 @@ bool isLoadingDailySettlement=false;
   List<Map<String, dynamic>> customersByCashReceivedList = [];
   Future<void> fetchCustomersByCashReceived(String staffId,DateTime startDate,DateTime endDate ) async {
     customersByCashReceivedList.clear();
- final billsSnapshot= await db.collection('BILLS')
+    final billsSnapshot= await db.collection('BILLS')
         .where("ADDED_BY_ID",isEqualTo: staffId)
         .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
         .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+        .where("CUSTOMER_CATEGORY", whereIn: ["Residence Customer", "Watchman", "Corporate Customer", "Shop"])
         .get();
-    customersByCashReceivedList.clear();
+
     for (var doc in billsSnapshot.docs) {
       final data = doc.data();
-      // customersByCashReceivedList.add({
-      //   'customer name': data["CUSTOMER_NAME"]??"",
-      //   'customer phone': data["CUSTOMER_PHONE"]??"",
-      //   'customer id': data["CUSTOMER_ID"]??"",
-      //   'by cash': data["CASH"]??0,
-      //   'by card': data["CARD"]??0,
-      //   'totalAmount': data["GRAND_TOTAL"]??0,
-      //   'time': data["ADDED_BY_DATE"].toDate(),
-      // });
-      if (data["CUSTOMER_CATEGORY"] != "Corporate Customer") {
-        customersByCashReceivedList.add({
-          'customer name': data["CUSTOMER_NAME"] ?? "",
-          'customer phone': data["CUSTOMER_PHONE"] ?? "",
-          'customer id': data["CUSTOMER_ID"] ?? "",
-          'by cash': data["CASH"] ?? 0,
-          'by card': data["CARD"] ?? 0,
-          'totalAmount': data["GRAND_TOTAL"] ?? 0,
-          'time': data["ADDED_BY_DATE"].toDate(),
-        });
-      }
+      customersByCashReceivedList.add({
+        'customer name': data["CUSTOMER_NAME"] ?? "",
+        'customer phone': data["CUSTOMER_PHONE"] ?? "",
+        'customer id': data["CUSTOMER_ID"] ?? "",
+        'by cash': data["CASH"] ?? 0,
+        'by card': data["CARD"] ?? 0,
+        'totalAmount': data["GRAND_TOTAL"] ?? 0,
+        'time': data["ADDED_BY_DATE"].toDate(),
+      });
     }
     notifyListeners();
   }
