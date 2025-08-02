@@ -810,7 +810,7 @@ Timer? _debounce;
 
                                   return GestureDetector(
                                     onTap: () {
-                                      adminProvider.filterPhoneOrdersByStatus(status);
+                                      adminProvider.filterPhoneOrdersByCityAndStatus();
                                       adminProvider.setSelectedPhoneOrderStatusIndex(index, status);
                                     },
                                     child: Padding(

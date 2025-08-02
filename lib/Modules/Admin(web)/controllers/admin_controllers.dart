@@ -65,7 +65,7 @@ class AdminProvider with ChangeNotifier {
     _filterCustomers();
     getBuildingNamesForSelectedLocationRouteAndRegion();
     getRegion();
-    fetchAllPhoneOrdersForAdmin();
+    // fetchAllPhoneOrdersForAdmin();
     fetchAllPendingFOCForAdmin();
     fetchAllApprovedFOCForAdmin();
     getZonesForAdmin();
@@ -9007,8 +9007,11 @@ class AdminProvider with ChangeNotifier {
   String _selectedStatus = "Pending"; // Default to "Pending" to match your initial filter
   String get selectedStatus => _selectedStatus;
 
-  void refresh(BuildContext context) {
-    setSelectedCityIndex(0, 'All');
+  void refreshold(BuildContext context) {
+    print("Region list length: ${regionList.length}");
+    print("Unique region count: $regionList.map((r) => r.regionName).toSet().length}");
+
+    setSelectedCityIndex(0, 'Pending');
     _selectedRouteNoPhoneOrder = '';
     setSelectedPhoneOrderStatusIndex(0, 'Pending');
     fromPhoneOrderDate = null;
@@ -9020,6 +9023,27 @@ class AdminProvider with ChangeNotifier {
     print('Refreshing with selectedCityRegion: $selectedCitys');
     notifyListeners();
   }
+  void refresh(BuildContext context) {
+    if (isRefreshingPhoneOrders) return; // Prevent re-entry
+
+    isRefreshingPhoneOrders = true;
+    print("Region list length: ${regionList.length}");
+    print("Unique region count: ${regionList.map((r) => r.regionName).toSet().length}");
+
+    setSelectedCityIndex(0, 'Pending');
+    _selectedRouteNoPhoneOrder = '';
+    setSelectedPhoneOrderStatusIndex(0, 'Pending');
+    fromPhoneOrderDate = null;
+    toPhoneOrderDate = null;
+    searchPhoneOrderController.clear();
+
+    fetchAllPhoneOrdersForAdmin().then((_) {
+      print('Refreshing with selectedCityRegion: $selectedCitys');
+      isRefreshingPhoneOrders = false;
+      notifyListeners();
+    });
+  }
+
   Future<void> fetchAndExportAllFilteredStaff(String selectedRegion, String selectedRole) async {
     try {
       Query query = FirebaseFirestore.instance.collection('STAFF_DETAILS');
@@ -9420,8 +9444,11 @@ class AdminProvider with ChangeNotifier {
   Timer? _debounceTimer;
 
   bool get isDownloading => _isDownloading;
+  bool isRefreshingPhoneOrders = false;
+
 
   fetchAllPhoneOrdersForAdmin() async {
+    if (isLoadingPhoneOrder) return;
     print("Admin fetching phone orders for status: ");
     isLoadingPhoneOrder = true;
     adminPhoneOrdersList.clear();
@@ -9525,18 +9552,22 @@ class AdminProvider with ChangeNotifier {
   String selectedStatusNew = "PENDING";
   String selectedCitys = "All";
 
+
   void setSelectedPhoneOrderStatusIndex(int index, String status) {
     selectedPhoneOrderStatusIndex = index;
-    selectedStatusNew = status.toUpperCase().trim(); // important
-    _selectedRouteNoPhoneOrder = '';
-    // filterPhoneOrdersByCityAndStatus();
-    filterPhoneOrdersByStatus(status);
-    notifyListeners(); // combined filter
+    _selectedStatus = status.toUpperCase().trim(); // Use this consistently
+
+    // Call main unified filter
+    filterPhoneOrdersByCityAndStatus();
+    notifyListeners();
   }
+
 
   void setSelectedCityIndex(int index, String city) {
     print(city + "fddfdffd");
     selectedCityIndex = index;
+    fromPhoneOrderDate = null;
+    toPhoneOrderDate = null;
     selectedCitys = city.trim(); // important
     _selectedRouteNoPhoneOrder = '';
     filterPhoneOrders();
