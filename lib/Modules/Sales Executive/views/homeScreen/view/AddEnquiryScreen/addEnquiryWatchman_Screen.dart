@@ -633,13 +633,13 @@ const SizedBox(height: 10,),
                               value4.fetchBottlePriceCalculation(value);
                             },
                             validator: (value) {
-                              if (value == null || value.isEmpty) {
-                                return 'Please enter Bottle Count';
-                              }
-                              int? bottleCount = int.tryParse(value);
-                              if (bottleCount == null || bottleCount <= 0) {
-                                return 'Please enter a valid number greater than zero';
-                              }
+                              // if (value == null || value.isEmpty) {
+                              //   return 'Please enter Bottle Count';
+                              // }
+                              // int? bottleCount = int.tryParse(value);
+                              // if (bottleCount == null || bottleCount <= 0) {
+                              //   return 'Please enter a valid number greater than zero';
+                              // }
                               return null;
                             },
                           );
