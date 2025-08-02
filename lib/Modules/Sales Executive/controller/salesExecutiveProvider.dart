@@ -530,7 +530,6 @@ double fiveGallonTotalPrize=0;
         productNameTrimmed.toLowerCase().contains(qrProduct.trim().toLowerCase())
     );
 
-    // If QR is required, setup and show QR dialog
     if (isQRRequired) {
       _selectedProductsForQR.clear();
       _selectedProductsForQR.add(currentProduct);

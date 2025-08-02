@@ -88,9 +88,9 @@ class InventoryOutStoremanagerWeb extends StatelessWidget {
                 value6.selectedUnit == "Production Unit AUH") ...[
               BottleInputWidget(
                 controller: value6.filledFiveGallonBottle,
-                backgroundColor: greenFFBA,
+                backgroundColor: redD0CA,
                 bottleImagePath: 'assets/bottleFilled_Img.png',
-                quantityBoxColor: greenFFD9,
+                quantityBoxColor: redDFDB,
                 bottleText: value6.fiveGallonList.isNotEmpty
                     ? value6.fiveGallonList.first.productName
                     : 'loading.....',
@@ -100,9 +100,9 @@ class InventoryOutStoremanagerWeb extends StatelessWidget {
               sizedBoxHT10,
               BottleInputWidget(
                 controller: value6.unloadedEmptyFiveGallonBottleController,
-                backgroundColor: greenFFBA,
+                backgroundColor: redD0CA,
                 bottleImagePath: 'assets/bottleEmpty_Img.png',
-                quantityBoxColor: greenFFD9,
+                quantityBoxColor: redDFDB,
                 bottleText: value6.emptyFiveGallonList.isNotEmpty
                     ? value6.emptyFiveGallonList.first.productName
                     : 'Loading...',
@@ -115,7 +115,7 @@ class InventoryOutStoremanagerWeb extends StatelessWidget {
                 controller: value6.unloadedEmptyFiveGallonBottleController,
                 backgroundColor: greenFFBA,
                 bottleImagePath: 'assets/bottleEmpty_Img.png',
-                quantityBoxColor: greenFFD9,
+                quantityBoxColor: redDFDB,
                 bottleText: value6.emptyFiveGallonList.isNotEmpty
                     ? value6.emptyFiveGallonList.first.productName
                     : 'Loading...',
@@ -126,7 +126,7 @@ class InventoryOutStoremanagerWeb extends StatelessWidget {
 
             sizedBoxHT10,
 
-            if (value6.selectedUnit == "Purchase") ...[
+            if (value6.selectedUnit == "Scrap") ...[
               Column(
                 mainAxisAlignment: MainAxisAlignment.start,
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -159,7 +159,7 @@ class InventoryOutStoremanagerWeb extends StatelessWidget {
                           padding: const EdgeInsets.only(bottom: 10),
                           child: ProductsWidget(
                             iconData: Icons.arrow_downward_sharp,
-                            productColor: greenFFBA,
+                            productColor: redD0CA,
                             backgroundColor: Colors.white,
                             quantityBoxColor: whiteF7F7,
                             bottleText: item.productName,
@@ -172,29 +172,29 @@ class InventoryOutStoremanagerWeb extends StatelessWidget {
                       },
                     );
                   }),
-                  TextFormField_Widget(
-                    title: "Purchased From",
-                    titleColor: grey5454,
-                    validator: (value) {
-                      if (value == null || value.isEmpty) {
-                        return '';
-                      }
-                      return null;
-                    },
-                    decoration: const InputDecoration(
-                      border: OutlineInputBorder(borderSide: BorderSide.none),
-                      hintText: 'Non Electronics',
-                      hintStyle: TextStyle(
-                        color: grey5454,
-                        fontSize: 15,
-                        fontWeight: FontWeight.w400,
-                      ),
-                      floatingLabelBehavior: FloatingLabelBehavior.always,
-                      contentPadding: EdgeInsets.only(left: 10, top: 0, bottom: 0),
-                      alignLabelWithHint: true,
-                    ),
-                    controller: value6.noonElectronics,
-                  ),
+                  // TextFormField_Widget(
+                  //   title: "Scrap From",
+                  //   titleColor: grey5454,
+                  //   validator: (value) {
+                  //     if (value == null || value.isEmpty) {
+                  //       return '';
+                  //     }
+                  //     return null;
+                  //   },
+                  //   decoration: const InputDecoration(
+                  //     border: OutlineInputBorder(borderSide: BorderSide.none),
+                  //     hintText: 'Non Electronics',
+                  //     hintStyle: TextStyle(
+                  //       color: grey5454,
+                  //       fontSize: 15,
+                  //       fontWeight: FontWeight.w400,
+                  //     ),
+                  //     floatingLabelBehavior: FloatingLabelBehavior.always,
+                  //     contentPadding: EdgeInsets.only(left: 10, top: 0, bottom: 0),
+                  //     alignLabelWithHint: true,
+                  //   ),
+                  //   controller: value6.noonElectronics,
+                  // ),
                 ],
               ),
             ],
@@ -202,7 +202,7 @@ class InventoryOutStoremanagerWeb extends StatelessWidget {
             sizedBoxHT10,
 
 
-            if (value6.selectedUnit != "Purchase" && value6.selectedUnit != "Bottle Manufacturing Unit") ...[
+            if (value6.selectedUnit != "Scrap" && value6.selectedUnit != "Bottle Manufacturing Unit") ...[
               Row(
                 mainAxisAlignment: MainAxisAlignment.start,
                 children: [
@@ -237,7 +237,7 @@ class InventoryOutStoremanagerWeb extends StatelessWidget {
                       padding: const EdgeInsets.only(bottom: 10),
                       child: ProductsWidget(
                         iconData: Icons.arrow_downward_sharp,
-                        productColor: greenFFBA,
+                        productColor: redD0CA,
                         backgroundColor: Colors.white,
                         quantityBoxColor: whiteF7F7,
                         bottleText: item.productName,
@@ -350,7 +350,7 @@ class InventoryOutStoremanagerWeb extends StatelessWidget {
 
                             try {
 
-                              if (value6.selectedUnit == "Purchase") {
+                              if (value6.selectedUnit == "Scrap") {
                                 await Provider.of<StoreManagerWebProvider>(context, listen: false)
                                     .inventoryOut(context);
                               } else if (value6.selectedUnit == "Bottle Manufacturing Unit"
