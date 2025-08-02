@@ -1655,8 +1655,8 @@ print("pro.selectedComplaintType");
         // Update local state
         activity.customerStatus = newStatus;
 
-        // Handle ATTENTING case
-        if (newStatus == "ATTENTING") {
+        // Handle ATTENDING case
+        if (newStatus == "ATTENDING") {
           SharedPreferences prefs = await SharedPreferences.getInstance();
           String? userName = prefs.getString('user_name');
           if (userName != null && userName.isNotEmpty) {
@@ -1708,55 +1708,112 @@ print("pro.selectedComplaintType");
       final activityIndex = pendingTaskList.indexWhere((task) => task.id == id);
       if (activityIndex != -1) {
         ActivityModel activity = pendingTaskList[activityIndex];
-  print(activityIndex);
-  print("activityIndex");
-        // Update local state
+        print("activityIndex: $activityIndex");
+
         activity.cancelledOrderStatus = newStatus;
-        print(activity.cancelledOrderStatus);
-        print("activity.cancelledOrderStatus");
 
-        // Handle ATTENTING case
-        if (newStatus == "ATTENTING") {
-          SharedPreferences prefs = await SharedPreferences.getInstance();
-          String? userName = prefs.getString('user_name');
-          String? staffName = prefs.getString('STAFF_NAME');
-          String? userId = prefs.getString('id'); // Assuming user_id is stored in SharedPreferences
-          print("Attenting by: $userName");
-          print("Attenting by: $staffName");
-          print("Attenting iddd: $userId");
-          print("Attenting iddd: $userId");
+        SharedPreferences prefs = await SharedPreferences.getInstance();
+        String? userName = prefs.getString('user_name');
+        String? userId = prefs.getString('id');
 
-          if (userName != null && userName.isNotEmpty && userId != null && userId.isNotEmpty) {
-            // Update activity.attentingBy manually with single user name
+        final docRef = FirebaseFirestore.instance
+            .collection('CUSTOMER_CARE_PENDING_TASKS')
+            .doc(id);
+
+        if (newStatus == "ATTENDING") {
+          if (userName != null && userId != null) {
             activity.attentingBy = userName;
-            print(activity.attentingBy);
 
-            // Update Firestore
-            await FirebaseFirestore.instance
-                .collection('CUSTOMER_CARE_PENDING_TASKS')
-                .doc(id)
-                .update({
+            await docRef.update({
               'CANCELLED_ORDER_STATUS': newStatus,
-              'ATTENDED_BY_NAME': userName, // Store single user name as string
-              'ATTENDED_BY_ID': userId,    // Store single user id as string
+              'ATTENDED_BY_NAME': userName,
+              'ATTENDED_BY_ID': userId,
+              // Optional: clear caller info
+              'CALLED_BY_NAME': FieldValue.delete(),
+              'CALLED_BY_ID': FieldValue.delete(),
             });
           }
-        } else {
-          // Update only CANCELLED_ORDER_STATUS for other statuses
-          await FirebaseFirestore.instance
-              .collection('CUSTOMER_CARE_PENDING_TASKS')
-              .doc(id)
-              .update({
+        } else if (newStatus == "CALLED") {
+          if (userName != null && userId != null) {
+            activity.attentingBy = userName;
+
+            await docRef.update({
+              // 'CANCELLED_ORDER_STATUS': newStatus,
+              'CALLED_BY_NAME': userName,
+              'CALLED_BY_ID': userId,
+              // Optional: clear attended info
+              'ATTENDED_BY_NAME': FieldValue.delete(),
+              'ATTENDED_BY_ID': FieldValue.delete(),
+            });
+          }
+        } else if (newStatus == "PENDING") {
+          // Reset both attended and called info
+          activity.attentingBy = "";
+          activity.calledBy = "";
+
+          await docRef.update({
             'CANCELLED_ORDER_STATUS': newStatus,
+            'ATTENDED_BY_NAME': FieldValue.delete(),
+            'ATTENDED_BY_ID': FieldValue.delete(),
+            'CALLED_BY_NAME': FieldValue.delete(),
+            'CALLED_BY_ID': FieldValue.delete(),
           });
         }
 
-        // Notify listeners after update
         notifyListeners();
       }
     } catch (e) {
       print("Error updating status: $e");
-      // Optionally, show a snackbar or handle error in UI
+    }
+  }
+  Future<void> updatePhoneOrderStatus(String id, String newStatus) async {
+    try {
+      final activityIndex = pendingTaskList.indexWhere((task) => task.id == id);
+      if (activityIndex != -1) {
+        ActivityModel activity = pendingTaskList[activityIndex];
+        print("activityIndex: $activityIndex");
+
+        activity.phoneOrderDeliveryStatus = newStatus;
+
+        SharedPreferences prefs = await SharedPreferences.getInstance();
+        String? userName = prefs.getString('user_name');
+        String? userId = prefs.getString('id');
+
+        final docRef = FirebaseFirestore.instance
+            .collection('CUSTOMER_CARE_PENDING_TASKS')
+            .doc(id);
+
+        if (newStatus == "COMPLETED") {
+          if (userName != null && userId != null) {
+            activity.attentingBy = userName;
+
+            await docRef.update({
+              'PHONE_ORDER_STATUS': 'COMPLETED',
+              'COMPLETED_BY_ID': userId,
+              // Optional: clear caller info
+
+            });
+          }
+        }
+        else if (newStatus == "PENDING") {
+          // Reset both attended and called info
+          activity.attentingBy = "";
+          activity.calledBy = "";
+
+          await docRef.update({
+            'CHANGED_BY':userId,
+            'CHANGED_BY_NAME':userName,
+            'ATTENDED_BY_NAME': FieldValue.delete(),
+            'ATTENDED_BY_ID': FieldValue.delete(),
+            'CALLED_BY_NAME': FieldValue.delete(),
+            'CALLED_BY_ID': FieldValue.delete(),
+          });
+        }
+
+        notifyListeners();
+      }
+    } catch (e) {
+      print("Error updating status: $e");
     }
   }
   Future<void> exportActivityReportToExcel(String callType) async {
@@ -2339,86 +2396,82 @@ finish(context);
 
 
   Future<void> changeCallingStatus(String currentStatus, String docId) async {
-    // Retrieve forwarded user details from SharedPreferences
     final prefs = await SharedPreferences.getInstance();
-    String calledByID = prefs.getString('id') ?? 'Unknown';
-    String calledBYName = prefs.getString('user_name') ?? 'Unknown';
-    String designationID = prefs.getString('Designation_id') ?? 'Unknown';
+    String userID = prefs.getString('id') ?? 'Unknown';
+    String userName = prefs.getString('user_name') ?? 'Unknown';
 
-    print("Doc ID: $docId");
-      final newStatus = currentStatus == "Pending" ? "Completed" : "Pending";
+    final now = DateTime.now().toLocal();
+    final dateFormatter = DateFormat('yyyy-MM-dd');
+    final timeFormatter = DateFormat('HH:mm:ss');
 
-    // Define date and time formatters
-    final dateFormatter = DateFormat('yyyy-MM-dd'); // e.g., 2025-04-14
-    final timeFormatter = DateFormat('HH:mm:ss'); // e.g., 14:30:45
-    final hour12Format = DateFormat('h:mm:ss a'); // e.g., 14:30:45
+    String newStatus = currentStatus ;
 
-    // Prepare ticketData based on status
-    Map<String, dynamic> ticketData = {};
-    ticketData["CALLED_STATUS"] = newStatus;
-
-    String? tempCalledBy;
-    String? tempCalledDate;
-    String? tempCalledTime;
-
-    if (newStatus == "Completed") {
-      // Set fields when status is Completed
-      ticketData["CALLED_BY"] = calledBYName;
-      ticketData["CALLED_BY_ID"] = calledByID;
-      ticketData["CALLED_TIME"] = hour12Format.format(DateTime.now().toLocal());
-      ticketData["CALLED_DATE"] = outputDateFormat.format(DateTime.now().toLocal());
-      tempCalledBy = calledBYName;
-      tempCalledDate = dateFormatter.format(DateTime.now().toLocal());
-      tempCalledTime = timeFormatter.format(DateTime.now().toLocal());
-    } else {
-      // Clear fields when status is Pending
-      ticketData["CALLED_BY"] = null;
-      ticketData["CALLED_BY_ID"] = null;
-      ticketData["CALLED_TIME"] = null;
-      ticketData["CALLED_DATE"] = null;
-      tempCalledBy = "";
-      tempCalledDate = "";
-      tempCalledTime = "";
-    }
-
-    // Update local state first
     final taskIndex = pendingTaskList.indexWhere((task) => task.id == docId);
-    if (taskIndex != -1) {
-      // Update the task's status in the local list
-      pendingTaskList[taskIndex].calledStatus = newStatus;
-      pendingTaskList[taskIndex].calledBy = tempCalledBy;
-      pendingTaskList[taskIndex].calledDate = tempCalledDate;
-      pendingTaskList[taskIndex].calledTime = tempCalledTime;
-      notifyListeners(); // Update UI immediately
-    } else {
-      print("Task with ID $docId not found in current pendingTaskList");
-      return; // Exit if task not found to avoid unnecessary Firestore calls
+    if (taskIndex == -1) return;
+    final task = pendingTaskList[taskIndex];
+
+    Map<String, dynamic> ticketData = {
+      "CALLED_STATUS": newStatus,
+    };
+
+    if (newStatus == "Attending") {
+      ticketData.addAll({
+        "ATTENDED_BY": userName,
+        "ATTENDED_BY_ID": userID,
+        "ATTENDED_DATE": dateFormatter.format(now),
+        "ATTENDED_TIME": timeFormatter.format(now),
+      });
+
+      task.attentingBy = userName;
+      task.calledBy = "";
+      task.calledStatus = newStatus;
+
+    } else if (newStatus == "Completed") {
+      ticketData.addAll({
+        "CALLED_BY": userName,
+        "CALLED_BY_ID": userID,
+        "CALLED_DATE": dateFormatter.format(now),
+        "CALLED_TIME": timeFormatter.format(now),
+      });
+
+      task.calledBy = userName;
+      task.calledDate = dateFormatter.format(now);
+      task.calledTime = timeFormatter.format(now);
+      task.calledStatus = newStatus;
+
+    } else if (newStatus == "Pending") {
+      ticketData.addAll({
+        "CALLED_BY": null,
+        "CALLED_BY_ID": null,
+        "CALLED_DATE": null,
+        "CALLED_TIME": null,
+        "ATTENDED_BY": null,
+        "ATTENDED_BY_ID": null,
+        "ATTENDED_DATE": null,
+        "ATTENDED_TIME": null,
+      });
+
+      task.calledBy = "";
+      task.attentingBy = "";
+      task.calledDate = "";
+      task.calledTime = "";
+      task.calledStatus = newStatus;
     }
 
-    // Update Firestore in the background
+    notifyListeners();
+
     try {
-       Future.wait([
+      await Future.wait([
         db.collection("CALL_BACK").doc(docId).set(ticketData, SetOptions(merge: true)),
         db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(docId).set(ticketData, SetOptions(merge: true)),
         db.collection("CUSTOMER_CARE_LOGS").doc(docId).set(ticketData, SetOptions(merge: true)),
-    db.collection("CUSTOMER_LOGS").doc(docId).set(ticketData, SetOptions(merge: true)),
-
-
+        db.collection("CUSTOMER_LOGS").doc(docId).set(ticketData, SetOptions(merge: true)),
       ]);
-       print(docId);
-       print("call back added to firestore");
+      print("Status updated to $newStatus for docId: $docId");
     } catch (error) {
-      print("Failed to update status in Firestore: $error");
-      // Optionally revert local state or notify user
-      if (taskIndex != -1) {
-        pendingTaskList[taskIndex].calledStatus = currentStatus; // Revert to original status
-        pendingTaskList[taskIndex].calledBy = currentStatus == "Completed" ? calledBYName : "";
-        pendingTaskList[taskIndex].calledDate = currentStatus == "Completed" ? dateFormatter.format(DateTime.now().toLocal()) : "";
-        pendingTaskList[taskIndex].calledTime = currentStatus == "Completed" ? timeFormatter.format(DateTime.now().toLocal()) : "";
-        notifyListeners(); // Update UI to reflect reversion
-      }
-      // Optionally show an error to the user (e.g., via a SnackBar)
-      // ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("Failed to update status: $error")));
+      print("Failed to update Firestore: $error");
+      task.calledStatus = currentStatus;
+      notifyListeners();
     }
   }
   Future<void> changeCallingStatusCancelledOrder(String currentStatus, String docId) async {

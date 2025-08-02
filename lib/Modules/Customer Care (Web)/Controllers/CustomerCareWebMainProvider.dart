@@ -1908,6 +1908,51 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       print('Product $productName not found in $category');
     }
   }
+  void addCoupenProductForCC(
+      String productId,
+      String productName,
+      String category,
+      String region,
+      AdminProvider adminProvider,
+      ) {
+    final selectedProduct = couponsListNewForPhoneOrder.firstWhere(
+          (coupon) => coupon.couponId == productId,
+      orElse: () => null!,
+    );
+
+    if (selectedProduct == null || selectedProduct.couponId.isEmpty) {
+      print('Coupon $productName not found in $category');
+      return;
+    }
+
+    final isAlreadySelected = selectedProductsForCC.any((item) => item.productID == selectedProduct.couponId);
+
+    if (isAlreadySelected) {
+      selectedProductsForCC.removeWhere((item) => item.productID == selectedProduct.couponId);
+      print('Removed $productName (ID: ${selectedProduct.couponId}) from selectedProductsForCC');
+    } else {
+      final price = selectedProduct.couponPrice;
+      final offerPrice = selectedProduct.couponOfferPrice;
+      final hasOffer = offerPrice < price;
+
+      final selected = SelectedProduct(
+        productID: selectedProduct.couponId,
+        productName: selectedProduct.name,
+        productCategory: category,
+        price: '${price.toStringAsFixed(2)} AED',
+        quantity: 1.0,
+        offerPrice: hasOffer ? '${offerPrice.toStringAsFixed(2)} AED' : null,
+        offerPercentage: hasOffer
+            ? '${(((price - offerPrice) / price) * 100).toStringAsFixed(0)}%'
+            : null,
+      );
+
+      selectedProductsForCC.add(selected);
+      print('Added $productName (ID: ${selectedProduct.couponId}) to selectedProductsForCC');
+    }
+
+    notifyListeners();
+  }
 
   void clearSelectedProducts(){
     selectedProductsForCC.removeWhere((item) => item.productID != '1748939318013');
@@ -1920,6 +1965,14 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       print(selectedProductsForCC.map((e) => e.productID,));
       print(selectedProductsForCC.map((item) => item.productID).toList());
       print("productIdproductIddddddddddd");
+
+      return selectedProductsForCC.any((item) => item.productID == productId);
+    }
+    bool isCoupenProductSelected(String productId) {
+      if (productId.isEmpty) return false;
+
+      final selectedIds = selectedProductsForCC.map((e) => e.productID).toList();
+      print('Checking productId: $productId against selected: $selectedIds');
 
       return selectedProductsForCC.any((item) => item.productID == productId);
     }
@@ -12196,6 +12249,7 @@ print("fdgdfgdfiouiooi _selectedStatusForFilterActiveCustomer=$_selectedStatusFo
   }
 
   List<NewProduct> couponsListNew = [];
+  List<CouponModelNew> couponsListNewForPhoneOrder = [];
   List<NewProduct> accessoriesListNew = [];
   List<NewProduct> petBottlesListNew = [];
   List<NewProduct> fiveGallonListNew = [];
@@ -12242,6 +12296,39 @@ print("fdgdfgdfiouiooi _selectedStatusForFilterActiveCustomer=$_selectedStatusFo
   //     notifyListeners();
   //   }
   // }
+
+
+  Future<void> getCoupenProducts(String religion) async {
+    notifyListeners();
+    print(religion);
+    print("religionreligion");
+
+    try {
+      final snapshot = await db.collection('COUPONS').where("REGION", isEqualTo: religion).get();
+
+      couponsListNewForPhoneOrder.clear();
+      allProductNames.clear();
+
+      for (var doc in snapshot.docs) {
+        final data = doc.data() as Map<String, dynamic>;
+        print("sdsdasdasdasdasdasdasd");
+        final coupon = CouponModelNew.fromFirestore(data, doc.id);
+
+        couponsListNewForPhoneOrder.add(coupon);
+
+        allProductNames.add(ProductSelection(
+          productId: coupon.documentId,
+          productName: coupon.name,
+        ));
+      }
+
+      print('${couponsListNewForPhoneOrder.length} coupons fetcheddddddd.');
+    } catch (e) {
+      print('Error fetching coupon products: $e');
+    } finally {
+      notifyListeners();
+    }
+  }
 
   Future<void> getAllProducts(String? religion,String?  customerPrice) async {
     isLoadingProducts = true;
