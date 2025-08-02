@@ -2210,7 +2210,7 @@ notifyAgreementPdf(bool value){
        "STATUS": "COMPLETED",
        "BILL_ID": "${customerData.route}_$key",
        "LAST_SERVICE_QUANTITY": dsrSaleCount,
-       "RETURN_BOTTLES": dsrSaleCount,
+       "RETURN_BOTTLES": int.tryParse(returnDsrCt.text) ?? 0,
        "NUMBER_OF_COUPONS":numberOfCoupons,
        "TOTAL_FIVE_GALLON_BOTTLE_PRICE": customerData.customerPrice * dsrSaleCount,
        "CUSTOMER_ID": customerData.customerId,

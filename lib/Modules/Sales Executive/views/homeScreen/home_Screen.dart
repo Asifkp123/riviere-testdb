@@ -321,7 +321,7 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                               DateTime tomorrow = now.add(const Duration(days: 1));
                               selectDateDialogue(
                                 context: context,
-                                lastDate:  mainPro.currentTabHome == 'Follow-Up'?tomorrow:now,
+                                lastDate:  mainPro.currentTabHome == 'Follow-Up'?DateTime(2100):now,
                                 firstDate: DateTime(2015),
                                 initialDate:DateTime.now() ,
                                 iconColor: blue3F9D,
@@ -641,7 +641,7 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
               backgroundColor: blue3F9D,
               onPressed: () {
                 provider.clearCalenderController();
-                provider.selectRoute(0);
+                // provider.selectRoute(0);
                 provider.clearAddEnquiryControllers();
                 provider.fetchCouponRegionWise(region);
                 // provider.fetchPetBottlesAndAccessories(region);

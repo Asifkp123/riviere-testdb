@@ -31,9 +31,9 @@ class _SplashScreenForSalesManagerState extends State<SplashScreenForSalesManage
     AuthProviderForSalesManager authProviderForSM=Provider.of<AuthProviderForSalesManager>(context,listen: false);
     authProviderForSE.lockApp();
     authProviderForSE.getAppVersion();
+    authProviderForSM.fixedOtpChecking();
     // 🔹 Delay for 3 seconds then navigate
     Timer(const Duration(seconds: 2), () {
-      authProviderForSM.fixedOtpChecking();
       var user = prefs.getString("phoneNumber");
       if (user == null) {
         callNextReplacement(LoginScreenForSalesManager(addedById: '',addedByName:'' ,addedByPhone:'' ,), context);

@@ -41,8 +41,7 @@ class CustomerAddEnquiryScreen extends StatelessWidget {
   ];
 
   @override
-  Widget build(
-    BuildContext context,
+  Widget build(BuildContext context,
   ) {
     // final mainProvider = Provider.of<MainProvider>(context);
     var height = MediaQuery.of(context).size.height;
