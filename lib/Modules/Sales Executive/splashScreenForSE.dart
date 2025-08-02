@@ -32,8 +32,8 @@ class _SplashScreenForSEState extends State<SplashScreenForSE> {
     AuthProviderForSE authProviderForSE=Provider.of<AuthProviderForSE>(context,listen: false);
     authProviderForSE.lockApp();
     authProviderForSE.getAppVersion();
-    Timer(const Duration(seconds: 3), ()  {
-      authProviderForSE.fixedOtpChecking();
+    authProviderForSE.fixedOtpChecking();
+    Timer(const Duration(seconds: 2), ()  {
       var user = prefs.getString("phoneNumber");
       if (user == null) {
         callNextReplacement(const LoginScreenForSEApp(), context);

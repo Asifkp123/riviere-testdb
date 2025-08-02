@@ -68,7 +68,6 @@ class EnquiryHomeScreen_salesExecutive extends StatelessWidget {
                           if(item.customerCategory=="Watchman"){
                             provider.fetchFocRequestStatus(customerDetailsModel.customerId);
                           }
-
                           callNext(EnquiryCustomerDetailsScreen(customerData: customerDetailsModel,userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId, fromWhere: 'ENQUIRY',), context);
                         }else{
                           callNext(Salesdetailsscreenforhomescreentabsalescustomers(customerData: customerDetailsModel), context);

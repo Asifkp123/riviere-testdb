@@ -733,6 +733,10 @@ class RouteDetailsScreen extends StatelessWidget {
 
               child: InkWell(
                 onTap: () async{
+                  final provider = Provider.of<SalesManagerMainProvider>(context, listen: false);
+                  provider.fetchDailyClosingStatus(executive.staffRouteId.first,executive.staffRegionId);
+                  provider.fetchAccountClosingStatusSalesMen(executive.staffId);
+
                   driver.fetchDriverStatus(executive.staffRouteId.first);
                   driver.getDamageDataForSalesManager(executive.staffRouteId.first);
                   String routeStr = "";

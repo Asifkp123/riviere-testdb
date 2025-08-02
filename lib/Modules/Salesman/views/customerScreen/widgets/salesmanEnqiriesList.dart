@@ -206,6 +206,9 @@ class SalesmanEnquiriesList extends StatelessWidget {
                       if(item.enquiryStatus!="SALE"){
                         salesExPro.getCustomerDetailsFromEnquiries(item.enquiryId).then((customerDetailsModel) {
                           if (customerDetailsModel != null) {
+                            if(item.customerCategory=="Watchman"){
+                              salesExPro.fetchFocRequestStatus(customerDetailsModel.customerId);
+                            }
                             callNext(EnquiryCustomerDetailsScreen(customerData: customerDetailsModel,userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId, fromWhere: 'ENQUIRY',), context);
 
                           }else{
