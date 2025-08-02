@@ -1634,7 +1634,7 @@ print("pro.selectedComplaintType");
           map["COMPLAINT_STATUS"]?.toString() ??"",
           scheduledDate,
         map["DSR_BOTTLES"]??0,
-        map["ATTENDED_BY_NAME"]??"",
+        map["ATTENDED_BY"]??"",
           cancelledOrderStatus,
 
           map["ASSIGNED_ROUTE"]?.toString() ??"",
@@ -1726,7 +1726,7 @@ print("pro.selectedComplaintType");
 
             await docRef.update({
               'CANCELLED_ORDER_STATUS': newStatus,
-              'ATTENDED_BY_NAME': userName,
+              'ATTENDED_BY': userName,
               'ATTENDED_BY_ID': userId,
               // Optional: clear caller info
               'CALLED_BY_NAME': FieldValue.delete(),
@@ -1742,7 +1742,7 @@ print("pro.selectedComplaintType");
               'CALLED_BY_NAME': userName,
               'CALLED_BY_ID': userId,
               // Optional: clear attended info
-              'ATTENDED_BY_NAME': FieldValue.delete(),
+              'ATTENDED_BY': FieldValue.delete(),
               'ATTENDED_BY_ID': FieldValue.delete(),
             });
           }
@@ -1753,7 +1753,7 @@ print("pro.selectedComplaintType");
 
           await docRef.update({
             'CANCELLED_ORDER_STATUS': newStatus,
-            'ATTENDED_BY_NAME': FieldValue.delete(),
+            'ATTENDED_BY': FieldValue.delete(),
             'ATTENDED_BY_ID': FieldValue.delete(),
             'CALLED_BY_NAME': FieldValue.delete(),
             'CALLED_BY_ID': FieldValue.delete(),
@@ -1803,7 +1803,7 @@ print("pro.selectedComplaintType");
           await docRef.update({
             'CHANGED_BY':userId,
             'CHANGED_BY_NAME':userName,
-            'ATTENDED_BY_NAME': FieldValue.delete(),
+            'ATTENDED_BY': FieldValue.delete(),
             'ATTENDED_BY_ID': FieldValue.delete(),
             'CALLED_BY_NAME': FieldValue.delete(),
             'CALLED_BY_ID': FieldValue.delete(),
@@ -2462,16 +2462,362 @@ finish(context);
 
     try {
       await Future.wait([
-        db.collection("CALL_BACK").doc(docId).set(ticketData, SetOptions(merge: true)),
         db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(docId).set(ticketData, SetOptions(merge: true)),
-        db.collection("CUSTOMER_CARE_LOGS").doc(docId).set(ticketData, SetOptions(merge: true)),
-        db.collection("CUSTOMER_LOGS").doc(docId).set(ticketData, SetOptions(merge: true)),
+
       ]);
       print("Status updated to $newStatus for docId: $docId");
     } catch (error) {
       print("Failed to update Firestore: $error");
       task.calledStatus = currentStatus;
       notifyListeners();
+    }
+  }
+  Future<void> changeCallingStatusForOtherCall(String newStatus, String docId,BuildContext context) async {
+    final prefs = await SharedPreferences.getInstance();
+    String userID = prefs.getString('id') ?? 'Unknown';
+    String userName = prefs.getString('user_name') ?? 'Unknown';
+
+    final now = DateTime.now().toLocal();
+    final dateFormatter = DateFormat('yyyy-MM-dd');
+    final timeFormatter = DateFormat('HH:mm:ss');
+
+    final taskIndex = pendingTaskList.indexWhere((task) => task.id == docId);
+    if (taskIndex == -1) {
+      print("Task with docId: $docId not found in pendingTaskList");
+      return;
+    }
+    final task = pendingTaskList[taskIndex];
+    final oldStatus = task.calledStatus; // Store old status for rollback
+
+    // Update local task immediately for UI responsiveness
+    task.calledStatus = newStatus;
+    if (newStatus == "Attending") {
+      task.attentingBy = userName;
+      // task.attendedById = userID;
+      // task.attendedDate = dateFormatter.format(now);
+      // task.attendedTime = timeFormatter.format(now);
+      task.calledBy = "";
+    } else if (newStatus == "Pending") {
+      task.calledBy = "";
+      task.attentingBy = "";
+      task.calledDate = "";
+      task.calledTime = "";
+      // task.attendedById = "";
+      // task.attendedDate = "";
+      // task.attendedTime = "";
+    }
+    notifyListeners(); // Notify UI of local changes
+
+    // Prepare Firestore data
+    Map<String, dynamic> ticketData = {
+      "CALLED_STATUS": newStatus,
+    };
+
+    if (newStatus == "Attending") {
+      ticketData.addAll({
+        "ATTENDED_BY": userName,
+        "ATTENDED_BY_ID": userID,
+        "ATTENDED_DATE": dateFormatter.format(now),
+        "ATTENDED_TIME": timeFormatter.format(now),
+        "CALLED_BY": null,
+        "CALLED_BY_ID": null,
+        "CALLED_DATE": null,
+        "CALLED_TIME": null,
+      });
+    } else if (newStatus == "Pending") {
+      ticketData.addAll({
+        "CALLED_BY": null,
+        "CALLED_BY_ID": null,
+        "CALLED_DATE": null,
+        "CALLED_TIME": null,
+        "ATTENDED_BY": null,
+        "ATTENDED_BY_ID": null,
+        "ATTENDED_DATE": null,
+        "ATTENDED_TIME": null,
+      });
+    }
+
+    try {
+      await Future.wait([
+        db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(docId).set(ticketData, SetOptions(merge: true)),
+
+      ]);
+      print("Status updated to $newStatus for docId: $docId");
+    } catch (error) {
+      print("Failed to update Firestore: $error");
+      // Roll back local changes
+      task.calledStatus = oldStatus;
+      notifyListeners();
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text("Failed to update status: $error"),
+          backgroundColor: Colors.red,
+          behavior: SnackBarBehavior.floating,
+          duration: const Duration(seconds: 3),
+        ),
+      );
+    }
+  }
+  Future<void> changeCallingStatusForNewCustomer(String newStatus, String docId,BuildContext context) async {
+    final prefs = await SharedPreferences.getInstance();
+    String userID = prefs.getString('id') ?? 'Unknown';
+    String userName = prefs.getString('user_name') ?? 'Unknown';
+
+    final now = DateTime.now().toLocal();
+    final dateFormatter = DateFormat('yyyy-MM-dd');
+    final timeFormatter = DateFormat('HH:mm:ss');
+
+    final taskIndex = pendingTaskList.indexWhere((task) => task.id == docId);
+    if (taskIndex == -1) {
+      print("Task with docId: $docId not found in pendingTaskList");
+      return;
+    }
+    final task = pendingTaskList[taskIndex];
+    final oldStatus = task.calledStatus; // Store old status for rollback
+
+    // Update local task immediately for UI responsiveness
+    task.calledStatus = newStatus;
+    if (newStatus == "Attending") {
+      task.attentingBy = userName;
+      // task.attendedById = userID;
+      // task.attendedDate = dateFormatter.format(now);
+      // task.attendedTime = timeFormatter.format(now);
+      task.calledBy = "";
+    } else if (newStatus == "Pending") {
+      task.calledBy = "";
+      task.attentingBy = "";
+      task.calledDate = "";
+      task.calledTime = "";
+      // task.attendedById = "";
+      // task.attendedDate = "";
+      // task.attendedTime = "";
+    }
+    notifyListeners(); // Notify UI of local changes
+
+    // Prepare Firestore data
+    Map<String, dynamic> ticketData = {
+      "CALLED_STATUS": newStatus,
+    };
+
+    if (newStatus == "Attending") {
+      ticketData.addAll({
+        "ATTENDED_BY": userName,
+        "ATTENDED_BY_ID": userID,
+        "ATTENDED_DATE": dateFormatter.format(now),
+        "ATTENDED_TIME": timeFormatter.format(now),
+        "CALLED_BY": null,
+        "CALLED_BY_ID": null,
+        "CALLED_DATE": null,
+        "CALLED_TIME": null,
+      });
+    } else if (newStatus == "Pending") {
+      ticketData.addAll({
+        "CALLED_BY": null,
+        "CALLED_BY_ID": null,
+        "CALLED_DATE": null,
+        "CALLED_TIME": null,
+        "ATTENDED_BY": null,
+        "ATTENDED_BY_ID": null,
+        "ATTENDED_DATE": null,
+        "ATTENDED_TIME": null,
+      });
+    }
+
+    try {
+      await Future.wait([
+        db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(docId).set(ticketData, SetOptions(merge: true)),
+        // db.collection("CUSTOMER_CARE_LOGS").doc(docId).set(ticketData, SetOptions(merge: true)),
+        // db.collection("CUSTOMER_LOGS").doc(docId).set(ticketData, SetOptions(merge: true)),
+      ]);
+      print("Status updated to $newStatus for docId: $docId");
+    } catch (error) {
+      print("Failed to update Firestore: $error");
+      // Roll back local changes
+      task.calledStatus = oldStatus;
+      notifyListeners();
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text("Failed to update status: $error"),
+          backgroundColor: Colors.red,
+          behavior: SnackBarBehavior.floating,
+          duration: const Duration(seconds: 3),
+        ),
+      );
+    }
+  }
+  Future<void> changeCallingStatusForServiceRequest(String newStatus, String docId,BuildContext context) async {
+    final prefs = await SharedPreferences.getInstance();
+    String userID = prefs.getString('id') ?? 'Unknown';
+    String userName = prefs.getString('user_name') ?? 'Unknown';
+
+    final now = DateTime.now().toLocal();
+    final dateFormatter = DateFormat('yyyy-MM-dd');
+    final timeFormatter = DateFormat('HH:mm:ss');
+
+    final taskIndex = pendingTaskList.indexWhere((task) => task.id == docId);
+    if (taskIndex == -1) {
+      print("Task with docId: $docId not found in pendingTaskList");
+      return;
+    }
+    final task = pendingTaskList[taskIndex];
+    final oldStatus = task.calledStatus; // Store old status for rollback
+
+    // Update local task immediately for UI responsiveness
+    task.calledStatus = newStatus;
+    if (newStatus == "Attending") {
+
+      task.attentingBy = userName;
+      // task.attendedById = userID;
+      // task.attendedDate = dateFormatter.format(now);
+      // task.attendedTime = timeFormatter.format(now);
+      task.calledBy = "";
+    } else if (newStatus == "Pending") {
+      task.calledBy = "";
+      task.attentingBy = "";
+      task.calledDate = "";
+      task.calledTime = "";
+      // task.attendedById = "";
+      // task.attendedDate = "";
+      // task.attendedTime = "";
+    }
+    notifyListeners(); // Notify UI of local changes
+
+    // Prepare Firestore data
+    Map<String, dynamic> ticketData = {
+      "CALLED_STATUS": newStatus,
+    };
+
+    if (newStatus == "Attending") {
+      ticketData.addAll({
+        "ATTENDED_BY": userName,
+        "ATTENDED_BY_ID": userID,
+        "ATTENDED_DATE": dateFormatter.format(now),
+        "ATTENDED_TIME": timeFormatter.format(now),
+        "CALLED_BY": null,
+        "CALLED_BY_ID": null,
+        "CALLED_DATE": null,
+        "CALLED_TIME": null,
+      });
+    } else if (newStatus == "Pending") {
+      ticketData.addAll({
+        "CALLED_BY": null,
+        "CALLED_BY_ID": null,
+        "CALLED_DATE": null,
+        "CALLED_TIME": null,
+        "ATTENDED_BY": null,
+        "ATTENDED_BY_ID": null,
+        "ATTENDED_DATE": null,
+        "ATTENDED_TIME": null,
+      });
+    }
+
+    try {
+      await Future.wait([
+        db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(docId).set(ticketData, SetOptions(merge: true)),
+        // db.collection("CUSTOMER_CARE_LOGS").doc(docId).set(ticketData, SetOptions(merge: true)),
+        // db.collection("CUSTOMER_LOGS").doc(docId).set(ticketData, SetOptions(merge: true)),
+      ]);
+      print("Status updated to $newStatus for docId: $docId");
+    } catch (error) {
+      print("Failed to update Firestore: $error");
+      // Roll back local changes
+      task.calledStatus = oldStatus;
+      notifyListeners();
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text("Failed to update status: $error"),
+          backgroundColor: Colors.red,
+          behavior: SnackBarBehavior.floating,
+          duration: const Duration(seconds: 3),
+        ),
+      );
+    }
+  }
+  Future<void> changeCallingStatusForShiftLocation(String newStatus, String docId,BuildContext context) async {
+    final prefs = await SharedPreferences.getInstance();
+    String userID = prefs.getString('id') ?? 'Unknown';
+    String userName = prefs.getString('user_name') ?? 'Unknown';
+
+    final now = DateTime.now().toLocal();
+    final dateFormatter = DateFormat('yyyy-MM-dd');
+    final timeFormatter = DateFormat('HH:mm:ss');
+
+    final taskIndex = pendingTaskList.indexWhere((task) => task.id == docId);
+    if (taskIndex == -1) {
+      print("Task with docId: $docId not found in pendingTaskList");
+      return;
+    }
+    final task = pendingTaskList[taskIndex];
+    final oldStatus = task.calledStatus; // Store old status for rollback
+
+    // Update local task immediately for UI responsiveness
+    task.calledStatus = newStatus;
+    if (newStatus == "Attending") {
+      task.attentingBy = userName;
+      // task.attendedById = userID;
+      // task.attendedDate = dateFormatter.format(now);
+      // task.attendedTime = timeFormatter.format(now);
+      task.calledBy = "";
+    } else if (newStatus == "Pending") {
+      task.calledBy = "";
+      task.attentingBy = "";
+      task.calledDate = "";
+      task.calledTime = "";
+      // task.attendedById = "";
+      // task.attendedDate = "";
+      // task.attendedTime = "";
+    }
+    notifyListeners(); // Notify UI of local changes
+
+    // Prepare Firestore data
+    Map<String, dynamic> ticketData = {
+      "CALLED_STATUS": newStatus,
+    };
+
+    if (newStatus == "Attending") {
+      ticketData.addAll({
+        "ATTENDED_BY": userName,
+        "ATTENDED_BY_ID": userID,
+        "ATTENDED_DATE": dateFormatter.format(now),
+        "ATTENDED_TIME": timeFormatter.format(now),
+        "CALLED_BY": null,
+        "CALLED_BY_ID": null,
+        "CALLED_DATE": null,
+        "CALLED_TIME": null,
+      });
+    } else if (newStatus == "Pending") {
+      ticketData.addAll({
+        "CALLED_BY": null,
+        "CALLED_BY_ID": null,
+        "CALLED_DATE": null,
+        "CALLED_TIME": null,
+        "ATTENDED_BY": null,
+        "ATTENDED_BY_ID": null,
+        "ATTENDED_DATE": null,
+        "ATTENDED_TIME": null,
+      });
+    }
+
+    try {
+      await Future.wait([
+        db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(docId).set(ticketData, SetOptions(merge: true)),
+
+      ]);
+      print("Status updated to $newStatus for docId: $docId");
+    } catch (error) {
+      print("Failed to update Firestore: $error");
+      // Roll back local changes
+      task.calledStatus = oldStatus;
+      notifyListeners();
+      // ScaffoldMessenger.of(navigatorKey.currentContext!).showSnackBar(
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text("Failed to update status: $error"),
+          backgroundColor: Colors.red,
+          behavior: SnackBarBehavior.floating,
+          duration: const Duration(seconds: 3),
+        ),
+      );
     }
   }
   Future<void> changeCallingStatusCancelledOrder(String currentStatus, String docId) async {
