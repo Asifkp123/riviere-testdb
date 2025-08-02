@@ -1043,8 +1043,8 @@ updateHomeDate(String formattedDate,DateTime dateTime){
 
 
      int calculatedSale =(activeDsr-userInputCount) + extraQty - returnQty+lostQty;
-     dsrReturnCount = calculatedReturn.abs().toInt();
-     dsrSaleCount = calculatedSale.abs().toInt();
+     dsrReturnCount = calculatedReturn.clamp(0, double.infinity).toInt();
+     dsrSaleCount = calculatedSale.clamp(0, double.infinity).toInt();
 
      returnDsrCt.text = dsrReturnCount.toString();
 
@@ -1066,13 +1066,13 @@ updateHomeDate(String formattedDate,DateTime dateTime){
      for (var agreement in agreements) {
        switch (agreement) {
          case AgreementType.extra:
-           extraQty += extraFiveGallonDepositQty + extraFiveGallonFacilityQty;
+           extraQty = extraFiveGallonDepositQty + extraFiveGallonFacilityQty;
            break;
          case AgreementType.lost:
-           lostQty += lostDepositQuantity;
+           lostQty = lostDepositQuantity;
            break;
          case AgreementType.returnAgreement:
-           returnQty += fiveGallonReturnQuantity;
+           returnQty = fiveGallonReturnQuantity;
            break;
        }
      }
@@ -1100,11 +1100,11 @@ updateHomeDate(String formattedDate,DateTime dateTime){
      final List<AgreementType> agreements = agreementInput is AgreementType
          ? [agreementInput]
          : (agreementInput as List<AgreementType>);
-
-     if (dsrSaleCount > 0) {
+     int extraQty = extraFiveGallonDepositQty + extraFiveGallonFacilityQty;
+     if (extraQty > 0) {
        dsrSaleCount--;
      }
-     int maxReturn = (lostDepositQuantity + fiveGallonReturnQuantity);
+     int maxReturn = fiveGallonReturnQuantity;
 
      if (dsrReturnCount>maxReturn) {
        dsrReturnCount--;
@@ -1126,35 +1126,70 @@ updateHomeDate(String formattedDate,DateTime dateTime){
      int extraQty = 0;
      int lostQty = 0;
      int returnQty = 0;
-     int calculatedReturn=0;
-     for (var agreement in agreements) {
-       switch (agreement) {
-         case AgreementType.extra:
-           extraQty += extraFiveGallonDepositQty + extraFiveGallonFacilityQty;
-           break;
-         case AgreementType.lost:
-           lostQty += lostDepositQuantity;
-           break;
-         case AgreementType.returnAgreement:
-           returnQty += fiveGallonReturnQuantity;
-           calculatedReturn = (activeDsr-userInputCount) +(lostQty + returnQty);
-           break;
-         default:
-           calculatedReturn = (activeDsr-userInputCount) -(lostQty + returnQty);
-           break;
-       }
+
+     // Collect all agreement-related quantities
+     if (agreements.contains(AgreementType.extra)) {
+       extraQty = extraFiveGallonDepositQty + extraFiveGallonFacilityQty;
+     }
+     if (agreements.contains(AgreementType.lost)) {
+       lostQty = lostDepositQuantity;
+     }
+     if (agreements.contains(AgreementType.returnAgreement)) {
+       returnQty = fiveGallonReturnQuantity;
      }
 
+     // Calculate Sale Count
+     int calculatedSale = (userInputCount + extraQty) - (returnQty + lostQty);
 
-     int calculatedSale =(activeDsr-userInputCount) + extraQty - returnQty+lostQty;
+     // Calculate Return Count
+     int calculatedReturn = 0;
 
-     dsrReturnCount = calculatedReturn.abs().toInt();
-     dsrSaleCount = calculatedSale.abs().toInt();
+     if (agreements.contains(AgreementType.returnAgreement)) {
+       if (userInputCount == activeDsr) {
+         calculatedReturn = userInputCount;
+       }
+       else if (activeDsr >= userInputCount + returnQty) {
+         calculatedReturn = userInputCount + returnQty;
+       }
+       else {
+         calculatedReturn = activeDsr;
+       }
+     }
+     else if (agreements.contains(AgreementType.lost)) {
+       if (userInputCount == activeDsr) {
+         calculatedReturn = userInputCount - lostQty;
+       }
+       else if (activeDsr >= userInputCount + lostQty) {
+         calculatedReturn = userInputCount - lostQty;
+       }
+       else {
+         calculatedReturn = activeDsr;
+       }
+
+     }
+     else if (agreements.contains(AgreementType.extra)) {
+       if (userInputCount == activeDsr) {
+         calculatedReturn = userInputCount;
+       } else if (activeDsr >= userInputCount + extraQty) {
+         calculatedReturn = userInputCount + extraQty;
+       } else {
+         calculatedReturn = activeDsr;
+       }
+     } else {
+       // Default (no special agreements)
+       calculatedReturn = (activeDsr - userInputCount) - (lostQty + returnQty);
+     }
+
+     dsrReturnCount = calculatedReturn.clamp(0, double.infinity).toInt();
+     print("djndnvuhdfhuvbud : $calculatedSale");
+     print("dsrSaleCount : $dsrSaleCount");
+     dsrSaleCount = calculatedSale.clamp(0, double.infinity).toInt();
 
      returnDsrCt.text = dsrReturnCount.toString();
      selectedPaymentTypes.clear();
      notifyListeners();
    }
+
 
 
 
