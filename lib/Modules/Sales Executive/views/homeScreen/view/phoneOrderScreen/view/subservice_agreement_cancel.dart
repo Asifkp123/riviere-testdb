@@ -515,7 +515,8 @@ class SubserviceAgreementCancel extends StatelessWidget {
                               color: Colors.black,
                             ),
                             Text_Widget(
-                              text: '0 AED',
+                              // text: '0 AED',
+                              text: '${salesmanPro.lostDepositFiveGallon*customerData.fiveGallonBottle.depositPrice} AED',
                               fontSize: font12,
                               fontweight: wt400,
                               color: Colors.black,
@@ -539,7 +540,8 @@ class SubserviceAgreementCancel extends StatelessWidget {
                                 color: Colors.black,
                               ),
                               Text_Widget(
-                                text: '${salesmanPro.lostFacilityFiveGallon*customerData.fiveGallonBottle.depositPrice} AED',
+                                // text: '${salesmanPro.lostFacilityFiveGallon*customerData.fiveGallonBottle.depositPrice} AED',
+                                text: '${salesmanPro.lostFacilityFiveGallon*customerData.fiveGallonBottle.facilityPrice} AED',
                                 fontSize: font12,
                                 fontweight: wt400,
                                 color: Colors.black,
@@ -586,7 +588,8 @@ class SubserviceAgreementCancel extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text_Widget(
-                        text: 'Total Return Amount ',
+                        // text: 'Total Return Amount ',
+                        text: 'Total Payable Amount ',
                         fontSize: font14,
                         fontweight: wt600,
                       ),

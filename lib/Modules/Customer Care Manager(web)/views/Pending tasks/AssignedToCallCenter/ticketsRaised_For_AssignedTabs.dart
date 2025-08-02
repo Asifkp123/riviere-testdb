@@ -396,12 +396,13 @@ class _TicketsraisedForAssignedtabsState extends State<TicketsraisedForAssignedt
 
                                                                               final List<String> statusOptions = ["Pending", "Attending", "Completed"];
 
-
                                                                               final task = val.pendingTaskList[i];
-                                                                              final cell = task.calledStatus;
+                                                                              // final cell = task.calledStatus;
 
+                                                                              final cell = task.calledStatus ?? "Pending";
+                                                                              final validValue = statusOptions.contains(cell) ? cell : "Pending";
                                           // Optionally add "-" or any fallback value
-                                                                              final validValue = statusOptions.contains(cell) ? cell : null;
+                                          //                                     final validValue = statusOptions.contains(cell) ? cell : null;
                                                                               return Container(
                                                                               padding: const EdgeInsets.symmetric(horizontal: 8),
                                                                               decoration: BoxDecoration(

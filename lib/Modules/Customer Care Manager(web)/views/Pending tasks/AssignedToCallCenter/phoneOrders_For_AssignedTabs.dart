@@ -1081,39 +1081,6 @@ class _PhoneordersForAssignedtabsState extends State<PhoneordersForAssignedtabs>
                                                                     ),
                                                                   ),
                                                                 ),
-                                                                // Delivery Status Column
-                                                                // Container(
-                                                                //   width: width / 9,
-                                                                //   height: height / 15,
-                                                                //   alignment: Alignment.centerLeft,
-                                                                //   padding: EdgeInsets.symmetric(horizontal: 8),
-                                                                //   child: Container(
-                                                                //     width: width / 18,
-                                                                //     height: height / 26,
-                                                                //     decoration: BoxDecoration(
-                                                                //       color: activity.phoneOrderDeliveryStatus
-                                                                //           .trim()
-                                                                //           .toLowerCase() ==
-                                                                //           "completed"
-                                                                //           ? webFC7
-                                                                //           : activity.phoneOrderDeliveryStatus
-                                                                //           .trim()
-                                                                //           .toLowerCase() ==
-                                                                //           "pending"
-                                                                //           ? tableblue
-                                                                //           : webBC8,
-                                                                //       borderRadius: BorderRadius.circular(12),
-                                                                //     ),
-                                                                //     child: Center(
-                                                                //       child: Text_Widget(
-                                                                //         text: activity.phoneOrderDeliveryStatus,
-                                                                //         fontSize: width / 135,
-                                                                //         color: Colors.black,
-                                                                //         fontweight: FontWeight.w500,
-                                                                //       ),
-                                                                //     ),
-                                                                //   ),
-                                                                // ),
                                                                 _buildStatusCell(activity, width, height, context, colorRow),
 
 
