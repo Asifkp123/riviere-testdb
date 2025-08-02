@@ -737,7 +737,9 @@ class _LoopScreenState extends State<LoopScreen> {
                     ),
                     onPressed: (){
                       // resetAllStockValues();
-                      clearStockById("1749710106477");
+                      clearStockById("Route1754046133456");
+                      // deleteBillsByRoute("6237");
+
                     },
                     child: const Text('Reset All Stocks',style: TextStyle(
                         color: Colors.white,fontWeight: FontWeight.w600,fontSize: 15
@@ -888,6 +890,30 @@ Future<void> clearStockById(String documentId) async {
     throw e;
   }
 }
+
+
+Future<void> deleteBillsByRoute(String routeNumber) async {
+  try {
+    final querySnapshot = await FirebaseFirestore.instance
+        .collection('BILLS')
+        .where('ROUTE_NUMBER', isEqualTo: routeNumber)
+        .get();
+
+    for (final doc in querySnapshot.docs) {
+      await FirebaseFirestore.instance
+          .collection('BILLS')
+          .doc(doc.id)
+          .delete();
+
+      debugPrint('Deleted doc ID: ${doc.id}');
+    }
+
+    debugPrint('✅ All matching BILLS documents deleted for route $routeNumber');
+  } catch (e) {
+    debugPrint('❌ Error deleting bills for route $routeNumber: $e');
+  }
+}
+
 
 Future<void> handleSubCollectionProductsById(DocumentReference parentDoc, WriteBatch batch) async {
   try {

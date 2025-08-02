@@ -3772,6 +3772,202 @@ List<InformationModelForSalesman>informationListForSaleMan=[];
      return true;
    }
 
+   // Future<void> decrementInStocks(String routeId, String regionId, String routeNumber) async {
+   //   print("Route ID: $routeId");
+   //   final now = DateTime.now();
+   //   final startOfToday = DateTime(now.year, now.month, now.day);
+   //   final startOfTomorrow = startOfToday.add(const Duration(days: 1));
+   //
+   //   try {
+   //     // Filter selected products
+   //     var selectedProducts = petBottlesWithTissueList
+   //         .where((e) => e.isSelected && e.salesCount > 0)
+   //         .toList();
+   //
+   //     // Get route stock document
+   //     var stockSnapshot = await db.collection('STOCKS').doc(routeId).get();
+   //     final stockData = stockSnapshot.data();
+   //
+   //     final int filledGallonStock = stockData!['TOTAL_FILLED_STOCK'] ?? 0;
+   //     final String filledFiveGallonId = stockData['FILLED_FIVE_GALLON_BOTTLE_ID'] ?? "";
+   //     final String emptyFiveGallonId = stockData['EMPTY_FIVE_GALLON_BOTTLE_ID'] ?? "";
+   //
+   //     // Update FILLED_GALLON stock if DSR sale exists
+   //     if (dsrSaleCount > 0) {
+   //       try {
+   //         print("Processing filled gallon bottle sales...");
+   //
+   //         var filledBottleQuery = await db
+   //             .collection('BILLS')
+   //             .where('REGION_ID', isEqualTo: regionId)
+   //             .where('ROUTE_NUMBER', isEqualTo: routeNumber)
+   //             .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+   //             .where('ADDED_BY_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow))
+   //             .aggregate(sum('FILLED_FIVE_GALLON_BOTTLE'))
+   //             .get();
+   //
+   //         int filledSoldCount = filledBottleQuery.getSum('FILLED_FIVE_GALLON_BOTTLE')?.toInt() ?? 0;
+   //         int updatedFilledStock = filledGallonStock - filledSoldCount;
+   //
+   //         // Update in PRODUCTS subcollection
+   //         await db
+   //             .collection("STOCKS")
+   //             .doc(routeId)
+   //             .collection("PRODUCTS")
+   //             .doc(filledFiveGallonId)
+   //             .set({"STOCK": updatedFilledStock}, SetOptions(merge: true));
+   //
+   //         // Update in main STOCKS doc
+   //         await db
+   //             .collection("STOCKS")
+   //             .doc(routeId)
+   //             .set({"FILLED_FIVE_GALLON_BOTTLE_STOCK": updatedFilledStock}, SetOptions(merge: true));
+   //
+   //       } catch (e) {
+   //         print("Error updating filled bottle stock: $e");
+   //       }
+   //     }
+   //
+   //     // Update RETURNED bottles if any
+   //     print("Processing dsrReturnCount $dsrReturnCount");
+   //     if (dsrReturnCount > 0) {
+   //       try {
+   //         print("Processing returned bottles...");
+   //
+   //         var returnQuery = await db
+   //             .collection('BILLS')
+   //             .where('REGION_ID', isEqualTo: regionId)
+   //             .where('ROUTE_NUMBER', isEqualTo: routeNumber)
+   //             .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+   //             .where('ADDED_BY_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow))
+   //             .aggregate(sum('RETURN_BOTTLES'))
+   //             .get();
+   //
+   //         int returnBottleCount = returnQuery.getSum('RETURN_BOTTLES')?.toInt() ?? 0;
+   //
+   //         print("Returned bottles today: $returnBottleCount");
+   //
+   //         // Update in PRODUCTS subcollection
+   //         await db
+   //             .collection("STOCKS")
+   //             .doc(routeId)
+   //             .collection("PRODUCTS")
+   //             .doc(emptyFiveGallonId)
+   //             .set({"STOCK": returnBottleCount}, SetOptions(merge: true));
+   //
+   //         // Update in main STOCKS doc
+   //         await db
+   //             .collection("STOCKS")
+   //             .doc(routeId)
+   //             .set({"EMPTY_FIVE_GALLON_BOTTLE_STOCK": returnBottleCount}, SetOptions(merge: true));
+   //
+   //         notifyListeners(); // Only if UI listens
+   //
+   //       } catch (e) {
+   //         print("Error updating return bottle stock: $e");
+   //       }
+   //     }
+   //
+   //     // Update each selected product
+   //     for (var product in selectedProducts) {
+   //       int totalQuantity = 0;
+   //
+   //       final querySnapshot = await db
+   //           .collection('BILLS')
+   //           .where('REGION_ID', isEqualTo: regionId)
+   //           .where('ROUTE_NUMBER', isEqualTo: routeNumber)
+   //           .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+   //           .where('ADDED_BY_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow))
+   //           .get();
+   //
+   //       for (var doc in querySnapshot.docs) {
+   //         final productsMap = doc.data()['PRODUCTS'] as Map<String, dynamic>?;
+   //
+   //         if (productsMap != null) {
+   //           for (var entry in productsMap.entries) {
+   //             final productData = entry.value as Map<String, dynamic>;
+   //             if (productData['PRODUCT_ID'] == product.productId) {
+   //               final quantity = productData['QUANTITY'];
+   //               if (quantity is int) totalQuantity += quantity;
+   //             }
+   //           }
+   //         }
+   //       }
+   //
+   //       print('Total quantity for ${product.productId}: $totalQuantity');
+   //
+   //       final productSnapshot = await db
+   //           .collection("STOCKS")
+   //           .doc(routeId)
+   //           .collection("PRODUCTS")
+   //           .doc(product.productId)
+   //           .get();
+   //
+   //       final productData = productSnapshot.data();
+   //       int currentStock = productData?['TOTAL_STOCK'] ?? 0;
+   //
+   //       int remainingStock = currentStock - totalQuantity;
+   //       print('Total quantity for ${product.productId}: $totalQuantity');
+   //       // Update product stock
+   //       await db
+   //           .collection("STOCKS")
+   //           .doc(routeId)
+   //           .collection("PRODUCTS")
+   //           .doc(product.productId)
+   //           .set({"STOCK": remainingStock}, SetOptions(merge: true));
+   //     }
+   //
+   //
+   //     for (var accessories in getSelectedExtraAgreementItems()) {
+   //       int totalQuantity = 0;
+   //
+   //       final querySnapshot = await db
+   //           .collection('BILLS')
+   //           .where('REGION_ID', isEqualTo: regionId)
+   //           .where('ROUTE_NUMBER', isEqualTo: routeNumber)
+   //           .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+   //           .where('ADDED_BY_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow))
+   //           .get();
+   //
+   //       for (var doc in querySnapshot.docs) {
+   //         final productsMap = doc.data()['PRODUCTS'] as Map<String, dynamic>?;
+   //
+   //         if (productsMap != null) {
+   //           for (var entry in productsMap.entries) {
+   //             final productData = entry.value as Map<String, dynamic>;
+   //             if (productData['PRODUCT_ID'] == accessories.productId) {
+   //               final quantity = productData['QUANTITY'];
+   //               if (quantity is int) totalQuantity += quantity;
+   //             }
+   //           }
+   //         }
+   //       }
+   //
+   //       final productSnapshot = await db
+   //           .collection("STOCKS")
+   //           .doc(routeId)
+   //           .collection("PRODUCTS")
+   //           .doc(accessories.productId)
+   //           .get();
+   //
+   //       final productData = productSnapshot.data();
+   //       int currentStock = productData?['TOTAL_STOCK'] ?? 0;
+   //
+   //       int remainingStock = currentStock - totalQuantity;
+   //       // Update product stock
+   //       await db
+   //           .collection("STOCKS")
+   //           .doc(routeId)
+   //           .collection("PRODUCTS")
+   //           .doc(accessories.productId)
+   //           .set({"STOCK": remainingStock}, SetOptions(merge: true));
+   //     }
+   //
+   //   } catch (e) {
+   //     print("Error while decrementing stock: $e");
+   //   }
+   // }
+
    Future<void> decrementInStocks(String routeId, String regionId, String routeNumber) async {
      print("Route ID: $routeId");
      final now = DateTime.now();
@@ -3779,23 +3975,66 @@ List<InformationModelForSalesman>informationListForSaleMan=[];
      final startOfTomorrow = startOfToday.add(const Duration(days: 1));
 
      try {
-       // Filter selected products
+       // First get the STOCKS document to retrieve the product IDs
+       final stockDoc = await db.collection("STOCKS").doc(routeId).get();
+
+       if (!stockDoc.exists) {
+         print("Stock document not found for route: $routeId");
+         return;
+       }
+
+       final stockData = stockDoc.data()!;
+       String filledFiveGallonId = stockData['FILLED_FIVE_GALLON_BOTTLE_ID'] ?? "";
+       String emptyFiveGallonId = stockData['EMPTY_FIVE_GALLON_BOTTLE_ID'] ?? "";
+
+       // Validate IDs before proceeding
+       if (filledFiveGallonId.isEmpty || emptyFiveGallonId.isEmpty) {
+         print("Error: Product IDs not found in stock document");
+         print("Filled ID: $filledFiveGallonId, Empty ID: $emptyFiveGallonId");
+         return;
+       }
+
        var selectedProducts = petBottlesWithTissueList
            .where((e) => e.isSelected && e.salesCount > 0)
            .toList();
 
-       // Get route stock document
-       var stockSnapshot = await db.collection('STOCKS').doc(routeId).get();
-       final stockData = stockSnapshot.data();
+       final transferQuery = await db
+           .collection('STOCK_TRANSFER')
+           .where('TRANSFER_TO_ROUTE_NUMBER', isEqualTo: routeNumber)
+           .where('TRANSFER_STATUS', isEqualTo: 'Approved')
+           .where('REGION_ID', isEqualTo: regionId)
+           .where('TRANSFER_TYPE', isEqualTo: 'LOADED')
+           .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+           .where('ADDED_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow))
+           .get();
 
-       final int filledGallonStock = stockData!['TOTAL_FILLED_STOCK'] ?? 0;
-       final String filledFiveGallonId = stockData['FILLED_FIVE_GALLON_BOTTLE_ID'] ?? "";
-       final String emptyFiveGallonId = stockData['EMPTY_FIVE_GALLON_BOTTLE_ID'] ?? "";
+       /// Store all product stocks Map...............
+       Map<String, int> productStockMap = {};
+       int totalFilledGallonStock = 0;
+       int totalEmptyGallonStock = 0;
 
-       // Update FILLED_GALLON stock if DSR sale exists
+       for (var doc in transferQuery.docs) {
+         final data = doc.data();
+
+         totalFilledGallonStock += (data['FILLED_FIVE_GALLON_BOTTLE'] as int?) ?? 0;
+         totalEmptyGallonStock += (data['EMPTY_FIVE_GALLON_BOTTLE'] as int?) ?? 0;
+
+         final otherProducts = data['OTHER_PRODUCTS'] as List<dynamic>?;
+         if (otherProducts != null) {
+           for (var productData in otherProducts) {
+             final productMap = productData as Map<String, dynamic>;
+             String productId = productMap['productId'];
+             int quantity = productMap['quantity'] ?? 0;
+
+             productStockMap[productId] = (productStockMap[productId] ?? 0) + quantity;
+           }
+         }
+       }
+
        if (dsrSaleCount > 0) {
          try {
            print("Processing filled gallon bottle sales...");
+           print("Using filled gallon ID: $filledFiveGallonId"); // Debug print
 
            var filledBottleQuery = await db
                .collection('BILLS')
@@ -3807,7 +4046,7 @@ List<InformationModelForSalesman>informationListForSaleMan=[];
                .get();
 
            int filledSoldCount = filledBottleQuery.getSum('FILLED_FIVE_GALLON_BOTTLE')?.toInt() ?? 0;
-           int updatedFilledStock = filledGallonStock - filledSoldCount;
+           int updatedFilledStock = totalFilledGallonStock - filledSoldCount;
 
            // Update in PRODUCTS subcollection
            await db
@@ -3833,6 +4072,7 @@ List<InformationModelForSalesman>informationListForSaleMan=[];
        if (dsrReturnCount > 0) {
          try {
            print("Processing returned bottles...");
+           print("Using empty gallon ID: $emptyFiveGallonId"); // Debug print
 
            var returnQuery = await db
                .collection('BILLS')
@@ -3853,13 +4093,13 @@ List<InformationModelForSalesman>informationListForSaleMan=[];
                .doc(routeId)
                .collection("PRODUCTS")
                .doc(emptyFiveGallonId)
-               .set({"STOCK": returnBottleCount}, SetOptions(merge: true));
+               .set({"STOCK": totalEmptyGallonStock + returnBottleCount}, SetOptions(merge: true));
 
            // Update in main STOCKS doc
            await db
                .collection("STOCKS")
                .doc(routeId)
-               .set({"EMPTY_FIVE_GALLON_BOTTLE_STOCK": returnBottleCount}, SetOptions(merge: true));
+               .set({"EMPTY_FIVE_GALLON_BOTTLE_STOCK": totalEmptyGallonStock + returnBottleCount}, SetOptions(merge: true));
 
            notifyListeners(); // Only if UI listens
 
@@ -3868,9 +4108,10 @@ List<InformationModelForSalesman>informationListForSaleMan=[];
          }
        }
 
-       // Update each selected product
+       // Update each selected product - OPTIMIZED (no more loops)
        for (var product in selectedProducts) {
-         int totalQuantity = 0;
+         int totalTransferQuantity = productStockMap[product.productId] ?? 0;
+         int totalSoldQuantity = 0;
 
          final querySnapshot = await db
              .collection('BILLS')
@@ -3888,26 +4129,17 @@ List<InformationModelForSalesman>informationListForSaleMan=[];
                final productData = entry.value as Map<String, dynamic>;
                if (productData['PRODUCT_ID'] == product.productId) {
                  final quantity = productData['QUANTITY'];
-                 if (quantity is int) totalQuantity += quantity;
+                 if (quantity is int) totalSoldQuantity += quantity;
                }
              }
            }
          }
 
-         print('Total quantity for ${product.productId}: $totalQuantity');
+         print('Total transfer quantity for ${product.productId}: $totalTransferQuantity');
+         print('Total sold quantity for ${product.productId}: $totalSoldQuantity');
 
-         final productSnapshot = await db
-             .collection("STOCKS")
-             .doc(routeId)
-             .collection("PRODUCTS")
-             .doc(product.productId)
-             .get();
+         int remainingStock = totalTransferQuantity - totalSoldQuantity;
 
-         final productData = productSnapshot.data();
-         int currentStock = productData?['TOTAL_STOCK'] ?? 0;
-
-         int remainingStock = currentStock - totalQuantity;
-         print('Total quantity for ${product.productId}: $totalQuantity');
          // Update product stock
          await db
              .collection("STOCKS")
@@ -3917,9 +4149,10 @@ List<InformationModelForSalesman>informationListForSaleMan=[];
              .set({"STOCK": remainingStock}, SetOptions(merge: true));
        }
 
-
+       // Update accessories - OPTIMIZED (no more loops)
        for (var accessories in getSelectedExtraAgreementItems()) {
-         int totalQuantity = 0;
+         int totalTransferQuantity = productStockMap[accessories.productId] ?? 0;
+         int totalSoldQuantity = 0;
 
          final querySnapshot = await db
              .collection('BILLS')
@@ -3937,24 +4170,15 @@ List<InformationModelForSalesman>informationListForSaleMan=[];
                final productData = entry.value as Map<String, dynamic>;
                if (productData['PRODUCT_ID'] == accessories.productId) {
                  final quantity = productData['QUANTITY'];
-                 if (quantity is int) totalQuantity += quantity;
+                 if (quantity is int) totalSoldQuantity += quantity;
                }
              }
            }
          }
 
-         final productSnapshot = await db
-             .collection("STOCKS")
-             .doc(routeId)
-             .collection("PRODUCTS")
-             .doc(accessories.productId)
-             .get();
+         int remainingStock = totalTransferQuantity - totalSoldQuantity;
 
-         final productData = productSnapshot.data();
-         int currentStock = productData?['TOTAL_STOCK'] ?? 0;
-
-         int remainingStock = currentStock - totalQuantity;
-         // Update product stock
+         // Update accessory stock
          await db
              .collection("STOCKS")
              .doc(routeId)
@@ -3967,8 +4191,6 @@ List<InformationModelForSalesman>informationListForSaleMan=[];
        print("Error while decrementing stock: $e");
      }
    }
-
-
 
 
    loopBuildingSection() async {

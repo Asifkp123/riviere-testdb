@@ -736,6 +736,7 @@ class Bottlestatus_Web extends StatelessWidget {
 
 
 
+
 class SpecialOrderRequestForStoreOperator extends StatelessWidget {
   const SpecialOrderRequestForStoreOperator(
       {super.key, this.backgroundColor, this.itemBackgroundColor});
@@ -746,12 +747,13 @@ class SpecialOrderRequestForStoreOperator extends StatelessWidget {
   Widget build(BuildContext context) {
     return Consumer<DbProviderForStoreOperator>(
       builder: (context, provider, child) {
-        // Show loading indicator while fetching data
         if (provider.isLoadingSpecialOrders) {
           return Column(
             children: [
+              provider.specialOrderItems.isEmpty?SizedBox():
               Row(
                 children: [
+
                   Image.asset(
                     'assets/icons/specialOrderRequestIcon2.png',
                     scale: 4,
@@ -770,43 +772,9 @@ class SpecialOrderRequestForStoreOperator extends StatelessWidget {
           );
         }
 
-        // FIXED: Show data if available, otherwise show empty message
         if (provider.specialOrderItems.isEmpty) {
-          // Show "No data" message when empty
-          return Column(
-            children: [
-              Row(
-                children: [
-                  Image.asset(
-                    'assets/icons/specialOrderRequestIcon2.png',
-                    scale: 4,
-                  ),
-                  sizedBoxWT3,
-                  Text_Widget(
-                    text: "Special Order Request",
-                    fontSize: 14,
-                    fontweight: wt600,
-                  )
-                ],
-              ),
-              sizedBoxHT10,
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-                margin: const EdgeInsets.symmetric(vertical: 8),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(12),
-                  color: backgroundColor ?? greenFFBA,
-                ),
-                child: Center(
-                  child: Text_Widget(
-                    text: "No special orders for this route",
-                    fontSize: 14,
-                  ),
-                ),
-              ),
-            ],
-          );
+          // Show nothing when no data
+          return SizedBox();
         } else {
           // Show actual data when available
           return Column(
@@ -838,10 +806,10 @@ class SpecialOrderRequestForStoreOperator extends StatelessWidget {
                   ),
                   child: Row(
                     children: [
-                      Image.asset(
-                        item['icons'] ?? 'assets/manual pump.png',
-                        scale: 4,
-                      ),
+                      // Image.asset(
+                      //   item['icons'] ?? 'assets/manual pump.png',
+                      //   scale: 4,
+                      // ),
                       sizedBoxWT3,
                       Expanded(
                         child: Text_Widget(
