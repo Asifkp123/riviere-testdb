@@ -392,6 +392,15 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
                       textCapitalization:  TextCapitalization.characters,
                       title: "Floor",
                       inputFormatters: [ LengthLimitingTextInputFormatter(5),],
+                      onChanged: (value) async {
+                        final existing = await value3.getExistingRoom(value3.enquiryCustomerLocationCt.text,
+                            route, value3.enquiryCustomerBuildingNameCt.text,value, value3.enquiryCustomerRoomNumberCt.text);
+                        if (existing != null) {
+                          showRoomAlreadyEnquiredAlert(context,);
+                        } else {
+                          // Proceed with adding new enquiry
+                        }
+                      },
                       validator: (value) {
                         if (value == null || value.isEmpty) {
                           return 'Please enter your Floor';
