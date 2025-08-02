@@ -426,42 +426,42 @@ class salesReport_dashboardScreen extends StatelessWidget {
             );
           }
         ),
-        InkWell(
-          onTap:(){
-            Navigator.push(
-              context,
-              MaterialPageRoute(builder: (context) =>const MaintenanceChargeScreen()),);},
-          child: const Container_Widget(
-              backgroundColor:greenf8c9,
-              title: 'Maintenance Charge',
-              paymentData: '170 AED',
-              countData: '20',
-              textColor: greenA500),
-        ),
-        InkWell(
-          onTap:(){
-            Navigator.push(
-              context,
-              MaterialPageRoute(builder: (context) => const CouponBookSaleScreen()),);},
-          child: const Container_Widget(
-              backgroundColor:violetC9F8,
-              title: 'Coupon Book Sale',
-              paymentData: '200 AED',
-              countData: '3',
-              textColor: violet13A2),
-        ),
-        InkWell(
-          onTap:(){
-            Navigator.push(
-              context,
-              MaterialPageRoute(builder: (context) =>DigitalCouponSaleDetailsScreen()),);},
-          child: const Container_Widget(
-              backgroundColor:Color(0xffC9E9F8),
-              title: 'Digital Coupon Sale',
-              paymentData: '200 AED',
-              countData: '40',
-              textColor: Color(0xff0078B1)),
-        ),
+        // InkWell(
+        //   onTap:(){
+        //     Navigator.push(
+        //       context,
+        //       MaterialPageRoute(builder: (context) =>const MaintenanceChargeScreen()),);},
+        //   child: const Container_Widget(
+        //       backgroundColor:greenf8c9,
+        //       title: 'Maintenance Charge',
+        //       paymentData: '170 AED',
+        //       countData: '20',
+        //       textColor: greenA500),
+        // ),
+        // InkWell(
+        //   onTap:(){
+        //     Navigator.push(
+        //       context,
+        //       MaterialPageRoute(builder: (context) => const CouponBookSaleScreen()),);},
+        //   child: const Container_Widget(
+        //       backgroundColor:violetC9F8,
+        //       title: 'Coupon Book Sale',
+        //       paymentData: '200 AED',
+        //       countData: '3',
+        //       textColor: violet13A2),
+        // ),
+        // InkWell(
+        //   onTap:(){
+        //     Navigator.push(
+        //       context,
+        //       MaterialPageRoute(builder: (context) =>DigitalCouponSaleDetailsScreen()),);},
+        //   child: const Container_Widget(
+        //       backgroundColor:Color(0xffC9E9F8),
+        //       title: 'Digital Coupon Sale',
+        //       paymentData: '200 AED',
+        //       countData: '40',
+        //       textColor: Color(0xff0078B1)),
+        // ),
         const SizedBox(height: 16,),
         SizedBox(
           width: width/1.11,

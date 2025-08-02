@@ -184,10 +184,10 @@ class BottomNavigation extends StatelessWidget {
                             padding: const EdgeInsets.all(8.0),
                             child: Consumer2<MainProvider,SalesExecutiveProvider>(
                                 builder: (context56, mainPro,value, child) {
-                                  return value.salesExecutiveRouteList.isNotEmpty?
+                                  return value.newRoutesListForSE.isNotEmpty?
                                   ListView.builder(
                                     padding: EdgeInsets.zero,
-                                    itemCount: value.salesExecutiveRouteList.length,
+                                    itemCount: value.newRoutesListForSE.length,
                                     shrinkWrap: true,
                                     scrollDirection: Axis.horizontal,
                                     itemBuilder: (BuildContext context12, int index) {
@@ -201,7 +201,7 @@ class BottomNavigation extends StatelessWidget {
                                             DateTime day = DateTime.now();
                                             DateTime firstDate = DateTime(day.year, day.month, day.day);
                                             DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-                                            value.fetchEnquiries(userId,"SAVED",regionId,value.salesExecutiveRouteList[index],firstDate,endDate);
+                                            value.fetchEnquiries(userId,"SAVED",regionId,value.newRoutesListForSE[index],firstDate,endDate);
 
                                           }else{
                                             value.clearCustomerSearch();
@@ -210,7 +210,7 @@ class BottomNavigation extends StatelessWidget {
                                             DateTime firstDate = DateTime(day.year, day.month, day.day);
                                             DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
                                             value.clearCalenderVariables();
-                                            value.fetchCustomers(firstDate,endDate,"Referral",userId,value.salesExecutiveRouteList[index]);
+                                            value.fetchCustomers(firstDate,endDate,"Referral",userId,value.newRoutesListForSE[index]);
                                           }
                                         },
                                         child: Container(
@@ -234,7 +234,7 @@ class BottomNavigation extends StatelessWidget {
                                           ),
                                           child: Center(
                                             child: Text(
-                                              value.salesExecutiveRouteList[index],
+                                              value.newRoutesListForSE[index],
                                               style: TextStyle(
                                                   color: isSelected ? whiteFFFF : black0000,
                                                   fontSize: 14),
@@ -293,7 +293,7 @@ class BottomNavigation extends StatelessWidget {
                           DateTime day = DateTime.now();
                           DateTime firstDate = DateTime(day.year, day.month, day.day);
                           DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-                          saleExPro.fetchEnquiries(userId,"SAVED",regionId,saleExPro.salesExecutiveRouteList[saleExPro.selectedHomeRouteIndex],firstDate,endDate);
+                          saleExPro.fetchEnquiries(userId,"SAVED",regionId,saleExPro.newRoutesListForSE[saleExPro.selectedHomeRouteIndex],firstDate,endDate);
 
                           break;
                           case 1:

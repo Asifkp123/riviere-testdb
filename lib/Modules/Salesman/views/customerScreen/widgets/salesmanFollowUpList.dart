@@ -203,6 +203,9 @@ class SalesmanFollowupList extends StatelessWidget {
                       mainPro.toggleDismiss();
                       salesExPro.getCustomerDetailsFromEnquiries(item.enquiryId).then((customerDetailsModel) {
                         if (customerDetailsModel != null) {
+                          if(item.customerCategory=="Watchman"){
+                            salesExPro.fetchFocRequestStatus(customerDetailsModel.customerId);
+                          }
                           callNext(EnquiryCustomerDetailsScreen(customerData: customerDetailsModel,userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId, fromWhere: 'UPDATE',), context);
                         } else {
                           ScaffoldMessenger.of(context).showSnackBar(
@@ -245,6 +248,9 @@ class SalesmanFollowupList extends StatelessWidget {
                         mainPro.toggleDismiss();
                         provider.getCustomerDetailsFromEnquiries(item.enquiryId).then((customerDetailsModel) {
                           if (customerDetailsModel != null) {
+                            if(item.customerCategory=="Watchman"){
+                              provider.fetchFocRequestStatus(customerDetailsModel.customerId);
+                            }
                             callNext(EnquiryCustomerDetailsScreen(customerData: customerDetailsModel,userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId, fromWhere: 'EDIT',), context);
                           } else {
                             ScaffoldMessenger.of(context).showSnackBar(
