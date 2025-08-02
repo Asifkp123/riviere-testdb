@@ -2094,6 +2094,68 @@ bool isLoadingDailySettlement=false;
     notifyListeners();
   }
 
+  double totalSalesByCreditAmount = 0;
+  int totalCreditCount = 0;
+  List<Map<String, dynamic>> customersCreditList = [];
+
+
+  Future<void> fetchCustomersCredit(String staffId, DateTime startDate, DateTime endDate) async {
+    customersCreditList.clear();
+    totalSalesByCreditAmount = 0; // Reset before fetch
+    totalCreditCount = 0;
+
+
+    final countSnapshot = await db
+        .collection("BILLS")
+        .where("ADDED_BY_ID", isEqualTo: staffId)
+        .where("CREDIT_CUSTOMER", isEqualTo: "YES")
+        // .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+        // .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+        .count()
+        .get();
+
+    totalCreditCount = countSnapshot.count ?? 0;
+
+    final billsSnapshot = await db
+        .collection("BILLS")
+        .where("ADDED_BY_ID", isEqualTo: staffId)
+        .where("CREDIT_CUSTOMER", isEqualTo: "YES")
+        // .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+        // .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+        .orderBy('ADDED_BY_DATE', descending: true)
+        .get();
+
+    for (var doc in billsSnapshot.docs) {
+      final data = doc.data();
+
+      final grandTotal = data["GRAND_TOTAL"];
+      double grandTotalAmount = 0;
+      if (grandTotal is int) {
+        grandTotalAmount = grandTotal.toDouble();
+      } else if (grandTotal is double) {
+        grandTotalAmount = grandTotal;
+      } else if (grandTotal is String) {
+        grandTotalAmount = double.tryParse(grandTotal) ?? 0.0;
+      }
+
+      totalSalesByCreditAmount += grandTotalAmount;
+
+      customersCreditList.add({
+        'customer name': data["CUSTOMER_NAME"] ?? "",
+        'customer phone': data["CUSTOMER_PHONE"] ?? "",
+        'customer id': data["CUSTOMER_ID"] ?? "",
+        'by cash': data["CASH"] ?? 0,
+        'by card': data["CARD"] ?? 0,
+        'totalAmount': grandTotalAmount,
+        'time': data["ADDED_BY_DATE"].toDate(),
+      });
+    }
+
+    notifyListeners();
+    print("Total credit sales: $totalSalesByCreditAmount");
+    print("${customersCreditList.length} customers found for staff $staffId");
+  }
+
   List<SearchTabsModel>cashierSearchedTabList=[];
 
   Future<void> addToCashierSearchedTabList(
