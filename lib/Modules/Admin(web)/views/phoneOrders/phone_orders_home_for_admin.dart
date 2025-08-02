@@ -810,7 +810,7 @@ Timer? _debounce;
 
                                   return GestureDetector(
                                     onTap: () {
-                                      adminProvider.filterPhoneOrdersByStatus(status);
+                                      adminProvider.filterPhoneOrdersByCityAndStatus();
                                       adminProvider.setSelectedPhoneOrderStatusIndex(index, status);
                                     },
                                     child: Padding(
@@ -905,46 +905,83 @@ Timer? _debounce;
                         ),
                         const SizedBox(width: 15),
                         // Download button
-                        InkWell(
-                          onTap: (){
-                           adminController.downloadFilteredPhoneordersAsExcel();
+                        Consumer<AdminProvider>(
+                          builder: (context, adminController, child) {
+                            return InkWell(
+                              onTap: adminController.isDownloading
+                                  ? null
+                                  : () async {
+                                try {
+                                  await adminController.downloadFilteredPhoneordersAsExcel();
+                                  // Show success message
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(
+                                      content: Text('Excel file downloaded successfully!'),
+                                      backgroundColor: Colors.green,
+                                      duration: Duration(seconds: 2),
+                                    ),
+                                  );
+                                } catch (e) {
+                                  // Show error message
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(
+                                      content: Text('Error downloading file: ${e.toString()}'),
+                                      backgroundColor: Colors.red,
+                                      duration: Duration(seconds: 3),
+                                    ),
+                                  );
+                                }
+                              },
+                              child: Container(
+                                width: width / 9.14,
+                                padding: EdgeInsets.symmetric(
+                                  horizontal: width / 106.6,
+                                  vertical: width / 128,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: adminController.isDownloading ? Colors.grey : blue3F9D,
+                                  borderRadius: BorderRadius.circular(30),
+                                  boxShadow: adminController.isDownloading
+                                      ? []
+                                      : const [
+                                    BoxShadow(
+                                      color: Color(0xFF333333),
+                                      offset: Offset(0, 4),
+                                      blurRadius: 10,
+                                      spreadRadius: -2,
+                                    ),
+                                  ],
+                                ),
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    if (adminController.isDownloading)
+                                      SizedBox(
+                                        width: width / 53.33,
+                                        height: width / 53.33,
+                                        child: CircularProgressIndicator(
+                                          strokeWidth: 2,
+                                          valueColor: AlwaysStoppedAnimation<Color>(whiteFFFF),
+                                        ),
+                                      )
+                                    else
+                                      Image.asset(
+                                        "assets/images/excel icon.png",
+                                        width: width / 53.33,
+                                        height: width / 53.33,
+                                      ),
+                                    SizedBox(width: width / 300),
+                                    Text_Widget(
+                                      text: adminController!.isDownloading ? "Downloading..." : "Download",
+                                      fontSize: width / 80,
+                                      fontweight: wt500,
+                                      color: whiteFFFF,
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            );
                           },
-                          child: Container(
-                            width: width / 9.14,
-                            padding: EdgeInsets.symmetric(
-                              horizontal: width / 106.6,
-                              vertical: width / 128,
-                            ),
-                            decoration: BoxDecoration(
-                              color: blue3F9D,
-                              borderRadius: BorderRadius.circular(30),
-                              boxShadow: const [
-                                BoxShadow(
-                                  color: Color(0xFF333333),
-                                  offset: Offset(0, 4),
-                                  blurRadius: 10,
-                                  spreadRadius: -2,
-                                ),
-                              ],
-                            ),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Image.asset(
-                                  "assets/images/excel icon.png",
-                                  width: width / 53.33,
-                                  height: width / 53.33,
-                                ),
-                                SizedBox(width: width / 300),
-                                Text_Widget(
-                                  text: "Download",
-                                  fontSize: width / 80,
-                                  fontweight: wt500,
-                                  color: whiteFFFF,
-                                ),
-                              ],
-                            ),
-                          ),
                         ),
                       ],
                     ),

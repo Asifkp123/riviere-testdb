@@ -146,6 +146,16 @@ class _HomeScreenForAdminState extends State<HomeScreenForAdmin> {
     final adminProvider = Provider.of<AdminProvider>(context, listen: false);
 
     // ✅ Place this block here
+    if (sidebarProvider.selectedIndex == 1) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        print("Navigated to phonorderScreenForAdmin");
+
+        adminProvider.fetchAllPhoneOrdersForAdmin();
+        adminProvider.fetchAdminRoutes();
+        // Example function call:
+        // adminWebProvider.fetchRouteData();
+      });
+    }
     if (sidebarProvider.selectedIndex == 2) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         print("Navigated to RouteHomeScreenForAdmin");

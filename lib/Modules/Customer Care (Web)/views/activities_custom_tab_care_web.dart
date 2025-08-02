@@ -191,74 +191,6 @@ class _ActivitiesCustomTabCareWebState
                                   ),
                                 ),
                                 const SizedBox(width: 10),
-                                // Enquiry Date Picker
-                                // GestureDetector(
-                                //   onTap: () async {
-                                //     await carePro.selectCusFromDate(context);
-                                //     // setState(() {
-                                //     //   enquiryDate = carePro.fromDate;
-                                //     // });
-                                //   },
-                                //   child: Container(
-                                //     height: 40,
-                                //
-                                //     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                                //     decoration: BoxDecoration(
-                                //       border: Border.all(color: Colors.grey.shade400),
-                                //       borderRadius: BorderRadius.circular(30),
-                                //     ),
-                                //     child: Row(
-                                //       children: [
-                                //         const Icon(Icons.calendar_today, size: 16, color: Colors.grey),
-                                //         const SizedBox(width: 5),
-                                //         Text(
-                                //           carePro.fromDate != null
-                                //               ? "${carePro.fromDate!.day}/${carePro.fromDate!.month}/${carePro.fromDate!.year}"
-                                //               : "Enquiry Date",
-                                //           style: TextStyle(
-                                //             fontSize: 14,
-                                //             color: carePro.fromDate != null ? Colors.black : Colors.grey,
-                                //           ),
-                                //         ),
-                                //       ],
-                                //     ),
-                                //   ),
-                                // ),
-                                // const SizedBox(width: 10),
-                                // // Follow-Up Date Picker
-                                // GestureDetector(
-                                //   onTap: () async {
-                                //     await carePro.selectCusToDate(context);
-                                //     // setState(() {
-                                //     //   followUpDate = carePro.toDate;
-                                //     // });
-                                //   },
-                                //   child: Container(
-                                //     height: 40,
-                                //     width: 142,
-                                //
-                                //     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                                //     decoration: BoxDecoration(
-                                //       border: Border.all(color: Colors.grey.shade400),
-                                //       borderRadius: BorderRadius.circular(30),
-                                //     ),
-                                //     child: Row(
-                                //       children: [
-                                //          Icon(Icons.calendar_today, size: 16, color: Colors.grey.shade400),
-                                //         const SizedBox(width: 5),
-                                //         Text(
-                                //           carePro.toDate != null
-                                //               ? "${ carePro.toDate!.day}/${ carePro.toDate!.month}/${ carePro.toDate!.year}"
-                                //               : "Follow Up Date",
-                                //           style: TextStyle(
-                                //             fontSize: 14,
-                                //             color:  carePro.toDate != null ? Colors.black : Colors.grey,
-                                //           ),
-                                //         ),
-                                //       ],
-                                //     ),
-                                //   ),
-                                // ),
                                 GestureDetector(
                                   onTap: () {
                                     showDialog(
@@ -486,31 +418,6 @@ class _ActivitiesCustomTabCareWebState
                                   ),
                                 ),
                                 const SizedBox(width: 10),
-                                // Status Dropdown (Placeholder - Add actual status list if available)
-                                // Consumer<CustomerCareWebMainProvider>(
-                                //   builder: (context, provider, child) {
-                                //     return Container(
-                                //       padding: const EdgeInsets.symmetric(horizontal: 10),
-                                //       decoration: BoxDecoration(
-                                //         color: Colors.white,
-                                //         borderRadius: BorderRadius.circular(8),
-                                //         border: Border.all(color: Colors.grey.shade300),
-                                //       ),
-                                //       child: DropdownButtonHideUnderline(
-                                //         child: DropdownButton2<String>(
-                                //           value: null, // Replace with provider.selectedStatus.value if available
-                                //           hint: const Text("Status", style: TextStyle(fontSize: 14, color: Colors.grey)),
-                                //           underline: const SizedBox(),
-                                //           iconStyleData: const IconStyleData(icon: Icon(Icons.arrow_drop_down, color: Colors.grey)),
-                                //           items: const [], // Replace with actual status list
-                                //           onChanged: (String? newValue) {},
-                                //         ),
-                                //       ),
-                                //     );
-                                //   },
-                                // ),
-                                // const SizedBox(width: 10),
-                                // Search Button
                                 Row(
                                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                   children: [
@@ -653,54 +560,7 @@ class _ActivitiesCustomTabCareWebState
                           ),
                         )
 
-                        //
-                        // ElevatedButton(
-                        //   onPressed: () {
-                        //     carePro.fetchInitalActivitySearch(tabOptions[selectedTabIndex]['label'].toString().toUpperCase().replaceAll(" ", "_"));
-                        //   },
-                        //   style: ElevatedButton.styleFrom(
-                        //     backgroundColor: Colors.blue,
-                        //     shape: RoundedRectangleBorder(
-                        //       borderRadius: BorderRadius.circular(8),
-                        //     ),
-                        //     padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 8),
-                        //   ),
-                        //   child: const Row(
-                        //     children: [
-                        //       Icon(Icons.search, color: Colors.white, size: 16),
-                        //       SizedBox(width: 5),
-                        //       Text(
-                        //         "Search",
-                        //         style: TextStyle(color: Colors.white, fontSize: 14),
-                        //       ),
-                        //     ],
-                        //   ),
-                        // ),
-                        // const SizedBox(width: 10),
-                        //
-                        //
-                        //
-                        // // Reset Button
-                        // ElevatedButton(
-                        //   onPressed: () {
-                        //     carePro.resetAndFetchActivities(tabOptions[selectedTabIndex]['label'].toString().toUpperCase());
-                        //     setState(() {
-                        //       enquiryDate = null;
-                        //       followUpDate = null;
-                        //       searchController.clear();
-                        //     });
-                        //   },
-                        //   style: ElevatedButton.styleFrom(
-                        //     backgroundColor: Colors.blue,
-                        //     shape: const CircleBorder(),
-                        //     padding: const EdgeInsets.all(10),
-                        //   ),
-                        //   child: const Icon(
-                        //     Icons.replay,
-                        //     color: Colors.white,
-                        //     size: 16,
-                        //   ),
-                        // ),
+
 
                       ],
                     ),

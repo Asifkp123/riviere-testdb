@@ -221,21 +221,24 @@ Widget buildHorizontalCalendar({
   // Generate the list of days for the given month
   List<DateTime> dateList = generateDateList(currentMonth);
 
-  // Scroll to the selected date after build
-  WidgetsBinding.instance.addPostFrameCallback((_) {
-    int currentIndex = dateList.indexWhere((date) => isSameDate(date, selectedDate));
-    if (currentIndex != -1 && scrollController.hasClients) {
+  void scrollToSelectedDate() {
+    final selectedIndex = dateList.indexWhere((d) => isSameDate(d, selectedDate));
+    if (selectedIndex != -1 && scrollController.hasClients) {
       try {
-        double scrollTo = (currentIndex * 60.0) - (MediaQuery.of(context).size.width / 2) + 30;
+        double itemWidth = 60.0 + 10.0; // width + horizontal margin (5 + 5)
+        double screenWidth = MediaQuery.of(context).size.width;
+        double scrollTo = (selectedIndex * itemWidth) - (screenWidth / 2) + (itemWidth / 2);
         scrollController.jumpTo(
           scrollTo.clamp(0, scrollController.position.maxScrollExtent),
         );
       } catch (e) {
-        // ignore or log
+        // Ignore or log if needed
       }
     }
+  }
 
-  });
+  // Call scroll after widget is built
+  WidgetsBinding.instance.addPostFrameCallback((_) => scrollToSelectedDate());
 
   return Column(
     children: [
@@ -282,8 +285,7 @@ Widget buildHorizontalCalendar({
             bool isPastOrToday = !isFuture;
 
             return GestureDetector(
-              onTap:
-              isPastOrToday ? () => onDateSelected(date) : null,
+              onTap: isPastOrToday ? () => onDateSelected(date) : null,
               child: Container(
                 width: 60,
                 margin: const EdgeInsets.symmetric(horizontal: 5),

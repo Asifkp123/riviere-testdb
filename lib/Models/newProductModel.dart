@@ -48,6 +48,9 @@ class NewProduct {
     );
   }
 
+
+
+
   // Convert Product to Firestore-compatible map
   Map<String, dynamic> toFirestore() {
     return {
@@ -109,3 +112,45 @@ class ProductPrice {
       });
     }
 
+
+
+class CouponModelNew {
+  final String couponId;
+  final String couponImage;
+  final double couponOfferPrice; // changed to double
+  final double couponPrice;      // changed to double
+  final String description;
+  final String name;
+  final String region;
+  final String regionId;
+  final String symbol;
+  final String documentId;
+
+  CouponModelNew({
+    required this.couponId,
+    required this.couponImage,
+    required this.couponOfferPrice,
+    required this.couponPrice,
+    required this.description,
+    required this.name,
+    required this.region,
+    required this.regionId,
+    required this.symbol,
+    required this.documentId,
+  });
+
+  factory CouponModelNew.fromFirestore(Map<String, dynamic> data, String docId) {
+    return CouponModelNew(
+      couponId: data['COUPON_ID'] ?? '',
+      couponImage: data['COUPON_IMAGE'] ?? '',
+      couponOfferPrice: data['COUPON_OFFER_PRICE'] ?? 0,
+      couponPrice: data['COUPON_PRICE'] ?? 0,
+      description: data['DESCRIPTION'] ?? '',
+      name: data['NAME'] ?? '',
+      region: data['REGION'] ?? '',
+      regionId: data['REGION_ID'] ?? '',
+      symbol: data['SYMBOL'] ?? '',
+      documentId: docId,
+    );
+  }
+}
