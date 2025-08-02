@@ -443,8 +443,6 @@ class SalesDetailsScreen extends StatelessWidget {
                         ),
                         sizedBoxHT20,
 
-
-
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
@@ -471,8 +469,7 @@ class SalesDetailsScreen extends StatelessWidget {
                                   children: [
                                     InkWell(
                                       onTap: () {
-
-                                        salesManPro.decrementSale(customerData.dsrBottles);
+                                        salesManPro.decrementSale(customerData.dsrBottles,salesManPro.selectedSaleAgreements);
                                         salesManPro.salesDetailsGrandTotalSum(customerData);
                                       },
                                       borderRadius: BorderRadius.circular(15),
@@ -497,15 +494,13 @@ class SalesDetailsScreen extends StatelessWidget {
                                         keyboardType: TextInputType.number,
                                         onChanged: (value) {
                                           final int count = int.tryParse(value) ?? 0;
-                                          if (customerData.dsrBottles >= count) {
-                                            salesManPro.dsrReturnCount = count; // Optionally store it too
+                                          if(customerData.dsrBottles>=count){
+                                            salesManPro.setReturnCount(customerData.dsrBottles,salesManPro.selectedSaleAgreements);
+                                            salesManPro.salesDetailsGrandTotalSum(customerData);
+                                          }else{
+                                            salesManPro.returnDsrCt.clear();
                                             salesManPro.notifyListeners();
-                                          } else {
-                                            salesManPro. returnDsrCt.text = salesManPro.dsrSaleCount.toString();
-                                            salesManPro.returnDsrCt.selection = TextSelection.collapsed(offset: salesManPro.returnDsrCt.text.length);
-                                            salesManPro. notifyListeners();
                                           }
-
                                         },
                                         decoration: const InputDecoration(
                                           isDense: true,
@@ -517,7 +512,7 @@ class SalesDetailsScreen extends StatelessWidget {
                                     const SizedBox(width: 8),
                                     InkWell(
                                       onTap: () {
-                                        salesManPro.incrementSale(customerData.dsrBottles);
+                                        salesManPro.incrementSale(customerData.dsrBottles,salesManPro.selectedSaleAgreements);
                                         salesManPro.salesDetailsGrandTotalSum(customerData);
                                       },
                                       borderRadius: BorderRadius.circular(15),

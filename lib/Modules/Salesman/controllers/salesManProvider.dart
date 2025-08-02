@@ -26,7 +26,7 @@ import '../models/salesDetailsModel.dart';
 import '../views/homeScreen/views/cancelAndLostInvoice_Screen.dart';
 import '../views/homeScreen/widgets/sale Cancel Page.dart';
 import '../widgets/completedSalesDetails.dart';
-
+enum AgreementType { extra, returnAgreement, lost }
 class SalesManProvider extends ChangeNotifier{
    SalesExecutiveProvider salesExecutiveProvider;
   SalesManProvider(this.salesExecutiveProvider);
@@ -1007,100 +1007,156 @@ updateHomeDate(String formattedDate,DateTime dateTime){
 /// multi agreement new code
 
    /// new dsr sales count
-   void incrementSale(int activeDsr) {
+   List<AgreementType> selectedSaleAgreements = [];
+
+   void setReturnCount(int activeDsr, dynamic agreementInput) {
      numberOfCoupons = 0;
-     int netReturnQty = 0;
 
-     if (fiveGallonReturnQuantity == 0 && lostDepositQuantity > 0) {
-       netReturnQty = lostDepositQuantity;
-     } else {
-       netReturnQty = fiveGallonReturnQuantity - lostDepositQuantity;
-     }
+     final List<AgreementType> agreements = agreementInput is AgreementType
+         ? [agreementInput]
+         : (agreementInput as List<AgreementType>);
 
-     int salesDsr = (activeDsr + extraFiveGallonDepositQty + extraFiveGallonFacilityQty) - netReturnQty;
-     int returnDsr = activeDsr - netReturnQty;
-
-     if (dsrSaleCount < salesDsr) {
-       dsrSaleCount++;
-     }
-
-     if (dsrReturnCount < returnDsr) {
-       int currentValue = int.tryParse(returnDsrCt.text) ?? 0;
-       currentValue++;
-       returnDsrCt.text = currentValue.toString();
-       dsrReturnCount++;
-     }
-
-     if (fiveGallonReturnQuantity < 0) {
-       int returnDsrBottle = (int.tryParse(returnDsrCt.text) ?? 0) + fiveGallonReturnQuantity;
-       if (returnDsrBottle < activeDsr) {
-         returnDsrCt.text = activeDsr.toString();
-       } else {
-         returnDsrCt.text = returnDsrBottle.toString();
-       }
-     } else {
-       if (lostDepositQuantity > 0) {
-         returnDsrCt.text = dsrSaleCount.toString();
+     final int userInputCount = int.tryParse(returnDsrCt.text) ?? 0;
+     int extraQty = 0;
+     int lostQty = 0;
+     int returnQty = 0;
+     int calculatedReturn=0;
+     for (var agreement in agreements) {
+       switch (agreement) {
+         case AgreementType.extra:
+           extraQty += extraFiveGallonDepositQty + extraFiveGallonFacilityQty;
+           break;
+         case AgreementType.returnAgreement:
+           returnQty += fiveGallonReturnQuantity;
+           calculatedReturn = (activeDsr-userInputCount) +(lostQty + returnQty);
+           break;
+         case AgreementType.lost:
+           lostQty += lostDepositQuantity;
+           break;
+         default:
+           calculatedReturn = (activeDsr-userInputCount) -(lostQty + returnQty);
+           break;
        }
      }
+
+     // Calculate return and sale count
+
+
+     int calculatedSale =(activeDsr-userInputCount) + extraQty - returnQty+lostQty;
+     dsrReturnCount = calculatedReturn.abs().toInt();
+     dsrSaleCount = calculatedSale.abs().toInt();
+
+     returnDsrCt.text = dsrReturnCount.toString();
 
      selectedPaymentTypes.clear();
      notifyListeners();
    }
-   void setSalesAndReturnCount(int activeDsr) {
-     int netReturnQty = 0;
 
-     if (fiveGallonReturnQuantity == 0 && lostDepositQuantity > 0) {
-       netReturnQty = lostDepositQuantity;
-     } else {
-       netReturnQty = fiveGallonReturnQuantity - lostDepositQuantity;
-     }
+   void incrementSale(int activeDsr, dynamic agreementInput) {
+     numberOfCoupons = 0;
 
-     int salesDsr = (dsrSaleCount + extraFiveGallonDepositQty + extraFiveGallonFacilityQty) - netReturnQty;
-     dsrSaleCount = salesDsr.clamp(0, double.infinity).toInt();
+     final List<AgreementType> agreements = agreementInput is AgreementType
+         ? [agreementInput]
+         : (agreementInput as List<AgreementType>);
 
-     if (fiveGallonReturnQuantity > 0) {
-       int returnDsrBottle = (int.tryParse(returnDsrCt.text) ?? 0) + fiveGallonReturnQuantity;
-       if (returnDsrBottle > activeDsr) {
-         returnDsrCt.text = activeDsr.toString();
-       } else {
-         returnDsrCt.text = returnDsrBottle.toString();
+     int extraQty = 0;
+     int lostQty = 0;
+     int returnQty = 0;
+
+     for (var agreement in agreements) {
+       switch (agreement) {
+         case AgreementType.extra:
+           extraQty += extraFiveGallonDepositQty + extraFiveGallonFacilityQty;
+           break;
+         case AgreementType.lost:
+           lostQty += lostDepositQuantity;
+           break;
+         case AgreementType.returnAgreement:
+           returnQty += fiveGallonReturnQuantity;
+           break;
        }
      }
 
-     if (lostDepositQuantity > 0) {
-       returnDsrCt.text = dsrSaleCount.toString();
+     int maxSale = activeDsr + extraQty - (lostQty + returnQty);
+     int maxReturn = activeDsr - (lostQty + returnQty);
+
+     if (dsrSaleCount < maxSale) {
+       dsrSaleCount++;
      }
 
+     print("xdvvbhbduhbvhudbu : $dsrReturnCount");
+     print("maxReturn : $maxReturn");
+     if (dsrReturnCount<maxReturn) {
+       dsrReturnCount++;
+     }
+     returnDsrCt.text = dsrReturnCount.toString();
+     selectedPaymentTypes.clear();
      notifyListeners();
    }
-   void decrementSale(int activeDsr) {
-     numberOfCoupons=0;
-     int currentValue = int.tryParse(returnDsrCt.text) ?? 0;
 
-     if(fiveGallonReturnQuantity>0){
-       int returnDsrBottle=int.tryParse(returnDsrCt.text)??0+fiveGallonReturnQuantity;
-       if (returnDsrBottle > fiveGallonReturnQuantity) {
-         dsrSaleCount--;
-         dsrReturnCount--;
-         currentValue--;
-         returnDsrCt.text = currentValue.toString();
-         selectedPaymentTypes.clear();
-       }
-     }
-     else{
-       if (currentValue > 0) {
-         dsrSaleCount--;
-         dsrReturnCount--;
-         currentValue--;
-         returnDsrCt.text = currentValue.toString();
-         selectedPaymentTypes.clear();
-       }
+   void decrementSale(int activeDsr, dynamic agreementInput) {
+     numberOfCoupons = 0;
 
+     final List<AgreementType> agreements = agreementInput is AgreementType
+         ? [agreementInput]
+         : (agreementInput as List<AgreementType>);
+
+     if (dsrSaleCount > 0) {
+       dsrSaleCount--;
      }
+     int maxReturn = (lostDepositQuantity + fiveGallonReturnQuantity);
+
+     if (dsrReturnCount>maxReturn) {
+       dsrReturnCount--;
+     }
+     returnDsrCt.text = dsrReturnCount.toString();
+     selectedPaymentTypes.clear();
      notifyListeners();
-
    }
+
+   void setAgreements(int activeDsr, dynamic agreementInput) {
+     numberOfCoupons = 0;
+
+     final List<AgreementType> agreements = agreementInput is AgreementType
+         ? [agreementInput]
+         : (agreementInput as List<AgreementType>);
+
+     final int userInputCount = int.tryParse(returnDsrCt.text) ?? 0;
+
+     int extraQty = 0;
+     int lostQty = 0;
+     int returnQty = 0;
+     int calculatedReturn=0;
+     for (var agreement in agreements) {
+       switch (agreement) {
+         case AgreementType.extra:
+           extraQty += extraFiveGallonDepositQty + extraFiveGallonFacilityQty;
+           break;
+         case AgreementType.lost:
+           lostQty += lostDepositQuantity;
+           break;
+         case AgreementType.returnAgreement:
+           returnQty += fiveGallonReturnQuantity;
+           calculatedReturn = (activeDsr-userInputCount) +(lostQty + returnQty);
+           break;
+         default:
+           calculatedReturn = (activeDsr-userInputCount) -(lostQty + returnQty);
+           break;
+       }
+     }
+
+
+     int calculatedSale =(activeDsr-userInputCount) + extraQty - returnQty+lostQty;
+
+     dsrReturnCount = calculatedReturn.abs().toInt();
+     dsrSaleCount = calculatedSale.abs().toInt();
+
+     returnDsrCt.text = dsrReturnCount.toString();
+     selectedPaymentTypes.clear();
+     notifyListeners();
+   }
+
+
 
 
    ///
@@ -1818,6 +1874,7 @@ fetchPhoneOrdersForSalesMan(String regionId,String routeNumber,String orderStatu
    clearSaleDetailsControllers(){
      returnDsrCt.text="0";
   selectedPaymentTypes = [];
+     selectedSaleAgreements = [];
   selectedSalePaymentType = '';
   isCancelAgreement="";
   errorText2='';
@@ -1860,29 +1917,6 @@ notifySalesShowCount(CustomerDetailsModel customerData){
 }
 
    TextEditingController returnDsrCt = TextEditingController();
-
-   void setReturnCount(int activeDsr) {
-     numberOfCoupons = 0;
-
-     final int count = int.tryParse(returnDsrCt.text) ?? 0;
-
-     int netReturnQty = (fiveGallonReturnQuantity == 0 && lostDepositQuantity > 0)
-         ? lostDepositQuantity
-         : fiveGallonReturnQuantity - lostDepositQuantity;
-
-     // int maxReturnable = activeDsr - netReturnQty;
-     int maxCount = (extraFiveGallonDepositQty + extraFiveGallonFacilityQty) - netReturnQty;
-
-     // Clamp count to valid return range
-     // dsrReturnCount = count.clamp(0, maxReturnable);
-     dsrReturnCount = count;
-
-     dsrSaleCount=maxCount+count;
-
-     selectedPaymentTypes.clear();
-     notifyListeners();
-   }
-
 
    void salesDetailsGrandTotalSum(CustomerDetailsModel customerData) {
      salesDetailsGrandTotal = 0; // Ensure it's a double
@@ -3170,13 +3204,16 @@ int lostFacilityFiveGallon=0;
           cancelGrandTotal(customerData);
           break;
         case "Extra":
+          selectedSaleAgreements.add(AgreementType.extra,);
           extraGrandTotal();
           break;
         case "Return":
         // dsrSaleCount=returnFiveGallonDepositQty+extraFiveGallonFacilityQty;
+          selectedSaleAgreements.add(AgreementType.returnAgreement,);
           returnGrandTotal();
           break;
         case "Lost":
+          selectedSaleAgreements.add(AgreementType.lost,);
           lostGrandTotal();
           break;
         default:
@@ -3184,6 +3221,7 @@ int lostFacilityFiveGallon=0;
       }
 
       Future.delayed(const Duration(seconds: 2), () {
+        setAgreements(customerData.dsrBottles, selectedSaleAgreements);
         back(context);
         back(context);
         if(agreementType=="Cancel"){
@@ -3206,19 +3244,21 @@ int lostFacilityFiveGallon=0;
      String key = DateTime.now().microsecondsSinceEpoch.toString();
      switch(agreementType){
        case "Cancel":
-
          addDailySales(customerData,key,fromWhere,phoneOrderId);
          notifyCancelAgreement();
          cancelGrandTotal(customerData);
          break;
        case "Extra":
+         selectedSaleAgreements.add(AgreementType.extra,);
         extraGrandTotal();
          break;
        case "Return":
+         selectedSaleAgreements.add(AgreementType.returnAgreement,);
          // dsrSaleCount=returnFiveGallonDepositQty+extraFiveGallonFacilityQty;
          returnGrandTotal();
          break;
        case "Lost":
+         selectedSaleAgreements.add(AgreementType.lost,);
          lostGrandTotal();
          break;
        default:
@@ -3226,7 +3266,7 @@ int lostFacilityFiveGallon=0;
      }
 
       Future.delayed(const Duration(seconds: 2), () {
-
+        setAgreements(customerData.dsrBottles, selectedSaleAgreements);
         back(context);
         back(context);
         if(agreementType=="Cancel"){
@@ -3830,7 +3870,9 @@ List<InformationModelForSalesman>informationListForSaleMan=[];
 
        // Update RETURNED bottles if any
        print("Processing dsrReturnCount $dsrReturnCount");
-       if (dsrReturnCount > 0) {
+       int returnBottles=int.tryParse(returnDsrCt.text) ?? 0;
+
+       if (returnBottles > 0) {
          try {
            print("Processing returned bottles...");
 
