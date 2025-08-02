@@ -591,6 +591,8 @@ class RoutePendingScreen extends StatelessWidget {
                         provider.clearAllControllers();
                         provider.selectStaffType("Route");
                         provider.setSelectedRoute(routeNumber,routeid);
+
+                        print("selected route for Stock ........."+routeNumber);
                          callNext(    DetailsPageStockTransferForRoute(
                            addedByName: addedByName,
                            addedById: addedById,

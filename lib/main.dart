@@ -71,6 +71,7 @@ import 'package:riviere/Modules/store%20manager%20(Web)/Controllers/dbProviderFo
 import 'package:riviere/Modules/store%20manager%20(Web)/Controllers/inventoryScreenController.dart';
 import 'package:riviere/Providers/storeManagerProvider.dart';
 import 'FORTESTING/ProviderForTest/TestProvider.dart';
+import 'FORTESTING/loopScreen.dart';
 import 'Modules/Branch Manager (web)/Branch Controller/branchProvider.dart';
 import 'Modules/Branch Manager (web)/views/HomeScreen/homeScreen.dart';
 import 'Modules/Cashier(Web)/Controllers/casher_controller.dart';

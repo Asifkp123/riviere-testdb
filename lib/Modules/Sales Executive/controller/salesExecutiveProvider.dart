@@ -530,16 +530,15 @@ double fiveGallonTotalPrize=0;
         productNameTrimmed.toLowerCase().contains(qrProduct.trim().toLowerCase())
     );
 
-    // If QR is required, setup and show QR dialog
     if (isQRRequired) {
       _selectedProductsForQR.clear();
       _selectedProductsForQR.add(currentProduct);
       _currentQRIndex = 0;
       _isShowingQRDialog = true;
 
-      print("=== QR Required for Increment ===");
-      print("Product: ${currentProduct.productName}");
-      print("Sales Count: ${currentProduct.salesCount}");
+      // print("=== QR Required for Increment ===");
+      // print("Product: ${currentProduct.productName}");
+      // print("Sales Count: ${currentProduct.salesCount}");
     }
 
     notifyListeners();
@@ -2143,14 +2142,14 @@ if(fromWhere == "NEW"){
           'PLAN': petBottle.plans,
           'CATEGORY': petBottle.productCategory,
         };
-        if(loginUserJobRole=="Sales Executive"){
-          await db.collection("STOCKS").doc(loginUserId).collection("PRODUCTS")
-              .doc(petBottle.productId).set({'STOCK':FieldValue.increment(-petBottle.salesCount)},SetOptions(merge: true));
-        }
-        else{
-          await db.collection("STOCKS").doc(staffRouteId!.first).collection("PRODUCTS")
-              .doc(petBottle.productId).set({'STOCK':FieldValue.increment(-petBottle.salesCount)},SetOptions(merge: true));
-        }
+        // if(loginUserJobRole=="Sales Executive"){
+        //   await db.collection("STOCKS").doc(loginUserId).collection("PRODUCTS")
+        //       .doc(petBottle.productId).set({'STOCK':FieldValue.increment(-petBottle.salesCount)},SetOptions(merge: true));
+        // }
+        // else{
+        //   await db.collection("STOCKS").doc(staffRouteId!.first).collection("PRODUCTS")
+        //       .doc(petBottle.productId).set({'STOCK':FieldValue.increment(-petBottle.salesCount)},SetOptions(merge: true));
+        // }
 
       }
       for (var accessories in accessoriesList.where((product) => product.isSelected).toSet().toList()) {
@@ -2162,15 +2161,15 @@ if(fromWhere == "NEW"){
           'PLAN': accessories.plans,
           'CATEGORY': accessories.productCategory,
         };
-        if(loginUserJobRole=="Sales Executive"){
-          await db.collection("STOCKS").doc(loginUserId).collection("PRODUCTS")
-              .doc(accessories.productId).
-          set({'STOCK':FieldValue.increment(-accessories.salesCount)},SetOptions(merge: true));
-        }else {
-          await db.collection("STOCKS").doc(staffRouteId!.first).collection("PRODUCTS")
-              .doc(accessories.productId).
-          set({'STOCK':FieldValue.increment(-accessories.salesCount)},SetOptions(merge: true));
-        }
+        // if(loginUserJobRole=="Sales Executive"){
+        //   await db.collection("STOCKS").doc(loginUserId).collection("PRODUCTS")
+        //       .doc(accessories.productId).
+        //   set({'STOCK':FieldValue.increment(-accessories.salesCount)},SetOptions(merge: true));
+        // }else {
+        //   await db.collection("STOCKS").doc(staffRouteId!.first).collection("PRODUCTS")
+        //       .doc(accessories.productId).
+        //   set({'STOCK':FieldValue.increment(-accessories.salesCount)},SetOptions(merge: true));
+        // }
 
       }
     for (var coupon in salesmanPro.getSelectedCouponItems()) {
@@ -2444,6 +2443,63 @@ if(fromWhere == "NEW"){
   }
 
 
+  // Future<void> updateFiveGallonStock({
+  //   required String regionId,
+  //   required String loginUserId,
+  // }) async {
+  //   final now = DateTime.now();
+  //   final startOfToday = DateTime(now.year, now.month, now.day);
+  //   final startOfTomorrow = startOfToday.add(const Duration(days: 1));
+  //   final prefs = await SharedPreferences.getInstance();
+  //   List<String>? staffRouteId = prefs.getStringList('routeId');
+  //   String? route = prefs.getString('route');
+  //   String? loginJobRole = prefs.getString('job_role');
+  //   String? regionId = prefs.getString('regionId');
+  //
+  //   String docId;
+  //   String billField = 'ADDED_BY_ID';
+  //   String billValue = loginUserId;
+  //
+  //   if (loginJobRole != "Sales Executive") {
+  //     if (staffRouteId == null || staffRouteId.isEmpty) {
+  //       print("No route ID available for this staff.");
+  //       return;
+  //     }
+  //     docId = staffRouteId.first;
+  //     billField = 'ROUTE_NUMBER';
+  //     billValue = route!;
+  //   } else {
+  //     docId = loginUserId;
+  //   }
+  //
+  //   // Fetch bottle count for today
+  //   var fiveGallonQuery = await db
+  //       .collection('BILLS')
+  //       .where('REGION_ID', isEqualTo: regionId)
+  //       .where(billField, isEqualTo: billValue)
+  //       .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+  //       .where('ADDED_BY_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow))
+  //       .aggregate(sum('FILLED_FIVE_GALLON_BOTTLE'))
+  //       .get();
+  //
+  //   int fiveGallonBottleCount = fiveGallonQuery.getSum('FILLED_FIVE_GALLON_BOTTLE')?.toInt() ?? 0;
+  //
+  //   // Fetch in-stock count
+  //   var fiveGallonInstockQuery = await db.collection('STOCKS').doc(docId).get();
+  //   int filledStock = fiveGallonInstockQuery.data()?['TOTAL_FILLED_STOCK'] ?? 0;
+  //   String  filledFiveGallonId = fiveGallonInstockQuery.data()?['FILLED_FIVE_GALLON_BOTTLE_ID'] ?? "";
+  //
+  //   int updatedStock = filledStock - fiveGallonBottleCount;
+  //
+  //   // Update stock
+  //   await db.collection("STOCKS").doc(docId).collection("PRODUCTS").doc(filledFiveGallonId).set({
+  //     "STOCK": updatedStock,
+  //   }, SetOptions(merge: true));
+  //
+  //   await db.collection("STOCKS").doc(docId).set({
+  //     "FILLED_FIVE_GALLON_BOTTLE_STOCK": updatedStock,
+  //   }, SetOptions(merge: true));
+  // }
   Future<void> updateFiveGallonStock({
     required String regionId,
     required String loginUserId,
@@ -2460,6 +2516,8 @@ if(fromWhere == "NEW"){
     String docId;
     String billField = 'ADDED_BY_ID';
     String billValue = loginUserId;
+    String transferField = 'TRANSFER_TO_EXECUTIVE_ID';
+    String transferValue = loginUserId;
 
     if (loginJobRole != "Sales Executive") {
       if (staffRouteId == null || staffRouteId.isEmpty) {
@@ -2469,39 +2527,74 @@ if(fromWhere == "NEW"){
       docId = staffRouteId.first;
       billField = 'ROUTE_NUMBER';
       billValue = route!;
+      transferField = 'TRANSFER_TO_ROUTE_NUMBER';
+      transferValue = route;
     } else {
       docId = loginUserId;
     }
 
-    // Fetch bottle count for today
-    var fiveGallonQuery = await db
-        .collection('BILLS')
-        .where('REGION_ID', isEqualTo: regionId)
-        .where(billField, isEqualTo: billValue)
-        .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
-        .where('ADDED_BY_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow))
-        .aggregate(sum('FILLED_FIVE_GALLON_BOTTLE'))
-        .get();
+    try {
+      // First get the STOCKS document to retrieve the product IDs
+      final stockDoc = await db.collection("STOCKS").doc(docId).get();
 
-    int fiveGallonBottleCount = fiveGallonQuery.getSum('FILLED_FIVE_GALLON_BOTTLE')?.toInt() ?? 0;
+      if (!stockDoc.exists) {
+        print("Stock document not found for docId: $docId");
+        return;
+      }
 
-    // Fetch in-stock count
-    var fiveGallonInstockQuery = await db.collection('STOCKS').doc(docId).get();
-    int filledStock = fiveGallonInstockQuery.data()?['TOTAL_FILLED_STOCK'] ?? 0;
-    String  filledFiveGallonId = fiveGallonInstockQuery.data()?['FILLED_FIVE_GALLON_BOTTLE_ID'] ?? "";
+      final stockData = stockDoc.data()!;
+      String filledFiveGallonId = stockData['FILLED_FIVE_GALLON_BOTTLE_ID'] ?? "";
 
-    int updatedStock = filledStock - fiveGallonBottleCount;
+      // Validate ID before proceeding
+      if (filledFiveGallonId.isEmpty) {
+        print("Error: Filled gallon ID not found in stock document");
+        return;
+      }
 
-    // Update stock
-    await db.collection("STOCKS").doc(docId).collection("PRODUCTS").doc(filledFiveGallonId).set({
-      "STOCK": updatedStock,
-    }, SetOptions(merge: true));
+      final transferQuery = await db
+          .collection('STOCK_TRANSFER')
+          .where(transferField, isEqualTo: transferValue)
+          .where('TRANSFER_STATUS', isEqualTo: 'Approved')
+          .where('REGION_ID', isEqualTo: regionId)
+          .where('TRANSFER_TYPE', isEqualTo: 'LOADED')
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+          .where('ADDED_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow))
+          .get();
 
-    await db.collection("STOCKS").doc(docId).set({
-      "FILLED_FIVE_GALLON_BOTTLE_STOCK": updatedStock,
-    }, SetOptions(merge: true));
+      int totalFilledGallonStock = 0;
+
+      for (var doc in transferQuery.docs) {
+        final data = doc.data();
+        totalFilledGallonStock += (data['FILLED_FIVE_GALLON_BOTTLE'] as int?) ?? 0;
+      }
+
+      // Fetch bottle count sold today from BILLS
+      var fiveGallonQuery = await db
+          .collection('BILLS')
+          .where('REGION_ID', isEqualTo: regionId)
+          .where(billField, isEqualTo: billValue)
+          .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+          .where('ADDED_BY_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow))
+          .aggregate(sum('FILLED_FIVE_GALLON_BOTTLE'))
+          .get();
+
+      int fiveGallonBottleCount = fiveGallonQuery.getSum('FILLED_FIVE_GALLON_BOTTLE')?.toInt() ?? 0;
+
+      int updatedStock = totalFilledGallonStock - fiveGallonBottleCount;
+
+      // Update stock
+      await db.collection("STOCKS").doc(docId).collection("PRODUCTS").doc(filledFiveGallonId).set({
+        "STOCK": updatedStock,
+      }, SetOptions(merge: true));
+
+      await db.collection("STOCKS").doc(docId).set({
+        "FILLED_FIVE_GALLON_BOTTLE_STOCK": updatedStock,
+      }, SetOptions(merge: true));
+
+    } catch (e) {
+      print("Error while updating five gallon stock: $e");
+    }
   }
-
 
   ///update follow up history
   DateTime? followUpDate =DateTime.now();

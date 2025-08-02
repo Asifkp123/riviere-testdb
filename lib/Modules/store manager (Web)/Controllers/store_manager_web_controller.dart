@@ -4614,15 +4614,60 @@ class StoreManagerWebProvider with ChangeNotifier {
           String dateStr = DateFormat('yyyy/MM/dd').format(documentDate);
           String timeStr = timeFormatter.format(documentDate);
           String unitName = data['UNIT_NAME'] ?? '';
+          String purchaseFrom = data['PURCHASE_FROM'] ?? '';
           int emptyBottles = data['EMPTY_FIVE_GALLON_BOTTLE'] ?? 0;
           int filledBottles = data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0;
-
+          String particulars = unitName;
+          if (unitName == 'Purchase' && purchaseFrom.isNotEmpty) {
+            particulars = 'Purchase - ($purchaseFrom)';
+          }
+        //   String? originalProductId = productId;
+        //   int rowsAddedForThisDoc = 0;
+        //   if (emptyBottles > 0) {
+        //
+        //     if (selectedProductName == null || selectedProductType == 'EMPTY_BOTTLE') {
+        //       rows.add([dateStr, timeStr, unitName, 'Empty 5 Gallon Bottle', emptyBottles.toString(), '0', docIndex.toString()]);
+        //       hasAddedRowForDoc = true;
+        //     } else {
+        //       print('Skipped Empty Bottle - Filter Type: $selectedProductType');
+        //     }
+        //   }
+        //
+        //
+        //   if (filledBottles > 0) {
+        //     if (selectedProductName == null || selectedProductType == 'FILLED_BOTTLE') {
+        //       rows.add([dateStr, timeStr, unitName, 'Filled 5 Gallon Bottle', filledBottles.toString(), '0', docIndex.toString()]);
+        //       hasAddedRowForDoc = true;
+        //     } else {
+        //       print('Skipped Filled Bottle - Filter Type: $selectedProductType');
+        //     }
+        //   }
+        // if (data['OTHER_PRODUCTS'] != null) {
+        //   List<dynamic> products = data['OTHER_PRODUCTS'];
+        //   for (var product in products) {
+        //     String currentProductId = product['productId'] ?? '';
+        //     if (originalProductId == null || originalProductId == currentProductId) {
+        //       String productName = product['productName'] ?? 'Unknown Product';
+        //       rows.add([
+        //         dateStr,
+        //         timeStr,
+        //         unitName,
+        //         productName,
+        //         (product['quantity'] ?? 0).toString(),
+        //         '0',
+        //         docIndex.toString()
+        //       ]);
+        //       rowsAddedForThisDoc++;
+        //     } else {
+        //     }
+        //   }
+        // }
           String? originalProductId = productId;
           int rowsAddedForThisDoc = 0;
           if (emptyBottles > 0) {
 
             if (selectedProductName == null || selectedProductType == 'EMPTY_BOTTLE') {
-              rows.add([dateStr, timeStr, unitName, 'Empty 5 Gallon Bottle', emptyBottles.toString(), '0', docIndex.toString()]);
+              rows.add([dateStr, timeStr, particulars, 'Empty 5 Gallon Bottle', emptyBottles.toString(), '0', docIndex.toString()]);
               hasAddedRowForDoc = true;
             } else {
               print('Skipped Empty Bottle - Filter Type: $selectedProductType');
@@ -4632,33 +4677,32 @@ class StoreManagerWebProvider with ChangeNotifier {
 
           if (filledBottles > 0) {
             if (selectedProductName == null || selectedProductType == 'FILLED_BOTTLE') {
-              rows.add([dateStr, timeStr, unitName, 'Filled 5 Gallon Bottle', filledBottles.toString(), '0', docIndex.toString()]);
+              rows.add([dateStr, timeStr, particulars, 'Filled 5 Gallon Bottle', filledBottles.toString(), '0', docIndex.toString()]);
               hasAddedRowForDoc = true;
             } else {
               print('Skipped Filled Bottle - Filter Type: $selectedProductType');
             }
           }
-        if (data['OTHER_PRODUCTS'] != null) {
-          List<dynamic> products = data['OTHER_PRODUCTS'];
-          for (var product in products) {
-            String currentProductId = product['productId'] ?? '';
-            if (originalProductId == null || originalProductId == currentProductId) {
-              String productName = product['productName'] ?? 'Unknown Product';
-              rows.add([
-                dateStr,
-                timeStr,
-                unitName,
-                productName,
-                (product['quantity'] ?? 0).toString(),
-                '0',
-                docIndex.toString()
-              ]);
-              rowsAddedForThisDoc++;
-            } else {
+          if (data['OTHER_PRODUCTS'] != null) {
+            List<dynamic> products = data['OTHER_PRODUCTS'];
+            for (var product in products) {
+              String currentProductId = product['productId'] ?? '';
+              if (originalProductId == null || originalProductId == currentProductId) {
+                String productName = product['productName'] ?? 'Unknown Product';
+                rows.add([
+                  dateStr,
+                  timeStr,
+                  particulars,
+                  productName,
+                  (product['quantity'] ?? 0).toString(),
+                  '0',
+                  docIndex.toString()
+                ]);
+                rowsAddedForThisDoc++;
+              } else {
+              }
             }
           }
-        }
-
       }
       if (status == 'Inventory In') {
         inventoryInRows.addAll(rows);
@@ -5048,14 +5092,14 @@ class StoreManagerWebProvider with ChangeNotifier {
         String formattedDate = DateFormat('yyyy/MM/dd').format(addedDate);
         String formattedTime = DateFormat('hh:mm a').format(addedDate);
         String routeNumber = '';
-        if (data['ROUTE_NUMBER'] != null) {
-          if (data['ROUTE_NUMBER'] is List) {
-            List routeList = data['ROUTE_NUMBER'];
+        if (data['TRANSFER_TO_ROUTE_NUMBER'] != null) {
+          if (data['TRANSFER_TO_ROUTE_NUMBER'] is List) {
+            List routeList = data['TRANSFER_TO_ROUTE_NUMBER'];
             if (routeList.isNotEmpty) {
               routeNumber = routeList[0].toString();
             }
           } else {
-            routeNumber = data['ROUTE_NUMBER'].toString();
+            routeNumber = data['TRANSFER_TO_ROUTE_NUMBER'].toString();
           }
         }
 
@@ -5666,7 +5710,7 @@ class StoreManagerWebProvider with ChangeNotifier {
               loadedFiveGallonBottle.toString(),
               '0',
               '0',
-              docIndex.toString() // SL number added
+              docIndex.toString()
             ]);
           }
         }
@@ -5681,7 +5725,7 @@ class StoreManagerWebProvider with ChangeNotifier {
               emptyFiveGallonBottle.toString(),
               '0',
               '0',
-              docIndex.toString() // SL number added
+              docIndex.toString()
             ]);
           }
         }
@@ -6425,7 +6469,7 @@ class StoreManagerWebProvider with ChangeNotifier {
               ?.staffRegionId}");
 
       bool isUnitValid = false;
-      List<String> validUnits = ["Production Unit AUH", "Production Unit DXB",'Purchase',"Bottle Manufacturing Unit"];
+      List<String> validUnits = ["Production Unit AUH", "Production Unit DXB",'Purchase','Scrap',"Bottle Manufacturing Unit"];
 
       if (validUnits.contains(selectedUnit)) {
         isUnitValid = true;
@@ -7327,7 +7371,11 @@ class StoreManagerWebProvider with ChangeNotifier {
   String? _selectedUnitId;
 
   String? get selectedUnitId => _selectedUnitId;
-
+  void clearSelectedUnit() {
+    _selectedUnit = null;
+    _selectedUnitId = null;
+    notifyListeners();
+  }
   void setSelectedUnit(String? value) {
     _selectedUnit = value;
 
