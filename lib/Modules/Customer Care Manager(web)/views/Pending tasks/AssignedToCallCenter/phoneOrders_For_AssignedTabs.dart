@@ -74,22 +74,6 @@ class _PhoneordersForAssignedtabsState extends State<PhoneordersForAssignedtabs>
                   sizedBoxHT8,
                   Consumer<PendingTasksProvider>(
                     builder: (context, value, child) {
-                      // Calculate counts from pendingTaskList
-                      // final deliveredCount = value.pendingTaskList
-                      //     .where((activity) =>
-                      //         activity.phoneOrderDeliveryStatus == "COMPLETED")
-                      //     .length
-                      //     .toString();
-                      // final pendingCount = value.pendingTaskList
-                      //     .where((activity) =>
-                      //         activity.phoneOrderDeliveryStatus == "PENDING")
-                      //     .length
-                      //     .toString();
-                      // final cancelledCount = value.pendingTaskList
-                      //     .where((activity) =>
-                      //         activity.phoneOrderDeliveryStatus == "CANCELLED")
-                      //     .length
-                      //     .toString();
 
                       return Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -555,7 +539,7 @@ class _PhoneordersForAssignedtabsState extends State<PhoneordersForAssignedtabs>
                                                               fontSize: width / 120,
                                                             ),
                                                           ),
-                                                          SizedBox(width: 8),
+                                                          const SizedBox(width: 8),
                                                           Image.asset(
                                                             "assets/images/sort icon.png",
                                                             scale: height / 125,
@@ -698,7 +682,7 @@ class _PhoneordersForAssignedtabsState extends State<PhoneordersForAssignedtabs>
                                                                   width: width / 19,
                                                                   height: height / 15,
                                                                   alignment: Alignment.centerLeft,
-                                                                  padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                                                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                                                                   child: Text(
                                                                     (activity.sl).toString(),
                                                                     style: GoogleFonts.poppins(
@@ -712,7 +696,7 @@ class _PhoneordersForAssignedtabsState extends State<PhoneordersForAssignedtabs>
                                                                   width: width / 8,
                                                                   height: height / 15,
                                                                   alignment: Alignment.centerLeft,
-                                                                  padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                                                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                                                                   child: Text(
                                                                     activity.customerRegion,
                                                                     style: GoogleFonts.poppins(
@@ -726,7 +710,7 @@ class _PhoneordersForAssignedtabsState extends State<PhoneordersForAssignedtabs>
                                                                   width: width / 9,
                                                                   height: height / 15,
                                                                   alignment: Alignment.centerLeft,
-                                                                  padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                                                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                                                                   child: Text(
                                                                     activity.customerRoute,
                                                                     style: GoogleFonts.poppins(
@@ -740,7 +724,7 @@ class _PhoneordersForAssignedtabsState extends State<PhoneordersForAssignedtabs>
                                                                   width: width / 9,
                                                                   height: height / 15,
                                                                   alignment: Alignment.centerLeft,
-                                                                  padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                                                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                                                                   child: Text(
                                                                     activity.agentName,
                                                                     style: GoogleFonts.poppins(
@@ -754,7 +738,7 @@ class _PhoneordersForAssignedtabsState extends State<PhoneordersForAssignedtabs>
                                                                   width: width / 7,
                                                                   height: height / 15,
                                                                   alignment: Alignment.centerLeft,
-                                                                  padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                                                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                                                                   child: Text(
                                                                     activity.customerCategory,
                                                                     style: GoogleFonts.poppins(
@@ -768,7 +752,7 @@ class _PhoneordersForAssignedtabsState extends State<PhoneordersForAssignedtabs>
                                                                   width: width / 10,
                                                                   height: height / 15,
                                                                   alignment: Alignment.centerLeft,
-                                                                  padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                                                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                                                                   child: Text(
                                                                     activity.customerName,
                                                                     style: GoogleFonts.poppins(
@@ -782,7 +766,7 @@ class _PhoneordersForAssignedtabsState extends State<PhoneordersForAssignedtabs>
                                                                   width: width / 9,
                                                                   height: height / 15,
                                                                   alignment: Alignment.centerLeft,
-                                                                  padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                                                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                                                                   child: Text(
                                                                     activity.customerId,
                                                                     style: GoogleFonts.poppins(
@@ -796,7 +780,7 @@ class _PhoneordersForAssignedtabsState extends State<PhoneordersForAssignedtabs>
                                                                   width: width / 9,
                                                                   height: height / 15,
                                                                   alignment: Alignment.centerLeft,
-                                                                  padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                                                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                                                                   child: Text(
                                                                     activity.customerPhoneNumber.isNotEmpty
                                                                         ? "${activity.customerPhoneNumber[0]}"
@@ -812,7 +796,7 @@ class _PhoneordersForAssignedtabsState extends State<PhoneordersForAssignedtabs>
                                                                   width: width / 9.5,
                                                                   height: height / 15,
                                                                   alignment: Alignment.centerLeft,
-                                                                  padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                                                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                                                                   child: Text(
                                                                     activity.deliveryDay,
                                                                     style: GoogleFonts.poppins(
@@ -826,7 +810,7 @@ class _PhoneordersForAssignedtabsState extends State<PhoneordersForAssignedtabs>
                                                                   width: width / 9.5,
                                                                   height: height / 15,
                                                                   alignment: Alignment.centerLeft,
-                                                                  padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                                                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                                                                   child: Text(
                                                                     activity.dsrBottles,
                                                                     style: GoogleFonts.poppins(
@@ -840,7 +824,7 @@ class _PhoneordersForAssignedtabsState extends State<PhoneordersForAssignedtabs>
                                                                   width: width / 9,
                                                                   height: height / 15,
                                                                   alignment: Alignment.centerLeft,
-                                                                  padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                                                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                                                                   child: Text(
                                                                     activity.customerBuildingName,
                                                                     style: GoogleFonts.poppins(
@@ -854,7 +838,7 @@ class _PhoneordersForAssignedtabsState extends State<PhoneordersForAssignedtabs>
                                                                   width: width / 8,
                                                                   height: height / 15,
                                                                   alignment: Alignment.centerLeft,
-                                                                  padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                                                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                                                                   child: Text(
                                                                     activity.customerFloorNo,
                                                                     style: GoogleFonts.poppins(
@@ -868,7 +852,7 @@ class _PhoneordersForAssignedtabsState extends State<PhoneordersForAssignedtabs>
                                                                   width: width / 9,
                                                                   height: height / 15,
                                                                   alignment: Alignment.centerLeft,
-                                                                  padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                                                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                                                                   child: Text(
                                                                     activity.customerRoomNo,
                                                                     style: GoogleFonts.poppins(
@@ -883,13 +867,13 @@ class _PhoneordersForAssignedtabsState extends State<PhoneordersForAssignedtabs>
                                                                   width: width / 6,
                                                                   alignment: Alignment.centerLeft,
                                                                   height: productsList.isNotEmpty ? null : height / 15,
-                                                                  padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                                                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                                                                   child: productsList.isNotEmpty
                                                                       ? Column(
                                                                     crossAxisAlignment: CrossAxisAlignment.start,
                                                                     children: productsList.map((product) {
                                                                       return Padding(
-                                                                        padding: EdgeInsets.symmetric(vertical: 2),
+                                                                        padding: const EdgeInsets.symmetric(vertical: 2),
                                                                         child: Text(
                                                                           product['name'],
                                                                           style: GoogleFonts.poppins(
@@ -916,13 +900,13 @@ class _PhoneordersForAssignedtabsState extends State<PhoneordersForAssignedtabs>
                                                                   width: width / 6,
                                                                   alignment: Alignment.centerLeft,
                                                                   height: productsList.isNotEmpty ? null : height / 15,
-                                                                  padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                                                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                                                                   child: productsList.isNotEmpty
                                                                       ? Column(
                                                                     crossAxisAlignment: CrossAxisAlignment.start,
                                                                     children: productsList.map((product) {
                                                                       return Padding(
-                                                                        padding: EdgeInsets.symmetric(vertical: 2),
+                                                                        padding: const EdgeInsets.symmetric(vertical: 2),
                                                                         child: Text(
                                                                           product['quantity'],
                                                                           style: GoogleFonts.poppins(
@@ -948,7 +932,7 @@ class _PhoneordersForAssignedtabsState extends State<PhoneordersForAssignedtabs>
                                                                   width: width / 10,
                                                                   height: height / 15,
                                                                   alignment: Alignment.centerLeft,
-                                                                  padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                                                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                                                                   child: Text(
                                                                     activity.paymentType,
                                                                     style: GoogleFonts.poppins(
@@ -962,7 +946,7 @@ class _PhoneordersForAssignedtabsState extends State<PhoneordersForAssignedtabs>
                                                                   width: width / 10,
                                                                   height: height / 15,
                                                                   alignment: Alignment.centerLeft,
-                                                                  padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                                                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                                                                   child: Text(
                                                                     activity.urgentOrder ? "Yes" : "No",
                                                                     style: GoogleFonts.poppins(
@@ -976,7 +960,7 @@ class _PhoneordersForAssignedtabsState extends State<PhoneordersForAssignedtabs>
                                                                   width: width / 10,
                                                                   height: height / 15,
                                                                   alignment: Alignment.centerLeft,
-                                                                  padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                                                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                                                                   child: Text(
                                                                     activity.date,
                                                                     style: GoogleFonts.poppins(
@@ -990,7 +974,7 @@ class _PhoneordersForAssignedtabsState extends State<PhoneordersForAssignedtabs>
                                                                   width: width / 10,
                                                                   height: height / 15,
                                                                   alignment: Alignment.centerLeft,
-                                                                  padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                                                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                                                                   child: Text(
                                                                     activity.time,
                                                                     style: GoogleFonts.poppins(
@@ -1004,7 +988,7 @@ class _PhoneordersForAssignedtabsState extends State<PhoneordersForAssignedtabs>
                                                                   width: width / 10,
                                                                   height: height / 15,
                                                                   alignment: Alignment.centerLeft,
-                                                                  padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                                                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                                                                   child: Text(
                                                                     activity.customerMessage,
                                                                     style: GoogleFonts.poppins(
@@ -1018,7 +1002,7 @@ class _PhoneordersForAssignedtabsState extends State<PhoneordersForAssignedtabs>
                                                                   width: width / 10,
                                                                   height: height / 15,
                                                                   alignment: Alignment.centerLeft,
-                                                                  padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                                                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                                                                   child: Text(
                                                                     activity.assignedTo,
                                                                     style: GoogleFonts.poppins(
@@ -1032,7 +1016,7 @@ class _PhoneordersForAssignedtabsState extends State<PhoneordersForAssignedtabs>
                                                                   width: width / 10,
                                                                   height: height / 15,
                                                                   alignment: Alignment.centerLeft,
-                                                                  padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                                                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                                                                   child: Text(
                                                                         () {
                                                                       if (activity.phoneOrderDeliveryDate == null ||
@@ -1098,38 +1082,42 @@ class _PhoneordersForAssignedtabsState extends State<PhoneordersForAssignedtabs>
                                                                   ),
                                                                 ),
                                                                 // Delivery Status Column
-                                                                Container(
-                                                                  width: width / 9,
-                                                                  height: height / 15,
-                                                                  alignment: Alignment.centerLeft,
-                                                                  padding: EdgeInsets.symmetric(horizontal: 8),
-                                                                  child: Container(
-                                                                    width: width / 18,
-                                                                    height: height / 26,
-                                                                    decoration: BoxDecoration(
-                                                                      color: activity.phoneOrderDeliveryStatus
-                                                                          .trim()
-                                                                          .toLowerCase() ==
-                                                                          "completed"
-                                                                          ? webFC7
-                                                                          : activity.phoneOrderDeliveryStatus
-                                                                          .trim()
-                                                                          .toLowerCase() ==
-                                                                          "pending"
-                                                                          ? tableblue
-                                                                          : webBC8,
-                                                                      borderRadius: BorderRadius.circular(12),
-                                                                    ),
-                                                                    child: Center(
-                                                                      child: Text_Widget(
-                                                                        text: activity.phoneOrderDeliveryStatus,
-                                                                        fontSize: width / 135,
-                                                                        color: Colors.black,
-                                                                        fontweight: FontWeight.w500,
-                                                                      ),
-                                                                    ),
-                                                                  ),
-                                                                ),
+                                                                // Container(
+                                                                //   width: width / 9,
+                                                                //   height: height / 15,
+                                                                //   alignment: Alignment.centerLeft,
+                                                                //   padding: EdgeInsets.symmetric(horizontal: 8),
+                                                                //   child: Container(
+                                                                //     width: width / 18,
+                                                                //     height: height / 26,
+                                                                //     decoration: BoxDecoration(
+                                                                //       color: activity.phoneOrderDeliveryStatus
+                                                                //           .trim()
+                                                                //           .toLowerCase() ==
+                                                                //           "completed"
+                                                                //           ? webFC7
+                                                                //           : activity.phoneOrderDeliveryStatus
+                                                                //           .trim()
+                                                                //           .toLowerCase() ==
+                                                                //           "pending"
+                                                                //           ? tableblue
+                                                                //           : webBC8,
+                                                                //       borderRadius: BorderRadius.circular(12),
+                                                                //     ),
+                                                                //     child: Center(
+                                                                //       child: Text_Widget(
+                                                                //         text: activity.phoneOrderDeliveryStatus,
+                                                                //         fontSize: width / 135,
+                                                                //         color: Colors.black,
+                                                                //         fontweight: FontWeight.w500,
+                                                                //       ),
+                                                                //     ),
+                                                                //   ),
+                                                                // ),
+                                                                _buildStatusCell(activity, width, height, context, colorRow),
+
+
+
                                                               ],
                                                             ),
                                                           );
@@ -1161,6 +1149,175 @@ class _PhoneordersForAssignedtabsState extends State<PhoneordersForAssignedtabs>
             );
           },
 
+      ),
+    );
+  }
+
+
+  Widget _buildStatusCell(ActivityModel activity, double width, double height, BuildContext context, Color colorRow) {
+    // Ensure value is one of the allowed statuses, default to "PENDING" if invalid
+    String currentStatus = activity.phoneOrderDeliveryStatus.toUpperCase();
+    if (!["PENDING", "COMPLETED"].contains(currentStatus)) {
+      currentStatus = "PENDING"; // Default fallback
+    }
+
+    final List<String> statusOptions = ["PENDING", "COMPLETED"];
+
+    return Center(
+      child: Column(
+        children: [
+          const SizedBox(height: 10),
+          Container(
+            height: height / 30,
+            width: 100,
+            decoration: BoxDecoration(color: colorRow),
+            child: DropdownButtonHideUnderline(
+              child: DropdownButton<String>(
+                value: currentStatus,
+                icon: const Icon(Icons.arrow_drop_down, size: 16),
+                iconEnabledColor: Colors.black,
+                style: GoogleFonts.poppins(
+                  fontSize: width / 145,
+                  fontWeight: FontWeight.w500,
+                  color: Colors.black,
+                ),
+                dropdownColor: Colors.white,
+                isExpanded: true,
+                items: statusOptions.map<DropdownMenuItem<String>>((String value) {
+                  return DropdownMenuItem<String>(
+                    value: value,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                      decoration: BoxDecoration(
+                        color: value == "PENDING"
+                            ? Colors.red.shade100
+                            : Colors.green.shade100,
+                        borderRadius: BorderRadius.circular(18),
+                      ),
+                      child: Text(value, textAlign: TextAlign.center),
+                    ),
+                  );
+                }).toList(),
+                onChanged: (String? newValue) {
+                  if (newValue != null && newValue != currentStatus) {
+                    showDialog(
+                      context: context,
+                      builder: (context) => AlertDialog(
+                        backgroundColor: whiteF4F4,
+                        content: SizedBox(
+                          height: height / 6,
+                          width: width / 5,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.center,
+                            children: [
+                              Text(
+                                "Confirm Status Change",
+                                style: GoogleFonts.poppins(
+                                  color: black1111,
+                                  fontWeight: FontWeight.w600,
+                                  fontSize: 17,
+                                ),
+                              ),
+                              sizedBoxHT15,
+                              Text(
+                                "Change status to \"$newValue\"?",
+                                style: GoogleFonts.poppins(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w400,
+                                  color: black1111,
+                                ),
+                                textAlign: TextAlign.center,
+                              ),
+                              sizedBoxHT20,
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                children: [
+                                  InkWell(
+                                    onTap: () => Navigator.pop(context),
+                                    child: Container(
+                                      padding: const EdgeInsets.symmetric(horizontal: 25, vertical: 8),
+                                      decoration: BoxDecoration(
+                                        borderRadius: BorderRadius.circular(63),
+                                        color: clFFFFFF,
+                                      ),
+                                      child: Center(
+                                        child: Text(
+                                          "Cancel",
+                                          style: GoogleFonts.poppins(
+                                            fontWeight: FontWeight.w500,
+                                            fontSize: 16,
+                                            color: blue2C3F,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                  sizedBoxWT10,
+                                  InkWell(
+                                    onTap: () {
+                                      Provider.of<PendingTasksProvider>(context, listen: false)
+                                          .updatePhoneOrderStatus(activity.id, newValue);
+                                      ScaffoldMessenger.of(context).showSnackBar(
+                                        const SnackBar(
+                                          content: Text('Status changed successfully'),
+                                          duration: Duration(seconds: 2),
+                                          backgroundColor: Colors.green,
+                                          behavior: SnackBarBehavior.floating,
+                                        ),
+                                      );
+                                      Navigator.pop(context);
+                                    },
+                                    child: Container(
+                                      padding: const EdgeInsets.symmetric(horizontal: 25, vertical: 8),
+                                      decoration: BoxDecoration(
+                                        borderRadius: BorderRadius.circular(63),
+                                        color: blue2C3F,
+                                      ),
+                                      child: Text(
+                                        "Confirm",
+                                        style: GoogleFonts.poppins(
+                                          fontWeight: FontWeight.w500,
+                                          fontSize: 16,
+                                          color: clFFFFFF,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    );
+                  }
+                },
+                selectedItemBuilder: (BuildContext context) {
+                  return statusOptions.map<Widget>((String value) {
+                    return Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                      decoration: BoxDecoration(
+                        color: value == "PENDING"
+                            ? Colors.red.shade100
+                            : Colors.green.shade100,
+                        borderRadius: BorderRadius.circular(18),
+                      ),
+                      child: Text(
+                        value,
+                        textAlign: TextAlign.center,
+                        style: GoogleFonts.poppins(
+                          fontSize: width / 145,
+                          fontWeight: FontWeight.w500,
+                          color: Colors.black,
+                        ),
+                      ),
+                    );
+                  }).toList();
+                },
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
