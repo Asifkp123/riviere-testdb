@@ -1170,7 +1170,7 @@ if(addedType=="Continue"){
         enquiryMap["DESIGNATION"]=enquiryCustomerDesignationCt.text;
         enquiryMap["STAFF_PHONE"]=enquiryCustomerStaffPhoneCt.text;
       case "Watchman":
-        enquiryMap["NUMBER_OF_FOC_BOTTLES"]=int.tryParse(enquiryCustomerFOCBottleCt.text)??0;
+        enquiryMap["NUMBER_OF_FOC_BOTTLES"]=int.parse(enquiryCustomerFOCBottleCt.text);
         break;
       default:
         break;
@@ -2099,311 +2099,79 @@ if(fromWhere == "NEW"){
     }
   }
 
-  // addEnquiryFromContinue(String key,String customerId,BuildContext context) async {
-  //   SalesManProvider salesmanPro=Provider.of<SalesManProvider>(context,listen: false);
-  //   HashMap<String, Object> enquiryMap = HashMap();
-  //   final prefs = await SharedPreferences.getInstance();
-  //   String? loginUserId = prefs.getString('userId');
-  //   String? loginRegionId = prefs.getString('regionId');
-  //   String? loginUserJobRole = prefs.getString('job_role');
-  //   List<String>? staffRouteId = prefs.getStringList('routeId');
-  //   print("sssssssregionId "+loginRegionId!);
-  //    Map<String, dynamic> productsMap = {};
-  //    Map<String, dynamic> couponMap = {};
-  //   String newCode = key.replaceFirst("EN", "");
-  //   final now = DateTime.now();
-  //   final startOfToday = DateTime(now.year, now.month, now.day);
-  //   final startOfTomorrow = startOfToday.add(const Duration(days: 1));
-  //   customerId= "CT$newCode";
-  //     enquiryMap["SALE_DATE"]=DateTime.now();
-  //     enquiryMap["SALE_DATE_MILLI"]=DateTime.now().millisecondsSinceEpoch;
-  //     enquiryMap["ENQUIRY_STATUS"]="SALE";
-  //     enquiryMap["CUSTOMER_STATUS"]="ACTIVE";
-  //     enquiryMap["TOTAL_AMOUNT"]=saleGrandTotalAmount;
-  //   // enquiryMap["PAYMENT_TYPE"] = [salesPaymentType.isEmpty ? "CASH" : salesPaymentType];
-  //     enquiryMap["PAYMENT_TYPE"] = salesPaymentType.isEmpty ? ["CASH"] : salesPaymentType;
-  //     enquiryMap["DSR_BOTTLES"]=depositQuantity+facilityQuantity;
-  //     double totalFiveGallonPrice=depositQuantity*fiveGallonBottlePrice+facilityQuantity*waterPrice;
-  //     enquiryMap["FIVE_GALLON_BOTTLE"]={
-  //       "DEPOSIT":depositQuantity,
-  //       "FACILITY":facilityQuantity,
-  //       "TOTAL_PRICE":totalFiveGallonPrice,
-  //       "TOTAL_COUNT":facilityQuantity+depositQuantity,
-  //       "DEPOSIT_PRICE":fiveGallonBottlePrice,
-  //       "FACILITY_PRICE":waterPrice,
-  //     };
-  //
-  //     for (var petBottle in petBottleList.where((product) => product.isSelected).toSet().toList()) {
-  //       productsMap[petBottle.productName] = {
-  //         'PRODUCT_ID': petBottle.productId,
-  //         'NAME': petBottle.productName,
-  //         'PRICE': petBottle.price,
-  //         'QUANTITY': petBottle.salesCount,
-  //         'PLAN': petBottle.plans,
-  //         'CATEGORY': petBottle.productCategory,
-  //       };
-  //       // if(loginUserJobRole=="Sales Executive"){
-  //       //   await db.collection("STOCKS").doc(loginUserId).collection("PRODUCTS")
-  //       //       .doc(petBottle.productId).set({'STOCK':FieldValue.increment(-petBottle.salesCount)},SetOptions(merge: true));
-  //       // }
-  //       // else{
-  //       //   await db.collection("STOCKS").doc(staffRouteId!.first).collection("PRODUCTS")
-  //       //       .doc(petBottle.productId).set({'STOCK':FieldValue.increment(-petBottle.salesCount)},SetOptions(merge: true));
-  //       // }
-  //
-  //     }
-  //     for (var accessories in accessoriesList.where((product) => product.isSelected).toSet().toList()) {
-  //       productsMap[accessories.productName] = {
-  //         'PRODUCT_ID': accessories.productId,
-  //         'NAME': accessories.productName,
-  //         'PRICE': accessories.price,
-  //         'QUANTITY': accessories.salesCount,
-  //         'PLAN': accessories.plans,
-  //         'CATEGORY': accessories.productCategory,
-  //       };
-  //       // if(loginUserJobRole=="Sales Executive"){
-  //       //   await db.collection("STOCKS").doc(loginUserId).collection("PRODUCTS")
-  //       //       .doc(accessories.productId).
-  //       //   set({'STOCK':FieldValue.increment(-accessories.salesCount)},SetOptions(merge: true));
-  //       // }else {
-  //       //   await db.collection("STOCKS").doc(staffRouteId!.first).collection("PRODUCTS")
-  //       //       .doc(accessories.productId).
-  //       //   set({'STOCK':FieldValue.increment(-accessories.salesCount)},SetOptions(merge: true));
-  //       // }
-  //
-  //     }
-  //   for (var coupon in salesmanPro.getSelectedCouponItems()) {
-  //     couponMap[coupon.couponName] = {
-  //       'COUPON_ID': coupon.couponId,
-  //       'NAME': coupon.couponName,
-  //       'PRICE': coupon.couponPrice,
-  //       'OFFER_PRICE': coupon.couponOfferPrice,
-  //       'IMAGE_URL': coupon.couponImage,
-  //       'REGION': coupon.region,
-  //       'SYMBOL': coupon.symbol,
-  //       'NUMBER_OF_BOTTLES': coupon.numberOfBottles,
-  //       'OFFER': coupon.couponOfferPrice,
-  //     };
-  //   }
-  //   double couponsTotal = salesmanPro.getSelectedCouponItems().map((item) =>item.couponPrice ).fold(0.0, (total, price) => total+price);
-  //     enquiryMap["COUPON_PURCHASED"]=salesmanPro.getSelectedCouponItems().isNotEmpty?"YES":"NO";
-  //     enquiryMap["COUPON_AMOUNT"]=couponsTotal;
-  //     enquiryMap["COUPON_COUNT"]=salesmanPro.getSelectedCouponItems().length;
-  //     enquiryMap["COUPONS"]=couponMap;
-  //     enquiryMap["PRODUCTS"]=productsMap;
-  //     enquiryMap["LAST_SERVICE_DATE"]=DateTime.now();
-  //     enquiryMap["LAST_SERVICE_QUANTITY"]=depositQuantity + facilityQuantity;
-  //
-  //
-  //   await db.collection("ENQUIRIES").doc(key).set(enquiryMap,SetOptions(merge: true));
-  //   // await db.collection("CUSTOMERS").doc(customerId).set(enquiryMap,SetOptions(merge: true));
-  //   await db.collection("CUSTOMERS").doc(customerId).set(enquiryMap,SetOptions(merge: true));
-  //   filterEnquiriesList.removeWhere((element)=>element.enquiryId==key);
-  //   salesmanPro.categorySelection("Enquiries");
-  //
-  //   notifyListeners();
-  // }
-  addEnquiryFromContinue(String key, String customerId, BuildContext context) async {
-    SalesManProvider salesmanPro = Provider.of<SalesManProvider>(context, listen: false);
+  addEnquiryFromContinue(String key,String customerId,BuildContext context) async {
+    SalesManProvider salesmanPro=Provider.of<SalesManProvider>(context,listen: false);
     HashMap<String, Object> enquiryMap = HashMap();
     final prefs = await SharedPreferences.getInstance();
     String? loginUserId = prefs.getString('userId');
     String? loginRegionId = prefs.getString('regionId');
     String? loginUserJobRole = prefs.getString('job_role');
     List<String>? staffRouteId = prefs.getStringList('routeId');
-
-    print("sssssssregionId " + loginRegionId!);
-
-    Map<String, dynamic> productsMap = {};
-    Map<String, dynamic> couponMap = {};
+    print("sssssssregionId "+loginRegionId!);
+     Map<String, dynamic> productsMap = {};
+     Map<String, dynamic> couponMap = {};
     String newCode = key.replaceFirst("EN", "");
     final now = DateTime.now();
     final startOfToday = DateTime(now.year, now.month, now.day);
     final startOfTomorrow = startOfToday.add(const Duration(days: 1));
-    customerId = "CT$newCode";
-
-    enquiryMap["SALE_DATE"] = DateTime.now();
-    enquiryMap["SALE_DATE_MILLI"] = DateTime.now().millisecondsSinceEpoch;
-    enquiryMap["ENQUIRY_STATUS"] = "SALE";
-    enquiryMap["CUSTOMER_STATUS"] = "ACTIVE";
-    enquiryMap["TOTAL_AMOUNT"] = saleGrandTotalAmount;
-    enquiryMap["PAYMENT_TYPE"] = salesPaymentType.isEmpty ? ["CASH"] : salesPaymentType;
-    enquiryMap["DSR_BOTTLES"] = depositQuantity + facilityQuantity;
-
-    double totalFiveGallonPrice = depositQuantity * fiveGallonBottlePrice + facilityQuantity * waterPrice;
-    enquiryMap["FIVE_GALLON_BOTTLE"] = {
-      "DEPOSIT": depositQuantity,
-      "FACILITY": facilityQuantity,
-      "TOTAL_PRICE": totalFiveGallonPrice,
-      "TOTAL_COUNT": facilityQuantity + depositQuantity,
-      "DEPOSIT_PRICE": fiveGallonBottlePrice,
-      "FACILITY_PRICE": waterPrice,
-    };
-
-    // Update Five Gallon Stock for Sales Executive
-    if (loginUserJobRole == "Sales Executive") {
-      // Fetch bottle count for today from BILLS
-      var fiveGallonQuery = await db
-          .collection('BILLS')
-          .where('REGION_ID', isEqualTo: loginRegionId)
-          .where('ADDED_BY_ID', isEqualTo: loginUserId)
-          .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
-          .where('ADDED_BY_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow))
-          .aggregate(sum('FILLED_FIVE_GALLON_BOTTLE'))
-          .get();
-
-      int fiveGallonBottleCount = fiveGallonQuery.getSum('FILLED_FIVE_GALLON_BOTTLE')?.toInt() ?? 0;
-
-      // Fetch transfer details from STOCK_TRANSFER
-      final transferQuery = await db
-          .collection('STOCK_TRANSFER')
-          .where('TRANSFER_TO_EXECUTIVE_ID', isEqualTo: loginUserId)
-          .where('TRANSFER_STATUS', isEqualTo: 'Approved')
-          .where('REGION_ID', isEqualTo: loginRegionId)
-          .where('TRANSFER_TYPE', isEqualTo: 'LOADED')
-          .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
-          .where('ADDED_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow))
-          .get();
-
-      int filledStock = 0;
-      for (var doc in transferQuery.docs) {
-        final data = doc.data();
-        filledStock += (data['FILLED_FIVE_GALLON_BOTTLE'] as int?) ?? 0;
-      }
-
-      var fiveGallonInstockQuery = await db.collection('STOCKS').doc(loginUserId).get();
-      String filledFiveGallonId = fiveGallonInstockQuery.data()?['FILLED_FIVE_GALLON_BOTTLE_ID'] ?? "";
-
-      int updatedStock = filledStock - fiveGallonBottleCount;
-
-      // Update stock
-      await db.collection("STOCKS").doc(loginUserId).collection("PRODUCTS").doc(filledFiveGallonId).set({
-        "STOCK": updatedStock,
-      }, SetOptions(merge: true));
-
-      await db.collection("STOCKS").doc(loginUserId).set({
-        "FILLED_FIVE_GALLON_BOTTLE_STOCK": updatedStock,
-      }, SetOptions(merge: true));
-    }
-
-    for (var petBottle in petBottleList.where((product) => product.isSelected).toSet().toList()) {
-      productsMap[petBottle.productName] = {
-        'PRODUCT_ID': petBottle.productId,
-        'NAME': petBottle.productName,
-        'PRICE': petBottle.price,
-        'QUANTITY': petBottle.salesCount,
-        'PLAN': petBottle.plans,
-        'CATEGORY': petBottle.productCategory,
+    customerId= "CT$newCode";
+      enquiryMap["SALE_DATE"]=DateTime.now();
+      enquiryMap["SALE_DATE_MILLI"]=DateTime.now().millisecondsSinceEpoch;
+      enquiryMap["ENQUIRY_STATUS"]="SALE";
+      enquiryMap["CUSTOMER_STATUS"]="ACTIVE";
+      enquiryMap["TOTAL_AMOUNT"]=saleGrandTotalAmount;
+    // enquiryMap["PAYMENT_TYPE"] = [salesPaymentType.isEmpty ? "CASH" : salesPaymentType];
+      enquiryMap["PAYMENT_TYPE"] = salesPaymentType.isEmpty ? ["CASH"] : salesPaymentType;
+      enquiryMap["DSR_BOTTLES"]=depositQuantity+facilityQuantity;
+      double totalFiveGallonPrice=depositQuantity*fiveGallonBottlePrice+facilityQuantity*waterPrice;
+      enquiryMap["FIVE_GALLON_BOTTLE"]={
+        "DEPOSIT":depositQuantity,
+        "FACILITY":facilityQuantity,
+        "TOTAL_PRICE":totalFiveGallonPrice,
+        "TOTAL_COUNT":facilityQuantity+depositQuantity,
+        "DEPOSIT_PRICE":fiveGallonBottlePrice,
+        "FACILITY_PRICE":waterPrice,
       };
 
-      if (loginUserJobRole == "Sales Executive") {
-        // Get stock count from STOCK_TRANSFER for Sales Executive
-        int productStockFromTransfer = 0;
-        for (var doc in transferQuery.docs) {
-          final data = doc.data();
-          final otherProducts = data['OTHER_PRODUCTS'] as List<dynamic>?;
-          if (otherProducts != null) {
-            for (var productData in otherProducts) {
-              final productMap = productData as Map<String, dynamic>;
-              if (productMap['productId'] == petBottle.productId) {
-                productStockFromTransfer += (productMap['quantity'] as int?) ?? 0;
-              }
-            }
-          }
+      for (var petBottle in petBottleList.where((product) => product.isSelected).toSet().toList()) {
+        productsMap[petBottle.productName] = {
+          'PRODUCT_ID': petBottle.productId,
+          'NAME': petBottle.productName,
+          'PRICE': petBottle.price,
+          'QUANTITY': petBottle.salesCount,
+          'PLAN': petBottle.plans,
+          'CATEGORY': petBottle.productCategory,
+        };
+        if(loginUserJobRole=="Sales Executive"){
+          await db.collection("STOCKS").doc(loginUserId).collection("PRODUCTS")
+              .doc(petBottle.productId).set({'STOCK':FieldValue.increment(-petBottle.salesCount)},SetOptions(merge: true));
+        }
+        else{
+          await db.collection("STOCKS").doc(staffRouteId!.first).collection("PRODUCTS")
+              .doc(petBottle.productId).set({'STOCK':FieldValue.increment(-petBottle.salesCount)},SetOptions(merge: true));
         }
 
-        // Calculate sold quantity from BILLS
-        int totalSoldQuantity = 0;
-        final billsQuery = await db
-            .collection('BILLS')
-            .where('REGION_ID', isEqualTo: loginRegionId)
-            .where('ADDED_BY_ID', isEqualTo: loginUserId)
-            .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
-            .where('ADDED_BY_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow))
-            .get();
-
-        for (var doc in billsQuery.docs) {
-          final productsMapInBill = doc.data()['PRODUCTS'] as Map<String, dynamic>?;
-          if (productsMapInBill != null) {
-            for (var entry in productsMapInBill.entries) {
-              final productData = entry.value as Map<String, dynamic>;
-              if (productData['PRODUCT_ID'] == petBottle.productId) {
-                final quantity = productData['QUANTITY'];
-                if (quantity is int) totalSoldQuantity += quantity;
-              }
-            }
-          }
-        }
-
-        int remainingStock = productStockFromTransfer - totalSoldQuantity;
-
-        await db.collection("STOCKS").doc(loginUserId).collection("PRODUCTS")
-            .doc(petBottle.productId).set({'STOCK': remainingStock}, SetOptions(merge: true));
-      } else {
-        await db.collection("STOCKS").doc(staffRouteId!.first).collection("PRODUCTS")
-            .doc(petBottle.productId).set({'STOCK': FieldValue.increment(-petBottle.salesCount)}, SetOptions(merge: true));
       }
-    }
-
-    for (var accessories in accessoriesList.where((product) => product.isSelected).toSet().toList()) {
-      productsMap[accessories.productName] = {
-        'PRODUCT_ID': accessories.productId,
-        'NAME': accessories.productName,
-        'PRICE': accessories.price,
-        'QUANTITY': accessories.salesCount,
-        'PLAN': accessories.plans,
-        'CATEGORY': accessories.productCategory,
-      };
-
-      if (loginUserJobRole == "Sales Executive") {
-        // Get stock count from STOCK_TRANSFER for Sales Executive
-        int accessoryStockFromTransfer = 0;
-        for (var doc in transferQuery.docs) {
-          final data = doc.data();
-          final otherProducts = data['OTHER_PRODUCTS'] as List<dynamic>?;
-          if (otherProducts != null) {
-            for (var productData in otherProducts) {
-              final productMap = productData as Map<String, dynamic>;
-              if (productMap['productId'] == accessories.productId) {
-                accessoryStockFromTransfer += (productMap['quantity'] as int?) ?? 0;
-              }
-            }
-          }
+      for (var accessories in accessoriesList.where((product) => product.isSelected).toSet().toList()) {
+        productsMap[accessories.productName] = {
+          'PRODUCT_ID': accessories.productId,
+          'NAME': accessories.productName,
+          'PRICE': accessories.price,
+          'QUANTITY': accessories.salesCount,
+          'PLAN': accessories.plans,
+          'CATEGORY': accessories.productCategory,
+        };
+        if(loginUserJobRole=="Sales Executive"){
+          await db.collection("STOCKS").doc(loginUserId).collection("PRODUCTS")
+              .doc(accessories.productId).
+          set({'STOCK':FieldValue.increment(-accessories.salesCount)},SetOptions(merge: true));
+        }else {
+          await db.collection("STOCKS").doc(staffRouteId!.first).collection("PRODUCTS")
+              .doc(accessories.productId).
+          set({'STOCK':FieldValue.increment(-accessories.salesCount)},SetOptions(merge: true));
         }
 
-        // Calculate sold quantity from BILLS
-        int totalSoldQuantity = 0;
-        final billsQuery = await db
-            .collection('BILLS')
-            .where('REGION_ID', isEqualTo: loginRegionId)
-            .where('ADDED_BY_ID', isEqualTo: loginUserId)
-            .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
-            .where('ADDED_BY_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow))
-            .get();
-
-        for (var doc in billsQuery.docs) {
-          final productsMapInBill = doc.data()['PRODUCTS'] as Map<String, dynamic>?;
-          if (productsMapInBill != null) {
-            for (var entry in productsMapInBill.entries) {
-              final productData = entry.value as Map<String, dynamic>;
-              if (productData['PRODUCT_ID'] == accessories.productId) {
-                final quantity = productData['QUANTITY'];
-                if (quantity is int) totalSoldQuantity += quantity;
-              }
-            }
-          }
-        }
-
-        int remainingStock = accessoryStockFromTransfer - totalSoldQuantity;
-
-        await db.collection("STOCKS").doc(loginUserId).collection("PRODUCTS")
-            .doc(accessories.productId).set({'STOCK': remainingStock}, SetOptions(merge: true));
-      } else {
-        await db.collection("STOCKS").doc(staffRouteId!.first).collection("PRODUCTS")
-            .doc(accessories.productId).set({'STOCK': remainingStock}, SetOptions(merge: true));
       }
-    }
-
     for (var coupon in salesmanPro.getSelectedCouponItems()) {
       couponMap[coupon.couponName] = {
         'COUPON_ID': coupon.couponId,
@@ -2417,19 +2185,20 @@ if(fromWhere == "NEW"){
         'OFFER': coupon.couponOfferPrice,
       };
     }
+    double couponsTotal = salesmanPro.getSelectedCouponItems().map((item) =>item.couponPrice ).fold(0.0, (total, price) => total+price);
+      enquiryMap["COUPON_PURCHASED"]=salesmanPro.getSelectedCouponItems().isNotEmpty?"YES":"NO";
+      enquiryMap["COUPON_AMOUNT"]=couponsTotal;
+      enquiryMap["COUPON_COUNT"]=salesmanPro.getSelectedCouponItems().length;
+      enquiryMap["COUPONS"]=couponMap;
+      enquiryMap["PRODUCTS"]=productsMap;
+      enquiryMap["LAST_SERVICE_DATE"]=DateTime.now();
+      enquiryMap["LAST_SERVICE_QUANTITY"]=depositQuantity + facilityQuantity;
 
-    double couponsTotal = salesmanPro.getSelectedCouponItems().map((item) => item.couponPrice).fold(0.0, (total, price) => total + price);
-    enquiryMap["COUPON_PURCHASED"] = salesmanPro.getSelectedCouponItems().isNotEmpty ? "YES" : "NO";
-    enquiryMap["COUPON_AMOUNT"] = couponsTotal;
-    enquiryMap["COUPON_COUNT"] = salesmanPro.getSelectedCouponItems().length;
-    enquiryMap["COUPONS"] = couponMap;
-    enquiryMap["PRODUCTS"] = productsMap;
-    enquiryMap["LAST_SERVICE_DATE"] = DateTime.now();
-    enquiryMap["LAST_SERVICE_QUANTITY"] = depositQuantity + facilityQuantity;
 
-    await db.collection("ENQUIRIES").doc(key).set(enquiryMap, SetOptions(merge: true));
-    await db.collection("CUSTOMERS").doc(customerId).set(enquiryMap, SetOptions(merge: true));
-    filterEnquiriesList.removeWhere((element) => element.enquiryId == key);
+    await db.collection("ENQUIRIES").doc(key).set(enquiryMap,SetOptions(merge: true));
+    // await db.collection("CUSTOMERS").doc(customerId).set(enquiryMap,SetOptions(merge: true));
+    await db.collection("CUSTOMERS").doc(customerId).set(enquiryMap,SetOptions(merge: true));
+    filterEnquiriesList.removeWhere((element)=>element.enquiryId==key);
     salesmanPro.categorySelection("Enquiries");
 
     notifyListeners();
@@ -2731,6 +2500,7 @@ if(fromWhere == "NEW"){
   //     "FILLED_FIVE_GALLON_BOTTLE_STOCK": updatedStock,
   //   }, SetOptions(merge: true));
   // }
+
   Future<void> updateFiveGallonStock({
     required String regionId,
     required String loginUserId,
@@ -2782,24 +2552,40 @@ if(fromWhere == "NEW"){
         return;
       }
 
+      // Fetch from STOCK_TRANSFER for today's transferred stock
       final transferQuery = await db
           .collection('STOCK_TRANSFER')
           .where(transferField, isEqualTo: transferValue)
           .where('TRANSFER_STATUS', isEqualTo: 'Approved')
+          .where('TRANSFER_TO_EXECUTIVE_ID', isEqualTo: loginUserId)
           .where('REGION_ID', isEqualTo: regionId)
           .where('TRANSFER_TYPE', isEqualTo: 'LOADED')
           .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
           .where('ADDED_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow))
           .get();
 
+      /// Store all product stocks Map...............
+      Map<String, int> productStockMap = {};
       int totalFilledGallonStock = 0;
 
       for (var doc in transferQuery.docs) {
         final data = doc.data();
+
         totalFilledGallonStock += (data['FILLED_FIVE_GALLON_BOTTLE'] as int?) ?? 0;
+
+        final otherProducts = data['OTHER_PRODUCTS'] as List<dynamic>?;
+        if (otherProducts != null) {
+          for (var productData in otherProducts) {
+            final productMap = productData as Map<String, dynamic>;
+            String productId = productMap['productId'];
+            int quantity = productMap['quantity'] ?? 0;
+
+            productStockMap[productId] = (productStockMap[productId] ?? 0) + quantity;
+          }
+        }
       }
 
-      // Fetch bottle count sold today from BILLS
+      // Fetch bottle count sold today from BILLS for filled gallon
       var fiveGallonQuery = await db
           .collection('BILLS')
           .where('REGION_ID', isEqualTo: regionId)
@@ -2811,9 +2597,10 @@ if(fromWhere == "NEW"){
 
       int fiveGallonBottleCount = fiveGallonQuery.getSum('FILLED_FIVE_GALLON_BOTTLE')?.toInt() ?? 0;
 
+      // Calculate updated stock
       int updatedStock = totalFilledGallonStock - fiveGallonBottleCount;
 
-      // Update stock
+      // Update filled gallon stock
       await db.collection("STOCKS").doc(docId).collection("PRODUCTS").doc(filledFiveGallonId).set({
         "STOCK": updatedStock,
       }, SetOptions(merge: true));
@@ -2821,6 +2608,41 @@ if(fromWhere == "NEW"){
       await db.collection("STOCKS").doc(docId).set({
         "FILLED_FIVE_GALLON_BOTTLE_STOCK": updatedStock,
       }, SetOptions(merge: true));
+
+      // Update other products stock
+      for (String productId in productStockMap.keys) {
+        int transferredStock = productStockMap[productId] ?? 0;
+
+        // Get sold quantity for this product from BILLS
+        var productQuery = await db
+            .collection('BILLS')
+            .where('REGION_ID', isEqualTo: regionId)
+            .where(billField, isEqualTo: billValue)
+            .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+            .where('ADDED_BY_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow))
+            .get();
+
+        int soldQuantity = 0;
+        for (var billDoc in productQuery.docs) {
+          final billData = billDoc.data();
+          final otherProducts = billData['OTHER_PRODUCTS'] as List<dynamic>?;
+          if (otherProducts != null) {
+            for (var productData in otherProducts) {
+              final productMap = productData as Map<String, dynamic>;
+              if (productMap['productId'] == productId) {
+                soldQuantity += (productMap['quantity'] as int?) ?? 0;
+              }
+            }
+          }
+        }
+
+        int updatedProductStock = transferredStock - soldQuantity;
+
+        // Update individual product stock
+        await db.collection("STOCKS").doc(docId).collection("PRODUCTS").doc(productId).set({
+          "STOCK": updatedProductStock,
+        }, SetOptions(merge: true));
+      }
 
     } catch (e) {
       print("Error while updating five gallon stock: $e");
