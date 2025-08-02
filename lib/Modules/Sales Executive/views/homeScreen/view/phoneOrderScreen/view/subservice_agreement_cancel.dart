@@ -588,7 +588,8 @@ class SubserviceAgreementCancel extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text_Widget(
-                        text: 'Total Return Amount ',
+                        // text: 'Total Return Amount ',
+                        text: 'Total Payable Amount ',
                         fontSize: font14,
                         fontweight: wt600,
                       ),
