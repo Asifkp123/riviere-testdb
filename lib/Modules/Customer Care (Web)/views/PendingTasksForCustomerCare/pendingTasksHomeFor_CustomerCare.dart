@@ -631,8 +631,8 @@ class _PendingTasksHomeForCustomerCareState extends State<PendingTasksHomeForCus
         return PhoneordersForAssignedtabs();
       case 'Location Shifted':
         return PendingTaskLocationTaskWidget();
-      case 'On vacation':
-        return PendingTaskOnvacations();
+      // case 'On vacation':
+      //   return PendingTaskOnvacations();
       // case 'Existing Customer':
       //   return PendingTaskExistingCustomer();
            case 'New Customer':
@@ -1105,15 +1105,15 @@ class _IconDropDownState extends State<IconDropDown> {
         // carePro.fetchInitalActivities("SHIFT_LOCATION");
       },
     },
-    {
-      'label': 'On vacation',
-      'Image': 'assets/icons/onVactionBlkColor.jpg',
-      'tab': 'MARK VACATION',
-      'action': (CustomerCareWebMainProvider carePro) {
-        // carePro.fetchActivityRegions();
-        // carePro.fetchInitalActivities("MARK VACATION");
-      },
-    },
+    // {
+    //   'label': 'On vacation',
+    //   'Image': 'assets/icons/onVactionBlkColor.jpg',
+    //   'tab': 'MARK VACATION',
+    //   'action': (CustomerCareWebMainProvider carePro) {
+    //     // carePro.fetchActivityRegions();
+    //     // carePro.fetchInitalActivities("MARK VACATION");
+    //   },
+    // },
     {
       'label': 'Other',
       'Image': 'assets/icons/otherIconBlkColor.png',
