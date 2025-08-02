@@ -474,6 +474,15 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                         showMandatoryIcon: true,
                         inputFormatters: [ LengthLimitingTextInputFormatter(5),],
                         title: "Floor",
+                        onChanged: (value) async {
+                          final existing = await value3.getExistingRoom(value3.enquiryCustomerLocationCt.text,
+                              route, value3.enquiryCustomerBuildingNameCt.text,value, value3.enquiryCustomerRoomNumberCt.text);
+                          if (existing != null) {
+                            showRoomAlreadyEnquiredAlert(context,);
+                          } else {
+                            // Proceed with adding new enquiry
+                          }
+                        },
                         validator: (value) {
                           if (value == null || value.isEmpty) {
                             return 'Please enter your Floor';
