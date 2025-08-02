@@ -1009,44 +1009,23 @@ updateHomeDate(String formattedDate,DateTime dateTime){
    /// new dsr sales count
    List<AgreementType> selectedSaleAgreements = [];
 
-   void setReturnCount(int activeDsr, dynamic agreementInput) {
+   void setReturnCount(int activeDsr) {
      numberOfCoupons = 0;
 
-     final List<AgreementType> agreements = agreementInput is AgreementType
-         ? [agreementInput]
-         : (agreementInput as List<AgreementType>);
+     final int count = int.tryParse(returnDsrCt.text) ?? 0;
 
-     final int userInputCount = int.tryParse(returnDsrCt.text) ?? 0;
-     int extraQty = 0;
-     int lostQty = 0;
-     int returnQty = 0;
-     int calculatedReturn=0;
-     for (var agreement in agreements) {
-       switch (agreement) {
-         case AgreementType.extra:
-           extraQty += extraFiveGallonDepositQty + extraFiveGallonFacilityQty;
-           break;
-         case AgreementType.returnAgreement:
-           returnQty += fiveGallonReturnQuantity;
-           calculatedReturn = (activeDsr-userInputCount) +(lostQty + returnQty);
-           break;
-         case AgreementType.lost:
-           lostQty += lostDepositQuantity;
-           break;
-         default:
-           calculatedReturn = (activeDsr-userInputCount) -(lostQty + returnQty);
-           break;
-       }
-     }
+     int netReturnQty = (fiveGallonReturnQuantity == 0 && lostDepositQuantity > 0)
+         ? lostDepositQuantity
+         : fiveGallonReturnQuantity - lostDepositQuantity;
 
-     // Calculate return and sale count
+     // int maxReturnable = activeDsr - netReturnQty;
+     int maxCount = (extraFiveGallonDepositQty + extraFiveGallonFacilityQty) - netReturnQty;
 
+     // Clamp count to valid return range
+     // dsrReturnCount = count.clamp(0, maxReturnable);
+     dsrReturnCount = count;
 
-     int calculatedSale =(activeDsr-userInputCount) + extraQty - returnQty+lostQty;
-     dsrReturnCount = calculatedReturn.clamp(0, double.infinity).toInt();
-     dsrSaleCount = calculatedSale.clamp(0, double.infinity).toInt();
-
-     returnDsrCt.text = dsrReturnCount.toString();
+     dsrSaleCount=maxCount+count;
 
      selectedPaymentTypes.clear();
      notifyListeners();

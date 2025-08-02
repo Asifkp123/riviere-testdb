@@ -495,7 +495,8 @@ class SalesDetailsScreen extends StatelessWidget {
                                         onChanged: (value) {
                                           final int count = int.tryParse(value) ?? 0;
                                           if(customerData.dsrBottles>=count){
-                                            salesManPro.setReturnCount(customerData.dsrBottles,salesManPro.selectedSaleAgreements);
+                                            // salesManPro.setReturnCount(customerData.dsrBottles,salesManPro.selectedSaleAgreements);
+                                            salesManPro.setReturnCount(customerData.dsrBottles);
                                             salesManPro.salesDetailsGrandTotalSum(customerData);
                                           }else{
                                             salesManPro.returnDsrCt.clear();
