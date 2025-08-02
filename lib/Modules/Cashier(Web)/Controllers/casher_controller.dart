@@ -2109,8 +2109,8 @@ bool isLoadingDailySettlement=false;
         .collection("BILLS")
         .where("ADDED_BY_ID", isEqualTo: staffId)
         .where("CREDIT_CUSTOMER", isEqualTo: "YES")
-        // .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-        // .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+        .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+        .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
         .count()
         .get();
 
@@ -2120,8 +2120,8 @@ bool isLoadingDailySettlement=false;
         .collection("BILLS")
         .where("ADDED_BY_ID", isEqualTo: staffId)
         .where("CREDIT_CUSTOMER", isEqualTo: "YES")
-        // .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-        // .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+        .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+        .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
         .orderBy('ADDED_BY_DATE', descending: true)
         .get();
 
