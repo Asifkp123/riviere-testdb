@@ -2597,7 +2597,7 @@ notifyAgreementPdf(bool value){
    double lostAgreementGrandTotal=0;
    double lostFiveGallonTotalPrice=0;
    List<ProductsModel>lostAccessoriesList=[];
-   void incrementLostQuantity(int deposit, int facility,CustomerDetailsModel customerData) {
+   void incrementLostQuantityExist(int deposit, int facility,CustomerDetailsModel customerData) {
      double depositPrice=customerData.fiveGallonBottle.depositPrice;
      int totalQuantity = facility+deposit;
      if (lostDepositQuantity < totalQuantity) {
@@ -2622,6 +2622,40 @@ notifyAgreementPdf(bool value){
      }
      notifyListeners();
    }
+   ///feb
+   void incrementLostQuantity(int deposit, int facility,CustomerDetailsModel customerData) {
+     double depositPrice=customerData.fiveGallonBottle.depositPrice;
+     double facilityPrice=customerData.fiveGallonBottle.facilityPrice;
+     print(depositPrice.toString()+"kjnjknk"+"fac"+facility.toString()+"dep"+deposit.toString());
+     int totalQuantity = facility+deposit;
+     if (lostDepositQuantity < totalQuantity) {
+       lostDepositQuantity++;
+       showDSRSaleCount--;
+       if (facility > fiveGallonLostFacility) {
+         print("uhfkdjks");
+         fiveGallonLostFacility++;
+         lostFiveGallonTotalPrice=fiveGallonLostFacility*facilityPrice;
+         lostGrandTotal();
+       } else {
+         print("7436rgkerbjk"+fiveGallonLostDeposit.toString());
+         fiveGallonLostDeposit++;
+         lostFiveGallonTotalPrice=fiveGallonLostDeposit*depositPrice;
+         print("ehkhkjnjubleee $lostFiveGallonTotalPrice ");
+         lostGrandTotal();
+       }
+       if(lostDepositQuantity>customerData.fiveGallonBottle.facility){
+         print("depost doubleee  $lostDepositQuantity");
+         cancelledDepositFiveGallon--;
+         lostDepositFiveGallon++;
+       }else{
+         print("elseeeeeeee doubleee $lostDepositQuantity ");
+         cancelledFacilityFiveGallon--;
+         lostFacilityFiveGallon++;
+       }
+     }
+     notifyListeners();
+   }
+
    void decrementLostQuantity(CustomerDetailsModel customerData) {
      double depositPrice=customerData.fiveGallonBottle.depositPrice;
      if (lostDepositQuantity > 0) {
