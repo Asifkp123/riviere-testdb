@@ -322,10 +322,12 @@ class ExistingCustomer_Details extends StatelessWidget {
                                             // admin.getAllProducts();
                                             admin.clearSelectedProducts();
                                             admin.fetchPhoneOrderJobRoles();
+                                            admin.getCoupenProducts(region);
+
                                             print(value123.selectedCustomerDsrBottles);
                                             print("value123.selectedCustomerRouteI");
                                             callNext(
-                                                PhoneOrderPage_CustomerCareWeb(region:value123.selectedCustomerRegion,
+                                                PhoneOrderPage_CustomerCareWeb(region:region,
                                                   cusID: value123.selectedCustomerID,docID: "",isEdit: false, routeId: value123.selectedCustomerRouteId,
                                                   cusDsrBottles: value123.selectedCustomerDsrBottles,
 
