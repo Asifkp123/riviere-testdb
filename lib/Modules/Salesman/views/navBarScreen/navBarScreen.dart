@@ -68,14 +68,10 @@ class _NavBarScreenForSaleManState extends State<NavBarScreenForSaleMan> {
         userId: widget.userId,
         userDesignation: 'Salesman', regionId: widget.regionId, routeId: widget.routeId,
       ),
-      Builder(
-        builder: (context) {
-          return SalesReportScreen(
-            userId: widget.userId,
-            route: widget.route,
-            fromWhere: 'SALESMAN',
-          );
-        }
+      SalesReportScreen(
+        userId: widget.userId,
+        route: widget.route,
+        fromWhere: 'SALESMAN',
       ),
       CurrentStatusScreen(),
       ServiceAgreementScreenForSalesMan(

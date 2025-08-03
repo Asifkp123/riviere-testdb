@@ -1827,6 +1827,7 @@ if(fromWhere == "NEW"){
           filterEnquiriesList.any((enquiry) => enquiry.route == route)) {
         filterEnquiriesList.insert(0, newEnquiry);
       }
+      // filterEnquiriesList.removeWhere((element)=>element.enquiryId==enquiryId);
     }else{
       int index = filterEnquiriesList.indexWhere((enquiry) => enquiry.enquiryId == enquiryId);
       filterEnquiriesList[index] = newEnquiry;
@@ -2199,6 +2200,8 @@ if(fromWhere == "NEW"){
     // await db.collection("CUSTOMERS").doc(customerId).set(enquiryMap,SetOptions(merge: true));
     await db.collection("CUSTOMERS").doc(customerId).set(enquiryMap,SetOptions(merge: true));
     filterEnquiriesList.removeWhere((element)=>element.enquiryId==key);
+    enquiriesList.removeWhere((element)=>element.enquiryId==key);
+    print("dddddddddddddd : ${enquiriesList.length} ");
     salesmanPro.categorySelection("Enquiries");
 
     notifyListeners();

@@ -406,6 +406,8 @@ notifyListeners();
   int buildingCustomersCount=0;
   Future<void> fetchPendingSaleBuildings (var startDate,var endDate,String routeNumber,String section) async {
     buildingCustomersCount=0;
+    filterSalesBuildingsData = null;
+    salesBuildingsData = null;
     salesBuildingsData = await fetchPendingSaleCustomers(startDate,endDate,routeNumber,section);
     filterSalesBuildingsData=salesBuildingsData;
      buildingCustomersCount=salesBuildingsData?.buildings.values.fold<int>(0, (total, building) {
@@ -459,6 +461,8 @@ notifyListeners();
 
    Future<void> fetchCompletedSaleBuildings (var startDate,var endDate,String routeNumber,String section) async {
      buildingCustomersCount=0;
+     filterSalesBuildingsData = null;
+     salesBuildingsData = null;
      filterSalesBuildingsData = await fetchCompletedSaleCustomers(startDate,endDate,routeNumber,section);
      buildingCustomersCount=filterSalesBuildingsData?.buildings.values.fold<int>(0, (total, building) {
        return total + building.floors.values.fold<int>(0, (floorTotal, floor) {
@@ -534,10 +538,10 @@ notifyListeners();
      return BuildingsData.fromEnquiries(filteredCustomers, buildingIds);
    }
 
-
-
    Future<void> fetchCancelledSaleBuilding (var startDate,var endDate,String routeNumber,String section) async {
      buildingCustomersCount=0;
+     filterSalesBuildingsData = null;
+     salesBuildingsData = null;
      filterSalesBuildingsData = await fetchCancelledSaleCustomers(startDate,endDate,routeNumber,section);
      buildingCustomersCount=filterSalesBuildingsData?.buildings.values.fold<int>(0, (total, building) {
        return total + building.floors.values.fold<int>(0, (floorTotal, floor) {
@@ -1157,7 +1161,6 @@ if(extraQty!=0){
      selectedPaymentTypes.clear();
      notifyListeners();
    }
-
 
 
 

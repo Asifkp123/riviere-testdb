@@ -4660,7 +4660,7 @@ class DriverProvider with ChangeNotifier {
   bool istockLoading = false;
   fetchDriverStatus(String routeId) async {
     istockLoading = true;
-    notifyListeners();
+    driverCurrentStatus=null;
     driverCurrentStatus=await getDriverStockHome(routeId);
     istockLoading = false;
     notifyListeners();

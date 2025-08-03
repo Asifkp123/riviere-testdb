@@ -88,13 +88,10 @@ class CurrentStatusScreen extends StatelessWidget {
                       builder: (context12,driverPro,child) {
                         final status = driverPro.driverCurrentStatus;
                         if (status == null) {
-                          return const Center(
+                          return  Center(
                             child: Padding(
-                              padding: EdgeInsets.only(top: 110),
-                              child: SizedBox(
-                                  width: 30,
-                                  height: 30,
-                                  child: CircularProgressIndicator(color: blue2C3F,)),
+                              padding: const EdgeInsets.only(top: 110),
+                              child: Image.asset('assets/loading.gif', scale: 4.5,),
                             ),
                           ); // or a placeholder widget
                         }

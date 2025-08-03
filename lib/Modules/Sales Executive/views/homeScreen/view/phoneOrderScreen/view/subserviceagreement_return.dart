@@ -162,10 +162,24 @@ class SubServiceAgreementReturn extends StatelessWidget {
                               ),
                               InkWell(
                                 onTap: (){
-                                  if(salesmanPro.fiveGallonReturnQuantity == (customerData.fiveGallonBottle.deposit+customerData.fiveGallonBottle.facility)-1){
-                                    showSnackbar(context,'You cannot return complete DSR bottles using the cancel agreement option. Please use the return option to return complete DSR bottles.');
+                                  int totalBottles = customerData.fiveGallonBottle.deposit + customerData.fiveGallonBottle.facility;
+                                  if (salesmanPro.fiveGallonReturnQuantity >= totalBottles - 1) {
+                                    showSnackbar(
+                                      context,
+                                      'You cannot return complete DSR bottles using the return agreement option. Please use the cancel option to return complete DSR bottles.',
+                                    );
                                     return;
                                   }
+
+                                  if ((totalBottles-salesmanPro.fiveGallonReturnQuantity)<1) {
+                                    showSnackbar(
+                                      context,
+                                      'Yoon to return complete DSR bottles.',
+                                      // 'You cannot return complete DSR bottles using the return agreement option. Please use the cancel option to return complete DSR bottles.',
+                                    );
+                                    return;
+                                  }
+
                                   salesmanPro.incrementReturnQuantity(customerData.fiveGallonBottle.deposit,customerData.fiveGallonBottle.facility,customerData.fiveGallonBottle.depositPrice);
                                 },
                                 child: const CircleAvatar(
