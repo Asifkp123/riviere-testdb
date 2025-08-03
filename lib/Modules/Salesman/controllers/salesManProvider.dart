@@ -1057,15 +1057,17 @@ updateHomeDate(String formattedDate,DateTime dateTime){
      }
 
      int maxSale = activeDsr + extraQty - (lostQty + returnQty);
-     int maxReturn = activeDsr - (lostQty + returnQty);
+     int maxReturn = activeDsr + (lostQty + returnQty);
 
      if (dsrSaleCount < maxSale) {
        dsrSaleCount++;
      }
 
      print("xdvvbhbduhbvhudbu : $dsrReturnCount");
+     print("returnQty : $returnQty");
      print("maxReturn : $maxReturn");
-     if (dsrReturnCount<maxReturn) {
+     // if (dsrReturnCount<maxReturn) {
+     if (activeDsr>0) {
        dsrReturnCount++;
      }
      returnDsrCt.text = dsrReturnCount.toString();
