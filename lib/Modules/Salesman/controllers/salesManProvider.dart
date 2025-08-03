@@ -1038,38 +1038,17 @@ updateHomeDate(String formattedDate,DateTime dateTime){
          ? [agreementInput]
          : (agreementInput as List<AgreementType>);
 
-     int extraQty = 0;
-     int lostQty = 0;
-     int returnQty = 0;
-
-     for (var agreement in agreements) {
-       switch (agreement) {
-         case AgreementType.extra:
-           extraQty = extraFiveGallonDepositQty + extraFiveGallonFacilityQty;
-           break;
-         case AgreementType.lost:
-           lostQty = lostDepositQuantity;
-           break;
-         case AgreementType.returnAgreement:
-           returnQty = fiveGallonReturnQuantity;
-           break;
-       }
-     }
+     int extraQty = extraFiveGallonDepositQty + extraFiveGallonFacilityQty;
+     int lostQty = lostDepositQuantity;
+     int returnQty = fiveGallonReturnQuantity;
 
      int maxSale = activeDsr + extraQty - (lostQty + returnQty);
-     int maxReturn = activeDsr + (lostQty + returnQty);
 
      if (dsrSaleCount < maxSale) {
        dsrSaleCount++;
-     }
-
-     print("xdvvbhbduhbvhudbu : $dsrReturnCount");
-     print("returnQty : $returnQty");
-     print("maxReturn : $maxReturn");
-     // if (dsrReturnCount<maxReturn) {
-     if (activeDsr>0) {
        dsrReturnCount++;
      }
+
      returnDsrCt.text = dsrReturnCount.toString();
      selectedPaymentTypes.clear();
      notifyListeners();
@@ -1078,13 +1057,21 @@ updateHomeDate(String formattedDate,DateTime dateTime){
    void decrementSale(int activeDsr, dynamic agreementInput) {
      numberOfCoupons = 0;
 
-     final List<AgreementType> agreements = agreementInput is AgreementType
-         ? [agreementInput]
-         : (agreementInput as List<AgreementType>);
      int extraQty = extraFiveGallonDepositQty + extraFiveGallonFacilityQty;
-     if (extraQty > 0) {
-       dsrSaleCount--;
-     }
+     int lostQty = lostDepositQuantity;
+     int returnQty = fiveGallonReturnQuantity;
+     int maxSale = extraQty - (lostQty + returnQty);
+
+if(extraQty!=0){
+  if (dsrSaleCount>extraQty) {
+    dsrSaleCount--;
+  }
+}else{
+  if (dsrSaleCount >0) {
+    dsrSaleCount--;
+  }
+}
+
      int maxReturn = fiveGallonReturnQuantity;
 
      if (dsrReturnCount>maxReturn) {
