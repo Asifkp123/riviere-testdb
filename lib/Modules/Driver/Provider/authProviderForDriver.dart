@@ -639,7 +639,12 @@ print("jcnjnusuvbsuhvbshub ");
           ),
         );
       }
-    }
+    }else{
+        SharedPreferences prefs = await SharedPreferences.getInstance();
+        prefs.clear();
+        callNextReplacement(const LoginScreenForDriver(addedById: '', addedByName: '', addedByPhone: '',), context);
+
+      }
   }
 
   void startSmsListener() async {
