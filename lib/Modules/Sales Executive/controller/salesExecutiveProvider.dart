@@ -2200,8 +2200,7 @@ if(fromWhere == "NEW"){
     // await db.collection("CUSTOMERS").doc(customerId).set(enquiryMap,SetOptions(merge: true));
     await db.collection("CUSTOMERS").doc(customerId).set(enquiryMap,SetOptions(merge: true));
     filterEnquiriesList.removeWhere((element)=>element.enquiryId==key);
-    enquiriesList.removeWhere((element)=>element.enquiryId==key);
-    print("dddddddddddddd : ${enquiriesList.length} ");
+    
     salesmanPro.categorySelection("Enquiries");
 
     notifyListeners();
