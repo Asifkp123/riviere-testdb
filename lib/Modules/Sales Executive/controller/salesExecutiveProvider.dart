@@ -1170,7 +1170,7 @@ if(addedType=="Continue"){
         enquiryMap["DESIGNATION"]=enquiryCustomerDesignationCt.text;
         enquiryMap["STAFF_PHONE"]=enquiryCustomerStaffPhoneCt.text;
       case "Watchman":
-        enquiryMap["NUMBER_OF_FOC_BOTTLES"]=int.tryParse(enquiryCustomerFOCBottleCt.text)??0;
+        enquiryMap["NUMBER_OF_FOC_BOTTLES"]=int.parse(enquiryCustomerFOCBottleCt.text);
         break;
       default:
         break;
@@ -2500,6 +2500,7 @@ if(fromWhere == "NEW"){
   //     "FILLED_FIVE_GALLON_BOTTLE_STOCK": updatedStock,
   //   }, SetOptions(merge: true));
   // }
+
   Future<void> updateFiveGallonStock({
     required String regionId,
     required String loginUserId,
@@ -2534,7 +2535,7 @@ if(fromWhere == "NEW"){
     }
 
     try {
-      // First get the STOCKS document to retrieve the product IDs
+
       final stockDoc = await db.collection("STOCKS").doc(docId).get();
 
       if (!stockDoc.exists) {
@@ -2545,30 +2546,60 @@ if(fromWhere == "NEW"){
       final stockData = stockDoc.data()!;
       String filledFiveGallonId = stockData['FILLED_FIVE_GALLON_BOTTLE_ID'] ?? "";
 
-      // Validate ID before proceeding
       if (filledFiveGallonId.isEmpty) {
         print("Error: Filled gallon ID not found in stock document");
         return;
       }
 
-      final transferQuery = await db
-          .collection('STOCK_TRANSFER')
-          .where(transferField, isEqualTo: transferValue)
-          .where('TRANSFER_STATUS', isEqualTo: 'Approved')
-          .where('REGION_ID', isEqualTo: regionId)
-          .where('TRANSFER_TYPE', isEqualTo: 'LOADED')
-          .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
-          .where('ADDED_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow))
-          .get();
+      late QuerySnapshot transferQuery;
 
+      if (loginJobRole != "Sales Executive") {
+        transferQuery = await db
+            .collection('STOCK_TRANSFER')
+            .where(transferField, isEqualTo: transferValue)
+            .where('TRANSFER_STATUS', isEqualTo: 'Approved')
+            .where('TRANSFER_TO_EXECUTIVE_ID', isEqualTo: loginUserId)
+            .where('REGION_ID', isEqualTo: regionId)
+            .where('TRANSFER_TYPE', isEqualTo: 'LOADED')
+            .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+            .where('ADDED_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow))
+            .get();
+      } else {
+
+        transferQuery = await db
+            .collection('STOCK_TRANSFER')
+            .where(transferField, isEqualTo: transferValue)
+            .where('TRANSFER_STATUS', isEqualTo: 'Approved')
+            .where('TRANSFER_TO_ROUTE_NUMBER', isEqualTo: route)
+            .where('REGION_ID', isEqualTo: regionId)
+            .where('TRANSFER_TYPE', isEqualTo: 'LOADED')
+            .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+            .where('ADDED_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow))
+            .get();
+      }
+
+      /// Store all product stocks Map...............
+      Map<String, int> productStockMap = {};
       int totalFilledGallonStock = 0;
 
       for (var doc in transferQuery.docs) {
-        final data = doc.data();
-        totalFilledGallonStock += (data['FILLED_FIVE_GALLON_BOTTLE'] as int?) ?? 0;
-      }
+        final data = doc.data() as Map<String, dynamic>?;
 
-      // Fetch bottle count sold today from BILLS
+        if (data != null) {
+          totalFilledGallonStock += (data['FILLED_FIVE_GALLON_BOTTLE'] as int?) ?? 0;
+
+          final otherProducts = data['OTHER_PRODUCTS'] as List<dynamic>?;
+          if (otherProducts != null) {
+            for (var productData in otherProducts) {
+              final productMap = productData as Map<String, dynamic>;
+              String productId = productMap['productId'];
+              int quantity = productMap['quantity'] ?? 0;
+
+              productStockMap[productId] = (productStockMap[productId] ?? 0) + quantity;
+            }
+          }
+        }
+      }
       var fiveGallonQuery = await db
           .collection('BILLS')
           .where('REGION_ID', isEqualTo: regionId)
@@ -2580,9 +2611,10 @@ if(fromWhere == "NEW"){
 
       int fiveGallonBottleCount = fiveGallonQuery.getSum('FILLED_FIVE_GALLON_BOTTLE')?.toInt() ?? 0;
 
+      // Calculate updated stock
       int updatedStock = totalFilledGallonStock - fiveGallonBottleCount;
 
-      // Update stock
+      // Update filled gallon stock
       await db.collection("STOCKS").doc(docId).collection("PRODUCTS").doc(filledFiveGallonId).set({
         "STOCK": updatedStock,
       }, SetOptions(merge: true));
@@ -2590,6 +2622,38 @@ if(fromWhere == "NEW"){
       await db.collection("STOCKS").doc(docId).set({
         "FILLED_FIVE_GALLON_BOTTLE_STOCK": updatedStock,
       }, SetOptions(merge: true));
+
+      for (String productId in productStockMap.keys) {
+        int transferredStock = productStockMap[productId] ?? 0;
+
+        var productQuery = await db
+            .collection('BILLS')
+            .where('REGION_ID', isEqualTo: regionId)
+            .where(billField, isEqualTo: billValue)
+            .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+            .where('ADDED_BY_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow))
+            .get();
+
+        int soldQuantity = 0;
+        for (var billDoc in productQuery.docs) {
+          final billData = billDoc.data();
+          final otherProducts = billData['OTHER_PRODUCTS'] as List<dynamic>?;
+          if (otherProducts != null) {
+            for (var productData in otherProducts) {
+              final productMap = productData as Map<String, dynamic>;
+              if (productMap['productId'] == productId) {
+                soldQuantity += (productMap['quantity'] as int?) ?? 0;
+              }
+            }
+          }
+        }
+
+        int updatedProductStock = transferredStock - soldQuantity;
+
+        await db.collection("STOCKS").doc(docId).collection("PRODUCTS").doc(productId).set({
+          "STOCK": updatedProductStock,
+        }, SetOptions(merge: true));
+      }
 
     } catch (e) {
       print("Error while updating five gallon stock: $e");
