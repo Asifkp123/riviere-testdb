@@ -93,7 +93,7 @@ class StockTransferApproved_storeOperator extends StatelessWidget {
                                           )
                                         else
                                           Text_Widget(
-                                            text: "Route No: ${transfer.routeNumber != null && transfer.routeNumber!.isNotEmpty ? transfer.routeNumber : 'N/A'}",
+                                            text: "Route No: ${transfer.transferToRoute != null && transfer.transferToRoute!.isNotEmpty ? transfer.transferToRoute : 'N/A'}",
                                             fontSize: font16,
                                             fontweight: wt500,
                                           ),
