@@ -265,7 +265,6 @@ class _NavBarScreenForSaleManState extends State<NavBarScreenForSaleMan> {
               Consumer<Servicerequestcontrollers>(
                 builder: (context78, provider, child) {
                   return  IconButton(
-
                     onPressed: () {
                       provider.fetchPendingServiceRequests(widget.route);
                       callNext(Servicerequestlistscreen(

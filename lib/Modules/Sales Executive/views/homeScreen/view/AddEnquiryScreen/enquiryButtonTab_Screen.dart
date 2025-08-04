@@ -73,6 +73,10 @@ class EnquiryButtonTabScreen extends StatelessWidget {
                   color: whiteF7F7,
                   child: Consumer<SalesExecutiveProvider>(
                       builder: (context56, value, child) {
+                        for(var ee in value.newRoutesListForSE){
+                          print("dddddddddddd : ${ee}");
+                        }
+
                     return value.newRoutesListForSE.isNotEmpty?
                       ListView.builder(
                       padding: EdgeInsets.zero,
@@ -106,7 +110,7 @@ class EnquiryButtonTabScreen extends StatelessWidget {
                             ),
                             child: Center(
                               child: Text(
-                                value.salesExecutiveRouteList[index],
+                                value.newRoutesListForSE[index],
                                 style: TextStyle(
                                     color: value.selectedRoute==item ? whiteFFFF : black0000,
                                     fontSize: 14),

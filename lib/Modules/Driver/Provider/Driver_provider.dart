@@ -6592,6 +6592,10 @@ class DriverProvider with ChangeNotifier {
 
 
   int _totalDamagedCountHome = 0;
+  int _stockTransferDamageSum = 0;
+  int _finalDamagedCount = 0;
+  int get stockTransferDamageSum => _stockTransferDamageSum;
+  int get finalDamagedCount => _finalDamagedCount;
 
   int get totalDamagedCountHome => _totalDamagedCountHome;
 
@@ -6622,7 +6626,6 @@ class DriverProvider with ChangeNotifier {
       for (var doc in querySnapshot.docs) {
         Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
 
-
         if (data['FILLED_FIVE_GALLON_BOTTLE'] != null) {
           totalFilledDamage += (data['FILLED_FIVE_GALLON_BOTTLE'] as num).toInt();
         }
@@ -6633,13 +6636,71 @@ class DriverProvider with ChangeNotifier {
       }
 
       int totalDamagedBottles = totalFilledDamage + totalEmptyDamage;
-
       _totalDamagedCountHome = totalDamagedBottles;
       print("total damage  $totalDamagedBottles");
+
+      await getStockTransferDamageSum();
+
       notifyListeners();
     } catch (e) {
       print("Error fetching damage data $e");
+    }
+  }
 
+  Future<void> getStockTransferDamageSum() async {
+    try {
+      _stockTransferDamageSum = 0;
+
+      DateTime day = DateTime.now();
+      DateTime firstDate = DateTime(day.year, day.month, day.day);
+      DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      String? routeNumber = prefs.getString('route');
+      String? regionId = prefs.getString('regionId');
+
+      QuerySnapshot querySnapshot = await db.collection("STOCK_TRANSFER")
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+          .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+          .where("REGION_ID", isEqualTo: regionId)
+          .where("TRANSFER_TYPE", isEqualTo: "UNLOADED")
+          .where("TRANSFER_STATUS", isEqualTo: "Approved")
+          .where("TRANSFER_TO_ROUTE_NUMBER", isEqualTo: routeNumber)
+          .get();
+
+
+      if (querySnapshot.docs.isNotEmpty) {
+        for (var doc in querySnapshot.docs) {
+          Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+
+          if (data['OTHER_PRODUCTS'] != null) {
+            List<dynamic> otherProducts = data['OTHER_PRODUCTS'];
+
+            for (var product in otherProducts) {
+              Map<String, dynamic> productData = product as Map<String, dynamic>;
+
+              if (productData['productCategory'] == "Five Gallon Filled Damage Bottle") {
+                if (productData['quantity'] != null) {
+                  _stockTransferDamageSum += (productData['quantity'] as num).toInt();
+                }
+              }
+            }
+          }
+        }
+        _finalDamagedCount = _totalDamagedCountHome - _stockTransferDamageSum;
+      } else {
+        _finalDamagedCount = _totalDamagedCountHome;
+        print("No STOCK_TRANSFER data found. Using original damage count: $_totalDamagedCountHome");
+      }
+
+      print("Stock Transfer Damage Sum: $_stockTransferDamageSum");
+      print("Original Damage Count: $_totalDamagedCountHome");
+      print("Final Damage Count: $_finalDamagedCount");
+
+
+    } catch (e) {
+      print("Error fetching stock transfer damage data: $e");
+      _finalDamagedCount = _totalDamagedCountHome;
     }
   }
 

@@ -1783,28 +1783,28 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                                 provider.showSnackbar(context, "Please select payment type");
                                 hasValidationErrors = true;
                               }
-                              bool isStockSufficient = await provider.checkStockAndShowAlert(context);
-                            if (!hasValidationErrors) {
-                             if (!isStockSufficient) {
-                               showStockWarningDialog(
-                                 context: context,
-                                 message: "Low stock warning!",
-                                 onContinue: () {
-                                   if (authPro.fixedOtpList.contains("9048521267")){
-                                     callNextReplacement(NewAgreementOtpScreenForSalesScreen(phoneNumber:"9048521267", docId: docId, customerId: customerId, fromWhere: fromWhere, userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId, route: route,), context);
-                                   }else{
-                                     salesmanPro.sendOTPForNewAgreement(context,provider.enquiryCustomerPhoneCt.text,'',docId,customerId,fromWhere,userId,userName,userPhone,region,regionId,route);
-                                   }
-                                 },
-                               );
-                            }else{
-                               if (authPro.fixedOtpList.contains("9048521267")){
-                                 callNextReplacement(NewAgreementOtpScreenForSalesScreen(phoneNumber:"9048521267", docId: docId, customerId: customerId, fromWhere: fromWhere, userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId, route: route,), context);
-                               }else{
-                                 salesmanPro.sendOTPForNewAgreement(context,provider.enquiryCustomerPhoneCt.text,'',docId,customerId,fromWhere,userId,userName,userPhone,region,regionId,route);
-                               }
-                             }
-                            }
+                            //   bool isStockSufficient = await provider.checkStockAndShowAlert(context);
+                            // if (!hasValidationErrors) {
+                            //  if (!isStockSufficient) {
+                            //    showStockWarningDialog(
+                            //      context: context,
+                            //      message: "Low stock warning!",
+                            //      onContinue: () {
+                            //        if (authPro.fixedOtpList.contains("9048521267")){
+                            //          callNextReplacement(NewAgreementOtpScreenForSalesScreen(phoneNumber:"9048521267", docId: docId, customerId: customerId, fromWhere: fromWhere, userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId, route: route,), context);
+                            //        }else{
+                            //          salesmanPro.sendOTPForNewAgreement(context,provider.enquiryCustomerPhoneCt.text,'',docId,customerId,fromWhere,userId,userName,userPhone,region,regionId,route);
+                            //        }
+                            //      },
+                            //    );
+                            // }
+                            // }
+
+                              if (authPro.fixedOtpList.contains("9048521267")){
+                                callNextReplacement(NewAgreementOtpScreenForSalesScreen(phoneNumber:"9048521267", docId: docId, customerId: customerId, fromWhere: fromWhere, userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId, route: route,), context);
+                              }else{
+                                salesmanPro.sendOTPForNewAgreement(context,provider.enquiryCustomerPhoneCt.text,'',docId,customerId,fromWhere,userId,userName,userPhone,region,regionId,route);
+                              }
                             }
                         ),
                       ):const SizedBox.shrink();
