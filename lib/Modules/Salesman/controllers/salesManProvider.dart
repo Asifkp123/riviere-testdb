@@ -1302,6 +1302,7 @@ bool customerDetailsLoading=false;
 
 
    Future<void> fetchSalesCompletedDetails(BuildContext context, String customerId, String addedByPhone, String addedById, String addedByName) async {
+     clearAgreementLoadingStates();
      try {
        print("jhguyuf $customerId salesManHomeDateTime=$salesManHomeDateTime");
        invoiceLoader(false);
@@ -1491,6 +1492,11 @@ bool isLoadingInvoice=false;
    Map<int, bool> invoiceLoadingStates = {};
    Map<int, bool> view_InvoiceLoadingStates = {};
 
+   clearAgreementLoadingStates() {
+     agreementLoadingStates.clear();
+     view_AgreementLoadingStates.clear();
+     notifyListeners();
+   }
    void agreementLoaderAt(int index, bool loading) {
      agreementLoadingStates[index] = loading;
      notifyListeners();

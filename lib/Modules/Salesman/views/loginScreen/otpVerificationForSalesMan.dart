@@ -156,7 +156,7 @@ class _OtpVerificationScreenSalesManState extends State<OtpVerificationScreenSal
                             defaultPinTheme: defaultPinTheme,
                             focusedPinTheme: focusedPinTheme,
                             submittedPinTheme: submittedPinTheme,
-                            controller: authProvider.otpController,
+                            // controller: authProvider.otpController,
                             pinputAutovalidateMode: PinputAutovalidateMode.onSubmit,
                             showCursor: true,
                             onCompleted: (pin) {
