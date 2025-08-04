@@ -411,7 +411,7 @@ print("hrer reachedddddd calltype= $type");
   int otherCallCount=0;
   int totalallCount=0;
 
-  Future<void> getPendingTasksHeaderCount() async {
+  Future<void> getPendingTasksHeaderCountOld() async {
     try {
       // Reset counts
 
@@ -472,6 +472,8 @@ print("hrer reachedddddd calltype= $type");
 
       totalCancelledOrdersCount = results[8].count!;
 
+      print("................... counts.....................");
+
       print(onVacationCount);
       print(ticketRaisedCount);
       print(otherCallCount);
@@ -495,6 +497,117 @@ print("hrer reachedddddd calltype= $type");
     }
   }
 
+  Map<String, int> callTypeCounts = {};
+
+  Future<void> getPendingTasksHeaderCount() async {
+    try {
+      final callTypes = [
+        'MARK VACATION',
+        'TICKET',
+        'OTHERCALL',
+        'SHIFT_LOCATION',
+        'PHONEORDER',
+        'EXISTING CUSTOMER',
+        'SERVICE_REQUEST',
+        'CALL_BACK',
+        'CANCELLED_ORDER',
+        'NEW CUSTOMER',
+        'NEW_CONNECTION',
+      ];
+
+      final futures = callTypes.map((type) {
+        return FirebaseFirestore.instance
+            .collection("CUSTOMER_CARE_PENDING_TASKS")
+            .where("CALL_TYPE", isEqualTo: type)
+            .count()
+            .get();
+      }).toList();
+
+      final results = await Future.wait(futures);
+
+      for (int i = 0; i < callTypes.length; i++) {
+        callTypeCounts[callTypes[i]] = results[i].count ?? 0;
+      }
+
+      // Assign calculated totals
+      totalAssignToCallCenterCount = callTypeCounts.entries
+          .where((e) =>
+      e.key != 'CALL_BACK' &&
+          e.key != 'CANCELLED_ORDER')
+          .map((e) => e.value)
+          .fold(0, (a, b) => a + b);
+
+      totalallCount = callTypeCounts.values.fold(0, (a, b) => a + b);
+
+      notifyListeners();
+    } catch (e) {
+      debugPrint("Error in getPendingTasksHeaderCount: $e");
+    }
+  }
+
+  int getCountForCallType(String type) => callTypeCounts[type] ?? 0;
+
+
+  // Future<void> getPendingTasksHeaderCount() async {
+  //   try {
+  //     // Reset counts using a map
+  //     final callTypeCounters = {
+  //       'MARK VACATION': 0,
+  //       'TICKET': 0,
+  //       'OTHERCALL': 0,
+  //       'SHIFT_LOCATION': 0,
+  //       'PHONEORDER': 0,
+  //       'EXISTING CUSTOMER': 0,
+  //       'SERVICE_REQUEST': 0,
+  //       'CALL_BACK': 0,
+  //       'CANCELLED_ORDER': 0,
+  //     };
+  //
+  //     // Create list of futures for each call type
+  //     final futures = callTypeCounters.keys.map((type) {
+  //       return FirebaseFirestore.instance
+  //           .collection("CUSTOMER_CARE_PENDING_TASKS")
+  //           .where("CALL_TYPE", isEqualTo: type)
+  //           .count()
+  //           .get();
+  //     }).toList();
+  //
+  //     final results = await Future.wait(futures);
+  //
+  //     // Assign the fetched counts back to the map
+  //     int index = 0;
+  //     for (final type in callTypeCounters.keys) {
+  //       callTypeCounters[type] = results[index++].count ?? 0;
+  //     }
+  //
+  //     // Assign values to respective variables (if needed individually)
+  //     onVacationCount = callTypeCounters['MARK VACATION']!;
+  //     ticketRaisedCount = callTypeCounters['TICKET']!;
+  //     otherCallCount = callTypeCounters['OTHERCALL']!;
+  //     locationShiftedCount = callTypeCounters['SHIFT_LOCATION']!;
+  //     phoneOrdersCount = callTypeCounters['PHONEORDER']!;
+  //     existingCustomerCount = callTypeCounters['EXISTING CUSTOMER']!;
+  //     serviceRequestCount = callTypeCounters['SERVICE_REQUEST']!;
+  //     totalCallBackCount = callTypeCounters['CALL_BACK']!;
+  //     totalCancelledOrdersCount = callTypeCounters['CANCELLED_ORDER']!;
+  //
+  //     // Compute totals
+  //     totalAssignToCallCenterCount = callTypeCounters.entries
+  //         .where((e) => e.key != 'CALL_BACK' && e.key != 'CANCELLED_ORDER')
+  //         .map((e) => e.value)
+  //         .fold(0, (a, b) => a + b);
+  //
+  //     totalallCount = callTypeCounters.values.fold(0, (a, b) => a + b);
+  //
+  //     // Debug print
+  //     print('Total All Count: $totalallCount');
+  //     notifyListeners();
+  //   } catch (e) {
+  //     if (kDebugMode) {
+  //       print('Error fetching pending task counts: $e');
+  //     }
+  //   }
+  // }
 
 
 

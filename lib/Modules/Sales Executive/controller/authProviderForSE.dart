@@ -525,7 +525,7 @@ userAuthorizedForSE(phoneNumber, context);
       await prefs.setStringList('routeString', staffRouteForSt);
       salesExecutiveRouteList = (map['STAFF_ROUTE'] is List)
           ? List<dynamic>.from(map['STAFF_ROUTE']) : [];
-      salesExecutiveProvider.newRoutesListForSE= List<String>.from(salesExecutiveRouteList);
+      salesExecutiveProvider.newRoutesListForSE= salesExecutiveRouteList;
       salesExecutiveProvider.underSalesExecutiveIdList = (map['UNDER_SALES_EXECUTIVE_ID'] is List)
           ? List<dynamic>.from(map['UNDER_SALES_EXECUTIVE_ID']) : [];
       salesExecutiveRouteList.sort((a, b) => b.toString().compareTo(a.toString()));
@@ -577,7 +577,7 @@ userAuthorizedForSE(phoneNumber, context);
                  //     break;
                  // }
 
-
+notifyListeners();
 
     }else{
 ScaffoldMessenger.of(context).showSnackBar(

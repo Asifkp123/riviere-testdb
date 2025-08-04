@@ -11579,6 +11579,16 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             '${date.year}';
       }
 
+      String mobile = '';
+      if(customer.mobilenumber is List) {
+        if (customer.mobileNumber.isNotEmpty) {
+          mobile = customer.mobileNumbers[0];
+        }
+      }
+      else{
+        mobile = customer.mobilenumber;
+      }
+
       final rowData = [
         (i + 1).toString(),
         customer.region,
@@ -11586,7 +11596,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         customer.customerName,
         customer.customerId,
         formatDate(customer.addedDate),
-        customer.mobileNumber,
+        mobile,
         "Monday",
         customer.weeklyConsumption.toString(),
         customer.location,

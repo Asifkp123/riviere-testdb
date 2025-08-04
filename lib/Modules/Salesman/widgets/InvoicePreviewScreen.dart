@@ -7,15 +7,19 @@ import '../../../Constants/fontWeights.dart';
 import '../../../Widgets/appbarWidgets/appbar_Widget.dart';
 
 class InvoicePreviewScreen extends StatelessWidget {
+  String fromWhere;
   final Uint8List pdfBytes;
-  const InvoicePreviewScreen({super.key, required this.pdfBytes});
+   InvoicePreviewScreen({super.key,
+    required this.pdfBytes,
+    required this.fromWhere,
+  });
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-
+      backgroundColor: Colors.white,
       appBar: Appbar_Widget(
-        title: 'Invoice Preview',
+        title: '$fromWhere Preview',
         fontSize: font16,
         fontWeight: wt600,
         onBackPressed: () {

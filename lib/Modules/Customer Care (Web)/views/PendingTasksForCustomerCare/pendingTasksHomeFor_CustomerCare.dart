@@ -35,6 +35,16 @@ class PendingTasksHomeForCustomerCare extends StatefulWidget {
 }
 
 class _PendingTasksHomeForCustomerCareState extends State<PendingTasksHomeForCustomerCare> {
+
+  // @override
+  // void initState() {
+  //   super.initState();
+  //   WidgetsBinding.instance.addPostFrameCallback((_) {
+  //     final dbProvider = Provider.of<PendingTasksProvider>(context, listen: false);
+  //     dbProvider.getPendingTasksHeaderCount();
+  //   });
+  // }
+
   @override
   Widget build(BuildContext context) {
 
@@ -1176,10 +1186,12 @@ class _IconDropDownState extends State<IconDropDown> {
   ];
   int selectedTabIndex = 0;
 
+
   @override
   Widget build(BuildContext context) {
     final mProvider = Provider.of<MainProvider>(context);
     final carepro = Provider.of<PendingTasksProvider>(context);
+
 
     return Container(
       height: 40,
@@ -1224,6 +1236,7 @@ class _IconDropDownState extends State<IconDropDown> {
             ),
             // Actual Dropdown Items
             ...tabOptions.asMap().entries.map((entry) {
+
               int index = entry.key;
               Map<String, dynamic> option = entry.value;
               return DropdownMenuItem<int>(
@@ -1246,6 +1259,20 @@ class _IconDropDownState extends State<IconDropDown> {
                         color: Colors.black,
                       ),
                     ),
+                    Spacer(),
+                    CircleAvatar(
+                      backgroundColor: Color(0xffEB0004),
+                      radius: 13,
+                      child: Text(
+                        '${carepro.getCountForCallType(option['tab'] as String)}',
+                        style: const TextStyle(
+                          fontSize: 12,
+                          color: Colors.white,
+                          fontWeight: FontWeight.w400,
+                          fontFamily: 'Poppins',
+                        ),
+                      ),
+                    )
                   ],
                 ),
               );
@@ -1303,7 +1330,7 @@ class _CallBackIconAlertState extends State<CallBackIconAlert> {
 
     return Container(
       height: 40,
-      width: 220,
+      width: 240,
       padding: const EdgeInsets.all(5),
 
       decoration: BoxDecoration(
@@ -1370,6 +1397,22 @@ class _CallBackIconAlertState extends State<CallBackIconAlert> {
                         fontFamily: 'Poppins',
                       ),
                     ),
+                    Spacer(),
+                     CircleAvatar(
+                      backgroundColor: Color(0xffEB0004),
+                      radius: 13,
+                       child: Text(
+                         label == "Call Back" ? '${pro.getCountForCallType('CALL_BACK')}'
+                         : label == "Assigned to Call Center" ? pro.totalAssignToCallCenterCount.toString()
+                         : '${pro.getCountForCallType('CANCELLED_ORDER')}',
+                         style: const TextStyle(
+                           fontSize: 12,
+                           color: Colors.white,
+                           fontWeight: FontWeight.w400,
+                           fontFamily: 'Poppins',
+                         ),
+                       ),
+                    )
                   ],
                 ),
               );
