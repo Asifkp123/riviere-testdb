@@ -5026,26 +5026,43 @@ class DbProviderForStoreOperator with ChangeNotifier {
         .where('ADDED_BY_DATE', isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
         .get();
 
+    // for (var doc in agreementSnapshot.docs) {
+    //   final data = doc.data();
+    //   final bottleCount = int.tryParse(data['DSR_BOTTLES'].toString()) ?? 0;
+    //   final type = data['AGREEMENT_TYPE']?.toString().toUpperCase() ?? '';
+    //
+    //   if (type == 'EXTRA') {
+    //     final fiveGallonBottle = data['FIVE_GALLON_BOTTLE'] as Map<String, dynamic>?;
+    //     final totalCount = int.tryParse(fiveGallonBottle!['TOTAL_COUNT'].toString()) ?? 0;
+    //     extraAgreement += totalCount;
+    //   } else if (type == 'NEW') {
+    //     newAgreement += bottleCount;
+    //   } else if (type == 'RETURN') {
+    //     returnAgreement += bottleCount;
+    //   } else if (type == 'CANCEL') {
+    //     cancelAgreement += bottleCount;
+    //   } else if (type == 'LOST') {
+    //     lostAgreement += bottleCount;
+    //   }
+    // }
     for (var doc in agreementSnapshot.docs) {
       final data = doc.data();
-      final bottleCount = int.tryParse(data['DSR_BOTTLES'].toString()) ?? 0;
       final type = data['AGREEMENT_TYPE']?.toString().toUpperCase() ?? '';
+      final fiveGallonBottle = data['FIVE_GALLON_BOTTLE'] as Map<String, dynamic>?;
+      final totalCount = int.tryParse(fiveGallonBottle?['TOTAL_COUNT']?.toString() ?? '0') ?? 0;
 
       if (type == 'EXTRA') {
-        final fiveGallonBottle = data['FIVE_GALLON_BOTTLE'] as Map<String, dynamic>?;
-        final totalCount = int.tryParse(fiveGallonBottle!['TOTAL_COUNT'].toString()) ?? 0;
         extraAgreement += totalCount;
       } else if (type == 'NEW') {
-        newAgreement += bottleCount;
+        newAgreement += totalCount;
       } else if (type == 'RETURN') {
-        returnAgreement += bottleCount;
+        returnAgreement += totalCount;
       } else if (type == 'CANCEL') {
-        cancelAgreement += bottleCount;
+        cancelAgreement += totalCount;
       } else if (type == 'LOST') {
-        lostAgreement += bottleCount;
+        lostAgreement += totalCount;
       }
     }
-
 
 
 
