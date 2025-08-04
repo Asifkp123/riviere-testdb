@@ -1159,7 +1159,7 @@ if(extraQty!=0){
 
      dsrReturnCount = calculatedReturn.clamp(0, double.infinity).toInt();
      dsrSaleCount = calculatedSale.clamp(0, double.infinity).toInt();
-
+print("djdfvufduyvbrby $dsrSaleCount");
      returnDsrCt.text = dsrReturnCount.toString();
      selectedPaymentTypes.clear();
      notifyListeners();
@@ -1854,6 +1854,7 @@ fetchPhoneOrdersForSalesMan(String regionId,String routeNumber,String orderStatu
      final double cashAmount = double.tryParse(paymentControllers["Cash"]?.text ?? '') ?? 0.0;
      final double cardAmount = double.tryParse(paymentControllers["Card"]?.text ?? '') ?? 0.0;
      final int couponCount = int.tryParse(paymentControllers["Coupon"]?.text ?? '') ?? 0;
+     print("ssssssssssssssss : $cashAmount $cardAmount $couponCount ${customerData.customerPrice} ");
      numberOfCoupons=couponCount;
      final double couponAmount = couponCount * customerData.customerPrice;
      final double totalEntered = cashAmount + cardAmount + couponAmount;
@@ -1871,7 +1872,8 @@ fetchPhoneOrdersForSalesMan(String regionId,String routeNumber,String orderStatu
        errorText3 = "Coupon count cannot exceed $dsrSaleCount";
        paymentControllers["Coupon"]?.clear();
        checkGrandAmountEqual = true;
-     } else if (totalEntered != (salesDetailsGrandTotal-returnAgreementGrandTotal)) {
+     }
+     else if (totalEntered != (salesDetailsGrandTotal-returnAgreementGrandTotal)) {
        if (field == "Cash") {
          errorText1 = "Amount must equal Total";
        } else if (field == "Card") {
@@ -1940,13 +1942,14 @@ notifySalesShowCount(CustomerDetailsModel customerData){
      double couponAmount = couponsDataList.where((e) => e.isSelected)
          .fold(0.0, (total, product) => total + (product.couponPrice));
      salesDetailsGrandTotal = (customerData.customerPrice *dsrSaleCount) +
-         // (dsrSaleCount + extraFiveGallonFacilityQty + extraFiveGallonDepositQty)) +
          productTotal +couponAmount+
          extraAgreementGrandTotal +
          returnAgreementGrandTotal +
          cancelAgreementGrandTotal +
          lostAgreementGrandTotal;
+
      notifyListeners();
+
    }
 
 
@@ -2029,13 +2032,15 @@ notifyAgreementPdf(bool value){
    Map<String, TextEditingController> paymentControllers = {};
 
    void togglePaymentSelection(String value) {
-     print(value+"jhbvjhbvhjf");
      if (selectedPaymentTypes.contains(value)) {
+       print("dhvbudvyuvhh $value");
        selectedPaymentTypes.remove(value);
        paymentControllers.remove(value);
      } else {
-       selectedPaymentTypes.add(value);
        paymentControllers[value] = TextEditingController();
+       selectedPaymentTypes.add(value);
+
+       print("qqqqqqqqqqqqqq ${ paymentControllers[value]}");
      }
      if(selectedPaymentTypes.length>1){
        checkGrandAmountEqual=true;
@@ -2046,6 +2051,8 @@ notifyAgreementPdf(bool value){
 
      notifyListeners();
    }
+
+
 
    Future<void> addDailySales(CustomerDetailsModel customerData, String key,String fromWhere,String phoneOrderId) async {
      try {
@@ -2182,13 +2189,6 @@ notifyAgreementPdf(bool value){
            String duelKey=DateTime.now().microsecondsSinceEpoch.toString();
            await processCancelWithoutLostAgreement( salesMap, cancelAgreementMap, customerData, key, userData,fromWhere,phoneOrderId);
            await processLostAgreement(salesMap, lostAgreementMap, customerData, duelKey, userData,fromWhere,phoneOrderId,"CANCEL");
-
-           // await db.collection("BILLS").doc("${customerData.route}_$duelKey").set({...salesMap,"AGREEMENT_TYPE": "LOST"});
-           // await db.collection("STOCK_TRANSFER").doc("${customerData.route}_$duelKey").set({...salesMap,"AGREEMENT_TYPE": "LOST"});
-           // await db.collection("TRANSACTIONS").doc("${customerData.route}_$duelKey").set({...salesMap,"AGREEMENT_TYPE": "LOST"});
-           // await db.collection("BILLS").doc("${customerData.route}_$duelKey").set({"AGREEMENT_TYPE": "LOST"},SetOptions(merge: true));
-           // await db.collection("TRANSACTIONS").doc("${customerData.route}_$duelKey").set({"AGREEMENT_TYPE": "LOST"},SetOptions(merge: true));
-           // await db.collection("STOCK_TRANSFER").doc("${customerData.route}_$duelKey").set({"AGREEMENT_TYPE": "LOST"},SetOptions(merge: true));
 
          } else {
            await processCancelWithoutLostAgreement( salesMap, cancelAgreementMap, customerData, key, userData,fromWhere,phoneOrderId);
@@ -2438,7 +2438,9 @@ notifyAgreementPdf(bool value){
          "BILL_ID": "${customerData.route}_$key",
          "TOTAL_PRICE": cancelAgreementGrandTotal,
          "AGREEMENT_TYPE": "CANCEL",
-         "DSR_BOTTLES": customerData.dsrBottles,
+         // "DSR_BOTTLES": customerData.dsrBottles,
+         "DSR_BOTTLES": 0,
+         "RETURN_BOTTLES": customerData.dsrBottles,
          "CANCELLED_REMARKS": cancelRemarkController.text,
        });
 
@@ -2658,39 +2660,6 @@ notifyAgreementPdf(bool value){
          lostGrandTotal();
        } else {
          fiveGallonLostDeposit++;
-       }
-       if(lostDepositQuantity>customerData.fiveGallonBottle.facility){
-         print("depost doubleee  $lostDepositQuantity");
-         cancelledDepositFiveGallon--;
-         lostDepositFiveGallon++;
-       }else{
-         print("elseeeeeeee doubleee $lostDepositQuantity ");
-         cancelledFacilityFiveGallon--;
-         lostFacilityFiveGallon++;
-       }
-     }
-     notifyListeners();
-   }
-   ///feb
-   void incrementLostQuantityExist(int deposit, int facility,CustomerDetailsModel customerData) {
-     double depositPrice=customerData.fiveGallonBottle.depositPrice;
-     double facilityPrice=customerData.fiveGallonBottle.facilityPrice;
-     print(depositPrice.toString()+"kjnjknk"+"fac"+facility.toString()+"dep"+deposit.toString());
-     int totalQuantity = facility+deposit;
-     if (lostDepositQuantity < totalQuantity) {
-       lostDepositQuantity++;
-       showDSRSaleCount--;
-       if (facility > fiveGallonLostFacility) {
-         print("uhfkdjks");
-         fiveGallonLostFacility++;
-         lostFiveGallonTotalPrice=fiveGallonLostFacility*facilityPrice;
-         lostGrandTotal();
-       } else {
-         print("7436rgkerbjk"+fiveGallonLostDeposit.toString());
-         fiveGallonLostDeposit++;
-         lostFiveGallonTotalPrice=fiveGallonLostDeposit*depositPrice;
-         print("ehkhkjnjubleee $lostFiveGallonTotalPrice ");
-         lostGrandTotal();
        }
        if(lostDepositQuantity>customerData.fiveGallonBottle.facility){
          print("depost doubleee  $lostDepositQuantity");
@@ -3244,7 +3213,6 @@ int lostFacilityFiveGallon=0;
     if(otpNumber==enteredOtp){
       String key = DateTime.now().microsecondsSinceEpoch.toString();
       notifyAgreementPdf(true);
-      salesDetailsGrandTotalSum(customerData);
       print("entered to verifyAgreementFixedOtp");
       switch(agreementType){
         case "Cancel":
@@ -3272,6 +3240,7 @@ int lostFacilityFiveGallon=0;
 
       Future.delayed(const Duration(seconds: 2), () {
         setAgreements(customerData.dsrBottles, selectedSaleAgreements);
+        salesDetailsGrandTotalSum(customerData);
         back(context);
         back(context);
         if(agreementType=="Cancel"){
@@ -3289,7 +3258,6 @@ int lostFacilityFiveGallon=0;
    }
    verifyAgreementFixedOtp(BuildContext context,String agreementType,CustomerDetailsModel customerData,String fromWhere,String phoneOrderId,String userPhone ){
      notifyAgreementPdf(true);
-     salesDetailsGrandTotalSum(customerData);
      print("entered to verifyAgreementFixedOtp");
      String key = DateTime.now().microsecondsSinceEpoch.toString();
      switch(agreementType){
@@ -3317,6 +3285,7 @@ int lostFacilityFiveGallon=0;
 
       Future.delayed(const Duration(seconds: 2), () {
         setAgreements(customerData.dsrBottles, selectedSaleAgreements);
+        salesDetailsGrandTotalSum(customerData);
         back(context);
         back(context);
         if(agreementType=="Cancel"){

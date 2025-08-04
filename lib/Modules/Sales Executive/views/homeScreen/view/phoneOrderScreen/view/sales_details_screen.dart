@@ -1841,8 +1841,7 @@ class SalesDetailsScreen extends StatelessWidget {
          categoryProvider.selectCategory("Pending");
          Future.delayed(const Duration(seconds:3), () {
            back(context);
-           double invoiceTotal = salesManProvider.salesDetailsGrandTotal - (salesManProvider.lostAgreementGrandTotal +salesManProvider.returnAgreementGrandTotal)+salesManProvider.extraFiveGallonTotalPrice;
-           callNextReplacement(InvoiceScreenForSalesMan(customerData: customerData, billId:key, totalAmount: invoiceTotal,userPhone:addedByPhone, fromWhere: fromWhere, userDesignation: userDesignation,), context);
+           callNextReplacement(InvoiceScreenForSalesMan(customerData: customerData, billId:key, totalAmount: salesManProvider.salesDetailsGrandTotal,userPhone:addedByPhone, fromWhere: fromWhere, userDesignation: userDesignation,), context);
          });
 
     //           if (!isStockSufficient) {
@@ -1945,6 +1944,10 @@ class SalesDetailsScreen extends StatelessWidget {
                 activeColor: Colors.blue,
                 onChanged: (bool? value) {
                   provider.togglePaymentSelection(paymentType);
+                  if(!value!){
+                    provider.checkGrandTotalAmount(context,paymentType,customerData);
+                  }
+
                 },
               ),
             ),
