@@ -20,7 +20,7 @@ class NewAddcustomer extends StatelessWidget {
       body: SafeArea(
           child: SingleChildScrollView(
         child: Padding(
-          padding: const EdgeInsetsGeometry.all(16.0),
+          padding: const EdgeInsets.all(16.0),
           child: Form(
               child: Column(
             children: [
