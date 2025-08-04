@@ -6486,9 +6486,8 @@ class DriverProvider with ChangeNotifier {
       notifyListeners();
     }
   }
-  Future<void> decrementDamageStock(int filledCount, int emptyCount) async {
+  Future<void> decrementDamageStock(int filledCount, int emptyCount) async  {
     try {
-
       String routeNumber = currentStaffDetails?.staffRoute?.first ?? "";
       String regionId = currentStaffDetails?.staffRegionId ?? "";
 
@@ -6507,33 +6506,56 @@ class DriverProvider with ChangeNotifier {
       if (routeStock.docs.isNotEmpty) {
         String stockDocId = routeStock.docs.first.id;
 
-        int totalDamageCount = filledCount + emptyCount;
-
         List<Future<void>> batchOperations = [];
-        if (totalDamageCount > 0) {
+
+        if (filledCount > 0) {
           batchOperations.add(
               FirebaseFirestore.instance
                   .collection("STOCKS")
                   .doc(stockDocId)
                   .update({
-                "FILLED_FIVE_GALLON_BOTTLE_STOCK": FieldValue.increment(-totalDamageCount),
+                "FILLED_FIVE_GALLON_BOTTLE_STOCK": FieldValue.increment(-filledCount),
                 "LAST_UPDATED": Timestamp.now()
               })
           );
-        }
-
-        if (totalDamageCount > 0) {
           batchOperations.add(decrementProductStock(
               stockDocId,
               ProductConstants.FILLED_FIVE_GALLON_NAME,
               ProductConstants.FIVE_GALLON_CATEGORY,
-              totalDamageCount,
+              filledCount,
               "Filled bottles"
           ));
         }
+
+        if (emptyCount > 0) {
+          batchOperations.add(
+              FirebaseFirestore.instance
+                  .collection("STOCKS")
+                  .doc(stockDocId)
+                  .update({
+                "EMPTY_FIVE_GALLON_BOTTLE_STOCK": FieldValue.increment(-emptyCount),
+                "LAST_UPDATED": Timestamp.now()
+              })
+          );
+
+          batchOperations.add(decrementProductStock(
+              stockDocId,
+              ProductConstants.EMPTY_FIVE_GALLON_NAME,
+              ProductConstants.FIVE_GALLON_CATEGORY,
+              emptyCount,
+              "Empty bottles"
+          ));
+        }
+
         await Future.wait(batchOperations);
 
-        print("Damage stock decremented successfully - Total Damage Count: $totalDamageCount from FILLED bottles");
+        print("Damage stock decremented successfully:");
+        if (filledCount > 0) {
+          print("- Filled bottles damaged: $filledCount (decremented from FILLED stock)");
+        }
+        if (emptyCount > 0) {
+          print("- Empty bottles damaged: $emptyCount (decremented from EMPTY stock)");
+        }
 
       } else {
         print("Route stock document not found for route $routeNumber");
