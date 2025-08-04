@@ -3905,15 +3905,15 @@ class DriverProvider with ChangeNotifier {
     else if (filterType == "Route or Executive") {
 
       filteredApprovedLoadedList = filteredApprovedLoadedList.where((transfer) {
-        return transfer.addedByType == "Driver";
+        return transfer.addedByType == "Driver"|| transfer.addedByType == "Sales Executive";
       }).toList();
 
       filteredApprovedUnloadedList = filteredApprovedUnloadedList.where((transfer) {
-        return transfer.addedByType == "Driver";
+        return transfer.addedByType == "Driver"|| transfer.addedByType == "Sales Executive";
       }).toList();
 
       filteredApprovedLoadedAndUnloadedList = filteredApprovedLoadedAndUnloadedList.where((transfer) {
-        return transfer.addedByType == "Driver";
+        return transfer.addedByType == "Driver"|| transfer.addedByType == "Sales Executive";
       }).toList();
     }
 
@@ -5678,7 +5678,7 @@ class DriverProvider with ChangeNotifier {
                 routeName,
                 loadedValue,
                 unloadedValue,
-                "0",
+                // "0",
               ]);
             }
           }
@@ -5693,7 +5693,7 @@ class DriverProvider with ChangeNotifier {
                 routeName,
                 loadedValue,
                 unloadedValue,
-                "0",
+                // "0",
               ]);
             }
           }
@@ -5709,7 +5709,7 @@ class DriverProvider with ChangeNotifier {
                   routeName,
                   loadedValue,
                   unloadedValue,
-                  "0",
+                  // "0",
                 ]);
               }
             }
@@ -5725,7 +5725,7 @@ class DriverProvider with ChangeNotifier {
                 routeName,
                 loadedValue,
                 unloadedValue,
-                "0",
+                // "0",
               ]);
             }
           }
@@ -5739,7 +5739,7 @@ class DriverProvider with ChangeNotifier {
                 routeName,
                 loadedValue,
                 unloadedValue,
-                "0",
+                // "0",
               ]);
             }
           }
@@ -5755,7 +5755,7 @@ class DriverProvider with ChangeNotifier {
                   routeName,
                   loadedValue,
                   unloadedValue,
-                  "0",
+                  // "0",
                 ]);
               }
             }
@@ -5789,7 +5789,7 @@ class DriverProvider with ChangeNotifier {
                 " ${transfer.executiveName}",
                 loadedValue,
                 unloadedValue,
-                "0",
+                // "0",
               ]);
             }
           }
@@ -5804,7 +5804,7 @@ class DriverProvider with ChangeNotifier {
                 " ${transfer.executiveName}",
                 loadedValue,
                 unloadedValue,
-                "0",
+                // "0",
               ]);
             }
           }
@@ -5821,7 +5821,7 @@ class DriverProvider with ChangeNotifier {
                   " ${transfer.executiveName}",
                   loadedValue,
                   unloadedValue,
-                  "0",
+                  // "0",
                 ]);
               }
             }
@@ -5837,7 +5837,7 @@ class DriverProvider with ChangeNotifier {
                 " ${transfer.executiveName}",
                 loadedValue,
                 unloadedValue,
-                "0",
+                // "0",
               ]);
             }
           }
@@ -5851,7 +5851,7 @@ class DriverProvider with ChangeNotifier {
                 " ${transfer.executiveName}",
                 loadedValue,
                 unloadedValue,
-                "0",
+                // "0",
               ]);
             }
           }
@@ -5867,7 +5867,7 @@ class DriverProvider with ChangeNotifier {
                   " ${transfer.executiveName}",
                   loadedValue,
                   unloadedValue,
-                  "0",
+                  // "0",
                 ]);
               }
             }

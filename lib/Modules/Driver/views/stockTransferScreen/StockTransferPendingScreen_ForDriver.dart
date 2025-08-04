@@ -174,6 +174,17 @@ class StockTransferPendingScreenForDriver extends StatelessWidget {
                                         Icon( CupertinoIcons.arrow_up_circle_fill,color: Colors.green,size: 20,),
                                         sizedBoxWT5,
                                         Text_Widget(
+                                          // text: item.addedByType == "Driver"
+                                          //     ? (isReceivingDriver
+                                          //     ? "Transfer From: Route ${item.routeNumber ?? ''}"
+                                          //     : (item.transferTo == "Sales Executive"
+                                          //     ? "Transfer To: ${item.executiveName ?? 'Executive'}"
+                                          //     : "Transfer To: Route ${item.transferToRouteNumber ?? ''}"))
+                                          //     : (item.addedByType == "Store Manager" || item.addedByType == "Store Operator")
+                                          //     ? "Transfer To: Route ${item.routeNumber ?? ''}"
+                                          //     : (item.transferTo == "Sales Executive"
+                                          //     ? "Transfer To: ${item.executiveName ?? 'Executive'}"
+                                          //     : "Transfer To: Route ${item.transferToRouteNumber ?? ''}"),
                                           text: item.addedByType == "Driver"
                                               ? (isReceivingDriver
                                               ? "Transfer From: Route ${item.routeNumber ?? ''}"
@@ -181,10 +192,13 @@ class StockTransferPendingScreenForDriver extends StatelessWidget {
                                               ? "Transfer To: ${item.executiveName ?? 'Executive'}"
                                               : "Transfer To: Route ${item.transferToRouteNumber ?? ''}"))
                                               : (item.addedByType == "Store Manager" || item.addedByType == "Store Operator")
-                                              ? "Transfer To: Route ${item.routeNumber ?? ''}"
+                                              ? "Transfer From: Warehouse"
+                                              : (item.addedByType == "Sales Executive"
+                                              ? "Transfer From: ${item.addedByType ?? 'Executive'}"
                                               : (item.transferTo == "Sales Executive"
                                               ? "Transfer To: ${item.executiveName ?? 'Executive'}"
-                                              : "Transfer To: Route ${item.transferToRouteNumber ?? ''}"),
+                                              : "Transfer To: Route ${item.transferToRouteNumber ?? ''}")),
+
                                           fontSize: font15,
                                           fontweight: wt500,
                                         )
@@ -246,13 +260,13 @@ class StockTransferPendingScreenForDriver extends StatelessWidget {
                             onPressed: () {
                               showDeactivationDialog(context,item);
                             },
-                          ):SizedBox()
+                          ):SizedBox.shrink(),
                         ],
                       ),
                     );
                   },
                   separatorBuilder: (context, index) {
-                    return sizedBoxHT10;
+                    return SizedBox.shrink();
                   },
                 );
               }
@@ -331,9 +345,13 @@ class StockTransferPendingScreenForDriver extends StatelessWidget {
                                           : (item.transferTo == "Sales Executive"
                                           ? "Transfer To: ${item.executiveName ?? 'Executive'}"
                                           : "Transfer To: Route ${item.transferToRouteNumber ?? ''}"))
+                                          : (item.addedByType == "Store Manager" || item.addedByType == "Store Operator")
+                                          ? "Transfer From: Warehouse"
+                                          : (item.addedByType == "Sales Executive"
+                                          ? "Transfer From: ${item.addedByType ?? 'Executive'}"
                                           : (item.transferTo == "Sales Executive"
                                           ? "Transfer To: ${item.executiveName ?? 'Executive'}"
-                                          : "Transfer To: Route ${item.routeNumber ?? ''}"),
+                                          : "Transfer To: Route ${item.transferToRouteNumber ?? ''}")),
                                       fontSize: font15,
                                       fontweight: wt500,
                                     ),
@@ -413,15 +431,15 @@ class StockTransferPendingScreenForDriver extends StatelessWidget {
                         onPressed: () {
                           showDeactivationDialog(context,item);
                         },
-                      ):SizedBox()
+                      ): SizedBox.shrink(),
                     ],
                   ),
                 );
               },
               separatorBuilder: (context, index) {
-                return sizedBoxHT10;
+                return  SizedBox.shrink();
               },
-            ):SizedBox(),
+            ): SizedBox.shrink(),
 
             // unloaded List......
             sizedBoxHT20,
@@ -482,9 +500,13 @@ class StockTransferPendingScreenForDriver extends StatelessWidget {
                                           : (item.transferTo == "Sales Executive"
                                           ? "Transfer To: ${item.executiveName ?? 'Executive'}"
                                           : "Transfer To: Route ${item.transferToRouteNumber ?? ''}"))
+                                          : (item.addedByType == "Store Manager" || item.addedByType == "Store Operator")
+                                          ? "Transfer From: Warehouse"
+                                          : (item.addedByType == "Sales Executive"
+                                          ? "Transfer From: ${item.addedByType ?? 'Executive'}"
                                           : (item.transferTo == "Sales Executive"
                                           ? "Transfer To: ${item.executiveName ?? 'Executive'}"
-                                          : "Transfer To: Route ${item.routeNumber ?? ''}"),
+                                          : "Transfer To: Route ${item.transferToRouteNumber ?? ''}")),
                                       fontSize: font15,
                                       fontweight: wt500,
                                     ),
@@ -547,15 +569,15 @@ class StockTransferPendingScreenForDriver extends StatelessWidget {
                         onPressed: () {
                           showDeactivationDialog(context,item);
                         },
-                      ):SizedBox()
+                      ): SizedBox.shrink(),
                     ],
                   ),
                 );
               },
               separatorBuilder: (context, index) {
-                return sizedBoxHT10;
+                return SizedBox.shrink();
               },
-            ):SizedBox(),
+            ): SizedBox.shrink(),
 
             if (value1.searchQuery.isNotEmpty &&
                 value1.filteredLoadedOnlyList.isEmpty &&
@@ -588,8 +610,6 @@ class StockTransferPendingScreenForDriver extends StatelessWidget {
             //       child: Center(child: Text("Pending list empty")),
             //     ),
 
-
-            SizedBox(height: 40,)
 
           ],
         );
