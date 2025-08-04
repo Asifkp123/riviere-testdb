@@ -11,8 +11,8 @@ import '../../../Salesman/controllers/customerDetailScreenController.dart';
 import '../../Controllers/CustomerCareWebMainProvider.dart';
 
 class ReturnProductShowDialog extends StatelessWidget {
-final String customerId;
-  const ReturnProductShowDialog({super.key, required this.customerId});
+final String customerId,routeID;
+   ReturnProductShowDialog({super.key, required this.customerId,required this.routeID});
 
   Future<void> _selectDate(BuildContext context) async {
     final provider = Provider.of<CustomerCareWebMainProvider>(context, listen: false);
@@ -469,6 +469,8 @@ final String customerId;
                               ),
 
                               sizedBoxHT20,
+                              const AssigncheckboxforcustomerPhoneOrder(),
+
 
                               /// submit section
                               Align(
@@ -565,7 +567,7 @@ final String customerId;
                                               );
 
 
-                                              await provider.submitReturnRequest( customerId,returnData: returnData, context: context);
+                                              await provider.submitReturnRequest( customerId,returnData: returnData, context: context,routeID);
 
                                               // Simulate API call
                                               await Future.delayed(Duration(seconds: 2));
@@ -646,6 +648,68 @@ final String customerId;
           );
         },
       ),
+    );
+  }
+}
+class AssigncheckboxforcustomerPhoneOrder extends StatelessWidget {
+  const AssigncheckboxforcustomerPhoneOrder({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Consumer<CustomerCareWebMainProvider>(
+      builder: (context, provider, child) {
+        if (provider.isLoadingJobRoles) {
+          return const Center(child: CircularProgressIndicator());
+        }
+        if (provider.hasError) {
+          return Center(child: Text('Error: ${provider.errorMessage}'));
+        }
+        if (provider.fetchPhoneOrderJobRolesList.isEmpty) {
+          return const Center(child: Text('No job roles available'));
+        }
+
+        return Column(
+          children: [
+            for (int i = 0; i < provider.fetchPhoneOrderJobRolesList.length; i += 4)
+              Row(
+                children: [
+                  for (int j = 0; j < 4 && (i + j) < provider.fetchPhoneOrderJobRolesList.length; j++) ...[
+                    _buildCheckbox(context, provider, i + j),
+                    if (j < 4 && (i + j + 1) < provider.fetchPhoneOrderJobRolesList.length) sizedBoxWT25,
+                  ],
+                ],
+              ),
+          ],
+        );
+      },
+    );
+  }
+
+  Widget _buildCheckbox(BuildContext context, CustomerCareWebMainProvider provider, int index) {
+    return Row(
+      children: [
+        Transform.scale(
+          scale: 0.99,
+          child: Checkbox(
+            value: provider.fetchPhoneOrderJobRolesList[index].isJobRollSelected,
+            activeColor: blue8ED0,
+            onChanged: (bool? newValue) async {
+              if (newValue == true) {
+
+                provider.selectSingleRolePhoneOrder(index);
+
+                // print("vmbjdd "+provider.fetchPhoneOrderJobRolesList[index].jobRollID.toString());// Call method to select only this role
+              }
+            },
+          ),
+        ),
+        Text_Widget(
+          text: provider.fetchPhoneOrderJobRolesList[index].jobRollName,
+          fontSize: font11,
+          fontweight: wt500,
+          color: black1111,
+        ),
+      ],
     );
   }
 }

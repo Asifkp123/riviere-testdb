@@ -470,13 +470,11 @@ class DbProviderForStoreOperator with ChangeNotifier {
             }
           }
         }
-
-        // Array check for routes (if not executive)
         if (!isExecutive) {
           QuerySnapshot arraySnapshot = await FirebaseFirestore.instance
               .collection("STOCK_TRANSFER")
               .where("REGION_ID", isEqualTo: currentStaffDetails?.staffRegionId)
-              .where("ROUTE_NUMBER", arrayContains: nameOrRoute)
+              .where("TRANSFER_TO_ROUTE_NUMBER", isEqualTo: nameOrRoute)
               .where("ADDED_BY_TYPE", whereIn: ['Store Operator', "Store Manager"])
               .orderBy('ADDED_DATE', descending: true)
               .get();
@@ -4038,16 +4036,18 @@ class DbProviderForStoreOperator with ChangeNotifier {
   int _totalFilledDamage = 0;
   int _totalEmptyDamage = 0;
   int _totalDamagedCount = 0;
-
+  int _stockTransferDamageSum = 0;
+  int _finalDamagedCount = 0;
 
   int get totalFilledDamage => _totalFilledDamage;
-
   int get totalEmptyDamage => _totalEmptyDamage;
-
   int get totalDamagedCount => _totalDamagedCount;
+  int get stockTransferDamageSum => _stockTransferDamageSum;
+  int get finalDamagedCount => _finalDamagedCount;
 
   Future<void> fetchDamageDataForOperator(String routeNumber) async {
     try {
+      _totalDamagedCount = 0;
       int totalFilledDamage = 0;
       int totalEmptyDamage = 0;
 
@@ -4055,21 +4055,24 @@ class DbProviderForStoreOperator with ChangeNotifier {
       DateTime firstDate = DateTime(day.year, day.month, day.day);
       DateTime endDate = firstDate.add(Duration(hours: 23, seconds: 59, minutes: 59));
 
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      String? regionId = prefs.getString('operatorRegionId');
+      print("regionid $regionId");
+      print("route $routeNumber");
 
       QuerySnapshot querySnapshot = await db.collection("MARK_DAMAGE")
           .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
           .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+          .where("REGION_ID", isEqualTo: regionId)
           .where("ROUTE_NUMBER", arrayContains: routeNumber)
           .where("ADDED_BY_TYPE", isEqualTo: "Driver")
           .get();
-
 
       for (var doc in querySnapshot.docs) {
         Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
 
         if (data['FILLED_FIVE_GALLON_BOTTLE'] != null) {
-          totalFilledDamage +=
-              (data['FILLED_FIVE_GALLON_BOTTLE'] as num).toInt();
+          totalFilledDamage += (data['FILLED_FIVE_GALLON_BOTTLE'] as num).toInt();
         }
 
         if (data['EMPTY_FIVE_GALLON_BOTTLE'] != null) {
@@ -4077,19 +4080,77 @@ class DbProviderForStoreOperator with ChangeNotifier {
         }
       }
 
-
       int totalDamagedBottles = totalFilledDamage + totalEmptyDamage;
-
 
       _totalFilledDamage = totalFilledDamage;
       _totalEmptyDamage = totalEmptyDamage;
       _totalDamagedCount = totalDamagedBottles;
+
+      print("total damage $totalDamagedBottles");
+
+
+      await getStockTransferDamageSum(routeNumber);
 
       notifyListeners();
     } catch (e) {
       print("Error fetching damage data for operator: $e");
     }
   }
+
+  Future<void> getStockTransferDamageSum(String routeNumber) async {
+    try {
+      _stockTransferDamageSum = 0;
+
+      DateTime day = DateTime.now();
+      DateTime firstDate = DateTime(day.year, day.month, day.day);
+      DateTime endDate = firstDate.add(Duration(hours: 23, seconds: 59, minutes: 59));
+
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      String? regionId = prefs.getString('operatorRegionId');
+
+      QuerySnapshot querySnapshot = await db.collection("STOCK_TRANSFER")
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+          .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+          .where("REGION_ID", isEqualTo: regionId)
+          .where("TRANSFER_TYPE", isEqualTo: "UNLOADED")
+          .where("TRANSFER_STATUS", isEqualTo: "Approved")
+          .where("TRANSFER_TO_ROUTE_NUMBER", isEqualTo: routeNumber)
+          .get();
+
+      if (querySnapshot.docs.isNotEmpty) {
+        for (var doc in querySnapshot.docs) {
+          Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+
+          if (data['OTHER_PRODUCTS'] != null) {
+            List<dynamic> otherProducts = data['OTHER_PRODUCTS'];
+
+            for (var product in otherProducts) {
+              Map<String, dynamic> productData = product as Map<String, dynamic>;
+
+              if (productData['productCategory'] == "Five Gallon Filled Damage Bottle") {
+                if (productData['quantity'] != null) {
+                  _stockTransferDamageSum += (productData['quantity'] as num).toInt();
+                }
+              }
+            }
+          }
+        }
+        _finalDamagedCount = _totalDamagedCount - _stockTransferDamageSum;
+      } else {
+        _finalDamagedCount = _totalDamagedCount;
+        print("No STOCK_TRANSFER data found. Using original damage count: $_totalDamagedCount");
+      }
+
+      print("Stock Transfer Damage Sum: $_stockTransferDamageSum");
+      print("Original Damage Count: $_totalDamagedCount");
+      print("Final Damage Count: $_finalDamagedCount");
+
+    } catch (e) {
+      print("Error fetching stock transfer damage data: $e");
+      _finalDamagedCount = _totalDamagedCount;
+    }
+  }
+
 
 
   Future<void> fetchDamageDataForOperatorExe(String executiveId) async {
@@ -4965,18 +5026,43 @@ class DbProviderForStoreOperator with ChangeNotifier {
         .where('ADDED_BY_DATE', isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
         .get();
 
+    // for (var doc in agreementSnapshot.docs) {
+    //   final data = doc.data();
+    //   final bottleCount = int.tryParse(data['DSR_BOTTLES'].toString()) ?? 0;
+    //   final type = data['AGREEMENT_TYPE']?.toString().toUpperCase() ?? '';
+    //
+    //   if (type == 'EXTRA') {
+    //     final fiveGallonBottle = data['FIVE_GALLON_BOTTLE'] as Map<String, dynamic>?;
+    //     final totalCount = int.tryParse(fiveGallonBottle!['TOTAL_COUNT'].toString()) ?? 0;
+    //     extraAgreement += totalCount;
+    //   } else if (type == 'NEW') {
+    //     newAgreement += bottleCount;
+    //   } else if (type == 'RETURN') {
+    //     returnAgreement += bottleCount;
+    //   } else if (type == 'CANCEL') {
+    //     cancelAgreement += bottleCount;
+    //   } else if (type == 'LOST') {
+    //     lostAgreement += bottleCount;
+    //   }
+    // }
     for (var doc in agreementSnapshot.docs) {
       final data = doc.data();
-      final bottleCount = int.tryParse(data['DSR_BOTTLES'].toString()) ?? 0;
       final type = data['AGREEMENT_TYPE']?.toString().toUpperCase() ?? '';
+      final fiveGallonBottle = data['FIVE_GALLON_BOTTLE'] as Map<String, dynamic>?;
+      final totalCount = int.tryParse(fiveGallonBottle?['TOTAL_COUNT']?.toString() ?? '0') ?? 0;
 
-      if (type == 'NEW') newAgreement += bottleCount;
-      if (type == 'EXTRA') extraAgreement += bottleCount;
-      if (type == 'RETURN') returnAgreement += bottleCount;
-      if (type == 'CANCEL') cancelAgreement += bottleCount;
-      if (type == 'LOST') lostAgreement += bottleCount;
+      if (type == 'EXTRA') {
+        extraAgreement += totalCount;
+      } else if (type == 'NEW') {
+        newAgreement += totalCount;
+      } else if (type == 'RETURN') {
+        returnAgreement += totalCount;
+      } else if (type == 'CANCEL') {
+        cancelAgreement += totalCount;
+      } else if (type == 'LOST') {
+        lostAgreement += totalCount;
+      }
     }
-
 
 
 
@@ -5188,6 +5274,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
 
   Future<void> fetchSalesData({required String routeNumber}) async {
     try {
+      print("started..........................");
       salesDataList.clear();
 
       SharedPreferences prefs = await SharedPreferences.getInstance();
@@ -5203,8 +5290,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
           .where('REGION_ID', isEqualTo: operatorRegionId)
           .where('BILL_TYPE', isEqualTo: 'SALE')
           .where('STATUS', isEqualTo: 'COMPLETED')
-          .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
-          .where('ADDED_DATE', isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
+          .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+          .where('ADDED_BY_DATE', isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
           .get();
 
       Map<String, int> productQuantities = {};
@@ -5214,7 +5301,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
 
         if (data['FIVE_GALLON_BOTTLE'] != null) {
           final fiveGallonData = data['FIVE_GALLON_BOTTLE'] as Map<String, dynamic>;
-          int totalCount = fiveGallonData['TOTAL_COUNT'] ?? 0;
+          int totalCount = (fiveGallonData['TOTAL_COUNT'] ?? 0).toInt();
           if (totalCount > 0) {
             productQuantities["Filled Five Gallon Bottle"] =
                 (productQuantities["Filled Five Gallon Bottle"] ?? 0) + totalCount;

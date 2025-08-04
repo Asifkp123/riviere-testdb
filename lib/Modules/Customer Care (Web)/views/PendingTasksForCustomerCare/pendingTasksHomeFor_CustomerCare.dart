@@ -13,6 +13,7 @@ import 'package:riviere/Modules/Customer%20Care%20(Web)/views/PendingTasksForCus
 import 'package:riviere/Modules/Customer%20Care%20(Web)/views/PendingTasksForCustomerCare/pending_task_new_customer.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/views/PendingTasksForCustomerCare/pending_task_onvacations.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/views/PendingTasksForCustomerCare/pending_task_other_calls.dart';
+import 'package:riviere/Modules/Customer%20Care%20(Web)/views/PendingTasksForCustomerCare/pending_task_return_prouct.dart';
 import 'package:syncfusion_flutter_datepicker/datepicker.dart';
 
 import '../../../../Constants/SizedBox.dart';
@@ -643,6 +644,9 @@ class _PendingTasksHomeForCustomerCareState extends State<PendingTasksHomeForCus
         return PendingTaskLocationTaskWidget();
       // case 'On vacation':
       //   return PendingTaskOnvacations();
+    //
+    case 'Return Products':
+        return PendingTaskReturnProuct();
       // case 'Existing Customer':
       //   return PendingTaskExistingCustomer();
            case 'New Customer':
@@ -1137,6 +1141,15 @@ class _IconDropDownState extends State<IconDropDown> {
       'label': 'New Customer',
       'Image': 'assets/icons/newCusBlkColor.jpg',
       'tab': 'NEW CUSTOMER',
+      'action': (CustomerCareWebMainProvider carePro) {
+        // carePro.fetchActivityRegions();
+        // carePro.fetchInitalActivities("NEW CUSTOMER");
+      },
+    },
+    {
+      'label': 'Return Product',
+      'Image': 'assets/icons/newCusBlkColor.jpg',
+      'tab': 'RETURN PRODUCT',
       'action': (CustomerCareWebMainProvider carePro) {
         // carePro.fetchActivityRegions();
         // carePro.fetchInitalActivities("NEW CUSTOMER");

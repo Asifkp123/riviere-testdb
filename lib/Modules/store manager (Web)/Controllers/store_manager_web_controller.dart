@@ -38,16 +38,18 @@ class StoreManagerWebProvider with ChangeNotifier {
   int _totalFilledDamage = 0;
   int _totalEmptyDamage = 0;
   int _totalDamagedCount = 0;
-
+  int _stockTransferDamageSum = 0;
+  int _finalDamagedCount = 0;
 
   int get totalFilledDamage => _totalFilledDamage;
-
   int get totalEmptyDamage => _totalEmptyDamage;
-
   int get totalDamagedCount => _totalDamagedCount;
+  int get stockTransferDamageSum => _stockTransferDamageSum;
+  int get finalDamagedCount => _finalDamagedCount;
 
   Future<void> fetchDamageData(String routeNumber) async {
     try {
+      _totalDamagedCount = 0;
       int totalFilledDamage = 0;
       int totalEmptyDamage = 0;
 
@@ -55,21 +57,24 @@ class StoreManagerWebProvider with ChangeNotifier {
       DateTime firstDate = DateTime(day.year, day.month, day.day);
       DateTime endDate = firstDate.add(Duration(hours: 23, seconds: 59, minutes: 59));
 
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      String? regionId = prefs.getString('regionId');
+      print("regionid $regionId");
+      print("route $routeNumber");
 
       QuerySnapshot querySnapshot = await db.collection("MARK_DAMAGE")
           .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
           .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+          .where("REGION_ID", isEqualTo: regionId)
           .where("ROUTE_NUMBER", arrayContains: routeNumber)
           .where("ADDED_BY_TYPE", isEqualTo: "Driver")
           .get();
-
 
       for (var doc in querySnapshot.docs) {
         Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
 
         if (data['FILLED_FIVE_GALLON_BOTTLE'] != null) {
-          totalFilledDamage +=
-              (data['FILLED_FIVE_GALLON_BOTTLE'] as num).toInt();
+          totalFilledDamage += (data['FILLED_FIVE_GALLON_BOTTLE'] as num).toInt();
         }
 
         if (data['EMPTY_FIVE_GALLON_BOTTLE'] != null) {
@@ -77,19 +82,79 @@ class StoreManagerWebProvider with ChangeNotifier {
         }
       }
 
-
       int totalDamagedBottles = totalFilledDamage + totalEmptyDamage;
-
 
       _totalFilledDamage = totalFilledDamage;
       _totalEmptyDamage = totalEmptyDamage;
       _totalDamagedCount = totalDamagedBottles;
+
+      print("total damage $totalDamagedBottles");
+
+
+      await getStockTransferDamageSum(routeNumber);
 
       notifyListeners();
     } catch (e) {
       print("Error fetching damage data for operator: $e");
     }
   }
+
+  Future<void> getStockTransferDamageSum(String routeNumber) async {
+    try {
+      _stockTransferDamageSum = 0;
+
+      DateTime day = DateTime.now();
+      DateTime firstDate = DateTime(day.year, day.month, day.day);
+      DateTime endDate = firstDate.add(Duration(hours: 23, seconds: 59, minutes: 59));
+
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      String? regionId = prefs.getString('regionId');
+
+      QuerySnapshot querySnapshot = await db.collection("STOCK_TRANSFER")
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+          .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+          .where("REGION_ID", isEqualTo: regionId)
+          .where("TRANSFER_TYPE", isEqualTo: "UNLOADED")
+          .where("TRANSFER_STATUS", isEqualTo: "Approved")
+          .where("TRANSFER_TO_ROUTE_NUMBER", isEqualTo: routeNumber)
+          .get();
+
+      if (querySnapshot.docs.isNotEmpty) {
+        for (var doc in querySnapshot.docs) {
+          Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+
+          if (data['OTHER_PRODUCTS'] != null) {
+            List<dynamic> otherProducts = data['OTHER_PRODUCTS'];
+
+            for (var product in otherProducts) {
+              Map<String, dynamic> productData = product as Map<String, dynamic>;
+
+              if (productData['productCategory'] == "Five Gallon Filled Damage Bottle") {
+                if (productData['quantity'] != null) {
+                  _stockTransferDamageSum += (productData['quantity'] as num).toInt();
+                }
+              }
+            }
+          }
+        }
+        _finalDamagedCount = _totalDamagedCount - _stockTransferDamageSum;
+      } else {
+        _finalDamagedCount = _totalDamagedCount;
+        print("No STOCK_TRANSFER data found. Using original damage count: $_totalDamagedCount");
+      }
+
+      print("Stock Transfer Damage Sum: $_stockTransferDamageSum");
+      print("Original Damage Count: $_totalDamagedCount");
+      print("Final Damage Count: $_finalDamagedCount");
+
+    } catch (e) {
+      print("Error fetching stock transfer damage data: $e");
+      _finalDamagedCount = _totalDamagedCount;
+    }
+  }
+
+
+
 
   Future<void> fetchDamageDataExe(String exeId) async {
     try {

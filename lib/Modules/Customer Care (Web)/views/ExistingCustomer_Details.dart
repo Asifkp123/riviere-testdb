@@ -687,12 +687,15 @@ class ExistingCustomer_Details extends StatelessWidget {
                                           builder: (context33,ccWebPro,custDetailsPro,child) {
                                             return InkWell(
                                               onTap: () async {
+                                                custDetailsPro.clearReturnProduct(context);
                                                 custDetailsPro.loadInHandProductData(value123.selectedCustomerID);
                                                 showDialog(
                                                   context: context,
                                                   barrierDismissible: false,
                                                   builder: (context) {
-                                                    return  ReturnProductShowDialog(customerId: value123.selectedCustomerID,);
+                                                    return  ReturnProductShowDialog(customerId: value123.selectedCustomerID,
+                                                    routeID: value123.selectedCustomerRouteId,
+                                                    );
                                                   },
                                                 );
 

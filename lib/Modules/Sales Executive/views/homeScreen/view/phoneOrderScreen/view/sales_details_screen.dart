@@ -807,7 +807,7 @@ class SalesDetailsScreen extends StatelessWidget {
                             builder: (context23,salesmanPro,child) {
                               return InkWell(
                                 onTap: () {
-              ServiceAgreementProviderForSalesMan agreementPro=Provider.of<ServiceAgreementProviderForSalesMan>(context,listen: false);
+              ServiceAgreementProviderForSalesMan agreementPro= Provider.of<ServiceAgreementProviderForSalesMan>(context,listen: false);
                                   salesExecutivePro.clearQrControllers();
                                   agreementPro.onCategorySelected("Extra");
                                   salesmanPro.clearExtraAgreementControllers();
@@ -1813,76 +1813,107 @@ class SalesDetailsScreen extends StatelessWidget {
                                 }
            if(salesManProvider.selectedPaymentTypes.isNotEmpty||customerData.isCreditCustomer=="YES"){
     // if(salesManProvider.selectedSalePaymentType.isNotEmpty||salesManProvider.isCancelAgreement=="YES"){
-         bool isStockSufficient = await salesManProvider.checkStockAndShowAlert(context);
+    //      bool isStockSufficient = await salesManProvider.checkStockAndShowAlert(context);
          agreementPro.isGeneratePdf=false;
-              if (!isStockSufficient) {
-      showStockWarningDialog(
-        context: context,
-        message: "Low stock warning!",
-        onContinue: () async {
-          final prefs = await SharedPreferences.getInstance();
-          List<String>? staffRouteId = prefs.getStringList('routeId');
-          String? route = prefs.getString('route');
 
-          String key = DateTime.now().microsecondsSinceEpoch.toString();
-           salesManProvider.addDailySales(customerData,key,fromWhere,phoneOrderId);
+         final prefs = await SharedPreferences.getInstance();
+         List<String>? staffRouteId = prefs.getStringList('routeId');
+         String? route = prefs.getString('route');
 
-          if(salesExPro.localSerialNumbers.isNotEmpty){
-            await salesExPro.allSerialNumbersAdd(
-              customerId: customerData.customerId,
-              customerName: customerData.customerName,
-              customerPhone: customerData.customerPhone,
-              route: route,
-              routeId: staffRouteId!.first,
-              region: customerData.region,
-              regionId: customerData.regionId,
-              saleDate: DateTime.now().toString(),
-              saleDateMilli: DateTime.now().millisecondsSinceEpoch,
-            );
-          }
-          showConfirmationDialog(context);
-          Future.delayed(const Duration(seconds:3), () {
-            back(context);
-            double invoiceTotal = salesManProvider.salesDetailsGrandTotal - (salesManProvider.lostAgreementGrandTotal +salesManProvider.returnAgreementGrandTotal)+salesManProvider.extraFiveGallonTotalPrice;
-            callNextReplacement(InvoiceScreenForSalesMan(customerData: customerData, billId:key, totalAmount:invoiceTotal,userPhone:addedByPhone, fromWhere: fromWhere, userDesignation: userDesignation,), context);
-            // salesManProvider.decrementInStocks(staffRouteId!.first,customerData.regionId,customerData.route);
-          });
+         String key = DateTime.now().microsecondsSinceEpoch.toString();
+         salesManProvider.addDailySales(customerData,key,fromWhere,phoneOrderId);
 
-        },
-      );
+         if(salesExPro.localSerialNumbers.isNotEmpty){
+           await salesExPro.allSerialNumbersAdd(
+             customerId: customerData.customerId,
+             customerName: customerData.customerName,
+             customerPhone: customerData.customerPhone,
+             route: route,
+             routeId: staffRouteId!.first,
+             region: customerData.region,
+             regionId: customerData.regionId,
+             saleDate: DateTime.now().toString(),
+             saleDateMilli: DateTime.now().millisecondsSinceEpoch,
+           );
+         }
+         showConfirmationDialog(context);
+         final categoryProvider = Provider.of<SalesmenHomescreenProvider>(context, listen: false);
+         categoryProvider.selectCategory("Pending");
+         Future.delayed(const Duration(seconds:3), () {
+           back(context);
+           callNextReplacement(InvoiceScreenForSalesMan(customerData: customerData, billId:key, totalAmount: salesManProvider.salesDetailsGrandTotal,userPhone:addedByPhone, fromWhere: fromWhere, userDesignation: userDesignation,), context);
+         });
 
-    }else{
+    //           if (!isStockSufficient) {
+    //   showStockWarningDialog(
+    //     context: context,
+    //     message: "Low stock warning!",
+    //     onContinue: () async {
+    //       final prefs = await SharedPreferences.getInstance();
+    //       List<String>? staffRouteId = prefs.getStringList('routeId');
+    //       String? route = prefs.getString('route');
+    //
+    //       String key = DateTime.now().microsecondsSinceEpoch.toString();
+    //        salesManProvider.addDailySales(customerData,key,fromWhere,phoneOrderId);
+    //
+    //       if(salesExPro.localSerialNumbers.isNotEmpty){
+    //         await salesExPro.allSerialNumbersAdd(
+    //           customerId: customerData.customerId,
+    //           customerName: customerData.customerName,
+    //           customerPhone: customerData.customerPhone,
+    //           route: route,
+    //           routeId: staffRouteId!.first,
+    //           region: customerData.region,
+    //           regionId: customerData.regionId,
+    //           saleDate: DateTime.now().toString(),
+    //           saleDateMilli: DateTime.now().millisecondsSinceEpoch,
+    //         );
+    //       }
+    //       showConfirmationDialog(context);
+    //       Future.delayed(const Duration(seconds:3), () {
+    //         back(context);
+    //         double invoiceTotal = salesManProvider.salesDetailsGrandTotal - (salesManProvider.lostAgreementGrandTotal +salesManProvider.returnAgreementGrandTotal)+salesManProvider.extraFiveGallonTotalPrice;
+    //         callNextReplacement(InvoiceScreenForSalesMan(customerData: customerData, billId:key, totalAmount:invoiceTotal,userPhone:addedByPhone, fromWhere: fromWhere, userDesignation: userDesignation,), context);
+    //         // salesManProvider.decrementInStocks(staffRouteId!.first,customerData.regionId,customerData.route);
+    //       });
+    //
+    //     },
+    //   );
+    //
+    // }
+    //           else{
+    //
+    //   final prefs = await SharedPreferences.getInstance();
+    //   List<String>? staffRouteId = prefs.getStringList('routeId');
+    //   String? route = prefs.getString('route');
+    //
+    //   String key = DateTime.now().microsecondsSinceEpoch.toString();
+    //   salesManProvider.addDailySales(customerData,key,fromWhere,phoneOrderId);
+    //
+    //   if(salesExPro.localSerialNumbers.isNotEmpty){
+    //     await salesExPro.allSerialNumbersAdd(
+    //       customerId: customerData.customerId,
+    //       customerName: customerData.customerName,
+    //       customerPhone: customerData.customerPhone,
+    //       route: route,
+    //       routeId: staffRouteId!.first,
+    //       region: customerData.region,
+    //       regionId: customerData.regionId,
+    //       saleDate: DateTime.now().toString(),
+    //       saleDateMilli: DateTime.now().millisecondsSinceEpoch,
+    //     );
+    //   }
+    //   showConfirmationDialog(context);
+    //   final categoryProvider = Provider.of<SalesmenHomescreenProvider>(context, listen: false);
+    //   categoryProvider.selectCategory("Pending");
+    //   Future.delayed(const Duration(seconds:3), () {
+    //     back(context);
+    //     double invoiceTotal = salesManProvider.salesDetailsGrandTotal - (salesManProvider.lostAgreementGrandTotal +salesManProvider.returnAgreementGrandTotal)+salesManProvider.extraFiveGallonTotalPrice;
+    //     callNextReplacement(InvoiceScreenForSalesMan(customerData: customerData, billId:key, totalAmount: invoiceTotal,userPhone:addedByPhone, fromWhere: fromWhere, userDesignation: userDesignation,), context);
+    //   });
+    //   // salesManProvider.decrementInStocks(staffRouteId!.first,customerData.regionId,customerData.route);
+    // }
 
-      final prefs = await SharedPreferences.getInstance();
-      List<String>? staffRouteId = prefs.getStringList('routeId');
-      String? route = prefs.getString('route');
-
-      String key = DateTime.now().microsecondsSinceEpoch.toString();
-      salesManProvider.addDailySales(customerData,key,fromWhere,phoneOrderId);
-
-      if(salesExPro.localSerialNumbers.isNotEmpty){
-        await salesExPro.allSerialNumbersAdd(
-          customerId: customerData.customerId,
-          customerName: customerData.customerName,
-          customerPhone: customerData.customerPhone,
-          route: route,
-          routeId: staffRouteId!.first,
-          region: customerData.region,
-          regionId: customerData.regionId,
-          saleDate: DateTime.now().toString(),
-          saleDateMilli: DateTime.now().millisecondsSinceEpoch,
-        );
-      }
-      showConfirmationDialog(context);
-      final categoryProvider = Provider.of<SalesmenHomescreenProvider>(context, listen: false);
-      categoryProvider.selectCategory("Pending");
-      Future.delayed(const Duration(seconds:3), () {
-        back(context);
-        double invoiceTotal = salesManProvider.salesDetailsGrandTotal - (salesManProvider.lostAgreementGrandTotal +salesManProvider.returnAgreementGrandTotal)+salesManProvider.extraFiveGallonTotalPrice;
-        callNextReplacement(InvoiceScreenForSalesMan(customerData: customerData, billId:key, totalAmount: invoiceTotal,userPhone:addedByPhone, fromWhere: fromWhere, userDesignation: userDesignation,), context);
-      });
-      // salesManProvider.decrementInStocks(staffRouteId!.first,customerData.regionId,customerData.route);
-    }
                                 }else{
                                   salesExPro.showSnackbar(context, "Please select payment type");
                                 }
@@ -1913,6 +1944,10 @@ class SalesDetailsScreen extends StatelessWidget {
                 activeColor: Colors.blue,
                 onChanged: (bool? value) {
                   provider.togglePaymentSelection(paymentType);
+                  if(!value!){
+                    provider.checkGrandTotalAmount(context,paymentType,customerData);
+                  }
+
                 },
               ),
             ),

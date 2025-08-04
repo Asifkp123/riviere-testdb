@@ -659,11 +659,19 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
       final bottleCount = int.tryParse(data['DSR_BOTTLES'].toString()) ?? 0;
       final type = data['AGREEMENT_TYPE']?.toString().toUpperCase() ?? '';
 
-      if (type == 'NEW') newAgreement += bottleCount;
-      if (type == 'EXTRA') extraAgreement += bottleCount;
-      if (type == 'RETURN') returnAgreement += bottleCount;
-      if (type == 'CANCEL') cancelAgreement += bottleCount;
-      if (type == 'LOST') lostAgreement += bottleCount;
+      if (type == 'EXTRA') {
+        final fiveGallonBottle = data['FIVE_GALLON_BOTTLE'] as Map<String, dynamic>?;
+        final totalCount = int.tryParse(fiveGallonBottle!['TOTAL_COUNT'].toString()) ?? 0;
+        extraAgreement += totalCount;
+      } else if (type == 'NEW') {
+        newAgreement += bottleCount;
+      } else if (type == 'RETURN') {
+        returnAgreement += bottleCount;
+      } else if (type == 'CANCEL') {
+        cancelAgreement += bottleCount;
+      } else if (type == 'LOST') {
+        lostAgreement += bottleCount;
+      }
     }
 
 
@@ -887,8 +895,8 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
           .where('REGION_ID', isEqualTo: operatorRegionId)
           .where('BILL_TYPE', isEqualTo: 'SALE')
           .where('STATUS', isEqualTo: 'COMPLETED')
-          .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
-          .where('ADDED_DATE', isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
+          .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+          .where('ADDED_BY_DATE', isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
           .get();
 
       Map<String, int> productQuantities = {};
