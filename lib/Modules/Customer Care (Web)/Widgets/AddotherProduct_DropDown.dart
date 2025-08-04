@@ -19,164 +19,154 @@ class AddOtherProductDropDown extends StatelessWidget {
   Widget build(BuildContext context) {
     print(region);
     print("regionregion");
-    var height = MediaQuery
-        .of(context)
-        .size
-        .height;
-    var width = MediaQuery
-        .of(context)
-        .size
-        .width;
+    var height = MediaQuery.of(context).size.height;
+    var width = MediaQuery.of(context).size.width;
     return Consumer<CustomerCareWebMainProvider>(
         builder: (context2, admin, child) {
-          return Consumer<CustomerCareWebMainProvider>(
-            builder: (context, provider, child) {
-              print(provider.couponsListNewForPhoneOrder.toString()+"sdadsdewdfwedw");
-              return from == "phoneorder" ? Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  sizedBoxHT10,
-                  _buildCategory(
-                      "Accessories",
-                      provider.accessoriesListNew,
-                      width,
-                      height,
-                      context),
-                  // _buildCategory("Accessories", admin.accessoriesNames, width, height, context),
-                  sizedBoxHT10,
-                  _buildCategory(
-                      "Pet Bottles",
-                      provider.petBottlesListNew,
-                      width,
-                      height,
-                      context),
-                  sizedBoxHT10,
-                  _buildCategoryForPhoneOrder(
-                      "Coupons",
-                      provider.couponsListNewForPhoneOrder,
-                      width,
-                      height,
-                      context),
-                ],
-              ) : Column(
-                children: [
-                  provider.isDropdownVisible
-                      ? Container(
-                    width: provider.isDropdownVisible ? width : 150,
-                    decoration: BoxDecoration(
-                      color: whiteFFFF,
-                      borderRadius: BorderRadius.circular(15),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withOpacity(0.1),
-                          blurRadius: 4,
-                          offset: Offset(0, 2),
-                        ),
-                      ],
-                    ),
-                    child: Padding(
-                      padding: const EdgeInsets.only(left: 18, bottom: 18),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Text_Widget(
-                                text: "Select Product",
-                                fontSize: font14,
-                                color: blue3F9D,
-                                fontweight: wt600,
-                              ),
-                              IconButton(
-                                icon: Icon(
-                                  Icons.close,
-                                  color: Colors.black,
-                                  size: 16,
+      return Consumer<CustomerCareWebMainProvider>(
+        builder: (context, provider, child) {
+          print(provider.couponsListNewForPhoneOrder.toString() +
+              "sdadsdewdfwedw");
+          return from == "phoneorder"
+              ? Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    sizedBoxHT10,
+                    _buildCategory("Accessories", provider.accessoriesListNew,
+                        width, height, context),
+                    // _buildCategory("Accessories", admin.accessoriesNames, width, height, context),
+                    sizedBoxHT10,
+                    _buildCategory("Pet Bottles", provider.petBottlesListNew,
+                        width, height, context),
+                    sizedBoxHT10,
+                    _buildCategoryForPhoneOrder(
+                        "Coupons",
+                        provider.couponsListNewForPhoneOrder,
+                        width,
+                        height,
+                        context),
+                  ],
+                )
+              : Column(
+                  children: [
+                    provider.isDropdownVisible
+                        ? Container(
+                            width: provider.isDropdownVisible ? width : 150,
+                            decoration: BoxDecoration(
+                              color: whiteFFFF,
+                              borderRadius: BorderRadius.circular(15),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.black.withOpacity(0.1),
+                                  blurRadius: 4,
+                                  offset: Offset(0, 2),
                                 ),
-                                onPressed: provider.toggleDropdown,
-                              ),
-                            ],
-                          ),
-                          sizedBoxHT10,
-                          // _buildCategory(
-                          //     "Coupons",
-                          //     [
-                          //       '28 bottle + Cooler',
-                          //       '28 bottle',
-                          //       '58 bottle',
-                          //       '11 bottle'
-                          //       // "Buy 28 Bottle Cooler",
-                          //       // "Buy 58 Bottle",
-                          //       // "Buy 28 Bottle"
-                          //     ],
-                          //     width,
-                          //     height,
-                          //     context),
-                          // _buildCouponCategory("Coupons", context),
+                              ],
+                            ),
+                            child: Padding(
+                              padding:
+                                  const EdgeInsets.only(left: 18, bottom: 18),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Row(
+                                    mainAxisAlignment:
+                                        MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      Text_Widget(
+                                        text: "Select Product",
+                                        fontSize: font14,
+                                        color: blue3F9D,
+                                        fontweight: wt600,
+                                      ),
+                                      IconButton(
+                                        icon: Icon(
+                                          Icons.close,
+                                          color: Colors.black,
+                                          size: 16,
+                                        ),
+                                        onPressed: provider.toggleDropdown,
+                                      ),
+                                    ],
+                                  ),
+                                  sizedBoxHT10,
+                                  // _buildCategory(
+                                  //     "Coupons",
+                                  //     [
+                                  //       '28 bottle + Cooler',
+                                  //       '28 bottle',
+                                  //       '58 bottle',
+                                  //       '11 bottle'
+                                  //       // "Buy 28 Bottle Cooler",
+                                  //       // "Buy 58 Bottle",
+                                  //       // "Buy 28 Bottle"
+                                  //     ],
+                                  //     width,
+                                  //     height,
+                                  //     context),
+                                  // _buildCouponCategory("Coupons", context),
 
-                          sizedBoxHT10,
-                          _buildCategory(
-                              "Accessories",
-                              provider.accessoriesListNew,
-                              width,
-                              height,
-                              context),
-                          // _buildCategory("Accessories", admin.accessoriesNames, width, height, context),
-                          sizedBoxHT10,
-                          _buildCategory(
-                              "Pet Bottles",
-                              provider.petBottlesListNew,
-                              width,
-                              height,
-                              context),
-                        ],
-                      ),
-                    ),
-                  )
-                      : InkWell(
-                    onTap: provider.toggleDropdown,
-                    child: Container(
-                      height: 40,
-                      decoration: BoxDecoration(
-                        color: blueF3FF,
-                        borderRadius: BorderRadius.circular(20),
-                      ),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Text_Widget(
-                            text: "Add other product",
-                            fontSize: font13,
-                            fontweight: wt500,
-                            color: blue3F9D,
+                                  sizedBoxHT10,
+                                  _buildCategory(
+                                      "Accessories",
+                                      provider.accessoriesListNew,
+                                      width,
+                                      height,
+                                      context),
+                                  // _buildCategory("Accessories", admin.accessoriesNames, width, height, context),
+                                  sizedBoxHT10,
+                                  _buildCategory(
+                                      "Pet Bottles",
+                                      provider.petBottlesListNew,
+                                      width,
+                                      height,
+                                      context),
+                                ],
+                              ),
+                            ),
+                          )
+                        : InkWell(
+                            onTap: provider.toggleDropdown,
+                            child: Container(
+                              height: 40,
+                              decoration: BoxDecoration(
+                                color: blueF3FF,
+                                borderRadius: BorderRadius.circular(20),
+                              ),
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Text_Widget(
+                                    text: "Add other product",
+                                    fontSize: font13,
+                                    fontweight: wt500,
+                                    color: blue3F9D,
+                                  ),
+                                  sizedBoxWT5,
+                                  Icon(
+                                    Icons.add,
+                                    color: blue3F9D,
+                                    size: 14,
+                                  ),
+                                  sizedBoxWT10,
+                                ],
+                              ),
+                            ),
                           ),
-                          sizedBoxWT5,
-                          Icon(
-                            Icons.add,
-                            color: blue3F9D,
-                            size: 14,
-                          ),
-                          sizedBoxWT10,
-                        ],
-                      ),
-                    ),
-                  ),
-                ],
-              );
-            },
-          );
-        });
+                  ],
+                );
+        },
+      );
+    });
   }
 
-
   Widget _buildCategory(
-      String title,
-      List<NewProduct> items,
-      double width,
-      double height,
-      BuildContext context,
-      ) {
+    String title,
+    List<NewProduct> items,
+    double width,
+    double height,
+    BuildContext context,
+  ) {
     return Consumer<CustomerCareWebMainProvider>(
       builder: (context, provider, child) {
         return Column(
@@ -196,12 +186,14 @@ class AddOtherProductDropDown extends StatelessWidget {
                 bool isSelected = provider.isProductSelected(item.productId);
 
                 // Get price based on region
-                final priceData = item.productPrices[region] ?? ProductPrice(price: 0.0, offerPrice: 0.0, offPrice: 0.0);
-                final price =  priceData.price;
+                final priceData = item.productPrices[region] ??
+                    ProductPrice(price: 0.0, offerPrice: 0.0, offPrice: 0.0);
+                final price = priceData.price;
 
                 return InkWell(
                   onTap: () {
-                    final adminProvider = Provider.of<AdminProvider>(context, listen: false);
+                    final adminProvider =
+                        Provider.of<AdminProvider>(context, listen: false);
 
                     provider.addProductForCC(
                       item.productId,
@@ -218,9 +210,12 @@ class AddOtherProductDropDown extends StatelessWidget {
                     width: 270,
                     padding: const EdgeInsets.symmetric(horizontal: 10),
                     decoration: BoxDecoration(
-                      color: isSelected ? const Color(0xFFE9F6FF) : Colors.white,
+                      color:
+                          isSelected ? const Color(0xFFE9F6FF) : Colors.white,
                       border: Border.all(
-                        color: isSelected ? const Color(0xFF0A84FF) : Colors.grey.shade300,
+                        color: isSelected
+                            ? const Color(0xFF0A84FF)
+                            : Colors.grey.shade300,
                         width: 1.5,
                       ),
                       borderRadius: BorderRadius.circular(10),
@@ -229,20 +224,22 @@ class AddOtherProductDropDown extends StatelessWidget {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Container(
-                          height: 36,
-                          width: 36,
-                          decoration: BoxDecoration(
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.grey,
-                                blurRadius: 2,
-                                blurStyle: BlurStyle.outer
-
-                              )
-                            ],
-                            color: Colors.white,border: Border.all(color: Colors.black26),borderRadius: BorderRadius.circular(15)
-                          ),
-                            child: Image.network("https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/${item.productImage}", width: 30, height: 30)),
+                            height: 36,
+                            width: 36,
+                            decoration: BoxDecoration(
+                                boxShadow: [
+                                  BoxShadow(
+                                      color: Colors.grey,
+                                      blurRadius: 2,
+                                      blurStyle: BlurStyle.outer)
+                                ],
+                                color: Colors.white,
+                                border: Border.all(color: Colors.black26),
+                                borderRadius: BorderRadius.circular(15)),
+                            child: Image.network(
+                                "https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/${item.productImage}",
+                                width: 30,
+                                height: 30)),
                         const SizedBox(width: 10),
                         Expanded(
                           child: Text_Widget(
@@ -271,12 +268,12 @@ class AddOtherProductDropDown extends StatelessWidget {
   }
 
   Widget _buildCategoryForPhoneOrder(
-      String title,
-      List<CouponModelNew> items,
-      double width,
-      double height,
-      BuildContext context,
-      ) {
+    String title,
+    List<CouponModelNew> items,
+    double width,
+    double height,
+    BuildContext context,
+  ) {
     return Consumer<CustomerCareWebMainProvider>(
       builder: (context, provider, child) {
         return Column(
@@ -293,7 +290,8 @@ class AddOtherProductDropDown extends StatelessWidget {
               spacing: 10,
               runSpacing: 10,
               children: items.map((item) {
-                bool isSelected = provider.isCoupenProductSelected(item.couponId);
+                bool isSelected =
+                    provider.isCoupenProductSelected(item.couponId);
 
                 // // Get price based on region
                 // final priceData = item.productPrices[region] ?? ProductPrice(price: 0.0, offerPrice: 0.0, offPrice: 0.0);
@@ -301,7 +299,8 @@ class AddOtherProductDropDown extends StatelessWidget {
 
                 return InkWell(
                   onTap: () {
-                    final adminProvider = Provider.of<AdminProvider>(context, listen: false);
+                    final adminProvider =
+                        Provider.of<AdminProvider>(context, listen: false);
 
                     provider.addCoupenProductForCC(
                       item.couponId,
@@ -318,9 +317,12 @@ class AddOtherProductDropDown extends StatelessWidget {
                     width: 270,
                     padding: const EdgeInsets.symmetric(horizontal: 10),
                     decoration: BoxDecoration(
-                      color: isSelected ? const Color(0xFFE9F6FF) : Colors.white,
+                      color:
+                          isSelected ? const Color(0xFFE9F6FF) : Colors.white,
                       border: Border.all(
-                        color: isSelected ? const Color(0xFF0A84FF) : Colors.grey.shade300,
+                        color: isSelected
+                            ? const Color(0xFF0A84FF)
+                            : Colors.grey.shade300,
                         width: 1.5,
                       ),
                       borderRadius: BorderRadius.circular(10),
@@ -329,20 +331,22 @@ class AddOtherProductDropDown extends StatelessWidget {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Container(
-                          height: 36,
-                          width: 36,
-                          decoration: BoxDecoration(
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.grey,
-                                blurRadius: 2,
-                                blurStyle: BlurStyle.outer
-
-                              )
-                            ],
-                            color: Colors.white,border: Border.all(color: Colors.black26),borderRadius: BorderRadius.circular(15)
-                          ),
-                            child: Image.network("https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/${item.couponImage}", width: 30, height: 30)),
+                            height: 36,
+                            width: 36,
+                            decoration: BoxDecoration(
+                                boxShadow: [
+                                  BoxShadow(
+                                      color: Colors.grey,
+                                      blurRadius: 2,
+                                      blurStyle: BlurStyle.outer)
+                                ],
+                                color: Colors.white,
+                                border: Border.all(color: Colors.black26),
+                                borderRadius: BorderRadius.circular(15)),
+                            child: Image.network(
+                                "https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/${item.couponImage}",
+                                width: 30,
+                                height: 30)),
                         const SizedBox(width: 10),
                         Expanded(
                           child: Text_Widget(
@@ -369,5 +373,4 @@ class AddOtherProductDropDown extends StatelessWidget {
       },
     );
   }
-
 }
