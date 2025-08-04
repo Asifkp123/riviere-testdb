@@ -4065,7 +4065,6 @@ List<InformationModelForSalesman>informationListForSaleMan=[];
      final startOfTomorrow = startOfToday.add(const Duration(days: 1));
 
      try {
-       // First get the STOCKS document to retrieve the product IDs
        final stockDoc = await db.collection("STOCKS").doc(routeId).get();
 
        if (!stockDoc.exists) {
@@ -4077,7 +4076,6 @@ List<InformationModelForSalesman>informationListForSaleMan=[];
        String filledFiveGallonId = stockData['FILLED_FIVE_GALLON_BOTTLE_ID'] ?? "";
        String emptyFiveGallonId = stockData['EMPTY_FIVE_GALLON_BOTTLE_ID'] ?? "";
 
-       // Validate IDs before proceeding
        if (filledFiveGallonId.isEmpty || emptyFiveGallonId.isEmpty) {
          print("Error: Product IDs not found in stock document");
          print("Filled ID: $filledFiveGallonId, Empty ID: $emptyFiveGallonId");
@@ -4098,7 +4096,7 @@ List<InformationModelForSalesman>informationListForSaleMan=[];
            .where('ADDED_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow))
            .get();
 
-       /// Store all product stocks Map...............
+       /// Store all LOADED product stocks Map...............
        Map<String, int> productStockMap = {};
        int totalFilledGallonStock = 0;
        int totalEmptyGallonStock = 0;
@@ -4108,7 +4106,8 @@ List<InformationModelForSalesman>informationListForSaleMan=[];
 
          totalFilledGallonStock += (data['FILLED_FIVE_GALLON_BOTTLE'] as int?) ?? 0;
          totalEmptyGallonStock += (data['EMPTY_FIVE_GALLON_BOTTLE'] as int?) ?? 0;
-
+         print("filled.................."+totalEmptyGallonStock.toString());
+         print("empty.................."+totalEmptyGallonStock.toString());
          final otherProducts = data['OTHER_PRODUCTS'] as List<dynamic>?;
          if (otherProducts != null) {
            for (var productData in otherProducts) {
@@ -4121,10 +4120,56 @@ List<InformationModelForSalesman>informationListForSaleMan=[];
          }
        }
 
+       final unloadedTransferQuery = await db
+           .collection('STOCK_TRANSFER')
+           .where('TRANSFER_TO_ROUTE_NUMBER', isEqualTo: routeNumber)
+           .where('TRANSFER_STATUS', isEqualTo: 'Approved')
+           .where('REGION_ID', isEqualTo: regionId)
+           .where('TRANSFER_TYPE', isEqualTo: 'UNLOADED')
+           .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+           .where('ADDED_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow))
+           .get();
+
+       /// Store all UNLOADED product stocks Map...............
+       Map<String, int> unloadedProductStockMap = {};
+       int totalUnloadedFilledGallonStock = 0;
+       int totalUnloadedEmptyGallonStock = 0;
+
+       for (var doc in unloadedTransferQuery.docs) {
+         final data = doc.data();
+
+         totalUnloadedFilledGallonStock += (data['FILLED_FIVE_GALLON_BOTTLE'] as int?) ?? 0;
+         totalUnloadedEmptyGallonStock += (data['EMPTY_FIVE_GALLON_BOTTLE'] as int?) ?? 0;
+         print("unloaded filled.................."+totalUnloadedFilledGallonStock.toString());
+         print("unloaded empty.................."+totalUnloadedEmptyGallonStock.toString());
+
+         final otherProducts = data['OTHER_PRODUCTS'] as List<dynamic>?;
+         if (otherProducts != null) {
+           for (var productData in otherProducts) {
+             final productMap = productData as Map<String, dynamic>;
+             String productId = productMap['productId'];
+             int quantity = productMap['quantity'] ?? 0;
+
+             unloadedProductStockMap[productId] = (unloadedProductStockMap[productId] ?? 0) + quantity;
+           }
+         }
+       }
+
+       int actualFilledGallonStock = totalFilledGallonStock - totalUnloadedFilledGallonStock;
+       int actualEmptyGallonStock = totalEmptyGallonStock - totalUnloadedEmptyGallonStock;
+
+       print("LOADED Filled Gallon Stock: $totalFilledGallonStock");
+       print("UNLOADED Filled Gallon Stock: $totalUnloadedFilledGallonStock");
+       print("ACTUAL Filled Gallon Stock: $actualFilledGallonStock");
+
+       print("LOADED Empty Gallon Stock: $totalEmptyGallonStock");
+       print("UNLOADED Empty Gallon Stock: $totalUnloadedEmptyGallonStock");
+       print("ACTUAL Empty Gallon Stock: $actualEmptyGallonStock");
+
        if (dsrSaleCount > 0) {
          try {
            print("Processing filled gallon bottle sales...");
-           print("Using filled gallon ID: $filledFiveGallonId"); // Debug print
+           print("Using filled gallon ID: $filledFiveGallonId");
 
            var filledBottleQuery = await db
                .collection('BILLS')
@@ -4136,9 +4181,8 @@ List<InformationModelForSalesman>informationListForSaleMan=[];
                .get();
 
            int filledSoldCount = filledBottleQuery.getSum('FILLED_FIVE_GALLON_BOTTLE')?.toInt() ?? 0;
-           int updatedFilledStock = totalFilledGallonStock - filledSoldCount;
+           int updatedFilledStock = actualFilledGallonStock - filledSoldCount;
 
-           // Update in PRODUCTS subcollection
            await db
                .collection("STOCKS")
                .doc(routeId)
@@ -4146,7 +4190,6 @@ List<InformationModelForSalesman>informationListForSaleMan=[];
                .doc(filledFiveGallonId)
                .set({"STOCK": updatedFilledStock}, SetOptions(merge: true));
 
-           // Update in main STOCKS doc
            await db
                .collection("STOCKS")
                .doc(routeId)
@@ -4157,14 +4200,13 @@ List<InformationModelForSalesman>informationListForSaleMan=[];
          }
        }
 
-       // Update RETURNED bottles if any
        print("Processing dsrReturnCount $dsrReturnCount");
        int returnBottles=int.tryParse(returnDsrCt.text) ?? 0;
 
        if (returnBottles > 0) {
          try {
            print("Processing returned bottles...");
-           print("Using empty gallon ID: $emptyFiveGallonId"); // Debug print
+           print("Using empty gallon ID: $emptyFiveGallonId");
 
            var returnQuery = await db
                .collection('BILLS')
@@ -4179,21 +4221,19 @@ List<InformationModelForSalesman>informationListForSaleMan=[];
 
            print("Returned bottles today: $returnBottleCount");
 
-           // Update in PRODUCTS subcollection
            await db
                .collection("STOCKS")
                .doc(routeId)
                .collection("PRODUCTS")
                .doc(emptyFiveGallonId)
-               .set({"STOCK": totalEmptyGallonStock + returnBottleCount}, SetOptions(merge: true));
+               .set({"STOCK": actualEmptyGallonStock + returnBottleCount}, SetOptions(merge: true));
 
-           // Update in main STOCKS doc
            await db
                .collection("STOCKS")
                .doc(routeId)
-               .set({"EMPTY_FIVE_GALLON_BOTTLE_STOCK": totalEmptyGallonStock + returnBottleCount}, SetOptions(merge: true));
+               .set({"EMPTY_FIVE_GALLON_BOTTLE_STOCK": actualEmptyGallonStock + returnBottleCount}, SetOptions(merge: true));
 
-           notifyListeners(); // Only if UI listens
+           notifyListeners();
 
          } catch (e) {
            print("Error updating return bottle stock: $e");
@@ -4202,7 +4242,11 @@ List<InformationModelForSalesman>informationListForSaleMan=[];
 
        // Update each selected product - OPTIMIZED (no more loops)
        for (var product in selectedProducts) {
-         int totalTransferQuantity = productStockMap[product.productId] ?? 0;
+         // CALCULATE ACTUAL STOCK FOR OTHER PRODUCTS: LOADED - UNLOADED
+         int totalLoadedQuantity = productStockMap[product.productId] ?? 0;
+         int totalUnloadedQuantity = unloadedProductStockMap[product.productId] ?? 0;
+         int actualTransferQuantity = totalLoadedQuantity - totalUnloadedQuantity;
+
          int totalSoldQuantity = 0;
 
          final querySnapshot = await db
@@ -4227,10 +4271,12 @@ List<InformationModelForSalesman>informationListForSaleMan=[];
            }
          }
 
-         print('Total transfer quantity for ${product.productId}: $totalTransferQuantity');
+         print('LOADED quantity for ${product.productId}: $totalLoadedQuantity');
+         print('UNLOADED quantity for ${product.productId}: $totalUnloadedQuantity');
+         print('ACTUAL transfer quantity for ${product.productId}: $actualTransferQuantity');
          print('Total sold quantity for ${product.productId}: $totalSoldQuantity');
 
-         int remainingStock = totalTransferQuantity - totalSoldQuantity;
+         int remainingStock = actualTransferQuantity - totalSoldQuantity;
 
          // Update product stock
          await db
@@ -4243,7 +4289,11 @@ List<InformationModelForSalesman>informationListForSaleMan=[];
 
        // Update accessories - OPTIMIZED (no more loops)
        for (var accessories in getSelectedExtraAgreementItems()) {
-         int totalTransferQuantity = productStockMap[accessories.productId] ?? 0;
+         // CALCULATE ACTUAL STOCK FOR ACCESSORIES: LOADED - UNLOADED
+         int totalLoadedQuantity = productStockMap[accessories.productId] ?? 0;
+         int totalUnloadedQuantity = unloadedProductStockMap[accessories.productId] ?? 0;
+         int actualTransferQuantity = totalLoadedQuantity - totalUnloadedQuantity;
+
          int totalSoldQuantity = 0;
 
          final querySnapshot = await db
@@ -4268,7 +4318,11 @@ List<InformationModelForSalesman>informationListForSaleMan=[];
            }
          }
 
-         int remainingStock = totalTransferQuantity - totalSoldQuantity;
+         print('LOADED accessories quantity for ${accessories.productId}: $totalLoadedQuantity');
+         print('UNLOADED accessories quantity for ${accessories.productId}: $totalUnloadedQuantity');
+         print('ACTUAL accessories transfer quantity for ${accessories.productId}: $actualTransferQuantity');
+
+         int remainingStock = actualTransferQuantity - totalSoldQuantity;
 
          // Update accessory stock
          await db

@@ -650,35 +650,35 @@ class DbProviderForStoreOperator with ChangeNotifier {
 
   // selection staff type..........
 
-  String _staffType = "Route";
-  String _selectedExecutive = '';
-  StaffDetailsClass? _selectedExecutiveDetails;
+    String _staffType = "Route";
+    String _selectedExecutive = '';
+    StaffDetailsClass? _selectedExecutiveDetails;
 
-  String get staffType => _staffType;
+    String get staffType => _staffType;
 
-  String get selectedExecutive => _selectedExecutive;
+    String get selectedExecutive => _selectedExecutive;
 
-  StaffDetailsClass? get selectedExecutiveDetails => _selectedExecutiveDetails;
-  TextEditingController routeController = TextEditingController();
+    StaffDetailsClass? get selectedExecutiveDetails => _selectedExecutiveDetails;
+    TextEditingController routeController = TextEditingController();
 
-  void selectStaffType(String value) {
-    _staffType = value;
-    _selected = '';
-    routeController.clear();
-    _selectedRoute = '';
-    _selectedExecutive = '';
-    _selectedExecutiveDetails = null;
-    notifyListeners();
-  }
+    void selectStaffType(String value) {
+      _staffType = value;
+      _selected = '';
+      routeController.clear();
+      _selectedRoute = '';
+      _selectedExecutive = '';
+      _selectedExecutiveDetails = null;
+      notifyListeners();
+    }
 
-  String _currentRouteNumber = "";
+    String _currentRouteNumber = "";
 
-  String get currentRouteNumber => _currentRouteNumber;
+    String get currentRouteNumber => _currentRouteNumber;
 
-  void setCurrentRouteNumber(String routeNumber) {
-    _currentRouteNumber = routeNumber;
-    notifyListeners();
-  }
+    void setCurrentRouteNumber(String routeNumber) {
+      _currentRouteNumber = routeNumber;
+      notifyListeners();
+    }
 
   // get Products............
 
@@ -982,13 +982,6 @@ class DbProviderForStoreOperator with ChangeNotifier {
   // Add StockTransfer................
   bool isLoadingStock = false;
   Future<void> addStockTranferStoreOperator() async {
-    // print("=== CURRENT STATE DEBUG ===");
-    // print("Selected Executive: '$_selectedExecutive'");
-    // print("Selected Route: '$_selectedRoute'");
-    // print("Selected Route ID: '$selectedRouteId'");
-    // print("Staff Type: '$_staffType'");
-    // print("Is Route Selected: $_isRouteSelected");
-    // print("Selected Executive Details: ${_selectedExecutiveDetails?.staffName ?? 'null'}");
 
     if (selectedRoute.isEmpty && selectedExecutive.isEmpty) {
       print("ERROR: No route selected!");
@@ -1280,6 +1273,16 @@ class DbProviderForStoreOperator with ChangeNotifier {
 
     routeController.clear();
 
+    notifyListeners();
+
+    await Future.delayed(Duration(milliseconds: 10));
+
+    print("After reset: executive=$_selectedExecutive, route=$_selectedRoute");
+  }
+  Future<void> resetSelectionsExe() async {
+    print("Resetting all selections: executive=$_selectedExecutive, route=$_selectedRoute");
+    _selectedExecutive = '';
+    _selectedExecutiveDetails = null;
     notifyListeners();
 
     await Future.delayed(Duration(milliseconds: 10));
@@ -6332,6 +6335,49 @@ class DbProviderForStoreOperator with ChangeNotifier {
   }
 
 
+  Future<bool> isRouteClosedToday(String routeNumber) async {
+    try {
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      String? operatorRegionId = prefs.getString('operatorRegionId');
+      DateTime day = DateTime.now();
+      DateTime firstDate = DateTime(day.year, day.month, day.day);
+      DateTime endDate = firstDate.add(Duration(hours: 23, seconds: 59, minutes: 59));
+      QuerySnapshot result = await FirebaseFirestore.instance
+          .collection('DAILY_CLOSING')
+          .where('ADDED_ROUTE_NUMBER', isEqualTo: routeNumber)
+          .where('STATUS', isEqualTo: 'Closed')
+          .where('ADDED_BY_REGION_ID', isEqualTo: operatorRegionId)
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+          .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+          .get();
+
+      return result.docs.isNotEmpty;
+    } catch (e) {
+      return false;
+    }
+  }
+
+
+  Future<bool> isExecutiveClosedToday(String executiveId) async {
+    try {
+      DateTime day = DateTime.now();
+      DateTime firstDate = DateTime(day.year, day.month, day.day);
+      DateTime endDate = firstDate.add(Duration(hours: 23, seconds: 59, minutes: 59));
+
+
+      QuerySnapshot result = await FirebaseFirestore.instance
+          .collection('DAILY_CLOSING')
+          .where('ADDED_EXECUTIVE_ID', isEqualTo: executiveId)
+          .where('STATUS', isEqualTo: 'Closed')
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+          .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+          .get();
+
+      return result.docs.isNotEmpty;
+    } catch (e) {
+      return false;
+    }
+  }
 
 
 

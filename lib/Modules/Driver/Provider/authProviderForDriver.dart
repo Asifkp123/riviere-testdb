@@ -598,7 +598,7 @@ class AuthProviderForDriver with ChangeNotifier {
       SalesManProvider salesManProvider=Provider.of<SalesManProvider>(context,listen: false);
       DriverProvider driverProvider=Provider.of<DriverProvider>(context,listen: false);
 print("jcnjnusuvbsuhvbshub ");
-      driverProvider.getDamageDataHome();
+      // driverProvider.getDamageDataHome();
         driverProvider.loadSalesExecutives(driverRouteId);
         // driverProvider.fetchDailyClosingStatus(driverRouteId);
         driverProvider. fetchDriverStatus(driverRouteId);
