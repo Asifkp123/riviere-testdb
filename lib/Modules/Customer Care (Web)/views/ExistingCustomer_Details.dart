@@ -322,10 +322,12 @@ class ExistingCustomer_Details extends StatelessWidget {
                                             // admin.getAllProducts();
                                             admin.clearSelectedProducts();
                                             admin.fetchPhoneOrderJobRoles();
+                                            admin.getCoupenProducts(region);
 
-
+                                            print(value123.selectedCustomerDsrBottles);
+                                            print("value123.selectedCustomerRouteI");
                                             callNext(
-                                                PhoneOrderPage_CustomerCareWeb(region:value123.selectedCustomerRegion,
+                                                PhoneOrderPage_CustomerCareWeb(region:region,
                                                   cusID: value123.selectedCustomerID,docID: "",isEdit: false, routeId: value123.selectedCustomerRouteId,
                                                   cusDsrBottles: value123.selectedCustomerDsrBottles,
 
@@ -612,6 +614,10 @@ class ExistingCustomer_Details extends StatelessWidget {
                                         onTap: () {
                                           value. selectedAgents.clear();
                                           value. selectedAll = false;
+                                          // value. regionName = 'Dubai'; // Reses='Dubai';
+                                          value.selectRegion(0);
+
+
                                           value.fetchDSRbottle(customer);
                                           value.fetchShiftLocationJobRoles();
 
@@ -869,8 +875,13 @@ class ExistingCustomer_Details extends StatelessWidget {
                                     ///otherCall
                                     InkWell(
                                       onTap: () {
+                                        for (var role in value.jobRollsList) {
+                                          role.isJobRollSelected = false;
+                                        }
                                         value. selectedAgents.clear();
+                                        value. remarkForCallOtherCT.clear();
                                         value. selectedAll = false;
+                                        value. selectedOtherCallImage = null;
 
                                         showDialog(
                                           context: context,

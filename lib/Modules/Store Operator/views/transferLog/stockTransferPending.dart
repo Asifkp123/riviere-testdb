@@ -41,7 +41,7 @@ import '../routeHomeScreen/Widget/LoadedAndUnLoadedList_Approved.dart';
 class StockTransferPending_storeOperator extends StatelessWidget {
   const StockTransferPending_storeOperator({super.key});
 
-  @override
+  // @override
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
@@ -150,7 +150,7 @@ class StockTransferPending_storeOperator extends StatelessWidget {
                                       )
                                     else
                                       Text_Widget(
-                                        text: "Route No: ${transfer.routeNumber != null && transfer.routeNumber!.isNotEmpty ? transfer.routeNumber : 'N/A'}",
+                                        text: "Route No: ${transfer.transferToRoute != null && transfer.transferToRoute!.isNotEmpty ? transfer.transferToRoute : 'N/A'}",
                                         fontSize: font16,
                                         fontweight: wt500,
                                       ),

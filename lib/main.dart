@@ -70,12 +70,17 @@ import 'package:riviere/Modules/store%20manager%20(Web)/Controllers/authProvider
 import 'package:riviere/Modules/store%20manager%20(Web)/Controllers/dbProviderForStoreManager.dart';
 import 'package:riviere/Modules/store%20manager%20(Web)/Controllers/inventoryScreenController.dart';
 import 'package:riviere/Providers/storeManagerProvider.dart';
+import 'package:riviere/add_customer.dart';
+
+import '../Modules/Customer Care (Web)/Controllers/mapProvider.dart';
 import 'FORTESTING/ProviderForTest/TestProvider.dart';
+import 'FORTESTING/loopScreen.dart';
 import 'Modules/Branch Manager (web)/Branch Controller/branchProvider.dart';
 import 'Modules/Branch Manager (web)/views/HomeScreen/homeScreen.dart';
 import 'Modules/Cashier(Web)/Controllers/casher_controller.dart';
 import 'Modules/Cashier(Web)/Controllers/cashierSettlementProvider.dart';
 
+import 'Modules/Cashier(Web)/Views/splashScreen/splashScreenForCashier_screen.dart';
 import 'Modules/Customer App/Customer Controller/CustomerApp Controller.dart';
 import 'Modules/Customer App/Customer Controller/subscriberController.dart';
 import 'Modules/Customer Care (Web)/Controllers/CustomerCareWebMainProvider.dart';
@@ -131,38 +136,73 @@ import 'Modules/store manager (Web)/views/homeScreen/home_screen.dart';
 import 'Modules/store manager (Web)/views/web_splashscreen.dart';
 import 'Providers/MainProvider.dart';
 import 'Providers/ServiceAgrementProvider.dart';
-import '../Modules/Customer Care (Web)/Controllers/mapProvider.dart';
+import 'Modules/store manager (Web)/views/web_splashscreen.dart';
+// import 'dart:html' as html;
 
 // const String moduleName = String.fromEnvironment('MODULE_NAME');
 void main() async {
+  // html.window.history.pushState(null, '', html.window.location.href);
+  // html.window.onPopState.listen((event) {
+  //   html.window.history.pushState(null, '', html.window.location.href);
+  // });
   WidgetsFlutterBinding.ensureInitialized();
 
-  if (kIsWeb) {{
-      await Firebase.initializeApp(
-          options: const FirebaseOptions(
+//   if (kIsWeb) {{
+//       await Firebase.initializeApp(
+//           options: const FirebaseOptions(
+//
+//               /// store manager
+// //               apiKey: "AIzaSyCP0Ip8aeMqlVudRvwtepJJI95AUjj30tY",
+// //               authDomain: "riviere-store-manger.firebaseapp.com",
+// //               projectId: "riviere-store-manger",
+// //               storageBucket: "riviere-store-manger.firebasestorage.app",
+// //               messagingSenderId: "611686621927",
+// //               appId: "1:611686621927:web:ec3647f61dc6f0983eb842",
+// //               measurementId: "G-4936NHLNK7"
+//               //
+//               apiKey: "AIzaSyBF5Lbjln0YHVhgVFjJXWx-JmyuWMGjoo0",
+//               authDomain: "riviere-a1ff4.firebaseapp.com",
+//               projectId: "riviere-a1ff4",
+//               storageBucket: "riviere-a1ff4.firebasestorage.app",
+//               messagingSenderId: "286707382981",
+//               appId: "1:286707382981:web:7298337c5f310494ffceac",
+//               measurementId: "G-1QNGDN12YY",
+//               databaseURL:
+//                   "https://riviere-a1ff4-default-rtdb.firebaseio.com"));
+//
+//
+//
+//     }
+//   html.window.history.pushState(null, '', html.window.location.href);
+//   html.window.onPopState.listen((event) {
+//     html.window.history.pushState(null, '', html.window.location.href);
+//   });
+//
+//   }
 
-              /// store manager
-//               apiKey: "AIzaSyCP0Ip8aeMqlVudRvwtepJJI95AUjj30tY",
-//               authDomain: "riviere-store-manger.firebaseapp.com",
-//               projectId: "riviere-store-manger",
-//               storageBucket: "riviere-store-manger.firebasestorage.app",
-//               messagingSenderId: "611686621927",
-//               appId: "1:611686621927:web:ec3647f61dc6f0983eb842",
-//               measurementId: "G-4936NHLNK7"
-              //
-              apiKey: "AIzaSyBF5Lbjln0YHVhgVFjJXWx-JmyuWMGjoo0",
-              authDomain: "riviere-a1ff4.firebaseapp.com",
-              projectId: "riviere-a1ff4",
-              storageBucket: "riviere-a1ff4.firebasestorage.app",
-              messagingSenderId: "286707382981",
-              appId: "1:286707382981:web:7298337c5f310494ffceac",
-              measurementId: "G-1QNGDN12YY",
-              databaseURL:
-                  "https://riviere-a1ff4-default-rtdb.firebaseio.com"));
-    }
+  if (kIsWeb) {
+    await Firebase.initializeApp(
+      options: const FirebaseOptions(
+        apiKey: "AIzaSyBF5Lbjln0YHVhgVFjJXWx-JmyuWMGjoo0",
+        authDomain: "riviere-a1ff4.firebaseapp.com",
+        projectId: "riviere-a1ff4",
+        storageBucket: "riviere-a1ff4.firebasestorage.app",
+        messagingSenderId: "286707382981",
+        appId: "1:286707382981:web:7298337c5f310494ffceac",
+        measurementId: "G-1QNGDN12YY",
+        databaseURL: "https://riviere-a1ff4-default-rtdb.firebaseio.com",
+      ),
+    );
+
+    // // ✅ Block browser back button
+    // html.window.history.pushState(null, '', html.window.location.href);
+    // html.window.onPopState.listen((event) {
+    //   html.window.history.pushState(null, '', html.window.location.href);
+    // });
   } else {
     await Firebase.initializeApp();
-    FirebaseDatabase.instance.databaseURL = "https://riviere-a1ff4-default-rtdb.firebaseio.com";
+    FirebaseDatabase.instance.databaseURL =
+        "https://riviere-a1ff4-default-rtdb.firebaseio.com";
 
     await FirebaseCrashlytics.instance.setCrashlyticsCollectionEnabled(true);
     bool weWantFatalErrorRecording = true;
@@ -184,11 +224,11 @@ void main() async {
 
     // NotificationService notificationService = NotificationService();
     // await notificationService.initialize();
-    FirebaseFirestore.instance.settings = const Settings(persistenceEnabled: false);
+    FirebaseFirestore.instance.settings =
+        const Settings(persistenceEnabled: false);
   }
 
-  runApp(
-      MultiProvider(providers: [
+  runApp(MultiProvider(providers: [
     ChangeNotifierProvider(
       create: (context) => PaginationProvider(),
     ),
@@ -427,10 +467,13 @@ void main() async {
       update: (context, salesExecutiveProvider, previous) =>
           previous!..update(salesExecutiveProvider),
     ),
-
+    ChangeNotifierProvider(
+      create: (_) => MobileNumberProvider(),
+    ),
     ChangeNotifierProvider(
       create: (context) => DbProviderForStoreOperator(),
-    ), ChangeNotifierProvider(
+    ),
+    ChangeNotifierProvider(
       create: (context) => ActivityLogsProvider(),
     ),
     ChangeNotifierProvider(
@@ -438,30 +481,34 @@ void main() async {
     ),
     ChangeNotifierProvider(
       create: (context) => PendingTasksProvider(),
-    ), ChangeNotifierProvider(
+    ),
+    ChangeNotifierProvider(
       create: (context) => ServiceAgreementProvider(),
     ),
-        ChangeNotifierProvider(
-          create: (context) => HeadCashierMainProvider(),),
-        ChangeNotifierProvider(
-          create: (context) => CashierSettlementProvider(),),
-        ChangeNotifierProvider(
-          create: (context) => AuthProviderForServiceTechnician(),),
-        ChangeNotifierProvider(
-          create: (context) => MapProvider(),),
-        ChangeNotifierProvider(
-          create: (context) => Servicerequestcontrollers(),
-        ),
-        ChangeNotifierProvider(
-          create: (context) => FinanaceManagerMainProvider(),
-        ),
-        ChangeNotifierProvider(
-          create: (context) => StoreManagerNotificationProvider(),
-        ),
-        ChangeNotifierProvider(   create: (context) => ServiceTechnicianProvider()),
-        ChangeNotifierProvider(   create: (context) => ForTestProvider()),
-        ChangeNotifierProvider(   create: (context) => CallbackAlertProvider()),
-
+    ChangeNotifierProvider(
+      create: (context) => HeadCashierMainProvider(),
+    ),
+    ChangeNotifierProvider(
+      create: (context) => CashierSettlementProvider(),
+    ),
+    ChangeNotifierProvider(
+      create: (context) => AuthProviderForServiceTechnician(),
+    ),
+    ChangeNotifierProvider(
+      create: (context) => MapProvider(),
+    ),
+    ChangeNotifierProvider(
+      create: (context) => Servicerequestcontrollers(),
+    ),
+    ChangeNotifierProvider(
+      create: (context) => FinanaceManagerMainProvider(),
+    ),
+    ChangeNotifierProvider(
+      create: (context) => StoreManagerNotificationProvider(),
+    ),
+    ChangeNotifierProvider(create: (context) => ServiceTechnicianProvider()),
+    ChangeNotifierProvider(create: (context) => ForTestProvider()),
+    ChangeNotifierProvider(create: (context) => CallbackAlertProvider()),
   ], child: const MyApp()));
 }
 
@@ -529,11 +576,12 @@ class NoBouncingScrollBehavior extends ScrollBehavior {
   ScrollPhysics getScrollPhysics(BuildContext context) {
     return const ClampingScrollPhysics();
   }
+
   @override
-  Widget buildViewportChrome(BuildContext context, Widget child, AxisDirection axisDirection) {
+  Widget buildViewportChrome(
+      BuildContext context, Widget child, AxisDirection axisDirection) {
     return child;
   }
-
 }
 
 class PreventHistoryScrollingBehavior extends MaterialScrollBehavior {
@@ -544,27 +592,27 @@ class PreventHistoryScrollingBehavior extends MaterialScrollBehavior {
 
   @override
   Set<PointerDeviceKind> get dragDevices => {
-    PointerDeviceKind.touch,
-    PointerDeviceKind.mouse,
-    PointerDeviceKind.stylus,
-    PointerDeviceKind.trackpad,
-    PointerDeviceKind.unknown,
-  };
+        PointerDeviceKind.touch,
+        PointerDeviceKind.mouse,
+        PointerDeviceKind.stylus,
+        PointerDeviceKind.trackpad,
+        PointerDeviceKind.unknown,
+      };
 
   @override
-  Widget buildOverscrollIndicator(BuildContext context, Widget child, ScrollableDetails details) {
+  Widget buildOverscrollIndicator(
+      BuildContext context, Widget child, ScrollableDetails details) {
     return child;
   }
 
   @override
   bool shouldNotify(ScrollBehavior oldDelegate) {
-
     return true;
   }
 
   @override
-  bool platformNavigation(PointerScrollEvent event, HorizontalDragGestureRecognizer? drag) {
-
+  bool platformNavigation(
+      PointerScrollEvent event, HorizontalDragGestureRecognizer? drag) {
     return false;
   }
 }

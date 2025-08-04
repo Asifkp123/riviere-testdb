@@ -469,7 +469,8 @@ class RouteDetailsPageSM extends StatelessWidget {
                     ),
 
 
-                          sizedBoxHT10,
+                          sizedBoxHT10, Provider.of<DbProviderForStoreOperator>(context).shortageItems.isEmpty?
+                          SizedBox():
                           Row(
                             children: [
                               Image.asset("assets/icons/shortege_Icon.png", scale: 2),
@@ -497,12 +498,7 @@ class RouteDetailsPageSM extends StatelessWidget {
                           ),
                           sizedBoxHT10,
                           Provider.of<DbProviderForStoreOperator>(context).shortageItems.isEmpty
-                              ? Text_Widget(
-                            text: "No shortage items available",
-                            fontSize: 14,
-                            color: Colors.grey,
-                            fontweight: FontWeight.w400,
-                          )
+                              ? SizedBox()
                               : Wrap(
                             spacing: 5,
                             runSpacing: 5,
@@ -740,6 +736,7 @@ class Bottlestatus_Web extends StatelessWidget {
 
 
 
+
 class SpecialOrderRequestForStoreOperator extends StatelessWidget {
   const SpecialOrderRequestForStoreOperator(
       {super.key, this.backgroundColor, this.itemBackgroundColor});
@@ -750,12 +747,13 @@ class SpecialOrderRequestForStoreOperator extends StatelessWidget {
   Widget build(BuildContext context) {
     return Consumer<DbProviderForStoreOperator>(
       builder: (context, provider, child) {
-        // Show loading indicator while fetching data
         if (provider.isLoadingSpecialOrders) {
           return Column(
             children: [
+              provider.specialOrderItems.isEmpty?SizedBox():
               Row(
                 children: [
+
                   Image.asset(
                     'assets/icons/specialOrderRequestIcon2.png',
                     scale: 4,
@@ -774,8 +772,11 @@ class SpecialOrderRequestForStoreOperator extends StatelessWidget {
           );
         }
 
-        // Show message when no data is available
         if (provider.specialOrderItems.isEmpty) {
+          // Show nothing when no data
+          return SizedBox();
+        } else {
+          // Show actual data when available
           return Column(
             children: [
               Row(
@@ -793,89 +794,41 @@ class SpecialOrderRequestForStoreOperator extends StatelessWidget {
                 ],
               ),
               sizedBoxHT10,
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-                margin: const EdgeInsets.symmetric(vertical: 8),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(12),
-                  color: backgroundColor ?? greenFFBA,
-                ),
-                child: Center(
-                  child: Text_Widget(
-                    text: "No special orders for this route",
-                    fontSize: 14,
+              // Display special order items
+              ...provider.specialOrderItems.map((item) {
+                return Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                  margin: const EdgeInsets.symmetric(vertical: 4),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(12),
+                    color: itemBackgroundColor ?? backgroundColor ?? greenFFBA,
                   ),
-                ),
-              ),
+                  child: Row(
+                    children: [
+                      // Image.asset(
+                      //   item['icons'] ?? 'assets/manual pump.png',
+                      //   scale: 4,
+                      // ),
+                      sizedBoxWT3,
+                      Expanded(
+                        child: Text_Widget(
+                          text: item['label'] ?? '',
+                          fontSize: 14,
+                        ),
+                      ),
+                      Text_Widget(
+                        text: "Qty: ${item['count']}",
+                        fontSize: 14,
+                        fontweight: wt600,
+                      ),
+                    ],
+                  ),
+                );
+              }).toList(),
             ],
           );
         }
-
-
-        return Column(
-          children: [
-            Row(
-              children: [
-                Image.asset(
-                  'assets/icons/specialOrderRequestIcon2.png',
-                  scale: 4,
-                ),
-                sizedBoxWT3,
-                Text_Widget(
-                  text: "Special Order Request",
-                  fontSize: 14,
-                  fontweight: wt600,
-                )
-              ],
-            ),
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-              margin: const EdgeInsets.symmetric(vertical: 8),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(12),
-                color: backgroundColor ?? greenFFBA,
-              ),
-              child: provider.specialOrderItems.isEmpty
-                  ? Center(
-                child: Text_Widget(
-                  text: "No special orders found",
-                  fontSize: 14,
-                ),
-              )
-                  : Wrap(
-                spacing: 6.5,
-                children: provider.specialOrderItems.map((item) {
-                  return Padding(
-                    padding: const EdgeInsets.only(bottom: 5),
-                    child: Container(
-                      padding: EdgeInsets.symmetric(horizontal: 5, vertical: 5),
-                      decoration: BoxDecoration(
-                        color: itemBackgroundColor ?? whiteFFFF,
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Image.asset(
-                            item["icons"],
-                            scale: 6,
-                          ),
-                          Text_Widget(
-                            fontSize: font14,
-                            text: '  ${item["label"]} : ${item["count"]}',
-                            fontweight: wt500,
-                          ),
-                        ],
-                      ),
-                    ),
-                  );
-                }).toList(),
-              ),
-            ),
-          ],
-        );
       },
     );
   }

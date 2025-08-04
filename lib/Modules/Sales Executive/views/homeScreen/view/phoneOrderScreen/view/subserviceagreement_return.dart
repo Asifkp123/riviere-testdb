@@ -9,6 +9,7 @@ import 'package:riviere/Modules/Salesman/controllers/salesManProvider.dart';
 import 'package:riviere/Modules/Salesman/controllers/serviceAgreementController.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
+import '../../../../../../../Constants/my_functions.dart';
 import '../../../../../models/customerDetailsModel.dart';
 
 class SubServiceAgreementReturn extends StatelessWidget {
@@ -161,6 +162,24 @@ class SubServiceAgreementReturn extends StatelessWidget {
                               ),
                               InkWell(
                                 onTap: (){
+                                  int totalBottles = customerData.fiveGallonBottle.deposit + customerData.fiveGallonBottle.facility;
+                                  if (salesmanPro.fiveGallonReturnQuantity >= totalBottles - 1) {
+                                    showSnackbar(
+                                      context,
+                                      'You cannot return complete DSR bottles using the return agreement option. Please use the cancel option to return complete DSR bottles.',
+                                    );
+                                    return;
+                                  }
+
+                                  if ((totalBottles-salesmanPro.fiveGallonReturnQuantity)<1) {
+                                    showSnackbar(
+                                      context,
+                                      'Yoon to return complete DSR bottles.',
+                                      // 'You cannot return complete DSR bottles using the return agreement option. Please use the cancel option to return complete DSR bottles.',
+                                    );
+                                    return;
+                                  }
+
                                   salesmanPro.incrementReturnQuantity(customerData.fiveGallonBottle.deposit,customerData.fiveGallonBottle.facility,customerData.fiveGallonBottle.depositPrice);
                                 },
                                 child: const CircleAvatar(

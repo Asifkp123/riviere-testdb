@@ -19,7 +19,7 @@ void showDeleteConfirmationDialogforJobRoll(
           SecondaryButton_Widget(
             text: "Cancel",
             onPressed: () {
-              Navigator.of(context).pop(); // Close the dialog
+              Navigator.of(context).pop();
             },
           ),
           Consumer<AdminProvider>(builder: (context, value, child) {
@@ -31,7 +31,7 @@ void showDeleteConfirmationDialogforJobRoll(
                   back(context);
 
                 ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                  content: Text("Deleted successfully"),
+                  content: Text("Deleted Successfully"),
                   backgroundColor: Colors.grey,
                 ));
               },

@@ -95,9 +95,11 @@ class InventoryScreenNew extends StatelessWidget {
         } else {
           if (selectProduct.productName == "Filled Five Gallon Bottle") {
             unloadedProduct = transfer.fiveGallonBottle ?? 0;
-          } else if (selectProduct.productName == "Empty Five Gallon Bottle") {
+          }
+          else if (selectProduct.productName == "Empty Five Gallon Bottle") {
             unloadedProduct = transfer.emptyFiveGallonBottle ?? 0;
-          } else {
+          }
+          else {
             final dynamic productData = transfer.otherProducts;
             List<dynamic>? productList;
             if (productData != null && productData is Map<String, dynamic>) {
@@ -119,11 +121,15 @@ class InventoryScreenNew extends StatelessWidget {
 
       String addedType = "";
       if (transfer.transferTo == "Route" || transfer.addedByType == 'Driver') {
-        addedType = "Route ${transfer.transferToRouteNumber ?? ''}";
-      } else {
+        if(transfer.transferToRouteNumber != null && transfer.transferToRouteNumber!.isNotEmpty) {
+          addedType = "Route ${transfer.transferToRouteNumber}";
+        } else {
+          addedType = "Route ${transfer.routeNumber}";
+        }
+      }
+      else {
         addedType = transfer.addedByType ?? '';
       }
-
       return DataRow(cells: [
         DataCell(Text('${index + 1}')),
         DataCell(Text(date)),
@@ -475,7 +481,7 @@ class InventoryScreenNew extends StatelessWidget {
               ),
               sizedBoxHT10,
               Consumer<SalesExecutiveProvider>(
-                builder: (context, filterProvider, child) {
+                builder: (context25, filterProvider, child) {
                   return Column(
                     children: [
                       if (filterProvider.selectedFilter == 'Route')
@@ -483,7 +489,7 @@ class InventoryScreenNew extends StatelessWidget {
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                         Consumer<SalesExecutiveProvider>(
-                        builder: (context, salesExPro, child) {
+                        builder: (context55, salesExPro, child) {
                     return Container(
                       height: 45,
                       width: width / 2.5,
@@ -561,7 +567,7 @@ class InventoryScreenNew extends StatelessWidget {
                                       color: Colors.white,
                                       onSelected: (AllProductDetailsModel product) {
                                         print("Selected product 12333 : ${product.productName}");
-                                        salesExPro.selectedRouteInStockTransfer="";
+                                        salesExPro.selectedRouteInStockTransfer="Select Route";
                                         salesExPro.updateProductSelection(product, userId, regionId);
                                         salesExPro.notifyListeners();
                                       },

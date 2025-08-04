@@ -716,7 +716,7 @@ class _LoopScreenState extends State<LoopScreen> {
                     // loopToChangeDeliveryDay();
                     // testPro.updateProductImagesInFirestore();
                     // deleteExcelCustomers();
-                    resetAllStockValues();
+                    // resetAllStockValues();
                     // deleteProduct("1752750850111");
                     // updateStocksWithBottleIds();
                   },
@@ -726,6 +726,48 @@ class _LoopScreenState extends State<LoopScreen> {
                 ),
               );
             }
+          ),
+          SizedBox(height: 20,),
+          Consumer<ForTestProvider>(
+              builder: (context15,testPro,child) {
+                return Center(
+                  child: ElevatedButton(
+                    style: const ButtonStyle(
+                        backgroundColor:WidgetStatePropertyAll(Colors.amber)
+                    ),
+                    onPressed: (){
+                      // resetAllStockValues();
+                      clearStockById("Route1754046133456");
+                      // deleteBillsByRoute("6237");
+
+                    },
+                    child: const Text('Reset All Stocks',style: TextStyle(
+                        color: Colors.white,fontWeight: FontWeight.w600,fontSize: 15
+                    ),),
+                  ),
+                );
+              }
+          ),
+
+          SizedBox(height: 20,),
+          Consumer<ForTestProvider>(
+              builder: (context15,testPro,child) {
+                return Center(
+                  child: ElevatedButton(
+                    style: const ButtonStyle(
+                        backgroundColor:WidgetStatePropertyAll(Color(0xff2C3F9D))
+                    ),
+                    onPressed: (){
+                    testPro.importBulkFixedOtp([
+                "501501501501","502502502502","503503503503","504504504504"
+                    ]);
+                    },
+                    child: const Text('Import Fixed Otp',style: TextStyle(
+                        color: Colors.white,fontWeight: FontWeight.w600,fontSize: 15
+                    ),),
+                  ),
+                );
+              }
           ),
 
         ],
@@ -810,6 +852,91 @@ Future<void> handleSubCollectionProducts(DocumentReference parentDoc, WriteBatch
     print('Sub collection error in PRODUCTS of ${parentDoc.id}: $e');
   }
 }
+
+
+Future<void> clearStockById(String documentId) async {
+  try {
+    print("Clearing stock for document ID: $documentId");
+
+    final db = FirebaseFirestore.instance;
+    DocumentReference stockDoc = db.collection('STOCKS').doc(documentId);
+
+    // Check if document exists
+    DocumentSnapshot docSnapshot = await stockDoc.get();
+    if (!docSnapshot.exists) {
+      print("Document with ID $documentId does not exist");
+      return;
+    }
+
+    WriteBatch batch = db.batch();
+
+    print("Clearing STOCK document ID: $documentId");
+
+    Map<String, dynamic> resetData = {
+      'TOTAL_FILLED_STOCK': 0,
+      'EMPTY_FIVE_GALLON_BOTTLE_STOCK': 0,
+      'FILLED_FIVE_GALLON_BOTTLE_STOCK': 0,
+    };
+
+    batch.update(stockDoc, resetData);
+    await handleSubCollectionProductsById(stockDoc, batch);
+
+    await batch.commit();
+
+    print('Stock values reset to 0 successfully for document ID: $documentId');
+
+  } catch (e) {
+    print('Error clearing stock for document $documentId: $e');
+    throw e;
+  }
+}
+
+
+Future<void> deleteBillsByRoute(String routeNumber) async {
+  try {
+    final querySnapshot = await FirebaseFirestore.instance
+        .collection('BILLS')
+        .where('ROUTE_NUMBER', isEqualTo: routeNumber)
+        .get();
+
+    for (final doc in querySnapshot.docs) {
+      await FirebaseFirestore.instance
+          .collection('BILLS')
+          .doc(doc.id)
+          .delete();
+
+      debugPrint('Deleted doc ID: ${doc.id}');
+    }
+
+    debugPrint('✅ All matching BILLS documents deleted for route $routeNumber');
+  } catch (e) {
+    debugPrint('❌ Error deleting bills for route $routeNumber: $e');
+  }
+}
+
+
+Future<void> handleSubCollectionProductsById(DocumentReference parentDoc, WriteBatch batch) async {
+  try {
+    print("Checking PRODUCTS for document ID: ${parentDoc.id}");
+
+    QuerySnapshot productsSnapshot = await parentDoc.collection('PRODUCTS').get();
+
+    for (QueryDocumentSnapshot productDoc in productsSnapshot.docs) {
+      print("Clearing PRODUCT ID: ${productDoc.id} under STOCK ID: ${parentDoc.id}");
+
+      Map<String, dynamic> productResetData = {
+        'STOCK': 0,
+        'TOTAL_STOCK': 0,
+      };
+
+      batch.update(productDoc.reference, productResetData);
+    }
+  } catch (e) {
+    print('Sub collection error in PRODUCTS of ${parentDoc.id}: $e');
+  }
+}
+
+
 
 Future<void> deleteProduct(String productId) async {
   try {

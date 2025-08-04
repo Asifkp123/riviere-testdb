@@ -29,7 +29,7 @@ class NotificationforSalesExecutive extends StatelessWidget {
         centerTitle: true,
         scrolledUnderElevation: 0,
         title: Text_Widget(
-          text: 'Notificatizxzxzons',
+          text: 'Notifications',
           fontSize: font16,
           fontweight: wt600,
           color: black0000,
@@ -39,7 +39,10 @@ class NotificationforSalesExecutive extends StatelessWidget {
       ),
       body: Consumer<SalesExecutiveProvider>(
         builder: (context32,saleExPro,child) {
-          return saleExPro.notificationsList.isEmpty? Container(
+          return saleExPro.isLoadingNotification?
+          Image.asset('assets/loading.gif', scale: 4.5,):
+            saleExPro.notificationsList.isEmpty?
+          Container(
             height: height/1.7,
             alignment: Alignment.center,
             child: Text_Widget(
@@ -48,7 +51,8 @@ class NotificationforSalesExecutive extends StatelessWidget {
               fontweight: wt500,
               color: Colors.black,
             ),
-          ):ListView.builder(
+          ):
+          ListView.builder(
             padding: const EdgeInsets.all(16),
             itemCount: saleExPro.notificationsList.length,
             itemBuilder: (context89, index) {

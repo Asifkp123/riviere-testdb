@@ -26,6 +26,7 @@ import '../../../../../Widgets/textWidget/dropDownButton_Widget.dart';
 import '../../../../Salesman/views/homeScreen/widgets/orderCardLIst.dart';
 // import '../../../../Salesman/views/homeScreen/widgets/salesmanSalesBuildings.dart';
 import '../../../controllers/Salesman/salesmanController_SalesManager.dart';
+import '../../../controllers/salesExecutiveScreenController.dart';
 import '../../../controllers/salesManager/salesManagerMainProvider.dart';
 import '../../../controllers/salesmanager_Home_Screen_Controller.dart';
 import '../../../modalClass/deliveryOrdelModel.dart';
@@ -594,6 +595,7 @@ class RouteDetailsScreen extends StatelessWidget {
 
   Widget _buildSalesExecutiveContent(BuildContext context) {
     final managerProvider = Provider.of<SalesManagerMainProvider>(context);
+    final salesExecutivePro = Provider.of<SalesExecutiveScreenProvider>(context);
 
 
     if (managerProvider.filteredExecutivesForRoute.isEmpty) {
@@ -616,6 +618,7 @@ class RouteDetailsScreen extends StatelessWidget {
                     managerProvider.getRouteNumbersForChange(regionId);
                     managerProvider.getDriverEnquiry(addedById,'SAVED',addedRegion,filterByDate: true,
                       filterDate: DateTime.now(),);
+                    salesExecutivePro.onCategorySelected("Enquiries");
                     managerProvider.listenToUnseenNotificationCount(routeNumber,regionId,executive!.staffId);
                     callNext(SaleExecutiveForRoute(executive: executive,isSalesExecutive: true,route: routeNumber,regionId: regionId,), context);
                   },
@@ -730,6 +733,10 @@ class RouteDetailsScreen extends StatelessWidget {
 
               child: InkWell(
                 onTap: () async{
+                  final provider = Provider.of<SalesManagerMainProvider>(context, listen: false);
+                  provider.fetchDailyClosingStatus(executive.staffRouteId.first,executive.staffRegionId);
+                  provider.fetchAccountClosingStatusSalesMen(executive.staffId);
+
                   driver.fetchDriverStatus(executive.staffRouteId.first);
                   driver.getDamageDataForSalesManager(executive.staffRouteId.first);
                   String routeStr = "";

@@ -392,6 +392,15 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
                       textCapitalization:  TextCapitalization.characters,
                       title: "Floor",
                       inputFormatters: [ LengthLimitingTextInputFormatter(5),],
+                      onChanged: (value) async {
+                        final existing = await value3.getExistingRoom(value3.enquiryCustomerLocationCt.text,
+                            route, value3.enquiryCustomerBuildingNameCt.text,value, value3.enquiryCustomerRoomNumberCt.text);
+                        if (existing != null) {
+                          showRoomAlreadyEnquiredAlert(context,);
+                        } else {
+                          // Proceed with adding new enquiry
+                        }
+                      },
                       validator: (value) {
                         if (value == null || value.isEmpty) {
                           return 'Please enter your Floor';
@@ -663,10 +672,50 @@ const SizedBox(height: 10,),
                                 ],
                               ),
                               const Spacer(),
-                              EnableSwitch_Widget(onSwitchChanged: (value){
-                                provider.setDndStatus(value);
-
-                              },),
+                              EnableSwitch_Widget(
+                                onSwitchChanged: (val) async {
+                                if (val) {
+                                  final confirmed = await showDialog<bool>(
+                                    context: context,
+                                    barrierDismissible: false,
+                                    builder: (_) => AlertDialog(
+                                      backgroundColor: Colors.white,
+                                      title:  Text('Enable DND?',style:GoogleFonts.poppins(
+                                          textStyle: TextStyle(
+                                              fontSize: font14,
+                                              fontWeight: wt500,
+                                              color: Colors.black)),),
+                                      content: Text(
+                                        'Are you sure you want to enable DND?',style:GoogleFonts.poppins(
+                                          textStyle: TextStyle(
+                                              fontSize: font14,
+                                              fontWeight: wt400,
+                                              color: Colors.black)),),
+                                      actions: [
+                                        TextButton(
+                                          onPressed: () => Navigator.pop(_, false),
+                                          child:  Text('Cancel',style:GoogleFonts.poppins(
+                                              textStyle: TextStyle(
+                                                  fontSize: font15,
+                                                  fontWeight: wt400,
+                                                  color: Colors.blue))),
+                                        ),
+                                        TextButton(
+                                          onPressed: () => Navigator.pop(_, true),
+                                          child:  Text('Confirm',style:GoogleFonts.poppins(
+                                              textStyle: TextStyle(
+                                                  fontSize: font15,
+                                                  fontWeight: wt400,
+                                                  color: Colors.red))),
+                                        ),
+                                      ],
+                                    ),
+                                  );
+                                  if (confirmed != true) return;
+                                }
+                                provider.setDndStatus(val);
+                                },
+                              ),
                             ],
                           );
                         }

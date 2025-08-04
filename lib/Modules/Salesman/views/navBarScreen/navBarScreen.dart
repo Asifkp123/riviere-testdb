@@ -264,134 +264,61 @@ class _NavBarScreenForSaleManState extends State<NavBarScreenForSaleMan> {
             actions: [
               Consumer<Servicerequestcontrollers>(
                 builder: (context78, provider, child) {
-                  return Stack(
-                    clipBehavior: Clip.none,
-                    // Allows badge to overflow outside the stack
-                    children: [
-                      IconButton(
-                        constraints: const BoxConstraints(
-                          maxWidth: 32,
-                          maxHeight: 40,
-                        ),
-                        onPressed: () {
-                          provider.fetchPendingServiceRequests(widget.route);
-                    callNext(Servicerequestlistscreen(
-                      addedById: widget.userId,
-                      addedbyName: widget.userName,
-                      addedbyPhone: widget.userPhone,
-                      addedRoute: widget.route,
-                    ), context);
-                        },
-                        icon: const Icon(
-                          Icons.task_outlined,
-                          color:
-                              blue3F9D, // Ensure blue3F9D is defined in your project
-                        ),
+                  return  IconButton(
+
+                    onPressed: () {
+                      provider.fetchPendingServiceRequests(widget.route);
+                      callNext(Servicerequestlistscreen(
+                        addedById: widget.userId,
+                        addedbyName: widget.userName,
+                        addedbyPhone: widget.userPhone,
+                        addedRoute: widget.route,
+                      ), context);
+                    },
+                    icon: Badge.count(
+                      backgroundColor: Colors.red,
+                      padding: const EdgeInsets.all(1),
+                      isLabelVisible:  provider.pendingServiceRequestsCount > 0? true : false,
+                      count:provider.pendingServiceRequestsCount,
+                      child: const Icon(
+                        Icons.task_outlined,
+                        color: blue3F9D, // Ensure blue3F9D is defined in your project
                       ),
-                      if (provider.pendingServiceRequestsCount > 0)
-                        Positioned(
-                          right: 8,
-                          top: 2,
-                          child: Container(
-                            padding: const EdgeInsets.all(4),
-                            decoration: const BoxDecoration(
-                              color: Colors.red, // Badge background color
-                              shape: BoxShape.circle,
-                            ),
-                            constraints: const BoxConstraints(
-                              minWidth: 16,
-                              minHeight: 16,
-                            ),
-                            child: Text(
-                              '${provider.pendingServiceRequestsCount}',
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontSize: 10,
-                                fontWeight: FontWeight.bold,
-                              ),
-                              textAlign: TextAlign.center,
-                            ),
-                          ),
-                        ),
-                    ],
+                    ),
+
                   );
                 },
               ),
-              // IconButton(
-              //   onPressed: () {
-              //     Navigator.push(
-              //         context,
-              //         MaterialPageRoute(
-              //           builder: (context) => NotificationScreen(),
-              //         ));
-              //   },
-              //   icon: const Icon(
-              //     Icons.notifications_outlined,
-              //     color: blue3F9D,
-              //   ),
-              // ),
 
               StreamBuilder<int>(
-                  stream: provider.getUnreadNotificationsCountForSalesExecutive(widget.regionId,widget.route),
-                  initialData: 0,
-                  builder: (context47, snapshot) {
-                    int notViewedCount = snapshot.data ?? 0;
-                    return IconButton(
-                      constraints: const BoxConstraints(
-                        maxWidth: 32,
-                        maxHeight: 40,
+                stream: provider.getUnreadNotificationsCountForSalesExecutive(widget.regionId, widget.route,widget.userId),
+                initialData: 0,
+                builder: (context, snapshot) {
+                  int notViewedCount = snapshot.data ?? 0;
+                  return IconButton(
+
+                    onPressed: () {
+                      callNext(const NotificationforSalesExecutive(), context);
+                      provider.markNotificationsAsViewed(widget.userId);
+                    },
+                    icon: Badge.count(
+                      backgroundColor: Colors.red,
+                      padding: const EdgeInsets.all(1),
+                      isLabelVisible:  notViewedCount > 0? true : false,
+                      count:notViewedCount,
+                      child: const Icon(
+                        Icons.notifications_outlined,
+                        color: blue3F9D, // Ensure blue3F9D is defined in your project
                       ),
-                      onPressed: () {
-                        callNext(const NotificationforSalesExecutive(), context);
-                        provider.markNotificationsAsViewed(widget.userId);
-                      },
-                      icon: Stack(
-                        clipBehavior: Clip.none,
-                        children: [
-                          const Icon(
-                            Icons.notifications_outlined,
-                            color: blue3F9D, // Replace with your blue color
-                            size: 24,
-                          ),
-                          if (notViewedCount > 0)
-                            Positioned(
-                              right: -2,
-                              top: -4,
-                              child: Container(
-                                padding: const EdgeInsets.all(2),
-                                decoration: const BoxDecoration(
-                                  color: Colors.red,
-                                  shape: BoxShape.circle,
-                                ),
-                                constraints: const BoxConstraints(
-                                  minWidth: 17,
-                                  minHeight: 17,
-                                ),
-                                child:  Center(
-                                  child: Text(
-                                    notViewedCount.toString(),
-                                    style: const TextStyle(
-                                      color: Colors.white,
-                                      fontSize: 9,
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                                    textAlign: TextAlign.center,
-                                  ),
-                                ),
-                              ),
-                            ),
-                        ],
-                      ),
-                    );
-                  }
+                    ),
+
+                  );
+                },
               ),
+
               Consumer<SalesManProvider>(
                   builder: (context45, salesmanPro, child) {
                 return IconButton(
-                    constraints: const BoxConstraints(
-                      maxWidth: 32,
-                      maxHeight: 40,
-                    ),
                     onPressed: () {
                       salesmanPro.fetchInformationForSalesman();
                       callNext(Information_Screen(), context);
@@ -405,10 +332,6 @@ class _NavBarScreenForSaleManState extends State<NavBarScreenForSaleMan> {
               Consumer2<AuthProviderForDriver, SalesManProvider>(
                 builder: (context45, driverAuthPro, salesManPro, child) {
                   return IconButton(
-                      constraints: const BoxConstraints(
-                        maxWidth: 46,
-                        maxHeight: 50,
-                      ),
                     onPressed: () async {
                       // Show loader
                       showDialog(
@@ -484,7 +407,7 @@ class _NavBarScreenForSaleManState extends State<NavBarScreenForSaleMan> {
                       homeProvider.toggleModeBuildingList();
                       homeProvider.selectCategory("Pending");
                       homeProvider.toggleModeBuildingList();
-                      salesExPro.fetchNotificationForSalesExecutive(widget.regionId,widget.route);
+                      salesExPro.fetchNotificationForSalesMan(widget.regionId,widget.route);
                       DateTime day = DateTime.now();
                       DateTime firstDate =
                           DateTime(day.year, day.month, day.day);
@@ -504,7 +427,7 @@ class _NavBarScreenForSaleManState extends State<NavBarScreenForSaleMan> {
                       salesReportPro.fetchDashboardReportForSalesman(
                           widget.userId, firstDate, endDate);
                       salesReportPro.selectCategory('Dashboard');
-                      salesManPro.fetchCreditAmount();
+                      salesManPro.fetchCreditAmount(widget.userId);
                       break;
                     case 2:
                       salesManPro.fetchDailyClosingStatus(widget.regionId,widget.route);

@@ -1,24 +1,19 @@
 
 
-import 'dart:math';
-import 'dart:typed_data';
-
-import 'package:dropdown_button2/dropdown_button2.dart';
-import 'package:flutter/cupertino.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/CustomerCareWebMainProvider.dart';
 
 import '../../../../../Constants/SizedBox.dart';
+import '../../../../../Constants/fontSize.dart';
 import '../../../../../Constants/fontWeights.dart';
 import '../../../../../Constants/myColors.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../../Customer Care (Web)/Controllers/pendingTasksProvider.dart';
 import '../../../../Customer Care (Web)/Widgets/showDialogs/raise_a_ticket.dart';
 import '../../../../Customer Care (Web)/views/PendingTasksForCustomerCare/loadMoreForPendingTask.dart';
-import '../../../../Customer Care (Web)/views/PendingTasksForCustomerCare/pending_task_location_task_widget.dart';
-import '../../../widgets/widget_for_customer_care_manager.dart';
 
 
 
@@ -48,6 +43,8 @@ class _TicketsraisedForAssignedtabsState extends State<TicketsraisedForAssignedt
 
   @override
   Widget build(BuildContext context) {
+    final ScrollController verticalScrollController = ScrollController();
+
     double screenWidth = MediaQuery.of(context).size.width;
     double screenHeight = MediaQuery.of(context).size.height;
     double baseFontSize = (screenWidth / 1920) * 14;
@@ -55,11 +52,26 @@ class _TicketsraisedForAssignedtabsState extends State<TicketsraisedForAssignedt
     double basePadding = (screenWidth / 1920) * 10;
     var height=MediaQuery.of(context).size.height;
     var width=MediaQuery.of(context).size.width;
-  return WillPopScope(
-      onWillPop: () async{
-        return false;
-      },
-      child: Expanded(
+
+
+    if (kIsWeb) {
+      // html.window.onPopState.listen((event) {
+      //   event.preventDefault();
+      //   html.window.history.pushState(null, '', html.window.location.href);
+      //   // Optionally show a dialog or handle navigation logic
+      //   // Example: showDialog(context: context, builder: (_) => AlertDialog(...));
+      // });
+    }
+
+  return PopScope(
+    canPop: false, // Prevent popping the route
+    onPopInvokedWithResult: (didPop, result) async {
+      if (didPop) return; // If already popped, do nothing
+      // Add custom logic here, e.g., show a confirmation dialog
+      // bool shouldPop = await showDialog(...);
+      // if (shouldPop) Navigator.of(context).pop();
+    },
+    child:Expanded(
       child: Consumer<PendingTasksProvider>(
               builder: (context,provider,child) {
                 return
@@ -199,8 +211,9 @@ class _TicketsraisedForAssignedtabsState extends State<TicketsraisedForAssignedt
                                     return Row(
                                       children: [
                                         // Scrollable content area
-                                        Expanded(
+                                        Expanded(flex: 5,
                                           child: SingleChildScrollView(
+                                            physics: ScrollPhysics(),
                                             scrollDirection: Axis.horizontal,
                                             child: Column(
                                               crossAxisAlignment: CrossAxisAlignment.start,
@@ -238,173 +251,209 @@ class _TicketsraisedForAssignedtabsState extends State<TicketsraisedForAssignedt
                                                       _buildHeaderCell("Category of Issue", width / 9, width),
                                                       _buildHeaderCell("Complaint Brief", width / 8.5, width),
                                                       _buildHeaderCell("Assigned to", width / 10, width),
+                                                      _buildHeaderCell("Follow Up By", width / 10, width),
+                                                      _buildHeaderCell("Called By", width / 10, width),
                                                       _buildHeaderCell("", width / 10, width), // Edit column
                                                     ],
                                                   ),
                                                 ),
                                                 // Data rows (without status column)
-                                                Expanded(
-                                                  child: SingleChildScrollView(
-                                                    scrollDirection: Axis.vertical,
-                                                    child: Consumer<PendingTasksProvider>(
-                                                        builder: (context, tValue, _) {
-                                                          if (tValue.isLoadingFetchpendingTask) {
-                                                            return Container(
-                                                              height: height / 2,
-                                                              width: width,
-                                                              alignment: Alignment.center,
-                                                              child: const Column(
-                                                                mainAxisAlignment: MainAxisAlignment.center,
-                                                                children: [
-                                                                  Center(
-                                                                    child: CircularProgressIndicator(color: Colors.blue),
-                                                                  ),
-                                                                ],
-                                                              ),
-                                                            );
-                                                          }
-                                                          else if (tValue.pendingTaskList.isEmpty) {
-                                                            return Container(
-                                                              height: height / 2,
-                                                              width: width,
-                                                              alignment: Alignment.center,
-                                                              child: Column(
-                                                                mainAxisAlignment: MainAxisAlignment.center,
-                                                                children: [
-                                                                  Text(
-                                                                    "No records found",
-                                                                    style: GoogleFonts.poppins(
-                                                                      color: Colors.black54,
-                                                                      fontWeight: FontWeight.w500,
-                                                                      fontSize: width / 80,
-                                                                    ),
-                                                                  ),
-                                                                ],
-                                                              ),
-                                                            );
-                                                          }
-                                                          else {
-                                                            return Column(
-                                                              children: List.generate(tValue.pendingTaskList.length, (index) {
-                                                                var activity = tValue.pendingTaskList[index];
-                                                                Color colorRow = index.isEven ? Colors.white : whiteF4F4;
-                                                                return Container(
-                                                                  decoration: BoxDecoration(color: colorRow),
-                                                                  height: height / 15,
-                                                                  child: Row(
-                                                                    children: [
-                                                                      _buildDataCell((activity.sl).toString(), width / 19, width, height),
-                                                                      _buildDataCell(activity.customerRegion, width / 8, width, height),
-                                                                      _buildDataCell(activity.customerRoute, width / 9, width, height),
-                                                                      _buildDataCell(activity.agentName, width / 9, width, height),
-                                                                      _buildDataCell(activity.customerCategory, width / 7, width, height),
-                                                                      _buildDataCell(activity.customerName, width / 10, width, height),
-                                                                      _buildDataCell(activity.customerId, width / 9, width, height),
-                                                                      _buildDataCell(
-                                                                          activity.customerPhoneNumber != null && activity.customerPhoneNumber.isNotEmpty
-                                                                              ? "+ ${activity.customerPhoneNumber[0]}"
-                                                                              : "",
-                                                                          width / 9, width, height
-                                                                      ),
-                                                                      _buildDataCell(activity.deliveryDay, width / 9.5, width, height),
-                                                                      _buildDataCell(activity.customerBuildingName, width / 9.5, width, height),
-                                                                      _buildDataCell(activity.customerFloorNo, width / 9, width, height),
-                                                                      _buildDataCell(activity.customerRoomNo, width / 8, width, height),
-                                                                      _buildDataCell(activity.date, width / 9, width, height),
-                                                                      _buildDataCell(activity.time, width / 7, width, height),
-                                                                      _buildDataCell(activity.customerMessage, width / 9, width, height),
-                                                                      _buildDataCell(activity.mainIssue, width / 9, width, height),
-                                                                      _buildDataCell(activity.subIssue, width / 9, width, height),
-                                                                      _buildDataCell(
-                                                                          activity.subDetailIssue.isNotEmpty ? activity.subDetailIssue : "-----------",
-                                                                          width / 9, width, height
-                                                                      ),
-                                                                      _buildDataCell(activity.complaintBrief, width / 8.5, width, height),
-                                                                      _buildDataCell(activity.assignedTo, width / 10, width, height),
-                                                                      // Edit button
-                                                                      _buildEditCell(activity, width, height, context),
-                                                                    ],
-                                                                  ),
-                                                                );
-                                                              }),
-                                                            );
-                                                          }
-                                                        }
-                                                    ),
-                                                  ),
-                                                ),
-                                              ],
-                                            ),
-                                          ),
-                                        ),
-                                        // Fixed Status Column
-                                        Container(
-                                          width: width / 9,
-                                          decoration: BoxDecoration(
-                                            color: Colors.white,
-                                            border: Border(
-                                              left: BorderSide(color: Colors.grey.shade300, width: 1),
-                                            ),
-                                          ),
-                                          child: Column(
-                                            children: [
-                                              // Status Header
-                                              Container(
-                                                height: 54,
-                                                decoration: BoxDecoration(
-                                                  color: tableblue,
-                                                  borderRadius: const BorderRadius.only(
-                                                    topRight: Radius.circular(8),
-                                                  ),
-                                                ),
-                                                child: Row(
-                                                  mainAxisAlignment: MainAxisAlignment.center,
-                                                  children: [
-                                                    Text(
-                                                      "Status",
-                                                      style: GoogleFonts.poppins(
-                                                        color: Colors.black,
-                                                        fontWeight: FontWeight.w500,
-                                                        fontSize: width / 120,
-                                                      ),
-                                                    ),
-                                                    const SizedBox(width: 8),
-                                                    Image.asset("assets/images/sort icon.png", scale: height / 125),
-                                                  ],
-                                                ),
-                                              ),
-                                              // Status Data
-                                              Expanded(
-                                                child: SingleChildScrollView(
+                                                SingleChildScrollView(
                                                   scrollDirection: Axis.vertical,
                                                   child: Consumer<PendingTasksProvider>(
                                                       builder: (context, tValue, _) {
                                                         if (tValue.isLoadingFetchpendingTask) {
                                                           return Container(
                                                             height: height / 2,
+                                                            width: width,
                                                             alignment: Alignment.center,
-                                                            child: const SizedBox.shrink(),
+                                                            child: const Column(
+                                                              mainAxisAlignment: MainAxisAlignment.center,
+                                                              children: [
+                                                                Center(
+                                                                  child: CircularProgressIndicator(color: Colors.blue),
+                                                                ),
+                                                              ],
+                                                            ),
                                                           );
-                                                        } else if (tValue.pendingTaskList.isEmpty) {
+                                                        }
+                                                        else if (tValue.pendingTaskList.isEmpty) {
                                                           return Container(
                                                             height: height / 2,
+                                                            width: width,
                                                             alignment: Alignment.center,
-                                                            child: const SizedBox.shrink(),
+                                                            child: Column(
+                                                              mainAxisAlignment: MainAxisAlignment.center,
+                                                              children: [
+                                                                Text(
+                                                                  "No records found",
+                                                                  style: GoogleFonts.poppins(
+                                                                    color: Colors.black54,
+                                                                    fontWeight: FontWeight.w500,
+                                                                    fontSize: width / 80,
+                                                                  ),
+                                                                ),
+                                                              ],
+                                                            ),
                                                           );
-                                                        } else {
+                                                        }
+                                                        else {
                                                           return Column(
                                                             children: List.generate(tValue.pendingTaskList.length, (index) {
                                                               var activity = tValue.pendingTaskList[index];
                                                               Color colorRow = index.isEven ? Colors.white : whiteF4F4;
-                                                              return _buildStatusCell(activity, width, height, context, colorRow);
+                                                              return Container(
+                                                                decoration: BoxDecoration(color: colorRow),
+                                                                height: height / 15,
+                                                                child: Row(
+                                                                  children: [
+                                                                    _buildDataCell((activity.sl).toString(), width / 19, width, height),
+                                                                    _buildDataCell(activity.customerRegion, width / 8, width, height),
+                                                                    _buildDataCell(activity.customerRoute, width / 9, width, height),
+                                                                    _buildDataCell(activity.agentName, width / 9, width, height),
+                                                                    _buildDataCell(activity.customerCategory, width / 7, width, height),
+                                                                    _buildDataCell(activity.customerName, width / 10, width, height),
+                                                                    _buildDataCell(activity.customerId, width / 9, width, height),
+                                                                    _buildDataCell(
+                                                                        activity.customerPhoneNumber != null && activity.customerPhoneNumber.isNotEmpty
+                                                                            ? "+ ${activity.customerPhoneNumber[0]}"
+                                                                            : "",
+                                                                        width / 9, width, height
+                                                                    ),
+                                                                    _buildDataCell(activity.deliveryDay, width / 9.5, width, height),
+                                                                    _buildDataCell(activity.customerBuildingName, width / 9.5, width, height),
+                                                                    _buildDataCell(activity.customerFloorNo, width / 9, width, height),
+                                                                    _buildDataCell(activity.customerRoomNo, width / 8, width, height),
+                                                                    _buildDataCell(activity.date, width / 9, width, height),
+                                                                    _buildDataCell(activity.time, width / 7, width, height),
+                                                                    _buildDataCell(activity.customerMessage, width / 9, width, height),
+                                                                    _buildDataCell(activity.mainIssue, width / 9, width, height),
+                                                                    _buildDataCell(activity.subIssue, width / 9, width, height),
+                                                                    _buildDataCell(
+                                                                        activity.subDetailIssue.isNotEmpty ? activity.subDetailIssue : "-----------",
+                                                                        width / 9, width, height
+                                                                    ),
+                                                                    _buildDataCell(activity.complaintBrief, width / 9, width, height),
+                                                                    _buildDataCell(activity.attentingBy, width /9.5, width, height),
+                                                                    _buildDataCell(activity.calledBy, width / 9, width, height),
+                                                                    _buildDataCell(activity.assignedTo, width / 10, width, height),
+                                                                    // Edit button
+                                                                    _buildEditCell(activity, width, height, context),
+                                                                  ],
+                                                                ),
+                                                              );
                                                             }),
                                                           );
                                                         }
                                                       }
                                                   ),
                                                 ),
+                                              ],
+                                            ),
+                                          ),
+                                        ),
+                                        Expanded(flex: 1,
+                                          child: Container(
+                                            alignment: Alignment.topCenter,
+                                            width: 130,
+                                            decoration: BoxDecoration(
+                                              border: Border(left: BorderSide(color: Colors.grey.shade300, width: 1)),
+                                            ),
+                                            child: SingleChildScrollView(
+                                              controller: verticalScrollController,
+                                              physics: const NeverScrollableScrollPhysics(),
+                                              child: Column(mainAxisAlignment: MainAxisAlignment.start,
+
+                                                children: [
+                                                  // Header
+                                                  Container(
+                                                        height: 54,
+                                                    width: double.infinity,
+                                                    decoration: const BoxDecoration(color: blueDDF3),
+                                                    child: Center(
+                                                      child: Text(
+                                                        "Status",
+                                                        style: GoogleFonts.poppins(
+                                                          fontWeight: wt500,
+                                                          fontSize: font12,
+                                                          color: black1111,
+                                                        ),
+                                                      ),
+                                                    ),
+                                                  ),
+
+                                                  // Status cells
+                                                  for (int i = 0; i < val.pendingTaskList.length; i++)
+                                                    Container(
+                                                      height: 48,
+                                                      width: double.infinity,
+                                                      decoration: BoxDecoration(
+                                                        color: i % 2 == 1 ? whiteF4F4 : whiteFFFF,
+                                                      ),
+                                                      child: Center(
+                                                        child: Consumer<PendingTasksProvider>(
+                                                          builder: (context, value1, child) {
+
+                                                                              final List<String> statusOptions = ["Pending", "Attending", "Completed"];
+
+                                                                              final task = val.pendingTaskList[i];
+                                                                              // final cell = task.calledStatus;
+
+                                                                              final cell = task.calledStatus ?? "Pending";
+                                                                              final validValue = statusOptions.contains(cell) ? cell : "Pending";
+                                          // Optionally add "-" or any fallback value
+                                          //                                     final validValue = statusOptions.contains(cell) ? cell : null;
+                                                                              return Container(
+                                                                              padding: const EdgeInsets.symmetric(horizontal: 8),
+                                                                              decoration: BoxDecoration(
+                                                                              borderRadius: BorderRadius.circular(5),
+                                                                              color: cell == "Pending"
+                                                                              ? const Color(0xff008ED0)
+                                          : cell == "Attending"
+                                                                              ? const Color(0xFFFFF4CC)
+                                          : cell == "Completed"
+                                                                              ? const Color(0xFFC7FFC7)
+                                          : Colors.grey.shade200,
+                                                                              ),
+                                                                              child: DropdownButtonHideUnderline(
+                                                                              child: DropdownButton<String>(
+                                                                              value: validValue,
+                                                                              icon: const Icon(Icons.keyboard_arrow_down_rounded, size: 18),
+                                                                              dropdownColor: Colors.white,
+                                                                              style: GoogleFonts.poppins(
+                                                                              fontWeight: wt500,
+                                                                              fontSize: font12,
+                                                                              color: black1111,
+                                                                              ),
+                                                                              items: statusOptions.map((String value) {
+                                                                              return DropdownMenuItem<String>(
+                                                                              value: value,
+                                                                              child: Text(value),
+                                                                              );
+                                                                              }).toList(),
+                                                                              onChanged: (newValue) async {
+                                                                              if (newValue != null && newValue != cell) {
+                                                                              await value1.changeCallingStatus(newValue, task.id);
+                                                                              ScaffoldMessenger.of(context).showSnackBar(
+                                                                              SnackBar(
+                                                                              content: Text("Status updated to $newValue"),
+                                                                              backgroundColor: Colors.green,
+                                                                              behavior: SnackBarBehavior.floating,
+                                                                              duration: const Duration(seconds: 2),
+                                                                              ),
+                                                                              );
+                                                                              }
+                                                                              },
+                                                                              ),
+                                                                              ),
+                                                                              );
+                                                          },
+                                                        ),
+                                                      ),
+                                                    ),
+                                                ],
                                               ),
-                                            ],
+                                            ),
                                           ),
                                         ),
                                       ],

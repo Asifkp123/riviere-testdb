@@ -5820,22 +5820,21 @@ List<StaffDetailsClass> filteredExecutivesForRoute = [];
     try {
       combinedList.clear();
       originalList.clear();
-
-      print("ssssssssssssss : $status");
+      print("dddddddddddddd $status");
       final QuerySnapshot focSnapshot = await db
           .collection('FOC_REQUESTS')
           .where('REGION', isEqualTo: addedRegion)
           .where('STATUS', isEqualTo: status)
           .where(
-        status == 'PENDING' ? 'ADDED_DATE' : 'REQUEST_DATE',
+        status == 'PENDING' ? 'ADDED_DATE' : 'REQUESTED_TIME',
         isGreaterThanOrEqualTo: startDate,
       )
           .where(
-        status == 'PENDING' ? 'ADDED_DATE' : 'REQUEST_DATE',
+        status == 'PENDING' ? 'ADDED_DATE' : 'REQUESTED_TIME',
         isLessThanOrEqualTo: endDate,
       )
           .orderBy(
-        status == 'PENDING' ? 'ADDED_DATE' : 'REQUEST_DATE',
+        status == 'PENDING' ? 'ADDED_DATE' : 'REQUESTED_TIME',
         descending: true,
       ).get();
       if(focSnapshot.docs.isNotEmpty){
@@ -5979,6 +5978,7 @@ List<StaffDetailsClass> filteredExecutivesForRoute = [];
 
 
   Future<void> changeStatusOfFocPending(
+      String enquiryId,
       String id,
       String addedbyId,
       String addedByName,
@@ -5990,14 +5990,21 @@ List<StaffDetailsClass> filteredExecutivesForRoute = [];
       ) async {
 
     int finalBottleCount = currentRequiredBottles + incrementValue;
-    db.collection("FOC_REQUESTS").doc(id).update({
-      'STATUS':'REQUESTED',
-      'REQUESTED_BY_ID':addedbyId,
-      'REQUESTED_BY_NAME':addedByName,
-      'REQUESTED_BY_PHONE':addedByPhone,
-      'REQUESTED_TIME':DateTime.now(),
+    db.collection("FOC_REQUESTS").doc(id).set({
+      'STATUS':'APPROVED',
+      'APPROVED_BY_ID':addedbyId,
+      'APPROVED_BY_NAME':addedByName,
+      'APPROVED_BY_PHONE':addedByPhone,
+      'APPROVED_TIME':DateTime.now(),
       'NUMBER_OF_BOTTLES': finalBottleCount,
-    },);
+    },SetOptions(merge: true));
+
+    db.collection("ENQUIRIES").doc(enquiryId).set({
+      'APPROVED_FOC_BOTTLES': finalBottleCount,
+      'FOC_STATUS':'APPROVED',
+    },SetOptions(merge: true));
+
+    notifyListeners();
 
   }
 
@@ -6279,6 +6286,7 @@ List<StaffDetailsClass> filteredExecutivesForRoute = [];
           map["ADDED_BY_NAME"]??"",
           "", map["LATITUDE"]??"",
           map["LONGITUDE"]??"",
+          map["URGENT_ORDER"]??"",
         ));
       }
       filterSaleExecutiveDriverPhoneOrdersList=saleExecutiveDriverPhoneOrdersList;
@@ -6465,8 +6473,11 @@ List<StaffDetailsClass> filteredExecutivesForRoute = [];
               map["MAIN_ROAD"] ?? "",
               map["ADDED_BY_NAME"] ?? "",
               "",
-              map["LATITUDE"] ?? "",
-              map["LONGITUDE"] ?? "", map["ADDED_ADMIN_TYPE"] ??"",map["REGION"]??"",
+              // map["LATITUDE"] ?? "",
+              double.tryParse(map["LATITUDE"]?.toString() ?? "0") ?? 0.0,
+              double.tryParse(map["LONGITUDE"]?.toString() ?? "0") ?? 0.0,
+              // map["LONGITUDE"] ?? "",
+              map["ADDED_ADMIN_TYPE"] ??"",map["REGION"]??"",
               map["LAND_MARK"]??"", map["ADDED_BY_NAME"]??"",map["REMARKS"]??"",map["SECTION"]??"",map["CREDIT_LIMIT"]??"",
               map["PAYMENT_MODE"]??"",
               map["PAYMENT_TERM"]??"",

@@ -682,6 +682,7 @@ class CustomerDetailsScreenForDriver extends StatelessWidget {
             Consumer<MainProvider>(builder: (context, value, child) {
               return InkWell(
                 onTap: () {
+                  print("dskhksdcksd");
                   callNext(InHandProductsForDriver(), context);
                 },
                 child: Container(

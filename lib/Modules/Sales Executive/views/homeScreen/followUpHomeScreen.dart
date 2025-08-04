@@ -59,6 +59,9 @@ class FollowUpHomeScreen_salesExecutive extends StatelessWidget {
                         provider.getCustomerDetailsFromEnquiries(item.enquiryId).then((customerDetailsModel) {
                           if (customerDetailsModel != null) {
                             provider.setFollowupNotRequired(false);
+                            if(item.customerCategory=="Watchman"){
+                              provider.fetchFocRequestStatus(customerDetailsModel.customerId);
+                            }
                             // callNext(FollowUpCustomerDetailsScreen(customerData: customerDetailsModel,), context);
                             callNext(EnquiryCustomerDetailsScreen(customerData: customerDetailsModel,userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId, fromWhere: 'UPDATE',), context);
                           } else {
@@ -104,6 +107,9 @@ class FollowUpHomeScreen_salesExecutive extends StatelessWidget {
                           if (customerDetailsModel != null) {
                             provider.setFollowupNotRequired(false);
                             provider.editFollowUpDate(customerDetailsModel.followUpDate!,customerDetailsModel.remarks!);
+                            if(item.customerCategory=="Watchman"){
+                              provider.fetchFocRequestStatus(customerDetailsModel.customerId);
+                            }
                             // callNext(FollowUpCustomerDetailsScreen(customerData: customerDetailsModel,), context);
                             callNext(EnquiryCustomerDetailsScreen(customerData: customerDetailsModel,userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId, fromWhere: 'EDIT',), context);
                           } else {

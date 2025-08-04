@@ -79,10 +79,11 @@ class _SearchCustomerWidgetState extends State<SearchCustomerWidget> {
           String? routID = customers.first['ROUTE_ID']?.toString() ?? '-';
           String? routNumber = customers.first['ROUTE_NUMBER']?.toString() ?? '-';
           String? customerPrice = customers.first['CUSTOMER_PRICE']?.toString() ?? '-';
-          String? dstBottles = customers.first['DSR_BOTTLES']?.toString() ?? '-';
+          int? dstBottles = customers.first['DSR_BOTTLES'] ?? '0';
           // String? cusID = customers.first['CUSTOMER_ID']?.toString() ?? '-';
           print("Regionsss: $routID, Customer ID: $cusID");
           print("ROUTE_NUMBEReeeeeeeeeeeeeeee: $routID, Customer ID: $routNumber");
+          print(dstBottles);
 
         await  carePro.setCustomerID(
             cusID,
@@ -91,7 +92,7 @@ class _SearchCustomerWidgetState extends State<SearchCustomerWidget> {
             (routID.isNotEmpty ? routID ?? '-' : '-'),
             (routNumber.isNotEmpty ?routNumber ?? '-' : '-'),
             (customerPrice.isNotEmpty ?customerPrice ?? '-' : '-'),
-            (dstBottles.isNotEmpty ?dstBottles ?? '-' : '-'),
+            (dstBottles != null ?dstBottles ?? 0 : 0),
           );
 
           print("Customer ID set: ${activityLogPro.selectedCustomerID}");

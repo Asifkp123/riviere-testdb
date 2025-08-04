@@ -83,7 +83,7 @@ class SalesReportForSalesMan extends StatelessWidget {
               },
               child: Container(
                 margin: const EdgeInsets.symmetric(horizontal: 14),
-                padding: const EdgeInsets.only(left: 15),
+                padding: const EdgeInsets.only(left: 15,top: 5,bottom: 5),
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(8),
                   color: blue8ED0,
@@ -107,12 +107,10 @@ class SalesReportForSalesMan extends StatelessWidget {
                       color: whiteFFFF,
                     ),
                     Spacer(),
-                    IconButton(
-                      onPressed: () {
-                        // callNext(ProductWiseSaleScreen(), context);
-                      },
-                      icon: Icon(Icons.navigate_next_outlined,
-                          color: whiteFFFF, size: 15),
+                    const Padding(
+                      padding: EdgeInsets.all(8.0),
+                      child: Icon(Icons.navigate_next_outlined,
+                          color: whiteFFFF, size: 20),
                     ),
                   ],
                 ),

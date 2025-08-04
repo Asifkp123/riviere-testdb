@@ -43,7 +43,9 @@ class InventoryInStoreMangerWeb extends StatelessWidget {
                   fontWeight: FontWeight.w400,
                 ),
               ),
-              items: provider.productionUnits.map((unit) {
+              items: provider.productionUnits
+                  .where((unit) => unit.name != "Scrap")
+                  .map((unit) {
                 return DropdownMenuItem<UnitModel>(
                   value: unit,
                   child: Padding(
@@ -59,6 +61,7 @@ class InventoryInStoreMangerWeb extends StatelessWidget {
                   ),
                 );
               }).toList(),
+
               onChanged: (UnitModel? newValue) {
                 if (newValue != null) {
                   provider.setSelectedUnit(newValue.name);
@@ -147,8 +150,10 @@ class InventoryInStoreMangerWeb extends StatelessWidget {
                     final filteredProducts = value2.inventoryProducts
                         .where((product) =>
                     !fiveGallonProductIds.contains(product.productId) &&
-                        product.productCategoryName == "Accessories")
+                        product.productCategoryName == "Accessories" &&
+                        !product.productName.trim().toLowerCase().startsWith("used")) // Case insensitive + Trim
                         .toList();
+
 
                     return ListView.builder(
                       itemCount: filteredProducts.length,

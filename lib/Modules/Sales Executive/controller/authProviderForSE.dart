@@ -475,6 +475,7 @@ userAuthorizedForSE(phoneNumber, context);
   String staffRegionId= "";
   List<dynamic> salesExecutiveRouteList=[];
   List<String> salesExecutiveAllRouteList=[];
+
   Future<void> userAuthorizedForSE(String? phoneNumber, BuildContext context) async {
      staffEmployeeId="";
      staffId= "";
@@ -524,6 +525,7 @@ userAuthorizedForSE(phoneNumber, context);
       await prefs.setStringList('routeString', staffRouteForSt);
       salesExecutiveRouteList = (map['STAFF_ROUTE'] is List)
           ? List<dynamic>.from(map['STAFF_ROUTE']) : [];
+      salesExecutiveProvider.newRoutesListForSE= List<String>.from(salesExecutiveRouteList);
       salesExecutiveProvider.underSalesExecutiveIdList = (map['UNDER_SALES_EXECUTIVE_ID'] is List)
           ? List<dynamic>.from(map['UNDER_SALES_EXECUTIVE_ID']) : [];
       salesExecutiveRouteList.sort((a, b) => b.toString().compareTo(a.toString()));
@@ -564,9 +566,10 @@ userAuthorizedForSE(phoneNumber, context);
                      salesExecutiveProvider.setHomeFromDate(day);
                      salesExecutiveProvider.setHomeToDate(day);
                      salesExecutiveProvider.fetchSalesExecutives();
-      salesManProvider.fetchCoupons(staffRegionId,);
+                     salesExecutiveProvider.fetchStockTransfer();
+                    salesManProvider.fetchCoupons(staffRegionId,);
                      salesExecutiveProvider.fetchEnquiries(staffId,"SAVED",staffRegionId,staffRoute,firstDate,endDate);
-                     salesExecutiveProvider.fetchNotificationForSalesExecutive(staffRegionId,staffRoute);
+                    await salesExecutiveProvider.fetchNotificationForSalesExecutive(staffRegionId,staffRoute);
                      salesExecutiveProvider.fetchDeliveryDays();
                      callNextReplacement(BottomNavigation(userId: staffId, userName: staffName, userPhone: staffPhone, region: staffRegion, regionId: staffRegionId,), context);
                  //     break;
@@ -576,6 +579,19 @@ userAuthorizedForSE(phoneNumber, context);
 
 
 
+    }else{
+ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text("Mobile number not found or not a Sales Executive"),
+          backgroundColor: Colors.red,
+        ),
+      );
+      mobileController.clear();
+      _isLoading = false;
+SharedPreferences prefs = await SharedPreferences.getInstance();
+prefs.clear();
+      notifyListeners();
+      callNextReplacement(const LoginScreenForSEApp(), context);
     }
 
   }

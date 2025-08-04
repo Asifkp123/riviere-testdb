@@ -517,6 +517,21 @@ class CustomerDetailsScreen extends StatelessWidget {
                           Text_Widget(
                               text: data!.remarks,
                               fontSize: font14),
+                          data!.classification =="Corporate Customer"?
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              sizedBoxHT10,
+                              Text_Widget(
+                                  text: "Credit Customer",
+                                  color: grey9B9B,
+                                  fontSize: font12),
+                              sizedBoxHT5,
+                              Text_Widget(
+                                  text: data!.isCreditCustomer, fontSize: font14),
+                            ],
+                          ):SizedBox(),
+
                         ],
                       ),
 

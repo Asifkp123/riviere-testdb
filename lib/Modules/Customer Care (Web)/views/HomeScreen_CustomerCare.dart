@@ -196,8 +196,8 @@ class _HomeScreen_CustomerCareState extends State<HomeScreen_CustomerCare> {
                                       decoration: BoxDecoration(
                                           color: whiteFFFF,
                                           borderRadius: BorderRadius.circular(12)),
-                                      child: Padding(
-                                        padding: const EdgeInsets.symmetric(
+                                      child: const Padding(
+                                        padding: EdgeInsets.symmetric(
                                             horizontal: 10),
                                         child: Row(
                                           mainAxisAlignment:
@@ -312,8 +312,6 @@ class _HomeScreen_CustomerCareState extends State<HomeScreen_CustomerCare> {
                                                 pendingTaskPro.setCallBackAsselectedCallTypeNotifier();
                                                 mainPro.selectFirstIndex(0,"Call Back");
                                                 pendingTaskPro.isPendingTskFilterActive = false;
-                                                // print( pendingTaskPro.isPendingTskFilterActive);
-                                                // print("fhbghjbfvhj");
                                                 callNext(const PendingTasksHomeForCustomerCare(), context);
                                               },
                                               child: Stack(
@@ -504,7 +502,7 @@ class _HomeScreen_CustomerCareState extends State<HomeScreen_CustomerCare> {
                                         servicePro.fetchActivityRegions();
                                         servicePro.initializeTabOptions(context, 'home');
                                         servicePro.isAgreementFilterBool = false;
-                                        callNext( ServiceAgremenScreen(fromWhere: 'home',), context);
+                                        callNext( const ServiceAgremenScreen(fromWhere: 'home',), context);
                                       },
                                       child: Container(
                                         width: width / 5.8,
@@ -819,7 +817,7 @@ class _HomeScreen_CustomerCareState extends State<HomeScreen_CustomerCare> {
                               ],
                             )
                           ),
-                          SizedBox(height: 67,),
+                          const SizedBox(height: 67,),
                           Row(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: carePro.recentSearches.asMap().entries.map((entry) {
@@ -1015,18 +1013,19 @@ Future<void> handleSearch(
         String? routID = customers.first['ROUTE_ID']?.toString() ?? '-';
         String? routNumber = customers.first['ROUTE_NUMBER']?.toString() ?? '-';
         String? customerPrice = customers.first['CUSTOMER_PRICE']?.toString() ?? '-';
-        String? customerDsrBottles = customers.first['DSR_BOTTLES']?.toString() ?? '-';
+        int? customerDsrBottles = customers.first['DSR_BOTTLES'] ?? 0;
         // String? cusID = customers.first['CUSTOMER_ID']?.toString() ?? '-';
+print(customerDsrBottles);
+print("customerDsrBottles");
 
-
-        await  carePro.setCustomerID(
+        await carePro.setCustomerID(
           cusID,
           context,
-          (region.isNotEmpty ? region ?? '-' : '-'),
-          (routID.isNotEmpty ? routID ?? '-' : '-'),
-          (routNumber.isNotEmpty ?routNumber ?? '-' : '-'),
-          (customerPrice.isNotEmpty ?customerPrice ?? '-' : '-'),
-          (customerDsrBottles.isNotEmpty ?customerDsrBottles ?? '-' : '-'),
+          region.isNotEmpty ? region : '-', // Simplified ternary
+          routID.isNotEmpty ? routID : '-', // Simplified ternary
+          routNumber.isNotEmpty ? routNumber : '-', // Simplified ternary
+          customerPrice.isNotEmpty ? customerPrice : '-', // Simplified ternary
+          (customerDsrBottles != null ?customerDsrBottles ?? 0 : 0),
         );
 
         print("Customer ID set: ${activityLogPro.selectedCustomerID}");

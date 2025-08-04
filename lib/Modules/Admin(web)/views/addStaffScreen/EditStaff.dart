@@ -388,7 +388,7 @@ class StaffEditPage extends StatelessWidget {
                                         ),
                                         const SizedBox(height: 8), // Standardized spacing
                                         Container(
-                                          height: MediaQuery.of(context).size.height * 0.07, // Responsive height
+                                          height: MediaQuery.of(context).size.height * 0.06, // Responsive height
                                           width: double.infinity, // Full width
                                           margin: const EdgeInsets.symmetric(horizontal: 8),
                                           padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 8),

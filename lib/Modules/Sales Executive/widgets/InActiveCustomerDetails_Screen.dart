@@ -454,8 +454,55 @@ class InActiveCustomerDetailScreen extends StatelessWidget {
                               fontSize: font12),
                           sizedBoxHT5,
                           Text_Widget(
-                              text: data!.remarks,
+                              text:data!. remarks,
                               fontSize: font14),
+                          data!.classification =="Corporate Customer"?
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              sizedBoxHT10,
+                              Text_Widget(
+                                  text: "Credit Customer",
+                                  color: grey9B9B,
+                                  fontSize: font12),
+                              sizedBoxHT5,
+                              Text_Widget(
+                                  text: data!.isCreditCustomer, fontSize: font14),
+                            ],
+                          ):SizedBox(),
+                          data!.classification =="Corporate Customer" && data!.isCreditCustomer == "YES"?
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text_Widget(
+                                      text: "Payment Mode",
+                                      color: grey9B9B,
+                                      fontSize: font12),
+                                  sizedBoxHT5,
+                                  Text_Widget(
+                                      text: data!.paymentMode, fontSize: font14),
+                                ],
+                              ),
+                              SizedBox(
+                                child: Column(
+                                  crossAxisAlignment:
+                                  CrossAxisAlignment.start,
+                                  children: [
+                                    Text_Widget(
+                                        text: "Payment Term",
+                                        color: grey9B9B,
+                                        fontSize: font12),
+                                    sizedBoxHT5,
+                                    Text_Widget(
+                                        text: data!.paymentTerm, fontSize: font14),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ):SizedBox(),
                         ],
                       ),
 

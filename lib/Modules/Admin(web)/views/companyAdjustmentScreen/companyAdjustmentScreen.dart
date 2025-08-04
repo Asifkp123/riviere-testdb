@@ -34,7 +34,7 @@ class CompanyAdjustmentsForAdmin extends StatelessWidget {
     int totalLostAdjustment =
         pendingLostAdjustment + approvedLostAdjustment + rejectedLostAdjustment;
     switch (provider.selectedCompanyAdjustmentTab) {
-      case 'Missing Adjustment':
+      case 'Missing Adjustmsssent':
         provider.totalCount = totalMissingAdjustment;
         break;
       case 'Lost Adjustment':

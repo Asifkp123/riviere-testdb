@@ -338,18 +338,28 @@ class salesReport_dashboardScreen extends StatelessWidget {
             );
           }
         ),
-        // InkWell(
-        //   onTap:(){
-        //       Navigator.push(
-        //        context,
-        //      MaterialPageRoute(builder: (context) =>salesByCreditScreen()),);},
-        //   child: const Container_Widget(
-        //       backgroundColor: blueF1F5,
-        //       title: 'Sales By Credit',
-        //       paymentData: '245',
-        //       countData: '30',
-        //       textColor: blueAFC2),
-        // ),
+        Consumer<SaleReportScreenProvider>(
+          builder: (context,reportPro,child) {
+            return InkWell(
+              onTap:(){
+                DateTime day = reportPro.selectedDashboardDate ?? DateTime.now();
+                DateTime firstDate = DateTime(day.year, day.month, day.day);
+                DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                reportPro.fetchCreditCustomerReportForSalesman(userId,firstDate,endDate);
+                reportPro.setReportDate(day);
+                  Navigator.push(
+                   context,
+                 MaterialPageRoute(builder: (context) =>salesByCreditScreen(userId: userId,)),);},
+              child:  Container_Widget(
+                  backgroundColor: blueF1F5,
+                  title: 'Sales By Credit',
+                  paymentData: "${reportPro.amountFormat(reportPro.creditCustomerTotalAmount)}AED",
+                  countData: reportPro.creditCustomerCount.toString(),
+
+                  textColor: blueAFC2),
+            );
+          }
+        ),
         Consumer<SaleReportScreenProvider>(
             builder: (context,sa,_) {
             return InkWell(
@@ -416,42 +426,42 @@ class salesReport_dashboardScreen extends StatelessWidget {
             );
           }
         ),
-        InkWell(
-          onTap:(){
-            Navigator.push(
-              context,
-              MaterialPageRoute(builder: (context) =>const MaintenanceChargeScreen()),);},
-          child: const Container_Widget(
-              backgroundColor:greenf8c9,
-              title: 'Maintenance Charge',
-              paymentData: '170 AED',
-              countData: '20',
-              textColor: greenA500),
-        ),
-        InkWell(
-          onTap:(){
-            Navigator.push(
-              context,
-              MaterialPageRoute(builder: (context) => const CouponBookSaleScreen()),);},
-          child: const Container_Widget(
-              backgroundColor:violetC9F8,
-              title: 'Coupon Book Sale',
-              paymentData: '200 AED',
-              countData: '3',
-              textColor: violet13A2),
-        ),
-        InkWell(
-          onTap:(){
-            Navigator.push(
-              context,
-              MaterialPageRoute(builder: (context) =>DigitalCouponSaleDetailsScreen()),);},
-          child: const Container_Widget(
-              backgroundColor:Color(0xffC9E9F8),
-              title: 'Digital Coupon Sale',
-              paymentData: '200 AED',
-              countData: '40',
-              textColor: Color(0xff0078B1)),
-        ),
+        // InkWell(
+        //   onTap:(){
+        //     Navigator.push(
+        //       context,
+        //       MaterialPageRoute(builder: (context) =>const MaintenanceChargeScreen()),);},
+        //   child: const Container_Widget(
+        //       backgroundColor:greenf8c9,
+        //       title: 'Maintenance Charge',
+        //       paymentData: '170 AED',
+        //       countData: '20',
+        //       textColor: greenA500),
+        // ),
+        // InkWell(
+        //   onTap:(){
+        //     Navigator.push(
+        //       context,
+        //       MaterialPageRoute(builder: (context) => const CouponBookSaleScreen()),);},
+        //   child: const Container_Widget(
+        //       backgroundColor:violetC9F8,
+        //       title: 'Coupon Book Sale',
+        //       paymentData: '200 AED',
+        //       countData: '3',
+        //       textColor: violet13A2),
+        // ),
+        // InkWell(
+        //   onTap:(){
+        //     Navigator.push(
+        //       context,
+        //       MaterialPageRoute(builder: (context) =>DigitalCouponSaleDetailsScreen()),);},
+        //   child: const Container_Widget(
+        //       backgroundColor:Color(0xffC9E9F8),
+        //       title: 'Digital Coupon Sale',
+        //       paymentData: '200 AED',
+        //       countData: '40',
+        //       textColor: Color(0xff0078B1)),
+        // ),
         const SizedBox(height: 16,),
         SizedBox(
           width: width/1.11,

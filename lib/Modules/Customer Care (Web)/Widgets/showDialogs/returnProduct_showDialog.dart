@@ -181,7 +181,57 @@ final String customerId;
                                   ),
                                 ),
                               ),
-
+                              SizedBox(height:20 ,),
+                              Consumer<CustomerCareWebMainProvider>(
+                                builder: (context, value12, child) {
+                                  return value12.selectedReturnProductImage != null
+                                      ? GestureDetector(
+                                    onTap: () {
+                                      value12.pickTicketImage(context, "return_product","",0);
+                                    },
+                                    child: Center(
+                                      child: Container(
+                                        padding: const EdgeInsets.symmetric(vertical: 10),
+                                        height: height / 4,
+                                          width: 400,
+                                        decoration: BoxDecoration(
+                                          color: whiteF4F4,
+                                          borderRadius: BorderRadius.circular(12),
+                                        ),
+                                        child: Image.memory(
+                                          value12.selectedReturnProductImage!,
+                                          fit: BoxFit.contain,
+                                        ),
+                                      ),
+                                    ),
+                                  )
+                                      : InkWell(
+                                    onTap: () {
+                                      value12.pickTicketImage(context, "return_product","",0);
+                                    },
+                                    child: Center(
+                                      child: Container(
+                                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+                                        height: height / 15,
+                                        width: width,
+                                        decoration: BoxDecoration(
+                                          color: whiteFFFF,
+                                          borderRadius: BorderRadius.circular(12),
+                                        ),
+                                        child: Align(
+                                          alignment: Alignment.centerLeft,
+                                          child: Text_Widget(
+                                            text: "Upload Photo",
+                                            fontSize: font11,
+                                            fontweight: wt400,
+                                            color: black1111,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  );
+                                },
+                              ),
                               ///holding product section
 
                               // Add this section after the Return Date field and before the submit buttons

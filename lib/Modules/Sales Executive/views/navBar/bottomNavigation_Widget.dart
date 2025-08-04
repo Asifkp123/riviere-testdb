@@ -114,7 +114,7 @@ class BottomNavigation extends StatelessWidget {
                     ),
                     actions: [
                       StreamBuilder<int>(
-                          stream: provider.getUnreadNotificationsCountForSalesExecutive(regionId,provider.selectedRoute),
+                          stream: provider.getUnreadNotificationsCountForSalesExecutive(regionId,provider.selectedRoute,userId),
                           initialData: 0,
                           builder: (context47, snapshot) {
                             int notViewedCount = snapshot.data ?? 0;
@@ -184,10 +184,10 @@ class BottomNavigation extends StatelessWidget {
                             padding: const EdgeInsets.all(8.0),
                             child: Consumer2<MainProvider,SalesExecutiveProvider>(
                                 builder: (context56, mainPro,value, child) {
-                                  return value.salesExecutiveRouteList.isNotEmpty?
+                                  return value.newRoutesListForSE.isNotEmpty?
                                   ListView.builder(
                                     padding: EdgeInsets.zero,
-                                    itemCount: value.salesExecutiveRouteList.length,
+                                    itemCount: value.newRoutesListForSE.length,
                                     shrinkWrap: true,
                                     scrollDirection: Axis.horizontal,
                                     itemBuilder: (BuildContext context12, int index) {
@@ -201,7 +201,7 @@ class BottomNavigation extends StatelessWidget {
                                             DateTime day = DateTime.now();
                                             DateTime firstDate = DateTime(day.year, day.month, day.day);
                                             DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-                                            value.fetchEnquiries(userId,"SAVED",regionId,value.salesExecutiveRouteList[index],firstDate,endDate);
+                                            value.fetchEnquiries(userId,"SAVED",regionId,value.newRoutesListForSE[index],firstDate,endDate);
 
                                           }else{
                                             value.clearCustomerSearch();
@@ -210,7 +210,7 @@ class BottomNavigation extends StatelessWidget {
                                             DateTime firstDate = DateTime(day.year, day.month, day.day);
                                             DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
                                             value.clearCalenderVariables();
-                                            value.fetchCustomers(firstDate,endDate,"Referral",userId,value.salesExecutiveRouteList[index]);
+                                            value.fetchCustomers(firstDate,endDate,"Referral",userId,value.newRoutesListForSE[index]);
                                           }
                                         },
                                         child: Container(
@@ -234,7 +234,7 @@ class BottomNavigation extends StatelessWidget {
                                           ),
                                           child: Center(
                                             child: Text(
-                                              value.salesExecutiveRouteList[index],
+                                              value.newRoutesListForSE[index],
                                               style: TextStyle(
                                                   color: isSelected ? whiteFFFF : black0000,
                                                   fontSize: 14),
@@ -293,11 +293,12 @@ class BottomNavigation extends StatelessWidget {
                           DateTime day = DateTime.now();
                           DateTime firstDate = DateTime(day.year, day.month, day.day);
                           DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-                          saleExPro.fetchEnquiries(userId,"SAVED",regionId,saleExPro.salesExecutiveRouteList[saleExPro.selectedHomeRouteIndex],firstDate,endDate);
+                          saleExPro.fetchEnquiries(userId,"SAVED",regionId,saleExPro.newRoutesListForSE[saleExPro.selectedHomeRouteIndex],firstDate,endDate);
 
                           break;
                           case 1:
                             saleExHomePro.fetchCreditAmount();
+                            saleExHomePro.fetchTotalPaidCreditAmount();
                             saleExHomePro.notifyDateCt();
                             saleExHomePro.toggleDashBoardContainerVisibility(false);
                             mainPro.updateString("Dashboard");
@@ -375,19 +376,53 @@ class BottomNavigation extends StatelessWidget {
                         label: 'Customers',
                       ),
                       BottomNavigationBarItem(
-                        icon: Container(
-                          height: 29,
-                          width: 29,
-                          decoration: BoxDecoration(
-                              color: mainPro.selectedIndex == 3 ? blue8ED0 : null,
-                              borderRadius: BorderRadius.circular(9)),
-                          child: Image.asset(
-                            scale: 2.5,
-                            'assets/icons/stockTransfer_Icon.png',
-                          ),
+                      icon:Stack(
+                              clipBehavior: Clip.none,
+                              children: [
+                                Container(
+                                  height: 29,
+                                  width: 29,
+                                  decoration: BoxDecoration(
+                                    color: mainPro.selectedIndex == 3 ? blue8ED0 : null,
+                                    borderRadius: BorderRadius.circular(9),
+                                  ),
+                                  child: Image.asset(
+                                    'assets/icons/stockTransfer_Icon.png',
+                                    scale: 2.5,
+                                  ),
+                                ),
+                                if (provider.stockTransferList.length > 0)
+                                  Positioned(
+                                    right: -2,
+                                    top: -4,
+                                    child: Container(
+                                      padding: const EdgeInsets.all(2),
+                                      decoration: const BoxDecoration(
+                                        color: Colors.red,
+                                        shape: BoxShape.circle,
+                                      ),
+                                      constraints: const BoxConstraints(
+                                        minWidth: 17,
+                                        minHeight: 17,
+                                      ),
+                                      child: Center(
+                                        child: Text(
+                                          provider.stockTransferList.length.toString(),
+                                          style: const TextStyle(
+                                            color: Colors.white,
+                                            fontSize: 9,
+                                            fontWeight: FontWeight.bold,
+                                          ),
+                                          textAlign: TextAlign.center,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                              ],
                         ),
                         label: 'Stock Transfer',
                       ),
+
                       BottomNavigationBarItem(
                         icon: Container(
                           height: 29,

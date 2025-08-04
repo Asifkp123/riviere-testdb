@@ -82,8 +82,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 class SplashScreenForStoreOperator extends StatefulWidget {
   @override
-  _SplashScreenForStoreOperatorState createState() =>
-      _SplashScreenForStoreOperatorState();
+  _SplashScreenForStoreOperatorState createState() => _SplashScreenForStoreOperatorState();
 }
 
 class _SplashScreenForStoreOperatorState extends State<SplashScreenForStoreOperator> {
@@ -92,30 +91,63 @@ class _SplashScreenForStoreOperatorState extends State<SplashScreenForStoreOpera
   @override
   void initState() {
     super.initState();
-    SharedPreferences.getInstance().then((sharedPrefs) {
-      prefs = sharedPrefs;
-      Future.delayed(const Duration(seconds: 1), () {
-        checkLoginState();
-      });
-    });
+    // Remove delay - start immediately
+    _initializeAndCheck();
+  }
+
+  Future<void> _initializeAndCheck() async {
+    try {
+      // Load SharedPreferences faster
+      prefs = await SharedPreferences.getInstance();
+
+      // Start login check immediately - no delay
+      await checkLoginState();
+    } catch (e) {
+      print('Error in initialization: $e');
+      // If error, go to login screen
+      _navigateToLogin();
+    }
   }
 
   Future<void> checkLoginState() async {
-    AuthProviderForStoreOperator authProviderForStoreOperator =
-    Provider.of(context, listen: false);
-    authProviderForStoreOperator.fixedOtpChecking();
-    bool isLoggedIn = prefs.getBool('isLoggedIn') ?? false;
-    String? operatorPhone = prefs.getString('operatorPhoneNumber');
-    String? operatorId = prefs.getString('operatorId');
-    String? operatorName = prefs.getString('operatorName');
+    try {
+      AuthProviderForStoreOperator authProviderForStoreOperator =
+      Provider.of(context, listen: false);
 
-    if (isLoggedIn &&
-        operatorPhone != null &&
-        operatorName != null &&
-        operatorId != null) {
-      authProviderForStoreOperator.userAuthorizedForStoreOperator(
-          operatorPhone, context);
-    } else {
+      final futures = await Future.wait([
+        Future.value(prefs.getBool('isLoggedIn') ?? false),
+        Future.value(prefs.getString('operatorPhoneNumber')),
+        Future.value(prefs.getString('operatorId')),
+        Future.value(prefs.getString('operatorName')),
+      ]);
+
+      bool isLoggedIn = futures[0] as bool;
+      String? operatorPhone = futures[1] as String?;
+      String? operatorId = futures[2] as String?;
+      String? operatorName = futures[3] as String?;
+
+      if (isLoggedIn &&
+          operatorPhone != null &&
+          operatorName != null &&
+          operatorId != null) {
+
+        // Call fixedOtpChecking in parallel
+        authProviderForStoreOperator.fixedOtpChecking();
+
+        // Navigate to home immediately
+        authProviderForStoreOperator.userAuthorizedForStoreOperator(
+            operatorPhone, context);
+      } else {
+        _navigateToLogin();
+      }
+    } catch (e) {
+      print('Error checking login state: $e');
+      _navigateToLogin();
+    }
+  }
+
+  void _navigateToLogin() {
+    if (mounted) {
       Navigator.pushReplacement(
         context,
         MaterialPageRoute(

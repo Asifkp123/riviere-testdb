@@ -323,6 +323,11 @@ for(var element in filterSalesByCardList){
   List<SalesReportModelForSe>salesCreditReportListForSalesman=[];
   List<SalesReportModelForSe>filterSalesCreditReportListForSalesman=[];
 
+  salesReportListExpandSalesman(int index,List<SalesReportModelForSe>items){
+    items[index].isExpandedList=!items[index].isExpandedList;
+    notifyListeners();
+  }
+
   Future<void> fetchCreditReportForSalesman(String userId, DateTime startDate, DateTime endDate) async {
     if (!isLoadCreditSalesReport) {
       return;
@@ -1145,4 +1150,131 @@ for(var item in filterCorporateReportList){
       notifyListeners();
     }
   }
+
+  List<SalesReportModelForSe>creditCustomerList=[];
+  List<SalesReportModelForSe>filterCreditCustomerList=[];
+  bool isLoadCreditReport=false;
+  loadCreditCustomerReport(bool value){
+    isLoadCreditReport=value;
+    notifyListeners();
+  }
+  double creditCustomerTotalAmount=0;
+  int creditCustomerCount=0;
+  TextEditingController reportDateController=TextEditingController();
+  var outputDateFormat = DateFormat('dd-MM-yyyy');
+  setReportDate(DateTime selectDate){
+    reportDateController.text=outputDateFormat.format(selectDate);
+    notifyListeners();
+  }
+
+
+  Future<void> fetchCreditCustomerReportForSalesman(String userId, DateTime startDate, DateTime endDate) async {
+    loadCreditCustomerReport(true);
+    creditCustomerTotalAmount = 0;
+    creditCustomerCount = 0;
+    filterCreditCustomerList.clear();
+    creditCustomerList.clear();
+
+    try {
+      // Get count of credit customers
+      final queryCount = await db.collection("BILLS")
+          .where("ADDED_BY_ID", isEqualTo: userId)
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+          .where("CREDIT_CUSTOMER", isEqualTo: "YES")
+          .count()
+          .get();
+      creditCustomerCount = queryCount.count ?? 0;
+
+      // Get total credit amount
+      final queryAmount = await db.collection("BILLS")
+          .where("ADDED_BY_ID", isEqualTo: userId)
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+          .where("CREDIT_CUSTOMER", isEqualTo: "YES")
+          .aggregate(sum('CREDIT'))
+          .get();
+      creditCustomerTotalAmount = queryAmount.getSum('CREDIT') ?? 0;
+      print(creditCustomerTotalAmount.toString()+"uhiukhkjhnjkhn");
+
+      // Fetch report details
+      final snapshot = await db.collection("BILLS")
+          .where("ADDED_BY_ID", isEqualTo: userId)
+          .where("CREDIT_CUSTOMER", isEqualTo: "YES")
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+          .orderBy('ADDED_BY_DATE', descending: true)
+          .get();
+
+      if (snapshot.docs.isNotEmpty) {
+        filterCreditCustomerList.clear();
+        creditCustomerList.clear();
+
+        for (var doc in snapshot.docs) {
+          Map<String, dynamic> map = doc.data() as Map<String, dynamic>;
+
+          DateTime saleDate = DateTime.now();
+          if (map['ADDED_BY_DATE'] != null && map['ADDED_BY_DATE'] is Timestamp) {
+            saleDate = (map['ADDED_BY_DATE'] as Timestamp).toDate();
+          }
+
+          List<String> couponNames = [];
+          if (map['COUPONS'] != null) {
+            if (map['COUPONS'] is List) {
+              List<dynamic> coupons = map['COUPONS'];
+              couponNames = coupons
+                  .map<String>((coupon) => coupon["NAME"].toString())
+                  .toList();
+            } else if (map['COUPONS'] is Map) {
+              Map<String, dynamic> couponMap = Map<String, dynamic>.from(map['COUPONS']);
+              couponNames = couponMap.values
+                  .map<String>((coupon) => coupon["NAME"].toString())
+                  .toList();
+            } else {
+              debugPrint("Unexpected type for COUPONS: ${map['COUPONS'].runtimeType}");
+            }
+          }
+
+          creditCustomerList.add(SalesReportModelForSe(
+            map["CUSTOMER_ID"] ?? "",
+            map["CUSTOMER_NAME"] ?? "",
+            map["CUSTOMER_CATEGORY"] ?? "",
+            map["BUILDING_NAME"] ?? "",
+            map["INVOICE_NUMBER"] ?? "",
+            map["CUSTOMER_PHONE"] ?? "",
+            map["FLOOR"] ?? "",
+            map["ROOM_NUMBER"] ?? "",
+            map["DSR_BOTTLES"] ?? 0,
+            map["PAYMENT_TYPE"] ?? "",
+            saleDate,
+            (map["GRAND_TOTAL"] ?? 0).toDouble(),
+            (map["COUPON_AMOUNT"] ?? 0).toDouble(),
+            false,
+            couponNames,
+          ));
+        }
+
+        filterCreditCustomerList = List.from(creditCustomerList);
+      }
+
+      loadCreditCustomerReport(false);
+      notifyListeners();
+    } catch (e) {
+      debugPrint("Error fetching credit customer report: $e");
+      loadCreditCustomerReport(false);
+    }
+  }
+
+  searchCreditCustomerReportSalesman(String query,){
+    filterCreditCustomerList = creditCustomerList.where((element) =>
+    // filterList = originalList.where((element) =>
+    element.buildingName.toLowerCase().contains(query.toLowerCase()) ||
+        element.customerType.toLowerCase().contains(query.toLowerCase()) ||
+        element.customerName.toLowerCase().contains(query.toLowerCase()) ||
+        element.phone.toString().contains(query.toString()) ||
+        element.roomNumber.toString().contains(query) ||
+        element.floorNumber.toString().contains(query)).toList();
+    notifyListeners();
+  }
+
 }

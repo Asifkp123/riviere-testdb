@@ -82,17 +82,18 @@ class _HomeScreenForAdminState extends State<HomeScreenForAdmin> {
 
       CouponsScreen(),
       ProductScreen(addedBy: widget.addedByName,addedByid: widget.addedById,addedBynum: widget.addedByPhone,),
-      CompanyAdjustmentsForAdmin(),
-      FOCRequestScreen(addedBy: widget.addedByName,addedByid: widget.addedById,addedBynum: widget.addedByPhone,),
+      // CompanyAdjustmentsForAdmin(),
+      // FOCRequestScreen(addedBy: widget.addedByName,addedByid: widget.addedById,addedBynum: widget.addedByPhone,),
       ManageNotificationsScreen(),
       Consumer<AdminProvider>(builder: (context, offerValue, child) {
         offerValue.getAllOffers();
         return OffersScreen();
       }),
-      ReportsDashboardScreen(),
+       SubscriptionPrizeScreen(),
+
       CustomerScreen(
           adminName: widget.addedByName, adminPhone: widget.addedByPhone),
-      SubscriptionPrizeScreen(),
+       ReportsDashboardScreen(),
       Consumer<AdminProvider>(builder: (context, value, child) {
         value.getComplaintCategory();
         return ComplaintCategoryScreen();
@@ -145,6 +146,16 @@ class _HomeScreenForAdminState extends State<HomeScreenForAdmin> {
     final adminProvider = Provider.of<AdminProvider>(context, listen: false);
 
     // ✅ Place this block here
+    if (sidebarProvider.selectedIndex == 1) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        print("Navigated to phonorderScreenForAdmin");
+
+        adminProvider.fetchAllPhoneOrdersForAdmin();
+        adminProvider.fetchAdminRoutes();
+        // Example function call:
+        // adminWebProvider.fetchRouteData();
+      });
+    }
     if (sidebarProvider.selectedIndex == 2) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         print("Navigated to RouteHomeScreenForAdmin");

@@ -31,6 +31,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
     getTransferReport();
     loadProductNames();
     getNotification();
+    getPendingData();
     // getStockTranfer();
   }
   Future<void> resetAllStockValues() async {
@@ -536,7 +537,9 @@ class DbProviderForStoreOperator with ChangeNotifier {
   String get selectedRouteIdFor => selectedRouteId;
   String get selectedRoute => _selectedRoute;
 
+
   void setSelectedRoute(String route,String routeId) {
+    print("Setting route: $route, routeId: $routeId");
     _selectedRoute = route;
     selectedRouteId = routeId;
     _isRouteSelected = true;
@@ -571,38 +574,56 @@ class DbProviderForStoreOperator with ChangeNotifier {
   bool isRoutesLoading = false;
   bool hasSetDefaultRoute = false;
 
-  void resetSelections() {
-    _staffType = "";
-    _selectedRoute = "";
-    _selectedExecutive = "";
-    _selected = "";
-    _isRouteSelected = false;
-    _selectedExecutiveDetails = null;
-
-    notifyListeners();
-  }
-
   // salesExecutive dropdown......
 
+  // void selectExecutive(String name) {
+  //   _selectedExecutive = name;
+  //
+  //   selectedExecutiveForStock = name;
+  //   if (name.isNotEmpty && currentStaffDetails != null) {
+  //     String region = currentStaffDetails!.staffRegion;
+  //     List<StaffDetailsClass> executives = regionSalesExecutives[region] ?? [];
+  //
+  //     _selectedExecutiveDetails = executives.firstWhere(
+  //           (exec) => exec.staffName == name,
+  //       orElse: () => null as StaffDetailsClass,
+  //     );
+  //   } else {
+  //     _selectedExecutiveDetails = null;
+  //   }
+  //
+  //   notifyListeners();
+  // }
   void selectExecutive(String name) {
-    _selectedExecutive = name;
+    print("Selecting executive: $name");
 
+    // Clear previous selection first
+    _selectedExecutive = '';
+    _selectedExecutiveDetails = null;
+
+    // Set new selection
+    _selectedExecutive = name;
     selectedExecutiveForStock = name;
+
     if (name.isNotEmpty && currentStaffDetails != null) {
       String region = currentStaffDetails!.staffRegion;
       List<StaffDetailsClass> executives = regionSalesExecutives[region] ?? [];
 
-      _selectedExecutiveDetails = executives.firstWhere(
-            (exec) => exec.staffName == name,
-        orElse: () => null as StaffDetailsClass,
-      );
-    } else {
-      _selectedExecutiveDetails = null;
+      try {
+        _selectedExecutiveDetails = executives.firstWhere(
+              (exec) => exec.staffName == name,
+          orElse: () => throw StateError('Executive not found'),
+        );
+        print("Executive details found for: $name");
+      } catch (e) {
+        print("Executive details not found for: $name");
+        _selectedExecutiveDetails = null;
+      }
     }
 
     notifyListeners();
+    print("Executive selection completed: $_selectedExecutive");
   }
-
   //  dropdown visibility handling....
 
   bool _isDropdownVisible = false;
@@ -961,8 +982,13 @@ class DbProviderForStoreOperator with ChangeNotifier {
   // Add StockTransfer................
   bool isLoadingStock = false;
   Future<void> addStockTranferStoreOperator() async {
-    print("Selected Route: $selectedRoute");
-    print("Staff Type: $staffType");
+    // print("=== CURRENT STATE DEBUG ===");
+    // print("Selected Executive: '$_selectedExecutive'");
+    // print("Selected Route: '$_selectedRoute'");
+    // print("Selected Route ID: '$selectedRouteId'");
+    // print("Staff Type: '$_staffType'");
+    // print("Is Route Selected: $_isRouteSelected");
+    // print("Selected Executive Details: ${_selectedExecutiveDetails?.staffName ?? 'null'}");
 
     if (selectedRoute.isEmpty && selectedExecutive.isEmpty) {
       print("ERROR: No route selected!");
@@ -1148,6 +1174,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
           "EMPTY_FIVE_GALLON_BOTTLE": int.tryParse(loadedEmptyFiveGallonBottleController.text) ?? 0,
           "OTHER_PRODUCTS": loadedProducts,
           "ADDED_BY": currentStaffDetails?.staffId,
+          "ADDED_BY_NAME": currentStaffDetails?.staffName,
           "ADDED_BY_TYPE": currentStaffDetails?.staffJobRole,
           "ADDED_DATE": DateTime.now(),
           "TRANSFER_TO": staffType,
@@ -1219,7 +1246,10 @@ class DbProviderForStoreOperator with ChangeNotifier {
         } else {
           await pendingStatusAddRoute(selectedRouteId, currentRoute);
         }
+        // await clearSelectedRoute();
+        await resetSelections();
         clearControllers();
+
 
         isLoadingStock = false;
         notifyListeners();
@@ -1235,10 +1265,27 @@ class DbProviderForStoreOperator with ChangeNotifier {
       notifyListeners();
     }
   }
+  Future<void> resetSelections() async {
+    print("Resetting all selections: executive=$_selectedExecutive, route=$_selectedRoute");
 
+    // Clear all selection variables
+    _selectedRoute = '';
+    selectedRouteId = '';
+    _isRouteSelected = false;
+    _selected = '';
+    _selectedExecutive = '';
+    _selectedExecutiveDetails = null;
+    _staffType = 'Route';
+    selectedExecutiveForStock = '';
 
+    routeController.clear();
 
+    notifyListeners();
 
+    await Future.delayed(Duration(milliseconds: 10));
+
+    print("After reset: executive=$_selectedExecutive, route=$_selectedRoute");
+  }
   void clearControllers() {
     loadingList.forEach((product) => product.controller.clear());
     unloadedList.forEach((product) => product.controller.clear());
@@ -1248,6 +1295,14 @@ class DbProviderForStoreOperator with ChangeNotifier {
     loadedEmptyFiveGallonBottleController.clear();
     unloadedFiveGallonBottleController.clear();
     unloadedEmptyFiveGallonBottleController.clear();
+
+    // _selectedRoute = '';
+    // selectedRouteId = '';
+    // _selectedExecutive = '';
+    // _selectedExecutiveDetails = null;
+    // routeController?.clear();
+
+
     if (stockTransferData != null) {
       _stockTransferData = StockTransferClass(
         fiveGallonBottle: 0,
@@ -3573,6 +3628,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
     if (_isLoadingTransferData) return;
 
     _isLoadingTransferData = true;
+    notifyListeners();
     loadedOnlyPendingList.clear();
     unloadedOnlyPendingList.clear();
     loadedAndUnloadedPendingList.clear();
@@ -3595,7 +3651,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
         .where("ADDED_BY_TYPE", whereIn: ["Store Operator", "Store Manager"])
         .orderBy('ADDED_DATE', descending: true)
         .get();
-
+    print("Documents found: ${snapshot.docs.length}");
 
     for (var doc in snapshot.docs) {
       TransferModel transfer =
@@ -5830,7 +5886,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
         String existingDocId = existingEntries.docs.first.id;
 
         await db.collection("DAILY_CLOSING").doc(existingDocId).update({
-          "CLOSED_REGION_ID": operatorRegionId,
+          "CLOSED_BY_REGION_ID": operatorRegionId,
           "CLOSED_REGION": operatorRegion,
           "CLOSED_ID": operatorId,
           "CLOSED_PHONE": operatorPhone,

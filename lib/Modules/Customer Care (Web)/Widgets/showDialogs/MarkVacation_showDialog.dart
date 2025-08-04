@@ -86,7 +86,7 @@ class MarkVacation_showDialog extends StatelessWidget {
                           child: Row(
                             children: [
                               Text_Widget(
-                                text: "Remark",
+                                text: "Customer Message",
                                 fontSize: font13,
                                 fontweight: wt500,
                                 color: Colors.black,
@@ -96,7 +96,7 @@ class MarkVacation_showDialog extends StatelessWidget {
                           ),
                         ),
                         TextFormField(
-                          controller: value2.vacationRemarkController,
+                          controller: value2.messageController,
                           keyboardType: TextInputType.text,
                           decoration: InputDecoration(
                             labelStyle: GoogleFonts.poppins(

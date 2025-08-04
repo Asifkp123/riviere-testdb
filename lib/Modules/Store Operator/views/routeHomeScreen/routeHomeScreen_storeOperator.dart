@@ -1053,6 +1053,7 @@ class _RouteListWidgetState extends State<RouteListWidget> {
                         padding: EdgeInsets.only(bottom: 10),
                         child: InkWell(
                           onTap: () {
+                            print("selected route........."+route.routeNo);
                             _navigateToScreen(context, route.routeNo, status, route.routeId);
                           },
                           child: Container(
@@ -1493,6 +1494,7 @@ class _SalesExecutiveListState extends State<SalesExecutiveList> {
                                 padding: const EdgeInsets.only(bottom: 10),
                                 child: InkWell(
                                   onTap: () {
+                                    print("select executive ........."+executive.staffName);
                                     _navigateToScreen(context, status, executive.staffName, executive.staffId, executive.staffRegionId);
                                   },
                                   child: Container(

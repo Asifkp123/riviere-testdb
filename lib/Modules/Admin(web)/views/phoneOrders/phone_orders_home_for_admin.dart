@@ -447,17 +447,17 @@ class PhoneOrdersHomeForAdmin extends StatelessWidget {
   ];
 
   final List<FilterItem> statusItems = [
-    FilterItem(name: 'Pending', count: 250),
-    FilterItem(name: 'Delivered', count: 10),
-    FilterItem(name: 'Cancelled', count: 5),
-    FilterItem(name: 'Rescheduled', count: 5),
+    FilterItem(name: 'PENDING', count: 250),
+    FilterItem(name: 'COMPLETED', count: 10),
+    FilterItem(name: 'CANCELLED', count: 5),
+    FilterItem(name: 'RESHEDULED', count: 5),
   ];
   
 List<String> statusItems2 =[
-  "Pending",
-  'Delivered',
-  'Cancelled',
-  'Rescheduled',
+  "PENDING",
+  'COMPLETED',
+  'CANCELLED',
+  'RESHEDULED',
 ];
 List<String> cityItems =[
   "All",
@@ -795,75 +795,69 @@ Timer? _debounce;
                       // mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       // crossAxisAlignment: CrossAxisAlignment.end,
                       children: [
-                    SizedBox(
-                    height: 41,
-                      child: Consumer<AdminProvider>(
-                        builder: (context,adminProvider,child) {
-                          return ListView.builder(
-                            scrollDirection: Axis.horizontal,
-                            itemCount: statusItems2.length,
-                            shrinkWrap: true,
-                            itemBuilder: (BuildContext context, int index) {
-                              final bool isSelected = adminProvider.selectedPhoneOrderStatusIndex == index;
+                        SizedBox(
+                          height: 41,
+                          child: Consumer<AdminProvider>(
+                            builder: (context, adminProvider, child) {
+                              return ListView.builder(
+                                scrollDirection: Axis.horizontal,
+                                itemCount: statusItems2.length, // Add "ALL" option
+                                shrinkWrap: true,
+                                itemBuilder: (BuildContext context, int index) {
+                                  final String status =  statusItems2[index];
+                                  final bool isSelected = adminProvider.selectedPhoneOrderStatusIndex == index;
+                                  var width = MediaQuery.of(context).size.width;
 
-                              final String status = statusItems2[index];
-                              var width = MediaQuery.of(context).size.width;
-
-                              return GestureDetector(
-                                onTap: () {
-                                  adminProvider
-                                      .filterPhoneOrdersByStatus( status);
-                                  adminProvider.setSelectedPhoneOrderStatusIndex(index, status);
-
+                                  return GestureDetector(
+                                    onTap: () {
+                                      adminProvider.filterPhoneOrdersByCityAndStatus();
+                                      adminProvider.setSelectedPhoneOrderStatusIndex(index, status);
+                                    },
+                                    child: Padding(
+                                      padding: EdgeInsets.only(right: width / 80),
+                                      child: Container(
+                                        height: 41,
+                                        padding: EdgeInsets.symmetric(horizontal: width / 80),
+                                        decoration: BoxDecoration(
+                                          borderRadius: BorderRadius.circular(30),
+                                          boxShadow: const [
+                                            BoxShadow(
+                                              color: Color(0x1A000000),
+                                              offset: Offset(0, 4),
+                                              blurRadius: 10,
+                                              spreadRadius: -2,
+                                            ),
+                                            BoxShadow(
+                                              color: Color(0x33000000),
+                                              offset: Offset(0, 4),
+                                              blurRadius: 10,
+                                              spreadRadius: -2,
+                                            ),
+                                          ],
+                                          border: Border.all(
+                                            color: isSelected ? blue3F9D : Colors.grey,
+                                            width: 1,
+                                          ),
+                                          color: isSelected ? blue3F9D : Colors.white,
+                                        ),
+                                        child: Center(
+                                          child: Text(
+                                            status,
+                                            style: GoogleFonts.poppins(
+                                              fontSize: 15,
+                                              color: isSelected ? Colors.white : Colors.black87,
+                                              fontWeight: FontWeight.w400,
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  );
                                 },
-                                child: Padding(
-                                  padding: EdgeInsets.only(right: width / 80),
-                                  child: Container(
-                                    height: 41,
-                                    padding: EdgeInsets.symmetric(horizontal: width / 80),
-                                    decoration: BoxDecoration(
-                                      borderRadius: BorderRadius.circular(30),
-                                      boxShadow: const [
-                                        BoxShadow(
-                                          color: Color(0x1A000000),
-                                          offset: Offset(0, 4),
-                                          blurRadius: 10,
-                                          spreadRadius: -2,
-                                        ),
-                                        BoxShadow(
-                                          color: Color(0x33000000),
-                                          offset: Offset(0, 4),
-                                          blurRadius: 10,
-                                          spreadRadius: -2,
-                                        ),
-                                      ],
-                                      border: Border.all(
-                                        color: isSelected ? blue3F9D : Colors.grey,
-                                        // color:  Colors.grey,
-                                        width: 1,
-                                      ),
-                                      color: isSelected ? blue3F9D : Colors.white,
-                                      // color:  blue3F9D,
-                                    ),
-                                    child: Center(
-                                      child: Text(
-                                        statusItems2[index],
-                                        style: GoogleFonts.poppins(
-                                          fontSize: 15,
-                                          color: isSelected ? Colors.white:Colors.black87,
-
-                                          fontWeight: FontWeight.w400,
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                ),
                               );
                             },
-                          );
-                        }
-                      ),
-                    ),
+                          ),
+                        ),
 
 
 
@@ -911,46 +905,83 @@ Timer? _debounce;
                         ),
                         const SizedBox(width: 15),
                         // Download button
-                        InkWell(
-                          onTap: (){
-                           adminController.downloadFilteredPhoneordersAsExcel();
+                        Consumer<AdminProvider>(
+                          builder: (context, adminController, child) {
+                            return InkWell(
+                              onTap: adminController.isDownloading
+                                  ? null
+                                  : () async {
+                                try {
+                                  await adminController.downloadFilteredPhoneordersAsExcel();
+                                  // Show success message
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(
+                                      content: Text('Excel file downloaded successfully!'),
+                                      backgroundColor: Colors.green,
+                                      duration: Duration(seconds: 2),
+                                    ),
+                                  );
+                                } catch (e) {
+                                  // Show error message
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(
+                                      content: Text('Error downloading file: ${e.toString()}'),
+                                      backgroundColor: Colors.red,
+                                      duration: Duration(seconds: 3),
+                                    ),
+                                  );
+                                }
+                              },
+                              child: Container(
+                                width: width / 9.14,
+                                padding: EdgeInsets.symmetric(
+                                  horizontal: width / 106.6,
+                                  vertical: width / 128,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: adminController.isDownloading ? Colors.grey : blue3F9D,
+                                  borderRadius: BorderRadius.circular(30),
+                                  boxShadow: adminController.isDownloading
+                                      ? []
+                                      : const [
+                                    BoxShadow(
+                                      color: Color(0xFF333333),
+                                      offset: Offset(0, 4),
+                                      blurRadius: 10,
+                                      spreadRadius: -2,
+                                    ),
+                                  ],
+                                ),
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    if (adminController.isDownloading)
+                                      SizedBox(
+                                        width: width / 53.33,
+                                        height: width / 53.33,
+                                        child: CircularProgressIndicator(
+                                          strokeWidth: 2,
+                                          valueColor: AlwaysStoppedAnimation<Color>(whiteFFFF),
+                                        ),
+                                      )
+                                    else
+                                      Image.asset(
+                                        "assets/images/excel icon.png",
+                                        width: width / 53.33,
+                                        height: width / 53.33,
+                                      ),
+                                    SizedBox(width: width / 300),
+                                    Text_Widget(
+                                      text: adminController!.isDownloading ? "Downloading..." : "Download",
+                                      fontSize: width / 80,
+                                      fontweight: wt500,
+                                      color: whiteFFFF,
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            );
                           },
-                          child: Container(
-                            width: width / 9.14,
-                            padding: EdgeInsets.symmetric(
-                              horizontal: width / 106.6,
-                              vertical: width / 128,
-                            ),
-                            decoration: BoxDecoration(
-                              color: blue3F9D,
-                              borderRadius: BorderRadius.circular(30),
-                              boxShadow: const [
-                                BoxShadow(
-                                  color: Color(0xFF333333),
-                                  offset: Offset(0, 4),
-                                  blurRadius: 10,
-                                  spreadRadius: -2,
-                                ),
-                              ],
-                            ),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Image.asset(
-                                  "assets/images/excel icon.png",
-                                  width: width / 53.33,
-                                  height: width / 53.33,
-                                ),
-                                SizedBox(width: width / 300),
-                                Text_Widget(
-                                  text: "Download",
-                                  fontSize: width / 80,
-                                  fontweight: wt500,
-                                  color: whiteFFFF,
-                                ),
-                              ],
-                            ),
-                          ),
                         ),
                       ],
                     ),

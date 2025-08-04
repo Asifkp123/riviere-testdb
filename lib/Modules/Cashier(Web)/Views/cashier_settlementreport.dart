@@ -490,17 +490,17 @@ class CashierSettlementReport extends StatelessWidget {
                                         ),
                                       ),
                                     ),
-                                    SizedBox(
-                                      width: width / 5.5,
-                                      child: Text(
-                                        "Credit Party",
-                                        style: GoogleFonts.poppins(
-                                          color: black1111,
-                                          fontWeight: FontWeight.w500,
-                                          fontSize: 12,
-                                        ),
-                                      ),
-                                    ),
+                                    // SizedBox(
+                                    //   width: width / 5.5,
+                                    //   child: Text(
+                                    //     "Credit Party",
+                                    //     style: GoogleFonts.poppins(
+                                    //       color: black1111,
+                                    //       fontWeight: FontWeight.w500,
+                                    //       fontSize: 12,
+                                    //     ),
+                                    //   ),
+                                    // ),
                                   ],
                                 ),
                               ),
@@ -558,7 +558,7 @@ class CashierSettlementReport extends StatelessWidget {
                                               9: FixedColumnWidth(width / 6),
                                               10: FixedColumnWidth(width / 6),
                                               11: FixedColumnWidth(width / 6),
-                                              12: FixedColumnWidth(width / 5.5),
+                                              // 12: FixedColumnWidth(width / 5.5),
                                             },
                                             children: List.generate(provider.settlements.length, (index) {
                                               Color colorRow = index.isEven ? Colors.white : whiteF4F4;
@@ -874,23 +874,23 @@ class CashierSettlementReport extends StatelessWidget {
                                                       ),
                                                     ),
                                                   ),
-                                                  TableCell(
-                                                    child: Container(
-                                                      alignment: Alignment.centerLeft,
-                                                      height: height / 15,
-                                                      child: Padding(
-                                                        padding: const EdgeInsets.only(left: 20),
-                                                        child: Text(
-                                                          settlement.cashier,
-                                                          style: GoogleFonts.poppins(
-                                                            color: black1111,
-                                                            fontWeight: FontWeight.w500,
-                                                            fontSize: 12,
-                                                          ),
-                                                        ),
-                                                      ),
-                                                    ),
-                                                  ),
+                                                  // TableCell(
+                                                  //   child: Container(
+                                                  //     alignment: Alignment.centerLeft,
+                                                  //     height: height / 15,
+                                                  //     child: Padding(
+                                                  //       padding: const EdgeInsets.only(left: 20),
+                                                  //       child: Text(
+                                                  //         settlement.cashier,
+                                                  //         style: GoogleFonts.poppins(
+                                                  //           color: black1111,
+                                                  //           fontWeight: FontWeight.w500,
+                                                  //           fontSize: 12,
+                                                  //         ),
+                                                  //       ),
+                                                  //     ),
+                                                  //   ),
+                                                  // ),
                                                 ],
                                               );
                                             }),
