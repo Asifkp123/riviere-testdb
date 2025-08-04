@@ -34,6 +34,16 @@ class PendingTasksHomeForCustomerCare extends StatefulWidget {
 }
 
 class _PendingTasksHomeForCustomerCareState extends State<PendingTasksHomeForCustomerCare> {
+
+  // @override
+  // void initState() {
+  //   super.initState();
+  //   WidgetsBinding.instance.addPostFrameCallback((_) {
+  //     final dbProvider = Provider.of<PendingTasksProvider>(context, listen: false);
+  //     dbProvider.getPendingTasksHeaderCount();
+  //   });
+  // }
+
   @override
   Widget build(BuildContext context) {
 
