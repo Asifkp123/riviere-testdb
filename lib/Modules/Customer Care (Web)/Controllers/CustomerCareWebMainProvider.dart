@@ -14721,7 +14721,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   }
 
   Future<bool> submitReturnRequest(
-    String customerId, {
+    String customerId,String routeId, {
     required Map<String, dynamic> returnData,
     String? selectedRole,
     String? docId,
@@ -14740,23 +14740,21 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     String? type = prefs.getString('Designation');
     final pro = Provider.of<ActivityLogsProvider>(context, listen: false);
 
+    // Get selected job role
+    final selectedJobRoll = fetchPhoneOrderJobRolesList.firstWhere(
+          (role) => role.isJobRollSelected,
+      orElse: () => JobRolls(
+          isJobRollSelected: false, jobRollID: '', jobRollName: 'No Role'),
+    );
+
+
+
     try {
       // Create a Firestore batch
       WriteBatch batch = db.batch();
 
       // Update customer status
       final customerRef = db.collection('CUSTOMERS').doc(customerId);
-      // batch.update(customerRef, {
-      //   'VACATION_STATUS': 'YES',
-      //   'CUSTOMER_STATUS': 'VACATION',
-      //   'VACATION_FROM': Timestamp.fromDate(vacationFromDate!),
-      //   'VACATION_TO': Timestamp.fromDate(vacationToDate!),
-      //   'VACATION_NEXT_DELIVERY_DATE': Timestamp.fromDate(vacationNextDeliveryDate!),
-      //   'VACATION_REMARKS': vacationRemarkController.text.trim(),
-      //   'CUSTOMER_MESSAGE': vacationRemarkController.text,
-      //   'VACATION_UPDATED_AT': FieldValue.serverTimestamp(),
-      //   'VACATION_UPDATED_BY': forwardedById,
-      // });
 
       // Fetch customer data
       DocumentSnapshot customerDoc = await customerRef.get();
@@ -14792,7 +14790,15 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'DATE': DateTime.now().toLocal().toString().split(' ')[0],
         'TIME': DateTime.now().toLocal().toString().split(' ')[1],
         'FORWARDED_BY_ID': forwardedById,
+
+
         'ROLE': selectedRole ?? '',
+
+        'ASSIGNED_TO': selectedJobRoll.jobRollName,
+        'ASSIGNED_ROUTE': routeId,
+        'ASSIGNED_STAFF_ID': selectedAgents.map((a) => a.agentID).toList(),
+
+
         'COMPLAINT_BRIEF': returnData['customerMessage'] ?? '',
         'CUSTOMER_MESSAGE': returnData['customerMessage'] ?? '',
         'ADDED_BY_DATE_MILLIS': FieldValue.serverTimestamp(),
@@ -14811,12 +14817,39 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       String key = docId ?? DateTime.now().millisecondsSinceEpoch.toString();
 
       // Add ticket data to collections
-      batch.set(db.collection("PRODUCT RETURN").doc(key), ticketData,
-          SetOptions(merge: true));
-      batch.set(db.collection("CUSTOMER_CARE_LOGS").doc(key), ticketData,
-          SetOptions(merge: true));
-      batch.set(db.collection("CUSTOMER_LOGS").doc(key), ticketData,
-          SetOptions(merge: true));
+      // batch.set(db.collection("PRODUCT RETURN").doc(key), ticketData,
+      //     SetOptions(merge: true));
+      // batch.set(db.collection("CUSTOMER_CARE_LOGS").doc(key), ticketData,
+      //     SetOptions(merge: true));
+      // batch.set(db.collection("CUSTOMER_LOGS").doc(key), ticketData,
+      //     SetOptions(merge: true));
+      db.collection("PRODUCT RETURN").doc(key).set(ticketData, SetOptions(merge: true));
+
+      if(designationID == selectedJobRoll.jobRollID) {
+        db
+            .collection("CUSTOMER_CARE_PENDING_TASKS")
+            .doc(key)
+            .set(ticketData, SetOptions(merge: true));
+        try {
+          db
+              .collection("CUSTOMER_LOGS")
+              .doc(key)
+              .set(ticketData, SetOptions(merge: true));
+        } catch (e) {
+          print("Error writing to CUSTOMER_LOGS: $e");
+        }
+        pro.fetchLastThreeActivityLogs(pro.selectedCustomerID);
+      } else {
+        db
+            .collection("CUSTOMER_CARE_LOGS")
+            .doc(key)
+            .set(ticketData, SetOptions(merge: true));
+        db
+            .collection("CUSTOMER_LOGS")
+            .doc(key)
+            .set(ticketData, SetOptions(merge: true));
+        pro.fetchLastThreeActivityLogs(pro.selectedCustomerID);
+      }
 
       // Commit the batch
       await batch.commit();
