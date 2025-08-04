@@ -303,10 +303,10 @@ class _HomeScreen_CustomerCareState extends State<HomeScreen_CustomerCare> {
                                     Consumer2<MainProvider,PendingTasksProvider>(
                                         builder: (context1,mainPro,pendingTaskPro,child) {
                                           return InkWell(
-                                              onTap: () {
+                                              onTap: () async {
 
                                                 mainPro.setSelectedCategory('Call Back');
-                                                pendingTaskPro. getPendingTasksHeaderCount();
+                                                await pendingTaskPro. getPendingTasksHeaderCount();
                                                 pendingTaskPro.fetchInitalPendingTasks("CALL_BACK",context);
                                                 mainPro.setSecondFilter("Tickets Raised",0);
                                                 pendingTaskPro.setCallBackAsselectedCallTypeNotifier();

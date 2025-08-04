@@ -65,6 +65,7 @@ class ShowAddOtherProductDialoge extends StatelessWidget {
                                 Navigator.pop(context);
                               }
                               salesmanPro.salesDetailsGrandTotalSum(customerData);
+                              salesmanPro.selectedPaymentTypes.clear();
 
                             },
                             child: Container(

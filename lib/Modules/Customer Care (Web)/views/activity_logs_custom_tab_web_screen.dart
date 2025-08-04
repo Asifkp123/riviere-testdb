@@ -77,6 +77,7 @@ class _ActivityLogsCustomTabWebScreenState extends State<ActivityLogsCustomTabWe
                   label: "Location Shifted",
                   index: 2,
                 ),
+
                 _buildTab(
                   iconsize: 4,
                   image: "assets/images/on vacationicon.png",
