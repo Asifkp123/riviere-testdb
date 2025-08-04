@@ -515,8 +515,8 @@ class SubserviceAgreementCancel extends StatelessWidget {
                               color: Colors.black,
                             ),
                             Text_Widget(
-                              // text: '0 AED',
-                              text: '${salesmanPro.lostDepositFiveGallon*customerData.fiveGallonBottle.depositPrice} AED',
+                              text: '0 AED',
+                              // text: '${salesmanPro.lostDepositFiveGallon*customerData.fiveGallonBottle.depositPrice} AED',
                               fontSize: font12,
                               fontweight: wt400,
                               color: Colors.black,

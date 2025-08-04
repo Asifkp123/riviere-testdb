@@ -1048,9 +1048,14 @@ updateHomeDate(String formattedDate,DateTime dateTime){
 
      int maxSale = activeDsr + extraQty - (lostQty + returnQty);
 
+
+
      if (dsrSaleCount < maxSale) {
        dsrSaleCount++;
-       dsrReturnCount++;
+       if (dsrReturnCount < maxSale) {
+         dsrReturnCount++;
+       }
+       // dsrReturnCount++;
      }
 
      returnDsrCt.text = dsrReturnCount.toString();
@@ -1153,8 +1158,6 @@ if(extraQty!=0){
      }
 
      dsrReturnCount = calculatedReturn.clamp(0, double.infinity).toInt();
-     print("djndnvuhdfhuvbud : $calculatedSale");
-     print("dsrSaleCount : $dsrSaleCount");
      dsrSaleCount = calculatedSale.clamp(0, double.infinity).toInt();
 
      returnDsrCt.text = dsrReturnCount.toString();
@@ -2106,6 +2109,7 @@ notifyAgreementPdf(bool value){
        salesMap["CREDIT"] = 0.0;
        salesMap["CARD"] = 0.0;
        salesMap["COUPON"] = 0.0;
+       salesMap["LOST_AMOUNT"] = lostAgreementGrandTotal;
        List<String> paymentTypeListNew = [];
        // if(customerData.classification=="Corporate Customer"){
        if(customerData.isCreditCustomer=="YES"){
@@ -2501,8 +2505,7 @@ notifyAgreementPdf(bool value){
      updateFiveGallonBottle(updateLostFiveGallonBottleMap, fiveGallonLostDeposit,
          fiveGallonLostFacility, lostFiveGallonTotalPrice, false);
 
-     if ((updateLostFiveGallonBottleMap.isNotEmpty || lostProductsMap.isNotEmpty) &&
-         customerData.customerId.isNotEmpty) {
+     if ((updateLostFiveGallonBottleMap.isNotEmpty || lostProductsMap.isNotEmpty) && customerData.customerId.isNotEmpty) {
        await createAgreement(salesMap, lostAgreementMap, updateLostFiveGallonBottleMap,
            lostProductsMap, customerData, key, userData, agreementType, "Lt", fromWhere,phoneOrderId,lostAgreementGrandTotal);
      }
@@ -2583,7 +2586,7 @@ notifyAgreementPdf(bool value){
      };
 
      salesMap.addAll({
-       "PRODUCTS": productsMap,
+       // "PRODUCTS": productsMap,
        "FIVE_GALLON_BOTTLE": fiveGallonData,
        "BILL_ID": "${customerData.route}_$key",
        "TOTAL_PRICE": totalPrice,
@@ -2643,7 +2646,7 @@ notifyAgreementPdf(bool value){
    double lostAgreementGrandTotal=0;
    double lostFiveGallonTotalPrice=0;
    List<ProductsModel>lostAccessoriesList=[];
-   void incrementLostQuantityExist(int deposit, int facility,CustomerDetailsModel customerData) {
+   void incrementLostQuantity(int deposit, int facility,CustomerDetailsModel customerData) {
      double depositPrice=customerData.fiveGallonBottle.depositPrice;
      int totalQuantity = facility+deposit;
      if (lostDepositQuantity < totalQuantity) {
@@ -2669,7 +2672,7 @@ notifyAgreementPdf(bool value){
      notifyListeners();
    }
    ///feb
-   void incrementLostQuantity(int deposit, int facility,CustomerDetailsModel customerData) {
+   void incrementLostQuantityExist(int deposit, int facility,CustomerDetailsModel customerData) {
      double depositPrice=customerData.fiveGallonBottle.depositPrice;
      double facilityPrice=customerData.fiveGallonBottle.facilityPrice;
      print(depositPrice.toString()+"kjnjknk"+"fac"+facility.toString()+"dep"+deposit.toString());
@@ -2838,6 +2841,7 @@ notifyAgreementPdf(bool value){
          .where((product) => product.salesCount != 0)
          .fold(0.0, (total, product) => total + (product.price * product.salesCount));
      lostAgreementGrandTotal = totalAccessoriesAmount + lostFiveGallonTotalPrice;
+     print("ddhfbuvdbuyvbd $lostAgreementGrandTotal");
      notifyListeners();
    }
 
