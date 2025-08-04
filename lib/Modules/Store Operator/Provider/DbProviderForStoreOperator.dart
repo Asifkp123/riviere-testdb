@@ -470,13 +470,11 @@ class DbProviderForStoreOperator with ChangeNotifier {
             }
           }
         }
-
-        // Array check for routes (if not executive)
         if (!isExecutive) {
           QuerySnapshot arraySnapshot = await FirebaseFirestore.instance
               .collection("STOCK_TRANSFER")
               .where("REGION_ID", isEqualTo: currentStaffDetails?.staffRegionId)
-              .where("ROUTE_NUMBER", arrayContains: nameOrRoute)
+              .where("TRANSFER_TO_ROUTE_NUMBER", isEqualTo: nameOrRoute)
               .where("ADDED_BY_TYPE", whereIn: ['Store Operator', "Store Manager"])
               .orderBy('ADDED_DATE', descending: true)
               .get();
@@ -4970,11 +4968,19 @@ class DbProviderForStoreOperator with ChangeNotifier {
       final bottleCount = int.tryParse(data['DSR_BOTTLES'].toString()) ?? 0;
       final type = data['AGREEMENT_TYPE']?.toString().toUpperCase() ?? '';
 
-      if (type == 'NEW') newAgreement += bottleCount;
-      if (type == 'EXTRA') extraAgreement += bottleCount;
-      if (type == 'RETURN') returnAgreement += bottleCount;
-      if (type == 'CANCEL') cancelAgreement += bottleCount;
-      if (type == 'LOST') lostAgreement += bottleCount;
+      if (type == 'EXTRA') {
+        final fiveGallonBottle = data['FIVE_GALLON_BOTTLE'] as Map<String, dynamic>?;
+        final totalCount = int.tryParse(fiveGallonBottle!['TOTAL_COUNT'].toString()) ?? 0;
+        extraAgreement += totalCount;
+      } else if (type == 'NEW') {
+        newAgreement += bottleCount;
+      } else if (type == 'RETURN') {
+        returnAgreement += bottleCount;
+      } else if (type == 'CANCEL') {
+        cancelAgreement += bottleCount;
+      } else if (type == 'LOST') {
+        lostAgreement += bottleCount;
+      }
     }
 
 
@@ -5188,6 +5194,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
 
   Future<void> fetchSalesData({required String routeNumber}) async {
     try {
+      print("started..........................");
       salesDataList.clear();
 
       SharedPreferences prefs = await SharedPreferences.getInstance();
@@ -5203,8 +5210,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
           .where('REGION_ID', isEqualTo: operatorRegionId)
           .where('BILL_TYPE', isEqualTo: 'SALE')
           .where('STATUS', isEqualTo: 'COMPLETED')
-          .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
-          .where('ADDED_DATE', isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
+          .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+          .where('ADDED_BY_DATE', isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
           .get();
 
       Map<String, int> productQuantities = {};
@@ -5214,7 +5221,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
 
         if (data['FIVE_GALLON_BOTTLE'] != null) {
           final fiveGallonData = data['FIVE_GALLON_BOTTLE'] as Map<String, dynamic>;
-          int totalCount = fiveGallonData['TOTAL_COUNT'] ?? 0;
+          int totalCount = (fiveGallonData['TOTAL_COUNT'] ?? 0).toInt();
           if (totalCount > 0) {
             productQuantities["Filled Five Gallon Bottle"] =
                 (productQuantities["Filled Five Gallon Bottle"] ?? 0) + totalCount;
