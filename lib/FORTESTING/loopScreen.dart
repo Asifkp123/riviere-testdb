@@ -737,9 +737,10 @@ class _LoopScreenState extends State<LoopScreen> {
                     ),
                     onPressed: (){
                       // resetAllStockValues();
-                      clearStockById("1749710106477");
+                      // clearStockById("1749710106477");
                       // clearStockById("Route1754046133456");
-                      // deleteBillsByRoute("6237");
+                      // clearStockById("Route1754040456589");
+                      deleteBillsByRoute("6236");
 
                     },
                     child: const Text('Reset All Stocks',style: TextStyle(
