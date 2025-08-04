@@ -3912,6 +3912,15 @@ fetchCustomers(var startDate,var endDate,String fromWhere,String userId,String r
       initialDate: DateTime.now(),
       firstDate: DateTime(2020),
       lastDate: DateTime.now(),
+    builder: (context, child) {
+      return Theme(
+        data: Theme.of(context).copyWith(
+          colorScheme: const ColorScheme.light(primary: blue3F9D)
+
+        ),
+        child: child!,
+      );
+    },
     );
 
     if (pickedDate == null) return; // If ser cancels, do nothing.
@@ -3929,8 +3938,8 @@ fetchCustomers(var startDate,var endDate,String fromWhere,String userId,String r
         showSnackbar(context, 'Please select a From Date first');
         return;
       }
-      if (!pickedDate.isAfter(customerCalenderFromDate!)) {
-        showSnackbar(context, 'To Date must be after From Date');
+      if (pickedDate.isBefore(customerCalenderFromDate!)) {
+        showSnackbar(context, 'To Date must be same as or after From Date');
         return;
       }
 
@@ -3938,13 +3947,16 @@ fetchCustomers(var startDate,var endDate,String fromWhere,String userId,String r
       DateTime firstDate = DateTime(pickedDate.year, pickedDate.month, pickedDate.day);
       customerCalenderToDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
       customerToDateCt.text = outputDateFormat.format(pickedDate);
-      if(loginType=='salesMan'){
-        fetchEnquiries(userId,customerType,regionId,route,customerCalenderFromDate, customerCalenderToDate);
-      }else{
-      fetchCustomers(customerCalenderFromDate, customerCalenderToDate, customerType, userId, route);
-     }
+      if (loginType == 'salesMan') {
+        fetchEnquiries(userId, customerType, regionId, route, customerCalenderFromDate, customerCalenderToDate);
+      }
+      else {
+        fetchCustomers(customerCalenderFromDate, customerCalenderToDate, customerType, userId, route);
+      }
+
       notifyListeners();
     }
+
   }
 
 
