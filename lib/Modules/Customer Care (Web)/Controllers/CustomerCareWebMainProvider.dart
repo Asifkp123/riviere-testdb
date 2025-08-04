@@ -11247,6 +11247,16 @@ print("fdgdfgdfiouiooi _selectedStatusForFilterActiveCustomer=$_selectedStatusFo
             '${date.year}';
       }
 
+      String mobile = '';
+      if(customer.mobilenumber is List) {
+        if (customer.mobileNumber.isNotEmpty) {
+          mobile = customer.mobileNumbers[0];
+        }
+      }
+      else{
+        mobile = customer.mobilenumber;
+      }
+
       final rowData = [
         (i + 1).toString(),
         customer.region,
@@ -11254,7 +11264,7 @@ print("fdgdfgdfiouiooi _selectedStatusForFilterActiveCustomer=$_selectedStatusFo
         customer.customerName,
         customer.customerId,
         formatDate(customer.addedDate),
-        customer.mobileNumber,
+        mobile,
         "Monday",
         customer.weeklyConsumption.toString(),
         customer.location,
