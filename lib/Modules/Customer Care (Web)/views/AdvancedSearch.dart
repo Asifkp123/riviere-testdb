@@ -1157,7 +1157,7 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
                     ],
                   ),
                 ),
-                sizedBoxHT25,
+                sizedBoxHT5,
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 4),
                   child: Text_Widget(
@@ -1166,7 +1166,7 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
                     fontweight: wt500,
                   ),
                 ),
-                sizedBoxHT25,
+                // sizedBoxHT25,
                 Consumer4<CustomerCareWebMainProvider, ActivityLogsProvider,
                     CustomerDetailsProvider, SalesExecutiveProvider>(
                   builder: (context1, carePro, activityLogPro, customerPro,
