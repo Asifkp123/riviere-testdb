@@ -881,59 +881,59 @@ class stockTranscferWithContinue2_ForStoreOperator extends StatelessWidget {
                       color: black1111,
                     ),
                     Spacer(),
-                    Expanded(
-                      child: Consumer<DbProviderForStoreOperator>(
-                        builder: (context, provider, child) {
-                          return GestureDetector(
-                            onTap: provider.isLoadingStock
-                                ? null
-                                : () => provider.onCurrentStockButtonPressed(context),
-                            child: Container(
-                              padding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                              decoration: BoxDecoration(
-                                color: provider.isLoadingStock
-                                    ? Colors.grey.shade400
-                                    : Color(0xFF008ED0),
-                                borderRadius: BorderRadius.circular(6),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: Colors.black.withOpacity(0.1),
-                                    blurRadius: 2,
-                                    offset: Offset(0, 1),
-                                  ),
-                                ],
-                              ),
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  if (provider.isLoadingStock) ...[
-                             Center(
-                            child: CircularProgressIndicator()
-                          ),
-                                    SizedBox(width: 6),
-                                  ] else ...[
-                                    // Icon(
-                                    //   Icons.refresh,
-                                    //   size: 16,
-                                    //   color: Colors.white,
-                                    // ),
-                                    // SizedBox(width: 4),
-                                  ],
-                                  Text(
-                                    provider.isLoadingStock ? 'Loading' : 'Current Stock',
-                                    style: GoogleFonts.poppins(
-                                      fontSize: 13,
-                                      fontWeight: FontWeight.w500,
-                                      color: Colors.white,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          );
-                        },
-                      ),
-                    ),
+                    // Expanded(
+                    //   child: Consumer<DbProviderForStoreOperator>(
+                    //     builder: (context, provider, child) {
+                    //       return GestureDetector(
+                    //         onTap: provider.isLoadingStock
+                    //             ? null
+                    //             : () => provider.onCurrentStockButtonPressed(context),
+                    //         child: Container(
+                    //           padding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                    //           decoration: BoxDecoration(
+                    //             color: provider.isLoadingStock
+                    //                 ? Colors.grey.shade400
+                    //                 : Color(0xFF008ED0),
+                    //             borderRadius: BorderRadius.circular(6),
+                    //             boxShadow: [
+                    //               BoxShadow(
+                    //                 color: Colors.black.withOpacity(0.1),
+                    //                 blurRadius: 2,
+                    //                 offset: Offset(0, 1),
+                    //               ),
+                    //             ],
+                    //           ),
+                    //           child: Row(
+                    //             mainAxisAlignment: MainAxisAlignment.center,
+                    //             children: [
+                    //               if (provider.isLoadingStock) ...[
+                    //          Center(
+                    //         child: CircularProgressIndicator()
+                    //       ),
+                    //                 SizedBox(width: 6),
+                    //               ] else ...[
+                    //                 // Icon(
+                    //                 //   Icons.refresh,
+                    //                 //   size: 16,
+                    //                 //   color: Colors.white,
+                    //                 // ),
+                    //                 // SizedBox(width: 4),
+                    //               ],
+                    //               Text(
+                    //                 provider.isLoadingStock ? 'Loading' : 'Current Stock',
+                    //                 style: GoogleFonts.poppins(
+                    //                   fontSize: 13,
+                    //                   fontWeight: FontWeight.w500,
+                    //                   color: Colors.white,
+                    //                 ),
+                    //               ),
+                    //             ],
+                    //           ),
+                    //         ),
+                    //       );
+                    //     },
+                    //   ),
+                    // ),
                   ],
                 ),
                 sizedBoxHT15,
@@ -2132,7 +2132,17 @@ class _RouteSelectionWidgetState extends State<RouteSelectionWidget> {
                 style: TextStyle(fontWeight: wt400, fontSize: 14),
               );
             },
-            onSelected: (String selection) {
+            onSelected: (String selection) async {
+              bool isClosed = await provider.isRouteClosedToday(selection);
+
+              if (isClosed) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(content: Text("Route already closed today"),backgroundColor: Colors.red,)
+                );
+                provider.resetSelections();
+                return;
+              }
+
               provider.selectType(selection);
               FocusScope.of(context).unfocus();
             },
@@ -2277,8 +2287,19 @@ class SalesExecutiveDropdown extends StatelessWidget {
                 style: TextStyle(fontWeight: wt400, fontSize: 14),
               );
             },
-            onSelected: (String selection) {
+            onSelected: (String selection) async {
               provider.selectExecutive(selection);
+              if (provider.selectedExecutiveDetails?.staffId != null) {
+                bool isClosed = await provider.isExecutiveClosedToday(provider.selectedExecutiveDetails!.staffId);
+                if (isClosed) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(content: Text("Executive already closed today"),backgroundColor: Colors.red,)
+                  );
+                  provider.resetSelectionsExe();
+                  return;
+                }
+              }
+
               FocusScope.of(context).unfocus();
             },
             optionsViewBuilder: (BuildContext context,
