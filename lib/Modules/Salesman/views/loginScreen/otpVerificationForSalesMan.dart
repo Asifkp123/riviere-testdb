@@ -59,7 +59,6 @@ class _OtpVerificationScreenSalesManState extends State<OtpVerificationScreenSal
 
   @override
   Widget build(BuildContext context) {
-    print("mmmmmmmmmmmmmmmmmmmmmmmmmmmmmm");
     final defaultPinTheme = PinTheme(
       width: 43,
       height: 43,

@@ -1850,6 +1850,7 @@ mergedPdf.addPage(
     final backImageBytes = await rootBundle.load('assets/invoice_backside.png');
     final backImage = backImageBytes.buffer.asUint8List();
 
+
     mergedPdf.addPage(
       pw.Page(
         pageFormat: PdfPageFormat.a4,
@@ -2546,33 +2547,36 @@ mergedPdf.addPage(
     List<List<String>> tableData = [];
 
     // Add table headers
-    tableData.add(["ITEM", "SERIAL NUMBER", "SALE TYPE", "QTY"]);
+    tableData.add(["ITEM","SALE TYPE","PRICE","QTY","TOTAL"]);
     if(agreementType=="Cancel"){
       // Add sales items
       if (salesmanPro.lostDepositFiveGallon != 0) {
         tableData.add([
           'Five Gallon',
-          '--',
           'Deposit',
+          customerData.fiveGallonBottle.depositPrice.toStringAsFixed(2),
           salesmanPro.lostDepositFiveGallon.toString(),
+          '0.00'
         ]);
       }
       // Add facility items
       if (salesmanPro.lostFacilityFiveGallon != 0) {
         tableData.add([
           'Five Gallon',
-          '--',
           'Facility',
+          customerData.fiveGallonBottle.facilityPrice.toStringAsFixed(2),
           salesmanPro.lostFacilityFiveGallon.toString(),
+          (customerData.fiveGallonBottle.facilityPrice* salesmanPro.lostFacilityFiveGallon).toStringAsFixed(2),
         ]);
       }
       for (var item in salesmanPro.lostAccessoriesList) {
-        if(item.quantity>0){
+        if(item.salesCount>0){
           tableData.add([
             item.productName,
-            '--',
             item.plans,
+            item.price.toStringAsFixed(2),
             item.salesCount.toString(),
+            (item.salesCount*item.price).toStringAsFixed(2),
           ]);
         }
 
@@ -2581,25 +2585,28 @@ mergedPdf.addPage(
       if (salesmanPro.cancelledDepositFiveGallon != 0) {
         tableData.add([
           'Five Gallon',
-          '--',
           'Deposit',
+          customerData.fiveGallonBottle.depositPrice.toStringAsFixed(2),
           salesmanPro.cancelledDepositFiveGallon.toString(),
+          (customerData.fiveGallonBottle.depositPrice* salesmanPro.cancelledDepositFiveGallon).toStringAsFixed(2),
         ]);
       }
       // Add facility items
       if (salesmanPro.cancelledFacilityFiveGallon != 0) {
         tableData.add([
           'Five Gallon',
-          '--',
           'Facility',
+          '0',
           salesmanPro.cancelledFacilityFiveGallon.toString(),
+          '0.0',
         ]);
       }
+
       for (var item in salesmanPro.cancelledAccessoriesList) {
+
         if(item.quantity>0){
           tableData.add([
             item.productName,
-            '--',
             item.plans,
             item.salesCount.toString(),
           ]);

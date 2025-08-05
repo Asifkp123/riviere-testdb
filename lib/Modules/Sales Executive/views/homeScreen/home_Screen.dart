@@ -643,7 +643,7 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
               backgroundColor: blue3F9D,
               onPressed: () {
                 provider.clearCalenderController();
-                provider.selectRouteFromAddEnquiry(0);
+                provider.setHomeRouteForEnquiryRoute();
                 provider.clearAddEnquiryControllers();
                 provider.fetchCouponRegionWise(region);
                 // provider.fetchPetBottlesAndAccessories(region);
