@@ -9,6 +9,7 @@ import '../../../../Constants/my_functions.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../Salesman/controllers/customerDetailScreenController.dart';
 import '../../Controllers/CustomerCareWebMainProvider.dart';
+import '../../Controllers/activityLogsProvider.dart';
 
 class ReturnProductShowDialog extends StatelessWidget {
   final String customerId, routeID;
@@ -20,19 +21,6 @@ class ReturnProductShowDialog extends StatelessWidget {
     required this.routeID,
     this.docId,
   });
-
-  Future<void> _selectDate(BuildContext context) async {
-    final provider = Provider.of<CustomerCareWebMainProvider>(context, listen: false);
-    final DateTime? picked = await showDatePicker(
-      context: context,
-      initialDate: provider.returnProductDateNew ?? DateTime.now(),
-      firstDate: DateTime.now(),
-      lastDate: DateTime(2030),
-    );
-    if (picked != null) {
-      provider.setReturnProductDate(picked);
-    }
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -49,8 +37,8 @@ class ReturnProductShowDialog extends StatelessWidget {
       onWillPop: () async {
         return false;
       },
-      child: Consumer2<CustomerCareWebMainProvider, CustomerDetailsProvider>(
-        builder: (context2, provider, custPro, child) {
+      child: Consumer3<CustomerCareWebMainProvider, CustomerDetailsProvider, ActivityLogsProvider>(
+        builder: (context2, provider, custPro, activityPro, child) {
           return AlertDialog(
             backgroundColor: greyF4F4,
             shape: RoundedRectangleBorder(
@@ -144,7 +132,17 @@ class ReturnProductShowDialog extends StatelessWidget {
                               ),
                               sizedBoxHT5,
                               GestureDetector(
-                                onTap: () => _selectDate(context),
+                                onTap: () async {
+                                  final DateTime? picked = await showDatePicker(
+                                    context: context,
+                                    initialDate: provider.returnProductDateNew ?? DateTime.now(),
+                                    firstDate: DateTime.now(),
+                                    lastDate: DateTime(2030),
+                                  );
+                                  if (picked != null) {
+                                    provider.setReturnProductDate(picked);
+                                  }
+                                },
                                 child: Container(
                                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
                                   height: height / 20,
@@ -156,7 +154,7 @@ class ReturnProductShowDialog extends StatelessWidget {
                                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                     children: [
                                       Text_Widget(
-                                        text: provider.returnProductDateNew != null // Use returnProductDateNew
+                                        text: provider.returnProductDateNew != null
                                             ? "${provider.returnProductDateNew!.day}-${provider.returnProductDateNew!.month}-${provider.returnProductDateNew!.year}"
                                             : "Select Date",
                                         fontSize: font16,
@@ -172,7 +170,6 @@ class ReturnProductShowDialog extends StatelessWidget {
                                   ),
                                 ),
                               ),
-                              // Rest of the existing children (image, products, etc.) remain unchanged
                               SizedBox(height: 20),
                               Consumer<CustomerCareWebMainProvider>(
                                 builder: (context, value12, child) {
@@ -257,63 +254,58 @@ class ReturnProductShowDialog extends StatelessWidget {
                                         borderRadius: BorderRadius.circular(12),
                                         border: Border.all(color: Colors.black12),
                                       ),
-                                      child: Column(
-                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                      child: Row(
                                         children: [
-                                          Row(
-                                            children: [
-                                              Expanded(
-                                                child: Text_Widget(
-                                                  text: "Five Gallon Bottle",
+                                          Expanded(
+                                            child: Text_Widget(
+                                              text: "Five Gallon Bottle",
+                                              fontSize: font16,
+                                              fontweight: wt600,
+                                              color: black1111,
+                                            ),
+                                          ),
+                                          Text_Widget(
+                                            text: "Holding : ${(custPro.inHandProductData['fiveGallonBottle']['deposit']['net'] ?? 0.0) +
+                                                (custPro.inHandProductData['fiveGallonBottle']['facility']['net'] ?? 0.0)}",
+                                            fontSize: font16,
+                                            fontweight: wt600,
+                                            color: grey9B9B,
+                                          ),
+                                          SizedBox(width: 10),
+                                          Container(
+                                            width: 80,
+                                            height: 35,
+                                            decoration: BoxDecoration(
+                                              color: greyF4F4,
+                                              borderRadius: BorderRadius.circular(8),
+                                              border: Border.all(color: Colors.black12),
+                                            ),
+                                            child: TextFormField(
+                                              controller: provider.fiveGallonReturnController,
+                                              keyboardType: TextInputType.number,
+                                              textAlign: TextAlign.left,
+                                              decoration: InputDecoration(
+                                                border: InputBorder.none,
+                                                hintText: "0",
+                                                hintStyle: TextStyle(
                                                   fontSize: font16,
-                                                  fontweight: wt600,
-                                                  color: black1111,
+                                                  color: grey9B9B,
                                                 ),
+                                                contentPadding: EdgeInsets.only(left: 8, right: 8, bottom: 15),
                                               ),
-                                              Text_Widget(
-                                                text: "Holding : ${(custPro.inHandProductData['fiveGallonBottle']['deposit']['net'] ?? 0.0) +
-                                                    (custPro.inHandProductData['fiveGallonBottle']['facility']['net'] ?? 0.0)}",
+                                              style: TextStyle(
                                                 fontSize: font16,
-                                                fontweight: wt600,
-                                                color: grey9B9B,
+                                                fontWeight: wt600,
+                                                color: black1111,
                                               ),
-                                              SizedBox(width: 10),
-                                              Container(
-                                                width: 80,
-                                                height: 35,
-                                                decoration: BoxDecoration(
-                                                  color: greyF4F4,
-                                                  borderRadius: BorderRadius.circular(8),
-                                                  border: Border.all(color: Colors.black12),
-                                                ),
-                                                child: TextFormField(
-                                                  controller: provider.fiveGallonReturnController,
-                                                  keyboardType: TextInputType.number,
-                                                  textAlign: TextAlign.left,
-                                                  decoration: InputDecoration(
-                                                    border: InputBorder.none,
-                                                    hintText: "0",
-                                                    hintStyle: TextStyle(
-                                                      fontSize: font16,
-                                                      color: grey9B9B,
-                                                    ),
-                                                    contentPadding: EdgeInsets.only(left: 8, right: 8, bottom: 15),
-                                                  ),
-                                                  style: TextStyle(
-                                                    fontSize: font16,
-                                                    fontWeight: wt600,
-                                                    color: black1111,
-                                                  ),
-                                                  onChanged: (value) {
-                                                    double maxQuantity = (custPro.inHandProductData['fiveGallonBottle']['deposit']['net'] ?? 0.0) +
-                                                        (custPro.inHandProductData['fiveGallonBottle']['facility']['net'] ?? 0.0);
-                                                    if (double.tryParse(value) != null && double.parse(value) > maxQuantity) {
-                                                      provider.fiveGallonReturnController.text = maxQuantity.toStringAsFixed(0);
-                                                    }
-                                                  },
-                                                ),
-                                              ),
-                                            ],
+                                              onChanged: (value) {
+                                                double maxQuantity = (custPro.inHandProductData['fiveGallonBottle']['deposit']['net'] ?? 0.0) +
+                                                    (custPro.inHandProductData['fiveGallonBottle']['facility']['net'] ?? 0.0);
+                                                if (double.tryParse(value) != null && double.parse(value) > maxQuantity) {
+                                                  provider.fiveGallonReturnController.text = maxQuantity.toStringAsFixed(0);
+                                                }
+                                              },
+                                            ),
                                           ),
                                         ],
                                       ),
@@ -437,9 +429,9 @@ class ReturnProductShowDialog extends StatelessWidget {
                                       builder: (context1, value10, child) {
                                         return InkWell(
                                           onTap: () async {
-                                            if (provider.returnProductDateNew == null) { // Use returnProductDateNew
+                                            if (provider.returnProductDateNew == null) {
                                               ScaffoldMessenger.of(context).showSnackBar(
-                                                SnackBar(
+                                                const SnackBar(
                                                   content: Text('Please select a return date'),
                                                   backgroundColor: Colors.red,
                                                 ),
@@ -462,7 +454,7 @@ class ReturnProductShowDialog extends StatelessWidget {
 
                                             if (!hasReturnItems) {
                                               ScaffoldMessenger.of(context).showSnackBar(
-                                                SnackBar(
+                                                const SnackBar(
                                                   content: Text('Please select at least one product to return'),
                                                   backgroundColor: Colors.red,
                                                 ),
@@ -474,12 +466,23 @@ class ReturnProductShowDialog extends StatelessWidget {
                                               showDialog(
                                                 context: context,
                                                 barrierDismissible: false,
-                                                builder: (context) => Center(
+                                                builder: (context) => const Center(
                                                   child: CircularProgressIndicator(color: blue3F9D),
                                                 ),
                                               );
 
-                                              Map<String, dynamic> returnData = provider.getReturnData(custPro.inHandProductData);
+                                              final returnData = {
+                                                'fiveGallonBottle': {'return': double.tryParse(provider.fiveGallonReturnController.text) ?? 0.0},
+                                                'products': provider.productReturnControllers.map((productId, controller) => MapEntry(
+                                                    productId,
+                                                    {'return': double.tryParse(controller.text) ?? 0.0}
+                                                )),
+                                                'returnDate': provider.returnProductDateNew!.toIso8601String(),
+                                                'customerMessage': provider.messageController.text,
+                                              };
+
+                                              print("Return Data: $returnData");
+                                              print(docId);
 
                                               await provider.submitReturnRequest(
                                                 customerId,
@@ -489,7 +492,7 @@ class ReturnProductShowDialog extends StatelessWidget {
                                                 context: context,
                                               );
 
-                                              Navigator.pop(context);
+                                              Navigator.pop(context); // Close loading dialog
                                               provider.clearReturnControllers();
                                               finish(context);
 
@@ -500,7 +503,7 @@ class ReturnProductShowDialog extends StatelessWidget {
                                                 ),
                                               );
                                             } catch (e) {
-                                              Navigator.pop(context);
+                                              Navigator.pop(context); // Close loading dialog
                                               ScaffoldMessenger.of(context).showSnackBar(
                                                 SnackBar(
                                                   content: Text('Failed to ${docId != null ? 'update' : 'submit'} return request: $e'),
@@ -598,10 +601,7 @@ class AssigncheckboxforcustomerPhoneOrder extends StatelessWidget {
             activeColor: blue8ED0,
             onChanged: (bool? newValue) async {
               if (newValue == true) {
-
                 provider.selectSingleRolePhoneOrder(index);
-
-                // print("vmbjdd "+provider.fetchPhoneOrderJobRolesList[index].jobRollID.toString());// Call method to select only this role
               }
             },
           ),

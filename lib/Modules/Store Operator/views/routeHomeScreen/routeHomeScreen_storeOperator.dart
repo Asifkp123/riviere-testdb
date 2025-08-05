@@ -1274,9 +1274,8 @@ class _SalesExecutiveListState extends State<SalesExecutiveList> {
           ),
         );
       } else if (status == "Closed") {
-        // await provider.getStockTransferForExecutive(executiveName);
-        await provider.fetchDailyFinalClosingCountsExecutive(executiveId:staffId);
-        await provider.fetchDailyFinalProductsDetailsExecutive(executiveId: staffId,regionId: widget.regionId);
+        provider.fetchAllStockTransferData(executiveId: staffId,);
+        provider.fetchDailyFinalClosingCountsExecutive(executiveId: staffId);
         Navigator.pop(context);
         Navigator.push(
           context,

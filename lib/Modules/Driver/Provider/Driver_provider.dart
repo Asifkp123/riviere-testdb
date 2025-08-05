@@ -6965,7 +6965,6 @@ bool isShortageLoading = false;
       for (var product in productList) {
         product.controller.clear();
       }
-      await getExcessShortageData();
       // isShortageLoading = true;
       await getExcessShortageData();
       notifyListeners();
@@ -7005,28 +7004,6 @@ bool isShortageLoading = false;
 
       for (var doc in querySnapshot.docs) {
         Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
-
-
-        int filledBottles = data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0;
-        if (filledBottles > 0) {
-          Map<String, dynamic> item = {
-            'name': 'Filled Five Gallon',
-            'count': filledBottles,
-            'type': data['TYPE'] ?? "EXCESS"
-          };
-
-          shortageItems.add(item);
-        }
-        int emptyBottles = data['EMPTY_FIVE_GALLON_BOTTLE'] ?? 0;
-        if (emptyBottles > 0) {
-          Map<String, dynamic> item = {
-            'name': 'Empty Five Gallon ',
-            'count': emptyBottles,
-            'type': data['TYPE'] ?? "EXCESS"
-          };
-          shortageItems.add(item);
-        }
-
         List<dynamic> otherProducts = data['OTHER_PRODUCTS'] ?? [];
         for (var product in otherProducts) {
           Map<String, dynamic> item = {
