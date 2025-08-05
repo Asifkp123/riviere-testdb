@@ -823,6 +823,7 @@ class ExistingCustomer_Details extends StatelessWidget {
                                         value.customerMsgController.text=value.messageController.text;
                                         value.setSelectedIndex();
                                         value.cleardata();
+                                        value.fetchJobRolesForNewConnection();
                                         value.fetchRoutes(context,value.regionList.first.regionName);
                                         value. fetchFiveGallonBottlePrice(value.regionList.first.regionName);
                                         value. fetchBottlePriceCalculation("0");

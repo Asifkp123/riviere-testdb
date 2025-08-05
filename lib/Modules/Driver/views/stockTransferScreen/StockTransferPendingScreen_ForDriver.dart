@@ -116,7 +116,7 @@ class StockTransferPendingScreenForDriver extends StatelessWidget {
 
             // loaded list..........
 
-              sizedBoxHT15,
+              sizedBoxHT5,
 
             Consumer<DriverProvider>(
                 builder: (context1,value1,child) {
@@ -442,7 +442,7 @@ class StockTransferPendingScreenForDriver extends StatelessWidget {
             ): SizedBox.shrink(),
 
             // unloaded List......
-            sizedBoxHT20,
+
             value1.filteredUnloadedOnlyList.isNotEmpty?
             ListView.separated(
               // physics: ScrollPhysics(),

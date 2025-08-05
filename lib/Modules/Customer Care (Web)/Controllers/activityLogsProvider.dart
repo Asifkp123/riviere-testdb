@@ -1283,6 +1283,19 @@ int selectedCustomerDsrBottles=0;
         }
         String cancelledOrderStatus = data["CANCELLED_ORDER_STATUS"]?.toString() ?? "-";
 
+        Map<String, dynamic>? productReturnData;
+        if (data["PRODUCT_RETURN_DATA"] != null && data["PRODUCT_RETURN_DATA"] is Map) {
+          productReturnData = Map<String, dynamic>.from(data["PRODUCT_RETURN_DATA"]);
+          // Ensure nested structure is preserved
+          if (productReturnData!['fiveGallonBottle'] != null && productReturnData!['fiveGallonBottle'] is Map) {
+            productReturnData!['fiveGallonBottle'] = Map<String, dynamic>.from(productReturnData!['fiveGallonBottle']);
+          }
+          if (productReturnData!['products'] != null && productReturnData!['products'] is Map) {
+            productReturnData!['products'] = Map<String, dynamic>.from(productReturnData!['products']);
+          }
+        }
+
+
         // Add to activityLogsList
         activityLogsList.add(ActivityModel(
           startSerialNumber + i,
@@ -1374,6 +1387,7 @@ int selectedCustomerDsrBottles=0;
 
 
           data["ASSIGNED_ROUTE"]?.toString() ?? "",
+            productReturnData
         ));
 
         print("Processed document: ${data["CUSTOMER_ID"] ?? "Unknown"}");
