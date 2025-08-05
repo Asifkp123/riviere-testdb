@@ -59,7 +59,7 @@ class StoreManagerWebProvider with ChangeNotifier {
 
       SharedPreferences prefs = await SharedPreferences.getInstance();
       String? regionId = prefs.getString('staffRegionId');
-      print("regionid $regionId");
+      print("regionid for damage............. $regionId");
       print("route $routeNumber");
 
       QuerySnapshot querySnapshot = await db.collection("MARK_DAMAGE")
@@ -971,6 +971,12 @@ class StoreManagerWebProvider with ChangeNotifier {
       product.controller.clear();
     }
 
+    notifyListeners();
+  }
+
+  void clearExe() {
+    selectedExecutive = '';
+    selectedExecutiveId = '';
     notifyListeners();
   }
 
@@ -11501,7 +11507,7 @@ class StoreManagerWebProvider with ChangeNotifier {
   Future<bool> isRouteClosedToday(String routeNumber) async {
     try {
       SharedPreferences prefs = await SharedPreferences.getInstance();
-      String? operatorRegionId = prefs.getString('savedRegionId');
+      String? operatorRegionId = prefs.getString('staffRegionId');
       print("Searching for route: $routeNumber");
       print("Region ID: $operatorRegionId");
       DateTime day = DateTime.now();
