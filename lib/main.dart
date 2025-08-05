@@ -540,11 +540,11 @@ class MyApp extends StatelessWidget {
             //salesexecutive
             //salesman
             //salesmanager
-
+            //   headcashier-riviere
             // home:SplashScreenForStoreOperator(),
-            home: SplashScreenForStoreManager(),
+            // home: SplashScreenForStoreManager(),
             // home: SplashScreenForDriver(),
-            // home: const SplashScreenForSE(),
+            home: const SplashScreenForSE(),
             // home: SplashScreenForSalesMan(),
             // home: SplashScreenForSalesManager(),
             // home: SplashScreenForCashier(),

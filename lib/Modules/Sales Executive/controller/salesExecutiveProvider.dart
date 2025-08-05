@@ -3203,10 +3203,13 @@ setSelectedCurrentSupplier(){
   List addEnquiryRouteList = [];
   List addEnquiryRouteDataList = [];
   int enquirySelectedRoute = -1;
+  String homeSelectedRoute ='';
   void selectRouteHome(int index) {
     selectedHomeRouteIndex = index;
     enquirySelectedRoute = index;
+    homeSelectedRoute=newRoutesListForSE[index];
     selectedRoute=newRoutesListForSE[index];
+    print("selected route: $selectedRoute");
     if (index < salesExecutiveRouteDataList.length) {
       selectedRouteId = salesExecutiveRouteDataList[index]['ROUTE_ID'] ?? '';
     }
@@ -3223,6 +3226,11 @@ setSelectedCurrentSupplier(){
     if (index < addEnquiryRouteDataList.length) {
       selectedRouteId = addEnquiryRouteDataList[index]['ROUTE_ID'] ?? '';
     }
+    notifyListeners();
+  }
+  void addEnquirySelectRoute(int index) {
+    selectedRouteIndex = index;
+    selectedRoute=newRoutesListForSE[index];
     notifyListeners();
   }
 
