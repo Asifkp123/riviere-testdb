@@ -2090,7 +2090,7 @@ notifyListeners();
     },
     {
       'label': 'Return Product',
-      'Image': 'assets/icons/return_product_img.jpg',
+      'Image': 'assets/icons/return_product_img.png',
       'tab': 'PRODUCT RETURN',
       'action': (ActivityLogsProvider carePro) {
         carePro.fetchActivityRegions();

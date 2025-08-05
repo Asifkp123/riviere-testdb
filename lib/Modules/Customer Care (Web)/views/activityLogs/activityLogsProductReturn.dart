@@ -1,10 +1,15 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
+import 'package:riviere/Modules/Customer%20Care%20(Web)/views/activityLogs/widgets/activityLogPaginationWidget.dart';
 
 import '../../../../Constants/SizedBox.dart';
 import '../../../../Constants/myColors.dart';
+import '../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../Controllers/activityLogsProvider.dart';
+import '../../modalClass/modals.dart';
 
 class ActivityLogsProductReturn extends StatelessWidget {
   ActivityLogsProductReturn({super.key});
@@ -95,21 +100,21 @@ class ActivityLogsProductReturn extends StatelessWidget {
                                           width: width / 10,
                                           child: Text("Quantity", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
                                         ),
+                                        // SizedBox(
+                                        //   width: width / 10,
+                                        //   child: Text("Payment Type", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
+                                        // ),
+                                        // SizedBox(
+                                        //   width: width / 10,
+                                        //   child: Text("Urgent Order", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
+                                        // ),
                                         SizedBox(
                                           width: width / 10,
-                                          child: Text("Payment Type", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
+                                          child: Text("Date", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
                                         ),
                                         SizedBox(
                                           width: width / 10,
-                                          child: Text("Urgent Order", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
-                                        ),
-                                        SizedBox(
-                                          width: width / 10,
-                                          child: Text("Date Of Order", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
-                                        ),
-                                        SizedBox(
-                                          width: width / 10,
-                                          child: Text("Time Of Order", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
+                                          child: Text("Time", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
                                         ),
 
                                         SizedBox(
@@ -118,7 +123,7 @@ class ActivityLogsProductReturn extends StatelessWidget {
                                         ),
                                         SizedBox(
                                           width: width / 10,
-                                          child: Text("Date Of Delivery", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
+                                          child: Text("Return Date", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
                                         ),
                                         SizedBox(
                                           width: width / 9,
@@ -126,14 +131,7 @@ class ActivityLogsProductReturn extends StatelessWidget {
                                         ),
                                         SizedBox(
                                           width: width / 9,
-                                          child: Row(
-                                            mainAxisAlignment: MainAxisAlignment.start,
-                                            children: [
-                                              Text("Delivery Status", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
-                                              const SizedBox(width: 8),
-                                              Image.asset("assets/images/sort icon.png", scale: height / 125),
-                                            ],
-                                          ),
+                                          child: Text("Status", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
                                         ),
                                       ],
                                     ),
@@ -207,14 +205,14 @@ class ActivityLogsProductReturn extends StatelessWidget {
                                                 //   14 + tValue.accessoriesListNew.length + tValue.petBottlesListNew.length + i: FixedColumnWidth(screenWidth / 9),
                                                 ///
                                                 // Static widths for remaining columns
-                                                4 : FixedColumnWidth(width / 10), // Payment Type
-                                                5 : FixedColumnWidth(width / 10), // Urgent Order
-                                                6 : FixedColumnWidth(width / 10), // Date Of Order
-                                                7 : FixedColumnWidth(width / 10), // Time Of Order
-                                                8 : FixedColumnWidth(width / 10), // Assigned To
-                                                9 : FixedColumnWidth(width / 10), // Date Of Delivery
-                                                10 : FixedColumnWidth(width / 9), // Customer Message
-                                                11 : FixedColumnWidth(width / 9), // Delivery Status
+                                                // 4 : FixedColumnWidth(width / 10), // Payment Type
+                                                // 5 : FixedColumnWidth(width / 10), // Urgent Order
+                                                4 : FixedColumnWidth(width / 10), // Date Of Order
+                                                5 : FixedColumnWidth(width / 10), // Time Of Order
+                                                6 : FixedColumnWidth(width / 10), // Assigned To
+                                                7 : FixedColumnWidth(width / 10), // Date Of Delivery
+                                                8 : FixedColumnWidth(width / 9), // Customer Message
+                                                9 : FixedColumnWidth(width / 9), // Delivery Status
                                                 // 14 + tValue.accessoriesListNew.length + tValue.petBottlesListNew.length + tValue.fiveGallonListNew.length: FixedColumnWidth(width / 10), // Payment Type
                                                 // 15 + tValue.accessoriesListNew.length + tValue.petBottlesListNew.length + tValue.fiveGallonListNew.length: FixedColumnWidth(width / 10), // Urgent Order
                                                 // 16 + tValue.accessoriesListNew.length + tValue.petBottlesListNew.length + tValue.fiveGallonListNew.length: FixedColumnWidth(width / 10), // Date Of Order
@@ -228,63 +226,88 @@ class ActivityLogsProductReturn extends StatelessWidget {
                                                 var activity = tValue.activityLogsList[index];
                                                 Color colorRow = index.isEven ? Colors.white : whiteF4F4;
                                                 // Collect all products with non-zero quantities
-                                                List<Map<String, dynamic>> productsList = [];
+                                                // List<Map<String, dynamic>> productsList = [];
+                                                //
+                                                // // Accessories
+                                                // for (var product in tValue.accessoriesListNew) {
+                                                //   var matchedProduct = activity.productModel.firstWhere(
+                                                //         (p) => p.productID == product.productId,
+                                                //     orElse: () => SelectedProduct(
+                                                //         productID: '',
+                                                //         productName: '',
+                                                //         productCategory: '',
+                                                //         price: '',
+                                                //         quantity: 0),
+                                                //   );
+                                                //   if (matchedProduct.quantity > 0) {
+                                                //     productsList.add({
+                                                //       'name': product.productName,
+                                                //       'quantity': matchedProduct.quantity.toString(),
+                                                //     });
+                                                //   }
+                                                // }
+                                                //
+                                                // // Pet Bottles
+                                                // for (var product in tValue.petBottlesListNew) {
+                                                //   var matchedProduct = activity.productModel.firstWhere(
+                                                //         (p) => p.productID == product.productId,
+                                                //     orElse: () => SelectedProduct(
+                                                //         productID: '',
+                                                //         productName: '',
+                                                //         productCategory: '',
+                                                //         price: '',
+                                                //         quantity: 0),
+                                                //   );
+                                                //   if (matchedProduct.quantity > 0) {
+                                                //     productsList.add({
+                                                //       'name': product.productName,
+                                                //       'quantity': matchedProduct.quantity.toString(),
+                                                //     });
+                                                //   }
+                                                // }
+                                                //
+                                                // // Five Gallon
+                                                // for (var product in tValue.fiveGallonListNew) {
+                                                //   var matchedProduct = activity.productModel.firstWhere(
+                                                //         (p) => p.productID == product.productId,
+                                                //     orElse: () => SelectedProduct(
+                                                //         productID: '',
+                                                //         productName: '',
+                                                //         productCategory: '',
+                                                //         price: '',
+                                                //         quantity: 0),
+                                                //   );
+                                                //   if (matchedProduct.quantity > 0) {
+                                                //     productsList.add({
+                                                //       'name': product.productName,
+                                                //       'quantity': matchedProduct.quantity.toString(),
+                                                //     });
+                                                //   }
+                                                // }
+                                                List<Map<String, String>> returnedProductsList = [];
+                                                var productReturnData = activity.productReturnData;
 
-                                                // Accessories
-                                                for (var product in tValue.accessoriesListNew) {
-                                                  var matchedProduct = activity.productModel.firstWhere(
-                                                        (p) => p.productID == product.productId,
-                                                    orElse: () => SelectedProduct(
-                                                        productID: '',
-                                                        productName: '',
-                                                        productCategory: '',
-                                                        price: '',
-                                                        quantity: 0),
-                                                  );
-                                                  if (matchedProduct.quantity > 0) {
-                                                    productsList.add({
-                                                      'name': product.productName,
-                                                      'quantity': matchedProduct.quantity.toString(),
+                                                if (productReturnData != null) {
+                                                  // Add 5 Gallon Bottle return
+                                                  final fiveGallonReturn = productReturnData['fiveGallonBottle']?['return'];
+                                                  if (fiveGallonReturn != null && fiveGallonReturn > 0) {
+                                                    returnedProductsList.add({
+                                                      'name': '5 Gallon Bottle',
+                                                      'quantity': fiveGallonReturn.toString(),
                                                     });
                                                   }
-                                                }
 
-                                                // Pet Bottles
-                                                for (var product in tValue.petBottlesListNew) {
-                                                  var matchedProduct = activity.productModel.firstWhere(
-                                                        (p) => p.productID == product.productId,
-                                                    orElse: () => SelectedProduct(
-                                                        productID: '',
-                                                        productName: '',
-                                                        productCategory: '',
-                                                        price: '',
-                                                        quantity: 0),
-                                                  );
-                                                  if (matchedProduct.quantity > 0) {
-                                                    productsList.add({
-                                                      'name': product.productName,
-                                                      'quantity': matchedProduct.quantity.toString(),
-                                                    });
-                                                  }
-                                                }
-
-                                                // Five Gallon
-                                                for (var product in tValue.fiveGallonListNew) {
-                                                  var matchedProduct = activity.productModel.firstWhere(
-                                                        (p) => p.productID == product.productId,
-                                                    orElse: () => SelectedProduct(
-                                                        productID: '',
-                                                        productName: '',
-                                                        productCategory: '',
-                                                        price: '',
-                                                        quantity: 0),
-                                                  );
-                                                  if (matchedProduct.quantity > 0) {
-                                                    productsList.add({
-                                                      'name': product.productName,
-                                                      'quantity': matchedProduct.quantity.toString(),
-                                                    });
-                                                  }
+                                                  // Add other returned products
+                                                  final productsMap = productReturnData['products'] as Map<String, dynamic>? ?? {};
+                                                  productsMap.forEach((productName, productData) {
+                                                    final quantity = productData['return'];
+                                                    if (quantity != null && quantity > 0) {
+                                                      returnedProductsList.add({
+                                                        'name': productName,
+                                                        'quantity': quantity.toString(),
+                                                      });
+                                                    }
+                                                  });
                                                 }
                                                 return TableRow(
                                                   decoration: BoxDecoration(color: colorRow),
@@ -306,16 +329,16 @@ class ActivityLogsProductReturn extends StatelessWidget {
                                                       child: Container(
                                                         width: width / 6,
                                                         alignment: Alignment.centerLeft,
-                                                        height: productsList.isNotEmpty ? null : height / 15,
+                                                        height: returnedProductsList.isNotEmpty ? null : height / 15,
                                                         padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                                                        child: productsList.isNotEmpty
+                                                        child: returnedProductsList.isNotEmpty
                                                             ? Column(
                                                           crossAxisAlignment: CrossAxisAlignment.start,
-                                                          children: productsList.map((product) {
+                                                          children: returnedProductsList.map((product) {
                                                             return Padding(
                                                               padding: EdgeInsets.symmetric(vertical: 2),
                                                               child: Text(
-                                                                product['name'],
+                                                                product['name']!,
                                                                 style: GoogleFonts.poppins(
                                                                   color: Colors.black,
                                                                   fontWeight: FontWeight.w400,
@@ -341,16 +364,16 @@ class ActivityLogsProductReturn extends StatelessWidget {
                                                       child: Container(
                                                         width: width / 10,
                                                         alignment: Alignment.centerLeft,
-                                                        height: productsList.isNotEmpty ? null : height / 15,
+                                                        height: returnedProductsList.isNotEmpty ? null : height / 15,
                                                         padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                                                        child: productsList.isNotEmpty
+                                                        child: returnedProductsList.isNotEmpty
                                                             ? Column(
                                                           crossAxisAlignment: CrossAxisAlignment.start,
-                                                          children: productsList.map((product) {
+                                                          children: returnedProductsList.map((product) {
                                                             return Padding(
                                                               padding: EdgeInsets.symmetric(vertical: 2),
                                                               child: Text(
-                                                                product['quantity'],
+                                                                product['quantity']!,
                                                                 style: GoogleFonts.poppins(
                                                                   color: Colors.black,
                                                                   fontWeight: FontWeight.w400,
@@ -410,13 +433,32 @@ class ActivityLogsProductReturn extends StatelessWidget {
                                                     //     screenWidth,
                                                     //     screenHeight,
                                                     //   ),
-                                                    tableCellText(activity.paymentType, width, height), // Payment Type
-                                                    tableCellText(activity.urgentOrder == true ? "Urgent Order" : "---", width, height), // Urgent Order
+                                                    // tableCellText(activity.paymentType, width, height), // Payment Type
+                                                    // tableCellText(activity.urgentOrder == true ? "Urgent Order" : "---", width, height), // Urgent Order
                                                     tableCellText(activity.date, width, height), // Date Of Order
                                                     tableCellText(activity.time, width, height), // Time Of Order
 
                                                     tableCellText(activity.assignedTo, width, height), // Assigned To
-                                                    tableCellText(activity.deliveryDate, width, height), // Date Of Delivery
+                                                    tableCellText(
+                                                      (() {
+                                                        final value = activity.productReturnData?['returnDate'];
+                                                        if (value == null) return "-";
+
+                                                        if (value is Timestamp) {
+                                                          return DateFormat('dd-MM-yyyy').format(value.toDate());
+                                                        } else if (value is String) {
+                                                          try {
+                                                            return DateFormat('dd-MM-yyyy').format(DateTime.parse(value));
+                                                          } catch (e) {
+                                                            return "-";
+                                                          }
+                                                        } else {
+                                                          return "-";
+                                                        }
+                                                      })(),
+                                                      width,
+                                                      height,
+                                                    ), // Date Of Delivery
                                                     tableCellText(activity.customerMessage.isEmpty ? "------" : activity.customerMessage, width, height), // Customer Message
                                                     TableCell(
                                                       child: Container(
@@ -426,16 +468,16 @@ class ActivityLogsProductReturn extends StatelessWidget {
                                                           width: width / 18,
                                                           height: height / 26,
                                                           decoration: BoxDecoration(
-                                                            color:activity.phoneOrderDeliveryStatus=="PENDING" ?
+                                                            color:activity.returnStatus=="PENDING" ?
 
-                                                            webBC8:activity.phoneOrderDeliveryStatus=="CANCELLED"?webBC8:webFC7,
+                                                            webBC8:webFC7,
 // webBC8 : webFC7,
                                                             borderRadius: BorderRadius.circular(12),
                                                           ),
                                                           child: Center(
                                                             child: Text_Widget(
-                                                              text: activity.phoneOrderDeliveryStatus=="PENDING"?"Pending":
-                                                              activity.phoneOrderDeliveryStatus=="CANCELLED"?"Cancelled":"Delivered",
+                                                              text: activity.returnStatus=="PENDING"?"Pending":
+                                                              "Completed",
                                                               fontSize: width / 135,
                                                               color: Colors.black,
                                                               fontweight: FontWeight.w500,
@@ -460,7 +502,7 @@ class ActivityLogsProductReturn extends StatelessWidget {
                           },
                         ),
                       ),
-                      const ActivityLogPaginationWidget(callType: "PHONEORDER"),
+                      const ActivityLogPaginationWidget(callType: "PRODUCT RETURN"),
                     ],
                   ),
                 ),

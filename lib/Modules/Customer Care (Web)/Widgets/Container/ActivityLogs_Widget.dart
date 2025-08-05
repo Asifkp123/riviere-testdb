@@ -553,6 +553,7 @@ class ActivityLogs_Widget extends StatelessWidget {
             // ),
             if (log.productReturnData != null) ...[
               Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Expanded(
@@ -624,7 +625,10 @@ class ActivityLogs_Widget extends StatelessWidget {
                           ),
                           sizedBoxWT10,
                           Text_Widget(
-                            text: log.productReturnData?['returnDate']?.toString() ?? '-',
+                            text: (log.productReturnData?['returnDate'] != null && log.productReturnData!['returnDate'].toString().isNotEmpty)
+                                ? DateFormat('dd-MM-yyyy').format(DateTime.parse(log.productReturnData?['returnDate']))
+                                : "-",
+                            // log.productReturnData?['returnDate']?.toString() ?? '-',
                             fontSize: font12,
                             fontweight: wt500,
                             color: black1111,

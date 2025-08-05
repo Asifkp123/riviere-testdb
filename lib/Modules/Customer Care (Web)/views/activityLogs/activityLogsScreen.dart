@@ -20,6 +20,7 @@ import 'activityLogOnVacation.dart';
 import 'activityLogsNewConnectionScreen.dart';
 import 'activityLogsOtherCallScreen.dart';
 import 'activityLogsPhoneOrder.dart';
+import 'activityLogsProductReturn.dart';
 import 'activityLogsServiceRequestsScreen.dart';
 import 'activyLogsTicketRised.dart';
 
@@ -660,7 +661,7 @@ class TabContent extends StatelessWidget {
       case "New Connection":
         return ActivityLogsNewConnectionScreen();
       case "Return Product":
-        return Activitylogsphoneorder();
+        return ActivityLogsProductReturn();
       default:
         print("No matching tab for: $tabName");
         return SizedBox();
