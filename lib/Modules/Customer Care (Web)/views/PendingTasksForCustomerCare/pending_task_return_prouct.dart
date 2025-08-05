@@ -14,9 +14,11 @@ import '../../../../../Constants/fontWeights.dart';
 import '../../../../../Constants/myColors.dart';
 import '../../../../../Constants/my_functions.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../../Salesman/controllers/customerDetailScreenController.dart';
 import '../../Controllers/CustomerCareWebMainProvider.dart';
 import '../../Controllers/activityLogsProvider.dart';
 import '../../Controllers/pendingTasksProvider.dart';
+import '../../Widgets/showDialogs/returnProduct_showDialog.dart';
 import '../../modalClass/activityModel.dart';
 import '../../modalClass/modals.dart';
 import '../PhoneOrderCustomerCareWeb/PhoneOrderPageCustomerCareWeb.dart';
@@ -413,28 +415,28 @@ class _PhoneordersForAssignedtabsState extends State<PendingTaskReturnProuct> {
                                                       ),
                                                     ),
                                                   ),
-                                                  SizedBox(
-                                                    width: width / 6,
-                                                    child: Text(
-                                                      "Products",
-                                                      style: GoogleFonts.poppins(
-                                                        color: Colors.black,
-                                                        fontWeight: FontWeight.w500,
-                                                        fontSize: width / 120,
-                                                      ),
-                                                    ),
-                                                  ),
-                                                  SizedBox(
-                                                    width: width / 6,
-                                                    child: Text(
-                                                      "Quantity",
-                                                      style: GoogleFonts.poppins(
-                                                        color: Colors.black,
-                                                        fontWeight: FontWeight.w500,
-                                                        fontSize: width / 120,
-                                                      ),
-                                                    ),
-                                                  ),
+                                                  // SizedBox(
+                                                  //   width: width / 6,
+                                                  //   child: Text(
+                                                  //     "Products",
+                                                  //     style: GoogleFonts.poppins(
+                                                  //       color: Colors.black,
+                                                  //       fontWeight: FontWeight.w500,
+                                                  //       fontSize: width / 120,
+                                                  //     ),
+                                                  //   ),
+                                                  // ),
+                                                  // SizedBox(
+                                                  //   width: width / 6,
+                                                  //   child: Text(
+                                                  //     "Quantity",
+                                                  //     style: GoogleFonts.poppins(
+                                                  //       color: Colors.black,
+                                                  //       fontWeight: FontWeight.w500,
+                                                  //       fontSize: width / 120,
+                                                  //     ),
+                                                  //   ),
+                                                  // ),
                                                   SizedBox(
                                                     width: width / 10,
                                                     child: Text(
@@ -590,87 +592,87 @@ class _PhoneordersForAssignedtabsState extends State<PendingTaskReturnProuct> {
                                                       children: List.generate(tValue.pendingTaskList.length, (index) {
                                                         var activity = tValue.pendingTaskList[index];
                                                         Color colorRow = index.isEven ? Colors.white : whiteF4F4;
-
-                                                        // Collect all products with non-zero quantities
-                                                        List<Map<String, dynamic>> productsList = [];
-
-                                                        // Accessories
-                                                        for (var product in val2.accessoriesListNew) {
-                                                          var matchedProduct = activity.productModel.firstWhere(
-                                                                (p) => p.productID == product.productId,
-                                                            orElse: () => SelectedProduct(
-                                                                productID: '',
-                                                                productName: '',
-                                                                productCategory: '',
-                                                                price: '',
-                                                                quantity: 0),
-                                                          );
-                                                          if (matchedProduct.quantity > 0) {
-                                                            productsList.add({
-                                                              'name': product.productName,
-                                                              'quantity': matchedProduct.quantity.toString(),
-                                                            });
-                                                          }
-                                                        }
-
-                                                        // Pet Bottles
-                                                        for (var product in val2.petBottlesListNew) {
-                                                          var matchedProduct = activity.productModel.firstWhere(
-                                                                (p) => p.productID == product.productId,
-                                                            orElse: () => SelectedProduct(
-                                                                productID: '',
-                                                                productName: '',
-                                                                productCategory: '',
-                                                                price: '',
-                                                                quantity: 0),
-                                                          );
-                                                          if (matchedProduct.quantity > 0) {
-                                                            productsList.add({
-                                                              'name': product.productName,
-                                                              'quantity': matchedProduct.quantity.toString(),
-                                                            });
-                                                          }
-                                                        }
-
-                                                        // Five Gallon
-                                                        for (var product in val2.fiveGallonListNew) {
-                                                          var matchedProduct = activity.productModel.firstWhere(
-                                                                (p) => p.productID == product.productId,
-                                                            orElse: () => SelectedProduct(
-                                                                productID: '',
-                                                                productName: '',
-                                                                productCategory: '',
-                                                                price: '',
-                                                                quantity: 0),
-                                                          );
-                                                          if (matchedProduct.quantity > 0) {
-                                                            productsList.add({
-                                                              'name': product.productName,
-                                                              'quantity': matchedProduct.quantity.toString(),
-                                                            });
-                                                          }
-                                                        }
-
-                                                        // Coupense
-// Coupense
-                                                        for (var product in val2.couponsListNewForPhoneOrder) {
-                                                          var matchedProduct = activity.productModel.firstWhere(
-                                                                (p) => p.productID == product.couponId,
-                                                            orElse: () => SelectedProduct(
-                                                              productID: '',
-                                                              productName: '',
-                                                              productCategory: '',
-                                                              price: '',
-                                                              quantity: 0,
-                                                            ),
-                                                          );
-                                                          if (matchedProduct.quantity > 0) {
-                                                            productsList.add({
-                                                              'name': product.name,
-                                                              'quantity': matchedProduct.quantity.toString(),
-                                                            });
-                                                          }
-                                                        }
+//
+//                                                         // Collect all products with non-zero quantities
+//                                                         List<Map<String, dynamic>> productsList = [];
+//
+//                                                         // Accessories
+//                                                         for (var product in val2.accessoriesListNew) {
+//                                                           var matchedProduct = activity.productModel.firstWhere(
+//                                                                 (p) => p.productID == product.productId,
+//                                                             orElse: () => SelectedProduct(
+//                                                                 productID: '',
+//                                                                 productName: '',
+//                                                                 productCategory: '',
+//                                                                 price: '',
+//                                                                 quantity: 0),
+//                                                           );
+//                                                           if (matchedProduct.quantity > 0) {
+//                                                             productsList.add({
+//                                                               'name': product.productName,
+//                                                               'quantity': matchedProduct.quantity.toString(),
+//                                                             });
+//                                                           }
+//                                                         }
+//
+//                                                         // Pet Bottles
+//                                                         for (var product in val2.petBottlesListNew) {
+//                                                           var matchedProduct = activity.productModel.firstWhere(
+//                                                                 (p) => p.productID == product.productId,
+//                                                             orElse: () => SelectedProduct(
+//                                                                 productID: '',
+//                                                                 productName: '',
+//                                                                 productCategory: '',
+//                                                                 price: '',
+//                                                                 quantity: 0),
+//                                                           );
+//                                                           if (matchedProduct.quantity > 0) {
+//                                                             productsList.add({
+//                                                               'name': product.productName,
+//                                                               'quantity': matchedProduct.quantity.toString(),
+//                                                             });
+//                                                           }
+//                                                         }
+//
+//                                                         // Five Gallon
+//                                                         for (var product in val2.fiveGallonListNew) {
+//                                                           var matchedProduct = activity.productModel.firstWhere(
+//                                                                 (p) => p.productID == product.productId,
+//                                                             orElse: () => SelectedProduct(
+//                                                                 productID: '',
+//                                                                 productName: '',
+//                                                                 productCategory: '',
+//                                                                 price: '',
+//                                                                 quantity: 0),
+//                                                           );
+//                                                           if (matchedProduct.quantity > 0) {
+//                                                             productsList.add({
+//                                                               'name': product.productName,
+//                                                               'quantity': matchedProduct.quantity.toString(),
+//                                                             });
+//                                                           }
+//                                                         }
+//
+//                                                         // Coupense
+// // Coupense
+//                                                         for (var product in val2.couponsListNewForPhoneOrder) {
+//                                                           var matchedProduct = activity.productModel.firstWhere(
+//                                                                 (p) => p.productID == product.couponId,
+//                                                             orElse: () => SelectedProduct(
+//                                                               productID: '',
+//                                                               productName: '',
+//                                                               productCategory: '',
+//                                                               price: '',
+//                                                               quantity: 0,
+//                                                             ),
+//                                                           );
+//                                                           if (matchedProduct.quantity > 0) {
+//                                                             productsList.add({
+//                                                               'name': product.name,
+//                                                               'quantity': matchedProduct.quantity.toString(),
+//                                                             });
+//                                                           }
+//                                                         }
 
                                                         return Container(
                                                           decoration: BoxDecoration(color: colorRow),
@@ -861,71 +863,71 @@ class _PhoneordersForAssignedtabsState extends State<PendingTaskReturnProuct> {
                                                                 ),
                                                               ),
                                                               // Products Column
-                                                              Container(
-                                                                width: width / 6,
-                                                                alignment: Alignment.centerLeft,
-                                                                height: productsList.isNotEmpty ? null : height / 15,
-                                                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                                                                child: productsList.isNotEmpty
-                                                                    ? Column(
-                                                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                                                  children: productsList.map((product) {
-                                                                    return Padding(
-                                                                      padding: const EdgeInsets.symmetric(vertical: 2),
-                                                                      child: Text(
-                                                                        product['name'],
-                                                                        style: GoogleFonts.poppins(
-                                                                          color: Colors.black,
-                                                                          fontWeight: FontWeight.w400,
-                                                                          fontSize: width / 140,
-                                                                        ),
-                                                                        overflow: TextOverflow.ellipsis,
-                                                                      ),
-                                                                    );
-                                                                  }).toList(),
-                                                                )
-                                                                    : Text(
-                                                                  "No Products",
-                                                                  style: GoogleFonts.poppins(
-                                                                    color: Colors.grey,
-                                                                    fontWeight: FontWeight.w400,
-                                                                    fontSize: width / 140,
-                                                                  ),
-                                                                ),
-                                                              ),
+                                                              // Container(
+                                                              //   width: width / 6,
+                                                              //   alignment: Alignment.centerLeft,
+                                                              //   height: productsList.isNotEmpty ? null : height / 15,
+                                                              //   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                                              //   child: productsList.isNotEmpty
+                                                              //       ? Column(
+                                                              //     crossAxisAlignment: CrossAxisAlignment.start,
+                                                              //     children: productsList.map((product) {
+                                                              //       return Padding(
+                                                              //         padding: const EdgeInsets.symmetric(vertical: 2),
+                                                              //         child: Text(
+                                                              //           product['name'],
+                                                              //           style: GoogleFonts.poppins(
+                                                              //             color: Colors.black,
+                                                              //             fontWeight: FontWeight.w400,
+                                                              //             fontSize: width / 140,
+                                                              //           ),
+                                                              //           overflow: TextOverflow.ellipsis,
+                                                              //         ),
+                                                              //       );
+                                                              //     }).toList(),
+                                                              //   )
+                                                              //       : Text(
+                                                              //     "No Products",
+                                                              //     style: GoogleFonts.poppins(
+                                                              //       color: Colors.grey,
+                                                              //       fontWeight: FontWeight.w400,
+                                                              //       fontSize: width / 140,
+                                                              //     ),
+                                                              //   ),
+                                                              // ),
                                                               // Quantity Column
-                                                              Container(
-                                                                width: width / 6,
-                                                                alignment: Alignment.centerLeft,
-                                                                height: productsList.isNotEmpty ? null : height / 15,
-                                                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                                                                child: productsList.isNotEmpty
-                                                                    ? Column(
-                                                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                                                  children: productsList.map((product) {
-                                                                    return Padding(
-                                                                      padding: const EdgeInsets.symmetric(vertical: 2),
-                                                                      child: Text(
-                                                                        product['quantity'],
-                                                                        style: GoogleFonts.poppins(
-                                                                          color: Colors.black,
-                                                                          fontWeight: FontWeight.w400,
-                                                                          fontSize: width / 140,
-                                                                        ),
-                                                                        textAlign: TextAlign.center,
-                                                                      ),
-                                                                    );
-                                                                  }).toList(),
-                                                                )
-                                                                    : Text(
-                                                                  "—",
-                                                                  style: GoogleFonts.poppins(
-                                                                    color: Colors.grey,
-                                                                    fontWeight: FontWeight.w400,
-                                                                    fontSize: width / 140,
-                                                                  ),
-                                                                ),
-                                                              ),
+                                                              // Container(
+                                                              //   width: width / 6,
+                                                              //   alignment: Alignment.centerLeft,
+                                                              //   height: productsList.isNotEmpty ? null : height / 15,
+                                                              //   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                                              //   child: productsList.isNotEmpty
+                                                              //       ? Column(
+                                                              //     crossAxisAlignment: CrossAxisAlignment.start,
+                                                              //     children: productsList.map((product) {
+                                                              //       return Padding(
+                                                              //         padding: const EdgeInsets.symmetric(vertical: 2),
+                                                              //         child: Text(
+                                                              //           product['quantity'],
+                                                              //           style: GoogleFonts.poppins(
+                                                              //             color: Colors.black,
+                                                              //             fontWeight: FontWeight.w400,
+                                                              //             fontSize: width / 140,
+                                                              //           ),
+                                                              //           textAlign: TextAlign.center,
+                                                              //         ),
+                                                              //       );
+                                                              //     }).toList(),
+                                                              //   )
+                                                              //       : Text(
+                                                              //     "—",
+                                                              //     style: GoogleFonts.poppins(
+                                                              //       color: Colors.grey,
+                                                              //       fontWeight: FontWeight.w400,
+                                                              //       fontSize: width / 140,
+                                                              //     ),
+                                                              //   ),
+                                                              // ),
                                                               Container(
                                                                 width: width / 10,
                                                                 height: height / 15,
@@ -1039,46 +1041,47 @@ class _PhoneordersForAssignedtabsState extends State<PendingTaskReturnProuct> {
                                                                 ),
                                                               ),
                                                               // Edit Button
-                                                              Container(
-                                                                width: width / 10,
-                                                                height: height / 15,
-                                                                alignment: Alignment.centerLeft,
-                                                                child: InkWell(
-                                                                  onTap: () async {
-                                                                    val2.updatePhoneOrder(activity);
-                                                                    val3.selectedCustomerRegion = activity.customerRegion;
-                                                                    val3.selectedCustomerID = activity.customerId;
-                                                                    val3.selectedCustomerRouteId = activity.customerRoute;
-
-                                                                    callNext(
-                                                                      PhoneOrderPage_CustomerCareWeb(
-                                                                        region: activity.customerRegion,
-                                                                        cusID: activity.customerId,
-                                                                        docID: activity.id,
-                                                                        isEdit: true,
-                                                                        routeId: activity.customerRoute,
-                                                                        cusDsrBottles: activity.customerDsrBottles,
-                                                                      ),
-                                                                      context,
-                                                                    );
-                                                                  },
-                                                                  child: Container(
-                                                                    width: width / 18,
-                                                                    height: height / 26,
-                                                                    decoration: BoxDecoration(
-                                                                      color: Colors.blueAccent,
-                                                                      borderRadius: BorderRadius.circular(8),
-                                                                    ),
-                                                                    child: Center(
-                                                                      child: Text_Widget(
-                                                                        text: "Edit",
-                                                                        fontSize: width / 135,
-                                                                        color: Colors.white,
-                                                                      ),
-                                                                    ),
-                                                                  ),
-                                                                ),
-                                                              ),
+                                                              // Container(
+                                                              //   width: width / 10,
+                                                              //   height: height / 15,
+                                                              //   alignment: Alignment.centerLeft,
+                                                              //   child: InkWell(
+                                                              //     onTap: () async {
+                                                              //       val2.updatePhoneOrder(activity);
+                                                              //       val3.selectedCustomerRegion = activity.customerRegion;
+                                                              //       val3.selectedCustomerID = activity.customerId;
+                                                              //       val3.selectedCustomerRouteId = activity.customerRoute;
+                                                              //
+                                                              //       callNext(
+                                                              //         PhoneOrderPage_CustomerCareWeb(
+                                                              //           region: activity.customerRegion,
+                                                              //           cusID: activity.customerId,
+                                                              //           docID: activity.id,
+                                                              //           isEdit: true,
+                                                              //           routeId: activity.customerRoute,
+                                                              //           cusDsrBottles: activity.customerDsrBottles,
+                                                              //         ),
+                                                              //         context,
+                                                              //       );
+                                                              //     },
+                                                              //     child: Container(
+                                                              //       width: width / 18,
+                                                              //       height: height / 26,
+                                                              //       decoration: BoxDecoration(
+                                                              //         color: Colors.blueAccent,
+                                                              //         borderRadius: BorderRadius.circular(8),
+                                                              //       ),
+                                                              //       child: Center(
+                                                              //         child: Text_Widget(
+                                                              //           text: "Edit",
+                                                              //           fontSize: width / 135,
+                                                              //           color: Colors.white,
+                                                              //         ),
+                                                              //       ),
+                                                              //     ),
+                                                              //   ),
+                                                              // ),
+                                                              _buildEditCell(activity, width, height, context ),
                                                               _buildStatusCell(activity, width, height, context, colorRow),
 
 
@@ -1306,54 +1309,54 @@ class _PhoneordersForAssignedtabsState extends State<PendingTaskReturnProuct> {
     );
   }
 
-  List<String> _convertActivityModelToList(ActivityModel activity) {
-    return [
-      activity.sl.toString(),
-      activity.id,
-      activity.callType,
-      activity.complaintBrief,
-      activity.createdAt,
-      activity.customerId,
-      activity.customerMessage,
-      activity.customerName,
-      activity.customerMainPhoneNumber,
-      activity.customerRegion,
-      activity.customerRoute,
-      activity.date,
-      activity.forwardedById,
-      activity.agentName,
-      activity.issue,
-      activity.role,
-      activity.time,
-      activity.customerBuildingName,
-      activity.customerCategory,
-      activity.customerDeliveryDay,
-      activity.customerFloorNo,
-      activity.customerRoomNo,
-      activity.vacationFromDate,
-      activity.vacationToDate,
-      activity.assignedTo,
-      activity.deliveryDay,
-      activity.dsrShift,
-      activity.landMark,
-      activity.shiftedDate,
-      activity.shiftedBuildingName,
-      activity.shiftedBuildingNumber,
-      activity.shiftedFloor,
-      activity.shiftedLandmark,
-      activity.shiftedRoomNo,
-      activity.shiftedStreet,
-      activity.shiftedRegion,
-      activity.shiftedRoute,
-      activity.dsrBottles,
-      activity.location,
-      activity.streetName,
-      activity.mainRoad,
-      activity.fiveGallon,
-      activity.minidispenser
-    ];
-  }
 }
+
+// Helper method for edit cell
+Widget _buildEditCell(ActivityModel activity, double width, double height, BuildContext context) {
+  return SizedBox(
+    width: width / 10,
+    height: height / 15,
+    child: Consumer<CustomerCareWebMainProvider>(
+      builder: (context, provider1, child) {
+        return InkWell(
+          onTap: () async {
+            final custPro = Provider.of<CustomerDetailsProvider>(context, listen: false);
+             custPro.fetchInHandProductData(activity.customerId); // Fetch data
+            provider1.initializeReturnProduct(activity); // Initialize with existing data
+            showDialog(
+              context: context,
+              builder: (context) {
+                return ReturnProductShowDialog(
+                  routeID: activity.assignedRoute,
+                  customerId: activity.customerId,
+                  docId: activity.id,
+                );
+              },
+            );
+          },
+          child: Center(
+            child: Container(
+              width: width / 18,
+              height: height / 26,
+              decoration: BoxDecoration(
+                color: Colors.blueAccent,
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Center(
+                child: Text_Widget(
+                  text: "Edit",
+                  fontSize: width / 135,
+                  color: Colors.white,
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+    ),
+  );
+}
+
 
 class CustomerStatusBadge extends StatelessWidget {
   final String status;

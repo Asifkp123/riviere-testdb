@@ -58,7 +58,7 @@ class StoreManagerWebProvider with ChangeNotifier {
       DateTime endDate = firstDate.add(Duration(hours: 23, seconds: 59, minutes: 59));
 
       SharedPreferences prefs = await SharedPreferences.getInstance();
-      String? regionId = prefs.getString('regionId');
+      String? regionId = prefs.getString('staffRegionId');
       print("regionid $regionId");
       print("route $routeNumber");
 
@@ -108,7 +108,7 @@ class StoreManagerWebProvider with ChangeNotifier {
       DateTime endDate = firstDate.add(Duration(hours: 23, seconds: 59, minutes: 59));
 
       SharedPreferences prefs = await SharedPreferences.getInstance();
-      String? regionId = prefs.getString('regionId');
+      String? regionId = prefs.getString('staffRegionId');
 
       QuerySnapshot querySnapshot = await db.collection("STOCK_TRANSFER")
           .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
@@ -11497,6 +11497,55 @@ class StoreManagerWebProvider with ChangeNotifier {
 
     notifyListeners();
   }
+
+  Future<bool> isRouteClosedToday(String routeNumber) async {
+    try {
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      String? operatorRegionId = prefs.getString('savedRegionId');
+      print("Searching for route: $routeNumber");
+      print("Region ID: $operatorRegionId");
+      DateTime day = DateTime.now();
+      DateTime firstDate = DateTime(day.year, day.month, day.day);
+      DateTime endDate = firstDate.add(Duration(hours: 23, seconds: 59, minutes: 59));
+      QuerySnapshot result = await FirebaseFirestore.instance
+          .collection('DAILY_CLOSING')
+          .where('ADDED_ROUTE_NUMBER', isEqualTo: routeNumber)
+          .where('STATUS', isEqualTo: 'Closed')
+          .where('ADDED_BY_REGION_ID', isEqualTo: operatorRegionId)
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+          .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+          .get();
+
+      return result.docs.isNotEmpty;
+    } catch (e) {
+      return false;
+    }
+  }
+
+
+  Future<bool> isExecutiveClosedToday(String executiveId) async {
+    try {
+      DateTime day = DateTime.now();
+      DateTime firstDate = DateTime(day.year, day.month, day.day);
+      DateTime endDate = firstDate.add(Duration(hours: 23, seconds: 59, minutes: 59));
+
+
+      QuerySnapshot result = await FirebaseFirestore.instance
+          .collection('DAILY_CLOSING')
+          .where('ADDED_EXECUTIVE_ID', isEqualTo: executiveId)
+          .where('STATUS', isEqualTo: 'Closed')
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+          .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+          .get();
+
+      return result.docs.isNotEmpty;
+    } catch (e) {
+      return false;
+    }
+  }
+
+
+
 
 }
 

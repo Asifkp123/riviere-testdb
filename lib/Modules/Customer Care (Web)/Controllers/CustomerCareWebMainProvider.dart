@@ -7411,6 +7411,20 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         String cancelledOrderStatus =
             map["CANCELLED_ORDER_STATUS"]?.toString() ?? "-";
 
+
+        Map<String, dynamic>? productReturnData;
+        if (map["PRODUCT_RETURN_DATA"] != null && map["PRODUCT_RETURN_DATA"] is Map) {
+          productReturnData = Map<String, dynamic>.from(map["PRODUCT_RETURN_DATA"]);
+          // Ensure nested structure is preserved
+          if (productReturnData!['fiveGallonBottle'] != null && productReturnData!['fiveGallonBottle'] is Map) {
+            productReturnData!['fiveGallonBottle'] = Map<String, dynamic>.from(productReturnData!['fiveGallonBottle']);
+          }
+          if (productReturnData!['products'] != null && productReturnData!['products'] is Map) {
+            productReturnData!['products'] = Map<String, dynamic>.from(productReturnData!['products']);
+          }
+        }
+
+
         // Add to activity list
         activityList.add(ActivityModel(
           startSerialNumber + i,
@@ -7504,6 +7518,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           cancelledOrderStatus,
 
           map["ASSIGNED_ROUTE"] ?? "",
+            productReturnData,
         ));
       } catch (e, stacktrace) {
         print("Unable to fetch activity data: $e");
@@ -10232,6 +10247,54 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       notifyListeners();
     }
   }
+  Future<void> fetchJobRolesForNewConnection() async {
+    try {
+      // Set loading state
+      isLoadingJobRoles = true;
+      hasError = false;
+      errorMessageNew = null;
+      notifyListeners();
+
+      // Fetch data from Firestore
+      final QuerySnapshot snapshot = await db.collection("JOBROLLS").get();
+      jobRollsList.clear();
+
+      if (snapshot.docs.isNotEmpty) {
+        for (var doc in snapshot.docs) {
+          final data = doc.data() as Map<String, dynamic>;
+          if (data['JOBROLL_TITLE'] != null) {
+            String jobRollTitle = data['JOBROLL_TITLE'].toString();
+            // Filter for only Sales Manager and Customer Care
+            if (jobRollTitle == "Sales Manager" ||
+                jobRollTitle == "Sales Executive" ||
+                jobRollTitle == "Customer Care") {
+              JobRolls jobRoll = JobRolls(
+                isJobRollSelected: false,
+                jobRollID: data['JOBROLL_ID'].toString(),
+                jobRollName: jobRollTitle,
+              );
+              jobRollsList.add(jobRoll);
+            }
+          }
+        }
+        jobRollsList.forEach((e) {
+          print(e.jobRollName);
+        });
+        print('Fetched ${jobRollsList} job roles');
+      } else {
+        print('No job roles found in Firestore');
+      }
+    } catch (e) {
+      print('Error fetching job roles: $e');
+      jobRollsList = [];
+      hasError = true;
+      errorMessage = e.toString();
+    } finally {
+      // Reset loading state
+      isLoadingJobRoles = false;
+      notifyListeners();
+    }
+  }
 
   Future<void> fetchPhoneOrderJobRoles() async {
     try {
@@ -12370,6 +12433,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   // Setter for date
   void setReturnProductDate(DateTime value) {
     _returnProductDate = value;
+    returnProductDateNew = value;
     notifyListeners();
   }
 
@@ -12790,6 +12854,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   List<Callbackmodel> salesAgentList = [];
   bool selectedAll = false;
   Callbackmodel? selectedAgent;
+  List<Callbackmodel> selectedAgentsList = [];
 
 // Fetch agents using the new function
 
@@ -12807,12 +12872,40 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   void selectAgent(Callbackmodel? agent) {
     selectedAll = false;
     selectedAgent = agent;
+    selectedAgentsList.add(agent!);
     notifyListeners();
+  }
+
+  void toggleSelectedAgents(Callbackmodel agent) { ///for call back function
+    if (selectedAgentsList.contains(agent)) {
+      selectedAgentsList.remove(agent);
+    } else {
+      selectedAgentsList.add(agent);
+    }
+    selectedAll = false;
+    notifyListeners();
+  }
+
+  bool isSelectedAgents(Callbackmodel agent) {
+    return selectedAgentsList.any((a) => a.agentID == agent.agentID);
   }
 
   void clearSelectedAgentsList() {
     selectedAgent = null;
+    selectedAgentsList = [];
   }
+
+  String getSelectedAgentsDisplayText(List<Callbackmodel>? agents) {
+    if (agents == null || agents.isEmpty) return '';
+      print("jjjjjjjjjjjjj .....................${agents.length}");
+    if (agents.length >= 3) {
+      final names = agents.take(3).map((e) => e.agentName).join(', ');
+      return '$names...';
+    } else {
+      return agents.map((e) => e.agentName).join(', ');
+    }
+  }
+
 
   List<Callbackmodel> selectedAgents = [];
 
@@ -13019,6 +13112,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     String? customerMessage,
     String? from,
     String? selectedAgentID,
+    List<String>? selectedAgentIDList,
     required BuildContext context,
   }) async {
     print("1111111" + from!);
@@ -13090,10 +13184,14 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       };
 
       if (from == "ToOne") {
-        ticketData["SPECIFIED_ASSIGNED_ID"] = selectedAgentID;
+        // ticketData["SPECIFIED_ASSIGNED_ID"] = selectedAgentID;
+        ticketData["SPECIFIED_ASSIGNED_ID"] = selectedAgentIDList;
+
       }
       print("selectedAgentID");
       print(selectedAgentID);
+      print("selectedAgentIDList.................");
+      print(selectedAgentIDList);
       db
           .collection("CALL_BACK")
           .doc(key)
@@ -13522,8 +13620,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
     // Update each role's selection status
     for (int i = 0; i < jobRollsList.length; i++) {
-      jobRollsList[i].isJobRollSelected =
-          assignedRoles.contains(jobRollsList[i].jobRollName);
+      jobRollsList[i].isJobRollSelected = assignedRoles.contains(jobRollsList[i].jobRollName);
     } //
     // // Mark initialization as complete
     // _hasInitialized = true;
@@ -13535,6 +13632,68 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  DateTime? returnProductDateNew;
+// Initialize for editing
+  void initializeReturnProduct(ActivityModel activity) {
+    clearReturnControllers();
+    messageController.text = activity.customerMessage ?? '';
+    print('Activity date: ${activity.date}, Type: ${activity.date.runtimeType}');
+
+    if (activity.date != null) {
+      try {
+        if (activity.date is Timestamp) {
+          returnProductDateNew = (activity.date as Timestamp).toDate().toLocal();
+          print('Parsed date from Timestamp: $returnProductDateNew');
+        } else if (activity.date is String) {
+          // Handle DD-MM-YYYY format
+          final dateParts = (activity.date as String).split('-');
+          if (dateParts.length == 3) {
+            returnProductDateNew = DateTime.parse('${dateParts[2]}-${dateParts[1]}-${dateParts[0]}').toLocal();
+            print('Parsed date from String (DD-MM-YYYY): $returnProductDateNew');
+          } else {
+            returnProductDateNew = null;
+            print('Invalid date format, setting to null');
+          }
+        } else {
+          returnProductDateNew = null;
+          print('Date is neither Timestamp nor String, setting to null');
+        }
+      } catch (e) {
+        print('Error parsing return date: ${activity.date}, Error: $e');
+        returnProductDateNew = null;
+      }
+    } else {
+      returnProductDateNew = null;
+      print('Activity.date is null');
+    }
+
+    if (activity.productReturnData != null) {
+      final fiveGallonQuantity = activity.productReturnData!['fiveGallonBottle']?['quantity'] ?? 0.0;
+      fiveGallonReturnController.text = fiveGallonQuantity.toStringAsFixed(0);
+      print('Five Gallon Quantity: $fiveGallonQuantity');
+
+      final products = activity.productReturnData!['products'] as Map<String, dynamic>? ?? {};
+      products.forEach((productId, productData) {
+        final quantity = productData['quantity'] ?? 0.0;
+        productReturnControllers[productId] = TextEditingController(text: quantity.toStringAsFixed(0));
+        print('Product $productId Quantity: $quantity');
+      });
+    }
+
+    final selectedJobRoll = fetchPhoneOrderJobRolesList.firstWhere(
+          (role) => role.jobRollName == activity.assignedTo,
+      orElse: () => JobRolls(isJobRollSelected: false, jobRollID: '', jobRollName: ''),
+    );
+    if (selectedJobRoll.jobRollID.isNotEmpty) {
+      selectSingleRolePhoneOrder(fetchPhoneOrderJobRolesList.indexOf(selectedJobRoll));
+    }
+
+    selectedReturnProductImage = activity.photo;
+    compressedImage = null;
+    print('Selected Image: ${selectedReturnProductImage != null ? 'Loaded' : 'Null'}');
+
+    notifyListeners();
+  }
   void fetchActivityLogs() {}
 
   List<ConsumptionModel> consumption3List = [];
@@ -14730,52 +14889,46 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     notifyListeners();
   }
 
+// Updated submitReturnRequest method
   Future<bool> submitReturnRequest(
-    String customerId,String routeId, {
-    required Map<String, dynamic> returnData,
-    String? selectedRole,
-    String? docId,
-    required BuildContext context,
-  }) async {
-    markLoadingFun(true);
-    if (returnProductDate == null) {
-      debugPrint('Return dates not set');
-      return false;
-    }
-
-    final prefs = await SharedPreferences.getInstance();
-    String forwardedById = prefs.getString('id') ?? 'Unknown';
-    String forwardedByName = prefs.getString('user_name') ?? 'Unknown';
-    String designationID = prefs.getString('Designation_id') ?? 'Unknown';
-    String? type = prefs.getString('Designation');
-    final pro = Provider.of<ActivityLogsProvider>(context, listen: false);
-
-    // Get selected job role
-    final selectedJobRoll = fetchPhoneOrderJobRolesList.firstWhere(
-          (role) => role.isJobRollSelected,
-      orElse: () => JobRolls(
-          isJobRollSelected: false, jobRollID: '', jobRollName: 'No Role'),
-    );
-
-
-
+      String customerId,
+      String routeId, {
+        required Map<String, dynamic> returnData,
+        String? docId,
+        required BuildContext context,
+      }) async {
     try {
-      // Create a Firestore batch
-      WriteBatch batch = db.batch();
+      markLoadingFun(true);
+      if (returnProductDate == null) {
+        debugPrint('Return date not set');
+        return false;
+      }
 
-      // Update customer status
-      final customerRef = db.collection('CUSTOMERS').doc(customerId);
+      final prefs = await SharedPreferences.getInstance();
+      String forwardedById = prefs.getString('id') ?? 'Unknown';
+      String forwardedByName = prefs.getString('user_name') ?? 'Unknown';
+      String designationID = prefs.getString('Designation_id') ?? 'Unknown';
+      String? type = prefs.getString('Designation');
+      final pro = Provider.of<ActivityLogsProvider>(context, listen: false);
+
+      // Get selected job role
+      final selectedJobRoll = fetchPhoneOrderJobRolesList.firstWhere(
+            (role) => role.isJobRollSelected,
+        orElse: () => JobRolls(
+            isJobRollSelected: false, jobRollID: '', jobRollName: 'No Role'),
+      );
 
       // Fetch customer data
+      final customerRef = FirebaseFirestore.instance.collection('CUSTOMERS').doc(customerId);
       DocumentSnapshot customerDoc = await customerRef.get();
       if (!customerDoc.exists) {
         debugPrint('Customer $customerId not found');
+        markLoadingFun(false);
         return false;
       }
-      Map<String, dynamic> customerData =
-          customerDoc.data() as Map<String, dynamic>;
+      Map<String, dynamic> customerData = customerDoc.data() as Map<String, dynamic>;
 
-      // Ticket data
+      // Prepare ticket data
       final ticketData = {
         'CUSTOMER_ID': customerId,
         'BUILDING_NAME': customerData['BUILDING_NAME'] ?? '',
@@ -14800,24 +14953,18 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'DATE': DateTime.now().toLocal().toString().split(' ')[0],
         'TIME': DateTime.now().toLocal().toString().split(' ')[1],
         'FORWARDED_BY_ID': forwardedById,
-
-
-        'ROLE': selectedRole ?? '',
-
+        'ROLE': selectedJobRoll.jobRollID,
         'ASSIGNED_TO': selectedJobRoll.jobRollName,
         'ASSIGNED_ROUTE': routeId,
         'ASSIGNED_STAFF_ID': selectedAgents.map((a) => a.agentID).toList(),
-
-
         'COMPLAINT_BRIEF': returnData['customerMessage'] ?? '',
         'CUSTOMER_MESSAGE': returnData['customerMessage'] ?? '',
         'ADDED_BY_DATE_MILLIS': FieldValue.serverTimestamp(),
         'CREATED_AT': FieldValue.serverTimestamp(),
         'CALL_TYPE': "PRODUCT RETURN",
         'PRODUCT_RETURN_DATE': returnData['returnDate'],
-        'CUSTOMER_MESSAGE': returnData['customerMessage'],
-        'ADDED_ADMIN_TYPE': type,
         'PRODUCT_RETURN_DATA': returnData,
+        'ADDED_ADMIN_TYPE': type,
       };
 
       if (compressedImage != null) {
@@ -14825,40 +14972,20 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       }
 
       String key = docId ?? DateTime.now().millisecondsSinceEpoch.toString();
+      final db = FirebaseFirestore.instance;
 
-      // Add ticket data to collections
-      // batch.set(db.collection("PRODUCT RETURN").doc(key), ticketData,
-      //     SetOptions(merge: true));
-      // batch.set(db.collection("CUSTOMER_CARE_LOGS").doc(key), ticketData,
-      //     SetOptions(merge: true));
-      // batch.set(db.collection("CUSTOMER_LOGS").doc(key), ticketData,
-      //     SetOptions(merge: true));
-      db.collection("PRODUCT RETURN").doc(key).set(ticketData, SetOptions(merge: true));
+      // Create a Firestore batch
+      WriteBatch batch = db.batch();
 
-      if(designationID == selectedJobRoll.jobRollID) {
-        db
-            .collection("CUSTOMER_CARE_PENDING_TASKS")
-            .doc(key)
-            .set(ticketData, SetOptions(merge: true));
-        try {
-          db
-              .collection("CUSTOMER_LOGS")
-              .doc(key)
-              .set(ticketData, SetOptions(merge: true));
-        } catch (e) {
-          print("Error writing to CUSTOMER_LOGS: $e");
-        }
-        pro.fetchLastThreeActivityLogs(pro.selectedCustomerID);
+      // Update or create ticket data
+      batch.set(db.collection("PRODUCT RETURN").doc(key), ticketData, SetOptions(merge: true));
+
+      if (designationID == selectedJobRoll.jobRollID) {
+        batch.set(db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(key), ticketData, SetOptions(merge: true));
+        batch.set(db.collection("CUSTOMER_LOGS").doc(key), ticketData, SetOptions(merge: true));
       } else {
-        db
-            .collection("CUSTOMER_CARE_LOGS")
-            .doc(key)
-            .set(ticketData, SetOptions(merge: true));
-        db
-            .collection("CUSTOMER_LOGS")
-            .doc(key)
-            .set(ticketData, SetOptions(merge: true));
-        pro.fetchLastThreeActivityLogs(pro.selectedCustomerID);
+        batch.set(db.collection("CUSTOMER_CARE_LOGS").doc(key), ticketData, SetOptions(merge: true));
+        batch.set(db.collection("CUSTOMER_LOGS").doc(key), ticketData, SetOptions(merge: true));
       }
 
       // Commit the batch
@@ -14867,17 +14994,17 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       // Fetch updated logs and tasks
       pro.fetchLastThreeActivityLogs(pro.selectedCustomerID);
       if (docId != null && docId.isNotEmpty) {
-        PendingTasksProvider pendingTaskPro =
-            Provider.of<PendingTasksProvider>(context, listen: false);
+        PendingTasksProvider pendingTaskPro = Provider.of<PendingTasksProvider>(context, listen: false);
         pendingTaskPro.fetchInitalPendingTasks("PRODUCT RETURN", context);
       }
-      markLoadingFun(false);
 
-      clearVacationData();
-      debugPrint('Product return requested successfully');
+      markLoadingFun(false);
+      clearReturnControllers();
+      debugPrint('Product return ${docId != null ? 'updated' : 'requested'} successfully');
       return true;
     } catch (e) {
-      debugPrint('Error requesting product return: $e');
+      debugPrint('Error ${docId != null ? 'updating' : 'requesting'} product return: $e');
+      markLoadingFun(false);
       return false;
     }
   }
