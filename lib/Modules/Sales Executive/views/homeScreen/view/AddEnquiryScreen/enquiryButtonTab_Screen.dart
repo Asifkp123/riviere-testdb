@@ -73,10 +73,6 @@ class EnquiryButtonTabScreen extends StatelessWidget {
                   color: whiteF7F7,
                   child: Consumer<SalesExecutiveProvider>(
                       builder: (context56, value, child) {
-                        for(var ee in value.newRoutesListForSE){
-                          print("dddddddddddd : ${ee}");
-                        }
-
                     return value.newRoutesListForSE.isNotEmpty?
                       ListView.builder(
                       padding: EdgeInsets.zero,

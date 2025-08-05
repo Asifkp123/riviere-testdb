@@ -159,35 +159,48 @@ class AuthProviderForSalesMan with ChangeNotifier {
   void checkValueForKey(String targetKey, String pin, BuildContext context) {
     isLoading = true;
     notifyListeners();
+
     mRoot.child("FIXED_OTP").onValue.listen((databaseEvent) {
-      if (databaseEvent.snapshot.exists) {
-        Map<dynamic, dynamic> map = databaseEvent.snapshot.value as Map;
+      final data = databaseEvent.snapshot.value;
 
-        map.forEach((key, value) {
-          String keyControllerValue = key.toString();
-          String valueControllerValue = value.toString();
-
-          if (keyControllerValue == targetKey) {
-            if (valueControllerValue == pin) {
-              userAuthorizedForSalesMan(mobileController.text, context);
-
-            }else{
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  backgroundColor: Colors.red,
-                  content: Text("Invalid OTP. Please check your entered code"),
-                ),
-              );
-              isLoading = false;
-              otpController.clear();
-              notifyListeners();
-            }
-          }
-        });
+      if (data == null || data is! Map) {
+        // No valid data
+        isLoading = false;
+        notifyListeners();
+        return;
       }
-    });
 
+      final map = Map<String, dynamic>.from(data);
+
+      // Check if the key exists first
+      if (map.containsKey(targetKey)) {
+        final value = map[targetKey]?.toString();
+
+        if (value == pin) {
+          userAuthorizedForSalesMan(mobileController.text, context);
+        } else {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              backgroundColor: Colors.red,
+              content: Text("Invalid OTP. Please check your entered code"),
+            ),
+          );
+          otpController.clear();
+        }
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            backgroundColor: Colors.red,
+            content: Text("OTP key not found."),
+          ),
+        );
+      }
+
+      isLoading = false;
+      notifyListeners();
+    });
   }
+
 
   String? packageName;
   Future<void> getPackageName() async {

@@ -13634,63 +13634,108 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
   DateTime? returnProductDateNew;
 // Initialize for editing
-  void initializeReturnProduct(ActivityModel activity) {
-    clearReturnControllers();
-    messageController.text = activity.customerMessage ?? '';
-    print('Activity date: ${activity.date}, Type: ${activity.date.runtimeType}');
+//   void initializeReturnProduct(ActivityModel activity) {
+//     clearReturnControllers();
+//     messageController.text = activity.customerMessage ?? '';
+//     print('Activity date: ${activity.date}, Type: ${activity.date.runtimeType}');
+//
+//     if (activity.date != null) {
+//       try {
+//         if (activity.date is Timestamp) {
+//           returnProductDateNew = (activity.date as Timestamp).toDate().toLocal();
+//           print('Parsed date from Timestamp: $returnProductDateNew');
+//         } else if (activity.date is String) {
+//           // Handle DD-MM-YYYY format
+//           final dateParts = (activity.date as String).split('-');
+//           if (dateParts.length == 3) {
+//             returnProductDateNew = DateTime.parse('${dateParts[2]}-${dateParts[1]}-${dateParts[0]}').toLocal();
+//             print('Parsed date from String (DD-MM-YYYY): $returnProductDateNew');
+//           } else {
+//             returnProductDateNew = null;
+//             print('Invalid date format, setting to null');
+//           }
+//         } else {
+//           returnProductDateNew = null;
+//           print('Date is neither Timestamp nor String, setting to null');
+//         }
+//       } catch (e) {
+//         print('Error parsing return date: ${activity.date}, Error: $e');
+//         returnProductDateNew = null;
+//       }
+//     } else {
+//       returnProductDateNew = null;
+//       print('Activity.date is null');
+//     }
+//
+//     if (activity.productReturnData != null) {
+//       final fiveGallonQuantity = activity.productReturnData!['fiveGallonBottle']?['quantity'] ?? 0.0;
+//       fiveGallonReturnController.text = fiveGallonQuantity.toStringAsFixed(0);
+//       print('Five Gallon Quantity: $fiveGallonQuantity');
+//
+//       final products = activity.productReturnData!['products'] as Map<String, dynamic>? ?? {};
+//       products.forEach((productId, productData) {
+//         final quantity = productData['quantity'] ?? 0.0;
+//         productReturnControllers[productId] = TextEditingController(text: quantity.toStringAsFixed(0));
+//         print('Product $productId Quantity: $quantity');
+//       });
+//     }
+//
+//     final selectedJobRoll = fetchPhoneOrderJobRolesList.firstWhere(
+//           (role) => role.jobRollName == activity.assignedTo,
+//       orElse: () => JobRolls(isJobRollSelected: false, jobRollID: '', jobRollName: ''),
+//     );
+//     if (selectedJobRoll.jobRollID.isNotEmpty) {
+//       selectSingleRolePhoneOrder(fetchPhoneOrderJobRolesList.indexOf(selectedJobRoll));
+//     }
+//
+//     selectedReturnProductImage = activity.photo;
+//     compressedImage = null;
+//     print('Selected Image: ${selectedReturnProductImage != null ? 'Loaded' : 'Null'}');
+//
+//     notifyListeners();
+//   }
+  Future<void> initializeReturnProduct(String customerId, String? docId, ActivityModel activity) async {
+    clearReturnControllers(); // Reset to avoid stale data
 
-    if (activity.date != null) {
-      try {
-        if (activity.date is Timestamp) {
-          returnProductDateNew = (activity.date as Timestamp).toDate().toLocal();
-          print('Parsed date from Timestamp: $returnProductDateNew');
-        } else if (activity.date is String) {
-          // Handle DD-MM-YYYY format
-          final dateParts = (activity.date as String).split('-');
-          if (dateParts.length == 3) {
-            returnProductDateNew = DateTime.parse('${dateParts[2]}-${dateParts[1]}-${dateParts[0]}').toLocal();
-            print('Parsed date from String (DD-MM-YYYY): $returnProductDateNew');
-          } else {
-            returnProductDateNew = null;
-            print('Invalid date format, setting to null');
-          }
-        } else {
-          returnProductDateNew = null;
-          print('Date is neither Timestamp nor String, setting to null');
-        }
-      } catch (e) {
-        print('Error parsing return date: ${activity.date}, Error: $e');
-        returnProductDateNew = null;
-      }
-    } else {
-      returnProductDateNew = null;
-      print('Activity.date is null');
-    }
-
+    // Use productReturnData from ActivityModel if available
     if (activity.productReturnData != null) {
-      final fiveGallonQuantity = activity.productReturnData!['fiveGallonBottle']?['quantity'] ?? 0.0;
-      fiveGallonReturnController.text = fiveGallonQuantity.toStringAsFixed(0);
-      print('Five Gallon Quantity: $fiveGallonQuantity');
+      final returnData = activity.productReturnData!;
 
-      final products = activity.productReturnData!['products'] as Map<String, dynamic>? ?? {};
-      products.forEach((productId, productData) {
-        final quantity = productData['quantity'] ?? 0.0;
-        productReturnControllers[productId] = TextEditingController(text: quantity.toStringAsFixed(0));
-        print('Product $productId Quantity: $quantity');
+      // Set return date
+      if (returnData['returnDate'] != null) {
+        returnProductDateNew = DateTime.parse(returnData['returnDate']);
+      }
+
+      // Set five gallon return
+      final fiveGallonReturn = returnData['fiveGallonBottle']?['return'] ?? 0.0;
+      fiveGallonReturnController.text = fiveGallonReturn.toStringAsFixed(0);
+
+      // Set product returns
+      final products = returnData['products'] as Map<String, dynamic>? ?? {};
+      products.forEach((productId, value) {
+        final returnQty = value['return'] ?? 0.0;
+        getProductReturnController(productId).text = returnQty.toStringAsFixed(0);
       });
-    }
 
-    final selectedJobRoll = fetchPhoneOrderJobRolesList.firstWhere(
-          (role) => role.jobRollName == activity.assignedTo,
-      orElse: () => JobRolls(isJobRollSelected: false, jobRollID: '', jobRollName: ''),
-    );
-    if (selectedJobRoll.jobRollID.isNotEmpty) {
-      selectSingleRolePhoneOrder(fetchPhoneOrderJobRolesList.indexOf(selectedJobRoll));
-    }
+      // Set selected job role based on assignedTo from activity
+      final selectedJobRoll = fetchPhoneOrderJobRolesList.firstWhere(
+            (role) => role.jobRollName == activity.assignedTo,
+        orElse: () => JobRolls(isJobRollSelected: false, jobRollID: '', jobRollName: ''),
+      );
+      if (selectedJobRoll.jobRollID.isNotEmpty) {
+        selectSingleRolePhoneOrder(fetchPhoneOrderJobRolesList.indexOf(selectedJobRoll));
+      }
 
-    selectedReturnProductImage = activity.photo;
-    compressedImage = null;
-    print('Selected Image: ${selectedReturnProductImage != null ? 'Loaded' : 'Null'}');
+      // Set customer message
+      messageController.text = returnData['customerMessage'] ?? '';
+
+      // Set image if available from activity
+      selectedReturnProductImage = activity.photo;
+      compressedImage = null; // Reset compressed image if needed
+      print('Selected Image: ${selectedReturnProductImage != null ? 'Loaded' : 'Null'}');
+    } else {
+      debugPrint('No product return data found in ActivityModel');
+    }
 
     notifyListeners();
   }
@@ -14860,6 +14905,11 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
 // Method to get return data for submission
   Map<String, dynamic> getReturnData(Map<String, dynamic> inHandProductData) {
+print(inHandProductData);
+print("inHandProductDatainHandProductData");
+    Map<String,dynamic>mainProductMap;
+    Map<String,dynamic>allProductsMap;
+
     Map<String, dynamic> returnData = {
       'fiveGallonBottle': {
         'quantity': double.tryParse(fiveGallonReturnController.text) ?? 0.0,
@@ -14868,6 +14918,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       'returnDate': returnProductDate,
       'customerMessage': messageController.text,
     };
+
+
+
 
     // Add product return quantities
     productReturnControllers.forEach((productId, controller) {
@@ -14889,7 +14942,6 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     notifyListeners();
   }
 
-// Updated submitReturnRequest method
   Future<bool> submitReturnRequest(
       String customerId,
       String routeId, {
@@ -14899,10 +14951,12 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       }) async {
     try {
       markLoadingFun(true);
-      if (returnProductDate == null) {
+      if (returnData == null) {
         debugPrint('Return date not set');
         return false;
       }
+
+      print("called1");
 
       final prefs = await SharedPreferences.getInstance();
       String forwardedById = prefs.getString('id') ?? 'Unknown';
@@ -14914,9 +14968,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       // Get selected job role
       final selectedJobRoll = fetchPhoneOrderJobRolesList.firstWhere(
             (role) => role.isJobRollSelected,
-        orElse: () => JobRolls(
-            isJobRollSelected: false, jobRollID: '', jobRollName: 'No Role'),
+        orElse: () => JobRolls(isJobRollSelected: false, jobRollID: '', jobRollName: 'No Role'),
       );
+      print("called2222");
 
       // Fetch customer data
       final customerRef = FirebaseFirestore.instance.collection('CUSTOMERS').doc(customerId);
@@ -14927,6 +14981,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         return false;
       }
       Map<String, dynamic> customerData = customerDoc.data() as Map<String, dynamic>;
+      print("called3333");
 
       // Prepare ticket data
       final ticketData = {
@@ -14962,13 +15017,13 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'ADDED_BY_DATE_MILLIS': FieldValue.serverTimestamp(),
         'CREATED_AT': FieldValue.serverTimestamp(),
         'CALL_TYPE': "PRODUCT RETURN",
-        'PRODUCT_RETURN_DATE': returnData['returnDate'],
+        // 'PRODUCT_RETURN_DATE': returnData!.toIso8601String(),
         'PRODUCT_RETURN_DATA': returnData,
         'ADDED_ADMIN_TYPE': type,
       };
 
       if (compressedImage != null) {
-        ticketData['image'] = Blob(compressedImage!);
+        ticketData['image'] = Blob(compressedImage!); // Adjust if Blob is required
       }
 
       String key = docId ?? DateTime.now().millisecondsSinceEpoch.toString();
@@ -14979,14 +15034,41 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
       // Update or create ticket data
       batch.set(db.collection("PRODUCT RETURN").doc(key), ticketData, SetOptions(merge: true));
+print(designationID);
+print( selectedJobRoll.jobRollID);
+print( "selectedJobRoll.jobRollID");
+      if (designationID != selectedJobRoll.jobRollID) {
+        // Fetch data from CUSTOMER_CARE_PENDING_TASKS
+        final pendingDoc = await db
+            .collection("CUSTOMER_CARE_PENDING_TASKS")
+            .doc(key)
+            .get();
 
-      if (designationID == selectedJobRoll.jobRollID) {
-        batch.set(db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(key), ticketData, SetOptions(merge: true));
-        batch.set(db.collection("CUSTOMER_LOGS").doc(key), ticketData, SetOptions(merge: true));
-      } else {
-        batch.set(db.collection("CUSTOMER_CARE_LOGS").doc(key), ticketData, SetOptions(merge: true));
-        batch.set(db.collection("CUSTOMER_LOGS").doc(key), ticketData, SetOptions(merge: true));
+        if (pendingDoc.exists) {
+          final pendingData = pendingDoc.data() ?? {};
+          // Merge pendingData with map
+          ticketData.addAll(pendingData);
+
+          // Write merged data to CUSTOMER_CARE_LOGS
+          await db
+              .collection("CUSTOMER_CARE_LOGS")
+              .doc(key)
+              .set(ticketData, SetOptions(merge: true));
+
+          // Delete the document from CUSTOMER_CARE_PENDING_TASKS
+          await db
+              .collection("CUSTOMER_CARE_PENDING_TASKS")
+              .doc(key)
+              .delete();
+        } else {
+          // If pending document doesn't exist, write map to CUSTOMER_CARE_LOGS
+          await db
+              .collection("CUSTOMER_CARE_LOGS")
+              .doc(key)
+              .set(ticketData, SetOptions(merge: true));
+        }
       }
+
 
       // Commit the batch
       await batch.commit();

@@ -2440,7 +2440,7 @@ notifyAgreementPdf(bool value){
          "AGREEMENT_TYPE": "CANCEL",
          // "DSR_BOTTLES": customerData.dsrBottles,
          "DSR_BOTTLES": 0,
-         "RETURN_BOTTLES": customerData.dsrBottles,
+         "RETURN_BOTTLES": customerData.dsrBottles-lostDepositQuantity,
          "CANCELLED_REMARKS": cancelRemarkController.text,
        });
 

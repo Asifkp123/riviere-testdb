@@ -774,9 +774,9 @@ clearExtraAgreements(){
           return CouponModel(
             couponId: map["COUPON_ID"] ?? "",
             name: map["NAME"] ?? "",
-            price: (map["PRICE"] ?? 0).toDouble(),
-            symbol: map["SYMBOL"] ?? "",
-            offerPrice: (map["OFFER_PRICE"]?? 0).toDouble(),
+              price: _toDouble(map["PRICE"]),
+              symbol: map["SYMBOL"] ?? "",
+              offerPrice: _toDouble(map["OFFER_PRICE"]),
             offer: map["OFFER"] ?? "",
             region: map["REGION"] ?? "",
             offerPercentage: map["OFFER_PERCENTAGE"] ?? "",
@@ -791,7 +791,12 @@ debugPrint("manualCouponList : ${manualCouponList.length}");
 
     }
   }
-
+  double _toDouble(dynamic value) {
+    if (value is double) return value;
+    if (value is int) return value.toDouble();
+    if (value is String) return double.tryParse(value) ?? 0.0;
+    return 0.0;
+  }
   manualCouponSelection(int index){
     manualCouponList[index].isSelected = !manualCouponList[index].isSelected!;
     notifyListeners();
@@ -3203,10 +3208,13 @@ setSelectedCurrentSupplier(){
   List addEnquiryRouteList = [];
   List addEnquiryRouteDataList = [];
   int enquirySelectedRoute = -1;
+  String homeSelectedRoute ='';
   void selectRouteHome(int index) {
     selectedHomeRouteIndex = index;
     enquirySelectedRoute = index;
+    homeSelectedRoute=newRoutesListForSE[index];
     selectedRoute=newRoutesListForSE[index];
+    print("selected route: $selectedRoute");
     if (index < salesExecutiveRouteDataList.length) {
       selectedRouteId = salesExecutiveRouteDataList[index]['ROUTE_ID'] ?? '';
     }
@@ -3217,12 +3225,26 @@ setSelectedCurrentSupplier(){
     selectedRoute=newRoutesListForSE[index];
     notifyListeners();
   }
+  void setHomeRouteForEnquiryRoute() {
+    int index=newRoutesListForSE.indexWhere((e)=>e==homeSelectedRoute);
+    if(index!=-1){
+      enquirySelectedRoute = index;
+      selectedRoute=newRoutesListForSE[index];
+      notifyListeners();
+    }
+  }
+
   void selectRoute(int index) {
     selectedRouteIndex = index;
     selectedRoute=addEnquiryRouteList[index];
     if (index < addEnquiryRouteDataList.length) {
       selectedRouteId = addEnquiryRouteDataList[index]['ROUTE_ID'] ?? '';
     }
+    notifyListeners();
+  }
+  void addEnquirySelectRoute(int index) {
+    selectedRouteIndex = index;
+    selectedRoute=newRoutesListForSE[index];
     notifyListeners();
   }
 

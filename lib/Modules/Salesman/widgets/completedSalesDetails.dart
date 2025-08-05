@@ -871,7 +871,7 @@ class CompletedSalesDetailsScreen extends StatelessWidget {
                                         ),
                                         Text_Widget(
                                           text: summary.agreementType != "LOST"
-                                              ? summary.fiveGallonBottle.depositPrice.toString()
+                                              ? (summary.fiveGallonBottle.deposit*summary.fiveGallonBottle.depositPrice).toStringAsFixed(2)
                                               : "0 AED",
                                           // '${summary.fiveGallonBottle.deposit * summary.fiveGallonBottle.depositPrice} AED',
                                           fontSize: font13,
