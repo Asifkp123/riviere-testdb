@@ -12854,6 +12854,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   List<Callbackmodel> salesAgentList = [];
   bool selectedAll = false;
   Callbackmodel? selectedAgent;
+  List<Callbackmodel> selectedAgentsList = [];
 
 // Fetch agents using the new function
 
@@ -12871,12 +12872,40 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   void selectAgent(Callbackmodel? agent) {
     selectedAll = false;
     selectedAgent = agent;
+    selectedAgentsList.add(agent!);
     notifyListeners();
+  }
+
+  void toggleSelectedAgents(Callbackmodel agent) { ///for call back function
+    if (selectedAgentsList.contains(agent)) {
+      selectedAgentsList.remove(agent);
+    } else {
+      selectedAgentsList.add(agent);
+    }
+    selectedAll = false;
+    notifyListeners();
+  }
+
+  bool isSelectedAgents(Callbackmodel agent) {
+    return selectedAgentsList.any((a) => a.agentID == agent.agentID);
   }
 
   void clearSelectedAgentsList() {
     selectedAgent = null;
+    selectedAgentsList = [];
   }
+
+  String getSelectedAgentsDisplayText(List<Callbackmodel>? agents) {
+    if (agents == null || agents.isEmpty) return '';
+      print("jjjjjjjjjjjjj .....................${agents.length}");
+    if (agents.length >= 3) {
+      final names = agents.take(3).map((e) => e.agentName).join(', ');
+      return '$names...';
+    } else {
+      return agents.map((e) => e.agentName).join(', ');
+    }
+  }
+
 
   List<Callbackmodel> selectedAgents = [];
 
@@ -13083,6 +13112,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     String? customerMessage,
     String? from,
     String? selectedAgentID,
+    List<String>? selectedAgentIDList,
     required BuildContext context,
   }) async {
     print("1111111" + from!);
@@ -13154,10 +13184,14 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       };
 
       if (from == "ToOne") {
-        ticketData["SPECIFIED_ASSIGNED_ID"] = selectedAgentID;
+        // ticketData["SPECIFIED_ASSIGNED_ID"] = selectedAgentID;
+        ticketData["SPECIFIED_ASSIGNED_ID"] = selectedAgentIDList;
+
       }
       print("selectedAgentID");
       print(selectedAgentID);
+      print("selectedAgentIDList.................");
+      print(selectedAgentIDList);
       db
           .collection("CALL_BACK")
           .doc(key)

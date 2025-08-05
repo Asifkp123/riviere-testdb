@@ -26,7 +26,7 @@ class InventoryReport_driver extends StatelessWidget {
     'Particular',
     'Loaded',
     'Unloaded',
-    'Balance'
+    // 'Balance'
   ];
 
   List<String> routeColumns = [
@@ -35,7 +35,7 @@ class InventoryReport_driver extends StatelessWidget {
     'Particular',
     'Loaded',
     'Unloaded',
-    'Balance'
+    // 'Balance'
   ];
 
   List<String> wareHouseColumns = [
@@ -44,7 +44,7 @@ class InventoryReport_driver extends StatelessWidget {
     'Particular',
     'Loaded',
     'Unloaded',
-    'Balance'
+    // 'Balance'
   ];
 
   List<String> inventoryInColumns = [
@@ -53,7 +53,7 @@ class InventoryReport_driver extends StatelessWidget {
     'Particular',
     'Loaded',
     'Unloaded',
-    'Balance'
+    // 'Balance'
   ];
 
 

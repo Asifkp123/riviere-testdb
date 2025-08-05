@@ -460,7 +460,7 @@ class NavBarScreen_Driver extends StatelessWidget {
                       icon: Consumer<DriverProvider>(builder: (context1, value, child) {
                         int totalCount = (value.loadedOnlyList.length +
                             value.unloadedOnlyList.length +
-                            value.loadedAndUnloadedList.length);
+                            (value.loadedAndUnloadedList.length ~/ 2));
                         return Stack(
                           clipBehavior: Clip.none,
                           children: [

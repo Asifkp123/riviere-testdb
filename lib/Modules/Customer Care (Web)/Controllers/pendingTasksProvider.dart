@@ -76,7 +76,7 @@ class PendingTasksProvider with ChangeNotifier {
           }}});
   }
 
-  int pendingTaskPageSize=8 ;
+  int pendingTaskPageSize=10 ;
   DocumentSnapshot? pendingTaskLastDocument;
   List<List<DocumentSnapshot>>pendingTaskPages=[];
   int pendingTaskCurrentPageIndex=1;
@@ -499,8 +499,57 @@ print("hrer reachedddddd calltype= $type");
 
   Map<String, int> callTypeCounts = {};
 
+  // Future<void> getPendingTasksHeaderCount() async {
+  //   try {
+  //     final callTypes = [
+  //       'MARK VACATION',
+  //       'TICKET',
+  //       'OTHERCALL',
+  //       'SHIFT_LOCATION',
+  //       'PHONEORDER',
+  //       'EXISTING CUSTOMER',
+  //       'SERVICE_REQUEST',
+  //       'CALL_BACK',
+  //       'CANCELLED_ORDER',
+  //       'NEW CUSTOMER',
+  //       'NEW_CONNECTION',
+  //     ];
+  //
+  //     final futures = callTypes.map((type) {
+  //       return FirebaseFirestore.instance
+  //           .collection("CUSTOMER_CARE_PENDING_TASKS")
+  //           .where("CALL_TYPE", isEqualTo: type)
+  //           .count()
+  //           .get();
+  //     }).toList();
+  //
+  //     final results = await Future.wait(futures);
+  //
+  //     for (int i = 0; i < callTypes.length; i++) {
+  //       callTypeCounts[callTypes[i]] = results[i].count ?? 0;
+  //     }
+  //
+  //     // Assign calculated totals
+  //     totalAssignToCallCenterCount = callTypeCounts.entries
+  //         .where((e) =>
+  //     e.key != 'CALL_BACK' &&
+  //         e.key != 'CANCELLED_ORDER')
+  //         .map((e) => e.value)
+  //         .fold(0, (a, b) => a + b);
+  //
+  //     totalallCount = callTypeCounts.values.fold(0, (a, b) => a + b);
+  //
+  //     notifyListeners();
+  //   } catch (e) {
+  //     debugPrint("Error in getPendingTasksHeaderCount: $e");
+  //   }
+  // }
+
   Future<void> getPendingTasksHeaderCount() async {
     try {
+      final prefs = await SharedPreferences.getInstance();
+      String userID = prefs.getString('id') ?? 'Unknown';
+
       final callTypes = [
         'MARK VACATION',
         'TICKET',
@@ -515,7 +564,9 @@ print("hrer reachedddddd calltype= $type");
         'NEW_CONNECTION',
       ];
 
-      final futures = callTypes.map((type) {
+      final futures = callTypes
+          .where((type) => type != 'CALL_BACK') // Skip CALL_BACK for now
+          .map((type) {
         return FirebaseFirestore.instance
             .collection("CUSTOMER_CARE_PENDING_TASKS")
             .where("CALL_TYPE", isEqualTo: type)
@@ -525,15 +576,32 @@ print("hrer reachedddddd calltype= $type");
 
       final results = await Future.wait(futures);
 
-      for (int i = 0; i < callTypes.length; i++) {
-        callTypeCounts[callTypes[i]] = results[i].count ?? 0;
+      int resultIndex = 0;
+      for (String type in callTypes) {
+        if (type == 'CALL_BACK') {
+          // ✅ Custom logic for CALL_BACK
+          final snapshot = await FirebaseFirestore.instance
+              .collection("CUSTOMER_CARE_PENDING_TASKS")
+              .where("CALL_TYPE", isEqualTo: 'CALL_BACK')
+              .get();
+
+          final filteredDocs = snapshot.docs.where((doc) {
+            final data = doc.data();
+            if (!data.containsKey("SPECIFIED_ASSIGNED_ID")) return true;
+            final ids = data["SPECIFIED_ASSIGNED_ID"];
+            return ids is List && ids.contains(userID);
+          }).toList();
+
+          callTypeCounts['CALL_BACK'] = filteredDocs.length;
+        } else {
+          callTypeCounts[type] = results[resultIndex].count ?? 0;
+          resultIndex++;
+        }
       }
 
-      // Assign calculated totals
+      // Calculate totals
       totalAssignToCallCenterCount = callTypeCounts.entries
-          .where((e) =>
-      e.key != 'CALL_BACK' &&
-          e.key != 'CANCELLED_ORDER')
+          .where((e) => e.key != 'CALL_BACK' && e.key != 'CANCELLED_ORDER')
           .map((e) => e.value)
           .fold(0, (a, b) => a + b);
 
@@ -847,22 +915,42 @@ print("hrer reachedddddd calltype= $type");
 
         // ✅ Only separate assigned tasks if CALL_TYPE is CALL_BACK
         List<QueryDocumentSnapshot> userAssignedDocs = [];
+        print("dfgmmmmmmmmmmmmmmmm $userID");
         if (callType == "CALL_BACK") {
-          userAssignedDocs = snapshot.docs
-              .where((doc) =>
-          doc.data().containsKey("SPECIFIED_ASSIGNED_ID") &&
-              doc["SPECIFIED_ASSIGNED_ID"] == userID)
-              .toList();
+          // userAssignedDocs = snapshot.docs
+          //     .where((doc) =>
+          // doc.data().containsKey("SPECIFIED_ASSIGNED_ID") && (doc["SPECIFIED_ASSIGNED_ID"] as List).contains(userID)
+          // ).toList();
+          // doc.data().containsKey("SPECIFIED_ASSIGNED_ID") &&
+          //     doc["SPECIFIED_ASSIGNED_ID"] == userID)
+          //     .toList();
+
+          userAssignedDocs = snapshot.docs.where((doc) {
+            final data = doc.data();
+
+            // Case 1: Key doesn't exist
+            if (!data.containsKey("SPECIFIED_ASSIGNED_ID")) return true;
+
+            // Case 2: Key exists and contains userID
+            final ids = data["SPECIFIED_ASSIGNED_ID"];
+            return ids is List && ids.contains(userID);
+          }).toList();
 
           print("CALL_BACK assigned to current user: ${userAssignedDocs.length}");
+          pendingTaskPages = [userAssignedDocs];
+          pendingTaskCurrentPageIndex = 0;
+          pendingTaskLastDocument = userAssignedDocs.last;
+          processFetchedActivities(userAssignedDocs);
+        }
+        else{
+          // Continue with normal flow
+          pendingTaskPages = [snapshot.docs];
+          pendingTaskCurrentPageIndex = 0;
+          pendingTaskLastDocument = snapshot.docs.last;
+          processFetchedActivities(snapshot.docs);
         }
 
 
-        // Continue with normal flow
-        pendingTaskPages = [snapshot.docs];
-        pendingTaskCurrentPageIndex = 0;
-        pendingTaskLastDocument = snapshot.docs.last;
-        processFetchedActivities(snapshot.docs);
       } else {
         print("No documents found.");
         pendingTaskPages.clear();
@@ -931,12 +1019,41 @@ print("hrer reachedddddd calltype= $type");
       print("Query filters: CALL_TYPE=$callType, USER_ID=$userID, SEARCH=${pendingSearchController.text}, "
           "FROM_DATE=$fromDate, TO_DATE=$toDate, REGION=${selectedPendingTaskRegion.value}, ROUTE=${selectedPendingTaskRoute.value}");
 
+      // if (snapshot.docs.isNotEmpty) {
+      //   print("Fetched ${snapshot.docs.length} documents for page ${pendingTaskPages.length + 1}: ${snapshot.docs.map((doc) => doc.id).toList()}");
+      //   pendingTaskPages.add(snapshot.docs);
+      //   pendingTaskLastDocument = snapshot.docs.last;
+      //   print("Updated last document: ${pendingTaskLastDocument!.id}");
+      // }
       if (snapshot.docs.isNotEmpty) {
-        print("Fetched ${snapshot.docs.length} documents for page ${pendingTaskPages.length + 1}: ${snapshot.docs.map((doc) => doc.id).toList()}");
-        pendingTaskPages.add(snapshot.docs);
-        pendingTaskLastDocument = snapshot.docs.last;
-        print("Updated last document: ${pendingTaskLastDocument!.id}");
-      } else {
+        print("Fetched ${snapshot.docs.length} documents for page ${pendingTaskPages.length + 1}");
+
+        List<QueryDocumentSnapshot> filteredDocs;
+
+        if (callType == "CALL_BACK") {
+          filteredDocs = snapshot.docs.where((doc) {
+            final data = doc.data();
+            // Case 1: Key is missing
+            if (!data.containsKey("SPECIFIED_ASSIGNED_ID")) return true;
+
+            // Case 2: Key exists and contains userID
+            final ids = data["SPECIFIED_ASSIGNED_ID"];
+            return ids is List && ids.contains(userID);
+          }).toList();
+        } else {
+          filteredDocs = snapshot.docs;
+        }
+
+        if (filteredDocs.isNotEmpty) {
+          pendingTaskPages.add(filteredDocs);
+          pendingTaskLastDocument = snapshot.docs.last; // pagination continues from raw list
+          print("Filtered and added ${filteredDocs.length} docs. Updated last document: ${pendingTaskLastDocument!.id}");
+        } else {
+          print("No matching CALL_BACK docs found in fetched batch.");
+        }
+      }
+
+      else {
         print("No documents fetched for page ${pendingTaskPages.length + 1}. Check query filters or Firestore data.");
       }
     } catch (e) {

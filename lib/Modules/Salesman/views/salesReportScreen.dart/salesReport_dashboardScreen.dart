@@ -462,33 +462,33 @@ class salesReport_dashboardScreen extends StatelessWidget {
         //       countData: '40',
         //       textColor: Color(0xff0078B1)),
         // ),
-        const SizedBox(height: 16,),
-        SizedBox(
-          width: width/1.11,
-          child: Row(
-            children: [
-              Expanded(
-                child: Container(
-                  margin: const EdgeInsets.only(right: 10),
-                  height: 1,
-                  color: greyB2B2,
-                ),
-              ),
-              Text_Widget(text: 'Cash Payments',
-                fontSize: font14,
-                fontweight: wt600,
-                color: black0000,),
-              Expanded(
-                child: Container(
-                  margin: const EdgeInsets.only(left: 10),
-                  height: 1,
-                  color: greyB2B2,
-                ),
-              ),
-
-            ],
-          ),
-        ),
+        // const SizedBox(height: 10,),
+        // SizedBox(
+        //   width: width/1.11,
+        //   child: Row(
+        //     children: [
+        //       Expanded(
+        //         child: Container(
+        //           margin: const EdgeInsets.only(right: 10),
+        //           height: 1,
+        //           color: greyB2B2,
+        //         ),
+        //       ),
+        //       Text_Widget(text: 'Cash Payments',
+        //         fontSize: font14,
+        //         fontweight: wt600,
+        //         color: black0000,),
+        //       Expanded(
+        //         child: Container(
+        //           margin: const EdgeInsets.only(left: 10),
+        //           height: 1,
+        //           color: greyB2B2,
+        //         ),
+        //       ),
+        //
+        //     ],
+        //   ),
+        // ),
         // InkWell(
         //   onTap:(){
         //     // Navigator.push(
