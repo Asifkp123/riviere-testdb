@@ -239,6 +239,7 @@ class ActivityModel {
   String cancelledOrderStatus;
 
   String assignedRoute;
+  final Map<String, dynamic>? productReturnData; // {fiveGallonBottle: {quantity: X}, products: {productId: {quantity: Y}}}
 
 
   ActivityModel(
@@ -329,6 +330,7 @@ class ActivityModel {
       this.attentingBy,
       this.cancelledOrderStatus,
       this.assignedRoute,
+      this.productReturnData,
 
 
 
@@ -562,6 +564,18 @@ class ActivityModel {
       phoneOrderDeliveryDate = (map["PHONE_ORDER_DELIVERY_DATE"] as Timestamp).toDate().toString();
     }
 
+    Map<String, dynamic>? productReturnData;
+    if (map["PRODUCT_RETURN_DATA"] != null && map["PRODUCT_RETURN_DATA"] is Map) {
+      productReturnData = Map<String, dynamic>.from(map["PRODUCT_RETURN_DATA"]);
+      // Ensure nested structure is preserved
+      if (productReturnData!['fiveGallonBottle'] != null && productReturnData!['fiveGallonBottle'] is Map) {
+        productReturnData!['fiveGallonBottle'] = Map<String, dynamic>.from(productReturnData!['fiveGallonBottle']);
+      }
+      if (productReturnData!['products'] != null && productReturnData!['products'] is Map) {
+        productReturnData!['products'] = Map<String, dynamic>.from(productReturnData!['products']);
+      }
+    }
+
     // Handle other fields with null safety
     String calledStatus = map["CALLED_STATUS"]?.toString() ?? "-";
     String calledBy = map["CALLED_BY"]?.toString() ?? "-";
@@ -676,6 +690,8 @@ class ActivityModel {
         cancelledOrderStatus,
 
       map["ASSIGNED_ROUTE"]?.toString() ??"-",
+        productReturnData,
+
 
     );
   }

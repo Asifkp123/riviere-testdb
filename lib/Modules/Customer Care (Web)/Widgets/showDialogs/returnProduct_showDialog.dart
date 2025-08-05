@@ -11,14 +11,21 @@ import '../../../Salesman/controllers/customerDetailScreenController.dart';
 import '../../Controllers/CustomerCareWebMainProvider.dart';
 
 class ReturnProductShowDialog extends StatelessWidget {
-final String customerId,routeID;
-   ReturnProductShowDialog({super.key, required this.customerId,required this.routeID});
+  final String customerId, routeID;
+  final String? docId;
+
+  ReturnProductShowDialog({
+    super.key,
+    required this.customerId,
+    required this.routeID,
+    this.docId,
+  });
 
   Future<void> _selectDate(BuildContext context) async {
     final provider = Provider.of<CustomerCareWebMainProvider>(context, listen: false);
     final DateTime? picked = await showDatePicker(
       context: context,
-      initialDate: provider.returnProductDate ?? DateTime.now(),
+      initialDate: provider.returnProductDateNew ?? DateTime.now(),
       firstDate: DateTime.now(),
       lastDate: DateTime(2030),
     );
@@ -29,30 +36,21 @@ final String customerId,routeID;
 
   @override
   Widget build(BuildContext context) {
-
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
 
-    // Define a consistent TextFormField style
     InputDecoration textFieldDecoration = const InputDecoration(
       border: InputBorder.none,
       contentPadding: EdgeInsets.symmetric(horizontal: 10, vertical: 0),
       isDense: true,
     );
 
-    TextStyle textFieldStyle = TextStyle(
-      fontSize: font10,
-      fontWeight: wt400,
-      color: black1111,
-    );
-
-    return  WillPopScope(
-      onWillPop: () async{
+    return WillPopScope(
+      onWillPop: () async {
         return false;
       },
-      child: Consumer2<CustomerCareWebMainProvider,CustomerDetailsProvider>(
+      child: Consumer2<CustomerCareWebMainProvider, CustomerDetailsProvider>(
         builder: (context2, provider, custPro, child) {
-
           return AlertDialog(
             backgroundColor: greyF4F4,
             shape: RoundedRectangleBorder(
@@ -60,9 +58,7 @@ final String customerId,routeID;
             ),
             content: Column(
               mainAxisSize: MainAxisSize.min,
-
               children: [
-                // Fixed header row (no scrolling)
                 Container(
                   padding: const EdgeInsets.symmetric(vertical: 10),
                   child: Row(
@@ -70,7 +66,7 @@ final String customerId,routeID;
                     children: [
                       const SizedBox(width: 200),
                       Text_Widget(
-                        text: "Return Product",
+                        text: docId != null ? "Edit Return Product" : "Return Product",
                         fontSize: font14,
                         fontweight: wt600,
                         color: black1111,
@@ -80,6 +76,7 @@ final String customerId,routeID;
                         padding: const EdgeInsets.only(right: 20.0),
                         child: InkWell(
                           onTap: () {
+                            provider.clearReturnControllers();
                             finish(context);
                           },
                           child: Icon(
@@ -95,14 +92,10 @@ final String customerId,routeID;
                 Expanded(
                   child: SingleChildScrollView(
                     child: SizedBox(
-                      // color: Colors.yellow,
-
                       width: width / 2.5,
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-
-
                           Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
@@ -110,7 +103,7 @@ final String customerId,routeID;
                               Container(
                                 width: width / 1.1,
                                 decoration: BoxDecoration(
-                                  border: Border.all(width: 1,color: Colors.black12),
+                                  border: Border.all(width: 1, color: Colors.black12),
                                   borderRadius: BorderRadius.circular(14),
                                   color: greyF4F4,
                                 ),
@@ -126,10 +119,8 @@ final String customerId,routeID;
                                         color: Colors.black,
                                       ),
                                       TextFormField(
-                                        // initialValue: provider.messageController.text,
-                                        controller:provider.messageController ,
+                                        controller: provider.messageController,
                                         readOnly: true,
-
                                         decoration: textFieldDecoration.copyWith(
                                           contentPadding: const EdgeInsets.only(top: 5),
                                         ),
@@ -165,8 +156,8 @@ final String customerId,routeID;
                                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                     children: [
                                       Text_Widget(
-                                        text: provider.returnProductDate != null
-                                            ? "${provider.returnProductDate!.day}-${provider.returnProductDate!.month}-${provider.returnProductDate!.year}"
+                                        text: provider.returnProductDateNew != null // Use returnProductDateNew
+                                            ? "${provider.returnProductDateNew!.day}-${provider.returnProductDateNew!.month}-${provider.returnProductDateNew!.year}"
                                             : "Select Date",
                                         fontSize: font16,
                                         fontweight: wt600,
@@ -181,19 +172,20 @@ final String customerId,routeID;
                                   ),
                                 ),
                               ),
-                              SizedBox(height:20 ,),
+                              // Rest of the existing children (image, products, etc.) remain unchanged
+                              SizedBox(height: 20),
                               Consumer<CustomerCareWebMainProvider>(
                                 builder: (context, value12, child) {
                                   return value12.selectedReturnProductImage != null
                                       ? GestureDetector(
                                     onTap: () {
-                                      value12.pickTicketImage(context, "return_product","",0);
+                                      value12.pickTicketImage(context, "return_product", docId ?? "", 0);
                                     },
                                     child: Center(
                                       child: Container(
                                         padding: const EdgeInsets.symmetric(vertical: 10),
                                         height: height / 4,
-                                          width: 400,
+                                        width: 400,
                                         decoration: BoxDecoration(
                                           color: whiteF4F4,
                                           borderRadius: BorderRadius.circular(12),
@@ -207,7 +199,7 @@ final String customerId,routeID;
                                   )
                                       : InkWell(
                                     onTap: () {
-                                      value12.pickTicketImage(context, "return_product","",0);
+                                      value12.pickTicketImage(context, "return_product", docId ?? "", 0);
                                     },
                                     child: Center(
                                       child: Container(
@@ -232,22 +224,7 @@ final String customerId,routeID;
                                   );
                                 },
                               ),
-                              ///holding product section
-
-                              // Add this section after the Return Date field and before the submit buttons
-
                               sizedBoxHT15,
-
-                          // Products Section
-                          //     Text_Widget(
-                          //       text: "Products in Hand ${custPro.inHandProductData['fiveGallonBottle']['total']}",
-                          //       fontSize: font12,
-                          //       fontweight: wt600,
-                          //       color: black1111,
-                          //     ),
-                              sizedBoxHT10,
-
-                          // Loading indicator or products list
                               custPro.inHandProductIsLoading
                                   ? Container(
                                 height: 100,
@@ -269,7 +246,6 @@ final String customerId,routeID;
                               )
                                   : Column(
                                 children: [
-                                  // Five Gallon Bottle Section
                                   if (custPro.inHandProductData['fiveGallonBottle'] != null &&
                                       (custPro.inHandProductData['fiveGallonBottle']['deposit']['net'] > 0 ||
                                           custPro.inHandProductData['fiveGallonBottle']['facility']['net'] > 0))
@@ -286,29 +262,6 @@ final String customerId,routeID;
                                         children: [
                                           Row(
                                             children: [
-                                              // Product Image
-                                              // Container(
-                                              //   width: 40,
-                                              //   height: 40,
-                                              //   decoration: BoxDecoration(
-                                              //     borderRadius: BorderRadius.circular(8),
-                                              //     color: greyF4F4,
-                                              //   ),
-                                              //   child: custPro.inHandProductData['fiveGallonBottle']['deposit']['image'] != null &&
-                                              //       custPro.inHandProductData['fiveGallonBottle']['deposit']['image'].toString().isNotEmpty
-                                              //       ? ClipRRect(
-                                              //     borderRadius: BorderRadius.circular(8),
-                                              //     child: Image.network(
-                                              //       custPro.inHandProductData['fiveGallonBottle']['deposit']['image'],
-                                              //       fit: BoxFit.cover,
-                                              //       errorBuilder: (context, error, stackTrace) {
-                                              //         return Icon(Icons.water_drop, color: blue3F9D);
-                                              //       },
-                                              //     ),
-                                              //   )
-                                              //       : Icon(Icons.water_drop, color: blue3F9D),
-                                              // ),
-                                              // SizedBox(width: 12),
                                               Expanded(
                                                 child: Text_Widget(
                                                   text: "Five Gallon Bottle",
@@ -324,8 +277,7 @@ final String customerId,routeID;
                                                 fontweight: wt600,
                                                 color: grey9B9B,
                                               ),
-                                              SizedBox(width: 10,),
-                                              // Return quantity input
+                                              SizedBox(width: 10),
                                               Container(
                                                 width: 80,
                                                 height: 35,
@@ -345,7 +297,7 @@ final String customerId,routeID;
                                                       fontSize: font16,
                                                       color: grey9B9B,
                                                     ),
-                                                    contentPadding: EdgeInsets.only(left: 8, right: 8,bottom: 15),
+                                                    contentPadding: EdgeInsets.only(left: 8, right: 8, bottom: 15),
                                                   ),
                                                   style: TextStyle(
                                                     fontSize: font16,
@@ -353,7 +305,6 @@ final String customerId,routeID;
                                                     color: black1111,
                                                   ),
                                                   onChanged: (value) {
-                                                    // Add validation if needed
                                                     double maxQuantity = (custPro.inHandProductData['fiveGallonBottle']['deposit']['net'] ?? 0.0) +
                                                         (custPro.inHandProductData['fiveGallonBottle']['facility']['net'] ?? 0.0);
                                                     if (double.tryParse(value) != null && double.parse(value) > maxQuantity) {
@@ -367,8 +318,6 @@ final String customerId,routeID;
                                         ],
                                       ),
                                     ),
-
-                                  // Other Products Section
                                   if (custPro.inHandProductData['products'] != null &&
                                       custPro.inHandProductData['products'].isNotEmpty)
                                     ...custPro.inHandProductData['products'].entries.map<Widget>((entry) {
@@ -388,28 +337,6 @@ final String customerId,routeID;
                                         ),
                                         child: Row(
                                           children: [
-                                            // Product Image
-                                            // Container(
-                                            //   width: 40,
-                                            //   height: 40,
-                                            //   decoration: BoxDecoration(
-                                            //     borderRadius: BorderRadius.circular(8),
-                                            //     color: greyF4F4,
-                                            //   ),
-                                            //   child: productData['image'] != null && productData['image'].toString().isNotEmpty
-                                            //       ? ClipRRect(
-                                            //     borderRadius: BorderRadius.circular(8),
-                                            //     child: Image.network(
-                                            //       productData['image'],
-                                            //       fit: BoxFit.cover,
-                                            //       errorBuilder: (context, error, stackTrace) {
-                                            //         return Icon(Icons.inventory_2, color: blue3F9D, size: 20);
-                                            //       },
-                                            //     ),
-                                            //   )
-                                            //       : Icon(Icons.inventory_2, color: blue3F9D, size: 20),
-                                            // ),
-                                            // SizedBox(width: 12),
                                             Expanded(
                                               child: Text_Widget(
                                                 text: productData['name'] ?? 'Unknown Product',
@@ -418,14 +345,13 @@ final String customerId,routeID;
                                                 color: black1111,
                                               ),
                                             ),
-                                            // Return quantity input
                                             Text_Widget(
                                               text: "Holding: $totalCount",
                                               fontSize: font16,
                                               fontweight: wt600,
                                               color: grey9B9B,
                                             ),
-                                            SizedBox(width: 10,),
+                                            SizedBox(width: 10),
                                             Container(
                                               width: 80,
                                               height: 35,
@@ -446,7 +372,7 @@ final String customerId,routeID;
                                                     fontSize: font16,
                                                     color: grey9B9B,
                                                   ),
-                                                  contentPadding: EdgeInsets.only(left: 8, right: 8,bottom: 15),
+                                                  contentPadding: EdgeInsets.only(left: 8, right: 8, bottom: 15),
                                                 ),
                                                 style: TextStyle(
                                                   fontSize: font16,
@@ -454,7 +380,6 @@ final String customerId,routeID;
                                                   color: black1111,
                                                 ),
                                                 onChanged: (value) {
-                                                  // Add validation if needed
                                                   if (double.tryParse(value) != null && double.parse(value) > totalCount) {
                                                     provider.getProductReturnController(productId).text = totalCount.toStringAsFixed(0);
                                                   }
@@ -467,12 +392,9 @@ final String customerId,routeID;
                                     }).toList(),
                                 ],
                               ),
-
                               sizedBoxHT20,
                               const AssigncheckboxforcustomerPhoneOrder(),
-
-
-                              /// submit section
+                              sizedBoxHT20,
                               Align(
                                 alignment: Alignment.bottomCenter,
                                 child: Row(
@@ -480,21 +402,21 @@ final String customerId,routeID;
                                   children: [
                                     InkWell(
                                       onTap: () {
+                                        provider.clearReturnControllers();
                                         finish(context);
                                       },
                                       child: Container(
-                                        height:48,
-                                        width: width /5.5,
+                                        height: 48,
+                                        width: width / 5.5,
                                         decoration: BoxDecoration(
                                           color: whiteFFFF,
                                           borderRadius: BorderRadius.circular(25),
                                           boxShadow: [
                                             BoxShadow(
-                                                color: Colors.black12,
-                                                blurStyle: BlurStyle.outer,
-                                                blurRadius: 5
-
-                                            )
+                                              color: Colors.black12,
+                                              blurStyle: BlurStyle.outer,
+                                              blurRadius: 5,
+                                            ),
                                           ],
                                           border: Border.all(
                                             color: black0000.withAlpha(20),
@@ -510,13 +432,12 @@ final String customerId,routeID;
                                         ),
                                       ),
                                     ),
-                                    SizedBox(width: 15,),
+                                    SizedBox(width: 15),
                                     Consumer<CustomerCareWebMainProvider>(
                                       builder: (context1, value10, child) {
                                         return InkWell(
                                           onTap: () async {
-                                            // Validate return date
-                                            if (provider.returnProductDate == null) {
+                                            if (provider.returnProductDateNew == null) { // Use returnProductDateNew
                                               ScaffoldMessenger.of(context).showSnackBar(
                                                 SnackBar(
                                                   content: Text('Please select a return date'),
@@ -526,16 +447,12 @@ final String customerId,routeID;
                                               return;
                                             }
 
-                                            // Check if any products are selected for return
                                             bool hasReturnItems = false;
-
-                                            // Check five gallon bottle
                                             double fiveGallonQuantity = double.tryParse(provider.fiveGallonReturnController.text) ?? 0.0;
                                             if (fiveGallonQuantity > 0) {
                                               hasReturnItems = true;
                                             }
 
-                                            // Check other products
                                             for (var controller in provider.productReturnControllers.values) {
                                               if ((double.tryParse(controller.text) ?? 0.0) > 0) {
                                                 hasReturnItems = true;
@@ -554,10 +471,6 @@ final String customerId,routeID;
                                             }
 
                                             try {
-                                              // Get return data
-                                              Map<String, dynamic> returnData = provider.getReturnData(custPro.inHandProductData);
-
-                                              // Show loading
                                               showDialog(
                                                 context: context,
                                                 barrierDismissible: false,
@@ -566,60 +479,53 @@ final String customerId,routeID;
                                                 ),
                                               );
 
+                                              Map<String, dynamic> returnData = provider.getReturnData(custPro.inHandProductData);
 
-                                              await provider.submitReturnRequest( customerId,returnData: returnData, context: context,routeID);
+                                              await provider.submitReturnRequest(
+                                                customerId,
+                                                routeID,
+                                                returnData: returnData,
+                                                docId: docId,
+                                                context: context,
+                                              );
 
-                                              // Simulate API call
-                                              await Future.delayed(Duration(seconds: 2));
-
-                                              // Hide loading
                                               Navigator.pop(context);
-
-                                              // Clear controllers
                                               provider.clearReturnControllers();
-
-                                              // Close dialog
                                               finish(context);
 
-                                              // Show success message
                                               ScaffoldMessenger.of(context).showSnackBar(
                                                 SnackBar(
-                                                  content: Text('Return request submitted successfully'),
+                                                  content: Text(docId != null ? 'Return request updated successfully' : 'Return request submitted successfully'),
                                                   backgroundColor: Colors.green,
                                                 ),
                                               );
-
                                             } catch (e) {
-                                              // Hide loading if still showing
                                               Navigator.pop(context);
-
-                                              // Show error message
                                               ScaffoldMessenger.of(context).showSnackBar(
                                                 SnackBar(
-                                                  content: Text('Failed to submit return request: $e'),
+                                                  content: Text('Failed to ${docId != null ? 'update' : 'submit'} return request: $e'),
                                                   backgroundColor: Colors.red,
                                                 ),
                                               );
                                             }
                                           },
                                           child: Container(
-                                            height:48,
-                                            width: width /5.5,
+                                            height: 48,
+                                            width: width / 5.5,
                                             decoration: BoxDecoration(
                                               color: blue3F9D,
                                               boxShadow: [
                                                 BoxShadow(
-                                                    color: Colors.black12,
-                                                    blurStyle: BlurStyle.outer,
-                                                    blurRadius: 5
-
-                                                )
+                                                  color: Colors.black12,
+                                                  blurStyle: BlurStyle.outer,
+                                                  blurRadius: 5,
+                                                ),
                                               ],
                                               borderRadius: BorderRadius.circular(25),
                                             ),
                                             child: Center(
                                               child: Text_Widget(
-                                                text: "Submit",
+                                                text: docId != null ? "Update" : "Submit",
                                                 fontSize: font11,
                                                 fontweight: wt600,
                                                 color: whiteFFFF,
@@ -632,12 +538,8 @@ final String customerId,routeID;
                                   ],
                                 ),
                               ),
-
-
-
                             ],
                           ),
-
                         ],
                       ),
                     ),
@@ -651,6 +553,7 @@ final String customerId,routeID;
     );
   }
 }
+
 class AssigncheckboxforcustomerPhoneOrder extends StatelessWidget {
   const AssigncheckboxforcustomerPhoneOrder({super.key});
 

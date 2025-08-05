@@ -53,17 +53,25 @@ class Assigncheckboxforcustomer extends StatelessWidget {
 
           child: Consumer<ActivityLogsProvider>(
             builder: (context,value,child) {
+              print( provider.jobRollsList.map((e) => e.jobRollName,));
+              print( "provider.jobRollsList.map((e) => e.jobRollName,)");
               return Checkbox(
                 value: provider.jobRollsList[index].isJobRollSelected,
                 activeColor: blue8ED0,
                 onChanged: (bool? newValue) async {
                   if (newValue == true) {
+
                     provider.selectedAgents.clear();
                     provider. selectedAll = false;
                     provider.notifyListeners();
                     provider.selectSingleRole(index);
                     if(provider.jobRollsList[index].jobRollName=='Sales Manager'){
                       await provider.fetchSalesMangerData('',context,value.selectedCustomerRouteId);
+                      print("im seletceddddddd ");
+
+                      selectStaffList(context,'');
+                    }     if(provider.jobRollsList[index].jobRollName=='Sales Executive'){
+                      await provider.fetchSalesExecutiveName(value.selectedCustomerRouteId);
                       print("im seletceddddddd ");
 
                       selectStaffList(context,'');

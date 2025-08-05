@@ -373,12 +373,12 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
             const SizedBox(width: 6),
             Text(
               title,
-              style: TextStyle(
+              style: const TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w500,
                 color:
                     // isSelected ? Colors.white :
-                    const Color(0xFF545454),
+                    Color(0xFF545454),
               ),
             ),
           ],
@@ -433,12 +433,12 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
             const SizedBox(width: 6),
             Text(
               title,
-              style: TextStyle(
+              style: const TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w500,
                 color:
                     // isSelected ? Colors.white :
-                    const Color(0xFF545454),
+                    Color(0xFF545454),
               ),
             ),
           ],
@@ -451,10 +451,10 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
   // CustomerCareWebMainProvider log=Provider.of<CustomerCareWebMainProvider>(context,listen:false);
 
   Widget _buildAssignmentSection() {
-    return Column(
+    return const Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Padding(
+        Padding(
           padding: EdgeInsets.only(left: 4, bottom: 8),
           child: Text(
             "Assign to",
@@ -478,7 +478,7 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
         //     ),
         //   ],
         // ),
-        const Assigncheckboxforcustomer(),
+        Assigncheckboxforcustomer(),
         // Consumer<CustomerCareWebMainProvider>(
         //     builder: (context1, provider, child) {
         //       return Align(
@@ -486,7 +486,7 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
         //           child: Text( provider.selectedAgents.map((a) => a.agentName).join(', ')));
         //     }
         // ),
-        const SizedBox(height: 16),
+        SizedBox(height: 16),
       ],
     );
   }
@@ -2758,7 +2758,7 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
                                               color: black1111,
                                             ),
                                           ),
-                                          Icon(
+                                          const Icon(
                                             Icons.add_photo_alternate_outlined,
                                             color: violet3F9D,
                                           )
@@ -3919,7 +3919,7 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
                                       .map((a) => a.agentName)
                                       .join(', ')));
                             }),
-                            SizedBox(
+                            const SizedBox(
                               height: 5,
                             ),
                             // Submit and Cancel buttons
@@ -3948,7 +3948,7 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
                                         width: formElementWidth / 2,
                                         decoration: BoxDecoration(
                                           boxShadow: [
-                                            BoxShadow(
+                                            const BoxShadow(
                                                 color: Colors.black12,
                                                 blurStyle: BlurStyle.outer,
                                                 blurRadius: 5)
@@ -3976,7 +3976,7 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
                                     Consumer<ActivityLogsProvider>(
                                         builder: (context, value100, child) {
                                       return log.addNewCustomerForCCloader
-                                          ? CircularProgressIndicator(
+                                          ? const CircularProgressIndicator(
                                               color: Colors.blue,
                                             )
                                           : Expanded(
