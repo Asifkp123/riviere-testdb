@@ -18,6 +18,7 @@ import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/showDialogs/Shif
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/showDialogs/addNewCustomer.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
+import '../../../Models/callBackModel.dart';
 import '../../Salesman/controllers/customerDetailScreenController.dart';
 import '../Controllers/CustomerCareWebMainProvider.dart';
 import '../Widgets/callBackMentiningAler.dart';
@@ -990,7 +991,10 @@ class ExistingCustomer_Details extends StatelessWidget {
   }
 }
 void markStorageDialog(BuildContext context, String customer) {
+  print("xjknvkjfskdf");
   var height = MediaQuery.of(context).size.height;
+
+
 
   showDialog(
     context: context,
@@ -1070,7 +1074,8 @@ void markStorageDialog(BuildContext context, String customer) {
                               );
                             } else {
                               final agent = provider.agentsList[index - 1]; // shift index
-                              final isSelected = provider.selectedAgent?.agentID == agent.agentID && !provider.selectedAll;
+                              // final isSelected = provider.selectedAgent?.agentID == agent.agentID && !provider.selectedAll;
+                              final isSelected = provider.isSelectedAgents(agent);
 
                               return GestureDetector(
                                 key: ValueKey(agent.agentID),
@@ -1078,7 +1083,8 @@ void markStorageDialog(BuildContext context, String customer) {
                                   // provider.selectedAll = false;
                                   // provider.setSelectedAgent(agent);
                                   // provider.notifyListeners();
-                                  provider.selectAgent(agent);
+                                  // provider.selectAgent(agent);
+                                  provider.toggleSelectedAgents(agent);
                                   debugPrint("dfasdfasljoijjoij ${agent.agentName}  ${agent.agentPhone}");
                                 },
                                 child: Container(
@@ -1118,7 +1124,8 @@ void markStorageDialog(BuildContext context, String customer) {
                             child: Text(
                               provider.selectedAll
                                   ? "All":
-                              provider.selectedAgent?.agentName ?? '',
+                              provider.getSelectedAgentsDisplayText(provider.selectedAgentsList),
+                                overflow: TextOverflow.ellipsis,
                               style: const TextStyle(color: Color(0xff545454),fontSize: 12,fontWeight: FontWeight.w400),
                             ),
                           ),
@@ -1132,12 +1139,16 @@ void markStorageDialog(BuildContext context, String customer) {
                                 context: context,
                                 from: "ToAll",
                               );
-                            } else if (provider.selectedAgent != null) {
+                            // } else if (provider.selectedAgent != null) {
+                            } else if (provider.selectedAgentsList != null && provider.selectedAgentsList!.isNotEmpty) {
                               provider.addCustomerMessageToFirestore(
                                 customerId: customer,
                                 context: context,
                                 from: "ToOne",
-                                selectedAgentID: provider.selectedAgent!.agentID,
+                                // selectedAgentID: provider.selectedAgent!.agentID,
+                                selectedAgentIDList: provider.selectedAgentsList
+                                    ?.map((agent) => agent.agentID)
+                                    .toList() ?? []
                               );
                             }
                           },
@@ -1162,6 +1173,9 @@ void markStorageDialog(BuildContext context, String customer) {
       );
     },
   );
+
+
+
 
 
   /// Buttons
