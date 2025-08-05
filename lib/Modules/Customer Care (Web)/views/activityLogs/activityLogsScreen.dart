@@ -560,9 +560,10 @@ class _ActivitiesCustomTabCareWebState extends State<Activitylogsscreen> {
                       TabContent(tabName: "Phone Orders"),   // Index 1
                       TabContent(tabName: "Location Shifted"), // Index 2
                       TabContent(tabName: "On vacation"),    // Index 3
-                      TabContent(tabName: "Other"),          // Index 4
-                      TabContent(tabName: "New Connection"), // Index 5
-                      TabContent(tabName: "Service Request"), // Index 6
+                      TabContent(tabName: "Return Product"),    // Index 4
+                      TabContent(tabName: "Other"),          // Index 5
+                      TabContent(tabName: "New Connection"), // Index 6
+                      TabContent(tabName: "Service Request"), // Index 7
                     ]
                   ),
                 ),
@@ -658,6 +659,8 @@ class TabContent extends StatelessWidget {
         return ActivitylogsServiceRequestsScreen();
       case "New Connection":
         return ActivityLogsNewConnectionScreen();
+      case "Return Product":
+        return Activitylogsphoneorder();
       default:
         print("No matching tab for: $tabName");
         return SizedBox();

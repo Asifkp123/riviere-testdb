@@ -121,6 +121,8 @@ class ActivityLogs_Widget extends StatelessWidget {
                             return _buildLogCard(context, log, "New Connection", height, width);
                           case "SERVICE_REQUEST":
                             return _buildLogCard(context, log, "Service Request", height, width);
+                            case "PRODUCT RETURN":
+                            return _buildReturnProductCard(context, log, index, height, width);
                           default:
                             return const SizedBox.shrink(); // Handle unknown call types
                         }
@@ -440,6 +442,220 @@ class ActivityLogs_Widget extends StatelessWidget {
       ),
     );
   }
+  Widget _buildReturnProductCard(BuildContext context, ActivityModel log, int index, double height, double width) {
+      print("ReturnProduct Log: ${log.id}, Status: ${log.returnStatus} ");
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 33),
+      child: Container(
+        margin: const EdgeInsets.only(bottom: 10),
+        padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 10),
+        decoration: BoxDecoration(
+          color: whiteFFFF,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: greyE9E9),
+          boxShadow: [
+            BoxShadow(
+              color: black0000.withOpacity(0.1),
+              spreadRadius: -5,
+              blurRadius: 8,
+              offset: const Offset(0, 2),
+            ),
+          ],
+        ),
+        child: Column(
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text_Widget(
+                  text: "Product Return",
+                  fontSize: font12,
+                  fontweight: wt600,
+                  color: black1111,
+                ),
+                Container(
+                  height: height / 35,
+                  width: width / 15,
+                  decoration: BoxDecoration(
+                    color: orange9500.withAlpha(15),
+                    borderRadius: BorderRadius.circular(18),
+                  ),
+                  child: Center(
+                    child: Text_Widget(
+                      text:  log.returnStatus,
+                      fontSize: font10,
+                      color: orange9500,
+                      fontweight: wt600,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            sizedBoxHT5,
+            // Row(
+            //   mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            //   children: [
+            //     Expanded(
+            //       child: ListView.builder(
+            //         shrinkWrap: true,
+            //         physics: const NeverScrollableScrollPhysics(),
+            //         itemCount: log.productReturnData.,
+            //         itemBuilder: (context, i) {
+            //           final product = log.productModel[i];
+            //           return Row(
+            //             mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            //             children: [
+            //               Row(
+            //                 children: [
+            //                   Text_Widget(
+            //                     text: product.productName,
+            //                     fontSize: font12,
+            //                     fontweight: wt400,
+            //                     color: black1111,
+            //                   ),
+            //                   sizedBoxWT10,
+            //                   Text_Widget(
+            //                     text: "${product.quantity} - ${product.productPrice} AED",
+            //                     fontSize: font12,
+            //                     fontweight: wt500,
+            //                     color: black1111,
+            //                   ),
+            //                 ],
+            //               ),
+            //             ],
+            //           );
+            //         },
+            //       ),
+            //     ),
+            //     Column(
+            //       crossAxisAlignment: CrossAxisAlignment.end,
+            //       children: [
+            //         Row(
+            //           children: [
+            //             Text_Widget(
+            //               text: "Delivery Date :",
+            //               fontSize: font11,
+            //               fontweight: wt400,
+            //               color: grey5454,
+            //             ),
+            //             sizedBoxWT10,
+            //             Text_Widget(
+            //               text: log.deliveryDate,
+            //               fontSize: font12,
+            //               fontweight: wt500,
+            //               color: black1111,
+            //             ),
+            //           ],
+            //         ),
+            //       ],
+            //     ),
+            //   ],
+            // ),
+            if (log.productReturnData != null) ...[
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Expanded(
+                    child: ListView(
+                      shrinkWrap: true,
+                      physics: const NeverScrollableScrollPhysics(),
+                      children: [
+                        // Display 5 Gallon Bottle if return count exists
+                        if ((log.productReturnData?['fiveGallonBottle']?['return'] ?? 0) > 0)
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text_Widget(
+                                text: '5 Gallon Bottle',
+                                fontSize: font12,
+                                fontweight: wt400,
+                                color: black1111,
+                              ),
+                              Text_Widget(
+                                text: '${log.productReturnData?['fiveGallonBottle']?['return']}',
+                                fontSize: font12,
+                                fontweight: wt500,
+                                color: black1111,
+                              ),
+                            ],
+                          ),
+
+                        // Display each returned product in "products" map
+                        ...((log.productReturnData?['products'] as Map<String, dynamic>?) ?? {}).entries.map((entry) {
+                          final productName = entry.key;
+                          final returnCount = entry.value['return'] ?? 0;
+
+                          // Only show products with return count > 0
+                          if (returnCount > 0) {
+                            return Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text_Widget(
+                                  text: productName,
+                                  fontSize: font12,
+                                  fontweight: wt400,
+                                  color: black1111,
+                                ),
+                                Text_Widget(
+                                  text: '$returnCount',
+                                  fontSize: font12,
+                                  fontweight: wt500,
+                                  color: black1111,
+                                ),
+                              ],
+                            );
+                          } else {
+                            return const SizedBox.shrink(); // skip empty returns
+                          }
+                        }).toList(),
+                      ],
+                    ),
+                  ),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      Row(
+                        children: [
+                          Text_Widget(
+                            text: "Return Date :",
+                            fontSize: font11,
+                            fontweight: wt400,
+                            color: grey5454,
+                          ),
+                          sizedBoxWT10,
+                          Text_Widget(
+                            text: log.productReturnData?['returnDate']?.toString() ?? '-',
+                            fontSize: font12,
+                            fontweight: wt500,
+                            color: black1111,
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ],
+
+            sizedBoxHT5,
+            Row(
+              children: [
+                Text_Widget(
+                  text: outputDateTimeFormat.format(log.createdDateTime),
+                  fontSize: font10,
+                  fontweight: wt400,
+                  color: grey5454,
+                ),
+              ],
+            ),
+            sizedBoxHT5,
+
+
+          ],
+        ),
+      ),
+    );
+  }
 
   Widget _buildLogCard(BuildContext context, ActivityModel log, String title, double height, double width) {
 
@@ -484,8 +700,8 @@ class ActivityLogs_Widget extends StatelessWidget {
         child: Center(
           child: Text_Widget(
             text: title=="Shift - Location"?log.shiftedStatus:title=="Mark Vacation"?log.vacationStatus:
-            title=="Call Back"?log.calledStatus: title=="Ticket Raised"?log.complaintStatus:
-            log.customerStatus == "Resolved" ? "Resolved" : log.customerStatus,
+            title=="Call Back"?log.calledStatus: title=="Ticket Raised"?log.complaintStatus:title=="Product Return"?
+            log.returnStatus:log.customerStatus == "Resolved" ? "Resolved" : log.customerStatus,
             fontSize: font10,
             color: greenC759,
             fontweight: wt600,

@@ -1387,6 +1387,7 @@ int selectedCustomerDsrBottles=0;
 
 
           data["ASSIGNED_ROUTE"]?.toString() ?? "",
+          data["RETURN_STATUS"]?.toString() ?? "PENDING",
             productReturnData
         ));
 
@@ -2087,7 +2088,15 @@ notifyListeners();
         carePro.applyInitalActivityLogs("MARK VACATION");
       },
     },
-
+    {
+      'label': 'Return Product',
+      'Image': 'assets/icons/return_product_img.jpg',
+      'tab': 'PRODUCT RETURN',
+      'action': (ActivityLogsProvider carePro) {
+        carePro.fetchActivityRegions();
+        carePro.applyInitalActivityLogs("PRODUCT RETURN");
+      },
+    },
     {
       'label': 'Other',
       'Image': 'assets/icons/otherIconBlkColor.png',
@@ -2208,11 +2217,13 @@ notifyListeners();
           .limit(3)
           .get();
 
+      print("ttttttttttttttttttt ${querySnapshot.docs.length}");
       // Convert documents to ActivityModel objects and update the list
       ThreeitemfilteractivityLogsList = querySnapshot.docs
           .map((doc) => ActivityModel.fromMap(doc.data() as Map<String, dynamic>))
           .toList();
 
+      print("yyyyyyyyyyyyyyyyyyyyyyyyy ${ThreeitemfilteractivityLogsList.length}");
       // Notify listeners if this is part of a ChangeNotifier
       notifyListeners();
     }
