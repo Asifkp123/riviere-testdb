@@ -389,7 +389,7 @@ class CompletedSalesDetailsScreen extends StatelessWidget {
                       itemCount: summaryData.length,
                       shrinkWrap: true,
                       physics: const NeverScrollableScrollPhysics(),
-                      itemBuilder: (context, index) {
+                      itemBuilder: (context55, index) {
                         final summary = summaryData[index];
                         return Column(
                           children: [
@@ -490,8 +490,7 @@ class CompletedSalesDetailsScreen extends StatelessWidget {
                                                           .toLowerCase()
                                                       : "",
                                                   customerData:
-                                                  ServiceAgreementModelForSalesman
-                                                      .fromCustomerModel(customerData),
+                                                  ServiceAgreementModelForSalesman.fromCustomerModel(customerData),
                                                   serviceProvider: serviceProvider,
                                                   totalAmount: summary.agreementPrice,
                                                   userPhone: addedByPhone,
@@ -691,6 +690,7 @@ class CompletedSalesDetailsScreen extends StatelessWidget {
                                                   billId: summary.billId,
                                                   summaryData: summary,
                                                 );
+
                                                 Navigator.push(
                                                   context,
                                                   MaterialPageRoute(builder: (_) => InvoicePreviewScreen(pdfBytes: pdfBytes, fromWhere: 'Invoice',)),
@@ -871,7 +871,7 @@ class CompletedSalesDetailsScreen extends StatelessWidget {
                                         ),
                                         Text_Widget(
                                           text: summary.agreementType != "LOST"
-                                              ? summary.fiveGallonBottle.depositPrice.toString()
+                                              ? (summary.fiveGallonBottle.deposit*summary.fiveGallonBottle.depositPrice).toStringAsFixed(2)
                                               : "0 AED",
                                           // '${summary.fiveGallonBottle.deposit * summary.fiveGallonBottle.depositPrice} AED',
                                           fontSize: font13,
@@ -928,6 +928,12 @@ class CompletedSalesDetailsScreen extends StatelessWidget {
                                                 text: '${item.productName}(${item.quantity})',
                                                 fontSize: font13,
                                               ),
+                                              summary.agreementType=="LOST"?
+                                              Text_Widget(
+                                                text: summary.agreementType=="LOST"&&item.plans=="Facility"?
+                                                '${item.price * item.quantity} AED':"0 AED",
+                                                fontSize: font13,
+                                              ):
                                               Text_Widget(
                                                 text: item.plans=="Sale"?
                                                 '${item.price * item.quantity} AED':"0 AED",

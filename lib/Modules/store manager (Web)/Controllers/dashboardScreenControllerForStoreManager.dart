@@ -588,8 +588,9 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
 
     for (var doc in shortageOrExcessSnapshot.docs) {
       final data = doc.data();
-      final filled = int.tryParse(data['FILLED_FIVE_GALLON_BOTTLE'].toString()) ?? 0;
+      final filled = 0;
       final status = data['TYPE']?.toString() ?? '';
+
       int otherProductsCount = 0;
       if (data['OTHER_PRODUCTS'] != null) {
         final otherProducts = data['OTHER_PRODUCTS'] as List<dynamic>;
@@ -1035,7 +1036,7 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
 
     for (var doc in shortageOrExcessSnapshot.docs) {
       final data = doc.data();
-      final filled = int.tryParse(data['FILLED_FIVE_GALLON_BOTTLE'].toString()) ?? 0;
+      final filled = 0;
       final status = data['TYPE']?.toString() ?? '';
 
       int otherProductsCount = 0;

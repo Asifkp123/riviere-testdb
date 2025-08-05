@@ -62,7 +62,7 @@ class DailyfinalclosingscreenForSalesExecutive extends StatelessWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            BottleTrackerTableExe(),
+                            BottleTrackerTableExecutive(),
                           ],
                         ),
                       ),

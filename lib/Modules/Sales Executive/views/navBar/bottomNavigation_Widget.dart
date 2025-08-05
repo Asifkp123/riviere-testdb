@@ -114,7 +114,7 @@ class BottomNavigation extends StatelessWidget {
                     ),
                     actions: [
                       StreamBuilder<int>(
-                          stream: provider.getUnreadNotificationsCountForSalesExecutive(regionId,provider.selectedRoute,userId),
+                          stream: provider.getUnreadNotificationsCountForSalesExecutive(regionId,provider.homeSelectedRoute,userId),
                           initialData: 0,
                           builder: (context47, snapshot) {
                             int notViewedCount = snapshot.data ?? 0;
@@ -288,7 +288,7 @@ class BottomNavigation extends StatelessWidget {
                         case 0:
                           mainPro.updateTabHome('Enquiries');
                           saleExPro.clearCalenderController();
-                          saleExPro.fetchNotificationForSalesExecutive(regionId,saleExPro.selectedRoute);
+                          saleExPro.fetchNotificationForSalesExecutive(regionId,saleExPro.homeSelectedRoute);
                           provider.datePickerController.text= DateFormat('dd-MM-yyyy').format(DateTime.now());
                           DateTime day = DateTime.now();
                           DateTime firstDate = DateTime(day.year, day.month, day.day);

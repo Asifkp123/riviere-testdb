@@ -2330,6 +2330,7 @@ class SalesExecutiveDropdown extends StatefulWidget {
 
 class _SalesExecutiveDropdownState extends State<SalesExecutiveDropdown> {
   final TextEditingController controller = TextEditingController();
+  TextEditingController? _fieldController;
 
   @override
   void initState() {
@@ -2359,6 +2360,7 @@ class _SalesExecutiveDropdownState extends State<SalesExecutiveDropdown> {
               TextEditingController fieldTextEditingController,
               FocusNode fieldFocusNode,
               VoidCallback onFieldSubmitted) {
+            _fieldController = fieldTextEditingController;
             return TextField(
               textAlign: TextAlign.left,
               focusNode: fieldFocusNode,
@@ -2407,7 +2409,8 @@ class _SalesExecutiveDropdownState extends State<SalesExecutiveDropdown> {
                 ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(content: Text("Executive already closed today"),backgroundColor: Colors.red,)
                 );
-                provider.clearSelection();
+                provider.clearExe();
+                _fieldController?.clear();
                 return;
               }
             FocusScope.of(context).unfocus();

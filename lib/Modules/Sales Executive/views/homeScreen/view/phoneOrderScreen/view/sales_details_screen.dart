@@ -1841,7 +1841,10 @@ class SalesDetailsScreen extends StatelessWidget {
          categoryProvider.selectCategory("Pending");
          Future.delayed(const Duration(seconds:3), () {
            back(context);
-           callNextReplacement(InvoiceScreenForSalesMan(customerData: customerData, billId:key, totalAmount: salesManProvider.salesDetailsGrandTotal,userPhone:addedByPhone, fromWhere: fromWhere, userDesignation: userDesignation,), context);
+           double invoiceTotal= salesManProvider.salesDetailsGrandTotal - (salesManProvider.lostAgreementGrandTotal +salesManProvider.returnAgreementGrandTotal+salesManProvider.extraAgreementGrandTotal);
+           callNextReplacement(InvoiceScreenForSalesMan(customerData: customerData, billId:key,
+             totalAmount:invoiceTotal,
+             userPhone:addedByPhone, fromWhere: fromWhere, userDesignation: userDesignation,), context);
          });
 
     //           if (!isStockSufficient) {

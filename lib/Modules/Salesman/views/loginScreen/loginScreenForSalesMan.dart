@@ -114,7 +114,6 @@ class LoginScreenForSalesMan extends StatelessWidget {
       ),
       bottomNavigationBar:Consumer<AuthProviderForSalesMan>(
           builder: (context35,authProvider,child) {
-            print("loader status : ${authProvider.isLoading}");
           return Padding(
             padding: const EdgeInsets.only(bottom: 25.0, left: 25, right: 25),
             child: PrimaryButton_Widget_AddProduct(
