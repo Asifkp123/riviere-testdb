@@ -490,18 +490,14 @@ class CompletedSalesDetailsScreen extends StatelessWidget {
                                                           .toLowerCase()
                                                       : "",
                                                   customerData:
-                                                  ServiceAgreementModelForSalesman
-                                                      .fromCustomerModel(customerData),
+                                                  ServiceAgreementModelForSalesman.fromCustomerModel(customerData),
                                                   serviceProvider: serviceProvider,
                                                   totalAmount: summary.agreementPrice,
                                                   userPhone: addedByPhone,
                                                   context: context,
                                                   summaryData: summary,
                                                 );
-                                                Navigator.push(
-                                                  context,
-                                                  MaterialPageRoute(builder: (_) => InvoicePreviewScreen(pdfBytes: pdfBytes, fromWhere: 'Agreement',)),
-                                                );
+                                                callNext(InvoicePreviewScreen(pdfBytes: pdfBytes, fromWhere: 'Agreement',), context);
                                                 salesManPro.viewAgreementLoaderAt(index,false);
                                               },
                                               child: Container(

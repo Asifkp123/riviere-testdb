@@ -236,12 +236,7 @@ class AuthProviderForBM with ChangeNotifier {
         print("Error updating login data: $e");
       }
     } else {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text("Invalid OTP. Please try again."),
-          backgroundColor: Colors.red,
-        ),
-      );
+
     }
   }
 
