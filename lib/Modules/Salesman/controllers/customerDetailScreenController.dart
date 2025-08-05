@@ -18,7 +18,25 @@ class CustomerDetailsProvider with ChangeNotifier {
 
   final FirebaseFirestore db = FirebaseFirestore.instance;
 
-
+  void fetchInHandProductData(String customerId) async {
+    inHandProductIsLoading = true;
+    notifyListeners();
+    try {
+      final doc = await FirebaseFirestore.instance.collection('CUSTOMERS').doc(customerId).get();
+      if (doc.exists) {
+        inHandProductData = doc.data()?['inHandProducts'] ?? {};
+        print('InHandProductData: $inHandProductData');
+      } else {
+        inHandProductData = {};
+        print('No inHandProductData for customer $customerId');
+      }
+    } catch (e) {
+      print('Error fetching inHandProductData: $e');
+      inHandProductData = {};
+    }
+    inHandProductIsLoading = false;
+    notifyListeners();
+  }
   DateTime? _selectedfromDate; // Default to current date
 
   // Getter
