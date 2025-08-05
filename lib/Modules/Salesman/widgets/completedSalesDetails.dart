@@ -389,7 +389,7 @@ class CompletedSalesDetailsScreen extends StatelessWidget {
                       itemCount: summaryData.length,
                       shrinkWrap: true,
                       physics: const NeverScrollableScrollPhysics(),
-                      itemBuilder: (context, index) {
+                      itemBuilder: (context55, index) {
                         final summary = summaryData[index];
                         return Column(
                           children: [
@@ -497,7 +497,10 @@ class CompletedSalesDetailsScreen extends StatelessWidget {
                                                   context: context,
                                                   summaryData: summary,
                                                 );
-                                                callNext(InvoicePreviewScreen(pdfBytes: pdfBytes, fromWhere: 'Agreement',), context);
+                                                Navigator.push(
+                                                  context,
+                                                  MaterialPageRoute(builder: (_) => InvoicePreviewScreen(pdfBytes: pdfBytes, fromWhere: 'Agreement',)),
+                                                );
                                                 salesManPro.viewAgreementLoaderAt(index,false);
                                               },
                                               child: Container(
@@ -687,6 +690,7 @@ class CompletedSalesDetailsScreen extends StatelessWidget {
                                                   billId: summary.billId,
                                                   summaryData: summary,
                                                 );
+
                                                 Navigator.push(
                                                   context,
                                                   MaterialPageRoute(builder: (_) => InvoicePreviewScreen(pdfBytes: pdfBytes, fromWhere: 'Invoice',)),
@@ -924,6 +928,12 @@ class CompletedSalesDetailsScreen extends StatelessWidget {
                                                 text: '${item.productName}(${item.quantity})',
                                                 fontSize: font13,
                                               ),
+                                              summary.agreementType=="LOST"?
+                                              Text_Widget(
+                                                text: summary.agreementType=="LOST"&&item.plans=="Facility"?
+                                                '${item.price * item.quantity} AED':"0 AED",
+                                                fontSize: font13,
+                                              ):
                                               Text_Widget(
                                                 text: item.plans=="Sale"?
                                                 '${item.price * item.quantity} AED':"0 AED",
