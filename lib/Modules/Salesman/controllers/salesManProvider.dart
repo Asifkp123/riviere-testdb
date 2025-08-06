@@ -2447,7 +2447,8 @@ notifyAgreementPdf(bool value){
      // Process cancel agreement
      // for (var product in getSelectedCancelAgreementItems(customerData).where((item) => item.salesCount > 0)) {
      for (var product in cancelledAccessoriesList.where((item) => item.salesCount > 0)) {
-       cancelProductsMap[product.productName] = createProductMap(product, customerData.route, key);
+       cancelProductsMap[product.productName] = createProductMap(product, customerData.route, key,isCancel: true);
+
      }
 
      if ((updateLostFiveGallonBottleMap.isNotEmpty || cancelProductsMap.isNotEmpty) &&
@@ -2472,7 +2473,7 @@ notifyAgreementPdf(bool value){
          activeProductsMap[accessory.productName] = createProductMap(
            accessory,
            customerData.route,
-           key,
+           key,isCancel: true
          );
        }
        Map<String, dynamic> fiveGallonData = {
@@ -2493,6 +2494,7 @@ notifyAgreementPdf(bool value){
          // "DSR_BOTTLES": customerData.dsrBottles,
          "DSR_BOTTLES": 0,
          "RETURN_BOTTLES": customerData.dsrBottles-lostDepositQuantity,
+         "FILLED_FIVE_GALLON_BOTTLE": 0,
          "CANCELLED_REMARKS": cancelRemarkController.text,
        });
 
@@ -2565,7 +2567,9 @@ notifyAgreementPdf(bool value){
      }
    }
 
-   Map<String, dynamic> createProductMap(dynamic item, String route, String key, {bool isReturn = false}) {
+   Map<String, dynamic> createProductMap(dynamic item, String route, String key, {bool isReturn = false,bool isCancel = false}) {
+     print("dsnjnvnduvnue : ${item.quantity}");
+     print("isCancel : ${isCancel}");
      return {
        'BILL_ID': "${route}_$key",
        'PRODUCT_ID': item.productId,
@@ -2573,7 +2577,7 @@ notifyAgreementPdf(bool value){
        'IMAGE_URL': item.productImage,
        'PRICE': isReturn ? 0 : item.price,
        if (isReturn) 'ORIGINAL_PRICE': item.price,
-       'QUANTITY': item.salesCount ?? item.salesCount,
+       'QUANTITY': isCancel? item.quantity:item.salesCount,
        'PLAN': item.plans,
        'CATEGORY': item.productCategory ?? item.productCategory,
      };
