@@ -3084,6 +3084,10 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       String fromWhere,
       List<ExistingProductModel> existingAccessoriesList) async {
     print("Starting addNewCustomerForCC $connectionAddedBy");
+    print("customerMobileNumbers.isNotEmpty?customerMobileNumbers[0]:mobileNumberController.text.trim();");
+    print(customerMobileNumbers);
+    print('..........................');
+    print("${mobileNumberController.text}");
     final pro = Provider.of<ActivityLogsProvider>(context, listen: false);
     try {
       addNewCustomerForCCloader = true;
@@ -3181,6 +3185,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           customerNameController.text.trim().toLowerCase();
       // String mainNumber = mobileNumberController.text.trim();
       String mainNumber = customerMobileNumbers.isNotEmpty?customerMobileNumbers[0]:mobileNumberController.text.trim();
+      print("main number......... $mainNumber");
       map["CUSTOMER_PHONE"] =
           customerMobileNumbers.isNotEmpty ? customerMobileNumbers[0] : "";
       map["CUSTOMER_PHONE_NUMBERS"] = customerMobileNumbers;
