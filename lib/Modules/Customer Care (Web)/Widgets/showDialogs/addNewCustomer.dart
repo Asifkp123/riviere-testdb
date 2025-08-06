@@ -257,6 +257,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
               keyboardType: keyboardType,
               readOnly: readOnly,
               onTap: onTap,
+              onChanged: onChanged,
               inputFormatters: [
                 if (maxLength != null)
                   LengthLimitingTextInputFormatter(maxLength), // Limit input
@@ -937,7 +938,8 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                                   hint: 'Enter WhatsApp number',
                                                   focusNode: _customerFormData
                                                       .whatsappNumberFocus,
-                                                  isRequired: true
+                                                  isRequired: true,
+                                                  onChanged: (number)=>value.setManualWhatsApp(number)
                                                   // onAddPressed: _addWhatsappNumber,
                                                   ),
                                             ],
@@ -1261,6 +1263,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                           focusNode: _customerFormData
                                               .whatsappNumberFocus,
                                           isRequired: true,
+                                            onChanged: (number)=>value.setManualWhatsApp(number)
                                         ),
                                       ],
                                     );
@@ -1777,7 +1780,8 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                                 hint: 'Enter WhatsApp number',
                                                 focusNode: _customerFormData
                                                     .whatsappNumberFocus,
-                                                isRequired: true
+                                                isRequired: true,
+                                            onChanged: (number)=>value.setManualWhatsApp(number)
                                                 // onAddPressed: _addWhatsappNumber,
                                                 )
                                             :  mobileNumber(
@@ -1806,6 +1810,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                           focusNode: _customerFormData
                                               .whatsappNumberFocus,
                                           isRequired: true,
+                                      onChanged: (number)=>value.setManualWhatsApp(number)
                                         )
                                       : const SizedBox(); // Or your placeholder
                                 },
@@ -2716,7 +2721,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                 text: log.selectedCustomerType == "Watchman"
                                     ? "Request and Submit"
                                     : 'Submit',
-                                onPressed: () {
+                                onPressed: () async {
                                   final log =
                                       Provider.of<CustomerCareWebMainProvider>(
                                           context,
@@ -2725,6 +2730,10 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                       Provider.of<SalesExecutiveProvider>(
                                           context,
                                           listen: false);
+
+                                  final mobPro = Provider.of<MobileNumberProvider>(context, listen: false);
+                                  await log.updateMobileNumbers(mobPro.mobileNumbers, mobPro.selectedWhatsAppIndexes, [mobPro.manualWhatsappNumber ?? '']);
+                                      // mobileNumbers, whatsappIndexes, manualWhatsappNumbers);
 
                                   final validationResult = validateForm(
                                       selectedRegion: _selectedRegion,
@@ -2952,7 +2961,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
   }
 }
 
-class mobileNumber extends StatefulWidget {
+class mobileNumber extends StatelessWidget {
   const mobileNumber({
     super.key,
     required this.index,
@@ -2964,15 +2973,13 @@ class mobileNumber extends StatefulWidget {
   final String number;
   final String index;
 
-  @override
-  State<mobileNumber> createState() => _mobileNumberState();
-}
 
-class _mobileNumberState extends State<mobileNumber> {
-  bool selectedValue = false;
-  final int currentIndex = int.tryParse(widget.index) ?? -1;
+
   @override
   Widget build(BuildContext context) {
+    // bool selectedValue = false;
+    final log = Provider.of<CustomerCareWebMainProvider>(context, listen: false);
+    final int currentIndex = int.tryParse(index) ?? -1;
     // bool? selectedValue;
     return Consumer<MobileNumberProvider>(
         builder: (context, provider, _) {
@@ -2980,7 +2987,7 @@ class _mobileNumberState extends State<mobileNumber> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              widget.lable,
+              lable,
               style: const TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w500,
@@ -2998,30 +3005,43 @@ class _mobileNumberState extends State<mobileNumber> {
                 padding: const EdgeInsets.all(8.0),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.start,
-                  children: [Text(widget.number)],
+                  children: [Text(number)],
                 ),
               ),
             ),
             Row(
               children: [
-                Radio<bool>(
-                  value: false,
-                  groupValue: selectedValue,
-                  onChanged: (bool? val) {
+                // Radio<bool>(
+                //   value: false,
+                //   groupValue: selectedValue,
+                //   onChanged: (bool? val) {
+                //
+                //     setState(() {
+                //       selectedValue = !val!;
+                //       print("llllllllllll value=$val   selectedValue=$selectedValue");
+                //       if(selectedValue==true){
+                //         print("uuuuuuuuuuuuuuuuuu");
+                //         provider.selectWhatsAppIndex(int.tryParse(widget.index)!);
+                //       }
+                //       else{
+                //         provider.unselectWhatsAppIndex(int.tryParse(widget.index)!);
+                //       }
+                //     });
+                //
+                //
+                //   },
+                // ),
+                Radio<int?>(
+                  value: currentIndex,
+                  groupValue: provider.selectedIndex,
+                  onChanged: (int? val) {
+                    if (provider.selectedIndex == val) {
+                      provider.unselectWhatsAppIndex(currentIndex);
+                    } else {
+                      log.whatsAppNumberController.text = number;
+                      provider.selectWhatsAppIndex(currentIndex);
 
-                    setState(() {
-                      selectedValue = !val!;
-                      print("llllllllllll value=$val   selectedValue=$selectedValue");
-                      if(selectedValue==true){
-                        print("uuuuuuuuuuuuuuuuuu");
-                        provider.selectWhatsAppIndex(int.tryParse(widget.index)!);
-                      }
-                      else{
-                        provider.unselectWhatsAppIndex(int.tryParse(widget.index)!);
-                      }
-                    });
-
-
+                    }
                   },
                 ),
                 const Text("Same as Whatsapp Number")
@@ -3101,6 +3121,7 @@ class MobileNumberForm extends StatelessWidget {
 
                 _updateCallback(context);
               },
+
             ),
             const SizedBox(height: 16),
           ],
@@ -3164,10 +3185,11 @@ class MobileNumberForm extends StatelessWidget {
                     FilteringTextInputFormatter.digitsOnly,
                   ],
                   onChanged: (value) {
-                    if (controller.text.isNotEmpty) {
-                      context
-                          .read<MobileNumberProvider>()
-                          .unselectWhatsAppIndex(0); // force clear if needed
+                    // if (controller.text.isNotEmpty) {
+                    //   context.read<MobileNumberProvider>().unselectWhatsAppIndex(0); // force clear if needed
+                    // }
+                    if(controller.text.isNotEmpty && controller.text.length == 10){
+                      context.read<CustomerCareWebMainProvider>().mobileNumberController.text = controller.text;
                     }
                   },
                   style: const TextStyle(
@@ -3289,7 +3311,7 @@ Map<String, dynamic> validateForm(
   }
 
   // Validate WhatsApp Numbers
-  if (whatsappNumbers.length == 0) {
+  if (whatsappNumbers.isEmpty) {
     validationResult['isValid'] = false;
     validationResult['errors']['whatsappNumber'] =
         'Exactly one WhatsApp number is required';
