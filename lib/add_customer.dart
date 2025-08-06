@@ -117,11 +117,16 @@ class MobileNumberProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  void clear() {
+  void clearAll() {
+     mobilenumer1 = false;
+     mobilenumer2 = false;
+     mobilenumer3 = false;
+     mobilenumer4 = false;
     _mobileNumbers.clear();
     _selectedWhatsAppIndexes.clear();
     _manualWhatsappNumber = null;
     _lastSelectedWhatsappNumber = null;
+     _selectedIndex = null;
     notifyListeners();
   }
 }

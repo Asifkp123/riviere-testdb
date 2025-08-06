@@ -2732,6 +2732,9 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                           listen: false);
 
                                   final mobPro = Provider.of<MobileNumberProvider>(context, listen: false);
+                                  if(log.mobileNumberController.text.isNotEmpty && !mobPro.mobileNumbers.contains(log.mobileNumberController.text)){
+                                    mobPro.mobileNumbers.add(log.mobileNumberController.text);
+                                  }
                                   await log.updateMobileNumbers(mobPro.mobileNumbers, mobPro.selectedWhatsAppIndexes, [mobPro.manualWhatsappNumber ?? '']);
                                       // mobileNumbers, whatsappIndexes, manualWhatsappNumbers);
 
