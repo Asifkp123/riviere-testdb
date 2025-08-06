@@ -698,7 +698,7 @@ class CustomButton extends StatelessWidget {
     return GestureDetector(
       onTap: onPressed,
       child: Container(
-        padding: EdgeInsets.symmetric(horizontal: 15),
+        padding: const EdgeInsets.symmetric(horizontal: 15),
         height: height ?? 30,
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(8),

@@ -894,6 +894,7 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
               ),
             ],
           ),
+            if(customerData.classification=="Watchman"||customerData.isCreditCustomer=="YES")
             Container(
               width: double.infinity,
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
@@ -939,6 +940,31 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                          child:   Text_Widget(text: saleExPro.focRequestStatus,
                              color: saleExPro.focRequestStatus=="APPROVED"?greenFFE0:
                              saleExPro.focRequestStatus=="PENDING"?Colors.white:redEE2E0,
+                             fontSize: font13),
+                       )
+                        ],
+                      );
+                    }
+                  ),
+                  Consumer<SalesExecutiveProvider>(
+                    builder: (context25,saleExPro,child) {
+                      return Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          Text_Widget(text: "Credit Customer", color: black1111, fontSize: font14),
+                       Container(
+                         alignment: Alignment.center,
+                         decoration:  BoxDecoration(
+                           color: customerData.creditCustomerStatus=="APPROVED"?greenFFE0:
+                           customerData.creditCustomerStatus=="PENDING"?blue9CFE:redEE2E0,
+                           borderRadius: const BorderRadius.all(Radius.circular(80))
+                         ),
+                         padding: const EdgeInsets.symmetric(horizontal: 9,vertical: 7),
+                         margin: const EdgeInsets.only(right: 5,bottom: 5),
+                         child:   Text_Widget(text:customerData.creditCustomerStatus,
+                             color:customerData.creditCustomerStatus=="APPROVED"?greenFFE0:
+                             customerData.creditCustomerStatus=="PENDING"?Colors.white:redEE2E0,
                              fontSize: font13),
                        )
                         ],

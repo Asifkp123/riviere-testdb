@@ -1,6 +1,8 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
 
 class MobileNumberProvider extends ChangeNotifier {
+  final TextEditingController mobileController = TextEditingController();
   final List<String> _mobileNumbers = [];
   final Set<int> _selectedWhatsAppIndexes = {};
   String? _manualWhatsappNumber;
@@ -103,6 +105,7 @@ class MobileNumberProvider extends ChangeNotifier {
   }
 
   void setManualWhatsApp(String number) {
+    print("fdfdfdfdddddfddff $number");
     if (!_mobileNumbers.contains(number) &&
         number.length == 10) {
       _selectedWhatsAppIndexes.clear();
@@ -117,11 +120,16 @@ class MobileNumberProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  void clear() {
+  void clearAll() {
+     mobilenumer1 = false;
+     mobilenumer2 = false;
+     mobilenumer3 = false;
+     mobilenumer4 = false;
     _mobileNumbers.clear();
     _selectedWhatsAppIndexes.clear();
     _manualWhatsappNumber = null;
     _lastSelectedWhatsappNumber = null;
+     _selectedIndex = null;
     notifyListeners();
   }
 }

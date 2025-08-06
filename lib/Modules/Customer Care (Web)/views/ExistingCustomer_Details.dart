@@ -19,6 +19,7 @@ import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/showDialogs/addN
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 import '../../../Models/callBackModel.dart';
+import '../../../add_customer.dart';
 import '../../Salesman/controllers/customerDetailScreenController.dart';
 import '../Controllers/CustomerCareWebMainProvider.dart';
 import '../Widgets/callBackMentiningAler.dart';
@@ -820,6 +821,8 @@ class ExistingCustomer_Details extends StatelessWidget {
                                     ///newConnection
                                     InkWell(
                                       onTap: () {
+                                        final mobPro = Provider.of<MobileNumberProvider>(context, listen: false);
+                                        mobPro.clearAll();
                                         value.customerMsgController.text=value.messageController.text;
                                         value.setSelectedIndex();
                                         value.cleardata();

@@ -84,6 +84,7 @@ class EnquiryButtonTabScreen extends StatelessWidget {
                         return GestureDetector(
                           onTap: () {
                             value.selectRouteFromAddEnquiry(index);
+                            value.fetchLocation(item,region);
                           },
                           child: Container(
                             margin: const EdgeInsets.symmetric(horizontal: 6),

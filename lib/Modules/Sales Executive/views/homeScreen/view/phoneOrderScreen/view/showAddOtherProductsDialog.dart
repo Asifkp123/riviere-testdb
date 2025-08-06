@@ -256,7 +256,7 @@ class ShowAddOtherProductDialogeForAddAccessories extends StatelessWidget {
     return Stack(
       children: [
         Consumer<CreatephoneorderscreenProvider>(
-            builder: (context, saleValue, child) {
+            builder: (context58, saleValue, child) {
           return Container(
             width: double.infinity,
             decoration: BoxDecoration(
@@ -298,10 +298,11 @@ class ShowAddOtherProductDialogeForAddAccessories extends StatelessWidget {
                                   if (hasQRProducts) {
                                     print("inserrted to .......... ");
                                     salesExPro.startQRScanningProcess(salesExPro.extraAgreementAccessoriesList);
-                                    Future.delayed(Duration(milliseconds: 100), () {
+                                    Future.delayed(Duration(milliseconds: 80), () {
                                       salesExPro.showQRDialog(context,salesExPro.extraAgreementAccessoriesList).then((_) {
                                       });
                                     });
+
                                     Navigator.pop(context);
                                   } else {
                                     Navigator.pop(context);
