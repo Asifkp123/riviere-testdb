@@ -3974,8 +3974,8 @@ class DriverProvider with ChangeNotifier {
           .collection("STOCK_TRANSFER")
           .where('TRANSFER_STATUS', isEqualTo: 'Approved')
           .where('REGION_ID', isEqualTo: staffRegionId)
-          .where('ROUTE_NUMBER', isEqualTo: routeNumber)
-          .where('ADDED_BY_TYPE', whereIn:["Store Operator" ,"Store Operator"] )
+          .where('TRANSFER_TO_ROUTE_NUMBER', isEqualTo: routeNumber)
+          .where('ADDED_BY_TYPE', whereIn:["Store Manager","Driver","Store Operator","Sales Executive"] )
           .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
           .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
           .where('APPROVED_USER_TYPE', isEqualTo: "Driver")
@@ -3986,10 +3986,9 @@ class DriverProvider with ChangeNotifier {
           .collection("STOCK_TRANSFER")
           .where('TRANSFER_STATUS', isEqualTo: 'Approved')
           .where('REGION_ID', isEqualTo: staffRegionId)
-          .where('TRANSFER_TO_ROUTE_NUMBER', isEqualTo: routeNumber)
+          .where('ADDED_BY', isEqualTo: currentStaffDetails?.staffId)
           .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
           .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
-          .where('APPROVED_USER_TYPE', isEqualTo: "Driver")
           .orderBy('ADDED_DATE', descending: true)
           .get();
 

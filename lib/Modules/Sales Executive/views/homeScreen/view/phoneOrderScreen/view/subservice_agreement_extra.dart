@@ -433,8 +433,16 @@ class SubserviceAgreementExtra extends StatelessWidget {
                                               Consumer2<SalesExecutiveProvider,SalesManProvider>(
                                                   builder: (context56, value,salesManPro, child) {
                                                     return InkWell(
-                                                      onTap: (){
+                                                      onTap: () async {
+
+                                                        print("jdnfndsufnus  :${value.isShowingQRDialog}");
                                                         salesManPro.incrementExtraAccessoriesSale(item);
+                                                        value.startQRScanningProcess(salesManPro.getSelectedExtraAgreementItems());
+                                                        Future.delayed(Duration(milliseconds: 80), () {
+                                                          value.showQRDialog(context,salesManPro.getSelectedExtraAgreementItems()).then((_) {
+                                                          });
+                                                        });
+
                                                       },
                                                       child: const CircleAvatar(
                                                         radius: 15,

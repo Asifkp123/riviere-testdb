@@ -294,7 +294,7 @@ class StockTransferApprovedScreenForDriver extends StatelessWidget {
                   ),
 
             // loaded and unloaded at same time ............
-
+            sizedBoxHT10,
             value1.filteredApprovedLoadedAndUnloadedList.isNotEmpty
                 ? ListView.separated(
                     // physics: ScrollPhysics(),
@@ -495,6 +495,7 @@ class StockTransferApprovedScreenForDriver extends StatelessWidget {
                 : SizedBox.shrink(),
 
             // unloaded List......
+            sizedBoxHT10,
             value1.filteredApprovedUnloadedList.isNotEmpty
                 ? ListView.separated(
                     // physics: ScrollPhysics(),

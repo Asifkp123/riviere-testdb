@@ -17,6 +17,8 @@ class CustomerDetailsModel {
   final String isBachelor;
   final String isExistingCustomer;
   final String isCreditCustomer;
+  final String approvedCreditCustomer;
+  final String creditCustomerStatus;
   final double customerPrice;
   final String buildingName;
   final String buildingNumber;
@@ -84,6 +86,8 @@ class CustomerDetailsModel {
     this.isBachelor = 'NO',
     this.isExistingCustomer = 'NO',
     this.isCreditCustomer = 'NO',
+    this.approvedCreditCustomer = 'NO',
+    this.creditCustomerStatus = '',
     this.customerPrice = 0.0,
     this.buildingName = '',
     this.buildingNumber = '',
@@ -184,6 +188,8 @@ class CustomerDetailsModel {
       isBachelor: 'NO',
       isExistingCustomer: 'NO',
         isCreditCustomer: 'NO',
+        approvedCreditCustomer: 'NO',
+        creditCustomerStatus: '',
       customerPrice: 15.5,
       buildingName: 'Al Fattan Tower',
       buildingNumber: 'B-123',
@@ -285,6 +291,8 @@ class CustomerDetailsModel {
     String? isBachelor,
     String? isExistingCustomer,
     String? isCreditCustomer,
+    String? approvedCreditCustomer,
+    String? creditCustomerStatus,
     double? customerPrice,
     String? buildingName,
     String? buildingNumber,
@@ -352,6 +360,8 @@ class CustomerDetailsModel {
       isBachelor: isBachelor ?? this.isBachelor,
       isExistingCustomer: isExistingCustomer ?? this.isExistingCustomer,
         isCreditCustomer: isCreditCustomer ?? this.isCreditCustomer,
+        approvedCreditCustomer: approvedCreditCustomer ?? this.approvedCreditCustomer,
+        creditCustomerStatus: creditCustomerStatus ?? this.creditCustomerStatus,
       customerPrice: customerPrice ?? this.customerPrice,
       buildingName: buildingName ?? this.buildingName,
       buildingNumber: buildingNumber ?? this.buildingNumber,
@@ -474,6 +484,8 @@ class CustomerDetailsModel {
       isBachelor: isBachelor,
       isExistingCustomer: isExistingCustomer,
         isCreditCustomer: isCreditCustomer,
+      approvedCreditCustomer: approvedCreditCustomer,
+      creditCustomerStatus: creditCustomerStatus,
       customerPrice: customerPrice,
       buildingName: buildingName,
       buildingNumber: buildingNumber,
@@ -615,6 +627,8 @@ class CustomerDetailsModel {
       isBachelor: map['CUSTOMER_BACHELOR'] ?? 'NO',
       isExistingCustomer: map['CUSTOMER_EXISTING_CUSTOMER'] ?? 'NO',
         isCreditCustomer: map['CREDIT_CUSTOMER'] ?? 'NO',
+      approvedCreditCustomer: map['APPROVED_CREDIT_CUSTOMER'] ?? 'NO',
+      creditCustomerStatus: map['CREDIT_CUSTOMER_STATUS'] ?? '',
       customerPrice: (map['CUSTOMER_PRICE'] ?? 0.0).toDouble(),
       buildingName: map['BUILDING_NAME'] ?? '',
       buildingNumber: map['BUILDING_NUMBER'] ??'',
@@ -698,6 +712,8 @@ class CustomerDetailsModel {
       'CUSTOMER_BACHELOR': isBachelor,
       'CUSTOMER_EXISTING_CUSTOMER': isExistingCustomer,
       'CREDIT_CUSTOMER': isCreditCustomer,
+      'APPROVED_CREDIT_CUSTOMER': approvedCreditCustomer,
+      'CREDIT_CUSTOMER_STATUS': creditCustomerStatus,
       'CUSTOMER_PRICE': customerPrice,
       'BUILDING_NAME': buildingName,
       'BUILDING_NUMBER': buildingNumber,
