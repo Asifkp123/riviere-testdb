@@ -103,6 +103,7 @@ class MobileNumberProvider extends ChangeNotifier {
   }
 
   void setManualWhatsApp(String number) {
+    print("fdfdfdfdddddfddff $number");
     if (!_mobileNumbers.contains(number) &&
         number.length == 10) {
       _selectedWhatsAppIndexes.clear();

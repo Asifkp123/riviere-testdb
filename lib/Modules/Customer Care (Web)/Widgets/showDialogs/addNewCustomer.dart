@@ -1316,7 +1316,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                               //   },
                               // ),
 
-                              sizedBoxHT10,
+                              // sizedBoxHT10,
                               const Text(
                                 "Route",
                                 style: TextStyle(
