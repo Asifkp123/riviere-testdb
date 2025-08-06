@@ -1370,7 +1370,7 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
                                   return const SizedBox(); // Fallback
                                 },
                               ),
-                              const SizedBox(height: 16),
+                              // const SizedBox(height: 10),
                               // Consumer<CustomerCareWebMainProvider>(
                               //   builder: (context, locValue, child) {
                               //     final selectedRoute = locValue.routeNo;
@@ -4129,14 +4129,15 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
 
                                                     final mobPro = Provider.of<MobileNumberProvider>(context, listen: false);
                                                     if(log.mobileNumberController.text.isNotEmpty && !mobPro.mobileNumbers.contains(log.mobileNumberController.text)){
-                                                      mobPro.mobileNumbers.add(log.mobileNumberController.text);
+                                                      // mobPro.mobileNumbers.add(log.mobileNumberController.text);
+                                                      mobPro.addMobileNumber(log.mobileNumberController.text);
                                                     }
                                                     await log.updateMobileNumbers(mobPro.mobileNumbers, mobPro.selectedWhatsAppIndexes, [mobPro.manualWhatsappNumber ?? '']);
                                                     final validationResult = validateForm(
                                                         mobileNumbers: log.customerMobileNumbers,
                                                         whatsappNumbers: log.whatsappNumbers,
                                                         log: log);
-                                                    print("jkhkjkhkjwweewe validationResult = $validationResult ");
+                                                    print("jkhkjkhkjwweewe validationResult = $validationResult mobileNumberController.text = ${log.mobileNumberController.text}");
                                                     if (validationResult['isValid']){
                                                       if (_formKey.currentState!
                                                           .validate()) {
@@ -4636,7 +4637,7 @@ class MobileNumberForm extends StatelessWidget {
 
   MobileNumberForm({super.key, required this.onNumbersChanged});
 
-  final TextEditingController _mobileController = TextEditingController();
+  // final TextEditingController _mobileController = TextEditingController();
   final TextEditingController _whatsappController = TextEditingController();
   final FocusNode _mobileFocus = FocusNode();
   final FocusNode _whatsappFocus = FocusNode();
@@ -4685,19 +4686,28 @@ class MobileNumberForm extends StatelessWidget {
           children: [
             buildFormField(
               context,
-              controller: _mobileController,
+              controller: provider.mobileController,
               // label: 'Primary Mobile Number',
               label: getMobileLabelText(provider.mobileNumbers.length),
               hint: getMobileHintText(provider.mobileNumbers.length),
               focusNode: _mobileFocus,
               isRequired: true,
               onAddPressed: () {
-                String number = _mobileController.text.trim();
+                String number = provider.mobileController.text.trim();
                 provider.addMobileNumber(number);
-                _mobileController.clear();
+                provider.mobileController.clear();
 
                 _updateCallback(context);
               },
+                onChanged: (value) {
+                  print("iuiiuyytr $value   controller.text=${provider.mobileController.text}");
+                  // if (controller.text.isNotEmpty) {
+                  //   context.read<MobileNumberProvider>().unselectWhatsAppIndex(0); // force clear if needed
+                  // }
+                  if(provider.mobileController.text.isNotEmpty && provider.mobileController.text.length == 10){
+                    context.read<CustomerCareWebMainProvider>().mobileNumberController.text = provider.mobileController.text;
+                  }
+                }
 
             ),
             const SizedBox(height: 16),
@@ -4715,6 +4725,7 @@ class MobileNumberForm extends StatelessWidget {
         required FocusNode focusNode,
         bool isRequired = false,
         VoidCallback? onAddPressed,
+        Function(String)? onChanged,
       }) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -4761,14 +4772,7 @@ class MobileNumberForm extends StatelessWidget {
                     LengthLimitingTextInputFormatter(10),
                     FilteringTextInputFormatter.digitsOnly,
                   ],
-                  onChanged: (value) {
-                    // if (controller.text.isNotEmpty) {
-                    //   context.read<MobileNumberProvider>().unselectWhatsAppIndex(0); // force clear if needed
-                    // }
-                    if(controller.text.isNotEmpty && controller.text.length == 10){
-                      context.read<CustomerCareWebMainProvider>().mobileNumberController.text = controller.text;
-                    }
-                  },
+                  onChanged: onChanged,
                   style: const TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.w400,

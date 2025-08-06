@@ -1,6 +1,8 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
 
 class MobileNumberProvider extends ChangeNotifier {
+  final TextEditingController mobileController = TextEditingController();
   final List<String> _mobileNumbers = [];
   final Set<int> _selectedWhatsAppIndexes = {};
   String? _manualWhatsappNumber;
