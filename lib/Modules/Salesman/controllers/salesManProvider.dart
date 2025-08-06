@@ -359,7 +359,8 @@ class SalesManProvider extends ChangeNotifier{
       final prefs = await SharedPreferences.getInstance();
       String? route = prefs.getString('route');
       String? section = prefs.getString('section');
-      fetchPendingSaleBuildings(firstDate,endDate,route!,section!);
+      String? regionId = prefs.getString('regionId');
+      fetchPendingSaleBuildings(firstDate,endDate,route!,regionId!,section!);
     }
 
 
@@ -404,11 +405,11 @@ notifyListeners();
    }
    bool isBuildingLoad = false;
   int buildingCustomersCount=0;
-  Future<void> fetchPendingSaleBuildings (var startDate,var endDate,String routeNumber,String section) async {
+  Future<void> fetchPendingSaleBuildings (var startDate,var endDate,String routeNumber,String regionId,String section) async {
     buildingCustomersCount=0;
     filterSalesBuildingsData = null;
     salesBuildingsData = null;
-    salesBuildingsData = await fetchPendingSaleCustomers(startDate,endDate,routeNumber,section);
+    salesBuildingsData = await fetchPendingSaleCustomers(startDate,endDate,routeNumber,regionId,section);
     filterSalesBuildingsData=salesBuildingsData;
      buildingCustomersCount=salesBuildingsData?.buildings.values.fold<int>(0, (total, building) {
       return total + building.floors.values.fold<int>(0, (floorTotal, floor) {
@@ -418,13 +419,14 @@ notifyListeners();
 
   }
   
-   Future<BuildingsData> fetchPendingSaleCustomers(var startDate, var endDate,String routeNumber,String section) async {
+   Future<BuildingsData> fetchPendingSaleCustomers(var startDate, var endDate,String routeNumber,String regionId,String section) async {
      isBuildingLoad = true;
      notifyListeners();
      String today = DateFormat('EEEE').format(startDate);
      final querySnapshot = await db.collection('CUSTOMERS')
          .where("DELIVERY_DAY", isEqualTo: today)
          .where("SECTION", isEqualTo: section)
+         .where("REGION_ID", isEqualTo: regionId)
          .where("ROUTE_NUMBER", isEqualTo: routeNumber)
          .get();
      List<Map<String, dynamic>> rawData = querySnapshot.docs.map((doc) {
@@ -435,6 +437,8 @@ notifyListeners();
      final billQuerySnapshot = await db.collection("BILLS")
          .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
          .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
+         .where("REGION_ID", isEqualTo: regionId)
+         .where("ROUTE_NUMBER", isEqualTo: routeNumber)
          .get();
      List<String> billCustomerIds = billQuerySnapshot.docs
          .map((doc) => ((doc.data())["CUSTOMER_ID"] ?? "").toString())
@@ -445,6 +449,8 @@ notifyListeners();
          .where((customerData) => !billCustomerIds.contains((customerData["CUSTOMER_ID"] ?? "").toString())).toList();
 
      final driverSalesSnapshot = await db.collection("DRIVER_SALES")
+         .where("REGION_ID", isEqualTo: regionId)
+         .where("ROUTE_NUMBER", isEqualTo: routeNumber)
          .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
          .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
          .get();
@@ -459,11 +465,11 @@ notifyListeners();
      return BuildingsData.fromEnquiries(filteredCustomers,buildingIds);
    }
 
-   Future<void> fetchCompletedSaleBuildings (var startDate,var endDate,String routeNumber,String section) async {
+   Future<void> fetchCompletedSaleBuildings (var startDate,var endDate,String routeNumber,String regionId,String section) async {
      buildingCustomersCount=0;
      filterSalesBuildingsData = null;
      salesBuildingsData = null;
-     filterSalesBuildingsData = await fetchCompletedSaleCustomers(startDate,endDate,routeNumber,section);
+     filterSalesBuildingsData = await fetchCompletedSaleCustomers(startDate,endDate,routeNumber,regionId,section);
      buildingCustomersCount=filterSalesBuildingsData?.buildings.values.fold<int>(0, (total, building) {
        return total + building.floors.values.fold<int>(0, (floorTotal, floor) {
          return floorTotal + floor.enquiries.length;});})?? 0;
@@ -472,7 +478,7 @@ notifyListeners();
    }
 
    Future<BuildingsData> fetchCompletedSaleCustomers(
-       var startDate, var endDate, String routeNumber, String section) async {
+       var startDate, var endDate, String routeNumber,String regionId, String section) async {
      isBuildingLoad = true;
      notifyListeners();
 
@@ -483,6 +489,7 @@ notifyListeners();
          .collection('CUSTOMERS')
          .where("DELIVERY_DAY", isEqualTo: today)
          .where("SECTION", isEqualTo: section)
+         .where("REGION_ID", isEqualTo: regionId)
          .where("ROUTE_NUMBER", isEqualTo: routeNumber)
          .get();
 
@@ -497,6 +504,8 @@ notifyListeners();
          .collection("BILLS")
          .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
          .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
+         .where("REGION_ID", isEqualTo: regionId)
+         .where("ROUTE_NUMBER", isEqualTo: routeNumber)
      .where("STATUS", isEqualTo: "COMPLETED")
          .orderBy('ADDED_BY_DATE', descending: true)
          .get();
@@ -523,6 +532,8 @@ notifyListeners();
      // Step 6: Get DRIVER_SALES building IDs
      final driverSalesSnapshot = await db
          .collection("DRIVER_SALES")
+         .where("REGION_ID", isEqualTo: regionId)
+         .where("ROUTE_NUMBER", isEqualTo: routeNumber)
          .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
          .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
          .get();
@@ -538,11 +549,11 @@ notifyListeners();
      return BuildingsData.fromEnquiries(filteredCustomers, buildingIds);
    }
 
-   Future<void> fetchCancelledSaleBuilding (var startDate,var endDate,String routeNumber,String section) async {
+   Future<void> fetchCancelledSaleBuilding (var startDate,var endDate,String routeNumber,String regionId,String section) async {
      buildingCustomersCount=0;
      filterSalesBuildingsData = null;
      salesBuildingsData = null;
-     filterSalesBuildingsData = await fetchCancelledSaleCustomers(startDate,endDate,routeNumber,section);
+     filterSalesBuildingsData = await fetchCancelledSaleCustomers(startDate,endDate,routeNumber,regionId,section);
      buildingCustomersCount=filterSalesBuildingsData?.buildings.values.fold<int>(0, (total, building) {
        return total + building.floors.values.fold<int>(0, (floorTotal, floor) {
          return floorTotal + floor.enquiries.length;});})?? 0;
@@ -602,6 +613,7 @@ notifyListeners();
        DateTime startDate,
        DateTime endDate,
        String routeNumber,
+       String regionId,
        String section,
        ) async {
      isBuildingLoad = true;
@@ -610,6 +622,7 @@ notifyListeners();
      // Step 1: Fetch CANCELLED bills
      final cancelledSnapshot = await db
          .collection('BILLS')
+         .where("REGION_ID", isEqualTo: regionId)
          .where("ROUTE_NUMBER", isEqualTo: routeNumber)
          .where("SECTION", isEqualTo: section)
          .where("STATUS", isEqualTo: "CANCELLED")
@@ -640,6 +653,8 @@ notifyListeners();
            .collection('BILLS')
            .where("CUSTOMER_ID", whereIn: batch)
            .where("STATUS", isEqualTo: "COMPLETED")
+           .where("REGION_ID", isEqualTo: regionId)
+           .where("ROUTE_NUMBER", isEqualTo: routeNumber)
            .where("SECTION", isEqualTo: section)
            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
@@ -2250,7 +2265,7 @@ notifyAgreementPdf(bool value){
         String routeIdString = userData["routeId"]?? "";
         print("route id   : $routeIdString");
       await decrementInStocks(routeIdString,userData["regionId"]?? "",customerData.route);
-       fetchPendingSaleBuildings(firstDate,endDate,userData["route"] ?? "",userData["section"] ?? "",);
+       fetchPendingSaleBuildings(firstDate,endDate,userData["route"] ?? "",userData["regionId"]?? "",userData["section"] ?? "",);
        // fetchCancelledForBuilding(firstDate,endDate,userData["route"] ?? "",userData["section"] ?? "",);
        // fetchRequiredBottlesForCompleteBuilding(firstDate,endDate,userData["route"] ?? "",userData["section"] ?? "");
        debugPrint("Sales added successfully for customer: ${customerData.customerId}");
@@ -2899,7 +2914,7 @@ List<ProductsModel>returnAccessoriesList=[];
      for (var element in returnAccessoriesList) {
        element.salesCount = 0;
      }
-
+print("sjncsuncusbuvbeubvu ");
      notifyListeners();
    }
 

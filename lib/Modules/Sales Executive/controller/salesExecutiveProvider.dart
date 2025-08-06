@@ -1083,6 +1083,10 @@ if(addedType=="Continue"){
     enquiryMap["CUSTOMER_BACHELOR"] = isBachelor?"YES":"NO";
     enquiryMap["CUSTOMER_EXISTING_CUSTOMER"] = isExistingCustomer?"YES":"NO";
     enquiryMap["CREDIT_CUSTOMER"] = isCreditCustomer?"YES":"NO";
+    if(isCreditCustomer){
+      enquiryMap["CREDIT_CUSTOMER_STATUS"] ="PENDING";
+      enquiryMap["APPROVED_CREDIT_CUSTOMER"] ="NO";
+    }
     enquiryMap["SAME_AS_MOBILE"]=isSameAsMobile;
     enquiryMap['SEARCHABLE_FIELD']= [
       enquiryCustomerNameCt.text.toLowerCase(),
@@ -1205,6 +1209,10 @@ if(addedType=="Continue"){
       customerMap["BACHELOR"] = isBachelor?"YES":"NO";
       customerMap["EXISTING_CUSTOMER"] = isExistingCustomer?"YES":"NO";
       customerMap["CREDIT_CUSTOMER"] = isCreditCustomer?"YES":"NO";
+      if(isCreditCustomer){
+        customerMap["CREDIT_CUSTOMER_STATUS"] ="PENDING";
+        customerMap["APPROVED_CREDIT_CUSTOMER"] ="NO";
+      }
       customerMap["SAME_AS_MOBILE"] = isSameAsMobile;
       if(isSameAsMobile){
         customerMap["WHATSAPP_NUMBER"] = phoneNumbers.first;
@@ -1424,6 +1432,10 @@ if(fromWhere == "NEW"){
       customerMap["BACHELOR"] = isBachelor?"YES":"NO";
       customerMap["EXISTING_CUSTOMER"] = isExistingCustomer?"YES":"NO";
       customerMap["CREDIT_CUSTOMER"] = isCreditCustomer?"YES":"NO";
+      if(isCreditCustomer){
+        customerMap["CREDIT_CUSTOMER_STATUS"] ="PENDING";
+        customerMap["APPROVED_CREDIT_CUSTOMER"] ="NO";
+      }
       customerMap["SAME_AS_MOBILE"] = isSameAsMobile;
       if(isSameAsMobile){
         customerMap["WHATSAPP_NUMBER"] = phoneNumbers.first;
@@ -1585,6 +1597,10 @@ if(fromWhere == "NEW"){
     enquiryMap["CUSTOMER_BACHELOR"] = isBachelor?"YES":"NO";
     enquiryMap["CUSTOMER_EXISTING_CUSTOMER"] = isExistingCustomer?"YES":"NO";
     enquiryMap["CREDIT_CUSTOMER"] = isCreditCustomer?"YES":"NO";
+    if(isCreditCustomer){
+      enquiryMap["CREDIT_CUSTOMER_STATUS"] ="PENDING";
+      enquiryMap["APPROVED_CREDIT_CUSTOMER"] ="NO";
+    }
     enquiryMap["SAME_AS_MOBILE"]=isSameAsMobile;
     if(isSameAsMobile){
       enquiryMap["WHATSAPP_NUMBER"] = phoneNumbers.first;
@@ -1699,6 +1715,10 @@ if(fromWhere == "NEW"){
       customerMap["BACHELOR"] = isBachelor?"YES":"NO";
       customerMap["EXISTING_CUSTOMER"] = isExistingCustomer?"YES":"NO";
       customerMap["CREDIT_CUSTOMER"] = isCreditCustomer?"YES":"NO";
+      if(isCreditCustomer){
+        customerMap["CREDIT_CUSTOMER_STATUS"] ="PENDING";
+        customerMap["APPROVED_CREDIT_CUSTOMER"] ="NO";
+      }
       customerMap["SAME_AS_MOBILE"] = isSameAsMobile;
       if(isSameAsMobile){
         customerMap["WHATSAPP_NUMBER"] = phoneNumbers.first;
