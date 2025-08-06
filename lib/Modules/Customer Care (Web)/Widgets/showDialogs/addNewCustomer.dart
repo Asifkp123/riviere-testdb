@@ -945,9 +945,10 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                         : Column(
                                             children: [
                                               sizedBoxHT10,
-                                              const mobileNumber(
-                                                number: "1234567891",
-                                                lable: "Mobile Number 2",
+                                              mobileNumber(
+                                                // number: "1234567891",
+                                                number: value.mobileNumbers[1],
+                                                lable: "Mobile Number 2", index: '1',
                                               ),
                                             ],
                                           );
@@ -1229,14 +1230,10 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                               MobileNumberForm(
                                 onNumbersChanged: (List<String> mobileNumbers,
                                     Set<int> whatsappIndexes,
-                                    [List<String> manualWhatsappNumbers =
-                                        const []]) {
-                                  final log =
-                                      Provider.of<CustomerCareWebMainProvider>(
-                                          context,
-                                          listen: false);
-                                  log.updateMobileNumbers(mobileNumbers,
-                                      whatsappIndexes, manualWhatsappNumbers);
+                                    [List<String> manualWhatsappNumbers = const []]) {
+                                  print("kkkkkkkkkkkkkkkkkk mobileNumbers=$mobileNumbers  whatsappIndexes=$whatsappIndexes");
+                                  final log = Provider.of<CustomerCareWebMainProvider>(context, listen: false);
+                                  log.updateMobileNumbers(mobileNumbers, whatsappIndexes, manualWhatsappNumbers);
                                 },
                               ),
                               Consumer<MobileNumberProvider>(
@@ -1274,9 +1271,10 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                     return Column(
                                       children: [
                                         sizedBoxHT10,
-                                        const mobileNumber(
-                                          number: "1234567891",
-                                          lable: "Mobile Number 3",
+                                         mobileNumber(
+                                          // number: "1234567891",
+                                          number: value.mobileNumbers[2],
+                                          lable: "Mobile Number 3", index: '2',
                                         ),
                                       ],
                                     );
@@ -1782,9 +1780,11 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                                 isRequired: true
                                                 // onAddPressed: _addWhatsappNumber,
                                                 )
-                                            : const mobileNumber(
-                                                number: "1234567891",
+                                            :  mobileNumber(
+                                                // number: "1234567891",
+                                                number: value.mobileNumbers[0],
                                                 lable: "Mobile Number 1",
+                                                index: '0',
                                               );
                                       },
                                     ),
@@ -2952,56 +2952,84 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
   }
 }
 
-class mobileNumber extends StatelessWidget {
+class mobileNumber extends StatefulWidget {
   const mobileNumber({
     super.key,
+    required this.index,
     required this.lable,
     required this.number,
   });
 
   final String lable;
   final String number;
+  final String index;
 
   @override
+  State<mobileNumber> createState() => _mobileNumberState();
+}
+
+class _mobileNumberState extends State<mobileNumber> {
+  bool selectedValue = false;
+  final int currentIndex = int.tryParse(widget.index) ?? -1;
+  @override
   Widget build(BuildContext context) {
-    bool? selectedValue;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          lable,
-          style: const TextStyle(
-            fontSize: 12,
-            fontWeight: FontWeight.w500,
-            color: Color(0xFF545454),
-          ),
-        ),
-        sizedBoxHT10,
-        Container(
-          height: 50,
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(12),
-          ),
-          child: Padding(
-            padding: const EdgeInsets.all(8.0),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.start,
-              children: [Text(number)],
-            ),
-          ),
-        ),
-        Row(
+    // bool? selectedValue;
+    return Consumer<MobileNumberProvider>(
+        builder: (context, provider, _) {
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Radio<bool>(
-              value: false,
-              groupValue: selectedValue,
-              onChanged: (bool? value) {},
+            Text(
+              widget.lable,
+              style: const TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w500,
+                color: Color(0xFF545454),
+              ),
             ),
-            const Text("Same as Whatsapp Number")
+            sizedBoxHT10,
+            Container(
+              height: 50,
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.all(8.0),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.start,
+                  children: [Text(widget.number)],
+                ),
+              ),
+            ),
+            Row(
+              children: [
+                Radio<bool>(
+                  value: false,
+                  groupValue: selectedValue,
+                  onChanged: (bool? val) {
+
+                    setState(() {
+                      selectedValue = !val!;
+                      print("llllllllllll value=$val   selectedValue=$selectedValue");
+                      if(selectedValue==true){
+                        print("uuuuuuuuuuuuuuuuuu");
+                        provider.selectWhatsAppIndex(int.tryParse(widget.index)!);
+                      }
+                      else{
+                        provider.unselectWhatsAppIndex(int.tryParse(widget.index)!);
+                      }
+                    });
+
+
+                  },
+                ),
+                const Text("Same as Whatsapp Number")
+              ],
+            )
           ],
-        )
-      ],
+        );
+      }
     );
   }
 }
@@ -3028,6 +3056,18 @@ class MobileNumberForm extends StatelessWidget {
         return 'Enter fourth mobile number';
     }
   }
+  String getMobileLabelText(int count) {
+    switch (count) {
+      case 0:
+        return 'Primary Mobile Number';
+      case 1:
+        return 'Second mobile number';
+      case 2:
+        return 'Third mobile number';
+      default:
+        return 'Fourth mobile number';
+    }
+  }
 
   void _updateCallback(BuildContext context) {
     final provider = context.read<MobileNumberProvider>();
@@ -3049,7 +3089,8 @@ class MobileNumberForm extends StatelessWidget {
             buildFormField(
               context,
               controller: _mobileController,
-              label: 'Primary Mobile Number',
+              // label: 'Primary Mobile Number',
+              label: getMobileLabelText(provider.mobileNumbers.length),
               hint: getMobileHintText(provider.mobileNumbers.length),
               focusNode: _mobileFocus,
               isRequired: true,
@@ -3117,6 +3158,7 @@ class MobileNumberForm extends StatelessWidget {
                   controller: controller,
                   focusNode: focusNode,
                   keyboardType: TextInputType.phone,
+
                   inputFormatters: [
                     LengthLimitingTextInputFormatter(10),
                     FilteringTextInputFormatter.digitsOnly,
@@ -3133,6 +3175,7 @@ class MobileNumberForm extends StatelessWidget {
                       fontWeight: FontWeight.w400,
                       fontFamily: 'Google Poppins'),
                   decoration: InputDecoration(
+                    hoverColor: Colors.white,
                     hintText: hint,
                     hintStyle: TextStyle(
                       fontSize: 13,

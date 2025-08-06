@@ -75,6 +75,7 @@ class MobileNumberProvider extends ChangeNotifier {
   // }
 
   void selectWhatsAppIndex(int index) {
+    print("oooooooooooooooooop");
     if (_selectedWhatsAppIndexes.isEmpty) {
       _manualWhatsappNumber = null;
       _selectedWhatsAppIndexes.clear();
