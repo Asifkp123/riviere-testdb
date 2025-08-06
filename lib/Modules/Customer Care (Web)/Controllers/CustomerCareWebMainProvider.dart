@@ -628,22 +628,26 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         SetOptions(merge: true),
       );
 
-      if (designationID == selectedJobRoll.jobRollID) {
-        batch.set(
-          db
-              .collection("CUSTOMER_CARE_PENDING_TASKS")
-              .doc("CCE_PHORD$phoneOrderId"),
-          phoneOrderData,
-          SetOptions(merge: true),
-        );
-      } else {
-        batch.set(
-          db.collection("CUSTOMER_CARE_LOGS").doc("CCE_PHORD$phoneOrderId"),
-          phoneOrderData,
-          SetOptions(merge: true),
-        );
+
+      // Transfer data based on designationID condition
+      if (designationID != selectedJobRoll.jobRollID) {
+        // Fetch data from CUSTOMER_CARE_PENDING_TASKS
+        final pendingDoc =
+        await db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(phoneOrderId).get();
+
+        final pendingData = pendingDoc.data() ?? {};
+
+        // Transfer full pendingData to CUSTOMER_CARE_LOGS
+        await db
+            .collection("CUSTOMER_CARE_LOGS")
+            .doc(phoneOrderId)
+            .set(pendingData, SetOptions(merge: true));
+
+        // Optionally, delete the document from CUSTOMER_CARE_PENDING_TASKS
+        await db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(phoneOrderId).delete();
       }
-      await batch.commit();
+
+      // Fetch updated pending tasks
 
       // Update pending tasks and activities
       if (isEdit) {
@@ -660,6 +664,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       // Clear form data
       clearPhoneOrder();
       notifyListeners();
+      back(context);
 
       // Show success message if mounted
       if (context.mounted) {
