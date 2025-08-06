@@ -956,7 +956,7 @@ class _PendingTasksHomeForCustomerCareState extends State<PendingTasksHomeForCus
       case "Assigned to Call Center":
         // return const Expanded(child: CustomTabsForAssignedToCallCenter());
         return Expanded(child: TicketsraisedForAssignedtabs());
-      case "Cancelled Orders":
+      case "Cancelled & Rescheduled Phone Orders":
         return const PendingCancelledOrderforcustomercare();
       default:
         return const Center(child: Text("No Orders Available"));
@@ -1330,7 +1330,7 @@ class _CallBackIconAlertState extends State<CallBackIconAlert> {
 
     return Container(
       height: 40,
-      width: 240,
+      width: 340,
       padding: const EdgeInsets.all(5),
 
       decoration: BoxDecoration(

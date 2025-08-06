@@ -298,7 +298,7 @@ class AuthProviderForSalesMan with ChangeNotifier {
           salesmanHomeProvider.toggleModeBuildingList();
          await salesManProvider.fetchPetBottlesAndTissue();
           salesManProvider.fetchCoupons(staffRegionId);
-          salesManProvider.fetchPendingSaleBuildings(firstDate,endDate,staffRoute,staffSection);
+          salesManProvider.fetchPendingSaleBuildings(firstDate,endDate,staffRoute,staffRegionId,staffSection);
       salesExecutiveProvider.fetchNotificationForSalesMan(staffRegionId,staffRoute);
           salesManProvider.fetchBuildingsRouteWise(staffRegionId,staffRoute);
           salesManProvider.fetchBuildingsFloorsWise(staffRegionId,staffRoute);
