@@ -700,9 +700,9 @@ class ActivitiesPhoneordersTabScreenForCare extends StatelessWidget {
                           },
                         ),
                       ),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 4),
-                        child: const PaginationWidget(callType: "PHONEORDER"),
+                      const Padding(
+                        padding: EdgeInsets.symmetric(horizontal: 4),
+                        child: PaginationWidget(callType: "PHONEORDER"),
                       ),
                     ],
                   ),
