@@ -3243,7 +3243,14 @@ setSelectedCurrentSupplier(){
   void selectRouteFromAddEnquiry(int index) {
     enquirySelectedRoute = index;
     selectedRoute=newRoutesListForSE[index];
+    print("ddddddddddddddddddd  $selectedRoute");
     notifyListeners();
+  }
+
+  setSalesManEnquiryRoute(String routeNumber){
+    selectedRoute=routeNumber;
+      notifyListeners();
+
   }
   void setHomeRouteForEnquiryRoute() {
     int index=newRoutesListForSE.indexWhere((e)=>e==homeSelectedRoute);
@@ -7696,11 +7703,14 @@ notifyListeners();
               
                   const SizedBox(height: 10),
                   LinearProgressIndicator(
-                    value: (_currentQRIndex + 1) / _selectedProductsForQR.length,
+                    value: _selectedProductsForQR.isNotEmpty
+                        ? (_currentQRIndex + 1) / _selectedProductsForQR.length
+                        : 0.0,
                     backgroundColor: Colors.grey.shade300,
                     valueColor: AlwaysStoppedAnimation<Color>(Colors.blue),
                   ),
-              
+
+
                   const SizedBox(height: 15),
                   Container(
                     height: 180,
@@ -7827,7 +7837,7 @@ notifyListeners();
               
                               if (hasMoreProducts) {
                                 notifyListeners();
-              
+
                                 if (context.mounted) {
                                   showQRScannerDialog(context,productsList);
                                 } else {
