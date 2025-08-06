@@ -803,6 +803,7 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                                                         builder: (context5, value, child) {
                                                           return InkWell(
                                                             onTap: () async {
+                                                              print("yasar naseeee ");
                                                               value.incrementAccessoriesSale(item.productName);
                                                               await Future.delayed(const Duration(milliseconds: 80));
                                                               if (value.isShowingQRDialog && context.mounted) {
