@@ -739,8 +739,9 @@ class _LoopScreenState extends State<LoopScreen> {
                       // resetAllStockValues();
                       // clearStockById("1749710106477");
                       // clearStockById("Route1750674302724");
-                      // clearStockById("Route1754040456589");
-                      deleteBillsByRoute("001");
+                      // clearStockById("Route1754046133456");
+                      // deleteBillsByRoute("6237");
+                      deleteStocksTransferByRoute("6237");
 
                     },
                     child: const Text('Reset All Stocks',style: TextStyle(
@@ -897,7 +898,7 @@ Future<void> clearStockById(String documentId) async {
 Future<void> deleteBillsByRoute(String routeNumber) async {
   try {
     final querySnapshot = await FirebaseFirestore.instance
-        .collection('CUSTOMERS')
+        .collection('BILLS')
         // .collection('SERVICE_AGREEMENTS')
         .where('ROUTE_NUMBER', isEqualTo: routeNumber)
         // .where('DELIVERY_DAY', isEqualTo: "Tuesday")
@@ -905,12 +906,36 @@ Future<void> deleteBillsByRoute(String routeNumber) async {
 
     for (final doc in querySnapshot.docs) {
       await FirebaseFirestore.instance
-          .collection('CUSTOMERS')
+          .collection('BILLS')
           // .collection('SERVICE_AGREEMENTS')
           .doc(doc.id)
           .delete();
 
       debugPrint('Deleted doc ID: ${doc.id}');
+    }
+
+    debugPrint('✅ All matching BILLS documents deleted for route $routeNumber');
+  } catch (e) {
+    debugPrint('❌ Error deleting bills for route $routeNumber: $e');
+  }
+}
+Future<void> deleteStocksTransferByRoute(String routeNumber) async {
+  try {
+    final querySnapshot = await FirebaseFirestore.instance
+        .collection('STOCK_TRANSFER')
+        // .collection('SERVICE_AGREEMENTS')
+        .where('TRANSFER_TO_ROUTE_NUMBER', isEqualTo: routeNumber)
+        // .where('DELIVERY_DAY', isEqualTo: "Tuesday")
+        .get();
+
+    for (final doc in querySnapshot.docs) {
+      await FirebaseFirestore.instance
+          .collection('STOCK_TRANSFER')
+          // .collection('SERVICE_AGREEMENTS')
+          .doc(doc.id)
+          .delete();
+
+      debugPrint('Deleted doc ID STOCK_TRANSFER: ${doc.id}');
     }
 
     debugPrint('✅ All matching BILLS documents deleted for route $routeNumber');

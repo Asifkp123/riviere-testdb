@@ -177,11 +177,12 @@ class _NavBarScreenForSaleManState extends State<NavBarScreenForSaleMan> {
 
                   onSelected: (value) async {
                     salesmanPro.setSalesmanSection(value);
+                    final prefs = await SharedPreferences.getInstance();
+                    String? route =  prefs.getString('route');
+                    String? regionId =  prefs.getString('regionId');
+                    String? section = prefs.getString('section');
                     switch(homeProvider.selectedStatusCategory){
                       case "Pending":
-                        final prefs = await SharedPreferences.getInstance();
-                        String? route =  prefs.getString('route');
-                        String? section = prefs.getString('section');
                         salesmanPro.buildingSearchClear();
                         homeProvider.selectCategory("Pending");
                         // onCategorySelected("Pending");
@@ -191,12 +192,10 @@ class _NavBarScreenForSaleManState extends State<NavBarScreenForSaleMan> {
                         DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
                         String formattedDate = DateFormat('E,dd MMM').format(firstDate);
                         salesmanPro.updateHomeDate(formattedDate,day);
-                        salesmanPro.fetchPendingSaleBuildings(firstDate,endDate,route!,section!);
+                        salesmanPro.fetchPendingSaleBuildings(firstDate,endDate,route!,regionId!,section!);
                         break;
                         case "Completed":
-                          final prefs = await SharedPreferences.getInstance();
-                          String? route =  prefs.getString('route');
-                          String? section = prefs.getString('section');
+
                           salesmanPro.buildingSearchClear();
                           homeProvider.selectCategory("Completed");
                           // onCategorySelected("Completed");
@@ -206,12 +205,9 @@ class _NavBarScreenForSaleManState extends State<NavBarScreenForSaleMan> {
                           DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
                           String formattedDate = DateFormat('E,dd MMM').format(firstDate);
                           salesmanPro.updateHomeDate(formattedDate,day);
-                          salesmanPro.fetchCompletedSaleBuildings(firstDate,endDate,route!,section!);
+                          salesmanPro.fetchCompletedSaleBuildings(firstDate,endDate,route!,regionId!,section!);
                         break;
                         case "Cancelled":
-                          final prefs = await SharedPreferences.getInstance();
-                          String? route =  prefs.getString('route');
-                          String? section = prefs.getString('section');
                           salesmanPro.buildingSearchClear();
                           homeProvider.selectCategory("Cancelled");
                           // onCategorySelected("Cancelled");
@@ -221,7 +217,7 @@ class _NavBarScreenForSaleManState extends State<NavBarScreenForSaleMan> {
                           DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
                           String formattedDate = DateFormat('E,dd MMM').format(firstDate);
                           salesmanPro.updateHomeDate(formattedDate,day);
-                          await salesmanPro.fetchCancelledSaleBuilding(firstDate, endDate,route!,section!);
+                          await salesmanPro.fetchCancelledSaleBuilding(firstDate, endDate,route!,regionId!,section!);
                         break;
 
                     }
@@ -414,7 +410,7 @@ class _NavBarScreenForSaleManState extends State<NavBarScreenForSaleMan> {
                           const Duration(hours: 23, seconds: 59, minutes: 59));
                       salesManPro.updateHomeDate(
                           DateFormat('E,dd MMM').format(day), day);
-                      salesManPro.fetchPendingSaleBuildings(firstDate, endDate,widget.route,section!);
+                      salesManPro.fetchPendingSaleBuildings(firstDate, endDate,widget.route,widget.regionId,section!);
                       break;
                     case 1:
                       DateTime day = DateTime.now();
