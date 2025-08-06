@@ -1125,6 +1125,8 @@ void markStorageDialog(BuildContext context, String customer) {
                             child: Text(
                               provider.selectedAll
                                   ? "All":
+
+                                  // : provider.selectedAgents.map((a) => a.agentName).join(', '),
                               provider.getSelectedAgentsDisplayText(provider.selectedAgentsList),
                                 overflow: TextOverflow.ellipsis,
                               style: const TextStyle(color: Color(0xff545454),fontSize: 12,fontWeight: FontWeight.w400),

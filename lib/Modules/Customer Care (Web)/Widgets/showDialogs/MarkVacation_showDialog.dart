@@ -265,6 +265,7 @@ class MarkVacation_showDialog extends StatelessWidget {
                                     final success = await provider.markCustomerVacation(
                                       customer,
                                       docId: isEdit ? docId : null,
+                                      customerMessage: provider.messageController.text,
                                       context: context,
                                     );
                                     Navigator.pop(context);

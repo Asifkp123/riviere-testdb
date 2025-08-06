@@ -2655,6 +2655,9 @@ class ServiceAgreementsPdfExportInDb {
     required BuildContext context,
     required SummaryDetailsModel summaryData,
   }) async {
+    final font       = await PdfGoogleFonts.interRegular();
+    final fontBold   = await PdfGoogleFonts.interBold();
+    final fontMedium = await PdfGoogleFonts.interMedium();
     // Create a PDF document
     try{
 
@@ -2855,19 +2858,7 @@ class ServiceAgreementsPdfExportInDb {
                     pw.SizedBox(height: 10),
 
                     // Items Table
-                    pw.Container(
-                      padding: const pw.EdgeInsets.all(1),
-                      decoration: pw.BoxDecoration(
-                        borderRadius: const pw.BorderRadius.all(pw.Radius.circular(5)),
-                        border: pw.Border.all(color: PdfColors.grey300),
-                      ),
-                      child: pw.Column(
-                        children: [
-                          _buildItemsTableCompletedSale(summaryData, totalAmount,agreementType),
-                          pw.SizedBox(height: 10),
-                        ],
-                      ),
-                    ),
+                    _buildItemsTableCompletedSale(summaryData, totalAmount,font,fontBold,fontMedium,agreementType),
 
                     pw.SizedBox(height: 10),
 
@@ -3022,65 +3013,155 @@ class ServiceAgreementsPdfExportInDb {
   }
 
   // Helper method to build the items table
-  static pw.Widget _buildItemsTableCompletedSale(SummaryDetailsModel agreementData, double totalAmount,String agreementType) {
+  static pw.Widget _buildItemsTableCompletedSale(SummaryDetailsModel agreementData,
+      double totalAmount, pw.Font font,
+      pw.Font fontBold,
+      pw.Font fontMedium,String agreementType) {
 
     List<List<String>> tableData = [];
     // Add table headers
-    tableData.add(["ITEM", "SERIAL NUMBER", "SALE TYPE", "QTY"]);
+
     if (agreementData.fiveGallonBottle.deposit != 0) {
       tableData.add([
         'Five Gallon',
-        '--',
         'Deposit',
+        agreementData.fiveGallonBottle.depositPrice.toStringAsFixed(2),
         agreementData.fiveGallonBottle.deposit.toString(),
+        (agreementData.fiveGallonBottle.deposit*agreementData.fiveGallonBottle.depositPrice).toStringAsFixed(2),
       ]);
     }
     if (agreementData.fiveGallonBottle.facility != 0) {
       tableData.add([
         'Five Gallon',
-        '--',
         'Facility',
+        '0',
         agreementData.fiveGallonBottle.facility.toString(),
+     '0.00',
       ]);
     }
-
     for (var item in agreementData.products.values) {
       if (item.productCategory == "Accessories"&&item.plans=="Facility") {
         tableData.add([
           item.productName,
-          // item.plans,
-          "--",
-          // "Sale",
           item.plans,
+          item.price.toStringAsFixed(2),
           item.quantity.toString(),
+          (item.price* item.quantity).toStringAsFixed(2),
         ]);
       }
     }
+    // return pw.Table.fromTextArray(
+    //   border: const pw.TableBorder(horizontalInside: pw.BorderSide(color: PdfColors.grey300)),
+    //   headerDecoration: const pw.BoxDecoration(
+    //     color: PdfColors.white,
+    //   ),
+    //   headerHeight: 20,
+    //   cellHeight: 18,
+    //   cellAlignments: {
+    //     0: pw.Alignment.centerLeft,
+    //     1: pw.Alignment.center,
+    //     2: pw.Alignment.center,
+    //     3: pw.Alignment.center,
+    //   },
+    //   headerStyle: pw.TextStyle(
+    //     color: PdfColors.black,
+    //     fontSize: 8,
+    //     fontWeight: pw.FontWeight.bold,
+    //   ),
+    //   cellStyle: const pw.TextStyle(
+    //     color: PdfColors.black,
+    //     fontSize: 7,
+    //   ),
+    //   data: tableData,
+    // );
+    //
 
-    return pw.Table.fromTextArray(
-      border: const pw.TableBorder(horizontalInside: pw.BorderSide(color: PdfColors.grey300)),
-      headerDecoration: const pw.BoxDecoration(
-        color: PdfColors.white,
+    double totalAmountCalc = tableData.fold(0.0, (sum, row) {
+      double val = double.tryParse(row[4]) ?? 0.0;
+      return sum + val;
+    });
+
+    // Build PDF Table
+    return pw.Table(
+      border: const pw.TableBorder(
+        top: pw.BorderSide(color: PdfColors.grey, width: 0.5),
+        bottom: pw.BorderSide(color: PdfColors.grey, width: 0.5),
+        left: pw.BorderSide(color: PdfColors.grey, width: 0.5),
+        right: pw.BorderSide(color: PdfColors.grey, width: 0.5),
+        horizontalInside: pw.BorderSide(color: PdfColors.grey, width: 0.5),
       ),
-      headerHeight: 20,
-      cellHeight: 18,
-      cellAlignments: {
-        0: pw.Alignment.centerLeft,
-        1: pw.Alignment.center,
-        2: pw.Alignment.center,
-        3: pw.Alignment.center,
-      },
-      headerStyle: pw.TextStyle(
-        color: PdfColors.black,
-        fontSize: 8,
-        fontWeight: pw.FontWeight.bold,
-      ),
-      cellStyle: const pw.TextStyle(
-        color: PdfColors.black,
-        fontSize: 7,
-      ),
-      data: tableData,
+      children: [
+        // Header Row
+        pw.TableRow(
+          decoration: const pw.BoxDecoration(color: PdfColors.white),
+          children: [
+            pw.Padding(
+              padding: const pw.EdgeInsets.all(5),
+              child: pw.Text('ITEM', style: pw.TextStyle(font: fontBold, fontSize: 8)),
+            ),
+            pw.Padding(
+              padding: const pw.EdgeInsets.all(5),
+              child: pw.Text('SALE TYPE', style: pw.TextStyle(font: fontBold, fontSize: 8)),
+            ),  pw.Padding(
+              padding: const pw.EdgeInsets.all(5),
+              child: pw.Text('RATE', style: pw.TextStyle(font: fontBold, fontSize: 8)),
+            ),
+            pw.Padding(
+              padding: const pw.EdgeInsets.all(5),
+              child: pw.Text('QTY', style: pw.TextStyle(font: fontBold, fontSize: 8)),
+            ),
+            pw.Padding(
+              padding: const pw.EdgeInsets.all(5),
+              child: pw.Text('AMOUNT', style: pw.TextStyle(font: fontBold, fontSize: 8)),
+            ),
+          ],
+        ),
+        // Data Rows
+        ...tableData.map((itemRow) => pw.TableRow(
+          children: [
+            pw.Padding(
+              padding: const pw.EdgeInsets.all(5),
+              child: pw.Text(itemRow[0], style: pw.TextStyle(font: font, fontSize: 7)),
+            ),
+            pw.Padding(
+              padding: const pw.EdgeInsets.all(5),
+              child: pw.Text(itemRow[1], style: pw.TextStyle(font: font, fontSize: 7)),
+            ), pw.Padding(
+              padding: const pw.EdgeInsets.all(5),
+              child: pw.Text(itemRow[2], style: pw.TextStyle(font: font, fontSize: 7)),
+            ),
+            pw.Padding(
+              padding: const pw.EdgeInsets.all(5),
+              child: pw.Text(itemRow[3], style: pw.TextStyle(font: font, fontSize: 7)),
+            ),
+            pw.Padding(
+              padding: const pw.EdgeInsets.all(5),
+              child: pw.Text('${itemRow[4]} AED', style: pw.TextStyle(font: fontBold, fontSize: 7)),
+            ),
+          ],
+        )),
+        // Total Row
+        pw.TableRow(
+          decoration: const pw.BoxDecoration(color: PdfColors.white),
+          children: [
+            pw.SizedBox(),
+            pw.SizedBox(),
+            pw.SizedBox(),
+            pw.Padding(
+              padding: const pw.EdgeInsets.all(5),
+              child: pw.Text(
+                  (agreementType == "Extra" || agreementType == "Lost")
+                      ? 'Total Amount:' : 'Return Amount:',
+                  style: pw.TextStyle(font: fontBold, fontSize: 8)),),
+            pw.Padding(
+              padding: const pw.EdgeInsets.all(5),
+              child: pw.Text('${totalAmountCalc.toStringAsFixed(2)} AED', style: pw.TextStyle(font: fontBold, fontSize: 8)),
+            ),
+          ],
+        ),
+      ],
     );
+
   }
 
   ///for preview
@@ -3100,7 +3181,9 @@ class ServiceAgreementsPdfExportInDb {
 
       final pdf = pw.Document();
       final logoImage = await _loadLogoImage();
-
+      final font       = await PdfGoogleFonts.interRegular();
+      final fontBold   = await PdfGoogleFonts.interBold();
+      final fontMedium = await PdfGoogleFonts.interMedium();
       // First page
       pdf.addPage(
         pw.Page(
@@ -3278,19 +3361,7 @@ class ServiceAgreementsPdfExportInDb {
                     pw.SizedBox(height: 10),
 
                     // Items Table
-                    pw.Container(
-                      padding: const pw.EdgeInsets.all(1),
-                      decoration: pw.BoxDecoration(
-                        borderRadius: const pw.BorderRadius.all(pw.Radius.circular(5)),
-                        border: pw.Border.all(color: PdfColors.grey300),
-                      ),
-                      child: pw.Column(
-                        children: [
-                          _buildItemsTableCompletedSale(summaryData, totalAmount, agreementType),
-                          pw.SizedBox(height: 10),
-                        ],
-                      ),
-                    ),
+                    _buildItemsTableCompletedSale(summaryData, totalAmount,font,fontBold,fontMedium,agreementType),
 
                     pw.SizedBox(height: 10),
 

@@ -3469,15 +3469,17 @@ class CustomerCareWebMainProvider with ChangeNotifier {
               .collection("CUSTOMER_CARE_PENDING_TASKS")
               .doc(id)
               .set(map, SetOptions(merge: true));
-        } else {
+        }
+        else {
+          print("Added to CUSTOMER_CARE_LOGS.............");
           print("Added to CUSTOMER_CARE_LOGS");
-          print("Added to CUSTOMER_CARE_LOGS");
+          map["CUSTOMER_ID"] = connectionAddedBy;
+          map["ROUTE"] = _selectedRoutes ?? "";
           await db
               .collection("CUSTOMER_CARE_LOGS")
               .doc(id)
               .set(map, SetOptions(merge: true));
-          map["CUSTOMER_ID"] = connectionAddedBy;
-          map["ROUTE"] = _selectedRoutes ?? "";
+
           db
               .collection("CUSTOMER_LOGS")
               .doc(id)
@@ -3485,12 +3487,15 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           pro.fetchLastThreeActivityLogs(connectionAddedBy!);
         }
       } else {
+        map["CUSTOMER_ID"] = connectionAddedBy;
+        map["ROUTE"] = _selectedRoutes ?? "";
         await db
             .collection("CUSTOMER_CARE_LOGS")
             .doc(id)
             .set(map, SetOptions(merge: true));
       }
       db.collection("CUSTOMER_LOGS").doc(id).set(map, SetOptions(merge: true));
+      pro.fetchLastThreeActivityLogs(connectionAddedBy!);
       debugPrint("Added customer with ID: $id");
       showGreenSnackbar(context, "Successfully added customer.");
       _resetFormValues();
@@ -4631,16 +4636,15 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         customerBuildingNumber:
             (data['BUILDING_NUMBER']?.toString() ?? '-'), // Convert to String
         customerRegion: data['REGION'] ?? '-',
-        customerRoute: data['ROUTE_NUMBER'] ?? '-',
+        customerRoute: data['ROUTE_NUMBER']?.toString() ?? '-',
         customerDeliveryDay: data['DELIVERY_DAY'] ?? '-',
         customerFloor: (data['FLOOR']?.toString() ?? '-'), // Convert to String
-        customerRoomNo: data['ROOM_NUMBER'] ?? '-',
+        customerRoomNo: data['ROOM_NUMBER']?.toString() ?? '-',
         customerCurrentSupplier: data['CURRENT_SUPPLIER'] ?? '-',
-        customerCurrentWeeklyConsumption:
-            data['CURRENT_WEEKLY_CONSUMPTION'] ?? '-',
+        customerCurrentWeeklyConsumption: data['CURRENT_WEEKLY_CONSUMPTION'] ?? 0,
         customerRequiredBottleCount: data['REQUIRED_BOTTLES'] ?? 0,
         customerBottlePrice: data['BOTTLE_PRICE'] ?? 0,
-        customerTypeOfDispenser: data['NUMBER_OF_DISPENSER'] ?? '-',
+        customerTypeOfDispenser: data['NUMBER_OF_DISPENSER']?.toString() ?? '-',
         customerDndStatus: data['DND_STATUS'] ?? '-',
         customerFollowupDate:
             (data['FOLLOW_UP_DATE'] as Timestamp?)?.toDate() ?? DateTime.now(),
@@ -7523,6 +7527,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           cancelledOrderStatus,
 
           map["ASSIGNED_ROUTE"] ?? "",
+          map["RETURN_STATUS"] ?? "PENDING",
             productReturnData,
         ));
       } catch (e, stacktrace) {
@@ -12904,8 +12909,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     if (agents == null || agents.isEmpty) return '';
       print("jjjjjjjjjjjjj .....................${agents.length}");
     if (agents.length >= 3) {
-      final names = agents.take(3).map((e) => e.agentName).join(', ');
-      return '$names...';
+      final names = agents.map((e) => e.agentName).join(', ');
+      return '$names';
     } else {
       return agents.map((e) => e.agentName).join(', ');
     }
@@ -15024,6 +15029,7 @@ print("inHandProductDatainHandProductData");
         'CALL_TYPE': "PRODUCT RETURN",
         // 'PRODUCT_RETURN_DATE': returnData!.toIso8601String(),
         'PRODUCT_RETURN_DATA': returnData,
+        'RETURN_STATUS' : 'PENDING',
         'ADDED_ADMIN_TYPE': type,
       };
 

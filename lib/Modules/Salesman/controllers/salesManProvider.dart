@@ -1291,10 +1291,44 @@ bool customerDetailsLoading=false;
            .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startDate))
            .where('ADDED_BY_DATE', isLessThanOrEqualTo: Timestamp.fromDate(endDate))
            .get();
-       print("kjhiuyiufg snapshot.docs ${snapshot.docs.length}  startDate $startDate $endDate");
-       List<SummaryDetailsModel> bills = snapshot.docs
-           .map((doc) => SummaryDetailsModel.fromMap(doc.data(),doc.id))
-           .toList();
+
+       print("snapshot.docs ${snapshot.docs.length}  startDate $startDate $endDate");
+
+       if (snapshot.docs.isEmpty) {
+         print("No bills found for customer $customerId between $startDate and $endDate");
+         return [];
+       }
+
+       List<SummaryDetailsModel> bills = [];
+
+       for (var doc in snapshot.docs) {
+         final billData = doc.data();
+         final billId = doc.id;
+         final agreementType = billData["AGREEMENT_TYPE"] ?? "";
+
+         // Fetch SERVICE_AGREEMENTS for this bill
+         final serviceAgreementsSnapshot = await db
+             .collection("SERVICE_AGREEMENTS")
+             .where("BILL_ID", isEqualTo: billId)
+             .where("AGREEMENT_TYPE", isEqualTo: agreementType)
+             .get();
+
+         if (serviceAgreementsSnapshot.docs.isNotEmpty) {
+           final serviceAgreementData = serviceAgreementsSnapshot.docs.first.data();
+
+           // Replace PRODUCTS in billData with the one from SERVICE_AGREEMENTS
+           if (serviceAgreementData.containsKey('PRODUCTS')) {
+             billData['PRODUCTS'] = serviceAgreementData['PRODUCTS'];
+           }
+
+           print("Fetched PRODUCTS from SERVICE_AGREEMENTS for bill $billId");
+         } else {
+           print("No service agreement found for bill $billId");
+         }
+
+         bills.add(SummaryDetailsModel.fromMap(billData, billId));
+       }
+
        bills.sort((b, a) => a.addedDate.compareTo(b.addedDate));
        return bills;
      } catch (e) {
@@ -1302,6 +1336,7 @@ bool customerDetailsLoading=false;
        return [];
      }
    }
+
 
 
    Future<void> fetchSalesCompletedDetails(BuildContext context, String customerId, String addedByPhone, String addedById, String addedByName) async {
