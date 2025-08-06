@@ -2521,13 +2521,19 @@ if(fromWhere == "NEW"){
     String? loginJobRole = prefs.getString('job_role');
     String? regionId = prefs.getString('regionId');
 
+    print("jobrole ................${loginJobRole ?? ""}");
+
     String docId;
     String billField = 'ADDED_BY_ID';
     String billValue = loginUserId;
     String transferField = 'TRANSFER_TO_EXECUTIVE_ID';
     String transferValue = loginUserId;
 
-    if (loginJobRole != "Sales Executive") {
+    if (loginJobRole != "Salesman") {
+
+      docId = loginUserId;
+    } else {
+
       if (staffRouteId == null || staffRouteId.isEmpty) {
         print("No route ID available for this staff.");
         return;
@@ -2537,8 +2543,8 @@ if(fromWhere == "NEW"){
       billValue = route!;
       transferField = 'TRANSFER_TO_ROUTE_NUMBER';
       transferValue = route;
-    } else {
-      docId = loginUserId;
+
+
     }
 
     try {
@@ -2559,25 +2565,28 @@ if(fromWhere == "NEW"){
       }
 
       late QuerySnapshot transferQuery;
-
-      if (loginJobRole != "Sales Executive") {
+      print("jobrole second fetch ................${loginJobRole ?? ""}");
+      if (loginJobRole == "Salesman") {
+        print("route loded stock fetch ................");
         transferQuery = await db
             .collection('STOCK_TRANSFER')
             .where(transferField, isEqualTo: transferValue)
             .where('TRANSFER_STATUS', isEqualTo: 'Approved')
-            .where('TRANSFER_TO_EXECUTIVE_ID', isEqualTo: loginUserId)
+            // .where('TRANSFER_TO_ROUTE_NUMBER', isEqualTo: route)
             .where('REGION_ID', isEqualTo: regionId)
             .where('TRANSFER_TYPE', isEqualTo: 'LOADED')
             .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
             .where('ADDED_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow))
             .get();
+
       } else {
+        print("executive loded stock fetch ................");
 
         transferQuery = await db
             .collection('STOCK_TRANSFER')
             .where(transferField, isEqualTo: transferValue)
             .where('TRANSFER_STATUS', isEqualTo: 'Approved')
-            .where('TRANSFER_TO_ROUTE_NUMBER', isEqualTo: route)
+            .where('TRANSFER_TO_EXECUTIVE_ID', isEqualTo: loginUserId)
             .where('REGION_ID', isEqualTo: regionId)
             .where('TRANSFER_TYPE', isEqualTo: 'LOADED')
             .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
@@ -2610,7 +2619,21 @@ if(fromWhere == "NEW"){
 
       late QuerySnapshot unloadedTransferQuery;
 
-      if (loginJobRole != "Sales Executive") {
+      if (loginJobRole == "Salesman") {
+        print("route unloded stock fetch ................");
+        unloadedTransferQuery = await db
+            .collection('STOCK_TRANSFER')
+            .where(transferField, isEqualTo: transferValue)
+            .where('TRANSFER_STATUS', isEqualTo: 'Approved')
+            // .where('TRANSFER_TO_ROUTE_NUMBER', isEqualTo: route)
+            .where('REGION_ID', isEqualTo: regionId)
+            .where('TRANSFER_TYPE', isEqualTo: 'UNLOADED')
+            .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+            .where('ADDED_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow))
+            .get();
+      } else {
+
+        print("executive unloded stock fetch ................");
         unloadedTransferQuery = await db
             .collection('STOCK_TRANSFER')
             .where(transferField, isEqualTo: transferValue)
@@ -2621,18 +2644,7 @@ if(fromWhere == "NEW"){
             .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
             .where('ADDED_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow))
             .get();
-      } else {
 
-        unloadedTransferQuery = await db
-            .collection('STOCK_TRANSFER')
-            .where(transferField, isEqualTo: transferValue)
-            .where('TRANSFER_STATUS', isEqualTo: 'Approved')
-            .where('TRANSFER_TO_ROUTE_NUMBER', isEqualTo: route)
-            .where('REGION_ID', isEqualTo: regionId)
-            .where('TRANSFER_TYPE', isEqualTo: 'UNLOADED')
-            .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
-            .where('ADDED_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow))
-            .get();
       }
 
       /// Store all UNLOADED product stocks Map...............
@@ -2676,7 +2688,9 @@ if(fromWhere == "NEW"){
       int fiveGallonBottleCount = fiveGallonQuery.getSum('FILLED_FIVE_GALLON_BOTTLE')?.toInt() ?? 0;
 
       int updatedStock = actualFilledGallonStock - fiveGallonBottleCount;
-
+      print("updatedStock Filled Gallon Stock: $updatedStock");
+      print("fiveGallonBottleCountGallon Stock: $fiveGallonBottleCount");
+      print("actualFilledGallonStock Stock: $actualFilledGallonStock");
       await db.collection("STOCKS").doc(docId).collection("PRODUCTS").doc(filledFiveGallonId).set({
         "STOCK": updatedStock,
       }, SetOptions(merge: true));

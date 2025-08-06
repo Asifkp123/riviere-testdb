@@ -2249,7 +2249,8 @@ notifyAgreementPdf(bool value){
        updateHomeDate(DateFormat('E,dd MMM').format(day),day);
         String routeIdString = userData["routeId"]?? "";
         print("route id   : $routeIdString");
-      await decrementInStocks(routeIdString,userData["regionId"]?? "",customerData.route);
+       // await processStockOperations("${customerData.route}_$key", routeIdString, userData["regionId"] ?? "", customerData.route);
+       await decrementInStocks(routeIdString, userData["regionId"] ?? "", customerData.route);
        fetchPendingSaleBuildings(firstDate,endDate,userData["route"] ?? "",userData["section"] ?? "",);
        // fetchCancelledForBuilding(firstDate,endDate,userData["route"] ?? "",userData["section"] ?? "",);
        // fetchRequiredBottlesForCompleteBuilding(firstDate,endDate,userData["route"] ?? "",userData["section"] ?? "");
@@ -2372,6 +2373,7 @@ notifyAgreementPdf(bool value){
          fiveGallonReturnFacility, returnFiveGallonTotalPrice, false);
 
      if ((updateReturnFiveGallonBottleMap.isNotEmpty || returnProductsMap.isNotEmpty) && customerData.customerId.isNotEmpty) {
+       salesMap["PRODUCTS"]=returnProductsMap;
        await createAgreement(salesMap, returnAgreementMap, updateReturnFiveGallonBottleMap,
            returnProductsMap, customerData, key, userData, "RETURN", "Rt", fromWhere,phoneOrderId,returnAgreementGrandTotal);
      }
@@ -4086,10 +4088,6 @@ List<InformationModelForSalesman>informationListForSaleMan=[];
          return;
        }
 
-       var selectedProducts = petBottlesWithTissueList
-           .where((e) => e.isSelected && e.salesCount > 0)
-           .toList();
-
        final transferQuery = await db
            .collection('STOCK_TRANSFER')
            .where('TRANSFER_TO_ROUTE_NUMBER', isEqualTo: routeNumber)
@@ -4170,175 +4168,308 @@ List<InformationModelForSalesman>informationListForSaleMan=[];
        print("UNLOADED Empty Gallon Stock: $totalUnloadedEmptyGallonStock");
        print("ACTUAL Empty Gallon Stock: $actualEmptyGallonStock");
 
-       if (dsrSaleCount > 0) {
-         try {
-           print("Processing filled gallon bottle sales...");
-           print("Using filled gallon ID: $filledFiveGallonId");
+       try {
+         print("Processing filled gallon bottle sales...");
+         print("Using filled gallon ID: $filledFiveGallonId");
 
-           var filledBottleQuery = await db
-               .collection('BILLS')
-               .where('REGION_ID', isEqualTo: regionId)
-               .where('ROUTE_NUMBER', isEqualTo: routeNumber)
-               .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
-               .where('ADDED_BY_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow))
-               .aggregate(sum('FILLED_FIVE_GALLON_BOTTLE'))
-               .get();
+         var filledBottleQuery = await db
+             .collection('BILLS')
+             .where('REGION_ID', isEqualTo: regionId)
+             .where('ROUTE_NUMBER', isEqualTo: routeNumber)
+             .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+             .where('ADDED_BY_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow))
+             .aggregate(sum('FILLED_FIVE_GALLON_BOTTLE'))
+             .get();
 
-           int filledSoldCount = filledBottleQuery.getSum('FILLED_FIVE_GALLON_BOTTLE')?.toInt() ?? 0;
-           int updatedFilledStock = actualFilledGallonStock - filledSoldCount;
+         int filledSoldCount = filledBottleQuery.getSum('FILLED_FIVE_GALLON_BOTTLE')?.toInt() ?? 0;
+         int updatedFilledStock = actualFilledGallonStock - filledSoldCount;
 
-           await db
-               .collection("STOCKS")
-               .doc(routeId)
-               .collection("PRODUCTS")
-               .doc(filledFiveGallonId)
-               .set({"STOCK": updatedFilledStock}, SetOptions(merge: true));
+         await db
+             .collection("STOCKS")
+             .doc(routeId)
+             .collection("PRODUCTS")
+             .doc(filledFiveGallonId)
+             .set({"STOCK": updatedFilledStock}, SetOptions(merge: true));
 
-           await db
-               .collection("STOCKS")
-               .doc(routeId)
-               .set({"FILLED_FIVE_GALLON_BOTTLE_STOCK": updatedFilledStock}, SetOptions(merge: true));
+         await db
+             .collection("STOCKS")
+             .doc(routeId)
+             .set({"FILLED_FIVE_GALLON_BOTTLE_STOCK": updatedFilledStock}, SetOptions(merge: true));
 
-         } catch (e) {
-           print("Error updating filled bottle stock: $e");
-         }
+       } catch (e) {
+         print("Error updating filled bottle stock: $e");
        }
 
        print("Processing dsrReturnCount $dsrReturnCount");
        int returnBottles=int.tryParse(returnDsrCt.text) ?? 0;
 
-       if (returnBottles > 0) {
-         try {
-           print("Processing returned bottles...");
-           print("Using empty gallon ID: $emptyFiveGallonId");
+       try {
+         print("Processing returned bottles...");
+         print("Using empty gallon ID: $emptyFiveGallonId");
 
-           var returnQuery = await db
-               .collection('BILLS')
-               .where('REGION_ID', isEqualTo: regionId)
-               .where('ROUTE_NUMBER', isEqualTo: routeNumber)
-               .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
-               .where('ADDED_BY_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow))
-               .aggregate(sum('RETURN_BOTTLES'))
-               .get();
+         var returnQuery = await db
+             .collection('BILLS')
+             .where('REGION_ID', isEqualTo: regionId)
+             .where('ROUTE_NUMBER', isEqualTo: routeNumber)
+             .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+             .where('ADDED_BY_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow))
+             .aggregate(sum('RETURN_BOTTLES'))
+             .get();
 
-           int returnBottleCount = returnQuery.getSum('RETURN_BOTTLES')?.toInt() ?? 0;
+         int returnBottleCount = returnQuery.getSum('RETURN_BOTTLES')?.toInt() ?? 0;
 
-           print("Returned bottles today: $returnBottleCount");
+         print("Returned bottles today: $returnBottleCount");
+
+         await db
+             .collection("STOCKS")
+             .doc(routeId)
+             .collection("PRODUCTS")
+             .doc(emptyFiveGallonId)
+             .set({"STOCK": actualEmptyGallonStock + returnBottleCount}, SetOptions(merge: true));
+
+         await db
+             .collection("STOCKS")
+             .doc(routeId)
+             .set({"EMPTY_FIVE_GALLON_BOTTLE_STOCK": actualEmptyGallonStock + returnBottleCount}, SetOptions(merge: true));
+
+         notifyListeners();
+
+       } catch (e) {
+         print("Error updating return bottle stock: $e");
+       }
+
+       Set<String> allProductIds = {};
+
+       final billsSnapshot = await db
+           .collection('BILLS')
+           .where('REGION_ID', isEqualTo: regionId)
+           .where('ROUTE_NUMBER', isEqualTo: routeNumber)
+           .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+           .where('ADDED_BY_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow))
+           .get();
+
+       for (var doc in billsSnapshot.docs) {
+         final productsMap = doc.data()['PRODUCTS'] as Map<String, dynamic>?;
+         if (productsMap != null) {
+           for (var entry in productsMap.entries) {
+             final productData = entry.value as Map<String, dynamic>;
+             String productId = productData['PRODUCT_ID'] ?? '';
+             if (productId.isNotEmpty) {
+               allProductIds.add(productId);
+             }
+           }
+         }
+       }
+
+       for (String productId in allProductIds) {
+         int totalLoadedQuantity = productStockMap[productId] ?? 0;
+         int totalUnloadedQuantity = unloadedProductStockMap[productId] ?? 0;
+         int actualTransferQuantity = totalLoadedQuantity - totalUnloadedQuantity;
+
+         int totalSoldQuantity = 0;
+
+         for (var doc in billsSnapshot.docs) {
+           final productsMap = doc.data()['PRODUCTS'] as Map<String, dynamic>?;
+
+           if (productsMap != null) {
+             for (var entry in productsMap.entries) {
+               final productData = entry.value as Map<String, dynamic>;
+               if (productData['PRODUCT_ID'] == productId) {
+                 final quantity = productData['QUANTITY'];
+                 if (quantity != null) {
+                   totalSoldQuantity += (quantity is int) ? quantity : (quantity as num).toInt();
+                 }
+               }
+             }
+           }
+         }
+
+         print('LOADED quantity for $productId: $totalLoadedQuantity');
+         print('UNLOADED quantity for $productId: $totalUnloadedQuantity');
+         print('ACTUAL transfer quantity for $productId: $actualTransferQuantity');
+         print('Total sold quantity for $productId: $totalSoldQuantity');
+
+         int remainingStock = actualTransferQuantity - totalSoldQuantity;
+
+         await db
+             .collection("STOCKS")
+             .doc(routeId)
+             .collection("PRODUCTS")
+             .doc(productId)
+             .set({"STOCK": remainingStock}, SetOptions(merge: true));
+       }
+
+     } catch (e) {
+       print("Error while decrementing stock: $e");
+     }
+   }
+   Future<void> incrementInStocks(String billId, String routeId, String regionId, String routeNumber) async {
+     print("Increment Stock - Bill ID: $billId");
+     final now = DateTime.now();
+     final startOfToday = DateTime(now.year, now.month, now.day);
+     final startOfTomorrow = startOfToday.add(const Duration(days: 1));
+
+     try {
+       final stockDoc = await db.collection("STOCKS").doc(routeId).get();
+
+       if (!stockDoc.exists) {
+         print("Stock document not found for route: $routeId");
+         return;
+       }
+
+       final stockData = stockDoc.data()!;
+       String filledFiveGallonId = stockData['FILLED_FIVE_GALLON_BOTTLE_ID'] ?? "";
+       String emptyFiveGallonId = stockData['EMPTY_FIVE_GALLON_BOTTLE_ID'] ?? "";
+
+       if (filledFiveGallonId.isEmpty || emptyFiveGallonId.isEmpty) {
+         print("Error: Product IDs not found in stock document");
+         return;
+       }
+
+       final transferQuery = await db
+           .collection('STOCK_TRANSFER')
+           .where('TRANSFER_TO_ROUTE_NUMBER', isEqualTo: routeNumber)
+           .where('TRANSFER_STATUS', isEqualTo: 'Approved')
+           .where('REGION_ID', isEqualTo: regionId)
+           .where('TRANSFER_TYPE', isEqualTo: 'LOADED')
+           .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+           .where('ADDED_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow))
+           .get();
+
+       Map<String, int> productStockMap = {};
+       int totalFilledGallonStock = 0;
+       int totalEmptyGallonStock = 0;
+
+       for (var doc in transferQuery.docs) {
+         final data = doc.data();
+         totalFilledGallonStock += (data['FILLED_FIVE_GALLON_BOTTLE'] as int?) ?? 0;
+         totalEmptyGallonStock += (data['EMPTY_FIVE_GALLON_BOTTLE'] as int?) ?? 0;
+
+         final otherProducts = data['OTHER_PRODUCTS'] as List<dynamic>?;
+         if (otherProducts != null) {
+           for (var productData in otherProducts) {
+             final productMap = productData as Map<String, dynamic>;
+             String productId = productMap['productId'];
+             int quantity = productMap['quantity'] ?? 0;
+             productStockMap[productId] = (productStockMap[productId] ?? 0) + quantity;
+           }
+         }
+       }
+
+       final unloadedTransferQuery = await db
+           .collection('STOCK_TRANSFER')
+           .where('TRANSFER_TO_ROUTE_NUMBER', isEqualTo: routeNumber)
+           .where('TRANSFER_STATUS', isEqualTo: 'Approved')
+           .where('REGION_ID', isEqualTo: regionId)
+           .where('TRANSFER_TYPE', isEqualTo: 'UNLOADED')
+           .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+           .where('ADDED_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow))
+           .get();
+
+       Map<String, int> unloadedProductStockMap = {};
+       int totalUnloadedFilledGallonStock = 0;
+       int totalUnloadedEmptyGallonStock = 0;
+
+       for (var doc in unloadedTransferQuery.docs) {
+         final data = doc.data();
+         totalUnloadedFilledGallonStock += (data['FILLED_FIVE_GALLON_BOTTLE'] as int?) ?? 0;
+         totalUnloadedEmptyGallonStock += (data['EMPTY_FIVE_GALLON_BOTTLE'] as int?) ?? 0;
+
+         final otherProducts = data['OTHER_PRODUCTS'] as List<dynamic>?;
+         if (otherProducts != null) {
+           for (var productData in otherProducts) {
+             final productMap = productData as Map<String, dynamic>;
+             String productId = productMap['productId'];
+             int quantity = productMap['quantity'] ?? 0;
+             unloadedProductStockMap[productId] = (unloadedProductStockMap[productId] ?? 0) + quantity;
+           }
+         }
+       }
+
+       int actualFilledGallonStock = totalFilledGallonStock - totalUnloadedFilledGallonStock;
+       int actualEmptyGallonStock = totalEmptyGallonStock - totalUnloadedEmptyGallonStock;
+
+       final serviceAgreementQuery = await db
+           .collection('SERVICE_AGREEMENTS')
+           .where('BILL_ID', isEqualTo: billId)
+           .where('AGREEMENT_TYPE', whereIn: ['RETURN', 'CANCEL'])
+           .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+           .where('ADDED_BY_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow))
+           .get();
+
+       if (serviceAgreementQuery.docs.isEmpty) {
+         print("No service agreement found for bill ID: $billId");
+         return;
+       }
+       for (var agreementDoc in serviceAgreementQuery.docs) {
+         final agreementData = agreementDoc.data();
+         final fiveGallonBottle = agreementData['FIVE_GALLON_BOTTLE'] as Map<String, dynamic>?;
+         if (fiveGallonBottle != null) {
+           int totalCount = (fiveGallonBottle['TOTAL_COUNT'] as int?) ?? 0;
+
+           int newEmptyStock = actualEmptyGallonStock + totalCount;
 
            await db
                .collection("STOCKS")
                .doc(routeId)
                .collection("PRODUCTS")
                .doc(emptyFiveGallonId)
-               .set({"STOCK": actualEmptyGallonStock + returnBottleCount}, SetOptions(merge: true));
+               .update({"STOCK": FieldValue.increment(totalCount)});
 
            await db
                .collection("STOCKS")
                .doc(routeId)
-               .set({"EMPTY_FIVE_GALLON_BOTTLE_STOCK": actualEmptyGallonStock + returnBottleCount}, SetOptions(merge: true));
-
-           notifyListeners();
-
-         } catch (e) {
-           print("Error updating return bottle stock: $e");
+               .update({"EMPTY_FIVE_GALLON_BOTTLE_STOCK": FieldValue.increment(totalCount)});
          }
-       }
 
-       // Update each selected product - OPTIMIZED (no more loops)
-       for (var product in selectedProducts) {
-         // CALCULATE ACTUAL STOCK FOR OTHER PRODUCTS: LOADED - UNLOADED
-         int totalLoadedQuantity = productStockMap[product.productId] ?? 0;
-         int totalUnloadedQuantity = unloadedProductStockMap[product.productId] ?? 0;
-         int actualTransferQuantity = totalLoadedQuantity - totalUnloadedQuantity;
+         final productsMap = agreementData['PRODUCTS'] as Map<String, dynamic>?;
+         if (productsMap != null) {
+           for (var entry in productsMap.entries) {
+             final productData = entry.value as Map<String, dynamic>;
+             String productId = productData['PRODUCT_ID'] ?? '';
+             int quantity = ((productData['QUANTITY'] is int)
+                 ? productData['QUANTITY']
+                 : (productData['QUANTITY'] as num?)?.toInt()) ?? 0;
 
-         int totalSoldQuantity = 0;
+             if (productId.isNotEmpty && quantity > 0) {
+               int totalLoadedQuantity = productStockMap[productId] ?? 0;
+               int totalUnloadedQuantity = unloadedProductStockMap[productId] ?? 0;
+               int currentStock = totalLoadedQuantity - totalUnloadedQuantity;
+               int incrementedStock = currentStock + quantity;
 
-         final querySnapshot = await db
-             .collection('BILLS')
-             .where('REGION_ID', isEqualTo: regionId)
-             .where('ROUTE_NUMBER', isEqualTo: routeNumber)
-             .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
-             .where('ADDED_BY_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow))
-             .get();
+               print('Incrementing stock for $productId by $quantity. New stock: $incrementedStock');
 
-         for (var doc in querySnapshot.docs) {
-           final productsMap = doc.data()['PRODUCTS'] as Map<String, dynamic>?;
-
-           if (productsMap != null) {
-             for (var entry in productsMap.entries) {
-               final productData = entry.value as Map<String, dynamic>;
-               if (productData['PRODUCT_ID'] == product.productId) {
-                 final quantity = productData['QUANTITY'];
-                 if (quantity is int) totalSoldQuantity += quantity;
-               }
+               await db
+                   .collection("STOCKS")
+                   .doc(routeId)
+                   .collection("PRODUCTS")
+                   .doc(productId)
+                   .update({"STOCK": FieldValue.increment(quantity)});
              }
            }
          }
-
-         print('LOADED quantity for ${product.productId}: $totalLoadedQuantity');
-         print('UNLOADED quantity for ${product.productId}: $totalUnloadedQuantity');
-         print('ACTUAL transfer quantity for ${product.productId}: $actualTransferQuantity');
-         print('Total sold quantity for ${product.productId}: $totalSoldQuantity');
-
-         int remainingStock = actualTransferQuantity - totalSoldQuantity;
-
-         // Update product stock
-         await db
-             .collection("STOCKS")
-             .doc(routeId)
-             .collection("PRODUCTS")
-             .doc(product.productId)
-             .set({"STOCK": remainingStock}, SetOptions(merge: true));
        }
 
-       // Update accessories - OPTIMIZED (no more loops)
-       for (var accessories in getSelectedExtraAgreementItems()) {
-         // CALCULATE ACTUAL STOCK FOR ACCESSORIES: LOADED - UNLOADED
-         int totalLoadedQuantity = productStockMap[accessories.productId] ?? 0;
-         int totalUnloadedQuantity = unloadedProductStockMap[accessories.productId] ?? 0;
-         int actualTransferQuantity = totalLoadedQuantity - totalUnloadedQuantity;
-
-         int totalSoldQuantity = 0;
-
-         final querySnapshot = await db
-             .collection('BILLS')
-             .where('REGION_ID', isEqualTo: regionId)
-             .where('ROUTE_NUMBER', isEqualTo: routeNumber)
-             .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
-             .where('ADDED_BY_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow))
-             .get();
-
-         for (var doc in querySnapshot.docs) {
-           final productsMap = doc.data()['PRODUCTS'] as Map<String, dynamic>?;
-
-           if (productsMap != null) {
-             for (var entry in productsMap.entries) {
-               final productData = entry.value as Map<String, dynamic>;
-               if (productData['PRODUCT_ID'] == accessories.productId) {
-                 final quantity = productData['QUANTITY'];
-                 if (quantity is int) totalSoldQuantity += quantity;
-               }
-             }
-           }
-         }
-
-         print('LOADED accessories quantity for ${accessories.productId}: $totalLoadedQuantity');
-         print('UNLOADED accessories quantity for ${accessories.productId}: $totalUnloadedQuantity');
-         print('ACTUAL accessories transfer quantity for ${accessories.productId}: $actualTransferQuantity');
-
-         int remainingStock = actualTransferQuantity - totalSoldQuantity;
-
-         // Update accessory stock
-         await db
-             .collection("STOCKS")
-             .doc(routeId)
-             .collection("PRODUCTS")
-             .doc(accessories.productId)
-             .set({"STOCK": remainingStock}, SetOptions(merge: true));
-       }
+       print("Stock increment completed successfully");
 
      } catch (e) {
-       print("Error while decrementing stock: $e");
+       print("Error while incrementing stock: $e");
+     }
+   }
+
+   Future<void> processStockOperations(String billId, String routeId, String regionId, String routeNumber) async {
+     try {
+
+       await decrementInStocks(routeId, regionId, routeNumber);
+       print("Decrement operation completed successfully");
+
+       await Future.delayed(Duration(milliseconds: 500));
+
+       await incrementInStocks(billId, routeId, regionId, routeNumber);
+       print("Increment operation completed successfully");
+
+     } catch (e) {
+       print("Error in stock operations: $e");
      }
    }
 
