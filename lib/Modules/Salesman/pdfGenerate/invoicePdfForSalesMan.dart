@@ -3705,7 +3705,8 @@ class ServiceAgreementsPdfExportInDb {
                             ),
                           ),
                           pw.TextSpan(
-                            text: "Date of ${DateTime.now().toString()}",
+                            // text: "Date of ${DateTime.now().toString()}",
+                            text: "Date of ${DateFormat('dd MM yy').format(DateTime.now())}",
                             style: pw.TextStyle(
                               fontSize: 8,
                               color: PdfColors.black,
