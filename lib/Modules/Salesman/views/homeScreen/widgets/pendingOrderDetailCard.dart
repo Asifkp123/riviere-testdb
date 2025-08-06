@@ -464,6 +464,8 @@ class PendingOrderDetailCard_PhoneOrder extends StatelessWidget {
               salesmanPro.showOtherProducts(customerDetailsModel);
               salesmanPro.salesDetailsGrandTotalSum(customerDetailsModel);
               salesmanPro.notifySalesShowCount(customerDetailsModel);
+              salesmanPro.fetchPhoneOrderProducts(customerData.phoneOrderId);
+
               callNext(SalesDetailsScreen(
                 customerData: customerDetailsModel,
                 addedByPhone: addedByPhone,
