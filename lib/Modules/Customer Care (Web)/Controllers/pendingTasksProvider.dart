@@ -3298,7 +3298,7 @@ finish(context);
       case "Assigned to Call Center":
         selectedCallTypeNotifier.value = "TICKET";
         break;
-      case "Cancelled Orders":
+      case "Cancelled & Rescheduled Phone Orders":
         selectedCallTypeNotifier.value = "CANCELLED_ORDER";
         break;
 

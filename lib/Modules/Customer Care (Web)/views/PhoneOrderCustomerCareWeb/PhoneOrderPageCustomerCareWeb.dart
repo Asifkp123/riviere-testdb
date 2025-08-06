@@ -584,13 +584,12 @@ class PhoneOrderPage_CustomerCareWeb extends StatelessWidget {
                                 // }
                                 else {
                                   value.addCustomerPhoneOrder(isEdit, docID, cusID, context,routeId,cusDsrBottles);
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    const SnackBar(
-                                      content: Text("Order placed successfully"),
-                                      backgroundColor: Colors.green,
-                                    ),
-                                  );
-                                  back(context);
+                                  // ScaffoldMessenger.of(context).showSnackBar(
+                                  //   const SnackBar(
+                                  //     content: Text("Order placed successfully"),
+                                  //     backgroundColor: Colors.green,
+                                  //   ),
+                                  // );
                                 }
 
                               },
