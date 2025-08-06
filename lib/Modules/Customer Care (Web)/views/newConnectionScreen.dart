@@ -3987,8 +3987,7 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
                                                         .validate()) {
                                                       log.addNewCustomerForCC(
                                                           context,
-                                                          value100
-                                                              .selectedCustomerID,
+                                                          value100.selectedCustomerID,
                                                           "New Connection",
                                                           []);
 

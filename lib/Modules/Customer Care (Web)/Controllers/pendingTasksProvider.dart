@@ -1881,6 +1881,7 @@ print("pro.selectedComplaintType");
           cancelledOrderStatus,
 
           map["ASSIGNED_ROUTE"]?.toString() ??"",
+          map["RETURN_STATUS"]?.toString() ??"PENDING",
           productReturnData,
 
 
@@ -3298,7 +3299,7 @@ finish(context);
       case "Assigned to Call Center":
         selectedCallTypeNotifier.value = "TICKET";
         break;
-      case "Cancelled Orders":
+      case "Cancelled & Rescheduled Phone Orders":
         selectedCallTypeNotifier.value = "CANCELLED_ORDER";
         break;
 

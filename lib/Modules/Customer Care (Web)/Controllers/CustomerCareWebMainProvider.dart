@@ -628,22 +628,26 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         SetOptions(merge: true),
       );
 
-      if (designationID == selectedJobRoll.jobRollID) {
-        batch.set(
-          db
-              .collection("CUSTOMER_CARE_PENDING_TASKS")
-              .doc("CCE_PHORD$phoneOrderId"),
-          phoneOrderData,
-          SetOptions(merge: true),
-        );
-      } else {
-        batch.set(
-          db.collection("CUSTOMER_CARE_LOGS").doc("CCE_PHORD$phoneOrderId"),
-          phoneOrderData,
-          SetOptions(merge: true),
-        );
+
+      // Transfer data based on designationID condition
+      if (designationID != selectedJobRoll.jobRollID) {
+        // Fetch data from CUSTOMER_CARE_PENDING_TASKS
+        final pendingDoc =
+        await db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(phoneOrderId).get();
+
+        final pendingData = pendingDoc.data() ?? {};
+
+        // Transfer full pendingData to CUSTOMER_CARE_LOGS
+        await db
+            .collection("CUSTOMER_CARE_LOGS")
+            .doc(phoneOrderId)
+            .set(pendingData, SetOptions(merge: true));
+
+        // Optionally, delete the document from CUSTOMER_CARE_PENDING_TASKS
+        await db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(phoneOrderId).delete();
       }
-      await batch.commit();
+
+      // Fetch updated pending tasks
 
       // Update pending tasks and activities
       if (isEdit) {
@@ -660,6 +664,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       // Clear form data
       clearPhoneOrder();
       notifyListeners();
+      back(context);
 
       // Show success message if mounted
       if (context.mounted) {
@@ -2275,8 +2280,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   //
   //   notifyListeners();
   // }
-  void updateMobileNumbers(List<String> numbers, Set<int> whatsappIndexes,
+   updateMobileNumbers(List<String> numbers, Set<int> whatsappIndexes,
       [List<String> manualWhatsappNumbers = const []]) {
+    print("entered updateMobileNumbers in customercarewebmainprovider");
     customerMobileNumbers = numbers;
     selectedWhatsAppIndexes = whatsappIndexes;
 
@@ -2292,8 +2298,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     }
 
     // Append manual WhatsApp numbers
+    if(whatsappIndexes.isEmpty)
     whatsappNumbers.addAll(manualWhatsappNumbers);
-
+    print("eeeeeeeeeeee customerMobileNumbers=$customerMobileNumbers selectedWhatsAppIndexes=$selectedWhatsAppIndexes   whatsappNumbers=$whatsappNumbers");
     notifyListeners();
   }
 
@@ -3172,7 +3179,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       map["CUSTOMER_NAME"] = customerNameController.text.trim();
       map["CUSTOMER_NAME_LOWERCASE"] =
           customerNameController.text.trim().toLowerCase();
-      String mainNumber = mobileNumberController.text.trim();
+      // String mainNumber = mobileNumberController.text.trim();
+      String mainNumber = customerMobileNumbers.isNotEmpty?customerMobileNumbers[0]:mobileNumberController.text.trim();
       map["CUSTOMER_PHONE"] =
           customerMobileNumbers.isNotEmpty ? customerMobileNumbers[0] : "";
       map["CUSTOMER_PHONE_NUMBERS"] = customerMobileNumbers;
@@ -3464,15 +3472,17 @@ class CustomerCareWebMainProvider with ChangeNotifier {
               .collection("CUSTOMER_CARE_PENDING_TASKS")
               .doc(id)
               .set(map, SetOptions(merge: true));
-        } else {
+        }
+        else {
+          print("Added to CUSTOMER_CARE_LOGS.............");
           print("Added to CUSTOMER_CARE_LOGS");
-          print("Added to CUSTOMER_CARE_LOGS");
+          map["CUSTOMER_ID"] = connectionAddedBy;
+          map["ROUTE"] = _selectedRoutes ?? "";
           await db
               .collection("CUSTOMER_CARE_LOGS")
               .doc(id)
               .set(map, SetOptions(merge: true));
-          map["CUSTOMER_ID"] = connectionAddedBy;
-          map["ROUTE"] = _selectedRoutes ?? "";
+
           db
               .collection("CUSTOMER_LOGS")
               .doc(id)
@@ -3480,12 +3490,15 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           pro.fetchLastThreeActivityLogs(connectionAddedBy!);
         }
       } else {
+        map["CUSTOMER_ID"] = connectionAddedBy;
+        map["ROUTE"] = _selectedRoutes ?? "";
         await db
             .collection("CUSTOMER_CARE_LOGS")
             .doc(id)
             .set(map, SetOptions(merge: true));
       }
       db.collection("CUSTOMER_LOGS").doc(id).set(map, SetOptions(merge: true));
+      pro.fetchLastThreeActivityLogs(connectionAddedBy!);
       debugPrint("Added customer with ID: $id");
       showGreenSnackbar(context, "Successfully added customer.");
       _resetFormValues();
@@ -4626,16 +4639,15 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         customerBuildingNumber:
             (data['BUILDING_NUMBER']?.toString() ?? '-'), // Convert to String
         customerRegion: data['REGION'] ?? '-',
-        customerRoute: data['ROUTE_NUMBER'] ?? '-',
+        customerRoute: data['ROUTE_NUMBER']?.toString() ?? '-',
         customerDeliveryDay: data['DELIVERY_DAY'] ?? '-',
         customerFloor: (data['FLOOR']?.toString() ?? '-'), // Convert to String
-        customerRoomNo: data['ROOM_NUMBER'] ?? '-',
+        customerRoomNo: data['ROOM_NUMBER']?.toString() ?? '-',
         customerCurrentSupplier: data['CURRENT_SUPPLIER'] ?? '-',
-        customerCurrentWeeklyConsumption:
-            data['CURRENT_WEEKLY_CONSUMPTION'] ?? '-',
+        customerCurrentWeeklyConsumption: data['CURRENT_WEEKLY_CONSUMPTION'] ?? 0,
         customerRequiredBottleCount: data['REQUIRED_BOTTLES'] ?? 0,
         customerBottlePrice: data['BOTTLE_PRICE'] ?? 0,
-        customerTypeOfDispenser: data['NUMBER_OF_DISPENSER'] ?? '-',
+        customerTypeOfDispenser: data['NUMBER_OF_DISPENSER']?.toString() ?? '-',
         customerDndStatus: data['DND_STATUS'] ?? '-',
         customerFollowupDate:
             (data['FOLLOW_UP_DATE'] as Timestamp?)?.toDate() ?? DateTime.now(),
@@ -7518,6 +7530,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           cancelledOrderStatus,
 
           map["ASSIGNED_ROUTE"] ?? "",
+          map["RETURN_STATUS"] ?? "PENDING",
             productReturnData,
         ));
       } catch (e, stacktrace) {
@@ -12899,8 +12912,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     if (agents == null || agents.isEmpty) return '';
       print("jjjjjjjjjjjjj .....................${agents.length}");
     if (agents.length >= 3) {
-      final names = agents.take(3).map((e) => e.agentName).join(', ');
-      return '$names...';
+      final names = agents.map((e) => e.agentName).join(', ');
+      return '$names';
     } else {
       return agents.map((e) => e.agentName).join(', ');
     }
@@ -15019,6 +15032,7 @@ print("inHandProductDatainHandProductData");
         'CALL_TYPE': "PRODUCT RETURN",
         // 'PRODUCT_RETURN_DATE': returnData!.toIso8601String(),
         'PRODUCT_RETURN_DATA': returnData,
+        'RETURN_STATUS' : 'PENDING',
         'ADDED_ADMIN_TYPE': type,
       };
 

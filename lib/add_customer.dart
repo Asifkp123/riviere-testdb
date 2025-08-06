@@ -74,17 +74,29 @@ class MobileNumberProvider extends ChangeNotifier {
   //   }
   // }
 
+  int? _selectedIndex;
+
+  int? get selectedIndex => _selectedIndex;
+
   void selectWhatsAppIndex(int index) {
-    if (_selectedWhatsAppIndexes.isEmpty) {
+    print("oooooooooooooooooop $_selectedWhatsAppIndexes");
+
+    // if (_selectedWhatsAppIndexes.isEmpty) {
+      _selectedIndex = index;
       _manualWhatsappNumber = null;
       _selectedWhatsAppIndexes.clear();
       _selectedWhatsAppIndexes.add(index);
       _lastSelectedWhatsappNumber = _mobileNumbers[index];
       notifyListeners();
-    }
+    // }
+
   }
 
   void unselectWhatsAppIndex(int index) {
+    if (_selectedIndex == index) {
+      _selectedIndex = null;
+      notifyListeners();
+    }
     _selectedWhatsAppIndexes.remove(index);
     _lastSelectedWhatsappNumber = null;
     notifyListeners();
@@ -92,8 +104,7 @@ class MobileNumberProvider extends ChangeNotifier {
 
   void setManualWhatsApp(String number) {
     if (!_mobileNumbers.contains(number) &&
-        number.length == 10 &&
-        _manualWhatsappNumber == null) {
+        number.length == 10) {
       _selectedWhatsAppIndexes.clear();
       _manualWhatsappNumber = number;
       _lastSelectedWhatsappNumber = null;

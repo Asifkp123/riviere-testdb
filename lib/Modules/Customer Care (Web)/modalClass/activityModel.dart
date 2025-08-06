@@ -239,6 +239,7 @@ class ActivityModel {
   String cancelledOrderStatus;
 
   String assignedRoute;
+  String returnStatus;
   final Map<String, dynamic>? productReturnData; // {fiveGallonBottle: {quantity: X}, products: {productId: {quantity: Y}}}
 
 
@@ -330,6 +331,7 @@ class ActivityModel {
       this.attentingBy,
       this.cancelledOrderStatus,
       this.assignedRoute,
+      this.returnStatus,
       this.productReturnData,
 
 
@@ -690,6 +692,7 @@ class ActivityModel {
         cancelledOrderStatus,
 
       map["ASSIGNED_ROUTE"]?.toString() ??"-",
+      map["RETURN_STATUS"]?.toString() ??"PENDING",
         productReturnData,
 
 
