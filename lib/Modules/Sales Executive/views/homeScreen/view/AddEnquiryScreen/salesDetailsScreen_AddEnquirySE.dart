@@ -1772,17 +1772,19 @@ class SalesDetailsScreen_AddEnquirySE extends StatelessWidget {
                                 provider.showSnackbar(context, "Please select pet bottle sale type");
                                 hasValidationErrors = true;
                               }
-                              if (provider.checkGrandAmountEqual) {
-                                provider.showSnackbar(context, "The entered amount does not match the total amount");
-                                return;
-                              }
+
                               if (provider.accessoriesList.any((element) => element.isSelected && element.plans.isEmpty)) {
                                 provider.showSnackbar(context, "Please select accessories sale type");
                                 hasValidationErrors = true;
                               }
+
                               if (provider.salesPaymentType.isEmpty&&provider.isCreditCustomer==false) {
                                 provider.showSnackbar(context, "Please select payment type");
                                 hasValidationErrors = true;
+                              }
+                              if (provider.checkGrandAmountEqual) {
+                                provider.showSnackbar(context, "The entered amount does not match the total amount");
+                                return;
                               }
                             //   bool isStockSufficient = await provider.checkStockAndShowAlert(context);
                             // if (!hasValidationErrors) {
