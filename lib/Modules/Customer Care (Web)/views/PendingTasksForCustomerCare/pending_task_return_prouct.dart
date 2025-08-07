@@ -853,7 +853,8 @@ class _PhoneordersForAssignedtabsState extends State<PendingTaskReturnProuct> {
                                                                   ),
                                                                 ),
                                                               ),
-                                                              _buildEditCell(activity, width, height, context),
+                                                              activity.phoneOrderDeliveryStatus.toUpperCase()=="COMPLETED"?SizedBox(width: width*.1,): _buildEditCell(activity, width, height, context),
+                                                              //  _buildEditCell(activity, width, height, context),
                                                               _buildStatusCell(activity, width, height, context, colorRow),
                                                             ],
                                                           ),
@@ -1062,9 +1063,25 @@ class _PhoneordersForAssignedtabsState extends State<PendingTaskReturnProuct> {
         builder: (context, provider1, child) {
           return InkWell(
             onTap: () async {
+              if (activity.phoneOrderDeliveryStatus.toUpperCase() == "COMPLETED") {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: const Text("Editing is not allowed for completed orders."),
+                    backgroundColor: Colors.redAccent,
+                    behavior: SnackBarBehavior.floating,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    duration: const Duration(seconds: 2),
+                  ),
+                );
+                return; // Exit early
+              }
+
               final custPro = Provider.of<CustomerDetailsProvider>(context, listen: false);
-              await custPro.loadInHandProductData(activity.customerId); // Use loadInHandProductData
-              provider1.initializeReturnProduct(activity.customerId,activity.id, activity); // Initialize with existing data
+              await custPro.loadInHandProductData(activity.customerId);
+              provider1.initializeReturnProduct(activity.customerId, activity.id, activity);
+
               showDialog(
                 context: context,
                 builder: (context) {
