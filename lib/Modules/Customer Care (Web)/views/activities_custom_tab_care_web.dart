@@ -628,6 +628,8 @@ print("tabNametabName");
         ? ActivitiesNewcustomerTabScreenForCare()
         : tabName == "Existing Customer"
         ? ActivitiesExistingTabScreenForCare()
+        : tabName == "Return Product"
+        ? ActivitiesPhoneordersTabScreenForCare()
         : ActivitesTicketraisedTabScreenForCare();
   }
 }

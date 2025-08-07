@@ -1,6 +1,8 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
 
 class MobileNumberProvider extends ChangeNotifier {
+  final TextEditingController mobileController = TextEditingController();
   final List<String> _mobileNumbers = [];
   final Set<int> _selectedWhatsAppIndexes = {};
   String? _manualWhatsappNumber;
@@ -74,26 +76,38 @@ class MobileNumberProvider extends ChangeNotifier {
   //   }
   // }
 
+  int? _selectedIndex;
+
+  int? get selectedIndex => _selectedIndex;
+
   void selectWhatsAppIndex(int index) {
-    if (_selectedWhatsAppIndexes.isEmpty) {
+    print("oooooooooooooooooop $_selectedWhatsAppIndexes");
+
+    // if (_selectedWhatsAppIndexes.isEmpty) {
+      _selectedIndex = index;
       _manualWhatsappNumber = null;
       _selectedWhatsAppIndexes.clear();
       _selectedWhatsAppIndexes.add(index);
       _lastSelectedWhatsappNumber = _mobileNumbers[index];
       notifyListeners();
-    }
+    // }
+
   }
 
   void unselectWhatsAppIndex(int index) {
+    if (_selectedIndex == index) {
+      _selectedIndex = null;
+      notifyListeners();
+    }
     _selectedWhatsAppIndexes.remove(index);
     _lastSelectedWhatsappNumber = null;
     notifyListeners();
   }
 
   void setManualWhatsApp(String number) {
+    print("fdfdfdfdddddfddff $number");
     if (!_mobileNumbers.contains(number) &&
-        number.length == 10 &&
-        _manualWhatsappNumber == null) {
+        number.length == 10) {
       _selectedWhatsAppIndexes.clear();
       _manualWhatsappNumber = number;
       _lastSelectedWhatsappNumber = null;
@@ -106,11 +120,16 @@ class MobileNumberProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  void clear() {
+  void clearAll() {
+     mobilenumer1 = false;
+     mobilenumer2 = false;
+     mobilenumer3 = false;
+     mobilenumer4 = false;
     _mobileNumbers.clear();
     _selectedWhatsAppIndexes.clear();
     _manualWhatsappNumber = null;
     _lastSelectedWhatsappNumber = null;
+     _selectedIndex = null;
     notifyListeners();
   }
 }

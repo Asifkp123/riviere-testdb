@@ -68,66 +68,68 @@ class SalesDetailsScreen extends StatelessWidget {
                   SalesDetailsContainer_Widget(customerData: customerData,addedByName: addedByName,addedById: addedById,addedByPhone: addedByPhone,),
                   sizedBoxHT10,
                   /// phone orders
-                  // Container(
-                  //   height: 160,
-                  //   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 3),
-                  //   decoration: BoxDecoration(
-                  //     color: whiteFFFF,
-                  //     borderRadius: BorderRadius.circular(24),
-                  //   ),
-                  //   child: Column(
-                  //     mainAxisAlignment: MainAxisAlignment.start,
-                  //     children: [
-                  //       sizedBoxHT8,
-                  //       Row(
-                  //         children: [
-                  //           Text_Widget(
-                  //             text: 'Orders',
-                  //             fontSize: font16,
-                  //             fontweight: wt500,
-                  //             color: Colors.black,
-                  //           )
-                  //         ],
-                  //       ),
-                  //       // SizedBox(height: 8), // Add some spacing
-                  //       // Expanded(
-                  //       //   child: ListView.builder(
-                  //       //     padding: EdgeInsets.zero,
-                  //       //     shrinkWrap: false,
-                  //       //     physics: const BouncingScrollPhysics(),
-                  //       //     itemCount: salesmanPro.phoneOrderProductsList.length,
-                  //       //     itemBuilder: (context, index) {
-                  //       //       final product = salesmanPro.phoneOrderProductsList[index];
-                  //       //       return Padding(
-                  //       //         padding: const EdgeInsets.symmetric(vertical: 4.0),
-                  //       //         child: Row(
-                  //       //           mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  //       //           children: [
-                  //       //             Expanded( // Prevent overflow
-                  //       //               flex: 2,
-                  //       //               child: Text_Widget(
-                  //       //                 text: '${product.name} (${product.quantity} item${product.quantity > 1 ? 's' : ''})',
-                  //       //                 fontSize: font13,
-                  //       //                 fontweight: wt500,
-                  //       //                 color: Colors.black,
-                  //       //               ),
-                  //       //             ),
-                  //       //             Text_Widget(
-                  //       //               text: '${product.totalPrice.toStringAsFixed(2)} AED',
-                  //       //               fontSize: font13,
-                  //       //               fontweight: wt500,
-                  //       //               color: Colors.black,
-                  //       //               textAlign: TextAlign.right,
-                  //       //             ),
-                  //       //           ],
-                  //       //         ),
-                  //       //       );
-                  //       //     },
-                  //       //   ),
-                  //       // ),
-                  //     ],
-                  //   ),
-                  // ),
+                  if(fromWhere=="PHONE_ORDER")
+                  Container(
+                    height: 160,
+                    margin: const EdgeInsets.symmetric(vertical: 8),
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 3),
+                    decoration: BoxDecoration(
+                      color: whiteFFFF,
+                      borderRadius: BorderRadius.circular(24),
+                    ),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.start,
+                      children: [
+                        sizedBoxHT8,
+                        Row(
+                          children: [
+                            Text_Widget(
+                              text: 'Orders',
+                              fontSize: font16,
+                              fontweight: wt500,
+                              color: Colors.black,
+                            )
+                          ],
+                        ),
+                        SizedBox(height: 8), // Add some spacing
+                        Expanded(
+                          child: ListView.builder(
+                            padding: EdgeInsets.zero,
+                            shrinkWrap: false,
+                            physics: const BouncingScrollPhysics(),
+                            itemCount: salesmanPro.phoneOrderProductsList.length,
+                            itemBuilder: (context, index) {
+                              final product = salesmanPro.phoneOrderProductsList[index];
+                              return Padding(
+                                padding: const EdgeInsets.symmetric(vertical: 4.0),
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Expanded( // Prevent overflow
+                                      flex: 2,
+                                      child: Text_Widget(
+                                        text: '${product.name} (${product.quantity} item${product.quantity > 1 ? 's' : ''})',
+                                        fontSize: font13,
+                                        fontweight: wt500,
+                                        color: Colors.black,
+                                      ),
+                                    ),
+                                    Text_Widget(
+                                      text: '${product.totalPrice.toStringAsFixed(2)} AED',
+                                      fontSize: font13,
+                                      fontweight: wt500,
+                                      color: Colors.black,
+                                      textAlign: TextAlign.right,
+                                    ),
+                                  ],
+                                ),
+                              );
+                            },
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                   sizedBoxHT10,
                   // Container(
                   //   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13),

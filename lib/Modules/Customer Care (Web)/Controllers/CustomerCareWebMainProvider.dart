@@ -384,6 +384,15 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     //   },
     // },
     {
+      'label': 'Return Product',
+      'Image': 'assets/icons/return_product_img.png',
+      'tab': 'PRODUCT RETURN',
+      'action': (CustomerCareWebMainProvider carePro) {
+        carePro.fetchActivityRegions();
+        carePro.fetchInitalActivities("PRODUCT RETURN");
+      },
+    },
+    {
       'label': 'Other',
       'Image': 'assets/icons/otherIconBlkColor.png',
       'tab': 'OTHERCALL',
@@ -2242,8 +2251,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   //
   //   notifyListeners();
   // }
-  void updateMobileNumbers(List<String> numbers, Set<int> whatsappIndexes,
+   updateMobileNumbers(List<String> numbers, Set<int> whatsappIndexes,
       [List<String> manualWhatsappNumbers = const []]) {
+    print("entered updateMobileNumbers in customercarewebmainprovider");
     customerMobileNumbers = numbers;
     selectedWhatsAppIndexes = whatsappIndexes;
 
@@ -2259,8 +2269,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     }
 
     // Append manual WhatsApp numbers
+    if(whatsappIndexes.isEmpty)
     whatsappNumbers.addAll(manualWhatsappNumbers);
-
+    print("eeeeeeeeeeee customerMobileNumbers=$customerMobileNumbers selectedWhatsAppIndexes=$selectedWhatsAppIndexes   whatsappNumbers=$whatsappNumbers");
     notifyListeners();
   }
 
@@ -3044,6 +3055,10 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       String fromWhere,
       List<ExistingProductModel> existingAccessoriesList) async {
     print("Starting addNewCustomerForCC $connectionAddedBy");
+    print("customerMobileNumbers.isNotEmpty?customerMobileNumbers[0]:mobileNumberController.text.trim();");
+    print(customerMobileNumbers);
+    print('..........................');
+    print("${mobileNumberController.text}");
     final pro = Provider.of<ActivityLogsProvider>(context, listen: false);
     try {
       addNewCustomerForCCloader = true;
@@ -3139,7 +3154,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       map["CUSTOMER_NAME"] = customerNameController.text.trim();
       map["CUSTOMER_NAME_LOWERCASE"] =
           customerNameController.text.trim().toLowerCase();
-      String mainNumber = mobileNumberController.text.trim();
+      // String mainNumber = mobileNumberController.text.trim();
+      String mainNumber = customerMobileNumbers.isNotEmpty?customerMobileNumbers[0]:mobileNumberController.text.trim();
+      print("main number......... $mainNumber");
       map["CUSTOMER_PHONE"] =
           customerMobileNumbers.isNotEmpty ? customerMobileNumbers[0] : "";
       map["CUSTOMER_PHONE_NUMBERS"] = customerMobileNumbers;
@@ -14764,6 +14781,10 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   int serviceRequest_ResolvedCount = 0;
   int serviceRequest_PendingCount = 0;
 
+  ///activities return product counts
+  int returnProduct_CompletedCount = 0;
+  int returnProduct_PendingCount = 0;
+
   Future<void> fetchAllActivitiesTicketRaisedCount() async {
     ticketRaised_ResolvedCount = 0;
     ticketRaised_PendingCount = 0;
@@ -14897,6 +14918,32 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
     serviceRequest_ResolvedCount = results[0].count ?? 0;
     serviceRequest_PendingCount = results[1].count ?? 0;
+
+    notifyListeners();
+  }
+
+  Future<void> fetchAllActivitiesReturnProductCount() async {
+    returnProduct_CompletedCount = 0;
+    returnProduct_PendingCount = 0;
+
+    final collection =
+        FirebaseFirestore.instance.collection("CUSTOMER_CARE_LOGS");
+
+    final results = await Future.wait([
+      collection
+          .where("CALL_TYPE", isEqualTo: 'PRODUCT RETURN')
+          .where("CUSTOMER_STATUS", isEqualTo: 'COMPLETED')
+          .count()
+          .get(),
+      collection
+          .where("CALL_TYPE", isEqualTo: 'PRODUCT RETURN')
+          .where("CUSTOMER_STATUS", isEqualTo: 'PENDING')
+          .count()
+          .get(),
+    ]);
+
+    returnProduct_CompletedCount = results[0].count ?? 0;
+    returnProduct_PendingCount = results[1].count ?? 0;
 
     notifyListeners();
   }

@@ -371,7 +371,7 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                 return TextFormField_Widget(
                   onPressed: (){
                     provider.setSelectedLocation();
-                    showLocationBottomSheet(context,provider.enquiryCustomerLocationCt.text,route,region,formKeyBottomSheet);
+                    showLocationBottomSheet(context,provider.enquiryCustomerLocationCt.text,provider.selectedRoute,region,formKeyBottomSheet);
                   },
                   readOnly: true,
                   controller:provider.enquiryCustomerLocationCt,
@@ -495,7 +495,7 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                           title: "Room Number",
                           inputFormatters: [ LengthLimitingTextInputFormatter(4),],
                           onChanged: (value) async {
-                            final existing = await value3.getExistingRoom(value3.enquiryCustomerLocationCt.text, route, value3.enquiryCustomerBuildingNameCt.text, value3.enquiryCustomerFloorCt.text, value);
+                            final existing = await value3.getExistingRoom(value3.enquiryCustomerLocationCt.text, value3.selectedRoute, value3.enquiryCustomerBuildingNameCt.text, value3.enquiryCustomerFloorCt.text, value);
                             if (existing != null) {
                               showRoomAlreadyEnquiredAlert(context,);
                             } else {
@@ -786,7 +786,7 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                                 return TextFormField_Widget(
                                   onPressed: (){
                                     provider.setSelectedCurrentSupplier();
-                                    showCurrentSupplierBottomSheet(context,route,region,provider.enquiryCustomerCurrentSupplierCt.text,formKeyBottomSheet);
+                                    showCurrentSupplierBottomSheet(context,provider.selectedRoute,region,provider.enquiryCustomerCurrentSupplierCt.text,formKeyBottomSheet);
                                   },
                                   readOnly: true,
                                   controller:provider.enquiryCustomerCurrentSupplierCt,
@@ -1047,7 +1047,7 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                                     if (value3.isEnquiryLoading) {
                                       value3.addEnquiryForExistingCustomer(
                                         context,
-                                        route,
+                                        value3.selectedRoute,
                                         region,
                                         regionId,
                                         userName,
@@ -1072,7 +1072,7 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                                       if (value3.isEnquiryLoading) {
                                         value3.addEnquiryForExistingCustomer(
                                           context,
-                                          route,
+                                          value3.selectedRoute,
                                           region,
                                           regionId,
                                           userName,
@@ -1135,7 +1135,7 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                                      }
                                      value3.isEnquiryLoaderOn();
                                      if(value3.isEnquiryLoading){
-                                       value3.addEnquiry(context,route,region,regionId,userName,userId,userPhone,key,'Save',fromWhere);
+                                       value3.addEnquiry(context,value3.selectedRoute,region,regionId,userName,userId,userPhone,key,'Save',fromWhere);
                                      }
                                    }
                                    else{
@@ -1153,7 +1153,7 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                                        }
                                        value3.isEnquiryLoaderOn();
                                        if(value3.isEnquiryLoading){
-                                         value3.addEnquiry(context,route,region,regionId,userName,userId,userPhone,key,'Save',fromWhere);
+                                         value3.addEnquiry(context,value3.selectedRoute,region,regionId,userName,userId,userPhone,key,'Save',fromWhere);
                                        }
                                      } else{
                                        value3.showSnackbar(context, "Please select customer category");
@@ -1200,7 +1200,7 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                                     String newCode=enquiryId.replaceFirst("EN", "");
                                     customerId= "CT$newCode";
                                   }
-                                  callNext(SalesDetailsScreen_AddEnquirySE(docId: key,userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId,route: route, fromWhere: fromWhere, loginUserType: loginUserType, customerId:customerId, fromAddedEnquiry: '',), context);
+                                  callNext(SalesDetailsScreen_AddEnquirySE(docId: key,userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId,route: value3.selectedRoute, fromWhere: fromWhere, loginUserType: loginUserType, customerId:customerId, fromAddedEnquiry: '',), context);
 
                                 }else{
                                   value3.showSnackbar(context, "Please select customer category");
@@ -1220,7 +1220,7 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                                       String newCode=enquiryId.replaceFirst("EN", "");
                                       customerId= "CT$newCode";
                                     }
-                                    callNext(SalesDetailsScreen_AddEnquirySE(docId: key,userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId,route: route,fromWhere: fromWhere, loginUserType: loginUserType, customerId: customerId, fromAddedEnquiry: '',), context);
+                                    callNext(SalesDetailsScreen_AddEnquirySE(docId: key,userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId,route: value3.selectedRoute,fromWhere: fromWhere, loginUserType: loginUserType, customerId: customerId, fromAddedEnquiry: '',), context);
                                   }else{
                                     value3.showSnackbar(context, "Please select customer category");
                                   }
