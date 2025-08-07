@@ -17,7 +17,9 @@ import 'package:riviere/Modules/Driver/views/navBarScreen_Driver/navBarScreen_Dr
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../Sales Executive/controller/salesExecutiveProvider.dart';
+import '../../Salesman/controllers/authProviderForSalesMan.dart';
 import '../../Salesman/controllers/salesManProvider.dart';
+import '../../Salesman/views/loginScreen/loginScreenForSalesMan.dart';
 import 'Driver_provider.dart';
 import 'package:geolocator/geolocator.dart';
 
@@ -596,7 +598,7 @@ class AuthProviderForDriver with ChangeNotifier {
       SalesManProvider salesManProvider=Provider.of<SalesManProvider>(context,listen: false);
       DriverProvider driverProvider=Provider.of<DriverProvider>(context,listen: false);
 print("jcnjnusuvbsuhvbshub ");
-      driverProvider.getDamageDataHome();
+      // driverProvider.getDamageDataHome();
         driverProvider.loadSalesExecutives(driverRouteId);
         // driverProvider.fetchDailyClosingStatus(driverRouteId);
         driverProvider. fetchDriverStatus(driverRouteId);
@@ -751,22 +753,31 @@ print("jcnjnusuvbsuhvbshub ");
                       style: TextStyle(color: Colors.white),
                     ),
                     onPressed: () async {
-                      SharedPreferences prefs =
-                          await SharedPreferences.getInstance();
-                      prefs.clear();
-
+                      SharedPreferences prefs = await SharedPreferences.getInstance();
                       mobileController.clear();
                       otpController.clear();
                       _mobileNumber = '';
                       // You'll need to create or use an existing Login screen for drivers
-                      Navigator.of(context).pushAndRemoveUntil(
-                          MaterialPageRoute(
-                              builder: (context) => LoginScreenForDriver(
-                                    addedById: driverId,
-                                    addedByName: driverName,
-                                    addedByPhone: driverPhone,
-                                  )),
-                          (Route<dynamic> route) => false);
+
+                      String? smJobRole = prefs.getString('SM_job_role');
+                      print("jjjjjjjjjjjj $smJobRole");
+                      if(smJobRole=='Salesman'){
+                        AuthProviderForSalesMan authProviderForSalesMan=Provider.of<AuthProviderForSalesMan>(context,listen: false);
+                        authProviderForSalesMan.mobileController.clear();
+                        pushAndRemoveUntil(LoginScreenForSalesMan(), context);
+                        prefs.clear();
+                      }else {
+                        Navigator.of(context).pushAndRemoveUntil(
+                            MaterialPageRoute(
+                                builder: (context) => LoginScreenForDriver(
+                                  addedById: driverId,
+                                  addedByName: driverName,
+                                  addedByPhone: driverPhone,
+                                )),
+                                (Route<dynamic> route) => false);
+                        prefs.clear();
+                      }
+
                       notifyListeners();
                     }),
               ),

@@ -526,27 +526,27 @@ class _PhoneordersForAssignedtabsState extends State<PhoneordersForAssignedtabs>
                                                       ),
                                                     ),
                                                     // Delivery Status Header
-                                                    SizedBox(
-                                                      width: width / 9,
-                                                      child: Row(
-                                                        mainAxisAlignment: MainAxisAlignment.start,
-                                                        children: [
-                                                          Text(
-                                                            "Delivery Status",
-                                                            style: GoogleFonts.poppins(
-                                                              color: Colors.black,
-                                                              fontWeight: FontWeight.w500,
-                                                              fontSize: width / 120,
-                                                            ),
-                                                          ),
-                                                          const SizedBox(width: 8),
-                                                          Image.asset(
-                                                            "assets/images/sort icon.png",
-                                                            scale: height / 125,
-                                                          ),
-                                                        ],
-                                                      ),
-                                                    ),
+                                                    // SizedBox(
+                                                    //   width: width / 9,
+                                                    //   child: Row(
+                                                    //     mainAxisAlignment: MainAxisAlignment.start,
+                                                    //     children: [
+                                                    //       Text(
+                                                    //         "Delivery Status",
+                                                    //         style: GoogleFonts.poppins(
+                                                    //           color: Colors.black,
+                                                    //           fontWeight: FontWeight.w500,
+                                                    //           fontSize: width / 120,
+                                                    //         ),
+                                                    //       ),
+                                                    //       const SizedBox(width: 8),
+                                                    //       Image.asset(
+                                                    //         "assets/images/sort icon.png",
+                                                    //         scale: height / 125,
+                                                    //       ),
+                                                    //     ],
+                                                    //   ),
+                                                    // ),
                                                   ],
                                                 ),
                                               ),
@@ -1081,7 +1081,7 @@ class _PhoneordersForAssignedtabsState extends State<PhoneordersForAssignedtabs>
                                                                     ),
                                                                   ),
                                                                 ),
-                                                                _buildStatusCell(activity, width, height, context, colorRow),
+                                                                // _buildStatusCell(activity, width, height, context, colorRow),
 
 
 

@@ -2866,7 +2866,7 @@ class MainProvider with ChangeNotifier {
   ValueNotifier<String?> selectedCategoryNotifier = ValueNotifier<String?>( null);
   ValueNotifier<String?> selectedSecondNotifier = ValueNotifier<String?>( null);
 
-  List<String> firstDropDownList = ["Call Back","Assigned to Call Center","Cancelled Orders"];
+  List<String> firstDropDownList = ["Call Back","Assigned to Call Center","Cancelled & Rescheduled Phone Orders"];
   List<IconData> firstDropDownListImage = [
     Icons.call_outlined,
     Icons.headset_mic_outlined,

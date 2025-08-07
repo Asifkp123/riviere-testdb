@@ -2330,6 +2330,7 @@ class SalesExecutiveDropdown extends StatefulWidget {
 
 class _SalesExecutiveDropdownState extends State<SalesExecutiveDropdown> {
   final TextEditingController controller = TextEditingController();
+  TextEditingController? _fieldController;
 
   @override
   void initState() {
@@ -2359,6 +2360,7 @@ class _SalesExecutiveDropdownState extends State<SalesExecutiveDropdown> {
               TextEditingController fieldTextEditingController,
               FocusNode fieldFocusNode,
               VoidCallback onFieldSubmitted) {
+            _fieldController = fieldTextEditingController;
             return TextField(
               textAlign: TextAlign.left,
               focusNode: fieldFocusNode,
@@ -2400,8 +2402,17 @@ class _SalesExecutiveDropdownState extends State<SalesExecutiveDropdown> {
               style: const TextStyle(fontWeight: FontWeight.w400, fontSize: 14),
             );
           },
-          onSelected: (String selection) {
+          onSelected: (String selection) async{
             provider.selectExecutive(selection);
+              bool isClosed = await provider.isExecutiveClosedToday(provider.selectedExecutiveId);
+              if (isClosed) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(content: Text("Executive already closed today"),backgroundColor: Colors.red,)
+                );
+                provider.clearExe();
+                _fieldController?.clear();
+                return;
+              }
             FocusScope.of(context).unfocus();
           },
           optionsViewBuilder: (BuildContext context,
@@ -2570,7 +2581,16 @@ class _RouteSelectionWidgetState extends State<RouteSelectionWidget> {
                 style: TextStyle(fontWeight: wt400, fontSize: 16),
               );
             },
-            onSelected: (String selection) {
+            onSelected: (String selection) async {
+              bool isClosed = await provider.isRouteClosedToday(selection);
+
+              if (isClosed) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(content: Text("Route already closed today"),backgroundColor: Colors.red,)
+                );
+                provider.clearSelection();
+                return;
+              }
               provider.selectType(selection);
               FocusScope.of(context).unfocus();
             },

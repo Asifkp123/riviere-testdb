@@ -525,7 +525,7 @@ userAuthorizedForSE(phoneNumber, context);
       await prefs.setStringList('routeString', staffRouteForSt);
       salesExecutiveRouteList = (map['STAFF_ROUTE'] is List)
           ? List<dynamic>.from(map['STAFF_ROUTE']) : [];
-      salesExecutiveProvider.newRoutesListForSE= List<String>.from(salesExecutiveRouteList);
+      salesExecutiveProvider.newRoutesListForSE= salesExecutiveRouteList;
       salesExecutiveProvider.underSalesExecutiveIdList = (map['UNDER_SALES_EXECUTIVE_ID'] is List)
           ? List<dynamic>.from(map['UNDER_SALES_EXECUTIVE_ID']) : [];
       salesExecutiveRouteList.sort((a, b) => b.toString().compareTo(a.toString()));
@@ -563,6 +563,7 @@ userAuthorizedForSE(phoneNumber, context);
                      DateTime firstDate = DateTime(day.year, day.month, day.day);
                      DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
                      salesExecutiveProvider.fetchFiveGallonBottlePrice(staffRegion);
+                     salesExecutiveProvider.selectRouteHome(0);
                      salesExecutiveProvider.setHomeFromDate(day);
                      salesExecutiveProvider.setHomeToDate(day);
                      salesExecutiveProvider.fetchSalesExecutives();
@@ -577,7 +578,7 @@ userAuthorizedForSE(phoneNumber, context);
                  //     break;
                  // }
 
-
+notifyListeners();
 
     }else{
 ScaffoldMessenger.of(context).showSnackBar(

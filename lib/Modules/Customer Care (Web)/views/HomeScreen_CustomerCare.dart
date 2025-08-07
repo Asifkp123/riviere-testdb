@@ -29,6 +29,7 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../../Providers/MainProvider.dart';
 import '../../../Providers/ServiceAgrementProvider.dart';
+import '../../../add_customer.dart';
 import '../../Sales Executive/controller/salesExecutiveProvider.dart';
 import '../../Salesman/controllers/customerDetailScreenController.dart';
 import '../Controllers/authProviderForCustomerCare.dart';
@@ -303,10 +304,10 @@ class _HomeScreen_CustomerCareState extends State<HomeScreen_CustomerCare> {
                                     Consumer2<MainProvider,PendingTasksProvider>(
                                         builder: (context1,mainPro,pendingTaskPro,child) {
                                           return InkWell(
-                                              onTap: () {
+                                              onTap: () async {
 
                                                 mainPro.setSelectedCategory('Call Back');
-                                                pendingTaskPro. getPendingTasksHeaderCount();
+                                                await pendingTaskPro. getPendingTasksHeaderCount();
                                                 pendingTaskPro.fetchInitalPendingTasks("CALL_BACK",context);
                                                 mainPro.setSecondFilter("Tickets Raised",0);
                                                 pendingTaskPro.setCallBackAsselectedCallTypeNotifier();
@@ -442,6 +443,8 @@ class _HomeScreen_CustomerCareState extends State<HomeScreen_CustomerCare> {
 
                                                 salesProvider.fetchPetBottlesAndAccessories(carePro.regionList[0].regionName);
                                               }
+                                              final mobPro = Provider.of<MobileNumberProvider>(context, listen: false);
+                                              mobPro.clearAll();
                                               carePro.fetchAllProducts();
                                               carePro.fetchCoupons();
                                               carePro.changeTab(0, context);

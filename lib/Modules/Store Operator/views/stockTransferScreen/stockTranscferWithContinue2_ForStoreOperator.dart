@@ -912,19 +912,16 @@ class stockTranscferWithContinue2_ForStoreOperator extends StatelessWidget {
                           ),
                                     SizedBox(width: 6),
                                   ] else ...[
-                                    // Icon(
-                                    //   Icons.refresh,
-                                    //   size: 16,
-                                    //   color: Colors.white,
-                                    // ),
-                                    // SizedBox(width: 4),
                                   ],
-                                  Text(
-                                    provider.isLoadingStock ? 'Loading' : 'Current Stock',
-                                    style: GoogleFonts.poppins(
-                                      fontSize: 13,
-                                      fontWeight: FontWeight.w500,
-                                      color: Colors.white,
+                                  Flexible(
+                                    child: Text(
+                                      provider.isLoadingStock ? 'Loading' : 'Current Stock',
+                                      style: GoogleFonts.poppins(
+                                        fontSize: 13,
+                                        fontWeight: FontWeight.w500,
+                                        color: Colors.white,
+                                      ),
+                                      overflow: TextOverflow.ellipsis,
                                     ),
                                   ),
                                 ],
@@ -2132,7 +2129,17 @@ class _RouteSelectionWidgetState extends State<RouteSelectionWidget> {
                 style: TextStyle(fontWeight: wt400, fontSize: 14),
               );
             },
-            onSelected: (String selection) {
+            onSelected: (String selection) async {
+              bool isClosed = await provider.isRouteClosedToday(selection);
+
+              if (isClosed) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(content: Text("Route already closed today"),backgroundColor: Colors.red,)
+                );
+                provider.resetSelections();
+                return;
+              }
+
               provider.selectType(selection);
               FocusScope.of(context).unfocus();
             },
@@ -2277,8 +2284,19 @@ class SalesExecutiveDropdown extends StatelessWidget {
                 style: TextStyle(fontWeight: wt400, fontSize: 14),
               );
             },
-            onSelected: (String selection) {
+            onSelected: (String selection) async {
               provider.selectExecutive(selection);
+              if (provider.selectedExecutiveDetails?.staffId != null) {
+                bool isClosed = await provider.isExecutiveClosedToday(provider.selectedExecutiveDetails!.staffId);
+                if (isClosed) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(content: Text("Executive already closed today"),backgroundColor: Colors.red,)
+                  );
+                  provider.resetSelectionsExe();
+                  return;
+                }
+              }
+
               FocusScope.of(context).unfocus();
             },
             optionsViewBuilder: (BuildContext context,

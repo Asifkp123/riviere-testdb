@@ -471,21 +471,44 @@ class CancelAgreement extends StatelessWidget {
 
                     }
 
+                    if(agreementType=="Cancel"){
+                      for (var item in agreementList) {
+                        // if(item.quantity>0||item.salesCount>0){
+                        if(item.quantity>0||item.salesCount>0){
+                          tableItems.add(
+                            SalesTableItem(
+                              itemName: item.productName,
+                              saleType: item.plans,
+                              price: item.plans == "Sale" ? item.price : 0,
+                              quantity: item.quantity > 0 ? item.quantity : item.salesCount,
+                              amount: item.plans == "Sale"
+                                  ? ((item.price * item.quantity > 0 ? item.quantity : item.salesCount).toDouble())
+                                  : 0.0,
 
-                    // for (var item in salesManPro.cancelAgreementsProducts(customerData)) {
-                    for (var item in agreementList) {
-                      if(item.quantity>0||item.salesCount>0){
-                        tableItems.add(
-                          SalesTableItem(
-                            itemName: item.productName,
-                            saleType: item.plans,
-                            price: item.plans == "Sale" ? item.price : 0,
-                            quantity: item.salesCount,
-                            amount: item.plans == "Sale" ? item.price * item.salesCount : 0,
-                          ),
-                        );
+                            ),
+                          );
+                        }
+                      }
+                    }else{
+                      for (var item in agreementList) {
+                        // if(item.quantity>0||item.salesCount>0){
+                        if(item.salesCount>0){
+                          tableItems.add(
+                            SalesTableItem(
+                              itemName: item.productName,
+                              saleType: item.plans,
+                              price: item.plans == "Sale" ? item.price : 0,
+                              quantity:  item.salesCount,
+                              amount: item.plans == "Sale"
+                                  ? ((item.price * item.salesCount).toDouble())
+                                  : 0.0,
+
+                            ),
+                          );
+                        }
                       }
                     }
+
 
                     if (tableItems.isEmpty) {
                       return const SizedBox.shrink();
@@ -495,14 +518,10 @@ class CancelAgreement extends StatelessWidget {
                       horizontalMargin: 2,
                       dataRowMinHeight: 7,
                       dataRowMaxHeight: 20,
-                      decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(5),
-                          border: Border.all(color: Colors.grey.shade200)
-                      ),
                       headingRowColor: MaterialStateColor.resolveWith(
                             (states) => whiteFFFF,
                       ),
-                      dividerThickness: 0.7,
+                      dividerThickness: 1.01,
                       showBottomBorder: true,
                       headingRowHeight: 20,
                       columns: <DataColumn>[
@@ -519,7 +538,7 @@ class CancelAgreement extends StatelessWidget {
                         ),
                         DataColumn(
                           label: Text(
-                            "SERIAL NUMBER",
+                            "SALE TYPE",
                             textAlign: TextAlign.center,
                             style: GoogleFonts.inter(
                               fontSize: 8,
@@ -531,7 +550,7 @@ class CancelAgreement extends StatelessWidget {
                         ),
                         DataColumn(
                           label: Text(
-                            "SALE TYPE",
+                            "PRICE",
                             textAlign: TextAlign.center,
                             style: GoogleFonts.inter(
                               fontSize: 8,
@@ -553,6 +572,17 @@ class CancelAgreement extends StatelessWidget {
                             maxLines: 1,
                           ),
                         ),
+                        DataColumn(
+                          label: Text(
+                            "TOTAL",
+                            textAlign: TextAlign.center,
+                            style: GoogleFonts.inter(
+                              fontSize: 8,
+                              color: Colors.black,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
                       ],
                       rows: tableItems.map((item) => DataRow(
                         cells: [
@@ -562,18 +592,6 @@ class CancelAgreement extends StatelessWidget {
                               textAlign: TextAlign.center,
                               style: GoogleFonts.inter(
                                 fontSize: 7.45,
-                                color: Colors.black,
-                                fontWeight: FontWeight.w500,
-                              ),
-                              maxLines: 1,
-                            ),
-                          ),
-                          DataCell(
-                            Text(
-                              '--',
-                              textAlign: TextAlign.center,
-                              style: GoogleFonts.inter(
-                                fontSize: 7,
                                 color: Colors.black,
                                 fontWeight: FontWeight.w500,
                               ),
@@ -594,7 +612,31 @@ class CancelAgreement extends StatelessWidget {
                           ),
                           DataCell(
                             Text(
+                              item.price.toStringAsFixed(2),
+                              textAlign: TextAlign.center,
+                              style: GoogleFonts.inter(
+                                fontSize: 7,
+                                color: Colors.black,
+                                fontWeight: FontWeight.w500,
+                              ),
+                              maxLines: 1,
+                            ),
+                          ),
+                          DataCell(
+                            Text(
                               item.quantity.toString(),
+                              textAlign: TextAlign.center,
+                              style: GoogleFonts.inter(
+                                fontSize: 7,
+                                color: Colors.black,
+                                fontWeight: FontWeight.w500,
+                              ),
+                              maxLines: 1,
+                            ),
+                          ),
+                          DataCell(
+                            Text(
+                              (item.price*item.quantity).toStringAsFixed(2),
                               textAlign: TextAlign.center,
                               style: GoogleFonts.inter(
                                 fontSize: 7,

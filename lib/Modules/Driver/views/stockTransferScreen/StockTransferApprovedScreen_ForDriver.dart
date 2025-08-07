@@ -32,14 +32,11 @@ class StockTransferApprovedScreenForDriver extends StatelessWidget {
 
 
   Widget build(BuildContext context) {
-
-
-
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
-    return Consumer<DriverProvider>(builder: (context1, value1, child) {
-      return SingleChildScrollView(
-        child: Column(
+    return SingleChildScrollView(
+      child: Consumer<DriverProvider>(builder: (context1, value1, child) {
+        return Column(
           children: [
             Container(
               // margin: EdgeInsets.symmetric(
@@ -184,7 +181,7 @@ class StockTransferApprovedScreenForDriver extends StatelessWidget {
                         padding: const EdgeInsets.symmetric(
                             vertical: 16, horizontal: 8),
                         decoration: BoxDecoration(
-                          color: item.addedByType == "Store Operator"
+                          color: item.addedByType == "Store Operator"||item.addedByType == "Store Manager"
                               ? yellowFFEB
                               : const Color(0xFFDBF3FF),
                           borderRadius: BorderRadius.circular(16),
@@ -222,9 +219,14 @@ class StockTransferApprovedScreenForDriver extends StatelessWidget {
                                                 : (item.transferTo == "Sales Executive"
                                                 ? "Transfer To: ${item.executiveName ?? 'Executive'}"
                                                 : "Transfer To: Route ${item.transferToRouteNumber ?? ''}"))
+                                                : (item.addedByType == "Store Manager" || item.addedByType == "Store Operator")
+                                                ? "Transfer From: Warehouse"
+                                                : (item.addedByType == "Sales Executive"
+                                                ? "Transfer From: ${item.addedByType ?? 'Executive'}"
                                                 : (item.transferTo == "Sales Executive"
                                                 ? "Transfer To: ${item.executiveName ?? 'Executive'}"
-                                                : "Transfer To: Route ${item.routeNumber ?? ''}"),
+                                                : "Transfer To: Route ${item.transferToRouteNumber ?? ''}")),
+
                                             fontSize: font15,
                                             fontweight: wt500,
                                           ),
@@ -282,27 +284,17 @@ class StockTransferApprovedScreenForDriver extends StatelessWidget {
                                   warehouseinnerCardBackground ?? greenFFCC,
                             ),
                             sizedBoxHT10,
-                            // PrimaryButton_Widget(
-                            //   text: isApproving ? 'Approved' : 'Approve',
-                            //   backgroundColor: blue8ED0,
-                            //   width: width / 1,
-                            //   height: height / 18,
-                            //   onPressed: () {
-                            //     value1.approveTransfer(item);
-                            //   },
-                            // ),
                           ],
                         ),
                       );
                     },
                     separatorBuilder: (context, index) {
-                      return sizedBoxHT10;
+                      return SizedBox.shrink();
                     },
                   ),
 
             // loaded and unloaded at same time ............
-
-            sizedBoxHT20,
+            sizedBoxHT10,
             value1.filteredApprovedLoadedAndUnloadedList.isNotEmpty
                 ? ListView.separated(
                     // physics: ScrollPhysics(),
@@ -360,7 +352,7 @@ class StockTransferApprovedScreenForDriver extends StatelessWidget {
                         padding: const EdgeInsets.symmetric(
                             vertical: 16, horizontal: 8),
                         decoration: BoxDecoration(
-                          color: item.addedByType == "Store Operator"
+                          color: item.addedByType == "Store Operator"||item.addedByType == "Store Manager"
                               ? yellowFFEB
                               : const Color(0xFFDBF3FF),
                           borderRadius: BorderRadius.circular(16),
@@ -398,9 +390,14 @@ class StockTransferApprovedScreenForDriver extends StatelessWidget {
                                                 : (item.transferTo == "Sales Executive"
                                                 ? "Transfer To: ${item.executiveName ?? 'Executive'}"
                                                 : "Transfer To: Route ${item.transferToRouteNumber ?? ''}"))
+                                                : (item.addedByType == "Store Manager" || item.addedByType == "Store Operator")
+                                                ? "Transfer From: Warehouse"
+                                                : (item.addedByType == "Sales Executive"
+                                                ? "Transfer From: ${item.addedByType ?? 'Executive'}"
                                                 : (item.transferTo == "Sales Executive"
                                                 ? "Transfer To: ${item.executiveName ?? 'Executive'}"
-                                                : "Transfer To: Route ${item.routeNumber ?? ''}"),
+                                                : "Transfer To: Route ${item.transferToRouteNumber ?? ''}")),
+
                                             fontSize: font15,
                                             fontweight: wt500,
                                           ),
@@ -495,10 +492,10 @@ class StockTransferApprovedScreenForDriver extends StatelessWidget {
                       return sizedBoxHT10;
                     },
                   )
-                : SizedBox(),
+                : SizedBox.shrink(),
 
             // unloaded List......
-            sizedBoxHT20,
+            sizedBoxHT10,
             value1.filteredApprovedUnloadedList.isNotEmpty
                 ? ListView.separated(
                     // physics: ScrollPhysics(),
@@ -522,7 +519,7 @@ class StockTransferApprovedScreenForDriver extends StatelessWidget {
                         padding: const EdgeInsets.symmetric(
                             vertical: 16, horizontal: 8),
                         decoration: BoxDecoration(
-                          color: item.addedByType == "Store Operator"
+                          color: item.addedByType == "Store Operator"||item.addedByType == "Store Manager"
                               ? yellowFFEB
                               : const Color(0xFFDBF3FF),
                           borderRadius: BorderRadius.circular(16),
@@ -560,9 +557,14 @@ class StockTransferApprovedScreenForDriver extends StatelessWidget {
                                                 : (item.transferTo == "Sales Executive"
                                                 ? "Transfer To: ${item.executiveName ?? 'Executive'}"
                                                 : "Transfer To: Route ${item.transferToRouteNumber ?? ''}"))
+                                                : (item.addedByType == "Store Manager" || item.addedByType == "Store Operator")
+                                                ? "Transfer From: Warehouse"
+                                                : (item.addedByType == "Sales Executive"
+                                                ? "Transfer From: ${item.addedByType ?? 'Executive'}"
                                                 : (item.transferTo == "Sales Executive"
                                                 ? "Transfer To: ${item.executiveName ?? 'Executive'}"
-                                                : "Transfer To: Route ${item.routeNumber ?? ''}"),
+                                                : "Transfer To: Route ${item.transferToRouteNumber ?? ''}")),
+
                                             fontSize: font15,
                                             fontweight: wt500,
                                           ),
@@ -635,7 +637,7 @@ class StockTransferApprovedScreenForDriver extends StatelessWidget {
                       return sizedBoxHT10;
                     },
                   )
-                : SizedBox(),
+                : SizedBox.shrink(),
 
             if (value1.searchQuery.isNotEmpty &&
                 value1.filteredApprovedLoadedList.isEmpty &&
@@ -676,9 +678,9 @@ class StockTransferApprovedScreenForDriver extends StatelessWidget {
             //     child: Center(child: Text("Pending list empty")),
             //   ),
           ],
-        ),
-      );
-    });
+        );
+      }),
+    );
   }
 }
 

@@ -59,7 +59,6 @@ class _OtpVerificationScreenSalesManState extends State<OtpVerificationScreenSal
 
   @override
   Widget build(BuildContext context) {
-    print("mmmmmmmmmmmmmmmmmmmmmmmmmmmmmm");
     final defaultPinTheme = PinTheme(
       width: 43,
       height: 43,
@@ -156,7 +155,7 @@ class _OtpVerificationScreenSalesManState extends State<OtpVerificationScreenSal
                             defaultPinTheme: defaultPinTheme,
                             focusedPinTheme: focusedPinTheme,
                             submittedPinTheme: submittedPinTheme,
-                            controller: authProvider.otpController,
+                            // controller: authProvider.otpController,
                             pinputAutovalidateMode: PinputAutovalidateMode.onSubmit,
                             showCursor: true,
                             onCompleted: (pin) {

@@ -563,8 +563,10 @@ class pendingScreenSaleseExecutive extends StatelessWidget {
                               height: height / 16,
                               onPressed: () async {
                                 final provider = Provider.of<DbProviderForStoreOperator>(context, listen: false);
-                                 provider.fetchDailyFinalClosingCountsExecutive(executiveId: exeId);
-                                 provider.fetchDailyFinalProductsDetailsExecutive(executiveId: exeId,regionId:regionId);
+
+                                provider.fetchAllStockTransferData(executiveId: exeId,);
+                                provider.fetchDailyFinalClosingCountsExecutive(executiveId: exeId);
+
                                 List<Map<String, dynamic>> fiveGallonLoadingList = [];
                                 if (loadedFiveGallon > 0) {
                                   fiveGallonLoadingList.add({

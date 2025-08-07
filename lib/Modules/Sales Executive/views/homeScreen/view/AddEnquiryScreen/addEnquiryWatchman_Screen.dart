@@ -308,7 +308,7 @@ class AddEnquiryWatchman_Screen extends StatelessWidget {
               return TextFormField_Widget(
                 onPressed: (){
                   provider.setSelectedLocation();
-                  showLocationBottomSheet(context,provider.enquiryCustomerLocationCt.text,route,region,formKeyBottomSheet);
+                  showLocationBottomSheet(context,provider.enquiryCustomerLocationCt.text,provider.selectedRoute,region,formKeyBottomSheet);
                 },
                 readOnly: true,
                 controller:provider.enquiryCustomerLocationCt,
@@ -411,13 +411,7 @@ class AddEnquiryWatchman_Screen extends StatelessWidget {
                         title: "Floor",
                         inputFormatters: [ LengthLimitingTextInputFormatter(5),],
                         onChanged: (value) async {
-                          final existing = await value3.getExistingRoom(value3.enquiryCustomerLocationCt.text,
-                              route, value3.enquiryCustomerBuildingNameCt.text,value, value3.enquiryCustomerRoomNumberCt.text);
-                          if (existing != null) {
-                            showRoomAlreadyEnquiredAlert(context,);
-                          } else {
-                            // Proceed with adding new enquiry
-                          }
+                          value3.enquiryCustomerRoomNumberCt.clear();
                         },
                         validator: (value) {
                           if (value == null || value.isEmpty) {
@@ -437,7 +431,7 @@ class AddEnquiryWatchman_Screen extends StatelessWidget {
                           inputFormatters: [ LengthLimitingTextInputFormatter(4),],
                           title: "Room Number",
                           onChanged: (value) async {
-                            final existing = await value3.getExistingRoom(value3.enquiryCustomerLocationCt.text, route, value3.enquiryCustomerBuildingNameCt.text, value3.enquiryCustomerFloorCt.text, value);
+                            final existing = await value3.getExistingRoom(value3.enquiryCustomerLocationCt.text, value3.selectedRoute, value3.enquiryCustomerBuildingNameCt.text, value3.enquiryCustomerFloorCt.text, value);
                             if (existing != null) {
                               showRoomAlreadyEnquiredAlert(context,);
                             } else {
@@ -754,7 +748,7 @@ const SizedBox(height: 10,),
                                 return TextFormField_Widget(
                                   onPressed: (){
                                     provider.setSelectedCurrentSupplier();
-                                    showCurrentSupplierBottomSheet(context,route,region,provider.enquiryCustomerCurrentSupplierCt.text,formKeyBottomSheet);
+                                    showCurrentSupplierBottomSheet(context,provider.selectedRoute,region,provider.enquiryCustomerCurrentSupplierCt.text,formKeyBottomSheet);
                                   },
                                   readOnly: true,
                                   controller:provider.enquiryCustomerCurrentSupplierCt,
@@ -1016,7 +1010,7 @@ const SizedBox(height: 10,),
                                     if (value3.isEnquiryLoading) {
                                       value3.addEnquiryForExistingCustomer(
                                         context,
-                                        route,
+                                        value3.selectedRoute,
                                         region,
                                         regionId,
                                         userName,
@@ -1041,7 +1035,7 @@ const SizedBox(height: 10,),
                                       if (value3.isEnquiryLoading) {
                                         value3.addEnquiryForExistingCustomer(
                                           context,
-                                          route,
+                                          value3.selectedRoute,
                                           region,
                                           regionId,
                                           userName,
@@ -1110,7 +1104,7 @@ const SizedBox(height: 10,),
                                         value3.isEnquiryLoaderOn();
                                         if(value3.isEnquiryLoading){
                                           value3.addEnquiry(context,
-                                              route,
+                                            value3.selectedRoute,
                                               region,regionId,
                                               userName,
                                               userId,
@@ -1135,7 +1129,7 @@ const SizedBox(height: 10,),
                                           value3.isEnquiryLoaderOn();
                                           if(value3.isEnquiryLoading){
                                             value3.addEnquiry(context,
-                                                route,
+                                              value3.selectedRoute,
                                                 region,regionId,
                                                 userName,
                                                 userId,
@@ -1191,7 +1185,7 @@ const SizedBox(height: 10,),
                                       String newCode=enquiryId.replaceFirst("EN", "");
                                       customerId= "CT$newCode";
                                     }
-                                    callNext(SalesDetailsScreen_AddEnquirySE(docId: key,userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId,route: route, fromWhere: fromWhere, loginUserType: loginUserType, customerId:customerId, fromAddedEnquiry: '',), context);
+                                    callNext(SalesDetailsScreen_AddEnquirySE(docId: key,userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId,route: value3.selectedRoute, fromWhere: fromWhere, loginUserType: loginUserType, customerId:customerId, fromAddedEnquiry: '',), context);
 
                                   }else{
                                     value3.showSnackbar(context, "Please select customer category");
@@ -1211,7 +1205,7 @@ const SizedBox(height: 10,),
                                         String newCode=enquiryId.replaceFirst("EN", "");
                                         customerId= "CT$newCode";
                                       }
-                                      callNext(SalesDetailsScreen_AddEnquirySE(docId: key,userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId,route: route,fromWhere: fromWhere, loginUserType: loginUserType, customerId: customerId, fromAddedEnquiry: '',), context);
+                                      callNext(SalesDetailsScreen_AddEnquirySE(docId: key,userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId,route: value3.selectedRoute,fromWhere: fromWhere, loginUserType: loginUserType, customerId: customerId, fromAddedEnquiry: '',), context);
                                     }else{
                                       value3.showSnackbar(context, "Please select customer category");
                                     }

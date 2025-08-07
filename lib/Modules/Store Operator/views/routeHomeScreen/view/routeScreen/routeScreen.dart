@@ -270,7 +270,7 @@ class RoutePendingScreen extends StatelessWidget {
                                         FittedBox(
                                           child: Text_Widget(
                                             text:
-                                            '${value.totalDamagedCount}',
+                                            '${value.finalDamagedCount}',
                                             fontSize: font14,
                                             fontweight: wt600,
                                             color: whiteFFFF,
@@ -548,12 +548,7 @@ class RoutePendingScreen extends StatelessWidget {
                 ),
                sizedBoxHT10,
                 Provider.of<DbProviderForStoreOperator>(context).shortageItems.isEmpty
-                    ? Text_Widget(
-                        text: "No shortage items available",
-                        fontSize: 14,
-                        color: Colors.grey,
-                        fontweight: FontWeight.w400,
-                      )
+                    ? SizedBox.shrink()
                     : Wrap(
                         spacing: 5,
                         runSpacing: 5,
@@ -888,7 +883,6 @@ class SpecialOrderRequestForStoreOperator extends StatelessWidget {
   Widget build(BuildContext context) {
     return Consumer<DbProviderForStoreOperator>(
       builder: (context, provider, child) {
-        // Show loading indicator while fetching data
         if (provider.isLoadingSpecialOrders) {
           return Column(
             children: [
@@ -912,46 +906,9 @@ class SpecialOrderRequestForStoreOperator extends StatelessWidget {
           );
         }
 
-        // Show message when no data is available
         if (provider.specialOrderItems.isEmpty) {
-          return Column(
-            children: [
-              Row(
-                children: [
-                  Image.asset(
-                    'assets/icons/specialOrderRequestIcon2.png',
-                    scale: 4,
-                  ),
-                  sizedBoxWT3,
-                  Text_Widget(
-                    text: "Special Order Request",
-                    fontSize: 14,
-                    fontweight: wt600,
-                  )
-                ],
-              ),
-              sizedBoxHT10,
-              Container(
-                width: double.infinity,
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-                margin: const EdgeInsets.symmetric(vertical: 8),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(12),
-                  color: backgroundColor ?? greenFFBA,
-                ),
-                child: Center(
-                  child: Text_Widget(
-                    text: "No special orders for this route",
-                    fontSize: 14,
-                  ),
-                ),
-              ),
-            ],
-          );
+          return SizedBox();
         }
-
-        // Show data when available
         return Column(
           children: [
             Row(
@@ -976,43 +933,36 @@ class SpecialOrderRequestForStoreOperator extends StatelessWidget {
                 borderRadius: BorderRadius.circular(12),
                 color: backgroundColor ?? greenFFBA,
               ),
-              child: provider.specialOrderItems.isEmpty
-                  ? Center(
-                      child: Text_Widget(
-                        text: "No special orders found",
-                        fontSize: 14,
+              child: Wrap(
+                spacing: 6.5,
+                children: provider.specialOrderItems.map((item) {
+                  return Padding(
+                    padding: const EdgeInsets.only(bottom: 5),
+                    child: Container(
+                      padding: EdgeInsets.symmetric(
+                          horizontal: 5, vertical: 5),
+                      decoration: BoxDecoration(
+                        color: itemBackgroundColor ?? whiteFFFF,
+                        borderRadius: BorderRadius.circular(8),
                       ),
-                    )
-                  : Wrap(
-                      spacing: 6.5,
-                      children: provider.specialOrderItems.map((item) {
-                        return Padding(
-                          padding: const EdgeInsets.only(bottom: 5),
-                          child: Container(
-                            padding: EdgeInsets.symmetric(
-                                horizontal: 5, vertical: 5),
-                            decoration: BoxDecoration(
-                              color: itemBackgroundColor ?? whiteFFFF,
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Image.asset(
-                                  item["icons"],
-                                  scale: 6,
-                                ),
-                                Text_Widget(
-                                  fontSize: font14,
-                                  text: '  ${item["label"]} : ${item["count"]}',
-                                  fontweight: wt500,
-                                ),
-                              ],
-                            ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          // Image.asset(
+                          //   item["icons"],
+                          //   scale: 6,
+                          // ),
+                          Text_Widget(
+                            fontSize: font14,
+                            text: '  ${item["label"]} : ${item["count"]}',
+                            fontweight: wt500,
                           ),
-                        );
-                      }).toList(),
+                        ],
+                      ),
                     ),
+                  );
+                }).toList(),
+              ),
             ),
           ],
         );

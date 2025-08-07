@@ -1283,6 +1283,19 @@ int selectedCustomerDsrBottles=0;
         }
         String cancelledOrderStatus = data["CANCELLED_ORDER_STATUS"]?.toString() ?? "-";
 
+        Map<String, dynamic>? productReturnData;
+        if (data["PRODUCT_RETURN_DATA"] != null && data["PRODUCT_RETURN_DATA"] is Map) {
+          productReturnData = Map<String, dynamic>.from(data["PRODUCT_RETURN_DATA"]);
+          // Ensure nested structure is preserved
+          if (productReturnData!['fiveGallonBottle'] != null && productReturnData!['fiveGallonBottle'] is Map) {
+            productReturnData!['fiveGallonBottle'] = Map<String, dynamic>.from(productReturnData!['fiveGallonBottle']);
+          }
+          if (productReturnData!['products'] != null && productReturnData!['products'] is Map) {
+            productReturnData!['products'] = Map<String, dynamic>.from(productReturnData!['products']);
+          }
+        }
+
+
         // Add to activityLogsList
         activityLogsList.add(ActivityModel(
           startSerialNumber + i,
@@ -1374,6 +1387,8 @@ int selectedCustomerDsrBottles=0;
 
 
           data["ASSIGNED_ROUTE"]?.toString() ?? "",
+          data["RETURN_STATUS"]?.toString() ?? "PENDING",
+            productReturnData
         ));
 
         print("Processed document: ${data["CUSTOMER_ID"] ?? "Unknown"}");
@@ -2073,7 +2088,15 @@ notifyListeners();
         carePro.applyInitalActivityLogs("MARK VACATION");
       },
     },
-
+    {
+      'label': 'Return Product',
+      'Image': 'assets/icons/return_product_img.png',
+      'tab': 'PRODUCT RETURN',
+      'action': (ActivityLogsProvider carePro) {
+        carePro.fetchActivityRegions();
+        carePro.applyInitalActivityLogs("PRODUCT RETURN");
+      },
+    },
     {
       'label': 'Other',
       'Image': 'assets/icons/otherIconBlkColor.png',
@@ -2194,11 +2217,13 @@ notifyListeners();
           .limit(3)
           .get();
 
+      print("ttttttttttttttttttt ${querySnapshot.docs.length}");
       // Convert documents to ActivityModel objects and update the list
       ThreeitemfilteractivityLogsList = querySnapshot.docs
           .map((doc) => ActivityModel.fromMap(doc.data() as Map<String, dynamic>))
           .toList();
 
+      print("yyyyyyyyyyyyyyyyyyyyyyyyy ${ThreeitemfilteractivityLogsList.length}");
       // Notify listeners if this is part of a ChangeNotifier
       notifyListeners();
     }

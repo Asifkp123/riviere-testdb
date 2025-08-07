@@ -68,66 +68,68 @@ class SalesDetailsScreen extends StatelessWidget {
                   SalesDetailsContainer_Widget(customerData: customerData,addedByName: addedByName,addedById: addedById,addedByPhone: addedByPhone,),
                   sizedBoxHT10,
                   /// phone orders
-                  // Container(
-                  //   height: 160,
-                  //   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 3),
-                  //   decoration: BoxDecoration(
-                  //     color: whiteFFFF,
-                  //     borderRadius: BorderRadius.circular(24),
-                  //   ),
-                  //   child: Column(
-                  //     mainAxisAlignment: MainAxisAlignment.start,
-                  //     children: [
-                  //       sizedBoxHT8,
-                  //       Row(
-                  //         children: [
-                  //           Text_Widget(
-                  //             text: 'Orders',
-                  //             fontSize: font16,
-                  //             fontweight: wt500,
-                  //             color: Colors.black,
-                  //           )
-                  //         ],
-                  //       ),
-                  //       // SizedBox(height: 8), // Add some spacing
-                  //       // Expanded(
-                  //       //   child: ListView.builder(
-                  //       //     padding: EdgeInsets.zero,
-                  //       //     shrinkWrap: false,
-                  //       //     physics: const BouncingScrollPhysics(),
-                  //       //     itemCount: salesmanPro.phoneOrderProductsList.length,
-                  //       //     itemBuilder: (context, index) {
-                  //       //       final product = salesmanPro.phoneOrderProductsList[index];
-                  //       //       return Padding(
-                  //       //         padding: const EdgeInsets.symmetric(vertical: 4.0),
-                  //       //         child: Row(
-                  //       //           mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  //       //           children: [
-                  //       //             Expanded( // Prevent overflow
-                  //       //               flex: 2,
-                  //       //               child: Text_Widget(
-                  //       //                 text: '${product.name} (${product.quantity} item${product.quantity > 1 ? 's' : ''})',
-                  //       //                 fontSize: font13,
-                  //       //                 fontweight: wt500,
-                  //       //                 color: Colors.black,
-                  //       //               ),
-                  //       //             ),
-                  //       //             Text_Widget(
-                  //       //               text: '${product.totalPrice.toStringAsFixed(2)} AED',
-                  //       //               fontSize: font13,
-                  //       //               fontweight: wt500,
-                  //       //               color: Colors.black,
-                  //       //               textAlign: TextAlign.right,
-                  //       //             ),
-                  //       //           ],
-                  //       //         ),
-                  //       //       );
-                  //       //     },
-                  //       //   ),
-                  //       // ),
-                  //     ],
-                  //   ),
-                  // ),
+                  if(fromWhere=="PHONE_ORDER")
+                  Container(
+                    height: 160,
+                    margin: const EdgeInsets.symmetric(vertical: 8),
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 3),
+                    decoration: BoxDecoration(
+                      color: whiteFFFF,
+                      borderRadius: BorderRadius.circular(24),
+                    ),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.start,
+                      children: [
+                        sizedBoxHT8,
+                        Row(
+                          children: [
+                            Text_Widget(
+                              text: 'Orders',
+                              fontSize: font16,
+                              fontweight: wt500,
+                              color: Colors.black,
+                            )
+                          ],
+                        ),
+                        SizedBox(height: 8), // Add some spacing
+                        Expanded(
+                          child: ListView.builder(
+                            padding: EdgeInsets.zero,
+                            shrinkWrap: false,
+                            physics: const BouncingScrollPhysics(),
+                            itemCount: salesmanPro.phoneOrderProductsList.length,
+                            itemBuilder: (context, index) {
+                              final product = salesmanPro.phoneOrderProductsList[index];
+                              return Padding(
+                                padding: const EdgeInsets.symmetric(vertical: 4.0),
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Expanded( // Prevent overflow
+                                      flex: 2,
+                                      child: Text_Widget(
+                                        text: '${product.name} (${product.quantity} item${product.quantity > 1 ? 's' : ''})',
+                                        fontSize: font13,
+                                        fontweight: wt500,
+                                        color: Colors.black,
+                                      ),
+                                    ),
+                                    Text_Widget(
+                                      text: '${product.totalPrice.toStringAsFixed(2)} AED',
+                                      fontSize: font13,
+                                      fontweight: wt500,
+                                      color: Colors.black,
+                                      textAlign: TextAlign.right,
+                                    ),
+                                  ],
+                                ),
+                              );
+                            },
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                   sizedBoxHT10,
                   // Container(
                   //   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
@@ -807,7 +809,7 @@ class SalesDetailsScreen extends StatelessWidget {
                             builder: (context23,salesmanPro,child) {
                               return InkWell(
                                 onTap: () {
-              ServiceAgreementProviderForSalesMan agreementPro=Provider.of<ServiceAgreementProviderForSalesMan>(context,listen: false);
+              ServiceAgreementProviderForSalesMan agreementPro= Provider.of<ServiceAgreementProviderForSalesMan>(context,listen: false);
                                   salesExecutivePro.clearQrControllers();
                                   agreementPro.onCategorySelected("Extra");
                                   salesmanPro.clearExtraAgreementControllers();
@@ -1813,76 +1815,110 @@ class SalesDetailsScreen extends StatelessWidget {
                                 }
            if(salesManProvider.selectedPaymentTypes.isNotEmpty||customerData.isCreditCustomer=="YES"){
     // if(salesManProvider.selectedSalePaymentType.isNotEmpty||salesManProvider.isCancelAgreement=="YES"){
-         bool isStockSufficient = await salesManProvider.checkStockAndShowAlert(context);
+    //      bool isStockSufficient = await salesManProvider.checkStockAndShowAlert(context);
          agreementPro.isGeneratePdf=false;
-              if (!isStockSufficient) {
-      showStockWarningDialog(
-        context: context,
-        message: "Low stock warning!",
-        onContinue: () async {
-          final prefs = await SharedPreferences.getInstance();
-          List<String>? staffRouteId = prefs.getStringList('routeId');
-          String? route = prefs.getString('route');
 
-          String key = DateTime.now().microsecondsSinceEpoch.toString();
-           salesManProvider.addDailySales(customerData,key,fromWhere,phoneOrderId);
+         final prefs = await SharedPreferences.getInstance();
+         List<String>? staffRouteId = prefs.getStringList('routeId');
+         String? route = prefs.getString('route');
 
-          if(salesExPro.localSerialNumbers.isNotEmpty){
-            await salesExPro.allSerialNumbersAdd(
-              customerId: customerData.customerId,
-              customerName: customerData.customerName,
-              customerPhone: customerData.customerPhone,
-              route: route,
-              routeId: staffRouteId!.first,
-              region: customerData.region,
-              regionId: customerData.regionId,
-              saleDate: DateTime.now().toString(),
-              saleDateMilli: DateTime.now().millisecondsSinceEpoch,
-            );
-          }
-          showConfirmationDialog(context);
-          Future.delayed(const Duration(seconds:3), () {
-            back(context);
-            double invoiceTotal = salesManProvider.salesDetailsGrandTotal - (salesManProvider.lostAgreementGrandTotal +salesManProvider.returnAgreementGrandTotal)+salesManProvider.extraFiveGallonTotalPrice;
-            callNextReplacement(InvoiceScreenForSalesMan(customerData: customerData, billId:key, totalAmount:invoiceTotal,userPhone:addedByPhone, fromWhere: fromWhere, userDesignation: userDesignation,), context);
-            // salesManProvider.decrementInStocks(staffRouteId!.first,customerData.regionId,customerData.route);
-          });
+         String key = DateTime.now().microsecondsSinceEpoch.toString();
+         salesManProvider.addDailySales(customerData,key,fromWhere,phoneOrderId);
 
-        },
-      );
+         if(salesExPro.localSerialNumbers.isNotEmpty){
+           await salesExPro.allSerialNumbersAdd(
+             customerId: customerData.customerId,
+             customerName: customerData.customerName,
+             customerPhone: customerData.customerPhone,
+             route: route,
+             routeId: staffRouteId!.first,
+             region: customerData.region,
+             regionId: customerData.regionId,
+             saleDate: DateTime.now().toString(),
+             saleDateMilli: DateTime.now().millisecondsSinceEpoch,
+           );
+         }
+         showConfirmationDialog(context);
+         final categoryProvider = Provider.of<SalesmenHomescreenProvider>(context, listen: false);
+         categoryProvider.selectCategory("Pending");
+         Future.delayed(const Duration(seconds:3), () {
+           back(context);
+           double invoiceTotal= salesManProvider.salesDetailsGrandTotal - (salesManProvider.lostAgreementGrandTotal +salesManProvider.returnAgreementGrandTotal+salesManProvider.extraAgreementGrandTotal);
+           callNextReplacement(InvoiceScreenForSalesMan(customerData: customerData, billId:key,
+             totalAmount:invoiceTotal,
+             userPhone:addedByPhone, fromWhere: fromWhere, userDesignation: userDesignation,), context);
+         });
 
-    }else{
+    //           if (!isStockSufficient) {
+    //   showStockWarningDialog(
+    //     context: context,
+    //     message: "Low stock warning!",
+    //     onContinue: () async {
+    //       final prefs = await SharedPreferences.getInstance();
+    //       List<String>? staffRouteId = prefs.getStringList('routeId');
+    //       String? route = prefs.getString('route');
+    //
+    //       String key = DateTime.now().microsecondsSinceEpoch.toString();
+    //        salesManProvider.addDailySales(customerData,key,fromWhere,phoneOrderId);
+    //
+    //       if(salesExPro.localSerialNumbers.isNotEmpty){
+    //         await salesExPro.allSerialNumbersAdd(
+    //           customerId: customerData.customerId,
+    //           customerName: customerData.customerName,
+    //           customerPhone: customerData.customerPhone,
+    //           route: route,
+    //           routeId: staffRouteId!.first,
+    //           region: customerData.region,
+    //           regionId: customerData.regionId,
+    //           saleDate: DateTime.now().toString(),
+    //           saleDateMilli: DateTime.now().millisecondsSinceEpoch,
+    //         );
+    //       }
+    //       showConfirmationDialog(context);
+    //       Future.delayed(const Duration(seconds:3), () {
+    //         back(context);
+    //         double invoiceTotal = salesManProvider.salesDetailsGrandTotal - (salesManProvider.lostAgreementGrandTotal +salesManProvider.returnAgreementGrandTotal)+salesManProvider.extraFiveGallonTotalPrice;
+    //         callNextReplacement(InvoiceScreenForSalesMan(customerData: customerData, billId:key, totalAmount:invoiceTotal,userPhone:addedByPhone, fromWhere: fromWhere, userDesignation: userDesignation,), context);
+    //         // salesManProvider.decrementInStocks(staffRouteId!.first,customerData.regionId,customerData.route);
+    //       });
+    //
+    //     },
+    //   );
+    //
+    // }
+    //           else{
+    //
+    //   final prefs = await SharedPreferences.getInstance();
+    //   List<String>? staffRouteId = prefs.getStringList('routeId');
+    //   String? route = prefs.getString('route');
+    //
+    //   String key = DateTime.now().microsecondsSinceEpoch.toString();
+    //   salesManProvider.addDailySales(customerData,key,fromWhere,phoneOrderId);
+    //
+    //   if(salesExPro.localSerialNumbers.isNotEmpty){
+    //     await salesExPro.allSerialNumbersAdd(
+    //       customerId: customerData.customerId,
+    //       customerName: customerData.customerName,
+    //       customerPhone: customerData.customerPhone,
+    //       route: route,
+    //       routeId: staffRouteId!.first,
+    //       region: customerData.region,
+    //       regionId: customerData.regionId,
+    //       saleDate: DateTime.now().toString(),
+    //       saleDateMilli: DateTime.now().millisecondsSinceEpoch,
+    //     );
+    //   }
+    //   showConfirmationDialog(context);
+    //   final categoryProvider = Provider.of<SalesmenHomescreenProvider>(context, listen: false);
+    //   categoryProvider.selectCategory("Pending");
+    //   Future.delayed(const Duration(seconds:3), () {
+    //     back(context);
+    //     double invoiceTotal = salesManProvider.salesDetailsGrandTotal - (salesManProvider.lostAgreementGrandTotal +salesManProvider.returnAgreementGrandTotal)+salesManProvider.extraFiveGallonTotalPrice;
+    //     callNextReplacement(InvoiceScreenForSalesMan(customerData: customerData, billId:key, totalAmount: invoiceTotal,userPhone:addedByPhone, fromWhere: fromWhere, userDesignation: userDesignation,), context);
+    //   });
+    //   // salesManProvider.decrementInStocks(staffRouteId!.first,customerData.regionId,customerData.route);
+    // }
 
-      final prefs = await SharedPreferences.getInstance();
-      List<String>? staffRouteId = prefs.getStringList('routeId');
-      String? route = prefs.getString('route');
-
-      String key = DateTime.now().microsecondsSinceEpoch.toString();
-      salesManProvider.addDailySales(customerData,key,fromWhere,phoneOrderId);
-
-      if(salesExPro.localSerialNumbers.isNotEmpty){
-        await salesExPro.allSerialNumbersAdd(
-          customerId: customerData.customerId,
-          customerName: customerData.customerName,
-          customerPhone: customerData.customerPhone,
-          route: route,
-          routeId: staffRouteId!.first,
-          region: customerData.region,
-          regionId: customerData.regionId,
-          saleDate: DateTime.now().toString(),
-          saleDateMilli: DateTime.now().millisecondsSinceEpoch,
-        );
-      }
-      showConfirmationDialog(context);
-      final categoryProvider = Provider.of<SalesmenHomescreenProvider>(context, listen: false);
-      categoryProvider.selectCategory("Pending");
-      Future.delayed(const Duration(seconds:3), () {
-        back(context);
-        double invoiceTotal = salesManProvider.salesDetailsGrandTotal - (salesManProvider.lostAgreementGrandTotal +salesManProvider.returnAgreementGrandTotal)+salesManProvider.extraFiveGallonTotalPrice;
-        callNextReplacement(InvoiceScreenForSalesMan(customerData: customerData, billId:key, totalAmount: invoiceTotal,userPhone:addedByPhone, fromWhere: fromWhere, userDesignation: userDesignation,), context);
-      });
-      // salesManProvider.decrementInStocks(staffRouteId!.first,customerData.regionId,customerData.route);
-    }
                                 }else{
                                   salesExPro.showSnackbar(context, "Please select payment type");
                                 }
@@ -1913,6 +1949,10 @@ class SalesDetailsScreen extends StatelessWidget {
                 activeColor: Colors.blue,
                 onChanged: (bool? value) {
                   provider.togglePaymentSelection(paymentType);
+                  if(!value!){
+                    provider.checkGrandTotalAmount(context,paymentType,customerData);
+                  }
+
                 },
               ),
             ),

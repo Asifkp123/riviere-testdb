@@ -84,6 +84,7 @@ class EnquiryButtonTabScreen extends StatelessWidget {
                         return GestureDetector(
                           onTap: () {
                             value.selectRouteFromAddEnquiry(index);
+                            value.fetchLocation(item,region);
                           },
                           child: Container(
                             margin: const EdgeInsets.symmetric(horizontal: 6),
@@ -106,7 +107,7 @@ class EnquiryButtonTabScreen extends StatelessWidget {
                             ),
                             child: Center(
                               child: Text(
-                                value.salesExecutiveRouteList[index],
+                                value.newRoutesListForSE[index],
                                 style: TextStyle(
                                     color: value.selectedRoute==item ? whiteFFFF : black0000,
                                     fontSize: 14),

@@ -72,9 +72,7 @@ class EnquiryHomeScreen_salesExecutive extends StatelessWidget {
                         }else{
                           callNext(Salesdetailsscreenforhomescreentabsalescustomers(customerData: customerDetailsModel), context);
                           provider.downloadLoaderOff();
-
                         }
-
                       } else {
                         ScaffoldMessenger.of(context).showSnackBar(
                             const SnackBar(content: Text('Customer details not found'))

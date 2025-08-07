@@ -3905,15 +3905,15 @@ class DriverProvider with ChangeNotifier {
     else if (filterType == "Route or Executive") {
 
       filteredApprovedLoadedList = filteredApprovedLoadedList.where((transfer) {
-        return transfer.addedByType == "Driver";
+        return transfer.addedByType == "Driver"|| transfer.addedByType == "Sales Executive";
       }).toList();
 
       filteredApprovedUnloadedList = filteredApprovedUnloadedList.where((transfer) {
-        return transfer.addedByType == "Driver";
+        return transfer.addedByType == "Driver"|| transfer.addedByType == "Sales Executive";
       }).toList();
 
       filteredApprovedLoadedAndUnloadedList = filteredApprovedLoadedAndUnloadedList.where((transfer) {
-        return transfer.addedByType == "Driver";
+        return transfer.addedByType == "Driver"|| transfer.addedByType == "Sales Executive";
       }).toList();
     }
 
@@ -3974,8 +3974,8 @@ class DriverProvider with ChangeNotifier {
           .collection("STOCK_TRANSFER")
           .where('TRANSFER_STATUS', isEqualTo: 'Approved')
           .where('REGION_ID', isEqualTo: staffRegionId)
-          .where('ROUTE_NUMBER', isEqualTo: routeNumber)
-          .where('ADDED_BY_TYPE', whereIn:["Store Operator" ,"Store Operator"] )
+          .where('TRANSFER_TO_ROUTE_NUMBER', isEqualTo: routeNumber)
+          .where('ADDED_BY_TYPE', whereIn:["Store Manager","Driver","Store Operator","Sales Executive"] )
           .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
           .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
           .where('APPROVED_USER_TYPE', isEqualTo: "Driver")
@@ -3986,10 +3986,9 @@ class DriverProvider with ChangeNotifier {
           .collection("STOCK_TRANSFER")
           .where('TRANSFER_STATUS', isEqualTo: 'Approved')
           .where('REGION_ID', isEqualTo: staffRegionId)
-          .where('TRANSFER_TO_ROUTE_NUMBER', isEqualTo: routeNumber)
+          .where('ADDED_BY', isEqualTo: currentStaffDetails?.staffId)
           .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
           .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
-          .where('APPROVED_USER_TYPE', isEqualTo: "Driver")
           .orderBy('ADDED_DATE', descending: true)
           .get();
 
@@ -5678,7 +5677,7 @@ class DriverProvider with ChangeNotifier {
                 routeName,
                 loadedValue,
                 unloadedValue,
-                "0",
+                // "0",
               ]);
             }
           }
@@ -5693,7 +5692,7 @@ class DriverProvider with ChangeNotifier {
                 routeName,
                 loadedValue,
                 unloadedValue,
-                "0",
+                // "0",
               ]);
             }
           }
@@ -5709,7 +5708,7 @@ class DriverProvider with ChangeNotifier {
                   routeName,
                   loadedValue,
                   unloadedValue,
-                  "0",
+                  // "0",
                 ]);
               }
             }
@@ -5725,7 +5724,7 @@ class DriverProvider with ChangeNotifier {
                 routeName,
                 loadedValue,
                 unloadedValue,
-                "0",
+                // "0",
               ]);
             }
           }
@@ -5739,7 +5738,7 @@ class DriverProvider with ChangeNotifier {
                 routeName,
                 loadedValue,
                 unloadedValue,
-                "0",
+                // "0",
               ]);
             }
           }
@@ -5755,7 +5754,7 @@ class DriverProvider with ChangeNotifier {
                   routeName,
                   loadedValue,
                   unloadedValue,
-                  "0",
+                  // "0",
                 ]);
               }
             }
@@ -5789,7 +5788,7 @@ class DriverProvider with ChangeNotifier {
                 " ${transfer.executiveName}",
                 loadedValue,
                 unloadedValue,
-                "0",
+                // "0",
               ]);
             }
           }
@@ -5804,7 +5803,7 @@ class DriverProvider with ChangeNotifier {
                 " ${transfer.executiveName}",
                 loadedValue,
                 unloadedValue,
-                "0",
+                // "0",
               ]);
             }
           }
@@ -5821,7 +5820,7 @@ class DriverProvider with ChangeNotifier {
                   " ${transfer.executiveName}",
                   loadedValue,
                   unloadedValue,
-                  "0",
+                  // "0",
                 ]);
               }
             }
@@ -5837,7 +5836,7 @@ class DriverProvider with ChangeNotifier {
                 " ${transfer.executiveName}",
                 loadedValue,
                 unloadedValue,
-                "0",
+                // "0",
               ]);
             }
           }
@@ -5851,7 +5850,7 @@ class DriverProvider with ChangeNotifier {
                 " ${transfer.executiveName}",
                 loadedValue,
                 unloadedValue,
-                "0",
+                // "0",
               ]);
             }
           }
@@ -5867,7 +5866,7 @@ class DriverProvider with ChangeNotifier {
                   " ${transfer.executiveName}",
                   loadedValue,
                   unloadedValue,
-                  "0",
+                  // "0",
                 ]);
               }
             }
@@ -6592,6 +6591,10 @@ class DriverProvider with ChangeNotifier {
 
 
   int _totalDamagedCountHome = 0;
+  int _stockTransferDamageSum = 0;
+  int _finalDamagedCount = 0;
+  int get stockTransferDamageSum => _stockTransferDamageSum;
+  int get finalDamagedCount => _finalDamagedCount;
 
   int get totalDamagedCountHome => _totalDamagedCountHome;
 
@@ -6622,7 +6625,6 @@ class DriverProvider with ChangeNotifier {
       for (var doc in querySnapshot.docs) {
         Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
 
-
         if (data['FILLED_FIVE_GALLON_BOTTLE'] != null) {
           totalFilledDamage += (data['FILLED_FIVE_GALLON_BOTTLE'] as num).toInt();
         }
@@ -6633,13 +6635,71 @@ class DriverProvider with ChangeNotifier {
       }
 
       int totalDamagedBottles = totalFilledDamage + totalEmptyDamage;
-
       _totalDamagedCountHome = totalDamagedBottles;
       print("total damage  $totalDamagedBottles");
+
+      await getStockTransferDamageSum();
+
       notifyListeners();
     } catch (e) {
       print("Error fetching damage data $e");
+    }
+  }
 
+  Future<void> getStockTransferDamageSum() async {
+    try {
+      _stockTransferDamageSum = 0;
+
+      DateTime day = DateTime.now();
+      DateTime firstDate = DateTime(day.year, day.month, day.day);
+      DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      String? routeNumber = prefs.getString('route');
+      String? regionId = prefs.getString('regionId');
+
+      QuerySnapshot querySnapshot = await db.collection("STOCK_TRANSFER")
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+          .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+          .where("REGION_ID", isEqualTo: regionId)
+          .where("TRANSFER_TYPE", isEqualTo: "UNLOADED")
+          .where("TRANSFER_STATUS", isEqualTo: "Approved")
+          .where("TRANSFER_TO_ROUTE_NUMBER", isEqualTo: routeNumber)
+          .get();
+
+
+      if (querySnapshot.docs.isNotEmpty) {
+        for (var doc in querySnapshot.docs) {
+          Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+
+          if (data['OTHER_PRODUCTS'] != null) {
+            List<dynamic> otherProducts = data['OTHER_PRODUCTS'];
+
+            for (var product in otherProducts) {
+              Map<String, dynamic> productData = product as Map<String, dynamic>;
+
+              if (productData['productCategory'] == "Five Gallon Filled Damage Bottle") {
+                if (productData['quantity'] != null) {
+                  _stockTransferDamageSum += (productData['quantity'] as num).toInt();
+                }
+              }
+            }
+          }
+        }
+        _finalDamagedCount = _totalDamagedCountHome - _stockTransferDamageSum;
+      } else {
+        _finalDamagedCount = _totalDamagedCountHome;
+        print("No STOCK_TRANSFER data found. Using original damage count: $_totalDamagedCountHome");
+      }
+
+      print("Stock Transfer Damage Sum: $_stockTransferDamageSum");
+      print("Original Damage Count: $_totalDamagedCountHome");
+      print("Final Damage Count: $_finalDamagedCount");
+
+
+    } catch (e) {
+      print("Error fetching stock transfer damage data: $e");
+      _finalDamagedCount = _totalDamagedCountHome;
     }
   }
 
@@ -6904,7 +6964,6 @@ bool isShortageLoading = false;
       for (var product in productList) {
         product.controller.clear();
       }
-      await getExcessShortageData();
       // isShortageLoading = true;
       await getExcessShortageData();
       notifyListeners();
@@ -6944,28 +7003,6 @@ bool isShortageLoading = false;
 
       for (var doc in querySnapshot.docs) {
         Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
-
-
-        int filledBottles = data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0;
-        if (filledBottles > 0) {
-          Map<String, dynamic> item = {
-            'name': 'Filled Five Gallon',
-            'count': filledBottles,
-            'type': data['TYPE'] ?? "EXCESS"
-          };
-
-          shortageItems.add(item);
-        }
-        int emptyBottles = data['EMPTY_FIVE_GALLON_BOTTLE'] ?? 0;
-        if (emptyBottles > 0) {
-          Map<String, dynamic> item = {
-            'name': 'Empty Five Gallon ',
-            'count': emptyBottles,
-            'type': data['TYPE'] ?? "EXCESS"
-          };
-          shortageItems.add(item);
-        }
-
         List<dynamic> otherProducts = data['OTHER_PRODUCTS'] ?? [];
         for (var product in otherProducts) {
           Map<String, dynamic> item = {

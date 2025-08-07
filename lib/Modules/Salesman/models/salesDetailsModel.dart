@@ -41,6 +41,7 @@ class SummaryDetailsModel {
   final Map<String, dynamic> products;
   final Map<String, dynamic> couponDataList;
   int filledfivegallonbottle;
+  double totalLostAmount;
 
   SummaryDetailsModel({
     required this.billId,
@@ -56,6 +57,7 @@ class SummaryDetailsModel {
     required this.paymentsTypes,
     required this.filledfivegallonbottle,
     required this.couponDataList,
+    required this.totalLostAmount,
 
   }) : fiveGallonBottle = fiveGallonBottle ?? FiveGallonBottleModel(
     deposit: 0,
@@ -128,6 +130,7 @@ class SummaryDetailsModel {
           ? int.tryParse(map['FILLED_FIVE_GALLON_BOTTLE']) ?? 0
           : (map['FILLED_FIVE_GALLON_BOTTLE'] ?? 0),
       couponDataList: couponsList,
+      totalLostAmount:(map["LOST_AMOUNT"]?? 0).toDouble()
     );
   }
 
@@ -143,7 +146,8 @@ class SummaryDetailsModel {
       'PRODUCTS': products,
       'TOTAL_PRICE': agreementPrice,
       'PAYMENT_TYPE': paymentsTypes,
-      'FILLED_FIVE_GALLON_BOTTLE':filledfivegallonbottle
+      'FILLED_FIVE_GALLON_BOTTLE':filledfivegallonbottle,
+      'LOST_AMOUNT': totalLostAmount,
     };
   }
 }

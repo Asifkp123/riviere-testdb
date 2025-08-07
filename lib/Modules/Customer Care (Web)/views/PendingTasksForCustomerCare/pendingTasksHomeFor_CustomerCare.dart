@@ -13,6 +13,7 @@ import 'package:riviere/Modules/Customer%20Care%20(Web)/views/PendingTasksForCus
 import 'package:riviere/Modules/Customer%20Care%20(Web)/views/PendingTasksForCustomerCare/pending_task_new_customer.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/views/PendingTasksForCustomerCare/pending_task_onvacations.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/views/PendingTasksForCustomerCare/pending_task_other_calls.dart';
+import 'package:riviere/Modules/Customer%20Care%20(Web)/views/PendingTasksForCustomerCare/pending_task_return_prouct.dart';
 import 'package:syncfusion_flutter_datepicker/datepicker.dart';
 
 import '../../../../Constants/SizedBox.dart';
@@ -34,6 +35,16 @@ class PendingTasksHomeForCustomerCare extends StatefulWidget {
 }
 
 class _PendingTasksHomeForCustomerCareState extends State<PendingTasksHomeForCustomerCare> {
+
+  // @override
+  // void initState() {
+  //   super.initState();
+  //   WidgetsBinding.instance.addPostFrameCallback((_) {
+  //     final dbProvider = Provider.of<PendingTasksProvider>(context, listen: false);
+  //     dbProvider.getPendingTasksHeaderCount();
+  //   });
+  // }
+
   @override
   Widget build(BuildContext context) {
 
@@ -633,6 +644,9 @@ class _PendingTasksHomeForCustomerCareState extends State<PendingTasksHomeForCus
         return PendingTaskLocationTaskWidget();
       // case 'On vacation':
       //   return PendingTaskOnvacations();
+    //
+    case 'Return Product':
+        return PendingTaskReturnProuct();
       // case 'Existing Customer':
       //   return PendingTaskExistingCustomer();
            case 'New Customer':
@@ -942,7 +956,7 @@ class _PendingTasksHomeForCustomerCareState extends State<PendingTasksHomeForCus
       case "Assigned to Call Center":
         // return const Expanded(child: CustomTabsForAssignedToCallCenter());
         return Expanded(child: TicketsraisedForAssignedtabs());
-      case "Cancelled Orders":
+      case "Cancelled & Rescheduled Phone Orders":
         return const PendingCancelledOrderforcustomercare();
       default:
         return const Center(child: Text("No Orders Available"));
@@ -1132,6 +1146,15 @@ class _IconDropDownState extends State<IconDropDown> {
         // carePro.fetchInitalActivities("NEW CUSTOMER");
       },
     },
+    {
+      'label': 'Return Product',
+      'Image': 'assets/icons/newCusBlkColor.jpg',
+      'tab': 'RETURN PRODUCT',
+      'action': (CustomerCareWebMainProvider carePro) {
+        // carePro.fetchActivityRegions();
+        // carePro.fetchInitalActivities("NEW CUSTOMER");
+      },
+    },
     // {
     //   'label': 'Existing Customer',
     //   'Image': 'assets/icons/personBlkColor.jpg',
@@ -1163,10 +1186,12 @@ class _IconDropDownState extends State<IconDropDown> {
   ];
   int selectedTabIndex = 0;
 
+
   @override
   Widget build(BuildContext context) {
     final mProvider = Provider.of<MainProvider>(context);
     final carepro = Provider.of<PendingTasksProvider>(context);
+
 
     return Container(
       height: 40,
@@ -1211,6 +1236,7 @@ class _IconDropDownState extends State<IconDropDown> {
             ),
             // Actual Dropdown Items
             ...tabOptions.asMap().entries.map((entry) {
+
               int index = entry.key;
               Map<String, dynamic> option = entry.value;
               return DropdownMenuItem<int>(
@@ -1233,6 +1259,20 @@ class _IconDropDownState extends State<IconDropDown> {
                         color: Colors.black,
                       ),
                     ),
+                    Spacer(),
+                    CircleAvatar(
+                      backgroundColor: Color(0xffEB0004),
+                      radius: 13,
+                      child: Text(
+                        '${carepro.getCountForCallType(option['tab'] as String)}',
+                        style: const TextStyle(
+                          fontSize: 12,
+                          color: Colors.white,
+                          fontWeight: FontWeight.w400,
+                          fontFamily: 'Poppins',
+                        ),
+                      ),
+                    )
                   ],
                 ),
               );
@@ -1290,7 +1330,7 @@ class _CallBackIconAlertState extends State<CallBackIconAlert> {
 
     return Container(
       height: 40,
-      width: 220,
+      width: 340,
       padding: const EdgeInsets.all(5),
 
       decoration: BoxDecoration(
@@ -1357,6 +1397,22 @@ class _CallBackIconAlertState extends State<CallBackIconAlert> {
                         fontFamily: 'Poppins',
                       ),
                     ),
+                    Spacer(),
+                     CircleAvatar(
+                      backgroundColor: Color(0xffEB0004),
+                      radius: 13,
+                       child: Text(
+                         label == "Call Back" ? '${pro.getCountForCallType('CALL_BACK')}'
+                         : label == "Assigned to Call Center" ? pro.totalAssignToCallCenterCount.toString()
+                         : '${pro.getCountForCallType('CANCELLED_ORDER')}',
+                         style: const TextStyle(
+                           fontSize: 12,
+                           color: Colors.white,
+                           fontWeight: FontWeight.w400,
+                           fontFamily: 'Poppins',
+                         ),
+                       ),
+                    )
                   ],
                 ),
               );
