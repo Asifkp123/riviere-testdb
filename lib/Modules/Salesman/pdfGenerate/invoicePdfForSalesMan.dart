@@ -1066,58 +1066,7 @@ mergedPdf.addPage(
               pw.SizedBox(height: 10),
 
               // Items Table
-              pw.Container(
-                padding: const pw.EdgeInsets.all(1),
-                decoration: pw.BoxDecoration(
-                  borderRadius: const pw.BorderRadius.all(pw.Radius.circular(5)),
-                  border: pw.Border.all(color: PdfColors.grey300),
-                ),
-                child: pw.Column(
-                  children: [
-                    _buildItemsTableInvoice(salesmanPro, customerData),
-                    pw.SizedBox(height: 10),
-                    pw.Padding(
-                      padding: const pw.EdgeInsets.only(right: 8),
-                      child: pw.Row(
-                        mainAxisAlignment: pw.MainAxisAlignment.end,
-                        children: [
-                          pw.RichText(
-                            text: pw.TextSpan(
-                              children: [
-                                pw.TextSpan(
-                                  text: "Total Amount",
-                                  style: pw.TextStyle(
-                                    fontSize: 9,
-                                    color: PdfColors.black,
-                                    fontWeight: pw.FontWeight.bold,
-                                  ),
-                                ),
-                                pw.TextSpan(
-                                  text: ":     ",
-                                  style: pw.TextStyle(
-                                    fontSize: 9,
-                                    color: PdfColors.black,
-                                    fontWeight: pw.FontWeight.bold,
-                                  ),
-                                ),
-                                pw.TextSpan(
-                                  text: "AED $totalAmount",
-                                  style: pw.TextStyle(
-                                    fontSize: 9,
-                                    color: PdfColors.black,
-                                    fontWeight: pw.FontWeight.bold,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          )
-                        ],
-                      ),
-                    ),
-                    pw.SizedBox(height: 5),
-                  ],
-                ),
-              ),
+              _buildItemsTableInvoice(salesmanPro, customerData,font,fontBold,fontMedium),
 
               pw.Spacer(),
 
@@ -1334,20 +1283,7 @@ mergedPdf.addPage(
                   pw.SizedBox(height: 10),
 
                   // Items Table
-                  pw.Container(
-                    padding: const pw.EdgeInsets.all(1),
-                    decoration: pw.BoxDecoration(
-                      borderRadius: const pw.BorderRadius.all(pw.Radius.circular(5)),
-                      border: pw.Border.all(color: PdfColors.grey300),
-                    ),
-                    child: pw.Column(
-                      children: [
-                        _buildItemsTable( salesmanPro,customerData, totalAmount, font, fontBold, fontMedium,agreementType),
-
-                        pw.SizedBox(height: 10),
-                      ],
-                    ),
-                  ),
+                  _buildItemsTable( salesmanPro,customerData, totalAmount, font, fontBold, fontMedium,agreementType),
 
                   pw.SizedBox(height: 10),
 
@@ -1533,13 +1469,15 @@ mergedPdf.addPage(
     }
 
     for (var item in salesmanPro.getSelectedExtraAgreementItems()) {
-      tableData.add([
-        '${item.productName} ',
-        item.plans,
-        item.price.toStringAsFixed(2),
-        item.salesCount.toStringAsFixed(2),
-        (item.salesCount * item.price).toStringAsFixed(2),
-      ]);
+      if(item.plans == "Facility"){
+        tableData.add([
+          '${item.productName} ',
+          item.plans,
+          item.price.toStringAsFixed(2),
+          item.salesCount.toStringAsFixed(2),
+          (item.salesCount * item.price).toStringAsFixed(2),
+        ]);
+      }
     }
 
     if (salesmanPro.fiveGallonReturnDeposit != 0) {
@@ -1636,6 +1574,9 @@ mergedPdf.addPage(
       return sum + val;
     });
 
+    if (tableData.isEmpty) {
+      return pw.SizedBox.shrink();
+    }
     // Build PDF Table
     return pw.Table(
       border: const pw.TableBorder(
@@ -1720,11 +1661,12 @@ mergedPdf.addPage(
 
 
 
-  static pw.Widget _buildItemsTableInvoice(SalesManProvider salesmanPro, CustomerDetailsModel customerData) {
+  static pw.Widget _buildItemsTableInvoice(SalesManProvider salesmanPro, CustomerDetailsModel customerData,
+      pw.Font font,
+      pw.Font fontBold,
+      pw.Font fontMedium,) {
     List<List<String>> tableData = [];
 
-    // Add table headers
-    tableData.add(["ITEM", "SALE TYPE", "PRICE", "QTY", "TOTAL"]);
     // Add sales items
     if (salesmanPro.dsrSaleCount > 0) {
       tableData.add([
@@ -1810,32 +1752,117 @@ mergedPdf.addPage(
 
     }
 
-    // Create the table
-    return pw.Table.fromTextArray(
-      border: const pw.TableBorder(horizontalInside: pw.BorderSide(color: PdfColors.grey300)),
-      headerDecoration: const pw.BoxDecoration(
-        color: PdfColors.white,
+    // // Create the table
+    // return pw.Table.fromTextArray(
+    //   border: const pw.TableBorder(horizontalInside: pw.BorderSide(color: PdfColors.grey300)),
+    //   headerDecoration: const pw.BoxDecoration(
+    //     color: PdfColors.white,
+    //   ),
+    //   headerHeight: 20,
+    //   cellHeight: 18,
+    //   cellAlignments: {
+    //     0: pw.Alignment.centerLeft,
+    //     1: pw.Alignment.center,
+    //     2: pw.Alignment.center,
+    //     3: pw.Alignment.center,
+    //     4: pw.Alignment.center,
+    //   },
+    //   headerStyle: pw.TextStyle(
+    //     color: PdfColors.black,
+    //     fontSize: 8,
+    //     fontWeight: pw.FontWeight.bold,
+    //   ),
+    //   cellStyle: const pw.TextStyle(
+    //     color: PdfColors.black,
+    //     fontSize: 7,
+    //   ),
+    //   data: tableData,
+    // );
+
+    double totalAmountCalc = tableData.fold(0.0, (sum, row) {
+      double val = double.tryParse(row[4]) ?? 0.0;
+      return sum + val;
+    });
+
+    return pw.Table(
+      border: const pw.TableBorder(
+        top: pw.BorderSide(color: PdfColors.grey, width: 0.5),
+        bottom: pw.BorderSide(color: PdfColors.grey, width: 0.5),
+        left: pw.BorderSide(color: PdfColors.grey, width: 0.5),
+        right: pw.BorderSide(color: PdfColors.grey, width: 0.5),
+        horizontalInside: pw.BorderSide(color: PdfColors.grey, width: 0.5),
       ),
-      headerHeight: 20,
-      cellHeight: 18,
-      cellAlignments: {
-        0: pw.Alignment.centerLeft,
-        1: pw.Alignment.center,
-        2: pw.Alignment.center,
-        3: pw.Alignment.center,
-        4: pw.Alignment.center,
-      },
-      headerStyle: pw.TextStyle(
-        color: PdfColors.black,
-        fontSize: 8,
-        fontWeight: pw.FontWeight.bold,
-      ),
-      cellStyle: const pw.TextStyle(
-        color: PdfColors.black,
-        fontSize: 7,
-      ),
-      data: tableData,
+      children: [
+        // Header Row
+        pw.TableRow(
+          decoration: const pw.BoxDecoration(color: PdfColors.white),
+          children: [
+            pw.Padding(
+              padding: const pw.EdgeInsets.all(5),
+              child: pw.Text('ITEM', style: pw.TextStyle(font: fontBold, fontSize: 8)),
+            ),
+            pw.Padding(
+              padding: const pw.EdgeInsets.all(5),
+              child: pw.Text('SALE TYPE', style: pw.TextStyle(font: fontBold, fontSize: 8)),
+            ),  pw.Padding(
+              padding: const pw.EdgeInsets.all(5),
+              child: pw.Text('RATE', style: pw.TextStyle(font: fontBold, fontSize: 8)),
+            ),
+            pw.Padding(
+              padding: const pw.EdgeInsets.all(5),
+              child: pw.Text('QTY', style: pw.TextStyle(font: fontBold, fontSize: 8)),
+            ),
+            pw.Padding(
+              padding: const pw.EdgeInsets.all(5),
+              child: pw.Text('TOTAL', style: pw.TextStyle(font: fontBold, fontSize: 8)),
+            ),
+          ],
+        ),
+        // Data Rows
+        ...tableData.map((itemRow) => pw.TableRow(
+          children: [
+            pw.Padding(
+              padding: const pw.EdgeInsets.all(5),
+              child: pw.Text(itemRow[0], style: pw.TextStyle(font: font, fontSize: 7)),
+            ),
+            pw.Padding(
+              padding: const pw.EdgeInsets.all(5),
+              child: pw.Text(itemRow[1], style: pw.TextStyle(font: font, fontSize: 7)),
+            ), pw.Padding(
+              padding: const pw.EdgeInsets.all(5),
+              child: pw.Text(itemRow[2], style: pw.TextStyle(font: font, fontSize: 7)),
+            ),
+            pw.Padding(
+              padding: const pw.EdgeInsets.all(5),
+              child: pw.Text(itemRow[3], style: pw.TextStyle(font: font, fontSize: 7)),
+            ),
+            pw.Padding(
+              padding: const pw.EdgeInsets.all(5),
+              child: pw.Text('${itemRow[4]} AED', style: pw.TextStyle(font: fontBold, fontSize: 7)),
+            ),
+          ],
+        )),
+        // Total Row
+        pw.TableRow(
+          decoration: const pw.BoxDecoration(color: PdfColors.white),
+          children: [
+            pw.SizedBox(),
+            pw.SizedBox(),
+            pw.SizedBox(),
+            pw.Padding(
+              padding: const pw.EdgeInsets.all(5),
+              child: pw.Text(
+                  'Total Amount:',
+                  style: pw.TextStyle(font: fontBold, fontSize: 8)),),
+            pw.Padding(
+              padding: const pw.EdgeInsets.all(5),
+              child: pw.Text('${totalAmountCalc.toStringAsFixed(2)} AED', style: pw.TextStyle(font: fontBold, fontSize: 8)),
+            ),
+          ],
+        ),
+      ],
     );
+
   }
 
   static Future<void> shareCancelAndLostPdf({
@@ -4417,7 +4444,6 @@ class ServiceAgreementsPdfExportInDb {
       pw.Font fontMedium,) {
     List<List<String>> tableData = [];
     // Add table headers
-    tableData.add(["ITEM", "SALE TYPE", "PRICE", "QTY", "TOTAL"]);
     // Add sales items
     if (summaryData.filledfivegallonbottle > 0) {
       tableData.add([
