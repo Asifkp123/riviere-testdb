@@ -409,7 +409,7 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                                 SizedBox(
                                   child: Column(
                                     crossAxisAlignment:
-                                        CrossAxisAlignment.start,
+                                        CrossAxisAlignment.end,
                                     children: [
                                       sizedBoxHT10,
                                       Text_Widget(
@@ -455,7 +455,7 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                                SizedBox(
                                  child: Column(
                                    crossAxisAlignment:
-                                   CrossAxisAlignment.start,
+                                   CrossAxisAlignment.end,
                                    children: [
                                      Text_Widget(
                                          text: "Credit Customer",
@@ -470,7 +470,7 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                              ],
                            ),
                             sizedBoxHT10,
-                            customerData.classification =="Corporate Customer" && customerData.isCreditCustomer == "YES"?
+                            customerData.classification =="Corporate Customer"?
                            Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
@@ -489,7 +489,7 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                                 SizedBox(
                                   child: Column(
                                     crossAxisAlignment:
-                                    CrossAxisAlignment.start,
+                                    CrossAxisAlignment.end,
                                     children: [
                                       Text_Widget(
                                           text: "Payment Term",
@@ -502,7 +502,7 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                                   ),
                                 ),
                               ],
-                            ):SizedBox(),
+                            ):SizedBox.shrink(),
                            sizedBoxHT10,
                             Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -526,7 +526,7 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                                 SizedBox(
                                   child: Column(
                                     crossAxisAlignment:
-                                        CrossAxisAlignment.start,
+                                        CrossAxisAlignment.end,
                                     children: [
                                       sizedBoxHT10,
                                       Text_Widget(
@@ -541,6 +541,21 @@ class EnquiryCustomerDetailsScreen extends StatelessWidget {
                                 )
                               ],
                             ),
+                         if(customerData.classification =="Corporate Customer")
+                         Column(
+                           crossAxisAlignment: CrossAxisAlignment.start,
+                           children: [
+                             sizedBoxHT10,
+                             Text_Widget(
+                                 text: "Credit limit",
+                                 color: grey9B9B,
+                                 fontSize: font12),
+                             sizedBoxHT5,
+                             Text_Widget(
+                                 text: customerData.creditLimit.isNotEmpty?customerData.creditLimit:'0',
+                                 fontSize: font14),
+                           ],
+                         ),
                             sizedBoxHT10,
                             Text_Widget(
                                 text: "Remarks",

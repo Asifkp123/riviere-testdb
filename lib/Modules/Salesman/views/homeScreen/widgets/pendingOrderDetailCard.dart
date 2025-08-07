@@ -46,7 +46,7 @@ class PendingOrderDetailCard extends StatelessWidget {
     return Consumer2<SalesManProvider,SalesmenHomescreenProvider>(
       builder: (context12,salesmanPro,salesmanHomePro,child) {
         return InkWell(
-          onTap: () async {
+          onTap: () => runOnce(()async {
 
             if (salesmanPro.customerDetailsLoading) {
               showCustomSnackBar(context);
@@ -67,22 +67,30 @@ class PendingOrderDetailCard extends StatelessWidget {
                   salesmanPro.notifyAgreementPdf(false);
                   var customerDetailsModel = await salesmanPro.getCustomerDetails(items.customerId);
                   if (customerDetailsModel != null) {
-                    salesmanPro.checkStockAvailable(customerDetailsModel.routeId);
-                    salesExecutivePro.clearQrControllers();
-                    salesmanPro.showOtherProducts(customerDetailsModel);
-                    salesmanPro.salesDetailsGrandTotalSum(customerDetailsModel);
-                    salesmanPro.notifySalesShowCount(customerDetailsModel);
-                  if(from!='salesman'&&from!='driver')  {
-                    callNext(
-                      SalesDetailsScreen(
-                        customerData: customerDetailsModel,
-                        addedByPhone: addedByPhone,
-                        addedById: addedById,
-                        addedByName: addedByName, fromWhere: 'SALES', phoneOrderId: '', userDesignation: '',
-                      ),
-                      context,
-                    );
-                  }}
+                    bool isDeliveryToday = salesmanPro.isDeliveryToday(salesmanPro.dateController.text);
+                    if (isDeliveryToday) {
+                      salesmanPro.checkStockAvailable(customerDetailsModel.routeId);
+                      salesExecutivePro.clearQrControllers();
+                      salesmanPro.showOtherProducts(customerDetailsModel);
+                      salesmanPro.salesDetailsGrandTotalSum(customerDetailsModel);
+                      salesmanPro.notifySalesShowCount(customerDetailsModel);
+                      if(from!='salesman'&&from!='driver')  {
+                        callNext(
+                          SalesDetailsScreen(
+                            customerData: customerDetailsModel,
+                            addedByPhone: addedByPhone,
+                            addedById: addedById,
+                            addedByName: addedByName, fromWhere: 'SALES', phoneOrderId: '', userDesignation: '',
+                          ),
+                          context,
+                        );
+                      }
+                    } else {
+                      showSnackbar(context, "Sales not allowed today");
+                      print("✘ Sale not allowed today");
+                    }
+
+                  }
                   else {
                     ScaffoldMessenger.of(context).showSnackBar(
                       const SnackBar(content: Text('Customer details not found')),
@@ -101,7 +109,7 @@ class PendingOrderDetailCard extends StatelessWidget {
             } finally {
               salesmanPro.customerDetailsLoader(false); // Ensure loader resets
             }
-          },
+          }),
           child: Container(
             width: double.infinity,
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 15),
@@ -938,6 +946,8 @@ class PendingOrderDetailCardAdmin extends StatelessWidget {
                     salesmanPro.notifyAgreementPdf(false);
                     var customerDetailsModel = await salesmanPro.getCustomerDetails(items.customerId);
                     if (customerDetailsModel != null) {
+
+
                       salesmanPro.checkStockAvailable(customerDetailsModel.routeId);
                       salesExecutivePro.clearQrControllers();
                       salesmanPro.showOtherProducts(customerDetailsModel);

@@ -64,27 +64,27 @@ class CancelOrder_showDialogue extends StatelessWidget {
                 ),
               ),
               sizedBoxHT10,
-              Container(
-                height: height / 15,
-                width: width / 5,
-                decoration: BoxDecoration(
-                  color: whiteFFFF,
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric( horizontal: 5),
-                  child: TextField(
-                    controller:value10.customerMessageCt ,
-                    decoration: InputDecoration(
-                      hintText: "Customer Message",
-                      hintStyle: TextStyle(fontSize: font10, color: grey5454),
-                      border: InputBorder.none,
-                      contentPadding: EdgeInsets.only(left: 8),
-                    ),
-                    style: TextStyle(fontSize: font10, color: grey5454),
-                  ),
-                ),
-              ),
+              // Container(
+              //   height: height / 15,
+              //   width: width / 5,
+              //   decoration: BoxDecoration(
+              //     color: whiteFFFF,
+              //     borderRadius: BorderRadius.circular(10),
+              //   ),
+              //   child: Padding(
+              //     padding: const EdgeInsets.symmetric( horizontal: 5),
+              //     child: TextField(
+              //       controller:value10.customerMessageCt ,
+              //       decoration: InputDecoration(
+              //         hintText: "Customer Message",
+              //         hintStyle: TextStyle(fontSize: font10, color: grey5454),
+              //         border: InputBorder.none,
+              //         contentPadding: EdgeInsets.only(left: 8),
+              //       ),
+              //       style: TextStyle(fontSize: font10, color: grey5454),
+              //     ),
+              //   ),
+              // ),
               sizedBoxHT20,
               Row(
                 children: [

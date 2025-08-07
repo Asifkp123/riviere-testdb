@@ -808,14 +808,14 @@ class SalesDetailsScreen extends StatelessWidget {
                           child: Consumer<SalesManProvider>(
                             builder: (context23,salesmanPro,child) {
                               return InkWell(
-                                onTap: () {
+                                onTap: ()=>runOnce(() {
               ServiceAgreementProviderForSalesMan agreementPro= Provider.of<ServiceAgreementProviderForSalesMan>(context,listen: false);
                                   salesExecutivePro.clearQrControllers();
                                   agreementPro.onCategorySelected("Extra");
                                   salesmanPro.clearExtraAgreementControllers();
                                   callNext(ServiceAgreementSubscreen(customerData: customerData,
                                     fromWhere: fromWhere, phoneOrderId: phoneOrderId,), context);
-                                },
+                                }),
                                 child: PrimaryButtonWithIcon_Widget(
                                     text: 'Service Agreements',
                                     image: 'assets/icons/serviceAgreement_Icon.png',
@@ -1779,7 +1779,7 @@ class SalesDetailsScreen extends StatelessWidget {
                           return PrimaryButton_Widget(
                               text: 'Submit',
                               width: width / 2.2,
-                              onPressed: () async {
+                              onPressed: () =>runOnce(() async {
                                 SalesExecutiveProvider salesExPro=Provider.of<SalesExecutiveProvider>(context,listen: false);
               ServiceAgreementProviderForSE agreementPro=Provider.of<ServiceAgreementProviderForSE>(context,listen: false);
                                 agreementPro.updateIndexforinvoice(1);
@@ -1922,7 +1922,7 @@ class SalesDetailsScreen extends StatelessWidget {
                                 }else{
                                   salesExPro.showSnackbar(context, "Please select payment type");
                                 }
-                              });
+                              }));
                         }
                       ),
                     ],

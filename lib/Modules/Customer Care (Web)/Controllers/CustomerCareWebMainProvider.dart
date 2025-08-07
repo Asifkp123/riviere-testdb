@@ -453,126 +453,104 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   }
 
   Future<void> addCustomerPhoneOrder(
-    bool isEdit,
-    String docID,
-    String customerId,
-    BuildContext context,
-    String routeId,
-    int cusDsrBottles,
-  ) async {
-    // Check if the widget is still mounted before proceeding
+      bool isEdit,
+      String docID,
+      String customerId,
+      BuildContext context,
+      String routeId,
+      int cusDsrBottles,
+      ) async {
     if (!context.mounted) return;
 
+    addCustomerPhoneOrderLoading = true;
+    notifyListeners();
     try {
-      print('isEdit: $isEdit');
-      print('routeId: $routeId');
-
-      addCustomerPhoneOrderLoading = true;
-      notifyListeners();
-
-      // Providers and dependencies
-      final activityLogsPro =
-          Provider.of<ActivityLogsProvider>(context, listen: false);
-      PendingTasksProvider pendingTasksProvider =
-          Provider.of<PendingTasksProvider>(context, listen: false);
-
+      // -- Dependencies
+      final activityLogsPro = Provider.of<ActivityLogsProvider>(context, listen: false);
+      final pendingTasksProvider = Provider.of<PendingTasksProvider>(context, listen: false);
       final prefs = await SharedPreferences.getInstance();
+      final db = FirebaseFirestore.instance;
 
-      // Get selected job role
+      // -- Job Role
       final selectedJobRoll = fetchPhoneOrderJobRolesList.firstWhere(
-        (role) => role.isJobRollSelected,
-        orElse: () => JobRolls(
-            isJobRollSelected: false, jobRollID: '', jobRollName: 'No Role'),
+            (role) => role.isJobRollSelected,
+        orElse: () => JobRolls(isJobRollSelected: false, jobRollID: '', jobRollName: 'No Role'),
       );
-
-      String designationID = prefs.getString('Designation_id') ?? 'Unknown';
-
-      // Generate or use existing phone order ID
-      final phoneOrderId =
-          isEdit ? docID : DateTime.now().millisecondsSinceEpoch.toString();
-
-      // User and admin details
+      final designationID = prefs.getString('Designation_id') ?? 'Unknown';
       final forwardedById = prefs.getString('id') ?? 'Unknown';
       final forwardedByName = prefs.getString('user_name') ?? 'Unknown';
       final adminType = prefs.getString('Designation') ?? 'Unknown';
 
-      // Format delivery date
-      final formattedDate = selectedDate != null
-          ? DateFormat('dd/MM/yy').format(selectedDate!)
-          : '';
+      final phoneOrderId = isEdit ? docID : DateTime.now().millisecondsSinceEpoch.toString();
+      final now = DateTime.now();
 
-      // Convert selected products to Firestore-compatible map
-      Map<String, Map<String, dynamic>> convertProductsToMap(
-          List<SelectedProduct> products) {
-        return {
-          for (var product in products)
-            product.productID!: {
-              'NAME': product.productName,
-              'PRICE': product.productPrice,
-              'TOTAL_PRICE': product.priceForFirebase,
-              'CATEGORY': product.productCategory,
-              'QUANTITY': product.quantity,
-            }
-        };
-      }
-
-      List<String> convertProductsId(List<SelectedProduct> products) {
-        List<String> productIdLists = [];
-        for (var product in products) {
-          productIdLists.add(product.productID!);
-        }
-        return productIdLists;
-      }
-
-      // Fetch customer data
-      final customerDoc = await FirebaseFirestore.instance
-          .collection('CUSTOMERS')
-          .doc(activityLogsPro.selectedCustomerID)
-          .get();
+      final formattedDate = selectedDate != null ? DateFormat('dd/MM/yy').format(selectedDate!) : '';
+      final customerDoc = await db.collection('CUSTOMERS').doc(activityLogsPro.selectedCustomerID).get();
       final customerData = customerDoc.data() ?? {};
-      // the count of products with category 'five gallon bottle'
-      // Calculate the total quantity of products with productName 'Filled Five Gallon Bottle'
-      int fiveGallonBottles = selectedProductsForCC
-          .where((product) =>
-              (product.productName ?? '').toLowerCase().trim() ==
-              'filled five gallon bottle')
-          .fold(0, (total, product) {
-        print('Product Name: ${product.productName}');
-        print('Quantity Text: ${product.proQuantity.text}');
-        // Parse proQuantity.text as double and convert to int, default to 0 if parsing fails
+
+      // -- Product conversion helpers
+      Map<String, Map<String, dynamic>> convertProductsToMap(List<SelectedProduct> products) => {
+        for (var p in products) p.productID!: {
+          'NAME': p.productName,
+          'PRICE': p.productPrice,
+          'TOTAL_PRICE': p.priceForFirebase,
+          'CATEGORY': p.productCategory,
+          'QUANTITY': p.quantity,
+        }
+      };
+      List<String> convertProductsId(List<SelectedProduct> products) =>
+          products.map((p) => p.productID!).toList();
+
+      // -- Calculate Five Gallon Bottles total
+      int fiveGallonBottles = selectedProductsForCC.where(
+              (p) => (p.productName ?? '').toLowerCase().trim() == 'filled five gallon bottle'
+      ).fold(0, (total, product) {
         try {
-          return total +
-              (double.tryParse(product.proQuantity.text)?.toInt() ?? 0);
-        } catch (e) {
-          print(
-              'Error parsing quantity for ${product.productName}: ${product.proQuantity.text}');
+          return total + (double.tryParse(product.proQuantity.text)?.toInt() ?? 0);
+        } catch (_) {
           return total;
         }
       });
 
-// Debug: Print the total quantity to verify
-      print('FIVE_GALLON_BOTTLE total quantity: $fiveGallonBottles');
-      print("fiveGallonBottle");
-      // Prepare phone order data
-      final phoneOrderData = {
+      // -- Prefixes for search
+      Set<String> prefixes = {};
+      void addPrefixes(String str) {
+        for (int i = 1; i <= str.length; i++) {
+          prefixes.add(str.substring(0, i));
+        }
+      }
+      addPrefixes((customerData['CUSTOMER_NAME'] ?? '').toString().toLowerCase());
+      addPrefixes((customerData['CUSTOMER_PHONE'] ?? '').toString());
+      addPrefixes(customerId.toLowerCase());
+
+      // -- Build phone order data
+      final Map<String, dynamic> phoneOrderData = {
         'DELIVERY_DATE': formattedDate,
         'DELIVERY_DATE_MILLIES': selectedDate,
         'PRODUCTS': convertProductsToMap(selectedProductsForCC),
         'PRODUCTS_IDS': convertProductsId(selectedProductsForCC),
         'GRAND_TOTAL': selectedProductsForCC.fold(
-            0.0, (total, product) => total + product.priceForFirebase),
+            0.0, (sum, p) => sum + p.priceForFirebase),
         "FIVE_GALLON_BOTTLE": fiveGallonBottles,
+
+        // -- Document/urgent
         'DOCUMENT_IMAGE': '',
         'URGENT_ORDER': isUrgentOrderSelected ? 'Yes' : 'No',
         'PAYMENT_TYPE': _radioVal,
         'CUSTOMER_MESSAGE': messageController.text,
+
+        // -- Assignment
         'ASSIGNED_TO': selectedJobRoll.jobRollName,
         'ASSIGNED_ROUTE': routeId,
         'ASSIGNED_STAFF_ID': selectedAgents.map((a) => a.agentID).toList(),
+
+        // -- Admin log
         'ADDED_ADMIN_TYPE': adminType,
-        'ORDER_TIME': DateTime.now(),
+        'ORDER_TIME': now,
         'CALL_TYPE': 'PHONEORDER',
         'PHONE_ORDER_DELIVERY_DATE': selectedDate,
+
+        // -- Customer details
         'CUSTOMER_ID': activityLogsPro.selectedCustomerID,
         'BUILDING_NAME': customerData['BUILDING_NAME'] ?? '',
         'REGION_ID': customerData['REGION_ID'] ?? '',
@@ -590,92 +568,77 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'MAIN_ROAD': customerData['MAIN_ROAD'] ?? '',
         'STREET_NAME': customerData['STREET_NAME'] ?? '',
         'BUILDING_NUMBER': customerData['BUILDING_NUMBER'] ?? '',
+
+        // -- Meta
         'ADDED_BY_NAME': forwardedByName,
-        'SEARCHABLE_FIELD': [
-          customerData['CUSTOMER_NAME']?.toLowerCase() ?? '',
-          customerData['CUSTOMER_PHONE'] ?? '',
-          customerId,
-        ],
-        'DATE': DateTime.now().toLocal().toString().split(' ')[0],
-        'TIME': DateTime.now().toLocal().toString().split(' ')[1],
-        'ADDED_DATE': DateTime.now(),
+        'DATE': now.toLocal().toString().split(' ')[0],
+        'TIME': now.toLocal().toString().split(' ')[1],
+        'ADDED_DATE': now,
         'FORWARDED_BY_ID': forwardedById,
         'CREATED_AT': FieldValue.serverTimestamp(),
-        'ID': "CCE_PHORD" + phoneOrderId,
-        'PHONE_ORDER_ID': "CCE_PHORD" + phoneOrderId,
+        'ID': "CCE_PHORD$phoneOrderId",
+        'PHONE_ORDER_ID': "CCE_PHORD$phoneOrderId",
         'CUSTOMER_STATUS': 'PENDING',
         'PHONE_ORDER_STATUS': 'PENDING',
-        'CUSTOMER_CARE_ID': "CCE_PHORD" + phoneOrderId,
-        'CUSTOMER_LOGS_ID': "CCE_PHORD" + phoneOrderId,
+        'CUSTOMER_CARE_ID': "CCE_PHORD$phoneOrderId",
+        'CUSTOMER_LOGS_ID': "CCE_PHORD$phoneOrderId",
         'FROM_WHERE': "CUSTOMER_CARE",
         'DSR_BOTTLES': cusDsrBottles,
         'VIEWED_BY': null,
+        'SEARCHABLE_FIELD': prefixes.toList(),
       };
 
-      // Add image if available
       if (compressedImage != null) {
         phoneOrderData['TRANSACTION_IMAGE'] = Blob(compressedImage!);
         phoneOrderData['PHONE_ORDER_PAYMENT_STATUS'] = "PAID";
       }
 
-      // Write to Firestore in a batch for efficiency
-      print('phoneOrderId: $phoneOrderId');
-      final db = FirebaseFirestore.instance;
-      final batch = db.batch();
-      const collections = ['CUSTOMER_LOGS'];
+      // --- Firestore Batch Write
+      WriteBatch batch = db.batch();
 
-      for (var collection in collections) {
-        batch.set(
-          db.collection(collection).doc("CCE_PHORD" + phoneOrderId),
-          phoneOrderData,
-          SetOptions(merge: true),
-        );
-      }
-      batch.set(
-        db.collection('PHONE_ORDERS').doc("CCE_PHORD$phoneOrderId"),
-        phoneOrderData,
-        SetOptions(merge: true),
-      );
+      // Always write to PHONE_ORDERS and CUSTOMER_LOGS
+      batch.set(db.collection('CUSTOMER_LOGS').doc("CCE_PHORD$phoneOrderId"), phoneOrderData, SetOptions(merge: true));
+      batch.set(db.collection('PHONE_ORDERS').doc("CCE_PHORD$phoneOrderId"), phoneOrderData, SetOptions(merge: true));
 
+      // Additional logic for CUSTOMER_CARE_PENDING_TASKS/CUSTOMER_CARE_LOGS
+      Future<void> handleCareCollections() async {
+        final carePendingDoc = db.collection("CUSTOMER_CARE_PENDING_TASKS").doc("CCE_PHORD$phoneOrderId");
+        final careLogsDoc = db.collection("CUSTOMER_CARE_LOGS").doc("CCE_PHORD$phoneOrderId");
 
-      // Transfer data based on designationID condition
-      if (designationID != selectedJobRoll.jobRollID) {
-        // Fetch data from CUSTOMER_CARE_PENDING_TASKS
-        final pendingDoc =
-        await db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(phoneOrderId).get();
-
-        final pendingData = pendingDoc.data() ?? {};
-
-        // Transfer full pendingData to CUSTOMER_CARE_LOGS
-        await db
-            .collection("CUSTOMER_CARE_LOGS")
-            .doc(phoneOrderId)
-            .set(pendingData, SetOptions(merge: true));
-
-        // Optionally, delete the document from CUSTOMER_CARE_PENDING_TASKS
-        await db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(phoneOrderId).delete();
+        if (isEdit) {
+          if (designationID != selectedJobRoll.jobRollID) {
+            /// Fetch, move, reset.
+            final pendingDoc = await carePendingDoc.get();
+            final pendingData = pendingDoc.data() ?? {};
+            await careLogsDoc.set(pendingData, SetOptions(merge: true));
+            await carePendingDoc.delete();
+          } else {
+            await carePendingDoc.set(phoneOrderData, SetOptions(merge: true));
+          }
+        } else {
+          if (designationID == selectedJobRoll.jobRollID) {
+            print("Adding to CUSTOMER_CARE_PENDING_TASKS: $phoneOrderId");
+            await carePendingDoc.set(phoneOrderData, SetOptions(merge: true));
+          } else {
+            await careLogsDoc.set(phoneOrderData, SetOptions(merge: true));
+          }
+        }
       }
 
-      // Fetch updated pending tasks
+      // -- Commit batch writes
+      await batch.commit();
+      await handleCareCollections();
 
-      // Update pending tasks and activities
+      // Provider and log updates (optional - can be made async to speed up)
       if (isEdit) {
-        print("hhasdjasdasdasd");
-        await pendingTasksProvider.fetchInitalPendingTasks(
-            'PHONEORDER', context);
-        // }
+        await pendingTasksProvider.fetchInitalPendingTasks('PHONEORDER', context);
       }
+      activityLogsPro.fetchLastThreeActivityLogs(activityLogsPro.selectedCustomerID);
 
-      // Fetch activity logs
-      activityLogsPro
-          .fetchLastThreeActivityLogs(activityLogsPro.selectedCustomerID);
-
-      // Clear form data
       clearPhoneOrder();
       notifyListeners();
       back(context);
 
-      // Show success message if mounted
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('Phone order saved successfully')),
@@ -683,17 +646,16 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       }
     } catch (e) {
       print('Error in addCustomerPhoneOrder: $e');
-      // Show error message only if mounted
       if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Failed to save phone order: $e')),
-        );
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text('Failed to save phone order: $e')));
       }
     } finally {
       addCustomerPhoneOrderLoading = false;
       notifyListeners();
     }
   }
+
 
   ///
   // void addCustomerPhoneOrder() async {
@@ -6042,8 +6004,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       if (selectedActivityRoute.value != null &&
           selectedActivityRoute.value!.isNotEmpty &&
           selectedActivityRoute.value != "Select Route") {
-        baseQuery =
-            baseQuery.where("ROUTE", isEqualTo: selectedActivityRoute.value);
+        baseQuery = baseQuery.where("ROUTE_NUMBER", isEqualTo: selectedActivityRoute.value);
         isActivityFilterActive = true;
       }
       if (callType == "TICKET" || callType == "SERVICE_REQUEST") {
@@ -7919,6 +7880,46 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           "Assigned To": "assignedTo"
         }
       },
+      "NEW_CONNECTION": {
+        "headers": [
+          "Sl. No",
+          "Region",
+          "Route",
+          "Agent Name",
+          "Customer Category",
+          "Customer Name",
+          "Customer ID",
+          "Mobile Number",
+          "Service Day",
+          "Building Name",
+          "Floor",
+          "Room No",
+          "Requested Date",
+          "Requested Time",
+          "Issue",
+          "Complaint Brief",
+          "Assigned To"
+        ],
+        "fieldMapping": {
+          "Sl. No": "sl",
+          "Region": "region",
+          "Route": "route",
+          "Agent Name": "agentName",
+          "Customer Category": "customerCategory",
+          "Customer Name": "customerName",
+          "Customer ID": "customerId",
+          "Mobile Number": "customerPhoneNumber",
+          "Service Day": "deliveryDay",
+          "Building Name": "customerBuildingName",
+          "Floor": "customerFloorNo",
+          "Room No": "customerRoomNo",
+          "Requested Date": "date",
+          "Requested Time": "time",
+          "Issue": "issue",
+          "Complaint Brief": "complaintBrief",
+          "Assigned To": "assignedTo"
+        }
+      },
     };
     print("Excel started");
     // Get configuration for the specific call type
@@ -7982,12 +7983,12 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     final List<int> bytes = workbook.saveAsStream();
     workbook.dispose();
     //
-    // final blob = html.Blob([bytes]);
-    // final url = html.Url.createObjectUrlFromBlob(blob);
-    // final anchor = html.AnchorElement(href: url)
-    //   ..setAttribute('download', '${callType}_Report.xlsx')
-    //   ..click();
-    // html.Url.revokeObjectUrl(url);
+    final blob = html.Blob([bytes]);
+    final url = html.Url.createObjectUrlFromBlob(blob);
+    final anchor = html.AnchorElement(href: url)
+      ..setAttribute('download', '${callType}_Report.xlsx')
+      ..click();
+    html.Url.revokeObjectUrl(url);
   }
 
 // Helper method to get value by field name using reflection
@@ -9101,6 +9102,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
       // Update customer status
       final customerRef = db.collection('CUSTOMERS').doc(customerId);
+
+
       batch.update(customerRef, {
         'VACATION_STATUS': 'YES',
         'CUSTOMER_STATUS': 'VACATION',
@@ -9123,6 +9126,18 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       Map<String, dynamic> customerData =
           customerDoc.data() as Map<String, dynamic>;
 
+
+      // -- Prefixes for search
+      Set<String> prefixes = {};
+      void addPrefixes(String str) {
+        for (int i = 1; i <= str.length; i++) {
+          prefixes.add(str.substring(0, i));
+        }
+      }
+      addPrefixes((customerData['CUSTOMER_NAME'] ?? '').toString().toLowerCase());
+      addPrefixes((customerData['CUSTOMER_PHONE'] ?? '').toString());
+      addPrefixes(customerId.toLowerCase());
+
       // Ticket data
       final ticketData = {
         'CUSTOMER_ID': customerId,
@@ -9140,11 +9155,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'ADDED_BY_NAME': forwardedByName,
         'ADDED_BY_ID': forwardedById,
         'ADDED_BY_DESIGNATION': designationID,
-        'SEARCHABLE_FIELD': [
-          customerData['CUSTOMER_NAME']?.toLowerCase(),
-          customerData['CUSTOMER_PHONE'],
-          customerId.toLowerCase(),
-        ],
+        'SEARCHABLE_FIELD': prefixes.toList(),
+
         'DATE': DateTime.now().toLocal().toString().split(' ')[0],
         'TIME': DateTime.now().toLocal().toString().split(' ')[1],
         'FORWARDED_BY_ID': forwardedById,
@@ -9599,6 +9611,21 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       String designationID = prefs.getString('Designation_id') ?? 'Unknown';
       String? type = prefs.getString('Designation');
 
+
+
+
+      // -- Prefixes for search
+      Set<String> prefixes = {};
+      void addPrefixes(String str) {
+        for (int i = 1; i <= str.length; i++) {
+          prefixes.add(str.substring(0, i));
+        }
+      }
+      addPrefixes((customerData['CUSTOMER_NAME'] ?? '').toString().toLowerCase());
+      addPrefixes((customerData['CUSTOMER_PHONE'] ?? '').toString());
+      addPrefixes(customerId.toLowerCase());
+
+
       final ticketData = {
         'CUSTOMER_ID': pro.selectedCustomerID,
         'BUILDING_NAME': customerData['BUILDING_NAME'] ?? '',
@@ -9610,13 +9637,10 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'CUSTOMER_PHONE_NUMBERS': customerData['CUSTOMER_PHONE_NUMBERS'] ?? '',
         'REGION': customerData['REGION'] ?? '',
         'ROOM_NUMBER': customerData['ROOM_NUMBER'] ?? '',
-        'ROUTE': customerData['ROUTE_NUMBER'] ?? '',
+        'ROUTE_NUMBER': customerData['ROUTE_NUMBER'] ?? '',
         'ADDED_BY_NAME': forwardedByName,
-        'SEARCHABLE_FIELD': [
-          customerData['CUSTOMER_NAME']?.toLowerCase() ?? '',
-          customerData['CUSTOMER_PHONE'] ?? '',
-          pro.selectedCustomerID.toLowerCase()
-        ],
+        'SEARCHABLE_FIELD': prefixes.toList(),
+
         'DATE': DateTime.now().toLocal().toString().split(' ')[0],
         'TIME': DateTime.now().toLocal().toString().split(' ')[1],
         'FORWARDED_BY_ID': forwardedById,
@@ -9743,6 +9767,18 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       String forwardedByName = prefs.getString('user_name') ?? 'Unknown';
       String designationID = prefs.getString('Designation_id') ?? 'Unknown';
 
+
+      // -- Prefixes for search
+      Set<String> prefixes = {};
+      void addPrefixes(String str) {
+        for (int i = 1; i <= str.length; i++) {
+          prefixes.add(str.substring(0, i));
+        }
+      }
+      addPrefixes((customerData['CUSTOMER_NAME'] ?? '').toString().toLowerCase());
+      addPrefixes((customerData['CUSTOMER_PHONE'] ?? '').toString());
+      addPrefixes(customerId.toLowerCase());
+
       final ticketData = {
         'CUSTOMER_ID': customerId,
         'BUILDING_NAME': customerData['BUILDING_NAME'] ?? '',
@@ -9754,7 +9790,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'CUSTOMER_PHONE_NUMBERS': customerData['CUSTOMER_PHONE_NUMBERS'] ?? '',
         'REGION': customerData['REGION'] ?? '',
         'ROOM_NUMBER': customerData['ROOM_NUMBER'] ?? '',
-        'ROUTE': customerData['ROUTE_NUMBER'] ?? '',
+        'ROUTE_NUMBER': customerData['ROUTE_NUMBER'] ?? '',
         'ADDED_BY_NAME': forwardedByName,
 
         'DATE': DateTime.now().toLocal().toString().split(' ')[0],
@@ -9771,11 +9807,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'CUSTOMER_MESSAGE': customerMessage ?? '',
         'CREATED_AT': FieldValue.serverTimestamp(),
         'CALL_TYPE': "OTHERCALL",
-        'SEARCHABLE_FIELD': [
-          customerData['CUSTOMER_NAME']?.toLowerCase(),
-          customerData['CUSTOMER_PHONE'],
-          customerId.toLowerCase()
-        ],
+        'SEARCHABLE_FIELD': prefixes.toList(),
+
         'LOCATION': customerData['LOCATION'] ?? '-',
         'MAIN_ROAD': customerData['MAIN_ROAD'] ?? '-',
         'STREET_NAME': customerData['STREET_NAME'] ?? '-',
@@ -9956,6 +9989,18 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       print(designationID);
       print(type);
       print("typetypetypetypetypetype");
+
+
+      // -- Prefixes for search
+      Set<String> prefixes = {};
+      void addPrefixes(String str) {
+        for (int i = 1; i <= str.length; i++) {
+          prefixes.add(str.substring(0, i));
+        }
+      }
+      addPrefixes((customerData['CUSTOMER_NAME'] ?? '').toString().toLowerCase());
+      addPrefixes((customerData['CUSTOMER_PHONE'] ?? '').toString());
+      addPrefixes(customerId.toLowerCase());
       final ticketData = {
         'CUSTOMER_ID': customerData['CUSTOMER_ID'] ?? "",
         'BUILDING_NAME': customerData['BUILDING_NAME'] ?? '',
@@ -9967,7 +10012,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'CUSTOMER_PHONE_NUMBERS': customerData['CUSTOMER_PHONE_NUMBERS'] ?? '',
         'REGION': customerData['REGION'] ?? '',
         'ROOM_NUMBER': customerData['ROOM_NUMBER'] ?? '',
-        'ROUTE': customerData['ROUTE_NUMBER'] ?? '',
+        'ROUTE_NUMBER': customerData['ROUTE_NUMBER'] ?? '',
         'ADDED_BY_NAME': forwardedByName,
         'DATE': DateTime.now().toLocal().toString().split(' ')[0],
         'TIME': DateTime.now().toLocal().toString().split(' ')[1],
@@ -9996,11 +10041,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'CALL_TYPE_STATUS': 'PENDING',
         'DOC_ID': key,
 
-        'SEARCHABLE_FIELD': [
-          customerData['CUSTOMER_NAME']?.toLowerCase(),
-          customerData['CUSTOMER_PHONE'],
-          customerId.toLowerCase()
-        ],
+        'SEARCHABLE_FIELD': prefixes.toList(),
+
       };
 
       // Handle image upload to Firebase Storage
@@ -11840,6 +11882,17 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
       Map<String, dynamic> productsMap = {};
 
+      // -- Prefixes for search
+      Set<String> prefixes = {};
+      void addPrefixes(String str) {
+        for (int i = 1; i <= str.length; i++) {
+          prefixes.add(str.substring(0, i));
+        }
+      }
+      addPrefixes((customerData['CUSTOMER_NAME'] ?? '').toString().toLowerCase());
+      addPrefixes((customerData['CUSTOMER_PHONE'] ?? '').toString());
+      addPrefixes(customerId.toLowerCase());
+
       final ticketData = {
         'CUSTOMER_MESSAGE': messageController.text,
         'CUSTOMER_ID': pro.selectedCustomerID,
@@ -11870,11 +11923,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'SHIFTING_DATE': formattedDate,
         'ADDED_ADMIN_TYPE': type,
 
-        'SEARCHABLE_FIELD': [
-          customerData['CUSTOMER_NAME']?.toLowerCase() ?? '',
-          customerData['CUSTOMER_PHONE'] ?? '',
-          pro.selectedCustomerID.toLowerCase()
-        ],
+        'SEARCHABLE_FIELD': prefixes.toList(),
+
         'SHIFTED_STATUS': "PENDING",
         'LOCATION': customerData['LOCATION'] ?? '-',
         'MAIN_ROAD': customerData['MAIN_ROAD'] ?? '-',
@@ -15072,6 +15122,17 @@ print("inHandProductDatainHandProductData");
       Map<String, dynamic> customerData = customerDoc.data() as Map<String, dynamic>;
       print("called3333");
 
+      // -- Prefixes for search
+      Set<String> prefixes = {};
+      void addPrefixes(String str) {
+        for (int i = 1; i <= str.length; i++) {
+          prefixes.add(str.substring(0, i));
+        }
+      }
+      addPrefixes((customerData['CUSTOMER_NAME'] ?? '').toString().toLowerCase());
+      addPrefixes((customerData['CUSTOMER_PHONE'] ?? '').toString());
+      addPrefixes(customerId.toLowerCase());
+
       // Prepare ticket data
       final ticketData = {
         'CUSTOMER_ID': customerId,
@@ -15089,11 +15150,8 @@ print("inHandProductDatainHandProductData");
         'ADDED_BY_NAME': forwardedByName,
         'ADDED_BY_ID': forwardedById,
         'ADDED_BY_DESIGNATION': designationID,
-        'SEARCHABLE_FIELD': [
-          customerData['CUSTOMER_NAME']?.toLowerCase(),
-          customerData['CUSTOMER_PHONE'],
-          customerId.toLowerCase(),
-        ],
+        'SEARCHABLE_FIELD': prefixes.toList(),
+
         'DATE': DateTime.now().toLocal().toString().split(' ')[0],
         'TIME': DateTime.now().toLocal().toString().split(' ')[1],
         'FORWARDED_BY_ID': forwardedById,
