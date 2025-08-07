@@ -882,6 +882,7 @@ print("hrer reachedddddd calltype= $type");
 
       if (selectedPendingTaskRoute.value != null &&
           selectedPendingTaskRoute.value != "Select Route") {
+        print("route filter callled");
         baseQuery = baseQuery.where("ROUTE_NUMBER", isEqualTo: selectedPendingTaskRoute.value);
         isPendingTskFilterActive = true;
       }
@@ -2378,6 +2379,48 @@ print("pro.selectedComplaintType");
         }
       },
       "SERVICE_REQUEST": {
+        "headers": [
+          "Sl. No",
+          "Region",
+          "Route",
+          "Agent Name",
+          "Customer Type",
+          "Customer Name",
+          "Customer ID",
+          "Mobile Number",
+          "Service Day",
+          "Building Name",
+          "Floor Number",
+          "Room Number",
+          "Requested Date",
+          "Requested Time",
+          "Complaint Category",
+          "Complaint",
+          "Assigned To",
+          "Status"
+        ],
+        "fieldMapping": {
+          "Sl. No": "sl",
+          "Region": "region",
+          "Route": "route",
+          "Agent Name": "agentName",
+          "Customer Type": "customerCategory",
+          "Customer Name": "customerName",
+          "Customer ID": "customerId",
+          "Mobile Number": "customerPhoneNumber",
+          "Service Day": "deliveryDay",
+          "Building Name": "customerBuildingName",
+          "Floor Number": "customerFloorNo",
+          "Room Number": "customerRoomNo",
+          "Requested Date": "date",
+          "Requested Time": "time",
+          "Complaint Category": "mainIssue",
+          "Complaint": "complaintBrief",
+          "Assigned To": "assignedTo",
+          "Status": "customerStatus"
+        }
+      },
+      "NEW_CONNECTION": {
         "headers": [
           "Sl. No",
           "Region",

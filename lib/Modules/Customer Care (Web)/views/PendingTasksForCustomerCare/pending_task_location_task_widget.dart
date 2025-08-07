@@ -138,7 +138,7 @@ class _PendingTaskLocationTaskWidgetState extends State<PendingTaskLocationTaskW
                         sizedBoxWT5,
                         InkWell(
                           onTap: () {
-                            val.exportActivityReportToExcel("LOCATIONSHIFT",);
+                            val.exportActivityReportToExcel("SHIFT_LOCATION",);
                           },
                           child: Container(
                             height: height/16.5,

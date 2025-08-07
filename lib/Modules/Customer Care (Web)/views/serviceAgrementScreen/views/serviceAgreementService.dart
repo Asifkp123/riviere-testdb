@@ -382,18 +382,18 @@ class ServiceAgreementServiceAgreementPDF {
       int randomNumber = random.nextInt(99);
       String fileName = 'agreement_${agreement.agreementId}_$randomNumber.pdf';
 
-      // if (kIsWeb) {
-      //
-      //   final blob = html.Blob([pdfBytes]);
-      //   final url = html.Url.createObjectUrlFromBlob(blob);
-      //   final anchor = html.AnchorElement(href: url)
-      //     ..setAttribute("download", fileName)
-      //     ..click();
-      //   html.Url.revokeObjectUrl(url);
-      // } else {
-      //   // Mobile: Use Printing.sharePdf
-      //   await Printing.sharePdf(bytes: pdfBytes, filename: fileName);
-      // }
+      if (kIsWeb) {
+
+        final blob = html.Blob([pdfBytes]);
+        final url = html.Url.createObjectUrlFromBlob(blob);
+        final anchor = html.AnchorElement(href: url)
+          ..setAttribute("download", fileName)
+          ..click();
+        html.Url.revokeObjectUrl(url);
+      } else {
+        // Mobile: Use Printing.sharePdf
+        await Printing.sharePdf(bytes: pdfBytes, filename: fileName);
+      }
       return pdfBytes;
     } catch (e) {
       print('Failed to create PDF: $e');
