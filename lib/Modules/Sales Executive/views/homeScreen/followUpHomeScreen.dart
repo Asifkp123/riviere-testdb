@@ -62,6 +62,8 @@ class FollowUpHomeScreen_salesExecutive extends StatelessWidget {
                             if(item.customerCategory=="Watchman"){
                               provider.fetchFocRequestStatus(customerDetailsModel.customerId);
                             }
+                            provider.fetchCouponRegionWise(region);
+                            provider.fetchPetBottlesAndAccessories(region);
                             // callNext(FollowUpCustomerDetailsScreen(customerData: customerDetailsModel,), context);
                             callNext(EnquiryCustomerDetailsScreen(customerData: customerDetailsModel,userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId, fromWhere: 'UPDATE',), context);
                           } else {
