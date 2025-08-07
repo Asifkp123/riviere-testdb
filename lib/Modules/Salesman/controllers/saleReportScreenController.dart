@@ -1,7 +1,9 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../Driver/Dialogs/model/modelClass.dart';
 import '../../Sales Executive/models/salesReportModelForSe.dart';
 import '../models/salesDetailsModel.dart';
 
@@ -227,11 +229,78 @@ for(var element in filterSalesByCardList){
       totalSalesCouponCount = results[9].count ?? 0;
       totalSalesCoupon = results[10].getSum('COUPON') ?? 0;
       totalReturnSalesAmount = results[11].getSum('TOTAL_PRICE') ?? 0;
+     await getShortageExcessAmounts();
       notifyListeners();
     } finally {
       isFetchingSalesReport = false;
     }
   }
+
+  /// shortage and excess calculation (total payable).......
+  List<ShortageExcessAmountModel> shortageAmountItems = [];
+  double totalShortageAmount = 0.0;
+  double totalExcessAmount = 0.0;
+  double adjustedPayableAmount = 0.0;
+  bool isLoadingAmounts = false;
+
+  Future<void> getShortageExcessAmounts() async {
+    try {
+      isLoadingAmounts = true;
+      notifyListeners();
+
+      shortageAmountItems.clear();
+      totalShortageAmount = 0.0;
+      totalExcessAmount = 0.0;
+
+      DateTime day = DateTime.now();
+      DateTime firstDate = DateTime(day.year, day.month, day.day);
+      DateTime endDate = firstDate.add(
+          const Duration(hours: 23, minutes: 59, seconds: 59));
+
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      List<String> routeIdList = prefs.getStringList('routeId') ?? [];
+      String? staffId = prefs.getString('staffId');
+      String routeId = routeIdList.first;
+      final db = FirebaseFirestore.instance;
+
+      QuerySnapshot querySnapshot = await db
+          .collection("SHORTAGE_OR_EXCESS")
+          .where("ADDED_BY_TYPE", isEqualTo: "Driver")
+          .where("ADDED_BY", isEqualTo: staffId)
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+          .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+          .where("ROUTE_ID", arrayContains: routeId)
+          .get();
+
+      for (var doc in querySnapshot.docs) {
+        Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+        String type = data['TYPE'] ?? "EXCESS";
+        List<dynamic> otherProducts = data['OTHER_PRODUCTS'] ?? [];
+
+        for (var product in otherProducts) {
+          ShortageExcessAmountModel item = ShortageExcessAmountModel.fromMap(product, type);
+          shortageAmountItems.add(item);
+
+          if (type == "Shortage") {
+            totalShortageAmount += item.totalAmount;
+          } else if (type == "Excess") {
+            totalExcessAmount += item.totalAmount;
+          }
+        }
+      }
+
+      adjustedPayableAmount = totalSalesByCashAmount + totalShortageAmount - totalExcessAmount;
+
+      isLoadingAmounts = false;
+      notifyListeners();
+    } catch (error) {
+      print("Error fetching shortage/excess amounts: $error");
+      isLoadingAmounts = false;
+      notifyListeners();
+    }
+  }
+
+
 
   String amountFormat(double totalCollection) {
     return NumberFormat('#,##,###.##').format(totalCollection);
