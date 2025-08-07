@@ -384,6 +384,15 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     //   },
     // },
     {
+      'label': 'Return Product',
+      'Image': 'assets/icons/return_product_img.png',
+      'tab': 'PRODUCT RETURN',
+      'action': (CustomerCareWebMainProvider carePro) {
+        carePro.fetchActivityRegions();
+        carePro.fetchInitalActivities("PRODUCT RETURN");
+      },
+    },
+    {
       'label': 'Other',
       'Image': 'assets/icons/otherIconBlkColor.png',
       'tab': 'OTHERCALL',
@@ -14722,6 +14731,10 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   int serviceRequest_ResolvedCount = 0;
   int serviceRequest_PendingCount = 0;
 
+  ///activities return product counts
+  int returnProduct_CompletedCount = 0;
+  int returnProduct_PendingCount = 0;
+
   Future<void> fetchAllActivitiesTicketRaisedCount() async {
     ticketRaised_ResolvedCount = 0;
     ticketRaised_PendingCount = 0;
@@ -14855,6 +14868,32 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
     serviceRequest_ResolvedCount = results[0].count ?? 0;
     serviceRequest_PendingCount = results[1].count ?? 0;
+
+    notifyListeners();
+  }
+
+  Future<void> fetchAllActivitiesReturnProductCount() async {
+    returnProduct_CompletedCount = 0;
+    returnProduct_PendingCount = 0;
+
+    final collection =
+        FirebaseFirestore.instance.collection("CUSTOMER_CARE_LOGS");
+
+    final results = await Future.wait([
+      collection
+          .where("CALL_TYPE", isEqualTo: 'PRODUCT RETURN')
+          .where("CUSTOMER_STATUS", isEqualTo: 'COMPLETED')
+          .count()
+          .get(),
+      collection
+          .where("CALL_TYPE", isEqualTo: 'PRODUCT RETURN')
+          .where("CUSTOMER_STATUS", isEqualTo: 'PENDING')
+          .count()
+          .get(),
+    ]);
+
+    returnProduct_CompletedCount = results[0].count ?? 0;
+    returnProduct_PendingCount = results[1].count ?? 0;
 
     notifyListeners();
   }
