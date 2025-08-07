@@ -339,7 +339,7 @@ class _TicketsraisedForAssignedtabsState extends State<TicketsraisedForAssignedt
                                                                       _buildDataCell(activity.calledBy, width / 9, width, height),
                                                                       _buildDataCell(activity.assignedTo, width / 10, width, height),
                                                                       // Edit button
-                                                                      _buildEditCell(activity, width, height, context),
+                                                                      activity.calledStatus.toUpperCase()=="COMPLETED"?SizedBox(width: width*.1,):_buildEditCell(activity, width, height, context),
                                                                     ],
                                                                   ),
                                                                 );
